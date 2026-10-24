@@ -2,28 +2,30 @@ import { omit } from 'es-toolkit/object'
 
 import type { NodeChange, PluginData, PluginRelaunchData } from '@open-pencil/kiwi/fig/codec'
 import { guidToString } from '@open-pencil/kiwi/fig/guid'
+import type {
+  ExportSetting,
+  PluginDataEntry,
+  PluginRelaunchDataEntry,
+  SceneNode
+} from '@open-pencil/scene-graph'
+import type { ExportFormatId } from '@open-pencil/scene-graph/export-format'
+import { clampExportScale } from '@open-pencil/scene-graph/export-scale'
 import {
-  clampExportScale,
   hasPluginData,
   OPEN_PENCIL_PLUGIN_DATA,
   OPEN_PENCIL_PLUGIN_ID,
-  withPluginData,
-  type ExportFormatId,
-  type ExportSetting,
-  type PluginDataEntry,
   type PluginDataField,
-  type PluginRelaunchDataEntry,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  withPluginData
+} from '@open-pencil/scene-graph/plugin-data'
 import type { GUID, Rect } from '@open-pencil/scene-graph/primitives'
 
 import { FIGMA_MOTION_SHARED_KEY, FIGMA_MOTION_SHARED_NAMESPACE } from '../motion-native'
 import { readEffectiveFigmaRawField } from '../source-metadata'
 import {
+  referencesVariable,
   resolveVariableConsumptionEntry,
-  variableConsumptionEntries,
   VARIABLE_BINDING_FIELDS_INVERSE,
-  referencesVariable
+  variableConsumptionEntries
 } from './variable/bindings'
 
 const { boundVariables, exportSettings, librarySource, textPathBox } = OPEN_PENCIL_PLUGIN_DATA
@@ -65,14 +67,23 @@ export function applyExportSettingsPluginData(
  * layout path maps onto, after import-time box expansion and resize scaling).
  * The Kiwi schema has no home for it, and reconstructing it from an expanded,
  * resized node is ambiguous — persist it as plugin data so save/reopen keeps
- * reflow anchored correctly.
+ * reflow anchored correctly. A node still saved in its Figma box gets none: the
+ * reader rebuilds the box from that, and this one, in the expanded node's
+ * coordinates, would shift the path off the lettering a second time.
  */
-export function applyTextPathBoxPluginData(node: {
-  textPathBox: Rect | null
-  pluginData: PluginDataEntry[]
-}): void {
+export function applyTextPathBoxPluginData(
+  node: {
+    textPathBox: Rect | null
+    pluginData: PluginDataEntry[]
+  },
+  savedInFigmaBox: boolean
+): void {
   if (!node.textPathBox) return
-  node.pluginData = withPluginData(node.pluginData, textPathBox, node.textPathBox)
+  node.pluginData = withPluginData(
+    node.pluginData,
+    textPathBox,
+    savedInFigmaBox ? undefined : node.textPathBox
+  )
 }
 
 export function extractTextPathBox(nc: NodeChange): Rect | null {
@@ -229,7 +240,7 @@ export function serializePluginRelaunchData(
 }
 
 /** Compatibility for persisted fork plugin fields not modeled by the upstream registry. */
-export { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/scene-graph'
+export { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/scene-graph/plugin-data'
 export const TEXT_DIRECTION_PLUGIN_KEY = OPEN_PENCIL_PLUGIN_DATA.textDirection.key
 export const LAYOUT_DIRECTION_PLUGIN_KEY = OPEN_PENCIL_PLUGIN_DATA.layoutDirection.key
 export const NODE_TYPE_PLUGIN_KEY = OPEN_PENCIL_PLUGIN_DATA.nodeType.key

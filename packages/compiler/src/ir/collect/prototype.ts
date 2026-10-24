@@ -1,9 +1,5 @@
-import type {
-  PrototypeAction,
-  PrototypeConnection,
-  SceneGraph,
-  SceneNode
-} from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import type { PrototypeAction, PrototypeConnection } from '@open-pencil/scene-graph/motion'
 
 import type {
   IRPrototypeAction,

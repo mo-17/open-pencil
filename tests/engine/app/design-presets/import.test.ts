@@ -1,8 +1,8 @@
 import { describe, expect, spyOn, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec } from '@open-pencil/core/kiwi'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 
 import { DESIGN_PRESET_IDS, getDesignPresetTokens } from '@/app/design-presets/catalog'
 import { designPresetCollectionName, importDesignPreset } from '@/app/design-presets/import'

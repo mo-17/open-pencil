@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
-import { SceneGraph } from '@open-pencil/core'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { DocumentStateDef, StateDef } from '@open-pencil/scene-graph'
 
 /**

@@ -8,7 +8,7 @@ import {
   getInMemoryClipboardHTML,
   setInMemoryClipboardHTML
 } from '@/app/editor/clipboard/memory'
-import { pasteClipboardToReplace } from '@/app/editor/clipboard/paste-to-replace'
+import { pasteClipboardToReplace } from '@/app/editor/clipboard/paste/replace'
 import { createBrowserSystemClipboard } from '@/app/editor/clipboard/system/browser'
 import type { BrowserClipboardReadResult } from '@/app/editor/clipboard/system/types'
 import { createEditorStore } from '@/app/editor/session/create'

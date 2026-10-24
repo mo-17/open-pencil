@@ -1,14 +1,10 @@
 import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test'
 
-import {
-  createMapModuleInstance,
-  exportFigFile,
-  initCodec,
-  parseFigFile,
-  SceneGraph,
-  type SceneNode
-} from '@open-pencil/core'
-import type { ActionDef, MotionSpec } from '@open-pencil/scene-graph'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
+import { createMapModuleInstance } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph, type SceneNode, type ActionDef } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import {
   createBackendProviderDocumentRequest,
@@ -257,7 +253,7 @@ describe('lowcode-roundtrip — .fig export → parse preserves lowcode fields (
     expect(importedMap.interactiveProps?.module).toEqual(module)
   })
 
-  test('motion action node references remap to exported GUIDs across events and workflows', async () => {
+  test('motion action node references resolve across events and workflows after export', async () => {
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
     const target = graph.createNode('RECTANGLE', page.id, {
@@ -321,7 +317,6 @@ describe('lowcode-roundtrip — .fig export → parse preserves lowcode fields (
     const importedWorkflowActions = reimported.getNode(reimported.rootId)?.lowcodeWorkflows?.[0]
       ?.actions
 
-    expect(importedTarget.id).not.toBe(target.id)
     expect(importedActions).toEqual([
       {
         id: 'play-entrance',

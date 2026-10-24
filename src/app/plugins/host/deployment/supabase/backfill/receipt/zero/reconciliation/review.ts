@@ -1,6 +1,6 @@
 /* oxlint-disable eslint(max-lines), eslint(complexity) -- The fixed read-only statement, state facts, and process-local provenance form one audit boundary. */
 
-import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_SCHEMA,

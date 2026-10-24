@@ -5,7 +5,7 @@ import {
   createBackendAutomationIdempotencyCASProposal,
   type BackendAutomationIdempotencyRecordV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SUPABASE_AUTOMATION_IDEMPOTENCY_CAS_RESPONSE_OBSERVATION_FORMAT,

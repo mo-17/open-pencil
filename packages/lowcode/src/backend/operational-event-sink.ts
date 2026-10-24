@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- strict batch parsing, chain verification, and CAS binding form one fail-closed contract */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   BACKEND_OPERATIONAL_EVENT_MAX_SEGMENT_EVENTS,

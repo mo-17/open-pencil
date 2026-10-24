@@ -7,7 +7,6 @@ import { unzipSync } from 'fflate'
 import * as v from 'valibot'
 
 import { CanvasHelper } from '#tests/helpers/canvas'
-
 import {
   configureMarketplaceExportSource,
   createMarketplaceExportDocument,
@@ -16,7 +15,7 @@ import {
   MARKETPLACE_EXPORTERS,
   readSavedMarketplaceFig,
   routeSignedMarketplaceExportFixture
-} from './marketplace-export-fixture'
+} from '#tests/helpers/settings/plugins/marketplace-export-fixture'
 
 const JSONDocument = v.pipe(v.string(), v.parseJson(), v.record(v.string(), v.unknown()))
 const TokenDocument = v.pipe(

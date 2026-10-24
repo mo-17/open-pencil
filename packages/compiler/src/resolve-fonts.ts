@@ -13,7 +13,6 @@ import {
   fontResolver,
   requiredNodeFontFaces,
   webFontSubsetsForText,
-  weightToStyle,
   type FontFallbackScript,
   type WebFontFetch,
   type WebFontProviderId
@@ -23,7 +22,12 @@ import {
   webFontAssetFamilySlug,
   type WebFontFaceRequest
 } from '@open-pencil/core/text/web-font/assets'
-import { normalizeFontFamily, parseFontStyle, type SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneGraph } from '@open-pencil/scene-graph'
+import {
+  normalizeFontFamily,
+  parseFontStyle,
+  weightToStyle
+} from '@open-pencil/scene-graph/font-style'
 
 import { exactArrayBuffer } from './bytes'
 import { resolveCompilerApplicationScope } from './ir/application/projection'

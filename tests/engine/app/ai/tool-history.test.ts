@@ -369,7 +369,7 @@ describe('AI tool history', () => {
     const evaluate = executable(createAITools(store), 'eval')
 
     await evaluate.execute({
-      code: "figma.createVariableCollection('Temporary'); return { ok: true }"
+      code: "figma.variables.createVariableCollection('Temporary'); return { ok: true }"
     })
     expect(store.graph.variableCollections.size).toBe(1)
 

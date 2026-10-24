@@ -1,11 +1,8 @@
 import { expect, test } from 'bun:test'
 
-import {
-  computeImageHash,
-  createShaderPaint,
-  SceneGraph,
-  withShaderPaints
-} from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { computeImageHash } from '@open-pencil/scene-graph/images'
+import { createShaderPaint, withShaderPaints } from '@open-pencil/scene-graph/shaders'
 
 import { createEditor } from '#core/editor'
 import { shaderFrameTarget } from '#core/editor/shaders/images'

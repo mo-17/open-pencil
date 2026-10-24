@@ -9,8 +9,8 @@ import {
   initCanvasKit
 } from '@open-pencil/core/io/formats/raster'
 import { ALL_TOOLS } from '@open-pencil/core/tools'
-import { SceneGraph, type Color } from '@open-pencil/scene-graph'
-import type { Rect } from '@open-pencil/scene-graph/primitives'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { Color, Rect } from '@open-pencil/scene-graph/primitives'
 
 const WHITE: Color = { r: 1, g: 1, b: 1, a: 1 }
 const BLUE: Color = { r: 0, g: 0, b: 1, a: 1 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import {
   LOWCODE_APPLICATION_PAGE_PLUGIN_KEY,
   LOWCODE_APPLICATION_PLUGIN_KEY

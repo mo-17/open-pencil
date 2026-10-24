@@ -1,18 +1,18 @@
 import { Inflate, inflateSync } from 'fflate'
-import { Decompress as ZstdDecompress, decompress as zstdDecompress } from 'fzstd'
+import { Decompress as ZstdDecompress } from 'fzstd'
 
 import {
   compileSchema,
   decodeBinarySchema,
+  type HeaderFields,
   KIWI_RUNTIME_LIMITS,
   type KiwiRuntimeLimits,
-  type HeaderFields
+  type RuntimeMessage
 } from '../schema-runtime'
-import type { FigmaMessage, FigmaObjectAnimationList, NodeChange } from './codec'
+import type { FigmaObjectAnimationList, NodeChange } from './codec'
+import { decompressFigKiwiData } from './container'
 import { extractFigPageManifest, type FigPageManifestEntry } from './page-manifest'
 import { isZstdCompressed } from './protocol'
-
-export type { NodeChange } from './codec'
 
 /**
  * Deduplicates pluginData/pluginRelaunchData entries on raw NodeChange objects.
@@ -297,10 +297,6 @@ function boundedZstdDecompress(data: Uint8Array, maximum: number, label: string)
   return joinBoundedChunks(chunks, byteLength, maximum, label)
 }
 
-interface CompiledKiwiSchema {
-  decodeMessage(data: Uint8Array): unknown
-}
-
 export function parseFigKiwiContainer(
   data: Uint8Array,
   limits: FigKiwiDecodeLimits = {}
@@ -333,7 +329,7 @@ export function parseFigKiwiContainer(
   if (isZstdCompressed(compressed)) {
     dataRaw = maxDataBytes
       ? boundedZstdDecompress(compressed, maxDataBytes, 'Decompressed fig-kiwi data')
-      : zstdDecompress(compressed)
+      : decompressFigKiwiData(compressed)
   } else {
     try {
       dataRaw = maxDataBytes
@@ -350,8 +346,16 @@ export function parseFigKiwiContainer(
   if (maxDataBytes && dataRaw.byteLength > maxDataBytes) {
     throw new FigKiwiLimitError(`Decompressed fig-kiwi data exceeds the ${maxDataBytes} byte limit`)
   }
-
   return { schemaDeflated: chunks[0], dataRaw, version }
+}
+
+function isRuntimeMessage(value: unknown): value is RuntimeMessage {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    !(value instanceof Uint8Array)
+  )
 }
 
 export interface FigKiwiDecodeResult {
@@ -365,6 +369,21 @@ export interface FigKiwiDecodeResult {
 }
 
 /** Decode one raw `fig-kiwi` canvas payload. Outer `.fig` archive handling lives in `@open-pencil/fig`. */
+function scanFigPages(
+  schema: Parameters<typeof extractFigPageManifest>[0],
+  data: Uint8Array,
+  pageCallback?: (pages: FigPageManifestEntry[]) => void
+): void {
+  if (pageCallback) {
+    try {
+      const pages = extractFigPageManifest(schema, data)
+      if (pages.length > 0) pageCallback(pages)
+    } catch (error) {
+      console.warn('Failed to scan FIG page manifest; continuing with full decode:', error)
+    }
+  }
+}
+
 export function decodeFigKiwiCanvas(
   data: Uint8Array,
   limitsOrOnPages?: FigKiwiDecodeLimits | ((pages: FigPageManifestEntry[]) => void),
@@ -385,28 +404,20 @@ export function decodeFigKiwiCanvas(
     : inflateSync(payload.schemaDeflated)
   const runtimeLimits = limits === undefined ? undefined : remoteRuntimeLimits(limits)
   const schema = decodeBinarySchema(schemaBytes, runtimeLimits)
-  if (pageCallback) {
-    try {
-      const pages = extractFigPageManifest(schema, payload.dataRaw)
-      if (pages.length > 0) pageCallback(pages)
-    } catch (error) {
-      console.warn('Failed to scan FIG page manifest; continuing with full decode:', error)
-    }
-  }
   const compiled = compileSchema(
     schema,
-    {
-      limits: runtimeLimits,
-      validateDynamicSchema: runtimeLimits !== undefined
-    },
+    { limits: runtimeLimits, validateDynamicSchema: runtimeLimits !== undefined },
     headers
-  ) as CompiledKiwiSchema
-  const message = compiled.decodeMessage(payload.dataRaw) as FigmaMessage
+  )
+  scanFigPages(compiled.schema, payload.dataRaw, pageCallback)
+  if (!compiled.decodeMessage) throw new Error('The fig-kiwi schema has no Message')
+  const message = compiled.decodeMessage(payload.dataRaw)
 
-  const nodeChanges = message.nodeChanges
-  if (!nodeChanges || nodeChanges.length === 0) {
+  const records = message.nodeChanges
+  if (!Array.isArray(records) || records.length === 0) {
     throw new Error('No nodes found in .fig file')
   }
+  const nodeChanges = records as NodeChange[]
   const maxNodeChanges = checkedLimit(limits?.maxNodeChanges, 'maxNodeChanges')
   if (maxNodeChanges && nodeChanges.length > maxNodeChanges) {
     throw new FigKiwiLimitError(`.fig node changes exceed the ${maxNodeChanges} record limit`)
@@ -414,14 +425,17 @@ export function decodeFigKiwiCanvas(
 
   deduplicateNodeChangePluginData(nodeChanges)
 
-  const blobs: Uint8Array[] = (message.blobs ?? []).map((blob) =>
-    blob.bytes instanceof Uint8Array ? blob.bytes : new Uint8Array(Object.values(blob.bytes))
-  )
+  const blobs: Uint8Array[] = (Array.isArray(message.blobs) ? message.blobs : []).map((blob) => {
+    const bytes = isRuntimeMessage(blob) ? blob.bytes : undefined
+    return bytes instanceof Uint8Array ? bytes : new Uint8Array(Object.values(bytes ?? {}))
+  })
 
   return {
     nodeChanges,
     blobs,
-    objectAnimations: message.objectAnimations ?? null,
+    objectAnimations: isRuntimeMessage(message.objectAnimations)
+      ? (message.objectAnimations as FigmaObjectAnimationList)
+      : null,
     figKiwiVersion: payload.version,
     figSchemaDeflated: payload.schemaDeflated
   }

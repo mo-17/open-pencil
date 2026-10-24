@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { BUILTIN_IO_FORMATS, IORegistry, penFormat } from '@open-pencil/core/io'
 import { parsePenFile } from '@open-pencil/pen'
-import type { MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 function source(): string {
   return `${JSON.stringify(

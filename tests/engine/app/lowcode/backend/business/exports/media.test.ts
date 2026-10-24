@@ -1,11 +1,15 @@
-import { expect, test } from 'bun:test'
+import { afterAll, expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { buildPreviewProject } from '@open-pencil/compiler/build'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { businessBrowserFixture } from '../browser/helpers'
+
+afterAll(disposeOwnedEditors)
 
 for (const target of ['react', 'vue'] as const) {
   test(`${target} video template produces a static player and a separately owned NestJS bundle`, async () => {

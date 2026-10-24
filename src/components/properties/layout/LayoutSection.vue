@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { isAutoLayoutMode } from '@open-pencil/scene-graph'
-import { LayoutControlsRoot, useI18n } from '@open-pencil/vue'
+import { isGeneratedFrame } from '@open-pencil/scene-graph/generated'
+import { LAYOUT_CONTAINER_TYPES } from '@open-pencil/vue/controls/selection-layout'
+import { useI18n } from '@open-pencil/vue/i18n'
+import { LayoutControlsRoot } from '@open-pencil/vue/primitives/LayoutControls'
 
 import ClipContentControl from '@/components/properties/layout/ClipContentControl.vue'
 import FlexControls from '@/components/properties/layout/flex/FlexControls.vue'
@@ -23,10 +26,21 @@ const CONTAINER_TYPES = ['FRAME', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE', 'FOR
   <LayoutControlsRoot v-slot="ctx">
     <template v-if="ctx.node">
       <PanelSection
-        :label="CONTAINER_TYPES.includes(ctx.node.type) ? panels.autoLayout : panels.layout"
+        :label="
+          CONTAINER_TYPES.includes(ctx.node.type) && !isGeneratedFrame(ctx.node)
+            ? panels.autoLayout
+            : panels.layout
+        "
         :ui="{ actions: 'w-auto' }"
       >
-        <template v-if="CONTAINER_TYPES.includes(ctx.node.type)" #actions>
+        <template
+          v-if="
+            (LAYOUT_CONTAINER_TYPES.has(ctx.node.type) ||
+              CONTAINER_TYPES.includes(ctx.node.type)) &&
+            !isGeneratedFrame(ctx.node)
+          "
+          #actions
+        >
           <AppSwitch
             :label="panels.autoLayout"
             :model-value="isAutoLayoutMode(ctx.node.layoutMode)"

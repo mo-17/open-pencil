@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- URL/IP policy, redacted authority, and raw-body-v1 parsing share one security boundary. */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   compareReleaseTimestamps,

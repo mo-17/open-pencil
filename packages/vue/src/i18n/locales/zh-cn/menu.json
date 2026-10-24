@@ -7,11 +7,9 @@
   "text": "文本",
   "new": "新建",
   "open": "打开…",
-  "openStorageWorkspace": "打开存储工作区…",
   "openTour": "打开导览",
   "save": "保存",
   "saveAs": "另存为…",
-  "saveToStorage": "保存到存储工作区…",
   "exportSelection": "导出所选内容…",
   "autosave": "自动保存到本地文件",
   "copy": "复制",
@@ -94,5 +92,13 @@
   "exportMpxProject": "导出 Mpx 项目…",
   "resetToOrigin": "将原点 (0, 0) 定位到画布左上角",
   "clipboardToolkit": "剪贴板工具",
-  "applicationRuntimeGuide": "应用运行时指南"
+  "applicationRuntimeGuide": "应用运行时指南",
+  "copyProperties": "复制属性",
+  "pasteProperties": "粘贴属性",
+  "browseFiles": "浏览文件…",
+  "saveTo": "保存到…",
+  "showVersionHistory": "显示版本历史",
+  "saveToVersionHistory": "保存到版本历史…",
+  "saveToStorage": "保存到存储…",
+  "openStorageWorkspace": "打开存储工作区…"
 }

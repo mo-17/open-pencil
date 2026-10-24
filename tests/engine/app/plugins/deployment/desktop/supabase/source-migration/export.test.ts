@@ -17,7 +17,7 @@ import {
   type BackendApplicationSpecV1,
   type BackendReleaseProviderAuthorityV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createAppPluginStore,
@@ -37,7 +37,7 @@ import {
   type PreparedAppBackendProviderBuild
 } from '@/app/plugins/host/backend-provider'
 import type { DesktopSupabaseBackendReviewResult } from '@/app/plugins/host/deployment/desktop/supabase/backend/review'
-import { createAppDesktopSupabaseBackendReviewServiceForTestingV1 } from '@/app/plugins/host/deployment/desktop/supabase/backend/review-app'
+import { createAppDesktopSupabaseBackendReviewServiceForTestingV1 } from '@/app/plugins/host/deployment/desktop/supabase/backend/review/app'
 import type { DesktopSupabaseBackendTarget } from '@/app/plugins/host/deployment/desktop/supabase/backend/target'
 import {
   MAX_SUPABASE_SOURCE_LEDGER_IMPORT_BYTES,
@@ -46,7 +46,7 @@ import {
   DesktopSupabaseSourceMigrationExportError,
   type DesktopSupabaseSourceMigrationExportDependencies
 } from '@/app/plugins/host/deployment/desktop/supabase/source-migration/export'
-import { createAppDesktopSupabaseSourceMigrationExportService } from '@/app/plugins/host/deployment/desktop/supabase/source-migration/export-app'
+import { createAppDesktopSupabaseSourceMigrationExportService } from '@/app/plugins/host/deployment/desktop/supabase/source-migration/export/app'
 import type { SupabaseBackendReleaseReviewArtifactV1 } from '@/app/plugins/host/deployment/supabase/backend-release'
 
 const PROJECT_REF = 'enekobitnhobuiuamvqj'

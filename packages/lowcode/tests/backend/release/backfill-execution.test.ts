@@ -16,7 +16,7 @@ import {
   type BackendBackfillExecutionTrustedContextV1
 } from '#lowcode/backend/release/backfill-execution'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { backendApplicationFixture, stripeSecretCanary } from '../fixture'
 

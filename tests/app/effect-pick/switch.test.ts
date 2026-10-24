@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 
-import { exportFigFile, initCodec, parseFigFile } from '@open-pencil/core'
-import { createEditor, type Editor } from '@open-pencil/core/editor'
+import { createEditor, type Editor } from '@open-pencil/core'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import {
   EFFECT_PICK_CATALOG,
   createEffectPickModuleFrameOverrides,
@@ -9,6 +9,7 @@ import {
   resolveEffectPickModule,
   type EffectPickConfigV1
 } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
 import {

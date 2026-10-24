@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { templateRef, unrefElement } from '@vueuse/core'
 import {
+  type AcceptableValue,
   ComboboxAnchor,
   ComboboxContent,
   ComboboxInput,
@@ -9,19 +10,19 @@ import {
   ComboboxPortal,
   ComboboxRoot,
   ComboboxTrigger,
-  ComboboxVirtualizer,
   ComboboxViewport,
-  type AcceptableValue
+  ComboboxVirtualizer
 } from 'reka-ui'
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
+
+import type { FontFamilyOption } from '@open-pencil/core/text'
 
 import { useRetainedPopup } from '#vue/lifecycle/retention/popup'
 import type { FontPickerUI } from '#vue/primitives/FontPicker/types'
 import {
-  fontFamilyOptionLicenseStatus,
-  useFontPicker,
   type FontAccessController,
-  type FontFamilyOption
+  fontFamilyOptionLicenseStatus,
+  useFontPicker
 } from '#vue/primitives/FontPicker/useFontPicker'
 
 const {

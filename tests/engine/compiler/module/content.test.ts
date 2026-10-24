@@ -5,15 +5,16 @@ import { FORM_RESET_FIELD_ATTRIBUTE, type IRElement, type IRNode } from '#compil
 import { moduleContentNodes } from '#compiler/modules/content-slots'
 import { compileScript, compileTemplate, parse } from 'vue/compiler-sfc'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import {
   createModalModuleInstance,
   createTabsModuleInstance,
   resolveModalModule,
   resolveTabsModule
 } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 
 import { compositionFiles, compositionGraph } from '#tests/helpers/compiler/components/composition'
 

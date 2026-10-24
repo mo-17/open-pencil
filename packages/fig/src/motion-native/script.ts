@@ -1,4 +1,4 @@
-import { isPlainJSONObject } from '@open-pencil/scene-graph'
+import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
 
 import {
   createFigmaNativeMotionApplyRequest,

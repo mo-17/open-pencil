@@ -414,7 +414,7 @@ async function consumeControllerJournalPermit(
 ): Promise<boolean> {
   try {
     const controller =
-      await import('@/app/plugins/host/deployment/supabase/backfill/write-barrier/install-controller')
+      await import('@/app/plugins/host/deployment/supabase/backfill/write-barrier/install/controller')
     return await controller.consumeTrustedSupabaseBackfillWriteBarrierJournalPermitV1(
       context,
       expected

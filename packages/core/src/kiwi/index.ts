@@ -21,10 +21,7 @@ export {
   peekMessageType,
   createNodeChangesMessage,
   createNodeChange,
-  parseVariableId,
   type NodeChange,
-  type GUID,
-  type Color,
   type Paint,
   type Effect,
   type VariableAnyValue,
@@ -53,3 +50,6 @@ export {
   parseVarint,
   FIG_WIRE_MAGIC
 } from '@open-pencil/kiwi/fig'
+
+export { parseVariableId } from '@open-pencil/kiwi/fig'
+export type { GUID, Color } from '@open-pencil/scene-graph/primitives'

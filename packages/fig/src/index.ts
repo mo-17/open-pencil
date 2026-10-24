@@ -15,13 +15,18 @@ export {
   createFigRecordSession,
   type DocumentAssemblyOptions
 } from './document/materialize'
+export { figArchiveMetaSchema, type FigArchiveMetaJSON } from './schema'
 export {
   assertFigArchiveByteLength,
   compressFigDataSync,
+  figArchiveMetaJSON,
   parseFigBuffer,
   REMOTE_FIG_ARCHIVE_LIMITS,
-  writeFigArchive,
   type FigArchiveLimits,
+  readFigArchiveMeta,
+  renameFigArchive,
+  writeFigArchive,
+  type FigArchiveMeta,
   type FigImageEntry,
   type FigParseResult,
   type ParseFigBufferOptions,
@@ -43,6 +48,7 @@ export {
 } from './record-patch'
 export {
   extractFigThumbnailFromReader,
+  pngSize,
   type FigRangeReader,
   type FigThumbnailLimits
 } from './thumbnail'

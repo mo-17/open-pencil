@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { IS_BROWSER } from '@open-pencil/core/constants'
 
 import { createConversationHistory } from '@/app/ai/chat/history/controller'
+import { createChatSessionManager } from '@/app/ai/chat/session'
 import {
   apiKeyStatus,
   browserCredentialsRemembered,
@@ -11,8 +12,8 @@ import {
   customBaseURL,
   customModelID,
   isACPProvider,
-  isHarnessProvider,
   isConfigured,
+  isHarnessProvider,
   maxOutputTokens,
   modelID,
   providerDef,
@@ -21,7 +22,6 @@ import {
   resolveAPIKey,
   setAPIKey
 } from '@/app/ai/chat/storage'
-import { createChatSessionManager } from '@/app/ai/chat/transports'
 import { remoteMCPSettingsSnapshot } from '@/app/ai/mcp'
 import { designModelProfile, resolveAIModelRole } from '@/app/ai/models'
 import { getAISessionStore } from '@/app/ai/sessions'
@@ -29,10 +29,10 @@ import { exposeChatTransportOverride } from '@/app/browser-bridge'
 import { getActiveEditorStore } from '@/app/editor/active-store'
 import {
   pexelsKeyStatus,
-  unsplashKeyStatus,
   setPexelsKey,
+  setRememberCredentials,
   setUnsplashKey,
-  setRememberCredentials
+  unsplashKeyStatus
 } from '@/app/settings/credentials/media'
 
 export type PropertiesTab = 'design' | 'code' | 'ai' | 'lint'

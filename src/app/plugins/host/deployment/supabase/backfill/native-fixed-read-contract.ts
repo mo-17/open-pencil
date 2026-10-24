@@ -8,7 +8,11 @@ import {
   type BackendBackfillExecutionReceiptV2,
   type BackendBackfillExecutionScopeV2
 } from '@open-pencil/lowcode/backend'
-import { decodeBase64URL, digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph'
+import {
+  decodeBase64URL,
+  digestCanonicalManifest,
+  encodeBase64URL
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SUPABASE_BACKFILL_RECEIPT_ZERO_CAS_PARAMETER_ORDER,

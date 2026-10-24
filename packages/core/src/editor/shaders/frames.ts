@@ -1,17 +1,16 @@
+import type { SceneNode, SceneGraph } from '@open-pencil/scene-graph'
+import type { Size } from '@open-pencil/scene-graph/primitives'
 import {
+  contentShader,
   isShaderFrameCurrent,
   readShaderPaints,
+  shaderContentKey,
   shaderFramePixels,
   shaderOfPaint,
+  type ShaderPaint,
   shaderPresetKey,
-  shaderContentKey,
-  contentShader,
-  withShaderPaints,
-  type SceneGraph,
-  type SceneNode,
-  type ShaderPaint
-} from '@open-pencil/scene-graph'
-import type { Size } from '@open-pencil/scene-graph/primitives'
+  withShaderPaints
+} from '@open-pencil/scene-graph/shaders'
 
 import type { EditorContext, EditorOptions } from '#core/editor/types'
 

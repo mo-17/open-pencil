@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { omit } from 'es-toolkit/object'
 import { computed, effectScope, ref, shallowRef } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import {
   CAROUSEL_MODULE_LIMITS,
   CAROUSEL_STYLE_DEFAULTS,

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { reactive, toRaw } from 'vue'
 
@@ -8,7 +8,11 @@ import { composeBusinessModules } from '@/app/lowcode/backend/business/compositi
 import { addBackendEntity, removeBackendEntity } from '@/app/lowcode/backend/draft'
 import { addNestJSEntity, removeNestJSEntity } from '@/app/lowcode/backend/nestjs-draft'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { moduleInstallationFixture } from './helpers'
+
+afterAll(disposeOwnedEditors)
 
 describe('modular application draft edits', () => {
   test('deletes a custom module table through the reactive editor draft', async () => {

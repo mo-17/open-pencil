@@ -4,7 +4,7 @@ import {
   resolveCodegenTarget,
   routerForCodegenTarget,
   validateCodegenTargetFeatures
-} from '#cli/codegen-target'
+} from '#cli/codegen/target'
 import buildCommand from '#cli/commands/build'
 import compileCommand from '#cli/commands/compile'
 import deployCommand from '#cli/commands/deploy'

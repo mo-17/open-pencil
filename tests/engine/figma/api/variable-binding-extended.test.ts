@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 
-import { setInstanceOverride } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { setInstanceOverride } from '@open-pencil/scene-graph/instances/overrides'
 
 import { FigmaAPI } from '#core/figma-api/index'
 import { nodeProxyToJSON } from '#core/figma-api/serialization'
-import { SceneGraph } from '#core/index'
 
 import { getNodeOrThrow } from '#tests/helpers/assert'
 

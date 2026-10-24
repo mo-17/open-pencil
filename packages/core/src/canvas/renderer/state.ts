@@ -1,5 +1,6 @@
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
+import { NodePathCaches } from '#core/canvas/paths/cache'
 import type { SkiaRenderer } from '#core/canvas/renderer'
 import { EffectRasterCache } from '#core/canvas/renderer/effect-raster-cache'
 import { clearDecodedImageCache } from '#core/canvas/renderer/image-cache'
@@ -102,18 +103,7 @@ function clearNodePictureCache(r: SkiaRenderer): void {
 }
 
 function clearGeometryPathCaches(r: SkiaRenderer): void {
-  for (const cache of [
-    r.vectorPathCache,
-    r.vectorStrokePathCache,
-    r.vectorStrokeOutlineCache,
-    r.fillGeometryCache,
-    r.strokeGeometryCache
-  ]) {
-    for (const paths of cache.values()) {
-      for (const path of paths) path.delete()
-    }
-    cache.clear()
-  }
+  r.nodePaths.clear()
 }
 
 function clearEffectFilterCaches(r: SkiaRenderer): void {
@@ -177,11 +167,7 @@ export function withIsolatedDocumentCaches<T>(
     maskFilterCache: r.maskFilterCache,
     renderCacheGraph: r.renderCacheGraph,
     renderCachePageId: r.renderCachePageId,
-    vectorPathCache: r.vectorPathCache,
-    vectorStrokePathCache: r.vectorStrokePathCache,
-    vectorStrokeOutlineCache: r.vectorStrokeOutlineCache,
-    fillGeometryCache: r.fillGeometryCache,
-    strokeGeometryCache: r.strokeGeometryCache,
+    nodePaths: r.nodePaths,
     nodePictureCache: r.nodePictureCache,
     nodePictureCacheGenerations: r.nodePictureCacheGenerations,
     nodePictureCacheDependencies: r.nodePictureCacheDependencies,
@@ -199,11 +185,7 @@ export function withIsolatedDocumentCaches<T>(
   r.maskFilterCache = new Map()
   r.renderCacheGraph = graph
   r.renderCachePageId = pageId
-  r.vectorPathCache = new Map()
-  r.vectorStrokePathCache = new Map()
-  r.vectorStrokeOutlineCache = new Map()
-  r.fillGeometryCache = new Map()
-  r.strokeGeometryCache = new Map()
+  r.nodePaths = new NodePathCaches()
   r.nodePictureCache = new Map()
   r.nodePictureCacheGenerations = new Map()
   r.nodePictureCacheDependencies = new Map()
@@ -226,11 +208,7 @@ export function withIsolatedDocumentCaches<T>(
       r.maskFilterCache = previous.maskFilterCache
       r.renderCacheGraph = previous.renderCacheGraph
       r.renderCachePageId = previous.renderCachePageId
-      r.vectorPathCache = previous.vectorPathCache
-      r.vectorStrokePathCache = previous.vectorStrokePathCache
-      r.vectorStrokeOutlineCache = previous.vectorStrokeOutlineCache
-      r.fillGeometryCache = previous.fillGeometryCache
-      r.strokeGeometryCache = previous.strokeGeometryCache
+      r.nodePaths = previous.nodePaths
       r.nodePictureCache = previous.nodePictureCache
       r.nodePictureCacheGenerations = previous.nodePictureCacheGenerations
       r.nodePictureCacheDependencies = previous.nodePictureCacheDependencies
@@ -248,21 +226,30 @@ export function invalidateNodePicture(
   r.textPreparationCache.deleteNode(nodeId, {
     keepShaping: changedKeys !== undefined && !changesShaping(changedKeys)
   })
-  r.effectRasterCache.delete(nodeId)
-  r.effectRasterCache.deleteDependencies(nodeId)
-  for (const [ownerId, dependencyIds] of r.nodePictureCacheDependencies) {
-    if (!dependencyIds.includes(nodeId)) continue
-    r.nodePictureCache.get(ownerId)?.delete()
-    r.nodePictureCache.delete(ownerId)
-    r.nodePictureCacheGenerations.delete(ownerId)
-    r.nodePictureCacheDependencies.delete(ownerId)
+  const affected = new Set([nodeId])
+  for (const id of affected) {
+    for (const [owner, dependencies] of r.nodePictureCacheDependencies) {
+      if (dependencies.includes(id)) affected.add(owner)
+    }
   }
+  r.effectRasterCache.deleteWhere(
+    (entry, id) =>
+      affected.has(id) ||
+      entry.dependencyIds?.some((dependency) => affected.has(dependency)) === true
+  )
+  for (const id of affected) {
+    if (id === nodeId) continue
+    r.nodePictureCache.get(id)?.delete()
+    r.nodePictureCache.delete(id)
+    r.nodePictureCacheGenerations.delete(id)
+    r.nodePictureCacheDependencies.delete(id)
+  }
+  r.nodePictureCacheDependencies.delete(nodeId)
   const pic = r.nodePictureCache.get(nodeId)
   if (pic) {
     pic.delete()
     r.nodePictureCache.delete(nodeId)
     r.nodePictureCacheGenerations.delete(nodeId)
-    r.nodePictureCacheDependencies.delete(nodeId)
   }
   const subtree = r.subtreePictureCache.get(nodeId)
   if (subtree) {

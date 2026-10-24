@@ -1,6 +1,6 @@
 import { fromUint8Array } from 'js-base64'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 export function createSupabaseDigests(failed: () => never) {
   const digest = async (value: unknown): Promise<string> => {

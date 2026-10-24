@@ -3,7 +3,7 @@ import type {
   MotionKeyframe,
   MotionPathPoint,
   MotionTrack
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { defineRule } from '#core/lint/rule'
 import type { RuleContext } from '#core/lint/types'

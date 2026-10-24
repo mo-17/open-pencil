@@ -1,4 +1,5 @@
-import type { ActionDef, BackendCommandRecoveryAction, StateDef } from '@open-pencil/scene-graph'
+import type { ActionDef, StateDef } from '@open-pencil/scene-graph'
+import type { BackendCommandRecoveryAction } from '@open-pencil/scene-graph/backend-client'
 
 export function templateCommandRecoveryActions(options: {
   commandId: string

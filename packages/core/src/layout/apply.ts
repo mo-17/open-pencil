@@ -1,6 +1,7 @@
 import type { Node as YogaNode } from 'yoga-layout'
 
-import { isAutoLayoutMode, enforcedAspectRatio, type SceneNode } from '@open-pencil/scene-graph'
+import { isAutoLayoutMode, type SceneNode } from '@open-pencil/scene-graph'
+import { enforcedAspectRatio } from '@open-pencil/scene-graph/layout'
 import { layoutConstrainedChildRect } from '@open-pencil/scene-graph/resize'
 
 import { resolveModalContent } from '#core/plugins/content/modal'

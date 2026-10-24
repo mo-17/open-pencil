@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import {
   SHARED_MOTION_PRESET_LIMITS,
   type SharedMotionPresetLibraryState
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import Tip from '@/components/ui/overlay/Tip.vue'

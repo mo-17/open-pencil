@@ -1,4 +1,5 @@
-import { validateMotionSpec, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { validateMotionSpec } from '@open-pencil/scene-graph/motion'
 
 export interface MotionActionTrackOption {
   id: string

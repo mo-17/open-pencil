@@ -42,9 +42,17 @@ export const ROOT_MARKDOWN_ALLOWLIST = new Set([
   'SECURITY.md'
 ])
 export const PACKAGE_ALIASES: Record<string, string> = {
+  '#scene-graph/': 'packages/scene-graph/src/',
+  '#plugin-contracts/': 'packages/plugin-contracts/src/',
+  '#pen/': 'packages/pen/src/',
+  '#motion/': 'packages/motion/src/',
+  '#marketplace/': 'packages/marketplace/src/',
+  '#lowcode/': 'packages/lowcode/src/',
+  '#compiler/': 'packages/compiler/src/',
   '#marketplace-web/': 'packages/marketplace/web/',
   '#core/': 'packages/core/src/',
   '#core-tests/': 'packages/core/tests/',
+  '#lowcode-tests/': 'packages/lowcode/tests/',
   '#fig/': 'packages/fig/src/',
   '#fig-tests/': 'packages/fig/tests/',
   '#dom-css-tests/': 'packages/dom-css/tests/',
@@ -52,23 +60,35 @@ export const PACKAGE_ALIASES: Record<string, string> = {
   '#cli/': 'packages/cli/src/',
   '#mcp/': 'packages/mcp/src/',
   '#feedback/': 'packages/feedback/src/',
-  '#feedback-tests/': 'packages/feedback/tests/'
+  '#feedback-tests/': 'packages/feedback/tests/',
+  '#cloud/': 'packages/cloud/src/',
+  '#cloud-tests/': 'packages/cloud/tests/'
 }
 
 export const PACKAGE_ALIAS_OWNERS: Record<string, string> = {
+  '#scene-graph/': 'packages/scene-graph/',
+  '#plugin-contracts/': 'packages/plugin-contracts/',
+  '#pen/': 'packages/pen/',
+  '#motion/': 'packages/motion/',
+  '#marketplace/': 'packages/marketplace/',
+  '#lowcode/': 'packages/lowcode/',
+  '#compiler/': 'packages/compiler/',
   '#marketplace-web/': 'packages/marketplace/',
   // A package's own tests mirror its source tree, so they address it by alias rather than
   // drilling up through ../../src.
   '#core/': 'packages/core/',
   '#core-tests/': 'packages/core/tests/',
+  '#lowcode-tests/': 'packages/lowcode/tests/',
   '#fig/': 'packages/fig/',
   '#fig-tests/': 'packages/fig/tests/',
   '#dom-css-tests/': 'packages/dom-css/tests/',
   '#vue/': 'packages/vue/',
   '#cli/': 'packages/cli/',
-  '#mcp/': 'packages/mcp/src/',
+  '#mcp/': 'packages/mcp/',
   '#feedback/': 'packages/feedback/',
-  '#feedback-tests/': 'packages/feedback/tests/'
+  '#feedback-tests/': 'packages/feedback/tests/',
+  '#cloud/': 'packages/cloud/',
+  '#cloud-tests/': 'packages/cloud/tests/'
 }
 
 function normalizePath(filePath: string) {
@@ -192,8 +212,12 @@ export function createImportRule(
   }
 }
 
+/** A file's name without its test kind and extension: `email-runtime.test.ts` is `email-runtime`. */
+export function fileStem(filePath: string): string {
+  return path.basename(filePath).replace(/\.(test|spec|bench)?\.?[cm]?[tj]sx?$|\.vue$/, '')
+}
+
 export function filePrefix(filePath: string): string | null {
-  const name = path.basename(filePath).replace(/\.(test|spec|bench)?\.?[cm]?[tj]sx?$|\.vue$/, '')
-  const match = /^([a-z][a-z0-9]+)-[a-z0-9-]+$/.exec(name)
+  const match = /^([a-z][a-z0-9]+)-[a-z0-9-]+$/.exec(fileStem(filePath))
   return match?.[1] ?? null
 }

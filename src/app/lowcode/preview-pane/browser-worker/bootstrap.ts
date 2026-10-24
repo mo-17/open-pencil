@@ -7,7 +7,7 @@ import {
 } from '@/app/workers/correlation'
 
 import { BROWSER_PREVIEW_WORKER_LIMITS } from './limits'
-import { BROWSER_PREVIEW_WORKER_PROTOCOL_VERSION } from './worker-bootstrap-protocol'
+import { BROWSER_PREVIEW_WORKER_PROTOCOL_VERSION } from './worker/bootstrap-protocol'
 
 export interface BrowserPreviewWorkerRuntime {
   executeBrowserPreviewWorkerRequest(value: unknown): Promise<void>

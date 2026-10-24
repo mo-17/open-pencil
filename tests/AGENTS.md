@@ -22,13 +22,16 @@
 - Build a fixture with the owning factory (`createDefaultNode`, `colorToFill`) rather than a partial literal asserted to the type; a partial that drops a required field is exactly what the typecheck exists to catch.
 - A stand-in for an interface a test cannot build (CanvasKit, `EditorStore`) goes through `asDouble` from `#tests/helpers/doubles`, which is the one sanctioned widening; `open-pencil/no-broad-double-cast` rejects the `as unknown as` spelling.
 - In Bun tests prefer injected dependencies or scoped spies with explicit cleanup. `mock.restore()` restores spies but does not undo `mock.module()` overrides; do not assume module mocks are isolated by cleanup hooks. Read the installed runner's lifecycle and mocking docs before adding global or module-level instrumentation.
+- Large application fixtures create their editors through `createOwnedEditor` and register `afterAll(disposeOwnedEditors)` in each consuming test file, so font subscriptions cannot retain finished fixtures (`tests/helpers/editor/owned.ts`).
 - Make flaky tests deterministic; raising a timeout is never the fix. Keep package-manager invocations out of `bun test` suites; their cold start is not bounded.
+- Heavy tests are opt-in: `runsHeavyTests` is false unless `BUN_HEAVY_TESTS=true`, which only the unit test runner sets while giving each heavy file its own process, so run suites through `bun run test:unit`, `test:unit:quick`, or `bun tools/dev/unit-tests/src/run.ts <group>`; a file that parses a large fixture, or a populated `gold-preview.fig` more than once, gates it with `heavy` or `test.if(runsHeavyTests)` and is listed in `HEAVY_UNIT_TEST_PATTERNS` (`tools/dev/unit-tests/src/shards.ts`).
 
 ## Browser runs
 
 - Use the canonical `playwright.config.ts`; do not create task-specific config copies or server runners. Playwright owns Vite; the Vite automation plugin owns MCP startup and cleanup; browser fixtures own interactions, not server processes.
 - Test scripts select their server; direct Playwright commands start both servers unless `OPENPENCIL_TEST_SERVER=app|storybook|all` is set. Managed runs start the intended checkout; server reuse is opt-in for local development only, never for baseline comparisons or CI. Isolate the app URL, MCP endpoint, CORS origin, socket, and discovery path together.
-- App projects start with the first-run AI setup offer already dismissed through the shared `storageState` in `playwright.config.ts`. A spec that overrides `storageState` and loads without `?test` must keep that preference unless it tests the offer (`tests/e2e/settings/ai/setup-first-run.spec.ts`).
+- The managed app server filters inherited `VITE_` settings and uses test mode without environment files, so personal service configuration does not configure E2E fixtures (`tools/dev/dev-server/src/browser.ts`, `vite.config.ts`).
+- App projects start with the first-run AI setup offer already dismissed through the shared `storageState` in `playwright.config.ts`. A spec that overrides `storageState` and loads without `?test` must keep that preference unless it tests the offer (`tests/e2e/settings/ai/setup/first-run.spec.ts`).
 - Pixel-affecting renderer changes need committed canvas snapshots (`packages/core/AGENTS.md`, Renderer). Update only the justified affected snapshot and rerun without update mode.
 
 ## Native WebView

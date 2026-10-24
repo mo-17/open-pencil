@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, reactive, ref, watch } from 'vue'
 
-import { TEAM_MOTION_LIBRARY_LIMITS } from '@open-pencil/scene-graph'
+import { TEAM_MOTION_LIBRARY_LIMITS } from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import {

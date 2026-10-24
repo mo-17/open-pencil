@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import type { MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import { createFigmaMotionAdapterView } from '@/app/properties/figma-motion-adapter'

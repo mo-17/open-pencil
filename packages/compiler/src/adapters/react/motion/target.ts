@@ -1,7 +1,7 @@
 import type { IRMotion, IRMotionRenderTarget } from '#compiler/ir/motion'
 
-import { colorToCSS } from '@open-pencil/core/color'
 import { TRANSPARENT } from '@open-pencil/core/constants'
+import { colorToCSS } from '@open-pencil/scene-graph/color'
 
 export const VECTOR_MOTION_FILL = '--op-motion-vector-fill'
 export const VECTOR_MOTION_STROKE = '--op-motion-vector-stroke'

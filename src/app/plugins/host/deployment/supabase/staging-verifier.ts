@@ -13,7 +13,7 @@ import {
   type BackendProductionGateResultV1,
   type BackendReleaseProviderAuthorityV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { SupabaseEdgeFunctionReleaseReceipt } from './edge-function-release'
 import type { SupabaseStorageIsolationReceipt } from './storage-isolation-verifier'

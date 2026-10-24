@@ -5,13 +5,13 @@ import { shownCharacters, shownText } from '#core/text/case'
 import { fontManager } from '#core/text/fonts'
 import { requiredNodeFontFaces } from '#core/text/requirements'
 import {
-  fontCoverageDemand,
   fontCandidateCoverageText,
+  fontCoverageDemand,
   fontFaceDemand,
   fontRemoteCoverageDemand,
+  type FontResolutionDemand,
   fontResolver,
   missingGlyphOccurrences,
-  type FontResolutionDemand,
   missingGlyphsByScript
 } from '#core/text/resolver'
 
@@ -63,8 +63,8 @@ function requiredFacesReadiness(r: FontReadinessRenderer, node: SceneNode): Node
     demandFace(r, node, family, style)
     if (state === 'loaded' && fontManager.isLoaded(family)) continue
     if (state === 'failed' || state === 'exhausted') {
-      // CanvasKit can synthesize a missing slant or weight from another loaded face in the same
-      // family. Keep the text visible when an exact face (for example, Italic) is unavailable.
+      // A missing face is drawn in another loaded face of the family, as Figma draws it, and
+      // reported missing; the text stays visible when an exact face (Italic) is unavailable.
       if (fontManager.isLoaded(family)) continue
       exhausted = true
     } else {
@@ -131,7 +131,7 @@ function missingCharactersByScript(r: TextRenderer, node: SceneNode) {
 
 function observedGlyphReadiness(r: TextRenderer, node: SceneNode): NodeFontReadiness {
   const missing = missingCharactersByScript(r, node)
-  if (missing.byScript.size === 0) return missing.missingCount > 0 ? 'exhausted' : 'ready'
+  if (missing.byScript.size === 0) return missing.missingCount > 0 ? 'substituted' : 'ready'
 
   let pending = false
   let exhausted = false
@@ -159,7 +159,9 @@ function observedGlyphReadiness(r: TextRenderer, node: SceneNode): NodeFontReadi
     }
   }
   if (pending) return 'pending'
-  return exhausted ? 'exhausted' : 'ready'
+  // Once no fallback is left for a character, the text draws with the fonts it has, the font's
+  // missing-glyph box standing in for that character, rather than not at all.
+  return exhausted ? 'substituted' : 'ready'
 }
 
 export function canObserveFontReadiness(r: FontReadinessRenderer): r is TextRenderer {

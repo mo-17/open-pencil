@@ -4,7 +4,8 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { stripNavigateForSinglePage } from '@open-pencil/compiler/adapters/react/ir-walk'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRNode } from '@open-pencil/compiler/ir/types'
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 /**
  * Phase 2 §2 step 5 — cross-walker regression (§9.9 checklist experience A).
@@ -92,7 +93,7 @@ describe('cross-walker — setVariable + docState binding survive every walker',
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'cross-walker-singlepage' })
+      options: withDefaults({ devMode: false, packageName: 'cross-walker-singlepage' })
     })
 
     const app = out.files.get('src/App.tsx') as string
@@ -120,7 +121,7 @@ describe('cross-walker — setVariable + docState binding survive every walker',
     const out = compile({
       graph,
       pageIds: [pageId, about.id],
-      options: withDefaults({ packageName: 'cross-walker-multipage' })
+      options: withDefaults({ devMode: false, packageName: 'cross-walker-multipage' })
     })
 
     const home = out.files.get('src/pages/index.tsx') as string

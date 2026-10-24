@@ -3,13 +3,21 @@ export { ByteBuffer } from './bb'
 export { KIWI_RUNTIME_LIMITS, type KiwiRuntimeLimits } from './limits'
 export {
   compileSchemaRuntime as compileSchema,
+  compileSchemaTables,
   decodeWhole,
+  type CompileSchemaOptions,
+  TYPE,
+  type CompiledDefinition,
+  type CompiledField,
+  type CompiledSchema,
   type HeaderFields,
-  type CompileSchemaOptions
+  type RuntimeCodec,
+  type RuntimeMessage,
+  type RuntimeValue,
+  type TypeCode
 } from './interpreter'
 export { decodeBinarySchema, encodeBinarySchema } from './binary'
 export { parseSchema } from './parser'
-export { createSchemaSkipper, type SchemaSkipper } from './skip'
 export {
   validateSchema,
   validateDynamicSchema,

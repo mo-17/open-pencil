@@ -4,11 +4,8 @@ import {
   LOWCODE_APPLICATION_PLUGIN_KEY,
   resolveLowcodeApplicationPages
 } from '@open-pencil/lowcode'
-import {
-  SceneGraph,
-  remapNodeApplicationReferences,
-  type LowcodeApplicationV1
-} from '@open-pencil/scene-graph'
+import { SceneGraph, type LowcodeApplicationV1 } from '@open-pencil/scene-graph'
+import { remapNodeApplicationReferences } from '@open-pencil/scene-graph/copy'
 
 import { expectDefined } from '#tests/helpers/assert'
 

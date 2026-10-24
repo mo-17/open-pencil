@@ -18,7 +18,8 @@ export function restoreReaderMetadata(
   // The reader supplies first-hydrated receivers; Motion and other references keep their
   // existing full-map late resolution when another page arrives.
   graph.remapClonedNodeReferences(sources, 'copy', {
-    applicationReferenceNodeIds: newSourceNodeIds
+    applicationReferenceNodeIds: newSourceNodeIds,
+    requireCompleteApplicationReferences: true
   })
   const byId = new Map(
     records.flatMap((record) => (record.guid ? [[guidToString(record.guid), record] as const] : []))

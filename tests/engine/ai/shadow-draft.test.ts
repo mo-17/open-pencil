@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
+import { createEditor } from '@open-pencil/core'
 import {
   AI_VISUAL_COMPARE_VIEWPORTS,
   commitAIShadowDraft,
@@ -9,7 +10,6 @@ import {
   sealAIShadowDraft,
   type AIVisualArtifact
 } from '@open-pencil/core/ai-draft'
-import { createEditor } from '@open-pencil/core/editor'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 function setup() {

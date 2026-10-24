@@ -2,7 +2,7 @@ import type {
   GeneratedEffectParams,
   GeneratedEffectPreset,
   GeneratedEffectSpecV1
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 const WHITE = { r: 1, g: 1, b: 1, a: 1 } as const
 

@@ -15,7 +15,7 @@ import {
   MotionIssueValidationError,
   normalizedMotionText,
   parseMotionSourceReference
-} from './validation-helpers'
+} from './validation/helpers'
 
 export const SHARED_MOTION_PRESET_MANIFEST_FORMAT = 'openpencil-shared-motion-presets' as const
 export const SHARED_MOTION_PRESET_MANIFEST_SCHEMA_VERSION = 1 as const

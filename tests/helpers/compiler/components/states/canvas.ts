@@ -21,7 +21,7 @@ export async function openComponentStateCanvas(
     family === 'rich-text'
       ? `richTextTypographyGraph(${JSON.stringify(locale)})`
       : `componentStateGraph(${JSON.stringify(family)},${JSON.stringify(locale)})`
-  const source = `import {componentStateGraph,richTextTypographyGraph} from './tests/helpers/compiler/components/states/fixture';import {initCodec} from '@open-pencil/core/kiwi';import {exportFigFile} from '@open-pencil/core/io/formats/fig';await initCodec();const {graph}=${makeGraph};process.stdout.write(Buffer.from(await exportFigFile(graph)).toString('base64'));`
+  const source = `import {componentStateGraph,richTextTypographyGraph} from './tests/helpers/compiler/components/states/fixture';import {initCodec} from '@open-pencil/kiwi/fig/codec';import {exportFigFile} from '@open-pencil/core/io/formats/fig';await initCodec();const {graph}=${makeGraph};process.stdout.write(Buffer.from(await exportFigFile(graph)).toString('base64'));`
   const bytes = Buffer.from(
     toUint8Array(
       execFileSync('bun', ['-e', source], {

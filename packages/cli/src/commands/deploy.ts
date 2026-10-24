@@ -26,7 +26,7 @@ import { hasCLIBackendProviderDeclaration } from '#cli/backend-provider-document
 import { BackendProviderInput, backendProviderDispatchDigest } from '#cli/backend-provider-input'
 import { loadAndCompile, resolveBuildEnv } from '#cli/codegen'
 import type { CodegenDependencies } from '#cli/codegen'
-import { codegenTargetArgs, resolveCodegenTarget } from '#cli/codegen-target'
+import { codegenTargetArgs, resolveCodegenTarget } from '#cli/codegen/target'
 import { withCompilerBuildRoot } from '#cli/compiler-build-root'
 import { bold, dim, ok, printError } from '#cli/format'
 import { i18nArgs, resolveI18nFlags } from '#cli/i18n-args'

@@ -1,18 +1,15 @@
 import { mkdir, stat } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 
-import { DEFAULT_DOCS_LOCALE, resolveDocsBuildLocales } from '#docs-config/locale-constants'
 import { FEATURE_KINDS } from '#docs-config/theme/landing/content/features'
 import {
   POSTER_CAPTURE_PARAM,
-  POSTER_LAYOUTS,
-  POSTER_THEMES,
+  type PosterLayout,
   posterParts,
   posterPath,
-  type PosterLayout,
   type PosterTarget
 } from '#docs-config/theme/landing/posters'
-import { chromium, type Browser } from '@playwright/test'
+import { type Browser, chromium } from '@playwright/test'
 import sharp from 'sharp'
 
 /**
@@ -96,35 +93,19 @@ async function capturePage(browser: Browser, origin: string, target: PosterTarge
   }
 }
 
-/** The built locale set, in every supported capture theme and layout. */
-export function posterTargets(
-  fingerprint: string,
-  configuredLocales: string | undefined
-): PosterTarget[] {
-  const locales = resolveDocsBuildLocales(configuredLocales).map((locale) =>
-    locale === DEFAULT_DOCS_LOCALE ? 'root' : locale
-  )
-  return locales.flatMap((locale) =>
-    POSTER_THEMES.flatMap((theme) =>
-      POSTER_LAYOUTS.map((layout) => ({ fingerprint, locale, theme, layout }))
-    )
-  )
-}
-
 /**
- * Captures every stage of every landing page in each theme and layout from the built site in
- * `dist`, writing WebP stills under `out` at their poster paths.
+ * Captures every stage of the `targets` landing pages from the built site in `dist`, writing
+ * WebP stills under `out` at their poster paths.
  */
 export async function capturePosters({
   dist,
   out,
-  fingerprint
+  targets
 }: {
   dist: string
   out: string
-  fingerprint: string
+  targets: PosterTarget[]
 }): Promise<number> {
-  const targets = posterTargets(fingerprint, process.env.DOCS_LOCALES)
   const server = serveSite(dist)
   let browser: Browser | null = null
   try {

@@ -1,13 +1,17 @@
 import { describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { SceneGraph } from '@open-pencil/core'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 function compileApp(graph: SceneGraph, pageId: string, uiKit?: 'shadcn'): string {
   const out = compile({
     graph,
     pageIds: [pageId],
-    options: withDefaults({ packageName: 'options-source', ...(uiKit ? { uiKit } : {}) })
+    options: withDefaults({
+      devMode: false,
+      packageName: 'options-source',
+      ...(uiKit ? { uiKit } : {})
+    })
   })
   return out.files.get('src/App.tsx') as string
 }
@@ -151,7 +155,7 @@ describe('compile — dynamic control options (Phase 4 §17.4)', () => {
     const output = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'safe-options-source' })
+      options: withDefaults({ devMode: false, packageName: 'safe-options-source' })
     })
     const app = output.files.get('src/App.tsx') as string
 

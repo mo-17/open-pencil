@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef } from '@open-pencil/scene-graph'
 

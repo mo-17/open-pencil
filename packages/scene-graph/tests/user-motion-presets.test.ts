@@ -18,7 +18,7 @@ import {
   validateUserMotionPresetLibrary,
   type MotionSpec,
   type UserMotionPreset
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 function portableMotion(delayMs = 0): MotionSpec {
   return {

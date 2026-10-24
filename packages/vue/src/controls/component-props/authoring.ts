@@ -1,11 +1,12 @@
 import { uniqBy } from 'es-toolkit/array'
 import { computed, type ComputedRef } from 'vue'
 
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 
 export type ComponentPropertyAuthoringContext = ReturnType<Editor['getComponentPropertyAuthoring']>
 
-import { instanceExposureIssue, type ComponentPropertyType } from '@open-pencil/scene-graph'
+import type { ComponentPropertyType } from '@open-pencil/scene-graph'
+import { instanceExposureIssue } from '@open-pencil/scene-graph/components'
 
 import { useEditor } from '#vue/editor/context'
 import { useSceneComputed } from '#vue/internal/scene-computed/use'

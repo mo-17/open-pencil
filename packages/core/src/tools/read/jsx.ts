@@ -3,8 +3,7 @@ import * as v from 'valibot'
 import { sceneNodeToJSX } from '@open-pencil/design-jsx'
 
 import { jsxPatch } from '#core/tools/analyze/diff/jsx'
-import { nodeIdInput, nodeComparisonInput } from '#core/tools/input'
-import { defineTool } from '#core/tools/schema'
+import { nodeIdInputSchema, nodeComparisonInputSchema, defineTool } from '#core/tools/schema'
 
 const MAX_JSX_LENGTH = 12_000
 
@@ -14,7 +13,7 @@ export const getJSX = defineTool({
     'Get a structural JSX projection of a node and its children using the render tool syntax. It preserves visible hierarchy, layout, appearance, real lowcode control tags, and interactiveProps, but intentionally omits lowcode behavior fields such as bindings, events, stateOverrides, and renderCondition. Use read_lowcode_node to inspect those fields and update_lowcode_node to write them; use .fig for full semantic persistence.',
   execution: { kind: 'sync', mutation: 'none' },
   input: v.strictObject({
-    id: nodeIdInput,
+    id: nodeIdInputSchema,
     path: v.optional(
       v.pipe(
         v.string(),
@@ -46,7 +45,7 @@ export const diffJSX = defineTool({
   description:
     'Structural diff between two nodes in JSX format. Shows added/removed children, changed props.',
   execution: { kind: 'sync', mutation: 'none' },
-  input: nodeComparisonInput,
+  input: nodeComparisonInputSchema,
   execute: (figma, { from, to }) => {
     const fromNode = figma.getNodeById(from)
     if (!fromNode) return { error: `Node "${from}" not found` }

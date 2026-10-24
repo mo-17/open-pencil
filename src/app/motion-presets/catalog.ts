@@ -5,7 +5,7 @@ import {
   type SharedMotionPresetLibraryState,
   type UserMotionPreset,
   type UserMotionPresetLibrary
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   builtinMotionPresetKey,

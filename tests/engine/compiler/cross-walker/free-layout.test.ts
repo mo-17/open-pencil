@@ -1,14 +1,9 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import {
-  exportFigFile,
-  initCodec,
-  isAutoLayoutMode,
-  parseFigFile,
-  SceneGraph,
-  type LayoutMode
-} from '@open-pencil/core'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { isAutoLayoutMode, SceneGraph, type LayoutMode } from '@open-pencil/scene-graph'
 
 /**
  * Phase 2 §6 step 4 — cross-walker regression (经验 A).

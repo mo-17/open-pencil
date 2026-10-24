@@ -54,5 +54,10 @@
   "dependencies": {
     "es-toolkit": "^1.52.0",
     "js-base64": "^3.9.3"
+  },
+  "imports": {
+    "#plugin-contracts/*": "./src/*.ts",
+    "#plugin-contracts/marketplace/parse": "./src/marketplace/parse/index.ts",
+    "#plugin-contracts/backend/contract": "./src/backend/contract/index.ts"
   }
 }

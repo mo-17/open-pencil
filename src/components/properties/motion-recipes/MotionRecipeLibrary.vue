@@ -4,7 +4,7 @@ import { computed, useTemplateRef } from 'vue'
 import {
   MOTION_RECIPE_LIBRARY_LIMITS,
   type MotionRecipeMergePolicy
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { isTauri } from '@/app/tauri/env'
 import Tip from '@/components/ui/overlay/Tip.vue'

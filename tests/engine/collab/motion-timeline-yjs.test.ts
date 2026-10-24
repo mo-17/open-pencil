@@ -7,7 +7,7 @@ import {
   ensureMotionTimelineIds,
   validateMotionSpec,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   clearMotionSpecYMap,
@@ -20,7 +20,7 @@ import {
   syncMotionSpecToYMap
 } from '@/app/collab/motion-timeline-yjs'
 
-import { advancedMotionSpec } from '#tests/helpers/motion-v3-advanced'
+import { advancedMotionSpec } from '#tests/helpers/motion/v3-advanced'
 
 function source(): MotionSpec {
   return {

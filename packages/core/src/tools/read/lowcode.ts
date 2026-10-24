@@ -1,5 +1,4 @@
 import { validateServerWorkflows } from '@open-pencil/lowcode'
-import { cloneMotionSpec } from '@open-pencil/scene-graph'
 import type {
   ActionDef,
   AnalyticsConfig,
@@ -9,7 +8,6 @@ import type {
   LowcodeHeadMetadata,
   LayoutMode,
   LowcodeTranslations,
-  MotionSpec,
   ServerWorkflowDef,
   SeoMetadata,
   StateDef,
@@ -17,6 +15,8 @@ import type {
   SupabaseConfig,
   WorkflowDef
 } from '@open-pencil/scene-graph'
+import { cloneMotionSpec } from '@open-pencil/scene-graph/motion'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 /**
  * Phase 3 §3 step 2 — lowcode read tools.

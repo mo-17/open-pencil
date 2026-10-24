@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
 
+import { SkiaRenderer } from '@open-pencil/core/canvas'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { initCanvasKit } from '#cli/headless'
 import { buildParagraph } from '#core/canvas/text'
-import { SkiaRenderer } from '#core/index'
 import { fontManager } from '#core/text/fonts'
 import { fontFaceDemand, fontResolver, missingGlyphCharacters } from '#core/text/resolver'
 

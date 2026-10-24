@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, spyOn, test } from 'bun:test'
 
 import * as v from 'valibot'
 
-import { exportFigFile, initCodec, parseFigFile, SceneGraph } from '@open-pencil/core'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import {
   decodeFigmaMotionSharedEnvelope,
   decodeFigmaMotionSharedPayload,
@@ -11,15 +11,19 @@ import {
   FIGMA_MOTION_SHARED_NAMESPACE,
   parseFigBuffer
 } from '@open-pencil/fig'
-import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { PluginDataEntry, SceneNode } from '@open-pencil/scene-graph'
 import {
   createMotionPreset,
   type MotionSceneSpec,
-  type MotionSpec,
-  type PluginDataEntry,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type MotionSpec
+} from '@open-pencil/scene-graph/motion'
+import {
+  OPEN_PENCIL_PLUGIN_ID,
+  OPEN_PENCIL_PLUGIN_DATA
+} from '@open-pencil/scene-graph/plugin-data'
 
 import {
   extractLowcodeAndPluginData,
@@ -30,7 +34,7 @@ import {
 } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
 
 import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
-import { advancedMotionSpec } from '#tests/helpers/motion-v3-advanced'
+import { advancedMotionSpec } from '#tests/helpers/motion/v3-advanced'
 
 const validMotion = (): MotionSpec =>
   createMotionPreset('slide-up', {
@@ -571,7 +575,13 @@ describe('MotionSpec pluginData persistence', () => {
     const g1Root = g1.getNode(g1.rootId)
     const g1Page = g1.getPages()[0]
     expect(g1Root?.motion).toBeUndefined()
-    expect(g1Root?.pluginData).toEqual([documentMalformed])
+    expect(
+      g1Root?.pluginData?.filter(
+        (entry) =>
+          entry.pluginId !== OPEN_PENCIL_PLUGIN_ID ||
+          entry.key !== OPEN_PENCIL_PLUGIN_DATA.documentId.key
+      )
+    ).toEqual([documentMalformed])
     expect(g1Page.motion).toBeUndefined()
     expect(g1Page.pluginData).toEqual([canvasFuture])
 
@@ -579,7 +589,13 @@ describe('MotionSpec pluginData persistence', () => {
     const g2Root = g2.getNode(g2.rootId)
     const g2Page = g2.getPages()[0]
     expect(g2Root?.motion).toBeUndefined()
-    expect(g2Root?.pluginData).toEqual([documentMalformed])
+    expect(
+      g2Root?.pluginData?.filter(
+        (entry) =>
+          entry.pluginId !== OPEN_PENCIL_PLUGIN_ID ||
+          entry.key !== OPEN_PENCIL_PLUGIN_DATA.documentId.key
+      )
+    ).toEqual([documentMalformed])
     expect(g2Page.motion).toBeUndefined()
     expect(g2Page.pluginData).toEqual([canvasFuture])
   })

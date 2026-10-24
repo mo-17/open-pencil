@@ -1,19 +1,16 @@
-import { difference, uniq } from 'es-toolkit/array'
+import { uniq } from 'es-toolkit/array'
 
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
 import { throwIfAborted, yieldToHost } from './async-work'
+import { elementProps, elementSchema } from './elements'
+import { ENUM_PROPS } from './enums'
 import * as React from './mini-react'
-import { renderRoots, renderTree, componentPropNames, type RenderResult } from './renderer'
+import { componentPropNames, type RenderResult, renderRoots, renderTree } from './renderer'
 import { parseSafeDesignJSX } from './safe-render'
-import {
-  DESIGN_JSX_PARAGRAPH_PROPERTY_NAMES,
-  DESIGN_JSX_SPAN_PROPERTY_NAMES,
-  DESIGN_JSX_SUPPORTED_PROPERTY_NAMES,
-  DESIGN_JSX_TEXT_PARAGRAPH_PROPERTY_NAMES
-} from './schema'
+import { elementPropWarnings } from './schema'
 import type { DesignJSXServices } from './services'
-import { PARAGRAPH, SPAN, TEXT_CONTENT_NAMES } from './text-content'
+import { TEXT_CONTENT_NAMES } from './text-content'
 import { isTreeNode, resolveToTreeAsync, type TreeNode } from './tree'
 import type { RenderOptions as RenderJSXOptions } from './types'
 
@@ -21,24 +18,6 @@ const JSX_RENDER_ABORT_MESSAGE = 'JSX render cancelled'
 
 function stripHTMLComments(jsxString: string): string {
   return jsxString.replace(/<!--[\s\S]*?-->/g, '')
-}
-
-// Paragraph props describe a paragraph of a text, never a layer, unless a text sets them too.
-const LAYER_PROPS = new Set<string>(
-  difference(
-    DESIGN_JSX_SUPPORTED_PROPERTY_NAMES,
-    difference(DESIGN_JSX_PARAGRAPH_PROPERTY_NAMES, DESIGN_JSX_TEXT_PARAGRAPH_PROPERTY_NAMES)
-  )
-)
-const SVG_ROOT_PROPS = new Set([...LAYER_PROPS, 'viewBox', 'body'])
-const PARAGRAPH_PROPS = new Set<string>(['key', ...DESIGN_JSX_PARAGRAPH_PROPERTY_NAMES])
-const SPAN_PROPS = new Set<string>(['key', ...DESIGN_JSX_SPAN_PROPERTY_NAMES])
-
-function supportedProps(type: string): ReadonlySet<string> {
-  if (type === 'svg') return SVG_ROOT_PROPS
-  if (type === SPAN) return SPAN_PROPS
-  if (type === PARAGRAPH) return PARAGRAPH_PROPS
-  return LAYER_PROPS
 }
 
 async function unsupportedPropWarnings(
@@ -53,13 +32,27 @@ async function unsupportedPropWarnings(
     throwIfAborted(signal, JSX_RENDER_ABORT_MESSAGE)
     const current = pending.pop()
     if (!current) continue
-    const supported = supportedProps(current.type)
+    const supported = elementProps(current.type)
+    const schema = elementSchema(current.type)
+    if (schema)
+      warnings.push(
+        ...elementPropWarnings(
+          schema,
+          current.props,
+          TEXT_CONTENT_NAMES[current.type] ?? current.type
+        )
+      )
     const properties = componentPropNames(graph, current.props)
-    for (const key of Object.keys(current.props)) {
+    for (const [key, value] of Object.entries(current.props)) {
       if (!supported.has(key) && !properties.includes(key)) {
         const element = TEXT_CONTENT_NAMES[current.type] ?? current.type
         warnings.push(`Unsupported prop "${key}" on <${element}> is ignored.`)
       }
+      const values = ENUM_PROPS[key]
+      if (values && typeof value === 'string' && values.parse(value) === undefined)
+        warnings.push(
+          `Unknown ${key} "${value}" on <${current.type}> is ignored; expected ${values.names.join(', ')}.`
+        )
     }
 
     // SVG descendants are parsed as markup by renderSVGNode rather than as
@@ -110,12 +103,15 @@ async function renderJSX<Artwork>(
   }
 
   const results = await renderRoots(services, graph, tree, options)
-  // Read component properties after rendering their definitions. Preserve metadata preflight warnings.
+  // After rendering, so an instance's component set drawn in the same JSX names its variants.
+  // A helper called in a loop reports each ignored option once.
+  // Prop warnings come first, then the render's own, such as a connector end naming no layer.
   const warnings = uniq([
+    ...(await unsupportedPropWarnings(graph, tree, options?.signal)),
     ...helperWarnings,
-    ...(await unsupportedPropWarnings(graph, tree, options?.signal))
+    ...(results[0].warnings ?? [])
   ])
-  if (warnings.length) results[0].warnings = uniq([...(results[0].warnings ?? []), ...warnings])
+  if (warnings.length > 0) results[0].warnings = warnings
   return results
 }
 

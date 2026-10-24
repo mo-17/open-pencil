@@ -1,8 +1,12 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { expect as browserExpect } from '@playwright/test'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { finishBusinessRequest, submitBusinessAction, withBusinessBrowser } from './session/helpers'
+
+afterAll(disposeOwnedEditors)
 
 const articleId = '00000000-0000-4000-8000-000000000100'
 const recordedAt = '2026-09-14T00:00:00.000Z'

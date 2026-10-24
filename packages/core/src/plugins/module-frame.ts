@@ -1,4 +1,5 @@
-import type { ModuleInstanceV1, SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
 interface ModuleFrameOptions {

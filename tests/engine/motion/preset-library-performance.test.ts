@@ -10,7 +10,7 @@ import {
   type MotionSpec,
   type UserMotionPresetCategory,
   type UserMotionPresetLibrary
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { createEditorStore } from '@/app/editor/session'
 import { applyMotionPreset } from '@/app/properties/motion'

@@ -1,12 +1,12 @@
+import type { DocumentStateDef } from '@open-pencil/scene-graph'
 import type {
   BackendAuthAction,
   BackendCommandAction,
   BackendCommandRecoveryAction,
   BackendListQueryBinding,
   BackendRequestAction,
-  BackendResourceDataSource,
-  DocumentStateDef
-} from '@open-pencil/scene-graph'
+  BackendResourceDataSource
+} from '@open-pencil/scene-graph/backend-client'
 
 import type {
   BackendApplicationSpecV1,

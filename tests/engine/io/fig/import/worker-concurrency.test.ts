@@ -31,6 +31,8 @@ test('FIG workers obey a bounded dynamic global concurrency gate', async () => {
     assert.equal(figParseWorkerConcurrencyForDeviceMemory(Number.POSITIVE_INFINITY), 1)
 
     const workers = []
+    const started = []
+    const workersReady = (count) => workers.length >= count ? Promise.resolve() : new Promise((resolve) => started.push([count, resolve]))
     class ControlledWorker {
       onmessage = null
       onmessageerror = null
@@ -39,6 +41,7 @@ test('FIG workers obey a bounded dynamic global concurrency gate', async () => {
 
       constructor() {
         workers.push(this)
+        for (const [count, resolve] of started) if (workers.length >= count) resolve()
       }
 
       postMessage(message, transfer) {
@@ -59,15 +62,18 @@ test('FIG workers obey a bounded dynamic global concurrency gate', async () => {
     const first = parseFigFile(new ArrayBuffer(8)).catch((error) => error)
     const second = parseFigFile(new ArrayBuffer(8)).catch((error) => error)
 
+    await workersReady(1)
     assert.equal(workers.length, 1)
     assert.deepEqual(figParseWorkerQueueState(), { concurrency: 1, active: 1, pending: 1 })
 
     setFigParseWorkerConcurrency(2)
+    await workersReady(2)
     assert.equal(workers.length, 2)
     assert.deepEqual(figParseWorkerQueueState(), { concurrency: 2, active: 2, pending: 0 })
 
     setFigParseWorkerConcurrency(1)
     const third = parseFigFile(new ArrayBuffer(8)).catch((error) => error)
+    await Promise.resolve()
     assert.equal(workers.length, 2)
     assert.equal(workers[0].terminated, false)
     assert.equal(workers[1].terminated, false)
@@ -82,6 +88,7 @@ test('FIG workers obey a bounded dynamic global concurrency gate', async () => {
 
     workers[1].fail()
     assert.match((await second).message, /input buffer was transferred/)
+    await workersReady(3)
     assert.equal(workers.length, 3)
     assert.equal(workers[2].terminated, false)
     assert.deepEqual(figParseWorkerQueueState(), { concurrency: 1, active: 1, pending: 0 })

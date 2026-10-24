@@ -1,5 +1,5 @@
-import { parseColor } from '@open-pencil/core/color'
 import type { VariableValue } from '@open-pencil/scene-graph'
+import { parseColor } from '@open-pencil/scene-graph/color'
 
 export type DesignPresetId = 'business' | 'soft' | 'contrast'
 

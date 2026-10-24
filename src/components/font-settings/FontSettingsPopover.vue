@@ -2,9 +2,13 @@
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import { onMounted } from 'vue'
 
-import { WEB_FONT_PROVIDER_IDS, WEB_FONT_PROVIDER_LABELS } from '@open-pencil/core/text'
-import type { WebFontProviderId } from '@open-pencil/core/text'
-import { useI18n, useRetainedPopup } from '@open-pencil/vue'
+import {
+  WEB_FONT_PROVIDER_IDS,
+  WEB_FONT_PROVIDER_LABELS,
+  type WebFontProviderId
+} from '@open-pencil/core/text'
+import { useI18n } from '@open-pencil/vue/i18n'
+import { useRetainedPopup } from '@open-pencil/vue/lifecycle/retention'
 
 import { isOnlineFontProviderAvailable } from '@/app/editor/fonts'
 import { isTauri } from '@/app/tauri/env'

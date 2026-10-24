@@ -2,8 +2,8 @@
 import { RadioGroupItem, RadioGroupRoot } from 'reka-ui'
 import { computed, ref, watch } from 'vue'
 
-import { colorToHex } from '@open-pencil/core/color'
 import type { VariableCollection, VariableValue } from '@open-pencil/scene-graph'
+import { colorToHex } from '@open-pencil/scene-graph/color'
 import { useCommonMessages, useEditor, useVariableMessages } from '@open-pencil/vue'
 
 import {

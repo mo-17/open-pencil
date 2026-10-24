@@ -4,7 +4,7 @@ import { generatePath } from 'react-router-dom'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
-import { SceneGraph } from '@open-pencil/core'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 /**
  * Phase 4 §16.1 — dynamic routing: a page may declare a `lowcodeRoutePattern`

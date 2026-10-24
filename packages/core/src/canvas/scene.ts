@@ -1,37 +1,39 @@
-/* eslint-disable max-lines -- scene dispatch stays together while shape domains live in sibling modules */
 import type { Canvas, Path } from 'canvaskit-wasm'
 
 import {
   MOTION_VISUAL_IDENTITY,
-  projectMotionAdvancedChannels,
-  type MotionVisualState
+  type MotionVisualState,
+  projectMotionAdvancedChannels
 } from '@open-pencil/motion'
-import {
-  shaderContentNode,
-  type SceneNode,
-  type SceneGraph,
-  type Fill
-} from '@open-pencil/scene-graph'
-import type { ArrowEndpoint } from '@open-pencil/scene-graph/arrow-caps'
+import type { Fill, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   arrowCapOverflow,
   collectArrowEndpoints,
-  lineArrowEndpoints
+  hasTrimmedShaft,
+  trimArrowShafts
 } from '@open-pencil/scene-graph/arrow-caps'
 import { polygonVertices } from '@open-pencil/scene-graph/geometry'
 import Matrix from '@open-pencil/scene-graph/matrix'
 import type { Color, Rect } from '@open-pencil/scene-graph/primitives'
+import { shaderContentNode } from '@open-pencil/scene-graph/shaders'
 
 import { DEFAULT_SHADOW_COLOR, TRANSPARENT } from '#core/constants'
 import { createSceneGeometry, nodeOrientationMatrix, projectedNode } from '#core/geometry'
 import { modalHidesContent } from '#core/plugins/content/modal'
 import { resolveTabsContent } from '#core/plugins/content/tabs'
-import { tabsPreviewNode } from '#core/plugins/content/tabs-preview'
+import { tabsPreviewNode } from '#core/plugins/content/tabs/preview'
 import { shownText } from '#core/text/case'
+import { mayHoldEmoji } from '#core/text/emoji'
 import { fontManager } from '#core/text/fonts'
-import { addStrokeRunToPath, strokeRuns, vectorNetworkToCenterlinePath } from '#core/vector'
+import {
+  addStrokeRunToPath,
+  strokeRuns,
+  vectorNetworkToCenterlinePath,
+  vectorNetworkToPath
+} from '#core/vector'
 import { evalCubic, isLineSegment, segmentToAbsolute } from '#core/vector/curve-math'
 
+/* eslint-disable max-lines -- scene dispatch stays together while shape domains live in sibling modules */
 import { figmaBlendModeToSkia, needsIsolatedBlendLayer } from './blend'
 import { renderBooleanOperation } from './boolean'
 import { renderCheckboxContent } from './checkbox'
@@ -53,7 +55,7 @@ import {
   motionTrimProjection
 } from './motion-projection'
 import { renderRadioContent } from './radio'
-import type { SkiaRenderer, RenderOverlays } from './renderer'
+import type { RenderOverlays, SkiaRenderer } from './renderer'
 import {
   canCacheEffectRaster,
   effectRasterScale,
@@ -61,17 +63,21 @@ import {
 } from './renderer/effect-raster-cache'
 import { mapVisualBounds, subtreeVisualBounds } from './renderer/visual-bounds'
 import { renderSelectContent } from './select'
-import { makeSmoothRRectPath, nodeHasRadius, nodeHasSmoothCorners } from './shapes'
+import { isolatesInnerShadows, renderLayerShadows } from './shadows'
+import { isLayerContainer } from './shadows/silhouette'
 import {
+  applyStrokeShader,
   configureStrokePaint,
   drawArrowHeads,
-  applyStrokeShader,
   drawDashedRRectWithSolidCorners,
   drawStyledRRectStroke,
   getStrokeCapEntity,
   getStrokeJoinEntity,
   normalizeDashPattern
 } from './strokes'
+import { drawLineStroke } from './strokes/line'
+import { drawOutlinedDashes } from './strokes/outlined-dashes'
+import { drawDashedRectStroke, strokeDashesByOutline, strokeSideWeights } from './strokes/sides'
 import { renderSwitchContent, withSwitchSurface } from './switch'
 import { textVerticalOffset, withTextParagraph } from './text'
 import { drawTextLayout } from './text/decorations'
@@ -79,8 +85,11 @@ import {
   canDrawSavedText,
   drawDerivedText,
   drawReflowedPathTextSilhouettes,
+  drawsSavedText,
   isReflowedPathText
 } from './text/derived'
+import { drawLaidOutEmoji, drawSavedEmoji } from './text/emoji'
+import { stickyPlaceholderNode } from './text/sticky-placeholder'
 
 function drawVisibleFills(
   r: SkiaRenderer,
@@ -701,12 +710,7 @@ function renderChildren(
     canvas.save()
     try {
       if (node.clipsContent) {
-        r.clipNodeShape(
-          canvas,
-          node,
-          r.ck.LTRBRect(0, 0, node.width, node.height),
-          nodeHasRadius(node)
-        )
+        r.clipNodeShape(canvas, node)
       }
       canvas.clipRect(
         r.ck.LTRBRect(body.x, body.y, body.x + body.width, body.y + body.height),
@@ -737,15 +741,7 @@ function renderChildren(
     node.type === 'LIST'
   if (isClippableContainer && node.clipsContent && node.childIds.length > 0) {
     canvas.save()
-    if (nodeHasSmoothCorners(node)) {
-      const clipPath = makeSmoothRRectPath(r, node)
-      canvas.clipPath(clipPath, r.ck.ClipOp.Intersect, true)
-      clipPath.delete()
-    } else if (nodeHasRadius(node)) {
-      canvas.clipRRect(r.makeRRect(node), r.ck.ClipOp.Intersect, true)
-    } else {
-      canvas.clipRect(r.ck.LTRBRect(0, 0, node.width, node.height), r.ck.ClipOp.Intersect, true)
-    }
+    r.clipNodeShape(canvas, node)
     renderChildIds(
       r,
       canvas,
@@ -940,7 +936,13 @@ export function renderNode(
   if (!authoredNode || !drawsNode(authoredNode, overlays)) return
   const node = shaderContentNode(
     graph,
-    motionLayoutNode(tabsPreviewNode(authoredNode, overlays.tabsPreview), overlays)
+    motionLayoutNode(
+      tabsPreviewNode(
+        stickyPlaceholderNode(graph, authoredNode, r.stickyPlaceholder) ?? authoredNode,
+        overlays.tabsPreview
+      ),
+      overlays
+    )
   )
 
   r._nodeCount++
@@ -985,6 +987,7 @@ export function renderNode(
 
   applyNodeTransforms(r, canvas, renderedNode, nodeId, overlays, visual)
   applyIntrinsicGeometryScale(canvas, authoredNode, renderedNode)
+  renderLayerShadows(r, canvas, graph, renderedNode, 'behind')
   renderNodeContent(r, canvas, graph, renderedNode, overlays)
   drawLayoutGrids(r, canvas, renderedNode)
   renderChildren(
@@ -1000,6 +1003,7 @@ export function renderNode(
     hasTransientTransformedAncestor ||
       hasTransientNodeTransform(authoredNode, renderedNode, nodeId, overlays, visual)
   )
+  renderLayerShadows(r, canvas, graph, renderedNode, 'front')
   drawGeneratedEffect(r, canvas, renderedNode, overlays)
 
   endNodeBlurLayer(r, canvas, hasBlurLayer)
@@ -1025,9 +1029,9 @@ function forVisibleStrokes(
   for (let index = 0; index < node.strokes.length; index++) {
     const stroke = node.strokes[index]
     if (!stroke.visible) continue
-    applyStrokeShader(r, stroke, index, node, graph)
+    const draws = applyStrokeShader(r, stroke, index, node, graph)
     try {
-      draw(stroke, r.resolveStrokeColor(stroke, index, node, graph))
+      if (draws) draw(stroke, r.resolveStrokeColor(stroke, index, node, graph))
     } finally {
       r.strokePaint.setShader(null)
       r.fillPaint.setShader(null)
@@ -1057,8 +1061,10 @@ export function renderSection(
   forVisibleStrokes(r, node, graph, (stroke, color) => {
     configureStrokePaint(r, node, stroke, color)
 
-    if (node.independentStrokeWeights) r.drawIndividualSideStrokes(canvas, node, stroke.align)
-    else r.drawRRectStrokeWithAlign(canvas, rrect, node, stroke)
+    if (node.independentStrokeWeights) r.drawIndividualSideStrokes(canvas, node, stroke)
+    else if (!drawFigmaDashes(r, canvas, node, stroke)) {
+      r.drawRRectStrokeWithAlign(canvas, rrect, node, stroke)
+    }
   })
 }
 
@@ -1071,6 +1077,8 @@ export function renderComponentSet(
   const rrect = fillRoundedBounds(r, canvas, node, graph)
   // A set without a stroke gets its dashed editing border from the overlay pass.
   forVisibleStrokes(r, node, graph, (stroke, color) => {
+    configureStrokePaint(r, node, stroke, color)
+    if (drawFigmaDashes(r, canvas, node, stroke)) return
     const dashPhase = stroke.dashPattern?.[1] ?? 0
     if (stroke.dashPattern && stroke.dashPattern.length > 0) {
       drawDashedRRectWithSolidCorners(
@@ -1089,8 +1097,24 @@ export function renderComponentSet(
   })
 }
 
+/** The effects `renderShape` draws: a container's shadows are drawn around its children instead. */
+function shapeEffects(node: SceneNode): SceneNode['effects'] {
+  const ownShadows = !isLayerContainer(node)
+  return node.effects.filter(
+    (effect) =>
+      effect.visible &&
+      (ownShadows || (effect.type !== 'DROP_SHADOW' && effect.type !== 'INNER_SHADOW'))
+  )
+}
+
+function getShadowShapeChild(node: SceneNode, graph: SceneGraph): SceneNode | undefined {
+  if (node.fills.some((fill) => fill.visible) || node.strokes.some((stroke) => stroke.visible))
+    return undefined
+  return graph.getNode(node.childIds[0])
+}
+
 function canRasterCacheEffects(node: SceneNode): boolean {
-  const visibleEffects = node.effects.filter((effect) => effect.visible)
+  const visibleEffects = shapeEffects(node)
   return (
     visibleEffects.length > 0 &&
     visibleEffects.every(
@@ -1147,7 +1171,7 @@ export function renderShape(
   const authoredNode = graph.getNode(node.id)
   const hasProjectedVectorNetwork = vectorNetworkIsProjected(node, authoredNode)
   if (hasProjectedVectorNetwork) r.invalidateVectorPath(node.id)
-  const hasEffects = node.effects.some((e) => e.visible)
+  const hasEffects = shapeEffects(node).length > 0
   const isMotionProjection = authoredNode !== node
 
   try {
@@ -1257,15 +1281,6 @@ export function renderShape(
   }
 }
 
-function getShadowShapeChild(node: SceneNode, graph: SceneGraph): SceneNode | null {
-  if (node.fills.some((f) => f.visible)) return null
-  if (node.strokes.some((stroke) => stroke.visible)) return null
-  if (node.childIds.length === 0) return null
-  const child = graph.getNode(node.childIds[0])
-  if (!child?.visible) return null
-  return child
-}
-
 function drawVectorStrokeGeometry(
   r: SkiaRenderer,
   canvas: Canvas,
@@ -1280,7 +1295,7 @@ function drawVectorStrokeGeometry(
 
 function vectorStrokePaths(r: SkiaRenderer, node: SceneNode): Path[] | null {
   if (!node.vectorNetwork) return null
-  const cached = r.vectorStrokePathCache.get(node.id)
+  const cached = r.nodePaths.vectorStroke.get(node.id)
   if (cached) return cached
 
   // A path per run, so the corners inside a run join and only its open ends take caps.
@@ -1292,8 +1307,17 @@ function vectorStrokePaths(r: SkiaRenderer, node: SceneNode): Path[] | null {
   })
 
   if (paths.length === 0) return null
-  r.vectorStrokePathCache.set(node.id, paths)
+  r.nodePaths.store(r.nodePaths.vectorStroke, node.id, paths)
   return paths
+}
+
+/** Stroke outlines are cached under `<nodeId>|…`, which `NodePathCaches.invalidate` removes. */
+function strokeOutlineKey(
+  node: SceneNode,
+  stroke: SceneNode['strokes'][0],
+  source: 'runs' | 'regions'
+): string {
+  return `${node.id}|${source}|${stroke.weight}|${stroke.cap ?? node.strokeCap}|${stroke.join ?? node.strokeJoin}|${node.strokeMiterLimit}`
 }
 
 function drawVectorPathStrokes(
@@ -1332,7 +1356,6 @@ function configureVectorStrokePaint(
   r.strokePaint.setStrokeCap(getStrokeCapEntity(r, stroke.cap ?? 'NONE'))
   r.strokePaint.setStrokeJoin(getStrokeJoinEntity(r, stroke.join ?? 'MITER'))
   r.strokePaint.setStrokeMiter(miterLimit)
-  r.strokePaint.setShader(null)
 }
 
 function drawTrimmedVectorPaths(
@@ -1408,16 +1431,43 @@ function drawVectorStrokeOutlines(
   r.fillPaint.setColor(r.ck.Color4f(color.r, color.g, color.b, color.a))
   r.fillPaint.setAlphaf(stroke.opacity)
 
-  let outlines = outlineCacheKey ? r.vectorStrokeOutlineCache.get(outlineCacheKey) : undefined
-  if (!outlines) {
-    outlines = []
-    for (const vp of vectorPaths) {
-      const outline = vp.makeStroked(strokeOpts)
-      if (outline) outlines.push(outline)
-    }
-    if (outlineCacheKey) r.vectorStrokeOutlineCache.set(outlineCacheKey, outlines)
+  const cached = outlineCacheKey ? r.nodePaths.strokeOutline.get(outlineCacheKey) : undefined
+  if (cached) {
+    for (const outline of cached) canvas.drawPath(outline, r.fillPaint)
+    return
+  }
+  const outlines: Path[] = []
+  for (const vp of vectorPaths) {
+    const outline = vp.makeStroked(strokeOpts)
+    if (outline) outlines.push(outline)
   }
   for (const outline of outlines) canvas.drawPath(outline, r.fillPaint)
+  // Drawing copies the outline, so one without a cache key is done with here.
+  if (outlineCacheKey) r.nodePaths.store(r.nodePaths.strokeOutline, outlineCacheKey, outlines)
+  else for (const outline of outlines) outline.delete()
+}
+
+/**
+ * Draws a dashed stroke on a rectangle, frame, section, or component set with Figma's dash
+ * layout, and returns false when the stroke has no dashes or has round or square dash ends on
+ * sides of their own weights, which that layout does not cover.
+ */
+function drawFigmaDashes(
+  r: SkiaRenderer,
+  canvas: Canvas,
+  node: SceneNode,
+  stroke: SceneNode['strokes'][0]
+): boolean {
+  const dash = normalizeDashPattern(stroke.dashPattern)
+  if (dash.length === 0) return false
+  if (strokeDashesByOutline(node, stroke)) {
+    drawDashedRectStroke(r, canvas, node, stroke, strokeSideWeights(node, stroke), dash)
+  } else if (node.independentStrokeWeights) {
+    return false
+  } else {
+    drawOutlinedDashes(r, canvas, node, stroke, dash)
+  }
+  return true
 }
 
 function dynamicVectorStrokePaths(
@@ -1447,22 +1497,19 @@ function drawRegularStroke(
   r: SkiaRenderer,
   canvas: Canvas,
   node: SceneNode,
-  rect: Float32Array,
-  hasRadius: boolean,
   stroke: SceneNode['strokes'][0],
   sc: Color
 ): void {
   configureStrokePaint(r, node, stroke, sc)
-  if (stroke.dashPattern && stroke.dashPattern.length > 0) {
-    r.strokePaint.setPathEffect(r.ck.PathEffect.MakeDash(stroke.dashPattern, motionDashPhase(node)))
-  } else {
-    r.strokePaint.setPathEffect(null)
-  }
+  const dash = normalizeDashPattern(stroke.dashPattern)
+  r.strokePaint.setPathEffect(
+    dash.length > 0 ? r.ck.PathEffect.MakeDash(dash, motionDashPhase(node)) : null
+  )
 
   if (node.independentStrokeWeights && r.isRectangularType(node.type)) {
-    r.drawIndividualSideStrokes(canvas, node, stroke.align)
-  } else {
-    r.drawStrokeWithAlign(canvas, node, rect, hasRadius, stroke.align)
+    r.drawIndividualSideStrokes(canvas, node, stroke)
+  } else if (!r.isRectangularType(node.type) || !drawFigmaDashes(r, canvas, node, stroke)) {
+    r.drawStrokeWithAlign(canvas, node, stroke.align)
   }
 }
 
@@ -1470,8 +1517,6 @@ function drawNodeStroke(
   r: SkiaRenderer,
   canvas: Canvas,
   node: SceneNode,
-  rect: Float32Array,
-  hasRadius: boolean,
   stroke: SceneNode['strokes'][0],
   sc: Color,
   sg: Path[] | null,
@@ -1520,17 +1565,17 @@ function drawNodeStroke(
         stroke,
         sc,
         node.strokeMiterLimit,
-        undefined,
+        strokeOutlineKey(node, stroke, 'regions'),
         motionDashPhase(node),
         node
       )
-    } else drawRegularStroke(r, canvas, node, rect, hasRadius, stroke, sc)
+    } else drawRegularStroke(r, canvas, node, stroke, sc)
     return
   }
   if (stroke.align !== 'INSIDE') {
     if (node.type === 'VECTOR' || node.type === 'TEXT') {
       drawVectorStrokeGeometry(r, canvas, sg, sc, stroke.opacity)
-    } else drawRegularStroke(r, canvas, node, rect, hasRadius, stroke, sc)
+    } else drawRegularStroke(r, canvas, node, stroke, sc)
     return
   }
 
@@ -1544,7 +1589,7 @@ function drawNodeStroke(
   if (clipPaths) {
     for (const path of clipPaths) canvas.clipPath(path, r.ck.ClipOp.Intersect, true)
   } else {
-    r.clipNodeShape(canvas, node, rect, hasRadius)
+    r.clipNodeShape(canvas, node)
   }
   drawVectorStrokeGeometry(r, canvas, sg, sc, stroke.opacity)
   canvas.restore()
@@ -1560,9 +1605,9 @@ function isPathTextWithStrokeGeometry(node: SceneNode): boolean {
 }
 
 /**
- * Draws arrow-cap heads for a stroke on the node types that carry open path
- * ends. Runs after the shaft regardless of which branch painted it, so heads
- * survive fills, non-center alignment, corner radii, and dashed shafts.
+ * Draws arrow-cap heads for a stroke on a vector's open path ends. Runs after the shaft
+ * regardless of which branch painted it, so heads survive fills, non-center alignment, corner
+ * radii, and dashed shafts.
  */
 function drawNodeArrowHeads(
   r: SkiaRenderer,
@@ -1571,13 +1616,8 @@ function drawNodeArrowHeads(
   stroke: SceneNode['strokes'][0],
   color: Color
 ): void {
-  const cap = stroke.cap ?? node.strokeCap
-  let endpoints: ArrowEndpoint[] = []
-  if (node.type === 'LINE') {
-    endpoints = lineArrowEndpoints(node.width, node.height, cap)
-  } else if (node.type === 'VECTOR' && node.vectorNetwork) {
-    endpoints = collectArrowEndpoints(node.vectorNetwork, cap)
-  }
+  if (node.type !== 'VECTOR' || !node.vectorNetwork) return
+  const endpoints = collectArrowEndpoints(node.vectorNetwork, stroke.cap ?? node.strokeCap)
   if (endpoints.length > 0) {
     drawArrowHeads(r, canvas, endpoints, stroke.weight, color, stroke.opacity)
   }
@@ -1588,13 +1628,15 @@ function paintNodeStrokes(
   canvas: Canvas,
   node: SceneNode,
   graph: SceneGraph,
-  rect: Float32Array,
-  hasRadius: boolean,
   sg: Path[] | null,
   vectorPaths: Path[] | null,
   vectorStroke: Path[] | null
 ): void {
   forVisibleStrokes(r, node, graph, (stroke, color) => {
+    if (node.type === 'LINE') {
+      drawLineStroke(r, canvas, node, stroke, color)
+      return
+    }
     if (
       stroke.dashPattern &&
       stroke.dashPattern.length > 0 &&
@@ -1602,7 +1644,7 @@ function paintNodeStrokes(
       node.vectorNetwork &&
       !motionTrimProjection(node)
     ) {
-      const centerline = vectorNetworkToCenterlinePath(r.ck, node.vectorNetwork)
+      const centerline = vectorNetworkToCenterlinePath(r.ck, node.vectorNetwork, node.cornerRadius)
       drawVectorPathStrokes(
         r,
         canvas,
@@ -1618,11 +1660,29 @@ function paintNodeStrokes(
       drawNodeArrowHeads(r, canvas, node, stroke, color)
       return
     }
-    drawNodeStroke(r, canvas, node, rect, hasRadius, stroke, color, sg, vectorPaths, vectorStroke)
+    const cap = stroke.cap ?? node.strokeCap
+    if (
+      !sg &&
+      stroke.align === 'CENTER' &&
+      node.type === 'VECTOR' &&
+      node.vectorNetwork &&
+      hasTrimmedShaft(node.vectorNetwork, cap)
+    ) {
+      // The line stops short of a triangle or equilateral head, so it is stroked from its own
+      // pulled-back copy rather than the cached paths; saved stroke geometry is already trimmed.
+      const network = trimArrowShafts(node.vectorNetwork, cap, stroke.weight)
+      const paths = vectorNetworkToPath(r.ck, network, node.cornerRadius)
+      drawVectorPathStrokes(r, canvas, paths, stroke, color, node.strokeMiterLimit)
+      for (const path of paths) path.delete()
+      drawNodeArrowHeads(r, canvas, node, stroke, color)
+      return
+    }
+    drawNodeStroke(r, canvas, node, stroke, color, sg, vectorPaths, vectorStroke)
     drawNodeArrowHeads(r, canvas, node, stroke, color)
   })
 }
 
+/** Draws a shape with its own effects: Figma puts inner shadows over fills and under strokes. */
 export function renderShapeUncached(
   r: SkiaRenderer,
   canvas: Canvas,
@@ -1644,12 +1704,19 @@ function drawShapeContent(
   node: SceneNode,
   graph: SceneGraph
 ): void {
-  const rect = r.ck.LTRBRect(0, 0, node.width, node.height)
-  const hasRadius = nodeHasRadius(node)
+  r.renderEffects(canvas, node, graph, 'behind')
+  paintShapeContent(r, canvas, node, graph, () => r.renderEffects(canvas, node, graph, 'inner'))
+  r.renderEffects(canvas, node, graph, 'front')
+}
 
-  const shadowChild = getShadowShapeChild(node, graph)
-  r.renderEffects(canvas, node, rect, hasRadius, 'behind', shadowChild)
-
+/** Draws a shape's fills and strokes without its effects; `afterFills` runs between the two. */
+export function paintShapeContent(
+  r: SkiaRenderer,
+  canvas: Canvas,
+  node: SceneNode,
+  graph: SceneGraph,
+  afterFills?: () => void
+): void {
   const sg = node.strokeGeometry.length > 0 ? r.getStrokeGeometry(node) : null
   const vectorPaths = node.type === 'VECTOR' ? r.getVectorPaths(node) : null
   const vectorStroke = node.type === 'VECTOR' ? vectorStrokePaths(r, node) : null
@@ -1657,7 +1724,7 @@ function drawShapeContent(
   const reflowedPathText = isReflowedPathText(node)
 
   if (pathTextStrokeFirst) {
-    paintNodeStrokes(r, canvas, node, graph, rect, hasRadius, sg, vectorPaths, vectorStroke)
+    paintNodeStrokes(r, canvas, node, graph, sg, vectorPaths, vectorStroke)
   }
   if (reflowedPathText) {
     forVisibleStrokes(r, node, graph, (stroke, color) =>
@@ -1665,18 +1732,28 @@ function drawShapeContent(
     )
   }
 
+  const isolated = afterFills !== undefined && isolatesInnerShadows(node)
+  if (isolated) canvas.saveLayer()
   if (!avatarOwnsFills(node) && !drawVectorMultiStyleFills(r, canvas, node, graph)) {
-    drawVisibleFills(r, node, graph, (fill) => r.drawNodeFill(canvas, node, rect, hasRadius, fill))
+    drawVisibleFills(r, node, graph, (fill) => r.drawNodeFill(canvas, node, fill))
   }
-  // Module previews are frame content. Draw them above the authored fallback
-  // fill but below authored strokes and front effects so borders and inner
-  // shadows remain visible in the editor.
+  if (node.type === 'TEXT') drawTextEmoji(r, canvas, node)
   renderModulePreview(r, canvas, node, graph)
+  afterFills?.()
+  if (isolated) canvas.restore()
 
   if (!pathTextStrokeFirst && !reflowedPathText) {
-    paintNodeStrokes(r, canvas, node, graph, rect, hasRadius, sg, vectorPaths, vectorStroke)
+    paintNodeStrokes(r, canvas, node, graph, sg, vectorPaths, vectorStroke)
   }
-  r.renderEffects(canvas, node, rect, hasRadius, 'front', shadowChild)
+  paintInteractiveContent(r, canvas, node, graph)
+}
+
+function paintInteractiveContent(
+  r: SkiaRenderer,
+  canvas: Canvas,
+  node: SceneNode,
+  graph: SceneGraph
+): void {
   if (node.type === 'BUTTON') renderButtonLabel(r, canvas, node)
   if (node.type === 'INPUT' || node.type === 'TEXTAREA')
     renderTextInputContent(r, canvas, node, graph)
@@ -1717,32 +1794,50 @@ function shouldClipTextToLayoutBox(node: SceneNode): boolean {
   )
 }
 
-function drawPathOrUnavailableText(r: SkiaRenderer, canvas: Canvas, node: SceneNode): boolean {
-  // A resolved face can shape ordinary text, but it does not apply the per-glyph
-  // placement and rotation authored by TEXT_PATH. Keep the imported/reflowed
-  // outlines authoritative whenever the node still carries path identity.
-  if ((node.textPathData != null || node.textPathBox != null) && drawDerivedText(r, canvas, node)) {
-    return true
-  }
+function drawResolvedPathText(
+  r: SkiaRenderer,
+  canvas: Canvas,
+  node: SceneNode,
+  fontReadiness: ReturnType<SkiaRenderer['nodeFontReadiness']>,
+  fill?: Fill
+): boolean {
+  return (
+    // Resolving the exact face must not replace curved glyph placement with a straight paragraph.
+    fontReadiness !== 'exhausted' &&
+    (node.textPathData != null || node.textPathBox != null) &&
+    drawDerivedText(r, canvas, node, fill)
+  )
+}
 
-  const fontReadiness = r.nodeFontReadiness(node)
-  if (fontReadiness === 'ready' || fontReadiness === 'substituted') return false
-  if (fontReadiness === 'exhausted') {
-    if (node.textPicture && r.isTextPictureCurrent(node)) {
-      const pic = r.ck.MakePicture(node.textPicture)
-      if (pic) {
-        canvas.drawPicture(pic)
-        pic.delete()
-        return true
-      }
-    }
-    drawDerivedText(r, canvas, node)
+/** Whether the text is drawn from the editor's own layout, which leaves its emoji to be drawn. */
+function drawsLaidOutText(r: SkiaRenderer, node: SceneNode): boolean {
+  if (!r.fontsLoaded || !r.fontProvider || node.textPathData !== null) return false
+  const readiness = r.nodeFontReadiness(node)
+  return readiness !== 'pending' && readiness !== 'exhausted' && mayHoldEmoji(shownText(node))
+}
+
+/**
+ * The emoji of a text, once whatever fills it has, clipped as its glyphs are: over its saved
+ * glyphs' placeholder squares, or over the blank squares the editor's layout gives them.
+ */
+function drawTextEmoji(r: SkiaRenderer, canvas: Canvas, node: SceneNode): void {
+  const saved = drawsSavedText(node)
+  if (!saved && !drawsLaidOutText(r, node)) return
+  canvas.save()
+  if (shouldClipTextToLayoutBox(node)) {
+    canvas.clipRect(r.ck.LTRBRect(0, 0, node.width, node.height), r.ck.ClipOp.Intersect, false)
   }
-  return true
+  if (saved) drawSavedEmoji(r, canvas, node)
+  else {
+    withTextParagraph(r, node, r.ck.BLACK, { halfLeading: true }, (paragraph) =>
+      drawLaidOutEmoji(r, canvas, node, paragraph, textVerticalOffset(node, paragraph.getHeight()))
+    )
+  }
+  canvas.restore()
 }
 
 function drawSavedText(r: SkiaRenderer, canvas: Canvas, node: SceneNode, fill?: Fill): boolean {
-  return canDrawSavedText(node, fill) && drawDerivedText(r, canvas, node)
+  return canDrawSavedText(node, fill) && drawDerivedText(r, canvas, node, fill)
 }
 
 export function renderText(r: SkiaRenderer, canvas: Canvas, node: SceneNode, fill?: Fill): void {
@@ -1754,7 +1849,33 @@ export function renderText(r: SkiaRenderer, canvas: Canvas, node: SceneNode, fil
     canvas.clipRect(r.ck.LTRBRect(0, 0, node.width, node.height), r.ck.ClipOp.Intersect, false)
   }
 
-  if (drawSavedText(r, canvas, node, fill) || drawPathOrUnavailableText(r, canvas, node)) {
+  if (drawSavedText(r, canvas, node, fill)) {
+    canvas.restore()
+    return
+  }
+  const fontReadiness = r.nodeFontReadiness(node)
+  if (fontReadiness === 'pending') {
+    canvas.restore()
+    return
+  }
+  if (drawResolvedPathText(r, canvas, node, fontReadiness, fill)) {
+    canvas.restore()
+    return
+  }
+  if (fontReadiness === 'exhausted') {
+    if (node.textPicture && r.isTextPictureCurrent(node)) {
+      const pic = r.ck.MakePicture(node.textPicture)
+      if (pic) {
+        canvas.drawPicture(pic)
+        pic.delete()
+        canvas.restore()
+        return
+      }
+    }
+    if (drawDerivedText(r, canvas, node, fill)) {
+      canvas.restore()
+      return
+    }
     canvas.restore()
     return
   }

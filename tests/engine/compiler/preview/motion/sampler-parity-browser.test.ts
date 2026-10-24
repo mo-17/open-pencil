@@ -7,7 +7,8 @@ import { fromUint8Array } from 'js-base64'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
 import { sampleMotionSpec, type MotionVisualState } from '@open-pencil/motion'
-import { type Vector, type MotionSpec, type MotionTrack } from '@open-pencil/scene-graph'
+import type { MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
+import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

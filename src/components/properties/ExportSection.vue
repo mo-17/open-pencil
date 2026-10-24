@@ -2,7 +2,9 @@
 import { tryOnScopeDispose, useObjectUrl } from '@vueuse/core'
 import { computed, onActivated, onDeactivated, ref, shallowRef, watch } from 'vue'
 
-import { useExport, useI18n, useRetainedActivity } from '@open-pencil/vue'
+import { useExport } from '@open-pencil/vue/document/export'
+import { useI18n } from '@open-pencil/vue/i18n'
+import { useRetainedActivity } from '@open-pencil/vue/lifecycle/retention'
 
 import { exportPreflightReport } from '@/app/document/export/preflight/state'
 import { useEditorStore } from '@/app/editor/active-store'

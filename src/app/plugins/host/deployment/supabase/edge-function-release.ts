@@ -6,7 +6,7 @@ import {
   normalizeBackendReleaseProviderAuthority,
   type BackendReleaseProviderAuthorityV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 const SHA256 = /^[A-Za-z0-9_-]{43}$/u
 const STABLE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u

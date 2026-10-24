@@ -7,13 +7,13 @@ import {
   validateSupabaseConfig
 } from '@open-pencil/lowcode'
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
-import { assertShaderFrames } from '@open-pencil/scene-graph'
 import type {
   LowcodeHeadMetadata,
   SceneGraph,
   SeoMetadata,
   SupabaseConfig
 } from '@open-pencil/scene-graph'
+import { assertShaderFrames } from '@open-pencil/scene-graph/shaders'
 
 import { integrateBackendClientProject } from './adapters/backend-client/project'
 import { derivePagePaths } from './adapters/react/route-paths'

@@ -3,7 +3,7 @@ import { useStore } from '@nanostores/vue'
 import { computed, ref, watch } from 'vue'
 
 import { checkpointMessages } from '@/app/document/checkpoints/messages'
-import { CHECKPOINT_LIMITS } from '@/app/document/checkpoints/types'
+import { CHECKPOINT_LIMITS } from '@/app/document/checkpoints/schema'
 import { useDocumentCheckpoints } from '@/app/document/checkpoints/use'
 import { useEditorStore } from '@/app/editor/active-store'
 import AppButton from '@/components/ui/button/AppButton.vue'

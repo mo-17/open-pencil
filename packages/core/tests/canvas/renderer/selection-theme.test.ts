@@ -4,7 +4,7 @@ import { expectDefined } from '#core-tests/helpers/assert'
 
 import { SkiaRenderer } from '#core/canvas'
 import { DEFAULT_SELECTION_THEME } from '#core/constants'
-import { initCanvasKit } from '#core/io'
+import { initCanvasKit } from '#core/io/formats/raster/headless'
 
 const ck = await initCanvasKit()
 

@@ -6,8 +6,8 @@ import {
   weightToFigmaStyle
 } from '@open-pencil/fig/node-change'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
-import { normalizeFontFamily, weightToStyle } from '@open-pencil/scene-graph'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { normalizeFontFamily, weightToStyle } from '@open-pencil/scene-graph/font-style'
 
 import {
   fontCoversTextSync,

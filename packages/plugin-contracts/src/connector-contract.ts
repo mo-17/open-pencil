@@ -2,7 +2,7 @@
 import {
   parseBoundedManifestArray as array,
   parseExactManifestRecord as record
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   PLUGIN_PARAMETER_VALUE_LIMITS,

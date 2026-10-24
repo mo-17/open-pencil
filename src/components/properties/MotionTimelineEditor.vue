@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { MotionSpec, SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { useCollabInjected } from '@/app/collab/context'
 import { useMotionTimelineEditor } from '@/app/properties/use-motion-timeline-editor'

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { SceneGraph, type SceneNode } from '#core/index'
+import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+
 import { collectStateTailwindClasses } from '#core/io/formats/jsx/index'
 
 /**

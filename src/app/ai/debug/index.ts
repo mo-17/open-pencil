@@ -3,7 +3,7 @@ import type { UIMessage } from 'ai'
 import type { ToolDebugLog } from '@open-pencil/core/tools'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
-import { formatACPDiagnostics, getACPDiagnostics } from '@/app/ai/acp/diagnostics'
+import { formatACPDiagnostics, getACPDiagnostics } from '@/app/ai/agents/acp/diagnostics'
 import { diagnostics } from '@/app/diagnostics'
 
 export function formatTokenUsage(): string {

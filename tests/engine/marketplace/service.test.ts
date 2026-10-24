@@ -17,7 +17,7 @@ import {
   signVersionedPluginManifest,
   signPluginRuntimePackage
 } from '@open-pencil/plugin-contracts'
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   pluginPayload,

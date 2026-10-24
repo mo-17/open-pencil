@@ -1,3 +1,5 @@
+import { CLOUD_STORAGE_PROVIDERS } from '@/app/cloud/integration/storage'
+
 import { ALIYUN_DRIVE_STORAGE_PROVIDER_ID } from './aliyun-drive/config'
 import { getAliyunDriveRuntimeServices } from './aliyun-drive/runtime'
 import { BAIDU_NETDISK_STORAGE_PROVIDER_ID } from './baidu-netdisk/config'
@@ -100,5 +102,6 @@ export const storageProviderRegistry = new StorageProviderRegistry([
   ONEDRIVE_STORAGE_PROVIDER,
   ALIYUN_DRIVE_STORAGE_PROVIDER,
   BAIDU_NETDISK_STORAGE_PROVIDER,
-  S3_STORAGE_PROVIDER
+  S3_STORAGE_PROVIDER,
+  ...CLOUD_STORAGE_PROVIDERS
 ])

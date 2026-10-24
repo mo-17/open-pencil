@@ -6,7 +6,7 @@ import {
   MOTION_LIMITS,
   parseMotionSpec,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { setActiveEditorStore } from '@/app/editor/active-store'
 import { createEditorStore } from '@/app/editor/session'

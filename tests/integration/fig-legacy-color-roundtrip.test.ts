@@ -4,11 +4,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { parseFigFile } from '@open-pencil/core/kiwi'
 import { parseFigBuffer } from '@open-pencil/fig'
-import { resolvedPaintBindings } from '@open-pencil/scene-graph'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { resolvedPaintBindings } from '@open-pencil/scene-graph/variables'
 
 const fixture = resolve('packages/fig/tests/fixtures/legacy-color-binding.fig')
 

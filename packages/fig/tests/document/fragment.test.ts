@@ -175,7 +175,8 @@ test('an assignment used by a live field remains a transfer error when its defin
   ]
   const result = materializeFigFragment(source)
   expect(result.retiredPropertyAssignments).toEqual([])
-  const { SceneGraph, prepareGraphTransfer } = await import('@open-pencil/scene-graph')
+  const { SceneGraph } = await import('@open-pencil/scene-graph')
+  const { prepareGraphTransfer } = await import('@open-pencil/scene-graph/transfer')
   const target = new SceneGraph()
   expect(() =>
     prepareGraphTransfer({

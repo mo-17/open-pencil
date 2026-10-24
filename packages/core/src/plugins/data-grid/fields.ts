@@ -1,4 +1,4 @@
-import { TABLE_HEADER_FIELD, TABLE_APPEARANCE_FIELDS } from '#core/plugins/table-fields'
+import { TABLE_HEADER_FIELD, TABLE_APPEARANCE_FIELDS } from '#core/plugins/table/fields'
 import type { ModulePropertyField } from '#core/plugins/types'
 
 import type { DATA_GRID_MODULE_LIMITS } from './index'

@@ -9,7 +9,7 @@ import type {
   ACPSessionHistoryItem,
   ACPSessionHistoryState,
   ACPSessionStatus
-} from '@/app/ai/chat/transports'
+} from '@/app/ai/chat/session'
 import { useButtonUI } from '@/components/ui/button/button'
 import { usePopoverUI } from '@/components/ui/overlay/popover'
 import Tip from '@/components/ui/overlay/Tip.vue'

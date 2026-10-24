@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { DOCTOR_CHECKS_SOURCE } from '#compiler/backend/nestjs/local-run/doctor-checks'
+import { DOCTOR_CHECKS_SOURCE } from '#compiler/backend/nestjs/local-run/doctor/checks'
 import {
   parseManagedPreviewCommand,
   parseManagedPreviewEvent,

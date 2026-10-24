@@ -4,7 +4,7 @@ import type { BackendProviderAdapterContext } from '../contracts'
 import { validateNestJSAuthorization } from './authorization'
 import { validateNestJSCommands } from './commands/provider-validation'
 import { nestJSDiagnostic } from './model'
-import { validateNestJSModel } from './model-validation'
+import { validateNestJSModel } from './model/validation'
 import { validateNestJSTenants } from './tenant/validation'
 
 function validateEnvironment(application: BackendApplicationSpecV1): BackendDiagnostic[] {

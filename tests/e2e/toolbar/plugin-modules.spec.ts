@@ -211,6 +211,9 @@ test('installs, inserts, and previews edited HTML only while its plugin is enabl
 
   const editor = page.getByTestId('html-content-editor')
   await expect(editor).toBeVisible()
+  const preview = page.getByTestId('html-content-preview')
+  await expect(preview).toHaveAttribute('sandbox', '')
+  await expect(preview).toHaveAttribute('srcdoc', /script-src 'none'/)
   const source = page.getByTestId('html-content-source')
   await source.fill(
     '<style>strong{color:rgb(220,38,38)}</style><main id="edited-html"><strong>Edited HTML</strong></main>'
@@ -227,7 +230,10 @@ test('installs, inserts, and previews edited HTML only while its plugin is enabl
   }, HTML_PLUGIN_ID)
   await page.getByTestId('toolbar-plugin-modules').click()
   await expect(htmlItem).toHaveCount(0)
-  canvas.assertNoErrors()
+  // Chromium rejects Playwright's tracing script in this deliberately script-free iframe.
+  const tracingRejection =
+    "Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set."
+  expect(canvas.errors.filter((message) => message !== tracingRejection)).toEqual([])
 })
 
 test('installs and configures the reviewed Video module only while enabled', async ({ page }) => {

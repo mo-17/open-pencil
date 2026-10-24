@@ -1,4 +1,6 @@
 import { inspectMotionNodeCapabilities } from '@open-pencil/motion'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { renameNodeLowcodeMotionTrackReferences } from '@open-pencil/scene-graph/copy'
 import {
   cloneMotionSpec,
   createMotionPreset,
@@ -6,15 +8,13 @@ import {
   isMotionPresetId,
   MOTION_PRESET_REGISTRY,
   parseMotionSpec,
-  renameNodeLowcodeMotionTrackReferences,
   type MotionPresetId,
   type MotionPresetParameterName,
   type MotionSpec,
   type MotionStaggerOptions,
   type MotionTrigger,
-  type SceneNode,
   withMotionStagger
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 export const MOTION_MIXED = Symbol('motion-mixed')

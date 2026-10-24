@@ -5,13 +5,13 @@ import {
   lowcodeNavigationPathname,
   validateLowcodeApplicationStartRoute
 } from '@open-pencil/lowcode'
+import type { SceneGraph } from '@open-pencil/scene-graph'
 import {
   motionDriverNodeReferences,
   validateMotionDriverSpec,
   validateMotionSceneSpec,
-  validatePrototypeSpec,
-  type SceneGraph
-} from '@open-pencil/scene-graph'
+  validatePrototypeSpec
+} from '@open-pencil/scene-graph/motion'
 
 import type { ComponentDef, IREventHandler, IRNode, IRTree, IRWarning } from '../types'
 import { shellBehaviorWarning } from './shell-projection'

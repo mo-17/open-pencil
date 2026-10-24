@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createDefaultNode, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import type { EditorStore } from '@/app/editor/active-store'
 import { PLUGIN_RUNTIME_CONTEXT_LIMITS, preparePluginRuntimeInput } from '@/app/plugins/runtime'

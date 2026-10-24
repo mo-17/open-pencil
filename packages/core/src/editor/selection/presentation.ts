@@ -3,7 +3,7 @@ import type { HitTestOptions } from '@open-pencil/scene-graph/hit-test'
 
 import { modalHidesContent } from '#core/plugins/content/modal'
 import { resolveTabsContent, type TabsContentProjection } from '#core/plugins/content/tabs'
-import { tabsPreviewNode, type TabsTabPreview } from '#core/plugins/content/tabs-preview'
+import { tabsPreviewNode, type TabsTabPreview } from '#core/plugins/content/tabs/preview'
 import { resolveEffectPickModule } from '#core/plugins/effect-pick'
 
 export interface SelectionPresentation extends HitTestOptions {

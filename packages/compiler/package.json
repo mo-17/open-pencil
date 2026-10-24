@@ -15,7 +15,20 @@
       "types": "./src/*.ts",
       "bun": "./src/*.ts",
       "default": "./dist/*.js"
-    }
+    },
+    "#compiler/adapters/react/lowcode/validation": "./src/adapters/react/lowcode/validation/index.ts",
+    "#compiler/adapters/vue/lowcode/validation": "./src/adapters/vue/lowcode/validation/index.ts",
+    "#compiler/backend/nestjs/model": "./src/backend/nestjs/model/index.ts",
+    "#compiler/backend/nestjs/schema": "./src/backend/nestjs/schema/index.ts",
+    "#compiler/backend/nestjs/commands/plan": "./src/backend/nestjs/commands/plan/index.ts",
+    "#compiler/backend/nestjs/local-run/doctor": "./src/backend/nestjs/local-run/doctor/index.ts",
+    "#compiler/backend/supabase/policy": "./src/backend/supabase/policy/index.ts",
+    "#compiler/backend/supabase/v2/sql": "./src/backend/supabase/v2/sql/index.ts",
+    "#compiler/backend/supabase/v2/backfill/inspection": "./src/backend/supabase/v2/backfill/inspection/index.ts",
+    "#compiler/compile/backend": "./src/compile/backend/index.ts",
+    "#compiler/managed-preview/schema": "./src/managed-preview/schema/index.ts",
+    "#compiler/modules/walktour": "./src/modules/walktour/index.ts",
+    "#compiler/ir/collect/motion": "./src/ir/collect/motion/index.ts"
   },
   "exports": {
     ".": {

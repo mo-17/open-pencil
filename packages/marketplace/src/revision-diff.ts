@@ -5,7 +5,7 @@ import {
   parseBoundedManifestArray,
   parseExactManifestRecord,
   parseSha256Base64URL
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { MARKETPLACE_CONTROL_SCHEMA_VERSION } from './control-contract'
 import {
@@ -18,7 +18,7 @@ import {
   parsePositivePresentationInteger as positive,
   parsePresentationText as boundedText,
   parseSortedPresentationStrings as parseSortedSet
-} from './presentation-parse'
+} from './presentation/parse'
 import {
   MARKETPLACE_RELEASE_CHANNELS,
   parseMarketplaceIdentity,

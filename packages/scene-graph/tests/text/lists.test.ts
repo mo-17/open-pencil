@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
+import type { TextParagraphStyle } from '@open-pencil/scene-graph'
 import {
   paragraphStylesAfterEdit,
   paragraphStylesAfterTextChange,
@@ -7,9 +8,8 @@ import {
   textListItems,
   topLevelNumberDigits,
   withIndentation,
-  withListType,
-  type TextParagraphStyle
-} from '@open-pencil/scene-graph'
+  withListType
+} from '@open-pencil/scene-graph/text'
 
 const ol = (indentation = 1): TextParagraphStyle => ({ listType: 'ORDERED', indentation })
 const ul = (indentation = 1): TextParagraphStyle => ({ listType: 'UNORDERED', indentation })

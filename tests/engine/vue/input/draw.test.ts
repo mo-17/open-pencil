@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor, type Editor, type Tool } from '@open-pencil/core/editor'
+import { createEditor, type Editor, type Tool } from '@open-pencil/core'
 import { MAP_MODULE_DEFAULT_SIZE, resolveMapModule } from '@open-pencil/core/plugins'
 import { SceneGraph } from '@open-pencil/scene-graph'
 

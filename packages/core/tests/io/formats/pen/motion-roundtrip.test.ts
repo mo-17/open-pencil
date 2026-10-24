@@ -8,7 +8,7 @@ import * as v from 'valibot'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { parsePenFile, writePenFile } from '@open-pencil/pen'
-import { componentSubtreeVersion } from '@open-pencil/scene-graph'
+import { componentSubtreeVersion } from '@open-pencil/scene-graph/libraries'
 
 const source =
   JSON.stringify(

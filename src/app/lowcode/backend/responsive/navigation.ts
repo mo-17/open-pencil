@@ -1,5 +1,5 @@
-import { parseColor } from '@open-pencil/core/color'
 import type { ActionDef, StateDef } from '@open-pencil/scene-graph'
+import { parseColor } from '@open-pencil/scene-graph/color'
 
 import type { NotesTemplateEditor } from '../notes-template'
 

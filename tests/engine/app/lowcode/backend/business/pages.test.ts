@@ -1,7 +1,7 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { readModuleInstance } from '@open-pencil/scene-graph'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 
 import { businessTemplateDefinition } from '@/app/lowcode/backend/business/definitions'
 import { BUSINESS_TEMPLATE_IDS } from '@/app/lowcode/backend/business/model/types'
@@ -14,9 +14,12 @@ import type {
 import { readBackendProviderDocumentRequest } from '@/app/lowcode/backend/document'
 
 import { expectRecord } from '#tests/helpers/assert'
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
 
 import { businessBrowserFixture } from './browser/helpers'
+
+afterAll(disposeOwnedEditors)
 
 function rectangles(graph: SceneGraph, pageId: string) {
   const result: { node: SceneNode; left: number; top: number; right: number; bottom: number }[] = []

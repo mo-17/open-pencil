@@ -3,10 +3,11 @@ import { CanvasHelper } from '#tests/helpers/canvas'
 
 test('keeps recovery independent from cancelling an unsaved-document close', async ({
   browser,
-  baseURL
+  baseURL,
+  storageState
 }) => {
   test.setTimeout(45_000)
-  const context = await browser.newContext({ baseURL })
+  const context = await browser.newContext({ baseURL, storageState })
   const page = await context.newPage()
   await page.goto('/')
   const canvas = new CanvasHelper(page)
@@ -60,6 +61,7 @@ test('keeps recovery independent from cancelling an unsaved-document close', asy
 
   page.once('dialog', (dialog) => dialog.accept())
   await page.reload()
+  await canvas.waitForInit()
   await expect(page.getByRole('alertdialog', { name: 'Recover unsaved work' })).toBeVisible()
   await page.getByRole('button', { name: 'Restore' }).click()
   await expect(page.getByText('Retained recovery rectangle')).toBeVisible()

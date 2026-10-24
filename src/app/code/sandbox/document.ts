@@ -13,16 +13,20 @@ self.onmessage = ({ data }) => {
   const normalizeChildren = (children) => children.flat(Infinity).filter((child) => child != null && child !== false)
   const __fragment = ''
   const __h = (type, props, ...children) => {
+    if (type !== null && typeof type === 'object' && typeof type.__openPencilElementType === 'string') type = type.__openPencilElementType
     const { __source, __self, ...normalizedProps } = props == null ? {} : props
     const normalizedChildren = normalizeChildren(children)
     if (typeof type === 'function') return type({ ...normalizedProps, children: normalizedChildren })
     if (type === __fragment) return normalizedChildren
     const element = { type, props: normalizedProps, children: normalizedChildren }
-    if (__source && typeof __source.lineNumber === 'number') element.source = [String(__source.fileName), __source.lineNumber]
+    if (__source && typeof __source.lineNumber === 'number') element.source = __source.lineNumber
     return element
   }
   const helper = (name) => (...args) => ({ __openPencilHelper: name, args })
+  // Each ref() is numbered, so the layer it marks and the ends that refer to it share one handle.
+  let refs = 0
   const helperRuntime = (name) => {
+    if (name === 'ref') return () => ({ __openPencilHelper: 'ref', args: [++refs] })
     if (name === 'defineVars') return (vars) => Object.fromEntries(Object.entries(vars).map(([key, value]) => [key, { __openPencilHelper: 'designVar', args: [value] }]))
     return helper(name)
   }
@@ -30,8 +34,14 @@ self.onmessage = ({ data }) => {
   const tags = {}
   for (const [name, type] of Object.entries(elements)) {
     const [space, member] = name.split('.')
-    if (member === undefined) tags[name] = type
-    else (tags[space] ??= {})[member] = type
+    if (member === undefined) {
+      const namespace = tags[name]
+      tags[name] = namespace && typeof namespace === 'object' ? { ...namespace, __openPencilElementType: type } : type
+    } else {
+      if (typeof tags[space] === 'string') tags[space] = { __openPencilElementType: tags[space] }
+      const namespace = tags[space] ??= {}
+      namespace[member] = type
+    }
   }
   const names = Object.keys(tags)
   const helpers = Object.fromEntries(helperNames.map((name) => [name, helperRuntime(name)]))

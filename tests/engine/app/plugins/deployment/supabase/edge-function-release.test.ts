@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { fromUint8Array } from 'js-base64'
 
 import type { BackendReleaseProviderAuthorityV1 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createSupabaseEdgeFunctionRelease,

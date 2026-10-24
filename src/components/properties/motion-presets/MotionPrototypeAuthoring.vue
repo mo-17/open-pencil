@@ -6,7 +6,7 @@ import type {
   PrototypeTransition,
   PrototypeTransitionDirection,
   PrototypeTrigger
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { usePrototypeAuthoring } from './use/prototype-authoring'
 

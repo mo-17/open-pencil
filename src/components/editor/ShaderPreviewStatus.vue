@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import type { ShaderFrameStatus } from '@open-pencil/core/editor'
-import { readShaderPaints } from '@open-pencil/scene-graph'
+import type { ShaderFrameStatus } from '@open-pencil/core'
+import { readShaderPaints } from '@open-pencil/scene-graph/shaders'
 import { useEditorEvent, useI18n } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

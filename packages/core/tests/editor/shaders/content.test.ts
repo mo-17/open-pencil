@@ -2,14 +2,14 @@ import { afterAll, afterEach, describe, expect, test } from 'bun:test'
 
 import { expectDefined } from '#core-tests/helpers/assert'
 
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { computeImageHash } from '@open-pencil/scene-graph/images'
 import {
-  SceneGraph,
   contentShader,
-  computeImageHash,
   shaderContentKey,
   shaderContentNode,
   supportsShaderContent
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/shaders'
 
 import { SkiaRenderer } from '#core/canvas'
 import { createEditor, type Editor } from '#core/editor'

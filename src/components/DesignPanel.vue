@@ -1,34 +1,33 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 
-import { getNodeEditCapability } from '@open-pencil/core/editor'
+import { getNodeEditCapability } from '@open-pencil/core'
 import { moduleValueFields } from '@open-pencil/core/plugins'
-import { readIcon } from '@open-pencil/scene-graph'
-import {
-  useComponentProperties,
-  useEditorCommands,
-  useI18n,
-  useSceneComputed,
-  useSelectionState
-} from '@open-pencil/vue'
+import { layerResizes, layerStrokesAndEffects } from '@open-pencil/scene-graph/generated'
+import { readIcon } from '@open-pencil/scene-graph/icons'
+import { useComponentProperties } from '@open-pencil/vue'
+import { useEditorCommands } from '@open-pencil/vue/editor/commands'
+import { useSelectionState } from '@open-pencil/vue/editor/selection-state'
+import { useI18n } from '@open-pencil/vue/i18n'
+import { useSceneComputed } from '@open-pencil/vue/internal/scene-computed'
 
 import { useEditorStore } from '@/app/editor/active-store'
-import { COMPONENT_TYPES, nodeIcon } from '@/app/editor/icons'
 import { openVariablesDialog } from '@/app/editor/tokens/dialog'
 import { openLibraryReview, useLibraryService } from '@/app/libraries'
 import { editableNodeEvents } from '@/app/lowcode/events/selection'
 import { useFormOverviewReveal } from '@/app/lowcode/form-overview/use-reveal'
 import {
+  type DesignPanelContext,
+  type DesignPanelStudioMoveDirection,
   designPanelWorkspace,
+  type DesignPanelWorkspace,
   getDesignPanelSectionOrder,
   isDesignPanelSectionHidden,
   moveDesignPanelStudioSection,
   resetDesignPanelStudioLayout,
-  toggleDesignPanelStudioSection,
-  type DesignPanelContext,
-  type DesignPanelStudioMoveDirection,
-  type DesignPanelWorkspace
+  toggleDesignPanelStudioSection
 } from '@/app/settings/design-panel-workspace'
+import { COMPONENT_TYPES, nodeIcon } from '@/components/icons'
 import IconButton from '@/components/ui/button/IconButton.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 import PanelHeader from '@/components/ui/panel/PanelHeader.vue'
@@ -40,7 +39,9 @@ import ComponentPropertyListSection from './properties/component-properties/Comp
 import InstanceUpdateAction from './properties/component-properties/instance-update/InstanceUpdateAction.vue'
 import SlotAuthoringSection from './properties/component-properties/slot/SlotAuthoringSection.vue'
 import VariantAuthoringSection from './properties/component-properties/variant/VariantAuthoringSection.vue'
+import ConnectorSection from './properties/connector/ConnectorSection.vue'
 import ConstraintsSection from './properties/constraints/ConstraintsSection.vue'
+import DocumentSection from './properties/DocumentSection.vue'
 import EffectsSection from './properties/EffectsSection.vue'
 import ExportSection from './properties/ExportSection.vue'
 import FillSection from './properties/FillSection.vue'
@@ -84,7 +85,13 @@ import PositionSection from './properties/PositionSection.vue'
 import SelectionColorsSection from './properties/selection/SelectionColorsSection.vue'
 import SelectionLayoutSection from './properties/selection/SelectionLayoutSection.vue'
 import SelectionActionsControl from './properties/SelectionActionsControl.vue'
+import ShapeWithTextSection from './properties/shape-with-text/ShapeWithTextSection.vue'
+import StatusesSection from './properties/status/StatusesSection.vue'
+import StatusSection from './properties/status/StatusSection.vue'
+import StickySection from './properties/sticky/StickySection.vue'
 import StrokeSection from './properties/stroke/StrokeSection.vue'
+import TextContentControl from './properties/text-content/TextContentControl.vue'
+import TextContentSection from './properties/text-content/TextContentSection.vue'
 import TypographySection from './properties/TypographySection.vue'
 import VariablesSection from './properties/VariablesSection.vue'
 
@@ -584,6 +591,10 @@ const emptyHasMatches = computed(
     sectionVisible('assets-variables', showEmptyAssets.value) ||
     sectionVisible('export', showEmptyExport.value)
 )
+// A sticky note has no strokes or effects, so a selection holding one offers neither.
+const strokesAndEffects = useSceneComputed(() =>
+  store.getSelectedNodes().every((selected) => layerStrokesAndEffects(selected))
+)
 </script>
 
 <template>
@@ -612,6 +623,7 @@ const emptyHasMatches = computed(
         <SelectionActionsControl :show-boolean-operations="showBooleanOperations" />
       </template>
     </PanelHeader>
+    <StatusSection />
     <InspectorWorkspaceBar
       ref="workspaceBar"
       :workspace="designPanelWorkspace"
@@ -663,8 +675,8 @@ const emptyHasMatches = computed(
         <AppearanceSection />
         <TypographySection />
         <FillSection />
-        <StrokeSection />
-        <EffectsSection />
+        <StrokeSection v-if="strokesAndEffects" />
+        <EffectsSection v-if="strokesAndEffects" />
         <SelectionColorsSection />
       </InspectorSection>
       <InspectorSection
@@ -729,6 +741,8 @@ const emptyHasMatches = computed(
           >
             <icon-lucide-diamond-plus class="size-3.5" />
           </IconButton>
+          <PropertyBindButton v-if="node.type === 'INSTANCE'" field="INSTANCE_SWAP" />
+          <TextContentControl v-if="node.type === 'TEXT'" :node-id="node.id" :text="node.text" />
           <InstanceUpdateAction
             v-if="node.type === 'INSTANCE'"
             :node="node"
@@ -740,6 +754,11 @@ const emptyHasMatches = computed(
         </template>
       </PanelHeader>
 
+      <TextContentSection v-if="node.type === 'TEXT'" :node-id="node.id" />
+      <StatusSection />
+      <StickySection />
+      <ShapeWithTextSection />
+      <ConnectorSection />
       <InspectorWorkspaceBar
         ref="workspaceBar"
         :workspace="designPanelWorkspace"
@@ -850,7 +869,7 @@ const emptyHasMatches = computed(
           :highlighted="sectionHighlighted('layout', panels.layout)"
         >
           <FramePresetSelect v-if="node.type === 'FRAME' && !readIcon(node)" />
-          <LayoutSection />
+          <LayoutSection v-if="node && layerResizes(node)" />
           <LayoutGridSection v-if="supportsLayoutGuides" />
         </InspectorSection>
 
@@ -864,10 +883,10 @@ const emptyHasMatches = computed(
         >
           <AppearanceSection />
           <MaskSection />
-          <TypographySection v-if="node.type === 'TEXT'" />
+          <TypographySection v-if="node.type === 'TEXT' || node.type === 'SHAPE_WITH_TEXT'" />
           <FillSection />
-          <StrokeSection />
-          <EffectsSection />
+          <StrokeSection v-if="strokesAndEffects" />
+          <EffectsSection v-if="strokesAndEffects" />
         </InspectorSection>
 
         <InspectorSection
@@ -984,6 +1003,8 @@ const emptyHasMatches = computed(
         :highlighted="sectionHighlighted('page', panels.page)"
       >
         <PageSection />
+        <StatusesSection />
+        <DocumentSection />
       </InspectorSection>
       <InspectorSection
         v-else-if="sectionId === 'lowcode-document-state'"

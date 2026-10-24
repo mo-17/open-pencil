@@ -1,6 +1,5 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
 import { parseExpression } from '@open-pencil/lowcode'
 
 import { recruitmentHrDefinition } from '@/app/lowcode/backend/business/definitions/recruitment'
@@ -11,7 +10,10 @@ import {
 } from '@/app/lowcode/backend/business/pages/module'
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+
+afterAll(disposeOwnedEditors)
 
 const authentication = {
   kind: 'oidc-pkce' as const,
@@ -73,7 +75,7 @@ describe('internal HR bilingual workflow pages', () => {
   })
 
   test.each(['en', 'zh-CN'])('renders %s protected pages with valid relation filters', (locale) => {
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const plan = prepareBusinessModulePages(editor, application(), 'recruitment-hr', { locale })
     const rendered = editor.undo.runBatch('HR pages', () => renderBusinessModulePages(editor, plan))
     expect(rendered.pageIds).toHaveLength(7)

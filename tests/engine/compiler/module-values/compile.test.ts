@@ -96,7 +96,7 @@ test('module audits and repairs preserve both endpoints, independent types and u
 
 test('a missing dual binding is one mutation per node with two distinct states', async () => {
   const { FigmaAPI } = await import('@open-pencil/core/figma-api')
-  const { createEditor } = await import('@open-pencil/core/editor')
+  const { createEditor } = await import('@open-pencil/core')
   const { getTool } = await import('#tests/helpers/tools')
   const { graph, slider } = moduleValuesGraph()
   graph.updateNode(slider.id, { bindings: {} })

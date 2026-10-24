@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { colorToFill, colorToHex, parseColor } from '@open-pencil/core/color'
 import type {
   InteractionState,
   StateOverride,
   StateOverrides,
   Stroke
 } from '@open-pencil/scene-graph'
+import { colorToFill, colorToHex, parseColor } from '@open-pencil/scene-graph/color'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 import { useI18n, useSceneComputed, useSelectionState } from '@open-pencil/vue'
 

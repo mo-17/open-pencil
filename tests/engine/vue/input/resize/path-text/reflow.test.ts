@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { parseFigBuffer } from '@open-pencil/fig'
-import { SceneGraph } from '@open-pencil/scene-graph'
-import type { Fill, Stroke, VectorNetwork } from '@open-pencil/scene-graph'
+import { type Fill, SceneGraph, type Stroke, type VectorNetwork } from '@open-pencil/scene-graph'
 import { copyGeometryPaths, copyStrokes } from '@open-pencil/scene-graph/copy'
 import type { ResizeSnapshot } from '@open-pencil/scene-graph/resize'
 
@@ -104,6 +103,7 @@ describe('group resize reflows path text instead of squashing it', () => {
       width: 256,
       height: 256,
       text: 'abc',
+      fontSize: 40,
       fills: [BLACK],
       strokes: [WHITE_STROKE],
       strokeGeometry: [{ windingRule: 'NONZERO', commandsBlob: squareGeometryBlob(256) }],
@@ -216,6 +216,7 @@ describe('direct (non-group) resize reflows path text instead of squashing it', 
       width: 256,
       height: 256,
       text: 'abc',
+      fontSize: 40,
       fills: [BLACK],
       strokes: [WHITE_STROKE],
       strokeGeometry: [{ windingRule: 'NONZERO', commandsBlob: squareGeometryBlob(256) }],
@@ -314,6 +315,7 @@ describe('resize + export integration: real commit path clears stale raw payload
       width: 256,
       height: 256,
       text: 'abc',
+      fontSize: 40,
       fills: [BLACK],
       strokes: [WHITE_STROKE],
       strokeGeometry: [{ windingRule: 'NONZERO', commandsBlob: squareGeometryBlob(256) }],

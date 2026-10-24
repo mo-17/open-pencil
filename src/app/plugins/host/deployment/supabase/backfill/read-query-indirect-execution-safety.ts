@@ -1,6 +1,6 @@
 /* oxlint-disable eslint(max-lines), eslint(complexity) -- The lexer and policy stay co-located as one auditable static boundary. */
 
-import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 export const SUPABASE_BACKFILL_READ_QUERY_INDIRECT_EXECUTION_SAFETY_CERTIFICATE_FORMAT =
   'openpencil.supabase-backfill-read-query-indirect-execution-safety-certificate.v1' as const

@@ -2,11 +2,12 @@ import { uniq } from 'es-toolkit/array'
 import * as v from 'valibot'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { parseFontStyle, weightToStyle } from '@open-pencil/scene-graph/font-style'
 
 import { DEFAULT_FONT_FAMILY } from '#core/constants'
 import type { FigmaAPI } from '#core/figma-api'
-import { parseFontStyle } from '#core/text/face'
-import { fontManager, weightToStyle } from '#core/text/fonts'
+import { OpenPencilAPI } from '#core/openpencil-api'
+import { fontManager } from '#core/text/fonts'
 import { lowcodeTextProjection, type LowcodeTextContentKind } from '#core/text/lowcode'
 import {
   requiredNodeFontFaceUsages,
@@ -298,7 +299,7 @@ export const getFontStatus = defineTool({
   execution: { kind: 'sync', mutation: 'none' },
   exposure: { webmcp: false },
   input: v.strictObject({}),
-  execute: (figma) => figma.getFontStatus()
+  execute: (figma) => new OpenPencilAPI(figma).getFontStatus()
 })
 
 export const listFonts = defineTool({

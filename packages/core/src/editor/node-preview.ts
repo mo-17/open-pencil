@@ -1,12 +1,11 @@
 import { isEqual, pick, uniq } from 'es-toolkit'
 
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { findInstanceAncestor, recordInstanceOverride } from '@open-pencil/scene-graph/instances'
 import {
   cloneInstanceOverrideState,
-  findInstanceAncestor,
-  recordInstanceOverride,
-  type InstanceOverrideState,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type InstanceOverrideState
+} from '@open-pencil/scene-graph/instances/overrides'
 
 import { assertNodeEditable } from './capabilities'
 import type { EditorContext } from './types'

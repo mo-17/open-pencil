@@ -1,4 +1,7 @@
-import { importEd25519PublicKeyPem, parseExactManifestRecord } from '@open-pencil/scene-graph'
+import {
+  importEd25519PublicKeyPem,
+  parseExactManifestRecord
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { parseRemotePluginURL } from '../remote'
 

@@ -23,11 +23,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import type { EditorStore } from '@/app/editor/active-store'
 import { createDeployCLIRunner } from '@/app/lowcode/preview-pane/deploy/runner'
-import {
-  createAppPluginStore,
-  createBundledPluginCatalog,
-  createMemoryAppPluginStateStorage
-} from '@/app/plugins'
+import { createBundledPluginCatalog } from '@/app/plugins/catalog'
 import {
   APP_BACKEND_PROVIDER_DOCUMENT_KEY,
   APP_BACKEND_PROVIDER_DOCUMENT_PLUGIN_ID,
@@ -42,6 +38,8 @@ import {
   type DeploymentPluginReview,
   type DeploymentPluginResult
 } from '@/app/plugins/host/deployment/provider'
+import { createMemoryAppPluginStateStorage } from '@/app/plugins/storage'
+import { createAppPluginStore } from '@/app/plugins/store'
 
 import { loadDocument } from '#cli/headless'
 

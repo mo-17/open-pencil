@@ -20,7 +20,10 @@ import {
   type PluginRuntimeIndexPayloadV1,
   type PluginRuntimePackagePayloadV1
 } from '@open-pencil/plugin-contracts'
-import { digestCanonicalManifest, exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import {
+  digestCanonicalManifest,
+  exportEd25519PublicKeyPem
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { createMemoryRemotePluginCacheStorage, createPluginRuntimeClient } from '@/app/plugins'
 import { parseRemotePluginCacheRecord } from '@/app/plugins/remote/cache'

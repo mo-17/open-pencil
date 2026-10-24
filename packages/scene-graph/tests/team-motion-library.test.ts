@@ -23,7 +23,7 @@ import {
   verifyTeamMotionLibraryManifest,
   type TeamMotionLibraryPayload,
   type VerifiedTeamMotionLibrarySnapshot
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from './helpers/assert'
 

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { createEffectPickModuleFrameOverrides } from '@open-pencil/core/plugins'
 import type * as EffectPickPlugin from '@open-pencil/core/plugins'
 import type { FontManager } from '@open-pencil/core/text'
-import type * as SceneGraphModule from '@open-pencil/scene-graph'
+import type * as SceneGraphModule from '@open-pencil/scene-graph/module'
 
 import type * as EffectPickPreview from '@/app/effect-pick/preview'
 

@@ -1,12 +1,12 @@
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   clonePrototypeSpec,
   parseMotionTransitionKey,
   parsePrototypeSpec,
   type MotionTransitionKey,
   type PrototypeConnection,
-  type PrototypeSpecV1,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type PrototypeSpecV1
+} from '@open-pencil/scene-graph/motion'
 
 export interface PrototypeMutationEditor {
   graph: {

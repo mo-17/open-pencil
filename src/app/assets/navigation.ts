@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, shallowRef, watch } from 'vue'
 
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 
 export type AssetLibraryOwner = Readonly<Pick<Editor, 'graph'>> & {
   readonly state: Readonly<Pick<Editor['state'], 'currentPageId' | 'sceneVersion'>>

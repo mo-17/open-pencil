@@ -7,7 +7,7 @@ import {
   encodeBase64URL,
   exportEd25519PublicKeyPem,
   stableSemverParts
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   parseMarketplaceTrustConfig,

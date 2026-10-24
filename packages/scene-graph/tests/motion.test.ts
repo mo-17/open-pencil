@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { cloneNodeProps } from '@open-pencil/scene-graph/copy'
 import {
   MOTION_LIMITS,
   MOTION_PRESET_CATEGORIES,
   MOTION_PRESET_IDS,
   MOTION_PRESET_REGISTRY,
   MotionValidationError,
-  SceneGraph,
   cloneMotionSpec,
-  cloneNodeProps,
   createMotionPreset,
   expandMotionPreset,
   getMotionChannels,
@@ -19,7 +19,7 @@ import {
   type MotionPresetId,
   type MotionSpec,
   type MotionTrack
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from './helpers/assert'
 

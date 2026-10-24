@@ -10,7 +10,7 @@ import {
   type MotionRecipeInstantiationInput,
   type MotionRecipeLibrary,
   type MotionRecipeMergePolicy
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   MOTION_RECIPE_LIBRARY_STORAGE_KEY,

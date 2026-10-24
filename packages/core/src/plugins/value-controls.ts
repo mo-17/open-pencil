@@ -1,5 +1,6 @@
 import type { FormControlFieldDescriptor } from '@open-pencil/lowcode'
-import { isPlainJSONObject, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
 
 import { resolveCascaderModule } from './cascader'
 import { resolveDateRangeModule } from './date-range'

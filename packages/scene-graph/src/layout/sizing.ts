@@ -1,4 +1,4 @@
-import type { SceneGraph } from '../index'
+import type { SceneGraph } from '../graph'
 import { isAutoLayoutMode, type LayoutSizing, type SceneNode, type TextAutoResize } from '../types'
 
 /**

@@ -3,7 +3,7 @@ import { posix } from 'node:path'
 
 import { fromUint8Array } from 'js-base64'
 
-import { inspectImageBytes } from '@open-pencil/scene-graph'
+import { inspectImageBytes } from '@open-pencil/scene-graph/image-inspection'
 
 const SAFE_FRAGMENT = /^#[A-Za-z_][A-Za-z0-9_-]*$/
 const SAFE_PATH_SEGMENT = /^[A-Za-z0-9@._+-]+$/

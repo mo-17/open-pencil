@@ -8,7 +8,7 @@ import {
   NESTJS_UTC_DATETIME_MIN,
   NESTJS_UTC_DATETIME_MAX_EXCLUSIVE,
   nestJSEnum
-} from './schema-fields'
+} from './schema/fields'
 
 /** Fixed host-owned validator; only the numeric UTC bounds are substituted. */
 export const NESTJS_UTC_RANGE_VALIDATOR_SOURCE = `function IsUTCDateTimeRange(): PropertyDecorator {

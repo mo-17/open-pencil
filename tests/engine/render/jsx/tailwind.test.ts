@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
-import { SceneGraph, sceneNodeToJSX, selectionToJSX } from '#core/index'
+import { sceneNodeToJSX, selectionToJSX } from '@open-pencil/core/io'
+import { SceneGraph } from '@open-pencil/scene-graph'
+
 import {
   collectResponsiveTailwindClasses,
   collectTailwindClasses

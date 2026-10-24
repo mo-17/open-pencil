@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-import type { MotionCubicBezierEasing } from '@open-pencil/scene-graph'
+import type { MotionCubicBezierEasing } from '@open-pencil/scene-graph/motion'
 
 import CubicBezierCurve from '#vue/primitives/CubicBezierCurve/CubicBezierCurve.vue'
 

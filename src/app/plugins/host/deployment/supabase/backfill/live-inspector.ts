@@ -8,7 +8,7 @@ import {
   type SupabaseBackfillInspectionSubjectEnvelopeV1,
   type SupabaseBackfillInspectionSubjectV1
 } from '@open-pencil/compiler/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import type {
   SupabaseManagementAccountAuthorityV1,

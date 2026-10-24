@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- scope derivation, receipt parsing, hash-chain verification, and resumable transition invariants form one fail-closed boundary */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { digestBackendApplicationV2, normalizedBackendApplicationV2 } from '../application'
 import type {

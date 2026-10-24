@@ -6,7 +6,8 @@ import type {
   HTMLMetadataOptions
 } from '#compiler/types'
 
-import { parseStableSemver, validateModuleIdentity } from '@open-pencil/scene-graph'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
+import { parseStableSemver } from '@open-pencil/scene-graph/signed-manifest'
 
 interface RawCompilerMicrofrontendPackaging {
   kind?: unknown

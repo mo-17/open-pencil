@@ -1,5 +1,5 @@
-import { cloneNodeProps, remapNodePaintReferences, type LowcodeNodeIdResolver } from '../copy'
-import { remapInstanceOverrideState } from '../instance-overrides'
+import { cloneNodeProps, type LowcodeNodeIdResolver, remapNodePaintReferences } from '../copy'
+import { remapInstanceOverrideState } from '../instances/overrides'
 import { remapStyleRunReferences, styleRunReferences } from '../text/references'
 import type { ComponentPropertyType, SceneNode } from '../types'
 import { requireTransferReference as required } from './references'
@@ -112,6 +112,12 @@ export function prepareNodeTransfer(
       style,
       node: (id) => refs.nodes.get(id) ?? id
     })
+  }
+  // A connector keeps the layers it was attached to when they are left behind; the end becomes
+  // free where nothing by that ID exists, as a pasted Figma connector does.
+  for (const field of ['connectorStart', 'connectorEnd'] as const) {
+    const endpoint = result[field]
+    if (endpoint?.nodeId) endpoint.nodeId = refs.nodes.get(endpoint.nodeId) ?? endpoint.nodeId
   }
   for (const paths of [result.fillGeometry, result.strokeGeometry]) {
     for (const path of paths ?? []) if (path.fillStyleId) path.fillStyleId = style(path.fillStyleId)

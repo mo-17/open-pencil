@@ -10,7 +10,7 @@ import {
   motionStaggerDelay,
   withMotionStagger,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 function multiTrackMotion(firstDelay = 10, secondDelay?: number): MotionSpec {
   return {

@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec } from '@open-pencil/core/kiwi'
 import {
   createVRTourModuleFrameOverrides,
   createVRTourSampleScenes,
   resolveVRTourModule,
   VR_TOUR_SAMPLE_ASSETS
 } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { expectDefined } from '#tests/helpers/assert'

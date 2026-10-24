@@ -1,12 +1,16 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { chromium, expect as browserExpect, type Page } from '@playwright/test'
 
 import { createPreviewServer } from '@open-pencil/compiler/dev-server'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { commerceBrowserFixture } from './helpers'
 import type { BrowserCommandStep } from './transport/helpers'
 import { cartReply, cartRows, ids, installCommerceTransport } from './transport/helpers'
+
+afterAll(disposeOwnedEditors)
 
 async function confirm(page: Page, label: string) {
   // Generated request handlers intentionally ignore clicks inside their 300 ms throttle window.

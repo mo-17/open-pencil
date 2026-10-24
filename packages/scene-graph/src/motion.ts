@@ -19,7 +19,7 @@ export * from './motion/team-library-keys'
 export * from './motion/transition-key'
 export * from './motion/types'
 export * from './motion/user-presets'
-export { MOTION_PORTABLE_VALUE_LIMITS } from './motion/validation-helpers'
+export { MOTION_PORTABLE_VALUE_LIMITS } from './motion/validation/helpers'
 export {
   MotionValidationError,
   cloneMotionSpec,

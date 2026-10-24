@@ -2,15 +2,12 @@ import { describe, expect, test } from 'bun:test'
 
 import { expectDefined } from '#core-tests/helpers/assert'
 
-import { SkiaRenderer } from '@open-pencil/core'
-import {
-  exportFigFile,
-  initCanvasKit,
-  parseFigFile,
-  renderNodesToImage
-} from '@open-pencil/core/io'
-import { readIcon, readIconTint, SceneGraph } from '@open-pencil/scene-graph'
+import { SkiaRenderer } from '@open-pencil/core/canvas'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
+import { initCanvasKit, renderNodesToImage } from '@open-pencil/core/io/formats/raster'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import { parseColor } from '@open-pencil/scene-graph/color'
+import { readIcon, readIconTint } from '@open-pencil/scene-graph/icons'
 
 import { iconColor, placeIcon, recolorIcon, swapIcon } from '#core/icons/render'
 import { buildIconData } from '#core/icons/svg'

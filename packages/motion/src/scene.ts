@@ -4,7 +4,7 @@ import {
   type MotionSceneSpec,
   type MotionSpec,
   type MotionTrack
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import type { MotionResolvedTarget } from './resolved-target'
 import { prepareMotionSamplingPlan, samplePreparedMotionPlan } from './sampler'

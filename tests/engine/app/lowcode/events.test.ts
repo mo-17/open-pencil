@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 
 import { effectScope, shallowReactive, shallowRef } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import type { ActionDef, SceneNode } from '@open-pencil/scene-graph'
 import { createSelectedNodeState } from '@open-pencil/vue'
 

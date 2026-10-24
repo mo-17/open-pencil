@@ -1,6 +1,7 @@
-import { colorToHex8 } from '@open-pencil/core/color'
 import { LOWCODE_PAGE_VIEWPORT_PLUGIN_KEY, validateLowcodePageViewport } from '@open-pencil/lowcode'
-import { computeBounds, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { colorToHex8 } from '@open-pencil/scene-graph/color'
+import { computeBounds } from '@open-pencil/scene-graph/geometry'
 
 import type { IRPageViewport } from '../layout'
 import type { IRWarning } from '../types'

@@ -27,7 +27,7 @@ import {
   assertMotionPortableValue,
   MotionIssueValidationError,
   remapMotionIssuePaths
-} from './validation-helpers'
+} from './validation/helpers'
 
 export * from './recipe/types'
 

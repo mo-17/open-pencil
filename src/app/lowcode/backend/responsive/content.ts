@@ -1,4 +1,5 @@
-import { copyFills, copyStrokes, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { copyFills, copyStrokes } from '@open-pencil/scene-graph/copy'
 
 import type { NotesTemplateEditor } from '../notes-template'
 import { groupTemplateNodes } from './structure'

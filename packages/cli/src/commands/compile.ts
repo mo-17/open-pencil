@@ -4,7 +4,7 @@ import { defineCommand } from 'citty'
 
 import { loadAndCompile, reportCodegenResult } from '#cli/codegen'
 import type { CodegenDependencies } from '#cli/codegen'
-import { codegenTargetArgs, resolveCodegenTarget } from '#cli/codegen-target'
+import { codegenTargetArgs, resolveCodegenTarget } from '#cli/codegen/target'
 import { printError } from '#cli/format'
 import { i18nArgs, resolveI18nFlags } from '#cli/i18n-args'
 import { microfrontendPackagingArgs, resolveMicrofrontendPackaging } from '#cli/microfrontend-args'

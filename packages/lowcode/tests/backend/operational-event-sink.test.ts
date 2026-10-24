@@ -30,7 +30,10 @@ import {
   type BackendOperationalEventV1
 } from '#lowcode/backend/release/operational-event'
 
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 const STARTED_AT = '2026-09-09T00:00:00Z'
 const TERMINAL_AT = '2026-09-09T00:00:01Z'

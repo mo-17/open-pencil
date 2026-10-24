@@ -1,4 +1,4 @@
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 import { LOWCODE_PAGE_VIEWPORT_PLUGIN_KEY, validateLowcodePageViewport } from '@open-pencil/lowcode'
 import type { PluginDataEntry, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 

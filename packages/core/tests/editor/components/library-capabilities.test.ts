@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
-import { SceneGraph } from '@open-pencil/scene-graph'
-
 import {
   assertNodeEditable,
   getNodeEditCapability,
   ReadOnlyLibraryDefinitionError
-} from '#core/editor'
-import { FigmaAPI } from '#core/figma-api'
+} from '@open-pencil/core'
+import { FigmaAPI } from '@open-pencil/core/figma-api'
+import { SceneGraph } from '@open-pencil/scene-graph'
+
 import { updateNode } from '#core/tools/modify'
 
 describe('library definition capabilities', () => {

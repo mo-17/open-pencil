@@ -1,5 +1,6 @@
-import type { SceneGraph, SceneNode, NodeType } from './'
+import { hitsConnectorLine } from './connectors/hit'
 import { getWorldMatrix } from './coordinate'
+import type { SceneGraph } from './graph'
 import Matrix from './matrix'
 import type { Rect } from './primitives'
 import { isAutoLayoutMode } from './types'
@@ -13,6 +14,7 @@ export interface HitTestOptions {
   /** Renderer-owned content can make an unpainted container pickable within its node bounds. */
   hasOwnContent?: (node: SceneNode) => boolean
 }
+import type { SceneNode, NodeType } from './types'
 
 const CONTAINER_TYPES = new Set<NodeType>([
   'CANVAS',
@@ -212,23 +214,6 @@ function hitTestChildren(
     if (!child || child.internalOnly || !child.visible) continue
     if (options?.includeChild?.(parent, child) === false) continue
     if (CONTAINER_TYPES.has(child.type)) {
-      if (OPAQUE_CONTAINER_TYPES.has(child.type) && !deep) {
-        const hit = hitTestContainer(
-          graph,
-          px,
-          py,
-          child,
-          childId,
-          deep,
-          transformCache,
-          pad,
-          true,
-          options
-        )
-        if (hit) return hit
-        continue
-      }
-
       const hit = hitTestContainer(
         graph,
         px,
@@ -238,13 +223,17 @@ function hitTestChildren(
         deep,
         transformCache,
         pad,
-        false,
+        OPAQUE_CONTAINER_TYPES.has(child.type) && !deep,
         options
       )
       if (hit) return hit
       continue
     }
 
+    if (child.type === 'CONNECTOR') {
+      if (hitsConnectorLine(graph, child, px, py, pad)) return child
+      continue
+    }
     if (containsPoint(px, py, child, graph, transformCache, pad)) return child
   }
 

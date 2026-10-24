@@ -6,7 +6,10 @@ import {
   validateBackendClientAction,
   validateBackendResourceDataSource
 } from '@open-pencil/lowcode/backend'
-import type { BackendRequestAction, BackendResourceDataSource } from '@open-pencil/scene-graph'
+import type {
+  BackendRequestAction,
+  BackendResourceDataSource
+} from '@open-pencil/scene-graph/backend-client'
 
 import { browserApplication } from '../browser-fixtures'
 

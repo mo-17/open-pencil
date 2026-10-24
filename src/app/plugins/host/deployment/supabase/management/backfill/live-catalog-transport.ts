@@ -1,4 +1,4 @@
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SUPABASE_BACKFILL_LIVE_CATALOG_FIXED_QUERY,

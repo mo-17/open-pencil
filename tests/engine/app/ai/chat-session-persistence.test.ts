@@ -5,12 +5,6 @@ import { computed, ref } from 'vue'
 
 import type { AIProviderID } from '@open-pencil/core/constants'
 
-import type {
-  ACPSessionCapabilities,
-  ACPSessionListItem,
-  ACPSessionOpenedEvent,
-  ACPSessionSetupEvent
-} from '@/app/ai/acp/transport'
 import { createACPModelConfigurationId } from '@/app/ai/chat/acp-session-persistence'
 import {
   ACP_CHAT_CONTEXT_VERSION,
@@ -18,7 +12,7 @@ import {
   type CreateACPTransportFactory,
   type CreateACPTransportOptions,
   type ManagedACPTransport
-} from '@/app/ai/chat/transports'
+} from '@/app/ai/chat/session'
 import type { ResolvedAIModelRole } from '@/app/ai/models'
 import {
   createMemoryAISessionStore,
@@ -27,6 +21,12 @@ import {
   type AIDocumentScopeId,
   type AISessionStore
 } from '@/app/ai/sessions'
+import type {
+  ACPSessionCapabilities,
+  ACPSessionListItem,
+  ACPSessionOpenedEvent,
+  ACPSessionSetupEvent
+} from '@/app/ai/transports/acp'
 import type { getActiveEditorStore } from '@/app/editor/active-store'
 
 type EditorStore = ReturnType<typeof getActiveEditorStore>

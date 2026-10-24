@@ -28,4 +28,4 @@ export {
   collectTailwindClasses,
   gradientFillCSS,
   type TailwindClassOptions
-} from './tailwind-classes'
+} from './tailwind/classes'

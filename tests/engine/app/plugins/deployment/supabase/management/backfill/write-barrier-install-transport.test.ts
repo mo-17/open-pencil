@@ -1,9 +1,9 @@
 /* oxlint-disable eslint/max-lines -- One threat matrix keeps the fixed mutation transport auditable. */
 import { describe, expect, test } from 'bun:test'
 
-import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release-journal'
+import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release/journal'
 import type { SupabaseBackfillWriteBarrierInstallDispatchContextV1 } from '@/app/plugins/host/deployment/supabase/backfill/write-barrier/install'
-import { dispatchSupabaseBackfillWriteBarrierInstallV1 } from '@/app/plugins/host/deployment/supabase/backfill/write-barrier/install-controller'
+import { dispatchSupabaseBackfillWriteBarrierInstallV1 } from '@/app/plugins/host/deployment/supabase/backfill/write-barrier/install/controller'
 import {
   createSupabaseManagementBackfillWriteBarrierInstallTransport,
   SUPABASE_MANAGEMENT_BACKFILL_WRITE_BARRIER_INSTALL_LIMITS,

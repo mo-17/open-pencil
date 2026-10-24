@@ -18,9 +18,25 @@ const CATALOG = {
   }
 }
 
-/** Serves a small fixed models.dev catalog, so model pickers never depend on the live one. */
+/** Fixed models.dev and OpenRouter catalogs keep model pickers independent of live providers. */
 export async function routeModelCatalog(page: Page): Promise<void> {
   await page.route('https://models.dev/api.json', (route) =>
     route.fulfill({ contentType: 'application/json', body: JSON.stringify(CATALOG) })
+  )
+  await page.route('https://openrouter.ai/api/v1/models', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        data: [
+          {
+            id: 'test/catalog-model',
+            name: CATALOG_ONLY_MODEL,
+            supported_parameters: ['tools'],
+            architecture: { input_modalities: ['text', 'image'] },
+            top_provider: { max_completion_tokens: 16384 }
+          }
+        ]
+      })
+    })
   )
 }

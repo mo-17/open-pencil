@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { readModuleInstance, type ModuleInstanceV1 } from '@open-pencil/scene-graph'
+import { readModuleInstance, type ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
 
 /** Validate persisted module metadata with the same parser used by the editor. */
 export async function readSelectedModule(

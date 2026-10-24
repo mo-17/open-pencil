@@ -187,7 +187,11 @@ impl<'a> ExecutionControlV1<'a> {
             return Err(RunnerErrorV1::Cancelled);
         }
         #[cfg(test)]
-        if self.credential_observer.as_ref().is_some_and(|observer| observer.is_revoked()) {
+        if self
+            .credential_observer
+            .as_ref()
+            .is_some_and(|observer| observer.is_revoked())
+        {
             return Err(RunnerErrorV1::Credential(
                 crate::supabase_backfill_fixed_read::DatabaseReadCredentialAdmissionErrorV1::Changed,
             ));

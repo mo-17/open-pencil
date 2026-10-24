@@ -1,17 +1,21 @@
 import { useRafFn, watchThrottled } from '@vueuse/core'
 import { onScopeDispose, watch } from 'vue'
 
+import type { Editor, EditorState, ShaderFrameStatus } from '@open-pencil/core'
 import type { SkiaRenderer } from '@open-pencil/core/canvas'
-import type { Editor, EditorState, ShaderFrameStatus } from '@open-pencil/core/editor'
-import { readShaderPaints, shaderPresetKey, type ShaderPreset } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
+import {
+  readShaderPaints,
+  type ShaderPreset,
+  shaderPresetKey
+} from '@open-pencil/scene-graph/shaders'
 
 import { shaderFrames } from '#vue/canvas/surface/shader/frames'
 import { canDrawShaders } from '#vue/canvas/surface/shader/rasterizer'
 
 import { initializationQueue, untilAborted } from './queue'
-import { playerResources, type PlayerRenderer, type ContentPresetFactory } from './renderer'
-import { shadersOnPage, isCurrentInput, type PlaybackSource } from './sources'
+import { type ContentPresetFactory, type PlayerRenderer, playerResources } from './renderer'
+import { isCurrentInput, type PlaybackSource, shadersOnPage } from './sources'
 
 /** At most four content textures play; other layers retain their saved frames. */
 const MAX_CONTENT_PLAYERS = 4

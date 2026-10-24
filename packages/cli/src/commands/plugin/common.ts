@@ -1,7 +1,10 @@
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import { importEd25519PrivateKeyPem, importEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import {
+  importEd25519PrivateKeyPem,
+  importEd25519PublicKeyPem
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { readBoundedBytes } from '#cli/commands/bounded-input'
 import { bold, fmtList, ok, printError } from '#cli/format'

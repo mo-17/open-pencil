@@ -3,10 +3,11 @@ import { beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 import { expectDefined } from '#core-tests/helpers/assert'
 import { readFixtureArrayBuffer } from '#core-tests/helpers/fig/fixtures'
 
+import { parseFigmaClipboard } from '@open-pencil/fig/clipboard'
 import { symbolOverridesOf } from '@open-pencil/fig/instance-overrides'
 
+import { buildFigmaClipboardHTML } from '#core/clipboard'
 import { createEditor } from '#core/editor'
-import { buildFigmaClipboardHTML, parseFigmaClipboard } from '#core/index'
 import { parseFigFile } from '#core/io'
 import { initCodec } from '#core/kiwi'
 

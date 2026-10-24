@@ -7,7 +7,7 @@ import {
   type MotionKeyframe,
   type MotionSpec,
   type MotionTrack
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 export const MOTION_TIMELINES_DOC_KEY = 'motionTimelines'
 export const MOTION_TIMELINE_LOCAL_ORIGIN = Symbol('open-pencil-motion-timeline')

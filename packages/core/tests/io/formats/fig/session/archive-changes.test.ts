@@ -1,7 +1,11 @@
 import { expect, test } from 'bun:test'
 
-import { computeAllLayouts, exportFigFile, initCodec, parseFigFile, SceneGraph } from '#core/index'
-import { archiveChanges } from '#core/kiwi/fig/session/archive-changes'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
+import { computeAllLayouts } from '@open-pencil/core/layout'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
+
+import { archiveChanges } from '#core/kiwi/fig/session/archive/changes'
 
 /** A row whose saved child positions are not where auto layout puts them. */
 async function openRow() {

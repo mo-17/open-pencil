@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createDefaultNode } from '@open-pencil/scene-graph'
+import { SkiaRenderer } from '@open-pencil/core/canvas'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { initCanvasKit } from '#cli/headless'
 import {
@@ -8,7 +10,6 @@ import {
   isNodeFontLoaded,
   retryNodeFontReadiness
 } from '#core/canvas/text'
-import { SceneGraph, SkiaRenderer } from '#core/index'
 import { fontManager } from '#core/text/fonts'
 import { fontCoverageDemand, fontResolver } from '#core/text/resolver'
 

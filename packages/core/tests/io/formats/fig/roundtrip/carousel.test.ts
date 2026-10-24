@@ -4,7 +4,8 @@ import { expectDefined } from '#core-tests/helpers/assert'
 import { uint8ArrayToArrayBuffer } from '#core-tests/helpers/fig/fixtures'
 import { omit } from 'es-toolkit/object'
 
-import { SceneGraph, validateModuleInstance, type SceneNode } from '@open-pencil/scene-graph'
+import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { validateModuleInstance } from '@open-pencil/scene-graph/module'
 
 import { exportFigFile } from '#core/io/formats/fig'
 import { initCodec, parseFigFile } from '#core/kiwi'

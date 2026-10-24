@@ -6,7 +6,7 @@ import {
   STAGED_MIGRATION_EXECUTION_FORMAT,
   type StagedMigrationExecutionPlanV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   MAX_SUPABASE_STAGED_MIGRATION_PLAN_BYTES,

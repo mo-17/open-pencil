@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 
 describe('setting a frame’s child order', () => {
   test('moves the children in one undo step, past a read-only library layer that stays', () => {

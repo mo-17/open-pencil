@@ -7,9 +7,10 @@ import { moduleContentNodes } from '#compiler/modules/content-slots'
 import { compileScript, compileTemplate, parse } from 'vue/compiler-sfc'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import { createSlideMenuModuleInstance, resolveSlideMenuModule } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 
 import { compositionGraph } from '#tests/helpers/compiler/components/composition'
 

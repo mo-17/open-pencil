@@ -1,17 +1,16 @@
 import { uniq } from 'es-toolkit/array'
 
+import type { SceneGraph } from '@open-pencil/scene-graph'
+import { validateModuleInstance, type ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
 import {
   PLUGIN_DOCUMENT_LOCK_FORMAT,
   PLUGIN_DOCUMENT_LOCK_LIMITS,
   PLUGIN_DOCUMENT_LOCK_SCHEMA_VERSION,
   parsePluginDocumentLock,
   serializePluginDocumentLock,
-  validateModuleInstance,
-  type ModuleInstanceV1,
   type PluginDocumentLockEntryV1,
-  type PluginDocumentLockV1,
-  type SceneGraph
-} from '@open-pencil/scene-graph'
+  type PluginDocumentLockV1
+} from '@open-pencil/scene-graph/plugin-lock'
 
 import { inspectPluginModuleCompatibility } from './modules'
 import type { InstalledAppPlugin } from './types'

@@ -3,7 +3,7 @@ import { constants } from 'node:fs'
 import { link, lstat, mkdir, open, realpath, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import { parseSha256Base64URL } from '@open-pencil/scene-graph'
+import { parseSha256Base64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 export const MARKETPLACE_ARTIFACT_LIMITS = Object.freeze({
   maxBytes: 8 * 1024 * 1024,

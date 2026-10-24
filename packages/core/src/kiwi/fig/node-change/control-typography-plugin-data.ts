@@ -1,6 +1,7 @@
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
-import { isPlainJSONObject, isNonnegativeFiniteNumber } from '@open-pencil/scene-graph'
 import type { PluginDataEntry, SceneNode } from '@open-pencil/scene-graph'
+import { isNonnegativeFiniteNumber } from '@open-pencil/scene-graph/grid'
+import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
 
 /** Controls use non-TEXT Figma nodes, which cannot carry native text typography. */
 export const LOWCODE_CONTROL_TYPOGRAPHY_KEY = 'lowcode/controlTypography'

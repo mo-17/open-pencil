@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test'
 
 import { getNodeOrThrow } from '#core-tests/helpers/assert'
 
-import { renderJSX, renderTree, node } from '@open-pencil/core/design-jsx'
+import { renderJSX, renderTree } from '@open-pencil/core/design-jsx'
+import { node } from '@open-pencil/design-jsx'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 test('typed trees build repeated and conditional content before rendering', async () => {
@@ -46,6 +47,22 @@ test('a JSX string rejects statement and executable-expression input without mut
 <Frame>{days.map((day) => <Text>{day}</Text>)}</Frame>`,
     '<Frame>{(() => 100)()}</Frame>',
     '<Frame>{Array.from({ length: 35 }, (_, i) => <Text>{i}</Text>)}</Frame>'
+  ]) {
+    const graph = new SceneGraph()
+    await expect(renderJSX(graph, jsx)).rejects.toThrow('Design JSX is unsafe')
+    expect(graph.getPages()[0]?.childIds).toEqual([])
+  }
+})
+
+test('layer ref declarations never execute initializers or permit other statements', async () => {
+  for (const jsx of [
+    'const a = ref(globalThis); return <Frame ref={a} />',
+    'let a = ref(); return <Frame ref={a} />',
+    'const a = ref(); a = ref(); return <Frame ref={a} />',
+    'const solid = ref(); return <Frame ref={solid} />',
+    'const a = globalThis.fetch(); return <Frame ref={a} />',
+    'const a = ref(); return <Frame name={a.constructor} />',
+    `${Array.from({ length: 4097 }, (_, i) => `const a${i} = ref()`).join('\n')}\nreturn <Frame />`
   ]) {
     const graph = new SceneGraph()
     await expect(renderJSX(graph, jsx)).rejects.toThrow('Design JSX is unsafe')

@@ -1,6 +1,7 @@
 import { limitAsync } from 'es-toolkit/promise'
 
-import { instanceMainComponent, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { instanceMainComponent } from '@open-pencil/scene-graph/instances'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
 import {
@@ -19,6 +20,7 @@ import { collectGraphFontRequirements } from '#core/text/requirements'
 import { missingGraphFontScripts } from '#core/text/resolved-requirements'
 
 import { createPageViewportStore } from './page-viewports'
+import { createPageLayouts } from './pages/layouts'
 import type { EditorContext, FontLoadProgress } from './types'
 
 const PAGE_FONT_BACKGROUND_DELAY_MS = 32
@@ -223,6 +225,7 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
   let activeSwitch: AbortController | null = null
   let activeFontProgress: ActiveFontLoadProgress | null = null
   let nextFontOperationId = 0
+  const pageLayouts = createPageLayouts(ctx)
   function syncPageColor() {
     ctx.state.pageColor = getPageColor(ctx.graph.getNode(ctx.state.currentPageId))
   }
@@ -527,9 +530,15 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     populated: boolean,
     options: PreparePageOptions
   ): Promise<void> {
-    if (page.source.format === 'fig' || (!ctx.getRenderer() && !populated)) return
+    if (
+      page.source.format === 'fig' ||
+      (!ctx.getRenderer() && !populated) ||
+      pageLayouts.isCurrent(page.id)
+    )
+      return
     options.onProgress?.({ phase: 'layout', detail: page.name })
     await computeAllLayoutsAsync(graph, page.id, options.signal)
+    pageLayouts.record(page.id)
   }
 
   async function preparePage(

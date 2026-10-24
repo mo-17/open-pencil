@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- Release transition invariants remain together so every terminal state is reviewed in one reducer. */
-import { canonicalManifestBytes } from '@open-pencil/scene-graph'
+import { canonicalManifestBytes } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   backendReleaseSingleFlightKey,

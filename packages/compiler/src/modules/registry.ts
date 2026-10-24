@@ -1,4 +1,4 @@
-import { moduleDefinitionKey, validateModuleIdentity } from '@open-pencil/scene-graph'
+import { moduleDefinitionKey, validateModuleIdentity } from '@open-pencil/scene-graph/module'
 
 import type { CompilerModuleBundle, CompilerModuleLowerer } from './types'
 

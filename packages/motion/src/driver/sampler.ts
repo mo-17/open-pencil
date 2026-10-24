@@ -1,4 +1,4 @@
-import type { MotionDriver, MotionTrack, MotionTrigger } from '@open-pencil/scene-graph'
+import type { MotionDriver, MotionTrack, MotionTrigger } from '@open-pencil/scene-graph/motion'
 
 import type { MotionResolvedTarget } from '../resolved-target'
 import { prepareMotionSamplingPlan, samplePreparedMotionPlan } from '../sampler'

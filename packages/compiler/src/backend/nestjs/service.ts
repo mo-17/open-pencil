@@ -1,6 +1,6 @@
 import { nestJSArtifact, sqlIdentifier } from './artifact'
 import type { NestJSResource } from './model'
-import { nestJSReadColumn } from './schema-fields'
+import { nestJSReadColumn } from './schema/fields'
 
 function databaseColumns(model: NestJSResource, ids: readonly string[]): string[] {
   return ids.map((id) => {

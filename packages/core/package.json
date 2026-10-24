@@ -56,78 +56,93 @@
     "#core/plugins/vr-tour": "./src/plugins/vr-tour/index.ts",
     "#core/plugins/effect-pick": "./src/plugins/effect-pick/index.ts",
     "#core/editor/components/slots": "./src/editor/components/slots/index.ts",
-    "#core/editor/components/variants": "./src/editor/components/variants/index.ts"
+    "#core/editor/components/variants": "./src/editor/components/variants/index.ts",
+    "#core/canvas/select": "./src/canvas/select/index.ts",
+    "#core/io/formats/jsx/tailwind": "./src/io/formats/jsx/tailwind/index.ts",
+    "#core/io/formats/pen/worker": "./src/io/formats/pen/worker/index.ts",
+    "#core/plugins/table": "./src/plugins/table/index.ts",
+    "#core/plugins/effect-pick/catalog": "./src/plugins/effect-pick/catalog/index.ts",
+    "#core/text/font/license": "./src/text/font/license/index.ts",
+    "#core/plugins/content/tabs": "./src/plugins/content/tabs/index.ts"
   },
   "exports": {
     "./package.json": "./package.json",
     "./assets/*": "./assets/*",
     ".": {
       "types": "./dist/index.d.ts",
+      "bun": "./src/index.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
     "./geometry": {
       "types": "./dist/geometry/index.d.ts",
+      "bun": "./src/geometry/index.ts",
       "import": "./dist/geometry/index.js",
       "default": "./dist/geometry/index.js"
     },
     "./text": {
       "types": "./dist/text/index.d.ts",
+      "bun": "./src/text/index.ts",
       "import": "./dist/text/index.js",
       "default": "./dist/text/index.js"
     },
     "./text/web-font/assets": {
       "types": "./dist/text/web-font/assets.d.ts",
+      "bun": "./src/text/web-font/assets.ts",
       "import": "./dist/text/web-font/assets.js",
       "default": "./dist/text/web-font/assets.js"
     },
     "./vector": {
       "types": "./dist/vector/index.d.ts",
+      "bun": "./src/vector/index.ts",
       "import": "./dist/vector/index.js",
       "default": "./dist/vector/index.js"
     },
     "./openpencil-api": {
       "types": "./dist/openpencil-api/index.d.ts",
+      "bun": "./src/openpencil-api/index.ts",
       "import": "./dist/openpencil-api/index.js",
       "default": "./dist/openpencil-api/index.js"
     },
     "./figma-api": {
       "types": "./dist/figma-api/index.d.ts",
+      "bun": "./src/figma-api/index.ts",
       "import": "./dist/figma-api/index.js",
       "default": "./dist/figma-api/index.js"
     },
     "./icons": {
       "types": "./dist/icons/index.d.ts",
+      "bun": "./src/icons/index.ts",
       "import": "./dist/icons/index.js",
       "default": "./dist/icons/index.js"
     },
     "./canvas": {
       "types": "./dist/canvas/index.d.ts",
+      "bun": "./src/canvas/index.ts",
       "import": "./dist/canvas/index.js",
       "default": "./dist/canvas/index.js"
     },
     "./design-jsx": {
       "types": "./dist/design-jsx/index.d.ts",
+      "bun": "./src/design-jsx/index.ts",
       "import": "./dist/design-jsx/index.js",
       "default": "./dist/design-jsx/index.js"
     },
-    "./editor": {
-      "types": "./dist/editor/index.d.ts",
-      "import": "./dist/editor/index.js",
-      "default": "./dist/editor/index.js"
-    },
     "./tools": {
       "types": "./dist/tools/index.d.ts",
+      "bun": "./src/tools/index.ts",
       "import": "./dist/tools/index.js",
       "default": "./dist/tools/index.js"
     },
     "./profiler": {
       "types": "./dist/profiler/index.d.ts",
+      "bun": "./src/profiler/index.ts",
       "import": "./dist/profiler/index.js",
       "default": "./dist/profiler/index.js"
     },
     "./rpc": {
       "types": "./dist/rpc/index.d.ts",
+      "bun": "./src/rpc/index.ts",
       "import": "./dist/rpc/index.js",
       "default": "./dist/rpc/index.js"
     },
@@ -139,106 +154,127 @@
     },
     "./lint": {
       "types": "./dist/lint/index.d.ts",
+      "bun": "./src/lint/index.ts",
       "import": "./dist/lint/index.js",
       "default": "./dist/lint/index.js"
     },
     "./io": {
       "types": "./dist/io/index.d.ts",
+      "bun": "./src/io/index.ts",
       "import": "./dist/io/index.js",
       "default": "./dist/io/index.js"
     },
     "./io/formats/fig": {
       "types": "./dist/io/formats/fig/index.d.ts",
+      "bun": "./src/io/formats/fig/index.ts",
       "import": "./dist/io/formats/fig/index.js",
       "default": "./dist/io/formats/fig/index.js"
     },
+    "./io/formats/html": {
+      "types": "./dist/io/formats/html/index.d.ts",
+      "bun": "./src/io/formats/html/index.ts",
+      "import": "./dist/io/formats/html/index.js",
+      "default": "./dist/io/formats/html/index.js"
+    },
     "./io/formats/html/import": {
       "types": "./dist/io/formats/html/import.d.ts",
+      "bun": "./src/io/formats/html/import.ts",
       "import": "./dist/io/formats/html/import.js",
       "default": "./dist/io/formats/html/import.js"
     },
     "./io/formats/html/layers": {
       "types": "./dist/io/formats/html/layers.d.ts",
+      "bun": "./src/io/formats/html/layers.ts",
       "import": "./dist/io/formats/html/layers.js",
       "default": "./dist/io/formats/html/layers.js"
     },
     "./io/formats/raster": {
       "types": "./dist/io/formats/raster/index.d.ts",
+      "bun": "./src/io/formats/raster/index.ts",
       "import": "./dist/io/formats/raster/index.js",
       "default": "./dist/io/formats/raster/index.js"
     },
     "./io/formats/design-tokens": {
       "types": "./dist/io/formats/design-tokens/index.d.ts",
+      "bun": "./src/io/formats/design-tokens/index.ts",
       "import": "./dist/io/formats/design-tokens/index.js",
       "default": "./dist/io/formats/design-tokens/index.js"
     },
     "./io/formats/svg": {
       "types": "./dist/io/formats/svg/index.d.ts",
+      "bun": "./src/io/formats/svg/index.ts",
       "import": "./dist/io/formats/svg/index.js",
       "default": "./dist/io/formats/svg/index.js"
     },
-    "./kiwi": {
-      "types": "./dist/kiwi/index.d.ts",
-      "import": "./dist/kiwi/index.js",
-      "default": "./dist/kiwi/index.js"
-    },
     "./clipboard": {
       "types": "./dist/clipboard.d.ts",
+      "bun": "./src/clipboard.ts",
       "import": "./dist/clipboard.js",
       "default": "./dist/clipboard.js"
     },
     "./constants": {
       "types": "./dist/constants.d.ts",
+      "bun": "./src/constants.ts",
       "import": "./dist/constants.js",
       "default": "./dist/constants.js"
     },
     "./xpath": {
       "types": "./dist/xpath.d.ts",
+      "bun": "./src/xpath.ts",
       "import": "./dist/xpath.js",
       "default": "./dist/xpath.js"
     },
     "./canvaskit": {
       "types": "./dist/canvaskit.d.ts",
+      "bun": "./src/canvaskit.ts",
       "import": "./dist/canvaskit.js",
       "default": "./dist/canvaskit.js"
     },
     "./layout": {
       "types": "./dist/layout.d.ts",
+      "bun": "./src/layout.ts",
       "import": "./dist/layout.js",
       "default": "./dist/layout.js"
     },
     "./motion": {
       "types": "./dist/motion/index.d.ts",
+      "bun": "./src/motion/index.ts",
       "import": "./dist/motion/index.js",
       "default": "./dist/motion/index.js"
     },
     "./plugins": {
       "types": "./dist/plugins/index.d.ts",
+      "bun": "./src/plugins/index.ts",
       "import": "./dist/plugins/index.js",
       "default": "./dist/plugins/index.js"
     },
     "./ai-draft": {
       "types": "./dist/ai-draft/index.d.ts",
+      "bun": "./src/ai-draft/index.ts",
       "import": "./dist/ai-draft/index.js",
       "default": "./dist/ai-draft/index.js"
     },
     "./lowcode-validation": {
       "types": "./dist/lowcode-validation/index.d.ts",
+      "bun": "./src/lowcode-validation/index.ts",
       "import": "./dist/lowcode-validation/index.js",
       "default": "./dist/lowcode-validation/index.js"
     },
     "./lowcode-validation/application-runtime": {
       "types": "./dist/lowcode-validation/application-runtime.d.ts",
+      "bun": "./src/lowcode-validation/application-runtime.ts",
       "import": "./dist/lowcode-validation/application-runtime.js",
       "default": "./dist/lowcode-validation/application-runtime.js"
     },
     "./lowcode-deployment": {
       "types": "./dist/lowcode-deployment.d.ts",
+      "bun": "./src/lowcode-deployment.ts",
       "import": "./dist/lowcode-deployment.js",
       "default": "./dist/lowcode-deployment.js"
     },
     "./io/motion-export": {
       "types": "./dist/io/motion-export/index.d.ts",
+      "bun": "./src/io/motion-export/index.ts",
       "import": "./dist/io/motion-export/index.js",
       "default": "./dist/io/motion-export/index.js"
     },
@@ -295,7 +331,6 @@
     "es-toolkit": "^1.52.0",
     "fflate": "^0.8.3",
     "fontoxpath": "^3.34.0",
-    "fzstd": "^0.1.1",
     "js-base64": "^3.9.3",
     "jsep": "^1.4.0",
     "jsondiffpatch": "^0.7.6",
@@ -307,7 +342,6 @@
     "pptxgenjs": "^4.0.1",
     "rbush": "^4.0.1",
     "sucrase": "^3.35.1",
-    "svg-path-properties": "^2.0.2",
     "svg2pdf.js": "^2.8.1",
     "svgpath": "^2.6.0",
     "twirlwind": "^0.4.1",

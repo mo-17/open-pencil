@@ -14,12 +14,12 @@ import {
   serializeUserMotionPresetLibrary,
   type SharedMotionPresetManifest,
   type UserMotionPresetLibrary
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   readSharedMotionPresetSource,
   type MotionPresetSourceResponse
-} from '#cli/commands/motion/presets-source'
+} from '#cli/commands/motion/presets/source'
 
 import { runOpenPencilCLI } from '#tests/helpers/cli'
 

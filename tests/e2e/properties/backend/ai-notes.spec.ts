@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { fromUint8Array } from 'js-base64'
 
-import { parseColor } from '@open-pencil/core/color'
+import { parseColor } from '@open-pencil/scene-graph/color'
 
 import { NOTES_PALETTE } from '@/app/lowcode/backend/notes-template/presentation'
 

@@ -3,7 +3,7 @@ import {
   type MotionDriverSource,
   type MotionDriverSpecV1,
   type MotionTrigger
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   mapMotionDriverInput,

@@ -1,31 +1,39 @@
+import { type Editor, isEmptyDocumentChange } from '@open-pencil/core'
 import {
+  type AppliedRenderPlacement,
   applyRenderPlacement,
   renderPlacementSiblings,
   renderTreeNode,
-  resolveRenderPlacement,
-  type AppliedRenderPlacement
+  resolveRenderPlacement
 } from '@open-pencil/core/design-jsx'
-import { isEmptyDocumentChange, type Editor } from '@open-pencil/core/editor'
 import type { FigmaAPI } from '@open-pencil/core/figma-api'
 import { computeAllLayoutsAsync } from '@open-pencil/core/layout'
 import {
   ALL_TOOLS,
-  registerComponentCatalog,
-  serializeToolMutation,
   isAtomicTool,
-  isToolExposed
+  isToolExposed,
+  registerComponentCatalog,
+  serializeToolMutation
 } from '@open-pencil/core/tools'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import {
-  agentStarted,
+  AI_UNDO_PREFIX,
+  agentReplyRun,
+  aiUndoLabel,
+  markRunChange,
+  recordRunUndoEntry
+} from '@/app/ai/reply/run'
+import { recordToolChange } from '@/app/ai/tools/changes/capture'
+import {
   agentFinished,
+  agentStarted,
   readAgentSession,
   touchedNodeIds
 } from '@/app/automation/agents'
 import type { AutomationRequestContext } from '@/app/automation/bridge/request-context'
 import { limitToSelection } from '@/app/automation/bridge/selection-scope'
-import { isUnknownRecord, type AutomationTarget } from '@/app/automation/bridge/target'
+import { type AutomationTarget, isUnknownRecord } from '@/app/automation/bridge/target'
 import {
   AUTOMATION_UNDO_LABEL,
   automationUndoLabel,
@@ -35,6 +43,8 @@ import { ensureGraphFonts } from '@/app/editor/fonts'
 import { pageIdForNode, resolveEditorMutationScope } from '@/app/editor/mutation-scope'
 import { useLibraryService } from '@/app/libraries'
 import { canCreatePluginModule } from '@/app/plugins'
+
+type ToolRequestContext = AutomationRequestContext & { undoLabel?: string; serialized?: boolean }
 
 type FigmaFactory = (store: AutomationTarget['store'], pageId?: string) => FigmaAPI
 
@@ -74,6 +84,21 @@ const NON_GRAPH_MUTATION_TOOLS = new Set([
   'switch_page'
 ])
 const MODULE_CREATION_POLICY_TOOLS = new Set(['list_modules', 'create_module'])
+function editorToolContext(
+  name: string,
+  store: AutomationTarget['store'],
+  canCreateModule: (pluginId: string, moduleType: string) => boolean,
+  context?: ToolRequestContext
+) {
+  return {
+    ...(EDITOR_UNDO_TOOLS.has(name) ? { editor: store } : {}),
+    ...(MODULE_CREATION_POLICY_TOOLS.has(name) ? { canCreateModule } : {}),
+    signal: context?.signal,
+    onProgress: context?.onProgress,
+    deferLayout: name === 'render'
+  }
+}
+
 const COMPONENT_CATALOG_TOOLS = new Set([
   'get_components',
   'list_libraries',
@@ -82,6 +107,17 @@ const COMPONENT_CATALOG_TOOLS = new Set([
 type AutomationMutationSnapshot =
   | { scope: 'document'; snapshot: ReturnType<Editor['snapshotDocument']> }
   | { scope: 'page'; snapshot: ReturnType<Editor['snapshotPage']> }
+function mutationSnapshotChanged(
+  store: AutomationTarget['store'],
+  before: AutomationMutationSnapshot | undefined,
+  sceneVersion: number
+): boolean {
+  return (
+    store.state.sceneVersion !== sceneVersion ||
+    (before?.scope === 'document' && store.documentSnapshotChanged(before.snapshot))
+  )
+}
+
 type AutomationRenderTree = Parameters<typeof renderTreeNode>[1]
 type AutomationRenderResult = Awaited<ReturnType<typeof renderTreeNode>>
 type AutomationRenderResults = [AutomationRenderResult, ...AutomationRenderResult[]]
@@ -96,7 +132,7 @@ async function renderAutomationRoots(
   tree: AutomationRenderTree,
   parentId: string,
   toolArgs: Record<string, unknown>,
-  context?: AutomationRequestContext
+  context?: ToolRequestContext
 ): Promise<AutomationRenderResults> {
   const roots = automationRenderRoots(tree)
   if (roots.length === 0) throw new Error('Render tree must contain at least one root node')
@@ -140,7 +176,7 @@ export function createAutomationToolHandler(
   async function handleToolRender(
     target: AutomationTarget,
     toolArgs: Record<string, unknown>,
-    context?: AutomationRequestContext
+    context?: ToolRequestContext
   ): Promise<unknown> {
     throwIfAborted(context?.signal)
     const store = target.store
@@ -212,7 +248,7 @@ export function createAutomationToolHandler(
   const handleTool = async function runTool(
     target: AutomationTarget,
     args: unknown,
-    context?: AutomationRequestContext
+    context?: ToolRequestContext
   ): Promise<unknown> {
     const toolName = (args as { name?: string }).name
     const toolArgs = (args as { args?: Record<string, unknown> }).args ?? {}
@@ -220,7 +256,9 @@ export function createAutomationToolHandler(
     throwIfAborted(context?.signal)
 
     if (toolName === 'render' && toolArgs.tree) {
-      return serializeToolMutation(target.store, () => handleToolRender(target, toolArgs, context))
+      return context?.serialized
+        ? handleToolRender(target, toolArgs, context)
+        : serializeToolMutation(target.store, () => handleToolRender(target, toolArgs, context))
     }
 
     const def = ALL_TOOLS.find((t) => t.name === toolName && isToolExposed(t, 'mcp'))
@@ -243,7 +281,7 @@ export function createAutomationToolHandler(
       if (isAtomicTool(def)) {
         const result = await executeAtomicEditorTool(store, figma, def, toolArgs, {
           signal: context?.signal,
-          label: AUTOMATION_UNDO_LABEL,
+          label: context?.undoLabel ? AI_UNDO_PREFIX : AUTOMATION_UNDO_LABEL,
           context: { signal: context?.signal, onProgress: context?.onProgress }
         })
         return {
@@ -265,13 +303,11 @@ export function createAutomationToolHandler(
           store,
           def.name,
           async () => {
-            const result = await def.execute(figma, toolArgs, {
-              ...(EDITOR_UNDO_TOOLS.has(def.name) ? { editor: store } : {}),
-              ...(MODULE_CREATION_POLICY_TOOLS.has(def.name) ? { canCreateModule } : {}),
-              signal: context?.signal,
-              onProgress: context?.onProgress,
-              deferLayout: def.name === 'render'
-            })
+            const result = await def.execute(
+              figma,
+              toolArgs,
+              editorToolContext(def.name, store, canCreateModule, context)
+            )
             throwIfAborted(context?.signal)
             if (tracksGraph && store.state.sceneVersion !== sceneVersionBefore) {
               const pageNode = store.graph.getNode(pageId)
@@ -306,14 +342,11 @@ export function createAutomationToolHandler(
           },
           context?.signal,
           pageId,
-          tracksGraph
+          tracksGraph,
+          context?.undoLabel
         )
       } catch (error) {
-        const mutationChanged =
-          before?.scope === 'document'
-            ? store.state.sceneVersion !== sceneVersionBefore ||
-              store.documentSnapshotChanged(before.snapshot)
-            : store.state.sceneVersion !== sceneVersionBefore
+        const mutationChanged = mutationSnapshotChanged(store, before, sceneVersionBefore)
         if (before && mutationChanged) {
           if (before.scope === 'document') store.restoreDocumentFromSnapshot(before.snapshot)
           else store.restorePageFromSnapshot(before.snapshot, pageId)
@@ -322,12 +355,12 @@ export function createAutomationToolHandler(
       }
     }
 
-    return def.mutates ? serializeToolMutation(store, execute) : execute()
+    return def.mutates && !context?.serialized ? serializeToolMutation(store, execute) : execute()
   }
   return async (
     target: AutomationTarget,
     args: unknown,
-    context?: AutomationRequestContext
+    context?: ToolRequestContext
   ): Promise<unknown> => {
     const source = isUnknownRecord(args) ? args : {}
     const toolName = typeof source.name === 'string' ? source.name : ''
@@ -336,7 +369,57 @@ export function createAutomationToolHandler(
       source.scope === 'selection' ? limitToSelection(target.store, toolName, requested) : requested
     const session = readAgentSession(source.agent)
     const reply = session ? agentStarted(target.store, session, target.pageId) : 0
-    const response = await handleTool(target, { ...source, args: toolArgs }, context)
+    const run =
+      session?.kind === 'acp' && session.chat && session.call
+        ? agentReplyRun(target.store, session.chat)
+        : null
+    const callId = session?.call
+    const definition = ALL_TOOLS.find((item) => item.name === toolName)
+    const executeReviewed = async () => {
+      const review =
+        run && callId && definition?.mutates
+          ? {
+              run,
+              callId,
+              undoBefore: target.store.undo.peekUndo(),
+              finish: target.store.captureDocumentChange(target.pageId)
+            }
+          : null
+      review?.run.beginTool()
+      let succeeded = false
+      try {
+        const result = await handleTool(
+          target,
+          { ...source, args: toolArgs },
+          review ? { ...context, serialized: true, undoLabel: aiUndoLabel(toolName) } : context
+        )
+        succeeded = true
+        return result
+      } finally {
+        if (review) {
+          try {
+            const change = review.finish()
+            if (succeeded) {
+              if (!isEmptyDocumentChange(change)) review.run.changedCalls.add(review.callId)
+              recordRunUndoEntry(
+                target.store,
+                review.run,
+                { tool: toolName, toolCallId: review.callId },
+                review.undoBefore
+              )
+              recordToolChange(target.store, review.callId, change)
+              markRunChange(target.store, change)
+            }
+          } finally {
+            review.run.endTool()
+          }
+        }
+      }
+    }
+    const response =
+      run && callId && definition?.mutates
+        ? await serializeToolMutation(target.store, executeReviewed)
+        : await executeReviewed()
     if (session) {
       const result =
         response && typeof response === 'object' && 'result' in response
@@ -371,12 +454,13 @@ async function runWithUndoBatch<T>(
   fn: () => T | Promise<T>,
   signal: AbortSignal | undefined,
   pageId: string,
-  tracksGraph: boolean
+  tracksGraph: boolean,
+  undoLabel = automationUndoLabel(toolName)
 ): Promise<T> {
   const batching = EDITOR_UNDO_TOOLS.has(toolName)
   let finishChange = tracksGraph ? store.captureDocumentChange(pageId) : undefined
   const historyBefore = store.undo.revision
-  if (batching) store.undo.beginBatch(automationUndoLabel(toolName))
+  if (batching) store.undo.beginBatch(undoLabel)
   try {
     const result = await fn()
     throwIfAborted(signal)
@@ -384,7 +468,7 @@ async function runWithUndoBatch<T>(
     finishChange = undefined
     if (change && !isEmptyDocumentChange(change) && store.undo.revision === historyBefore) {
       const entry = {
-        label: automationUndoLabel(toolName),
+        label: undoLabel,
         forward: () => store.restoreDocumentChange(change, 'after'),
         inverse: () => store.restoreDocumentChange(change, 'before')
       }

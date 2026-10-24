@@ -1,4 +1,6 @@
-import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { LAYOUT_AFFECTING_KEYS } from '@open-pencil/scene-graph/fields'
+import { GLYPH_AFFECTING_KEYS } from '@open-pencil/scene-graph/text/picture'
 
 import type { LayoutGraph } from './graph'
 
@@ -15,8 +17,7 @@ export function preservesImportedInstanceLayout(graph: LayoutGraph, node: SceneN
     if (!current) continue
     if (
       current.source.editedFields.some(
-        (field) =>
-          SceneGraph.LAYOUT_AFFECTING_KEYS.has(field) || SceneGraph.GLYPH_AFFECTING_KEYS.has(field)
+        (field) => LAYOUT_AFFECTING_KEYS.has(field) || GLYPH_AFFECTING_KEYS.has(field)
       )
     )
       return false

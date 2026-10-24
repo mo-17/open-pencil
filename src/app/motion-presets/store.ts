@@ -29,7 +29,7 @@ import {
   type UserMotionPreset,
   type UserMotionPresetCategory,
   type UserMotionPresetLibrary
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   browserMotionPresetStorage,

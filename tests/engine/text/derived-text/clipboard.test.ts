@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 
-import {
-  fontManager,
-  SceneGraph,
-  buildFontDigestMap,
-  buildDerivedTextDataV4,
-  initCodec
-} from '@open-pencil/core'
+import { buildFontDigestMap } from '@open-pencil/core/io/formats/fig'
+import { fontManager } from '@open-pencil/core/text'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
+
+import { buildDerivedTextDataV4 } from '#core/text/derived-text/clipboard'
 
 import { expectDefined } from '#tests/helpers/assert'
 

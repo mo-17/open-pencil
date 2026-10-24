@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test'
 
-import { exportFigFile, initCodec, parseFigFile } from '@open-pencil/core'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { LOWCODE_PAGE_VIEWPORT_PLUGIN_KEY } from '@open-pencil/lowcode'
 import { SceneGraph } from '@open-pencil/scene-graph'
 

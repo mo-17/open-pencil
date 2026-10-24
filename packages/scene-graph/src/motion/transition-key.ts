@@ -1,6 +1,6 @@
 import { createMotionContractValidationHelpers } from './contract-validation'
 import type { MotionValidationIssue } from './types'
-import { MotionIssueValidationError } from './validation-helpers'
+import { MotionIssueValidationError } from './validation/helpers'
 
 export const MOTION_TRANSITION_KEY_MAX_LENGTH = 64
 

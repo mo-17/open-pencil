@@ -1,21 +1,24 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
 
-import { fontManager, WEB_FONT_PROVIDER_IDS } from '@open-pencil/core/text'
 import {
-  FontPickerRoot,
-  useI18n,
+  fontManager,
+  WEB_FONT_PROVIDER_IDS,
   type FontFamilyLicenseDisplay,
   type FontFamilyOption,
-  type FontPickerUI,
-  type FontLicenseDisplayStatus,
-  type FontLicenseFilter
-} from '@open-pencil/vue'
+  type FontLicenseDisplayStatus
+} from '@open-pencil/core/text'
+import { useI18n } from '@open-pencil/vue/i18n'
+import {
+  FontPickerRoot,
+  type FontLicenseFilter,
+  type FontPickerUI
+} from '@open-pencil/vue/primitives/FontPicker'
 
 import {
-  listFamilies,
   importedFontRevision,
   inspectFontFamilyLicense,
+  listFamilies,
   loadFont,
   localFontAccessState,
   requestLocalFontAccess

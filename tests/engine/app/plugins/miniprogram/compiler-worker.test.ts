@@ -25,7 +25,7 @@ import {
   validateMiniProgramSourceCompilerWorkerRequest,
   type MiniProgramSourceCompilerWorkerRequest
 } from '@/app/plugins/host/miniprogram/compiler/protocol'
-import { executeMiniProgramSourceCompilerWorkerRequest } from '@/app/plugins/host/miniprogram/compiler/worker-runtime'
+import { executeMiniProgramSourceCompilerWorkerRequest } from '@/app/plugins/host/miniprogram/compiler/worker/runtime'
 
 class FakeWorker implements MiniProgramSourceCompilerWorkerLike {
   onmessage: ((event: MessageEvent<unknown>) => void) | null = null

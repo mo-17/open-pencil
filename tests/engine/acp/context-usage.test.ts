@@ -6,7 +6,7 @@ import {
   ACP_USAGE_MAX_AGE_MS,
   acpContextUsageView,
   useACPContextUsage
-} from '@/app/ai/acp/context-usage'
+} from '@/app/ai/agents/acp/context-usage'
 import {
   beginACPDiagnostics,
   getACPDiagnostics,
@@ -15,8 +15,8 @@ import {
   recordACPPrompt,
   recordACPSessionUpdate,
   resetACPDiagnostics
-} from '@/app/ai/acp/diagnostics'
-import { createPendingACPUsage } from '@/app/ai/acp/pending-usage'
+} from '@/app/ai/agents/acp/diagnostics'
+import { createPendingACPUsage } from '@/app/ai/agents/acp/pending-usage'
 
 beforeEach(() => resetACPDiagnostics())
 

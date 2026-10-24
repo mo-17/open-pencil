@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import type { PreviewLocalBackendConnection } from '@open-pencil/compiler/preview-local-backend'
 
 import { createTauriPreviewHost } from '@/app/lowcode/preview-pane/host/tauri'
-import type { TauriPreviewSidecar } from '@/app/lowcode/preview-pane/host/tauri-sidecar'
+import type { TauriPreviewSidecar } from '@/app/lowcode/preview-pane/host/tauri/sidecar'
 
 import { connectedBackendFixture } from '../connected-backend/helpers'
 

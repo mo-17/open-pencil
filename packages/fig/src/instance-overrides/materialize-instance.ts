@@ -1,15 +1,16 @@
 import { isEqual } from 'es-toolkit/predicate'
 
-import type { NodeChange, StyleReference } from '@open-pencil/kiwi/fig/codec'
-import { setInstanceOverride, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { NodeChange, Paint, StyleReference } from '@open-pencil/kiwi/fig/codec'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { setInstanceOverride } from '@open-pencil/scene-graph/instances/overrides'
 import { createDefaultSourceMetadata } from '@open-pencil/scene-graph/node-defaults'
 
 import { nodeChangeToProps } from '../node-change'
 import { numericVariableBindingScales } from '../node-change/variable/bindings'
 import {
-  recordVariableBindingClaims,
   occurrenceAssignmentScales,
-  occurrenceScale
+  occurrenceScale,
+  recordVariableBindingClaims
 } from './bindings/variables'
 import { OVERRIDE_FIELDS, type OverrideField, type RawOverrideField } from './fields'
 import { resolveOccurrencePath } from './interpret'
@@ -56,6 +57,12 @@ function shareUnchanged(node: SceneNode, source: SceneNode): void {
     if (holdsCollections(value) || !isEqual(value, original)) continue
     Reflect.set(node, field, original)
   }
+  // The layer's source metadata is its own, but the layout Figma saved for it is replaced whole,
+  // never written into, and nearly always the component layer's.
+  const layout = node.source.fig.layout
+  const originalLayout = source.source.fig.layout
+  if (layout && layout !== originalLayout && isEqual(layout, originalLayout))
+    node.source.fig.layout = originalLayout
 }
 
 export interface MaterializedInstance {
@@ -90,6 +97,11 @@ export interface MaterializeInstanceOptions {
   existingNodes?: ReadonlyMap<InstanceOccurrence, SceneNode>
   /** Document roots are authored records; repeated descendants remain occurrences. */
   retainRootSourceMetadata?: boolean
+  /**
+   * The id to create a layer under that is a record of its own, not a copy inside an instance:
+   * its saved GUID, so it keeps one id across loads. Undefined creates it under a fresh id.
+   */
+  recordId?: (occurrence: InstanceOccurrence) => string | undefined
 }
 
 /** A document or a variable is a resource record, never a node in an expansion. */
@@ -108,7 +120,7 @@ export function materializeInstance(
   components: ReadonlyMap<string, string>,
   options: MaterializeInstanceOptions = {}
 ): MaterializedInstance {
-  const { blobs = [], sourceChildren = new Map(), existingNodes = new Map() } = options
+  const { blobs = [], sourceChildren = new Map(), existingNodes = new Map(), recordId } = options
   if (!graph.getNode(parentId)) throw new Error('Missing materialization parent')
   const prepared = new Map<InstanceOccurrence, ReturnType<typeof nodeChangeToProps>>()
   const validate = (current: InstanceOccurrence): void => {
@@ -161,6 +173,19 @@ export function materializeInstance(
       }
     }
   }
+  /** A record of its own takes its saved GUID, and a copy inside an instance a fresh id. */
+  const createLayer = (
+    current: InstanceOccurrence,
+    nodeType: SceneNode['type'],
+    parent: string,
+    props: Partial<SceneNode>,
+    owner: SceneNode | undefined
+  ): SceneNode => {
+    const id = owner ? undefined : recordId?.(current)
+    return id
+      ? graph.createNodeWithId(id, nodeType, parent, props)
+      : graph.createNode(nodeType, parent, props)
+  }
   const create = (current: InstanceOccurrence, parent: string, owner?: SceneNode): SceneNode => {
     const converted = prepared.get(current)
     if (!converted) throw new Error('Missing prepared occurrence')
@@ -190,7 +215,7 @@ export function materializeInstance(
     if (existing && existing.parentId !== parent) {
       throw new Error(`Preallocated occurrence has wrong parent ${current.sourceId}`)
     }
-    const node = existing ?? graph.createNode(nodeType, parent, propsWithIdentity)
+    const node = existing ?? createLayer(current, nodeType, parent, propsWithIdentity, owner)
     if (existing) graph.updateNode(existing.id, propsWithIdentity)
     const sharedSource = graph.getNode(sourceChildren.get(current) ?? '')
     if (sharedSource) shareUnchanged(node, sharedSource)

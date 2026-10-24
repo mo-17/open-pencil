@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import type { SessionUpdate } from '@agentclientprotocol/sdk'
 
-import { createACPUpdateMapper } from '@/app/ai/acp/map-update'
+import { createACPUpdateMapper } from '@/app/ai/agents/acp/map-update'
 import { INTERRUPTED_TOOL_ERROR } from '@/app/ai/chat/interruption'
 
 function message(text: string, phase: 'commentary' | 'final_answer'): SessionUpdate {

@@ -1,7 +1,7 @@
 import { zlibSync } from 'fflate'
 
 import { withDefaults } from '@open-pencil/compiler'
-import { isPlainJSONObject } from '@open-pencil/scene-graph'
+import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
 
 import { saveExportedFile } from '@/app/document/export/files'
 import { downloadBlob } from '@/app/document/io/browser'

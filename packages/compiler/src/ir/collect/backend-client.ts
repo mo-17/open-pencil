@@ -15,7 +15,7 @@ import type {
   ActionPayloadEntry,
   BackendRequestAction,
   BackendResourceDataSource
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/backend-client'
 
 import type {
   IRBackendAuthHandler,

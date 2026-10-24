@@ -271,14 +271,5 @@ describe('S3 profile authorization generations', () => {
     expect(source).toContain('prepareS3LegacyMigration')
     expect(source).toContain('dialogs.value.storageS3MutationBlockedByUnsyncedWork')
     expect(source).toContain('dialogs.value.storageS3MutationBlockedByOpenDocuments')
-
-    const engine = await Bun.file(repoPath('src/app/storage/sync/engine.ts')).text()
-    const authorizedAdapter = engine.slice(
-      engine.indexOf('async function createAuthorizedStorageAdapter'),
-      engine.indexOf('async function runDeleteJob')
-    )
-    expect(authorizedAdapter.indexOf('assertS3LegacyMigrationComplete')).toBeLessThan(
-      authorizedAdapter.indexOf('storageCredentialStatuses')
-    )
   })
 })

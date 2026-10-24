@@ -3,9 +3,10 @@ import { expect, test } from 'bun:test'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRElement } from '@open-pencil/compiler/ir/types'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import { createWalktourModuleInstance } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 
 import {
   walktourFixture,

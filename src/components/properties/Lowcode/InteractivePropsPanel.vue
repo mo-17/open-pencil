@@ -2,9 +2,9 @@
 import { isEqual } from 'es-toolkit'
 import { computed } from 'vue'
 
-import { colorToHex, parseColor } from '@open-pencil/core/color'
 import { validateDateTimeInputProps } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { colorToHex, parseColor } from '@open-pencil/scene-graph/color'
 import type { Color, JSONObject } from '@open-pencil/scene-graph/primitives'
 import { MIXED, usePanelMessages, useSceneComputed, useSelectionState } from '@open-pencil/vue'
 

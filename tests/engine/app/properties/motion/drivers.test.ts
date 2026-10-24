@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
-import type { MotionDriverSpecV1, MotionSpec } from '@open-pencil/scene-graph'
+import { createEditor } from '@open-pencil/core'
+import type { MotionDriverSpecV1, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import {
   collectMotionDriverTracks,

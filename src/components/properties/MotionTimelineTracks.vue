@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { colorToCSS } from '@open-pencil/core/color'
-import type { MotionKeyframe, MotionSpec, MotionTrack } from '@open-pencil/scene-graph'
+import { colorToCSS } from '@open-pencil/scene-graph/color'
+import type { MotionKeyframe, MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import type { RemotePeer } from '@/app/collab/types'

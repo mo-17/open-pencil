@@ -1,15 +1,14 @@
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 
 import { computeAllLayouts } from '@open-pencil/core/layout'
+import type { LibrarySource, SceneGraph } from '@open-pencil/scene-graph'
 import {
   acceptLibraryUpdate,
   ensureLibraryCachePage,
   importLibraryComponent,
   type LibraryComponentManifestEntry,
-  type LibraryManifest,
-  type LibrarySource,
-  type SceneGraph
-} from '@open-pencil/scene-graph'
+  type LibraryManifest
+} from '@open-pencil/scene-graph/libraries'
 import { useI18n, useSceneComputed } from '@open-pencil/vue'
 
 import {

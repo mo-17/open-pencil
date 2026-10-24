@@ -112,8 +112,8 @@ async function routeOpenRouterKey(
 }
 
 test('a key replaced in Settings is used when asking again', async ({ page }) => {
-  await routeModelCatalog(page)
   const { keys, unmatched } = await routeOpenRouterKey(page, 'sk-or-valid')
+  await routeModelCatalog(page)
   const chat = new ChatHarness(page)
   await chat.open()
   await new CanvasHelper(page).waitForInit()

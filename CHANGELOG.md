@@ -322,6 +322,7 @@
 
 ### Security
 
+- Update DOMPurify to 3.4.17 to prevent cross-site scripting through crafted sanitized HTML (GHSA-cg2g-xh64-v4q7).
 - Update Storybook and its official Vue integration and addons to 10.6.2 to reject untrusted development-preview origins (GHSA-f2ph-cmg5-wxc8).
 - Update the desktop app to Tauri 2.12, which binds large IPC channel responses to the webview that requested them instead of letting another webview fetch them (GHSA-w28w-mhc8-qvjv).
 - Install a desktop update only when its signature names the version the update server announces, so a tampered update manifest cannot pair a newer version number with an older signed build.

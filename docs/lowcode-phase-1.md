@@ -45,7 +45,7 @@
 
 ### 2.1 现状与问题
 
-Phase 0 的 compiler 直接复用 `packages/core/src/io/formats/jsx/tailwind-classes.ts`（Figma "Dev Mode" JSX 导出器）。该导出器只翻译 **AutoLayout / Flex / Grid 容器语义**——`layoutMode`、`itemSpacing`、`padding`、`gridTemplateColumns` 等——而 SceneNode 自由 `(x, y)` 一律丢弃。
+Phase 0 的 compiler 直接复用 `packages/core/src/io/formats/jsx/tailwind/classes.ts`（Figma "Dev Mode" JSX 导出器）。该导出器只翻译 **AutoLayout / Flex / Grid 容器语义**——`layoutMode`、`itemSpacing`、`padding`、`gridTemplateColumns` 等——而 SceneNode 自由 `(x, y)` 一律丢弃。
 
 后果：用户在画布空白处摆放一个 BUTTON，iframe 里它会变成页面 `<div>` 的 block-flow 兄弟节点，与设计稿位置完全不符。这违背产品对标 Bubble 的核心承诺——"drag where it stays"。
 
@@ -92,7 +92,7 @@ export function getNodeContext(node: SceneNode, graph: SceneGraph) {
 
 **改动 2：`applyLayoutStyle` 末尾追加一个 pass**
 
-文件：`packages/core/src/io/formats/jsx/tailwind-classes.ts`
+文件：`packages/core/src/io/formats/jsx/tailwind/classes.ts`
 
 ```ts
 function applyLayoutStyle(style, node, graph): void {

@@ -1,10 +1,10 @@
 import { generatedEffectNodeChanges } from '@open-pencil/motion'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   cloneGeneratedEffectSpec,
   parseGeneratedEffectSpec,
-  type GeneratedEffectSpecV1,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type GeneratedEffectSpecV1
+} from '@open-pencil/scene-graph/motion'
 
 import type { FigmaAPI } from '#core/figma-api'
 import { defineTool, type ToolCtx } from '#core/tools/schema'

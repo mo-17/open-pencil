@@ -4,7 +4,7 @@ import {
   type MotionKeyframe,
   type MotionSpec,
   validateMotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   FIGMA_MOTION_API_REVISION,

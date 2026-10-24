@@ -1,13 +1,14 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import {
   emitExpression,
   hasPrevReference,
   parseTemplate,
   substitutePrev
 } from '@open-pencil/lowcode'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef } from '@open-pencil/scene-graph'
 
 /**

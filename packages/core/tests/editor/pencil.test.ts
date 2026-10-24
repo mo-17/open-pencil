@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { getNodeOrThrow } from '#core-tests/helpers/assert'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 type Editor = ReturnType<typeof createEditor>

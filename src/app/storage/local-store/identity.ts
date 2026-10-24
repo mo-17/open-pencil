@@ -31,6 +31,7 @@ export function localCanvasBinding(
   return resolveStorageDocumentBinding({
     providerId: value.providerId,
     profileId: value.profileId,
+    containerId: value.containerId,
     documentId: value.id,
     ...(value.authority ? { authority: value.authority } : {})
   })

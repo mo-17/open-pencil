@@ -1,10 +1,7 @@
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
-import {
-  isGridTrackList,
-  isNonnegativeFiniteNumber,
-  isPlainJSONObject
-} from '@open-pencil/scene-graph'
 import type { PluginDataEntry, SceneNode } from '@open-pencil/scene-graph'
+import { isGridTrackList, isNonnegativeFiniteNumber } from '@open-pencil/scene-graph/grid'
+import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
 
 /** The vendored Figma stack schema cannot represent OpenPencil Grid containers. */
 export const LOWCODE_GRID_LAYOUT_KEY = 'lowcode/gridLayout'

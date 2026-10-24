@@ -97,7 +97,9 @@ async function drawRectanglesInsideCanvas(
 test('demo layers visible in panel', async () => {
   const original = await getSceneTree()
   expect(original.children.length).toBeGreaterThan(0)
-  expect(await getLayerNames()).toEqual(original.children.map(({ name }) => name))
+  // Page layers follow visual stacking, frontmost first.
+  const rootNames = original.children.toReversed().map(({ name }) => name)
+  expect(await getLayerNames()).toEqual(rootNames)
   for (const root of original.children) {
     const row = editor.page.getByTestId('layers-tree').locator(`[data-node-id="${root.id}"]`)
     await expect(row).toBeVisible()
@@ -121,7 +123,7 @@ test('demo layers visible in panel', async () => {
   await disclosure.click()
   await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
   await expect(childRow).toHaveCount(0)
-  expect(await getLayerNames()).toEqual(original.children.map(({ name }) => name))
+  expect(await getLayerNames()).toEqual(rootNames)
   expect(await getSceneTree()).toEqual(original)
   editor.canvas.assertNoErrors()
 })

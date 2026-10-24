@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test'
 
 import { effectScope, ref, shallowRef } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import {
   CHART_MODULE_DEFAULT_CONFIG,
   createChartModuleFrameOverrides
 } from '@open-pencil/core/plugins'
-import { readModuleInstance } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import {

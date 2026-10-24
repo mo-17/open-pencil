@@ -70,6 +70,7 @@ function renderSceneToCanvasInCurrentScope(
   overlays: RenderOverlays
 ): void {
   beginDecodedImageCacheFrame(r)
+  r.nodePaths.releaseUncached()
   const prevViewport = r.worldViewport
   const previewMode = r.viewportImageRendering
   const staticExport = r.renderingStaticExport
@@ -143,6 +144,7 @@ export function renderFromEditorState(
   r.pageId = state.currentPageId
   r.navigationPhase = state.navigation.phase
   r.navigationGeneration = state.navigation.generation
+  r.readOnly = state.readOnly
   // A previewing canvas shows the design as it runs: no selection, hover, or edit chrome.
   const previewing = state.play !== null
   render(
@@ -184,7 +186,8 @@ export function renderFromEditorState(
       designIssues: state.designIssues,
       codeFocusNodeId: state.codeFocusNodeId,
       autoLayoutHover: state.autoLayoutHover,
-      shapeHandleHover: state.shapeHandleHover
+      shapeHandleHover: state.shapeHandleHover,
+      connectorTarget: state.connectorTarget
     },
     // Recorded pictures follow what the canvas draws, not every document change.
     state.canvasVersion,
@@ -341,6 +344,7 @@ function drawAboveScene(
   canvas.save()
   canvas.scale(r.dpr, r.dpr)
   r.labelCache.update(graph, r.pageId, sceneVersion, graph.positionPreviewVersion)
+  r.statusLabels = []
   if (!overlays.playing && !overlays.contentRootId)
     drawLabelPass(r, canvas, graph, selectedIds, overlays)
   canvas.restore()
@@ -388,6 +392,7 @@ export function render(
     zoom: r.zoom
   })
   r.syncFontGeneration()
+  r.nodePaths.releaseUncached()
   const p = r.profiler
   p.beginFrame()
   p.setScenePictureDrawTime(0)

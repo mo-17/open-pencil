@@ -1,12 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import {
-  createShaderPaint,
-  SceneGraph,
-  withShaderPaints,
-  type Fill,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import { SceneGraph, type Fill, type SceneNode } from '@open-pencil/scene-graph'
+import { createShaderPaint, withShaderPaints } from '@open-pencil/scene-graph/shaders'
 
 import {
   inspectExportReadiness,

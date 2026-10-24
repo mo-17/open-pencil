@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createMotionPreset } from '@open-pencil/scene-graph'
+import { createMotionPreset } from '@open-pencil/scene-graph/motion'
 
 import { createFigmaMotionAdapterView } from '@/app/properties/figma-motion-adapter'
 

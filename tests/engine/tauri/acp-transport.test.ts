@@ -8,15 +8,15 @@ import { compact } from 'es-toolkit'
 import { encodeBase64 } from '@open-pencil/core/bytes'
 import { ACP_AGENTS } from '@open-pencil/core/constants'
 
+import { designSystemPromptFor } from '@/app/ai/chat/prompt-policy'
+import { createACPTransport } from '@/app/ai/chat/session'
 import {
   ACPChatTransport,
   buildACPMCPServerConfigs,
   buildOpenPencilMCPServerConfig,
   type ACPSessionOpenedEvent,
   type ACPSessionSetupEvent
-} from '@/app/ai/acp/transport'
-import { designSystemPromptFor } from '@/app/ai/chat/prompt-policy'
-import { createACPTransport } from '@/app/ai/chat/transports'
+} from '@/app/ai/transports/acp'
 import * as automationMCP from '@/app/automation/mcp/spawn'
 
 import { parseACPTestMessage, parseACPTestRequest } from '#tests/helpers/tauri/acp-request'
@@ -62,6 +62,8 @@ async function installFakeACPAgent() {
   }
 
   await mockTauriIPC((cmd, args) => {
+    if (cmd === 'agent_workspace')
+      return '/Users/tester/Library/Application Support/OpenPencil/agent-workspace'
     if (cmd === 'plugin:path|resolve_directory') return '/Users/tester'
     if (cmd === 'acp_process_environment') {
       return { NO_PROXY: '127.0.0.1,localhost,::1', no_proxy: '127.0.0.1,localhost,::1' }
@@ -251,7 +253,7 @@ describe('Tauri ACP transport', () => {
     ])
   })
 
-  test('uses Tauri home directory for transport cwd', async () => {
+  test('uses the desktop agent workspace for transport cwd', async () => {
     const agent = await installFakeACPAgent()
     agent.handleRequests((request, reply) => {
       if (request.method === 'initialize') reply.respond({ protocolVersion: 1 })
@@ -261,7 +263,9 @@ describe('Tauri ACP transport', () => {
     try {
       await transport.connect()
       const setup = agent.requests.find((request) => request.method === 'session/new')
-      expect(setup?.params.cwd).toBe('/Users/tester')
+      expect(setup?.params.cwd).toBe(
+        '/Users/tester/Library/Application Support/OpenPencil/agent-workspace'
+      )
     } finally {
       await transport.destroy()
     }
@@ -956,6 +960,8 @@ describe('Tauri ACP transport', () => {
     }
 
     await mockTauriIPC((cmd, args) => {
+      if (cmd === 'agent_workspace')
+        return '/Users/tester/Library/Application Support/OpenPencil/agent-workspace'
       if (cmd === 'plugin:path|resolve_directory') return '/Users/tester'
       if (cmd === 'acp_process_environment') {
         return { NO_PROXY: '127.0.0.1,localhost,::1', no_proxy: '127.0.0.1,localhost,::1' }
@@ -996,7 +1002,7 @@ describe('Tauri ACP transport', () => {
     expect(automationMCP.getAutomationAuthToken).toHaveBeenCalledTimes(1)
     expect(requests.map((request) => request.method)).toEqual(['initialize', 'session/new'])
     expect(requests.find((request) => request.method === 'session/new')?.params).toMatchObject({
-      cwd: '/Users/tester',
+      cwd: '/Users/tester/Library/Application Support/OpenPencil/agent-workspace',
       mcpServers: [buildOpenPencilMCPServerConfig(TEST_AUTOMATION_AUTH_TOKEN)]
     })
     expect(configSnapshots.at(-1)).toEqual(startupUpdateOptions)

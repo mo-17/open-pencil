@@ -1,6 +1,10 @@
-import { expect, test } from 'bun:test'
+import { afterAll, expect, test } from 'bun:test'
+
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
 import { expectServerSource, withBusinessStaticExport } from './helpers'
+
+afterAll(disposeOwnedEditors)
 
 const templates = [
   { kind: 'personal-blog', prefix: 'blog', pages: 7, entry: '/blog' },

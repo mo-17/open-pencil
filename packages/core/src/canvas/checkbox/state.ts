@@ -2,7 +2,7 @@ import { isCheckboxGroupControl } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { boundControlInitialValue } from '#core/canvas/control-state'
-import { initialControlOptions } from '#core/canvas/select-state'
+import { initialControlOptions } from '#core/canvas/select/state'
 import { lowcodeTextProjection } from '#core/text/lowcode'
 
 /** Authored defaults only. Unknown bindings and runtime sources never invent a checked value. */

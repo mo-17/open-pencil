@@ -1,26 +1,28 @@
-import { guidToString, OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
+import { guidToString } from '@open-pencil/kiwi/fig/guid'
 import {
   LOWCODE_APPLICATION_PLUGIN_KEY,
   LOWCODE_APPLICATION_PAGE_PLUGIN_KEY,
   validateLowcodeApplication,
   validateLowcodeApplicationPage
 } from '@open-pencil/lowcode'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import {
+  remapLowcodeMotionActionTargets,
+  remapNodeApplicationReferences,
+  remapNodeLowcodeMotionActionTargets,
+  type LowcodeNodeIdResolver
+} from '@open-pencil/scene-graph/copy'
 import {
   motionDriverNodeReferences,
   prototypeNodeReferences,
-  remapLowcodeMotionActionTargets,
   remapMotionDriverNodeReferences,
   remapMotionSceneNodeReferences,
-  remapNodeApplicationReferences,
-  remapNodeLowcodeMotionActionTargets,
   remapPrototypeNodeReferences,
   validateMotionDriverSpec,
   validateMotionSceneSpec,
-  validatePrototypeSpec,
-  type LowcodeNodeIdResolver,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  validatePrototypeSpec
+} from '@open-pencil/scene-graph/motion'
+import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/scene-graph/plugin-data'
 import type { GUID } from '@open-pencil/scene-graph/primitives'
 
 import {

@@ -2,14 +2,15 @@ import {
   assertFigArchiveByteLength,
   type FigArchiveLimits,
   figArchiveRecordInfo,
-  parseFigBuffer,
   type FigArchiveRecordInfo,
-  type FigSessionCheckpoint
+  type FigSessionCheckpoint,
+  parseFigBuffer
 } from '@open-pencil/fig'
 import type { FigPageManifestEntry } from '@open-pencil/kiwi/fig'
+import { loadFigDataDecompressor } from '@open-pencil/kiwi/fig/container'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
-import { DynamicConcurrencyLimiter, type ConcurrencyLimiterState } from '#core/async-work'
+import { type ConcurrencyLimiterState, DynamicConcurrencyLimiter } from '#core/async-work'
 import { IS_BROWSER } from '#core/constants'
 import { deserializeSceneGraph, type SerializedSceneGraph } from '#core/kiwi/fig/parse/transfer'
 import {
@@ -17,11 +18,11 @@ import {
   registerOriginalArchiveRequest,
   releaseFigPopulationWorker
 } from '#core/kiwi/fig/population/client'
-import { localFigArchive, registerFigArchive } from '#core/kiwi/fig/session/archive'
+import { localFigArchive, registerFigArchive } from '#core/kiwi/fig/session/archive/access'
 import { createFigSessionWorker } from '#core/kiwi/fig/session/client'
 import {
-  registerReaderRecovery,
   isReaderPagePending,
+  registerReaderRecovery,
   registerReaderSession
 } from '#core/kiwi/fig/session/document-state'
 import type { FigSessionResponse } from '#core/kiwi/fig/session/protocol'
@@ -197,10 +198,11 @@ export function parseFigFileViaWorker(
   return abortableFigParse(pending, options.signal)
 }
 
-function parseViaStartedSessionWorker(
+async function parseViaStartedSessionWorker(
   buffer: ArrayBuffer,
   options: ParseFigFileOptions
 ): Promise<SceneGraph> {
+  await loadFigDataDecompressor()
   return new Promise((resolve, reject) => {
     const worker = createFigSessionWorker()
     const channel = new MessageChannel()
@@ -397,6 +399,10 @@ export async function parseFigFile(
   buffer: ArrayBuffer,
   options: ParseFigFileOptions = {}
 ): Promise<SceneGraph> {
+  options.signal?.throwIfAborted()
+  // Loaded here even when a worker opens the file: recovering its pages later reads the archive
+  // again on this thread.
+  await loadFigDataDecompressor()
   options.signal?.throwIfAborted()
   if (typeof Worker !== 'undefined' && IS_BROWSER) {
     return parseFigFileWithFallback(buffer, options)

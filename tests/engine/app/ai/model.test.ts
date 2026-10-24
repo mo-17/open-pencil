@@ -4,8 +4,8 @@ import type { LanguageModel } from 'ai'
 
 import { AI_PROVIDERS } from '@open-pencil/core/constants'
 
-import { resolveLanguageModelID } from '@/app/ai/chat/model'
-import { normalizeOpenRouterModel } from '@/app/ai/chat/provider-models'
+import { resolveLanguageModelID } from '@/app/ai/models/language-model'
+import { normalizeOpenRouterModel } from '@/app/ai/models/reasoning/floors'
 import { createAnthropicCompatibleAdapter } from '@/app/ai/providers/compatible'
 import { modelProviderAdapter } from '@/app/ai/providers/registry'
 import type { ModelConfig } from '@/app/ai/providers/types'
@@ -39,10 +39,10 @@ describe('resolveLanguageModelID', () => {
 })
 
 describe('model provider registry', () => {
-  test('offers MiniMax-M3 as the default MiniMax model', () => {
+  test('offers MiniMax Flash as the default MiniMax model', () => {
     const provider = AI_PROVIDERS.find(({ id }) => id === 'minimax')
-    expect(provider?.defaultModel).toBe('MiniMax-M3')
-    expect(provider?.models[0]).toMatchObject({ id: 'MiniMax-M3' })
+    expect(provider?.defaultModel).toBe('MiniMax-M3.1-Flash')
+    expect(provider?.models[0]).toMatchObject({ id: 'MiniMax-M3.1-Flash' })
   })
 
   test('sends MiniMax-M3 through the OpenAI-compatible chat endpoint', async () => {

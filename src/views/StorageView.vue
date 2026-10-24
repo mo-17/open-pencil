@@ -61,7 +61,7 @@ import { nextUniqueStorageName } from '@/app/storage/unique-name'
 import {
   StorageDocumentCopyError,
   queueStorageDocumentCopy
-} from '@/app/storage/workspace/create-copy'
+} from '@/app/storage/workspace/create/copy'
 import { queueStorageDocumentDeletion } from '@/app/storage/workspace/delete'
 import { prepareStorageFigImport } from '@/app/storage/workspace/import-fig'
 import {

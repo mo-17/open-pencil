@@ -1,11 +1,7 @@
 import * as v from 'valibot'
 
-import {
-  validateModuleInstance,
-  type ModuleInstanceV1,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { type ModuleInstanceV1, validateModuleInstance } from '@open-pencil/scene-graph/module'
 
 export function expectDefined<T>(value: T | null | undefined, label = 'value'): NonNullable<T> {
   if (value == null) {

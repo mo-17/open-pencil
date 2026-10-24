@@ -3,10 +3,13 @@ import { useHead } from '@unhead/vue'
 import { useEventListener } from '@vueuse/core'
 import { MotionConfig } from 'motion-v'
 import { TooltipProvider } from 'reka-ui'
-import { defineAsyncComponent, onMounted, watch, computed } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
-import { provideEditor, useI18n } from '@open-pencil/vue'
+import { provideEditor } from '@open-pencil/vue'
+import { useI18n } from '@open-pencil/vue/i18n'
 
+import { startCloud } from '@/app/cloud/integration'
 import { useDocumentCloseProtection } from '@/app/document/close/use'
 import { useFollowingEditorStore } from '@/app/editor/active-store'
 import { applicationRuntimeGuideOpen } from '@/app/help/application-runtime-guide'
@@ -25,10 +28,12 @@ import { useRestartApprovals } from '@/app/shell/updater/approvals'
 import { scheduleStartupUpdateCheck } from '@/app/shell/updater/check'
 import { kickSyncEngine, resumeStorageSync } from '@/app/storage/sync'
 import { prepareForReload } from '@/app/tabs'
+import { CloudHosts } from '@/components/cloud/integration'
 import UnsavedChangesDialog from '@/components/document/UnsavedChangesDialog.vue'
 import PublishLibraryDialog from '@/components/libraries/PublishLibraryDialog.vue'
 import LibraryUpdateReviewDialog from '@/components/libraries/review/LibraryUpdateReviewDialog.vue'
 import RecoveryDialog from '@/components/recovery/RecoveryDialog.vue'
+import SaveToHost from '@/components/save-to/SaveToHost.vue'
 import AISetupDialog from '@/components/settings/ai-setup/AISetupDialog.vue'
 import SettingsDialog from '@/components/settings/SettingsDialog.vue'
 import UsageStatsPrompt from '@/components/sharing/UsageStatsPrompt.vue'
@@ -40,6 +45,7 @@ const { updates, locale } = useI18n()
 const ApplicationRuntimeGuideDialog = defineAsyncComponent(
   () => import('@/components/help/ApplicationRuntimeGuideDialog.vue')
 )
+const router = useRouter()
 
 useHead({
   titleTemplate: (title) => (title ? `${title} — OpenPencil` : 'OpenPencil'),
@@ -81,6 +87,9 @@ onMounted(() => {
   toast.setupGlobalErrorHandler()
   scheduleStartupUpdateCheck(updates)
   void kickSyncEngine()
+  onUnmounted(
+    startCloud({ leaveLinkAddress: () => router.isReady().then(() => router.replace('/')) })
+  )
 })
 </script>
 
@@ -93,6 +102,8 @@ onMounted(() => {
       <SettingsDialog />
       <ApplicationRuntimeGuideDialog v-if="applicationRuntimeGuideOpen" />
       <AISetupDialog />
+      <SaveToHost />
+      <CloudHosts />
       <RecoveryDialog />
       <UnsavedChangesDialog />
       <PublishLibraryDialog />

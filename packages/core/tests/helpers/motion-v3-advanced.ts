@@ -1,4 +1,4 @@
-import { parseMotionSpec } from '@open-pencil/scene-graph'
+import { parseMotionSpec } from '@open-pencil/scene-graph/motion'
 
 import example from '../fixtures/motion-v3-advanced.json'
 

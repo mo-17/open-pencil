@@ -5,7 +5,7 @@ export {
   previewSidecarCommandArgs,
   startTauriPreviewSidecar,
   type TauriPreviewSidecar
-} from './tauri-sidecar'
+} from './tauri/sidecar'
 export type {
   PreviewDiagnostic,
   PreviewFrameDescriptor,

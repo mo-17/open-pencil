@@ -4,7 +4,7 @@ import {
   createSupabaseBackfillInspectionSubjectV1,
   type SupabaseBackfillInspectionSubjectEnvelopeV1
 } from '@open-pencil/compiler/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   type SupabaseBackfillLiveCatalogAuthorityV1,

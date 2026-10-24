@@ -8,7 +8,7 @@ import {
   parseBackendBackfillExecutionReceiptV2,
   type BackendBackfillExecutionReceiptV2
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import { SUPABASE_BACKFILL_READ_QUERY_INDIRECT_EXECUTION_SAFETY_PROFILE } from '@/app/plugins/host/deployment/supabase/backfill/read-query-indirect-execution-safety'
 import {

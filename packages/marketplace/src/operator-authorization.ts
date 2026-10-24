@@ -1,4 +1,4 @@
-import { parseSha256Base64URL } from '@open-pencil/scene-graph'
+import { parseSha256Base64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import { parseMarketplaceTimestamp } from './types'
 

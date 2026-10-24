@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- strict parsing, lifecycle transitions, and CAS binding form one fail-closed contract */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { exactArray, exactRecord, nullableDigest, stringValue } from '../release/validation'
 import { digest, fixedFalse, identifier, integer, nullableInteger } from './scalars'

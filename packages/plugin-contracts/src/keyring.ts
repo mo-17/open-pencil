@@ -1,9 +1,9 @@
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   assertEd25519PublicKey,
   parseBoundedManifestArray,
-  parseExactManifestRecord,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  parseExactManifestRecord
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   PLUGIN_TRUST_TIMESTAMP_MAX_LENGTH,

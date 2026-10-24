@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { IORegistry, BUILTIN_IO_FORMATS, exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { layerComponents, layerMarkup } from '@open-pencil/dom-css/export'
-import { SceneGraph, readShaderPaints, withShaderPaints } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { readShaderPaints, withShaderPaints } from '@open-pencil/scene-graph/shaders'
 
 function fixture() {
   const graph = new SceneGraph()

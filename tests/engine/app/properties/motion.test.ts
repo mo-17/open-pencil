@@ -6,7 +6,7 @@ import {
   createUserMotionPresetLibrary,
   instantiateUserMotionPreset,
   MOTION_LIMITS
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { createEditorStore } from '@/app/editor/session'
 import {

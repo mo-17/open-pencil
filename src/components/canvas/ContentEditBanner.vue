@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { readModuleInstance } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 import { useI18n } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

@@ -61,7 +61,7 @@ export async function verifyImmediateDisconnect(): Promise<void> {
       }
     }
   }
-  const { startTauriPreviewSidecar } = await import('@/app/lowcode/preview-pane/host/tauri-sidecar')
+  const { startTauriPreviewSidecar } = await import('@/app/lowcode/preview-pane/host/tauri/sidecar')
   const sidecar = await startTauriPreviewSidecar('react', connection, createCommand, process.cwd())
   const update = sidecar.update(new Map([['index.html', '<main>test</main>']]))
   const rejected = update.then(

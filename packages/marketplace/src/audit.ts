@@ -6,7 +6,7 @@ import {
   parseBoundedManifestArray,
   parseSha256Base64URL,
   webCryptoBuffer
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   MARKETPLACE_AUDIT_ACTIONS,

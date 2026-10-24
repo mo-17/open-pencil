@@ -10,7 +10,7 @@ import {
 } from '@open-pencil/compiler/adapters/react/lowcode/supabase'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRSupabaseConfig } from '@open-pencil/compiler/ir/types'
-import { SceneGraph } from '@open-pencil/core'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
 
 const BASE_OPTIONS: CompilerOptions = {

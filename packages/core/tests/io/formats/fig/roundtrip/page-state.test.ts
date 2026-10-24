@@ -2,9 +2,10 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { uint8ArrayToArrayBuffer } from '#core-tests/helpers/fig/fixtures'
 
-import { exportFigFile, initCodec, parseFigFile } from '@open-pencil/core'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { parseFigBuffer } from '@open-pencil/fig'
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { LOWCODE_STATE_KEY } from '#core/kiwi/fig/node-change/lowcode-plugin-data'

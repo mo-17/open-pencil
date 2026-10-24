@@ -13,7 +13,7 @@ import {
   queueStorageDocumentCopy,
   queueGoogleDriveDocumentCopy,
   type GoogleDriveDocumentCopyDependencies
-} from '@/app/storage/workspace/create-copy'
+} from '@/app/storage/workspace/create/copy'
 
 const authority: StorageDocumentAuthority = {
   accountId: 'google-subject',

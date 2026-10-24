@@ -1,14 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
-import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
-import {
-  isIconModified,
-  readIcon,
-  readIconTint,
-  SceneGraph,
-  withIcon
-} from '@open-pencil/scene-graph'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import { parseColor } from '@open-pencil/scene-graph/color'
+import { isIconModified, readIcon, readIconTint, withIcon } from '@open-pencil/scene-graph/icons'
 import {
   collectResizeDescendants,
   computeConstrainedResizeChanges

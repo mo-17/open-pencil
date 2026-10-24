@@ -9,7 +9,7 @@ import {
   type MotionPathPoint,
   type MotionPolylinePath,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 import type { MotionPathHandle, MotionPathHandlePoint } from './types'

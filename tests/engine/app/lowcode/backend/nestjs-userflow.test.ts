@@ -1,7 +1,6 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
 import { parseExpression } from '@open-pencil/lowcode'
 import {
   parseBackendResourceDataSource,
@@ -36,6 +35,9 @@ import {
 } from '@/app/plugins/host/backend-provider'
 
 import { expectRecord } from '#tests/helpers/assert'
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
+afterAll(disposeOwnedEditors)
 
 async function fixture() {
   const entry = createBundledPluginCatalog().find(
@@ -55,7 +57,13 @@ async function fixture() {
   if (!application.httpApi?.browserClient) throw new Error('Missing browser client')
   application.httpApi.browserClient.authentication.issuer = 'https://identity.example.com'
   application.httpApi.browserClient.authentication.clientId = 'notes-public-client'
-  return { application, httpAPI: application.httpApi, descriptor, editor: createEditor(), store }
+  return {
+    application,
+    httpAPI: application.httpApi,
+    descriptor,
+    editor: createOwnedEditor(),
+    store
+  }
 }
 
 function eachAction(actions: readonly ActionDef[], visit: (action: ActionDef) => void): void {

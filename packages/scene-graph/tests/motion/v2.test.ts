@@ -6,7 +6,7 @@ import {
   parseMotionSpec,
   validateMotionSpec,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from '../helpers/assert'
 

@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { createSceneGeometry } from '@open-pencil/core/geometry'
 import { createModalModuleInstance } from '@open-pencil/core/plugins'
-import type { SceneNode, Vector } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { Vector } from '@open-pencil/scene-graph/primitives'
 
-import { handleMoveMove, handleMoveUp } from '#vue/shared/input/move'
+import { handleMoveMove, handleMoveUp } from '#vue/shared/input/move/drag'
 import { createSelectionMoveDrag } from '#vue/shared/input/select/move'
 
 function fixture(hostTransform: Partial<SceneNode>, multipleParents: boolean) {

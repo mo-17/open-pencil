@@ -11,8 +11,8 @@ import type {
   MotionTrack,
   MotionTrackComposition,
   MotionVectorMorph
-} from '@open-pencil/scene-graph'
-import { cloneMotionKeyframe, getMotionChannels } from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
+import { cloneMotionKeyframe, getMotionChannels } from '@open-pencil/scene-graph/motion'
 
 import { sampleMotionEasing } from './easing'
 import { prepareMotionPath, samplePreparedMotionPath } from './path'

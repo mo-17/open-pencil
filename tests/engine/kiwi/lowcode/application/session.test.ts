@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec } from '@open-pencil/core/kiwi'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import {
   LOWCODE_APPLICATION_PAGE_PLUGIN_KEY as PAGE_KEY,
   resolveLowcodeApplicationPages

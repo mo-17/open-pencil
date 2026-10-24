@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { EDITOR_TOOLS } from '@open-pencil/core/editor'
+import { EDITOR_TOOLS } from '@open-pencil/core'
 
 import type { ToolbarLayout } from '@/app/editor/toolbar/layout'
 
@@ -35,6 +35,9 @@ test('the toolbar hides, reorders and regroups tools from Settings and keeps the
 
   await settings.getByRole('switch', { name: 'Show Pen', exact: true }).click()
   await settings.getByRole('switch', { name: 'Show Pencil', exact: true }).click()
+  for (const tool of ['STICKY', 'SHAPE_WITH_TEXT', 'CONNECTOR']) {
+    await settings.locator(`[data-entry="${tool}"]`).getByRole('switch').click()
+  }
   // Dropping Comment onto Hand puts both in one menu; Text's grip moves it with the keyboard.
   await settings
     .getByRole('button', { name: 'Reorder Comment' })
@@ -87,5 +90,8 @@ test('the toolbar hides, reorders and regroups tools from Settings and keeps the
   await page.getByRole('button', { name: 'Reset to default' }).click()
   await page.getByTestId('app-settings-done').click()
   await expect(page.getByTestId(toolbarToolTestId('PEN'))).toBeVisible()
+  for (const tool of ['STICKY', 'SHAPE_WITH_TEXT', 'CONNECTOR'] as const) {
+    await expect(page.getByTestId(toolbarToolTestId(tool))).toHaveCount(0)
+  }
   canvas.assertNoErrors()
 })

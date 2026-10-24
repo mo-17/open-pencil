@@ -14,11 +14,13 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { ImagePreviewCache } from '#core/canvas/images/previews'
 import { LabelCache } from '#core/canvas/labels/cache'
+import { NodePathCaches } from '#core/canvas/paths/cache'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { EffectRasterCache } from '#core/canvas/renderer/effect-raster-cache'
 import { destroyRenderer } from '#core/canvas/renderer/lifecycle'
 import { transferLastGoodFrame, withIsolatedDocumentCaches } from '#core/canvas/renderer/state'
-import { createGlyphSilhouetteCache, createDerivedGlyphPathCache } from '#core/canvas/text/derived'
+import { createDerivedGlyphPathCache, createGlyphSilhouetteCache } from '#core/canvas/text/derived'
+import { createEmojiImageCache } from '#core/canvas/text/emoji'
 import { TextPreparationCache } from '#core/canvas/text/preparation/cache'
 
 import { asDouble, asRenderer } from './helpers'
@@ -52,13 +54,10 @@ function createRenderer() {
     liveImages: new Map(),
     imagePreviews: new ImagePreviewCache(() => undefined),
     onImagePreviewReady: null,
-    vectorPathCache: new Map(),
-    vectorStrokePathCache: new Map(),
-    vectorStrokeOutlineCache: new Map(),
-    fillGeometryCache: new Map(),
-    strokeGeometryCache: new Map(),
+    nodePaths: new NodePathCaches(),
     glyphSilhouetteCache: createGlyphSilhouetteCache(),
     derivedGlyphPathCache: createDerivedGlyphPathCache(),
+    emojiImageCache: createEmojiImageCache(),
     fillPaint: deletable<Paint>(),
     strokePaint: deletable<Paint>(),
     selectionPaint: deletable<Paint>(),

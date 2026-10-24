@@ -4,7 +4,7 @@ import {
   digestBackendBackfillExecutionReceiptV2,
   type BackendBackfillExecutionReceiptV2
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SupabaseBackfillReceiptV2ChainPageResponseError,

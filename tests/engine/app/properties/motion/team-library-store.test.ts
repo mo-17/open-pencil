@@ -8,7 +8,7 @@ import {
   signTeamMotionLibraryManifest,
   type TeamMotionLibraryManifest,
   type TeamMotionLibraryPayload
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import type { MotionPresetKeyValueStorage } from '@/app/motion-presets/storage'
 import {

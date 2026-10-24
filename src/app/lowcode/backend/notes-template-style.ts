@@ -1,6 +1,7 @@
-import { parseColor } from '@open-pencil/core/color'
-import type { Editor } from '@open-pencil/core/editor'
-import type { BackendResourceDataSource, SceneNode } from '@open-pencil/scene-graph'
+import type { Editor } from '@open-pencil/core'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
+import { parseColor } from '@open-pencil/scene-graph/color'
 
 /** Native scene properties keep the starter editable by the same design tools as other pages. */
 export function notesTemplateStyle(

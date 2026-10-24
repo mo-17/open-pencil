@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- strict outbox parsing, lifecycle transitions, and CAS binding form one boundary */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   compareReleaseTimestamps,

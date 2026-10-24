@@ -6,16 +6,18 @@ import { colorToCSS, colorToHexRaw } from '@open-pencil/scene-graph/color'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 import {
   BindableValueRoot,
-  GradientEditorRoot,
-  GradientEditorBar,
-  GradientEditorStop,
-  inputValue,
-  useColorBindingProvider,
-  useI18n,
-  vTestId,
   type BindableValueActions,
-  type BindingTarget
+  type BindingTarget,
+  useColorBindingProvider,
+  vTestId
 } from '@open-pencil/vue'
+import { useI18n } from '@open-pencil/vue/i18n'
+import {
+  GradientEditorBar,
+  GradientEditorRoot,
+  GradientEditorStop
+} from '@open-pencil/vue/primitives/GradientEditor'
+import { inputValue } from '@open-pencil/vue/shared/dom-events'
 
 import ColorPickerPanel from '@/components/color-picker-panel/ColorPickerPanel.vue'
 import NumberField from '@/components/inputs/NumberField.vue'

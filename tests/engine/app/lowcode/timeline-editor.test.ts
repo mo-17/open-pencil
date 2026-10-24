@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 
 import { effectScope, ref, shallowRef } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import {
   createTimelineModuleFrameOverrides,
   TIMELINE_MODULE_DEFAULT_CONFIG

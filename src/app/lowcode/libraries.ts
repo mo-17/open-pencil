@@ -1,12 +1,11 @@
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
+import type { LibraryRef, SceneGraph } from '@open-pencil/scene-graph'
 import {
   checkLibraryUpdates,
   type LibraryComponentManifestEntry,
   type LibraryManifest,
-  type LibraryRef,
-  type LibraryUpdateStatus,
-  type SceneGraph
-} from '@open-pencil/scene-graph'
+  type LibraryUpdateStatus
+} from '@open-pencil/scene-graph/libraries'
 
 const io = new IORegistry(BUILTIN_IO_FORMATS)
 

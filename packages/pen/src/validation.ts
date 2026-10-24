@@ -1,4 +1,5 @@
-import type { PenDocument } from './convert'
+import * as v from 'valibot'
+
 import {
   assertPenSourceByteLimit,
   assertPenValueQuotas,
@@ -7,6 +8,7 @@ import {
   type ResolvedPenParseLimits
 } from './limits'
 import { isPlainPenRecord, type PenRecord } from './record'
+import { penDocumentSchema, type PenDocument } from './schema'
 
 interface PenValidationState {
   seenIds: Set<string>
@@ -81,10 +83,7 @@ function validatePenNode(
   }
 }
 
-function validatePenDocument(
-  value: unknown,
-  limits?: ResolvedPenParseLimits
-): asserts value is PenDocument {
+function validatePenDocument(value: unknown, limits?: ResolvedPenParseLimits): void {
   const document = requirePenRecord(value, 'document')
   if (typeof document.version !== 'string' || document.version.length === 0) {
     throw new TypeError('Invalid .pen document: document.version must be a non-empty string')
@@ -106,8 +105,22 @@ function validatePenDocument(
 export function parsePenDocument(json: string, limits?: PenParseLimits): PenDocument {
   const resolvedLimits = limits ? resolvePenParseLimits(limits) : undefined
   if (resolvedLimits) assertPenSourceByteLimit(json, resolvedLimits)
-  const value: unknown = JSON.parse(json)
-  if (resolvedLimits) assertPenValueQuotas(value, resolvedLimits)
-  validatePenDocument(value, resolvedLimits)
-  return value
+  const parsed = v.safeParse(
+    v.pipe(
+      v.string(),
+      v.parseJson(),
+      v.rawTransform(({ dataset }) => {
+        if (resolvedLimits) assertPenValueQuotas(dataset.value, resolvedLimits)
+        validatePenDocument(dataset.value, resolvedLimits)
+        return dataset.value
+      }),
+      v.custom<PenDocument>(
+        (value) => v.is(penDocumentSchema, value),
+        'Expected a valid .pen document'
+      )
+    ),
+    json
+  )
+  if (!parsed.success) throw new TypeError(`Invalid .pen document: ${v.summarize(parsed.issues)}`)
+  return parsed.output
 }

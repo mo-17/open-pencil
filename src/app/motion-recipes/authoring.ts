@@ -1,4 +1,5 @@
 import { inspectMotionNodeCapabilities } from '@open-pencil/motion'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   cloneMotionSpec,
   instantiateMotionRecipe,
@@ -7,9 +8,8 @@ import {
   type MotionRecipe,
   type MotionRecipeInstantiation,
   type MotionRecipeInstantiationInput,
-  type MotionSpec,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type MotionSpec
+} from '@open-pencil/scene-graph/motion'
 
 export interface MotionRecipeAuthoringNode {
   readonly id: string

@@ -1,9 +1,9 @@
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   isPlainJSONObject,
   validateModuleInstance,
-  type ModuleInstanceV1,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type ModuleInstanceV1
+} from '@open-pencil/scene-graph/module'
 
 import { createModuleFrameOverrides } from '#core/plugins/module-frame'
 import type { ModuleDefinition, ModulePropertyField, ModuleResolution } from '#core/plugins/types'

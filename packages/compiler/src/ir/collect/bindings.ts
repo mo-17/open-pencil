@@ -21,15 +21,15 @@ import {
   validateLowcodeNavigationTarget
 } from '@open-pencil/lowcode'
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
-import {
-  type ActionDef,
-  type CallWorkflowAction,
-  type EventName,
-  type SceneGraph,
-  type SceneNode,
-  type WorkflowDef,
-  validateMotionSpec
+import type {
+  ActionDef,
+  CallWorkflowAction,
+  EventName,
+  SceneGraph,
+  SceneNode,
+  WorkflowDef
 } from '@open-pencil/scene-graph'
+import { validateMotionSpec } from '@open-pencil/scene-graph/motion'
 
 import type {
   IRBackendCommandHandler,

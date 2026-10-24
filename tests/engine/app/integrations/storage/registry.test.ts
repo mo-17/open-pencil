@@ -118,7 +118,8 @@ describe('storage provider registry', () => {
       'onedrive',
       'aliyun-drive',
       'baidu-netdisk',
-      's3-compatible'
+      's3-compatible',
+      'openpencil-cloud'
     ])
   })
 

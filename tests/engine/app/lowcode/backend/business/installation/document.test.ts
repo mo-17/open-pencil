@@ -1,12 +1,16 @@
-import { describe, expect, spyOn, test } from 'bun:test'
+import { afterAll, describe, expect, spyOn, test } from 'bun:test'
 
-import { canonicalManifestJSON } from '@open-pencil/scene-graph'
+import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
 
 import { prepareBusinessModuleInstallation } from '@/app/lowcode/backend/business/installation'
 import { readBackendProviderDocumentRequest } from '@/app/lowcode/backend/document'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { BOUNDED_BUSINESS_GROUPS } from '../composition/helpers'
 import { moduleInstallationFixture } from './helpers'
+
+afterAll(disposeOwnedEditors)
 
 describe('business module document installation', () => {
   test.each([...BOUNDED_BUSINESS_GROUPS])(

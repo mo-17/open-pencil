@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { CORE_TOOLS, EXTENDED_TOOLS } from '@open-pencil/core/tools'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import {
   parseTeamMotionLibraryManifest,
   TEAM_MOTION_LIBRARY_FORMAT,
@@ -11,9 +12,8 @@ import {
   exportTeamMotionPublicKey,
   parseTeamMotionLibraryRegistryState,
   signTeamMotionLibraryManifest,
-  type TeamMotionLibraryPayload,
-  SceneGraph
-} from '@open-pencil/scene-graph'
+  type TeamMotionLibraryPayload
+} from '@open-pencil/scene-graph/motion'
 
 import { getTool } from '#tests/helpers/tools'
 

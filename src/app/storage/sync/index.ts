@@ -27,6 +27,14 @@ export {
   type S3LegacyMigrationPreferences
 } from '../s3-legacy-migration'
 export {
+  adoptStoredVersion,
+  dropCanvasUploads,
+  keepBothVersions,
+  replaceStoredVersion,
+  takeStoredVersion
+} from './conflicts'
+export { followUpload, type UploadOutcome } from './follow'
+export {
   persistStorageCanvasLocally,
   seedStorageCanvasFromRemote,
   type PersistStorageCanvasOptions,

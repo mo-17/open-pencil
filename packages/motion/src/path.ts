@@ -1,4 +1,4 @@
-import type { MotionPath, MotionPathPoint } from '@open-pencil/scene-graph'
+import type { MotionPath, MotionPathPoint } from '@open-pencil/scene-graph/motion'
 
 /** Fixed deterministic integration budget per cubic segment. */
 export const MOTION_CUBIC_PATH_LOOKUP_STEPS = 32

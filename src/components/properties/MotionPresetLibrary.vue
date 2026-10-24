@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import type {
   MotionPresetMergePolicy,
   SharedMotionPresetLibraryState
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import type {

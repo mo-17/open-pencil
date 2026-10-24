@@ -7,11 +7,9 @@
   "text": "Texto",
   "new": "Nuevo",
   "open": "Abrir…",
-  "openStorageWorkspace": "Abrir espacio de almacenamiento…",
   "openTour": "Abrir el recorrido",
   "save": "Guardar",
   "saveAs": "Guardar como…",
-  "saveToStorage": "Guardar en el espacio de almacenamiento…",
   "exportSelection": "Exportar selección…",
   "autosave": "Guardado automático en archivo",
   "copy": "Copiar",
@@ -94,5 +92,13 @@
   "exportMpxProject": "Exportar proyecto Mpx…",
   "clipboardToolkit": "Herramientas del portapapeles",
   "applicationRuntimeGuide": "Guía de Application Runtime",
-  "resetToOrigin": "Situar el origen del lienzo (0, 0) en la esquina superior izquierda"
+  "resetToOrigin": "Situar el origen del lienzo (0, 0) en la esquina superior izquierda",
+  "copyProperties": "Copiar propiedades",
+  "pasteProperties": "Pegar propiedades",
+  "browseFiles": "Explorar archivos…",
+  "saveTo": "Guardar en…",
+  "showVersionHistory": "Mostrar historial de versiones",
+  "saveToVersionHistory": "Guardar en el historial de versiones…",
+  "saveToStorage": "Guardar en el espacio de almacenamiento…",
+  "openStorageWorkspace": "Abrir espacio de almacenamiento…"
 }

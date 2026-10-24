@@ -1,7 +1,7 @@
 import { compact, uniq } from 'es-toolkit/array'
 import { computed, ref, watch } from 'vue'
 
-import type { MotionRecipe, MotionRecipeMergePolicy } from '@open-pencil/scene-graph'
+import type { MotionRecipe, MotionRecipeMergePolicy } from '@open-pencil/scene-graph/motion'
 import { useSelectionState } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

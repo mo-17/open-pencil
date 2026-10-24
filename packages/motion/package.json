@@ -44,5 +44,8 @@
   },
   "peerDependencies": {
     "@open-pencil/scene-graph": "workspace:*"
+  },
+  "imports": {
+    "#motion/*": "./src/*.ts"
   }
 }

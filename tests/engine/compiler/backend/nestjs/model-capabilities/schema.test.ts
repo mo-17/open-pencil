@@ -3,8 +3,8 @@ import { describe, expect, test } from 'bun:test'
 import {
   nestJSReadColumn,
   nestJSValidTemporalLiteral
-} from '#compiler/backend/nestjs/schema-fields'
-import { nestJSConstraintName } from '#compiler/backend/nestjs/schema-names'
+} from '#compiler/backend/nestjs/schema/fields'
+import { nestJSConstraintName } from '#compiler/backend/nestjs/schema/names'
 import { managedSchema } from '#compiler/managed-preview/schema'
 
 import { planNestJSLocalPreviewMigration } from '@open-pencil/compiler/backend'

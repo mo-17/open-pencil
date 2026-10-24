@@ -11,7 +11,7 @@ import {
   type DesktopSupabaseBackendStagingVerificationService,
   type DesktopSupabaseStagingTestUserInput
 } from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/verification'
-import { appDesktopSupabaseBackendStagingVerificationService } from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/verification-app'
+import { appDesktopSupabaseBackendStagingVerificationService } from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/verification/app'
 
 export type SupabaseBackendStagingVerificationState =
   | 'idle'

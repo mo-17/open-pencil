@@ -4,14 +4,16 @@ test('recovering an unsaved document restores its selected conversation automati
   configuredChat: chat,
   page
 }) => {
-  await page.evaluate(async () => {
+  const recovery = await page.evaluate(async () => {
     if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
     const editor = window.openPencil?.getStore?.()
     if (!editor) throw new Error('Missing editor')
     editor.createShape('RECTANGLE', 100, 100, 200, 100)
     await editor.persistRecoveryNow()
+    return editor.getRecoveryStatus()
   })
+  expect(recovery).toMatchObject({ phase: 'ready', sessionOnly: false })
   await chat.submit('Conversation belonging to recovered document')
   await expect(chat.assistantMessage()).toBeVisible()
   // Switching conversations forces a durable flush; choose the original before reload.

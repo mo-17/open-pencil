@@ -1,7 +1,7 @@
 import type { AuthTenantIR } from '../types'
 import type { BackendValidationContext } from '../validation-helpers'
 import type { CommandReferences } from './references'
-import { commandError } from './shape-values'
+import { commandError } from './shape/values'
 import type {
   BackendCommandDefinitionIR,
   BackendCommandStepIR,

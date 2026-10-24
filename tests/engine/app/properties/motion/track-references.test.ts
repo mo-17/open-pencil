@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createMotionPreset, type ActionDef } from '@open-pencil/scene-graph'
+import type { ActionDef } from '@open-pencil/scene-graph'
+import { createMotionPreset } from '@open-pencil/scene-graph/motion'
 
 import { createEditorStore } from '@/app/editor/session'
 import { renameMotionTrackWithReferences } from '@/app/properties/motion'

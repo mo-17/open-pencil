@@ -1,7 +1,8 @@
 import type { LanguageModel, ToolLoopAgentSettings, ToolSet } from 'ai'
 import { readonly, ref } from 'vue'
 
-import { createProviderModelRuntime } from '@/app/ai/chat/model'
+import type { ReasoningEffort } from '@open-pencil/core/constants'
+
 import {
   createRemoteMCPRuntime,
   MAX_REMOTE_MCP_TOOL_PAGES,
@@ -11,9 +12,11 @@ import {
   REMOTE_MCP_INITIALIZATION_TIMEOUT_MS,
   type RemoteMCPRuntime
 } from '@/app/ai/mcp'
+import { createProviderModelRuntime, resolveLanguageModelID } from '@/app/ai/models/language-model'
+import { resolveProviderModel } from '@/app/ai/models/reasoning/floors'
 import { modelConnection, resolveAIModelRole } from '@/app/ai/models/store'
 import type { AIModelConnection, AIModelRole, ResolvedAIModelRole } from '@/app/ai/models/types'
-import type { ProviderCapabilityReport } from '@/app/ai/providers/types'
+import type { ModelCredentialStore, ProviderCapabilityReport } from '@/app/ai/providers/types'
 import { settleRuntimeDisposals } from '@/app/ai/runtime-disposal'
 import { appCredentialServices } from '@/app/settings/credentials/app'
 import {
@@ -30,6 +33,7 @@ export type DirectAIModelRuntime = {
   providerTools: ToolSet
   providerOptions?: ToolLoopAgentSettings['providerOptions']
   dispose?: () => Promise<void>
+  minReasoningEffort?: ReasoningEffort
 }
 
 export type ACPModelRuntime = {
@@ -104,6 +108,19 @@ export async function resolveModelConnectionAPIKey(connectionId: string): Promis
   return appCredentialServices.resolver.resolve(modelConnectionCredentialRef(connection))
 }
 
+/** The stored credential of a connection, for a model whose sign-in refreshes. */
+export function modelConnectionCredentialStore(connectionId: string): ModelCredentialStore {
+  return {
+    load: () => resolveModelConnectionAPIKey(connectionId),
+    // A refreshed sign-in is not a key change, so the open chat keeps its transport.
+    save: async (value) => {
+      const connection = modelConnection(connectionId)
+      if (!connection) return
+      await appCredentialServices.manager.set(modelConnectionCredentialRef(connection), value)
+    }
+  }
+}
+
 export async function createAIModelRuntime(role: AIModelRole): Promise<AIModelRuntime | null> {
   const resolved = resolveAIModelRole(role)
   if (!resolved) return null
@@ -128,6 +145,11 @@ export async function createAIModelRuntime(role: AIModelRole): Promise<AIModelRu
 
   const apiKey = await resolveModelConnectionAPIKey(resolved.connection.id)
   if (!apiKey) throw new Error(`Credential is unavailable for the ${role} model role`)
+  const { providerID } = resolved.connection
+  const known = await resolveProviderModel(
+    providerID,
+    resolveLanguageModelID({ providerID, ...resolved.profile })
+  )
   const providerRuntime = createProviderModelRuntime(
     {
       providerID: resolved.connection.providerID,
@@ -140,7 +162,8 @@ export async function createAIModelRuntime(role: AIModelRole): Promise<AIModelRu
     {
       webSearch: resolved.profile.featurePolicy.webSearch,
       codeExecution: resolved.profile.featurePolicy.codeExecution
-    }
+    },
+    modelConnectionCredentialStore(resolved.connection.id)
   )
   let remoteMCPRuntime: RemoteMCPRuntime | undefined
   let providerTools = providerRuntime.providerTools
@@ -198,6 +221,7 @@ export async function createAIModelRuntime(role: AIModelRole): Promise<AIModelRu
     kind: 'direct',
     role: resolved,
     model: providerRuntime.model,
+    minReasoningEffort: known?.minReasoningEffort,
     capabilities,
     providerTools,
     providerOptions: providerRuntime.providerOptions,

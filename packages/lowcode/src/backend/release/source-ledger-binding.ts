@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- The complete source-ledger evidence envelope and fail-closed verifier stay together. */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import type { StagedMigrationExecutionTargetAuthorityV1 } from '../migration/execution'
 import {

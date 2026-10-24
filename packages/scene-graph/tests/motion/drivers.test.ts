@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 
+import { SceneGraph } from '@open-pencil/scene-graph'
 import {
   cloneMotionDriverSpec,
   MOTION_DRIVER_LIMITS,
   parseMotionDriverSpec,
   remapMotionDriverNodeIds,
-  SceneGraph,
   validateMotionDriverSpec,
   type MotionDriverSpecV1
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 function driverSpec(): MotionDriverSpecV1 {
   return {

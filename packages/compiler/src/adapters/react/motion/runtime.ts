@@ -1,9 +1,9 @@
 /* eslint-disable max-lines -- the emitted zero-dependency runtime stays self-contained */
 import type { IRMotion, IRMotionKeyframe, IRMotionTrack } from '#compiler/ir/motion'
 
-import { colorToCSS } from '@open-pencil/core/color'
 import { TRANSPARENT } from '@open-pencil/core/constants'
 import { buildMotionRuntimeKernelSource } from '@open-pencil/motion-runtime/kernel'
+import { colorToCSS } from '@open-pencil/scene-graph/color'
 
 import {
   compareMotionTrackComposition,

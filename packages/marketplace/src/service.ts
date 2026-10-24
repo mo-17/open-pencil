@@ -18,12 +18,12 @@ import {
   type VerifiedPluginRuntimePackage,
   type VerifiedMarketplaceSnapshot
 } from '@open-pencil/plugin-contracts'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   exportEd25519PublicKeyPem,
   importEd25519PublicKeyPem,
-  parseSha256Base64URL,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  parseSha256Base64URL
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   inspectMarketplaceArtifact,

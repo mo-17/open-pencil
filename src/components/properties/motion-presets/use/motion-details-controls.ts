@@ -4,7 +4,7 @@ import {
   isMotionPresetId,
   MOTION_PRESET_REGISTRY,
   type MotionTrigger
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n, useSceneComputed } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'
@@ -19,7 +19,7 @@ import {
   type MotionSelectionState,
   type MotionSharedValue
 } from '@/app/properties/motion'
-import { motionNodeAuthoringCapabilityReason } from '@/app/properties/motion/v2-capabilities'
+import { motionNodeAuthoringCapabilityReason } from '@/app/properties/motion/v2/capabilities'
 
 export interface MotionDetailsControlsProps {
   selection: MotionSelectionState

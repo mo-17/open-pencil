@@ -1,3 +1,4 @@
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   cloneMotionSceneSpec,
   MOTION_SCENE_LIMITS,
@@ -7,9 +8,8 @@ import {
   type MotionSceneSpec,
   type MotionSceneTrigger,
   type MotionSpec,
-  type MotionTrack,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type MotionTrack
+} from '@open-pencil/scene-graph/motion'
 
 import { updateNodeMotionWithUndo, type MotionMutationEditor } from '../motion'
 import {

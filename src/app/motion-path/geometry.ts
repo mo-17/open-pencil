@@ -1,15 +1,14 @@
-import type { EditorState } from '@open-pencil/core/editor'
+import type { EditorState } from '@open-pencil/core'
 import { sampleMotionPath } from '@open-pencil/motion'
-import {
-  getWorldMatrix,
-  TransformMatrix,
-  type Mat3,
-  type MotionCubicPath,
-  type MotionKeyframe,
-  type MotionPathPoint,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { getWorldMatrix } from '@open-pencil/scene-graph/coordinate'
+import TransformMatrix from '@open-pencil/scene-graph/matrix'
+import type { Mat3 } from '@open-pencil/scene-graph/matrix'
+import type {
+  MotionCubicPath,
+  MotionKeyframe,
+  MotionPathPoint
+} from '@open-pencil/scene-graph/motion'
 
 import { motionPathHandlePoints } from './spec'
 import type { MotionPathControlLine, MotionPathHandlePoint } from './types'

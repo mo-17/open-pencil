@@ -1,6 +1,6 @@
 import { fromUint8Array } from 'js-base64'
 
-import { inspectImageBytes } from '@open-pencil/scene-graph'
+import { inspectImageBytes } from '@open-pencil/scene-graph/image-inspection'
 
 import { failBrowserPreview } from './error'
 import { BROWSER_PREVIEW_LIMITS } from './limits'

@@ -1,12 +1,15 @@
-import { expect, test } from 'bun:test'
+import { afterAll, expect, test } from 'bun:test'
 
 import { parseBackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 
 import { createCoursesApplication } from '@/app/lowcode/backend/business/model/courses/application'
 
 import { modelFiles } from '#tests/engine/compiler/backend/nestjs/model-capabilities/helpers'
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
 import { MODULE_AUTHENTICATION } from '../installation/helpers'
+
+afterAll(disposeOwnedEditors)
 
 const application = () => createCoursesApplication('courses-test', MODULE_AUTHENTICATION)
 

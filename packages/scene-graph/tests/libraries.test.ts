@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
+import { SceneGraph, type Fill } from '@open-pencil/scene-graph'
 import {
   acceptLibraryUpdate,
   checkLibraryUpdates,
   componentSubtreeVersion,
   importLibraryComponent,
-  publishLibraryComponent,
-  SceneGraph,
-  type Fill
-} from '@open-pencil/scene-graph'
+  publishLibraryComponent
+} from '@open-pencil/scene-graph/libraries'
 
 function nestedImageFill(imageHash: string): Fill {
   return {

@@ -5,7 +5,8 @@ import {
   BACKEND_ARTIFACT_MANIFEST_PATH,
   SUPABASE_BACKEND_PROVIDER_DESCRIPTOR
 } from '@open-pencil/compiler/backend'
-import { digestCanonicalManifest, SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createAppPluginStore,

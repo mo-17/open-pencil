@@ -31,24 +31,12 @@ import {
   validateLowcodePageViewport,
   validateServerWorkflows
 } from '@open-pencil/lowcode'
-import {
-  remapMotionDriverNodeReferences,
-  remapMotionSceneNodeReferences,
-  remapPrototypeNodeReferences,
-  validateGeneratedEffectSpec,
-  validateMotionDriverSpec,
-  validateMotionSceneSpec,
-  validateMotionSpec,
-  validateMotionTransitionKey,
-  validatePrototypeSpec
-} from '@open-pencil/scene-graph'
 import type {
   ActionDef,
   AnalyticsConfig,
   BindingExpr,
   DocumentStateDef,
   EventName,
-  GeneratedEffectSpecV1,
   GridPosition,
   LowcodeHeadMetadata,
   LowcodeApplicationV1,
@@ -56,12 +44,8 @@ import type {
   LowcodePageViewportV1,
   LibraryRef,
   LowcodeTranslations,
-  MotionDriverSpecV1,
-  MotionSceneSpec,
-  MotionSpec,
   NodeType,
   PluginDataEntry,
-  PrototypeSpecV1,
   ResponsiveOverrides,
   SceneGraph,
   SceneNode,
@@ -72,6 +56,24 @@ import type {
   SupabaseConfig,
   WorkflowDef
 } from '@open-pencil/scene-graph'
+import {
+  remapMotionDriverNodeReferences,
+  remapMotionSceneNodeReferences,
+  remapPrototypeNodeReferences,
+  validateGeneratedEffectSpec,
+  validateMotionDriverSpec,
+  validateMotionSceneSpec,
+  validateMotionSpec,
+  validateMotionTransitionKey,
+  validatePrototypeSpec
+} from '@open-pencil/scene-graph/motion'
+import type {
+  GeneratedEffectSpecV1,
+  MotionDriverSpecV1,
+  MotionSceneSpec,
+  MotionSpec,
+  PrototypeSpecV1
+} from '@open-pencil/scene-graph/motion'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import {

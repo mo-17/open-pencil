@@ -4,7 +4,8 @@ import { unzipSync } from 'fflate'
 
 import { compile, type CompilerInput } from '@open-pencil/compiler'
 import { NESTJS_BACKEND_PROVIDER_DESCRIPTOR } from '@open-pencil/compiler/backend'
-import { digestCanonicalManifest, SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createAppPluginStore,

@@ -6,8 +6,8 @@ import { usePanelMessages, useCommonMessages } from '@open-pencil/vue'
 
 import type { LocalAsset } from '@/app/assets/types'
 import { useEditorStore } from '@/app/editor/active-store'
-import { nodeIcon } from '@/app/editor/icons'
 import { openExternalLink } from '@/app/shell/ui'
+import { nodeIcon } from '@/components/icons'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import { AppDialogRoot, useDialogUI } from '@/components/ui/dialog'
 

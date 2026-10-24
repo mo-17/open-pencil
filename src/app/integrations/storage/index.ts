@@ -83,6 +83,14 @@ export { defineStorageProvider, StorageProviderRegistry } from './registry'
 export { createS3StorageAdapter } from './s3/adapter'
 export type { S3StorageAdapter } from './s3/adapter'
 export type { S3CompatibleConfig, S3ConnectionResult } from './s3/types'
+export { StorageRevisionConflictError, StorageUnavailableError } from './errors'
+export {
+  DEFAULT_STORAGE_PROFILE,
+  sameStorageDocument,
+  sameStorageLocation,
+  storageLocationOf,
+  storageProfileId
+} from './location'
 export {
   clearS3StorageCredential,
   ensureS3StorageAuthority,
@@ -109,6 +117,9 @@ export {
   readGoogleDriveStoredAuthority,
   readOneDriveStoredAuthority,
   readStoredStorageAuthority,
+  createStorageAdapter,
+  openStorageAdapter,
+  resetStorageProviderRegistryForTests,
   isStorageConfigured,
   storageCredentialRefs,
   storageCredentialStatuses
@@ -122,6 +133,10 @@ export type {
   StorageDocumentAuthority,
   StorageDocumentBinding,
   StorageDocumentBindingInput,
+  StorageDocumentContent,
+  StorageLocation,
+  StoragePutOptions,
+  StoragePutResult,
   StorageDocumentMetadata,
   StorageFieldID,
   StorageGetDocumentResult,

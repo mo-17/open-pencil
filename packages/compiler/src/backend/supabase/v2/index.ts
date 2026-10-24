@@ -15,7 +15,7 @@ export {
 } from './backfill'
 export { emitSupabaseBackfillArtifactsV2 } from './backfill/artifacts'
 export * from './backfill/inspection'
-export * from './backfill/inspection-wire'
+export * from './backfill/inspection/wire'
 export * from './bundle'
 export * from './client'
 export * from './common'

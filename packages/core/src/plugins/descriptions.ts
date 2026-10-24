@@ -1,5 +1,6 @@
 import * as values from '@open-pencil/plugin-contracts/adapter-helpers'
-import type { ModuleInstanceV1, SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import { TRANSPARENT } from '#core/constants'

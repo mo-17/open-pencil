@@ -1,6 +1,7 @@
 import * as Y from 'yjs'
 
-import { ensureMotionTimelineIds, type MotionSpec, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { ensureMotionTimelineIds, type MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { docStateApplyLosesLocal, type DocStateConflictKind } from '@/app/collab/conflict'
 import {
@@ -301,9 +302,10 @@ export function createMotionGraphSync({
   function syncNodeProperties(
     node: SceneNode,
     ynode: Y.Map<unknown>,
-    motion: MotionSpec | undefined
+    motion: MotionSpec | undefined,
+    omittedFields: readonly (keyof SceneNode)[] = []
   ) {
-    const omitted = new Set<keyof SceneNode>()
+    const omitted = new Set<keyof SceneNode>(omittedFields)
     if (node.type === 'INSTANCE') {
       for (const field of INSTANCE_DERIVED_COLLAB_FIELDS) {
         if (!Object.hasOwn(node.overrides, field)) omitted.add(field)

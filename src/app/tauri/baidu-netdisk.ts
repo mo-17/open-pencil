@@ -353,7 +353,9 @@ async function downloadResponse(
     if (range.end + 1 < range.total && !validator) {
       throw transportError('Baidu Netdisk ranged download has no stable validator')
     }
-    const headers = new Headers(first.headers.map(({ name, value }) => [name, value]))
+    const headers = new Headers(
+      first.headers.map(({ name, value }): [string, string] => [name, value])
+    )
     headers.set('content-length', String(range.total))
     headers.delete('content-range')
     const stream = storageRangedDownloadStream(

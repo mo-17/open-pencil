@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
-import { SceneGraph } from '#core/index'
 import { computeOverlaps } from '#core/tools/analyze/overlaps/index'
 
 import { frame, pageId, rect } from './helpers'

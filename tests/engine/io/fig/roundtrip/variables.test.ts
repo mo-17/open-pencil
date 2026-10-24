@@ -1,20 +1,17 @@
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 
-import {
-  exportFigFile,
-  FigmaAPI,
-  importNodeChanges,
-  initCodec,
-  parseFigFile,
-  SceneGraph,
-  type NodeChange
-} from '@open-pencil/core'
+import { FigmaAPI } from '@open-pencil/core/figma-api'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { parseFigBuffer } from '@open-pencil/fig'
 import {
   kiwiVariableFieldToBindingField,
   variableBindingFieldToKiwi
 } from '@open-pencil/fig/node-change'
-import type { Color } from '@open-pencil/scene-graph'
+import { initCodec, type NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { Color } from '@open-pencil/scene-graph/primitives'
+
+import { importNodeChanges } from '#core/kiwi/fig/import'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { parseFixture } from '#tests/helpers/fig/fixtures'

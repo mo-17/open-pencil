@@ -3,13 +3,13 @@ import { uniq } from 'es-toolkit/array'
 import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from 'vue'
 
 import { prepareMotionScenePlan, type MotionScenePlanIssue } from '@open-pencil/motion'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   MOTION_SCENE_LIMITS,
   type MotionSceneCue,
   type MotionSceneSpec,
-  type MotionSceneSequence,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type MotionSceneSequence
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import { useCollabInjected } from '@/app/collab/context'

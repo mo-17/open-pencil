@@ -18,7 +18,8 @@
   "types": "./dist/index.d.ts",
   "imports": {
     "#fig/*": "./src/*.ts",
-    "#fig-tests/*": "./tests/*.ts"
+    "#fig-tests/*": "./tests/*.ts",
+    "#fig/document/fragment": "./src/document/fragment/index.ts"
   },
   "exports": {
     ".": {

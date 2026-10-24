@@ -2,15 +2,17 @@
 import { computed, ref, useTemplateRef } from 'vue'
 
 import type { AIProviderID } from '@open-pencil/core/constants'
-import { useDialogMessages, useI18n } from '@open-pencil/vue'
+import { useDialogMessages } from '@open-pencil/vue'
+import { useI18n } from '@open-pencil/vue/i18n'
 
-import { usePiSetup } from '@/app/ai/agents/setup'
+import { usePiSetup } from '@/app/ai/agents/setup/use'
 import {
   MAX_REMOTE_MCP_SERVERS_PER_MODEL,
-  remoteMCPSettings,
-  type RemoteMCPServerId
+  type RemoteMCPServerId,
+  remoteMCPSettings
 } from '@/app/ai/mcp'
 import { useModelProfileFeedback } from '@/app/ai/models/settings/profile-editor/feedback'
+import { useProfileSignIn } from '@/app/ai/models/settings/profile-editor/sign-in'
 import { useModelProfileEditor } from '@/app/ai/models/settings/profile-editor/use'
 import { thinkingLevelOptions as buildThinkingLevelOptions } from '@/app/ai/models/thinking'
 import { useSettingsFormGuard } from '@/app/settings/navigation/use'
@@ -20,6 +22,7 @@ import SettingsPage from '@/components/settings/layout/SettingsPage.vue'
 import SettingsSaveFeedback from '@/components/settings/layout/SettingsSaveFeedback.vue'
 import SettingsSection from '@/components/settings/layout/SettingsSection.vue'
 import ProviderSelect from '@/components/settings/provider-select/ProviderSelect.vue'
+import ChatGPTSignInField from '@/components/settings/provider/ChatGPTSignInField.vue'
 import ProviderConnectionTestButton from '@/components/settings/provider/ProviderConnectionTestButton.vue'
 import ProviderSettingsField from '@/components/settings/provider/ProviderSettingsField.vue'
 import ProviderSettingsInput from '@/components/settings/provider/ProviderSettingsInput.vue'
@@ -31,6 +34,7 @@ import AppInput from '@/components/ui/input/AppInput.vue'
 import AppCombobox from '@/components/ui/select/AppCombobox.vue'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 import AppSwitch from '@/components/ui/toggle/AppSwitch.vue'
+
 const { profileId } = defineProps<{ profileId?: string }>()
 const emit = defineEmits<{ done: []; deleted: [] }>()
 const { ai, common, credentials, settings } = useI18n()
@@ -82,6 +86,7 @@ const codeExecutionEnabled = computed({
   }
 })
 const pi = usePiSetup(isHarness)
+const signIn = useProfileSignIn(keyInput)
 const customModelPlaceholder = computed(() =>
   isHarness.value ? (pi.state.value?.defaultModel ?? 'provider/model') : 'e.g. llama-3.3-70b'
 )
@@ -120,6 +125,8 @@ function remoteMCPOrigin(url: string): string {
 }
 
 function updateProvider(id: AIProviderID) {
+  // A sign-in still waiting must not land in another provider's key.
+  signIn.cancel()
   profile.updateProvider(id)
   advancedOpen.value = id === 'harness:pi'
 }
@@ -280,7 +287,20 @@ async function remove() {
               />
             </ProviderSettingsField>
 
+            <ChatGPTSignInField
+              v-if="providerDef.signInOnly"
+              :saved="hasExistingKey"
+              :signed-in="signIn.signedIn.value"
+              :email="signIn.email.value"
+              :status="signIn.status.value"
+              :disabled="busy"
+              @sign-in="signIn.signIn()"
+              @reopen="signIn.reopen()"
+              @cancel="signIn.cancel()"
+              @sign-out="clearKey"
+            />
             <ProviderSettingsKeyField
+              v-else
               v-model="keyInput"
               :label="ai.apiKey"
               :saved="hasExistingKey"

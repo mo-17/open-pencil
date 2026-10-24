@@ -1,6 +1,6 @@
 import { effectScope, reactive } from 'vue'
 
-import { createEditor, createDefaultEditorState } from '@open-pencil/core/editor'
+import { createEditor, createDefaultEditorState } from '@open-pencil/core'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { shaderFrames } from '#vue/canvas/surface/shader/frames'

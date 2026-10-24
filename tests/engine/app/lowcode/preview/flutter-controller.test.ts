@@ -10,7 +10,7 @@ import type {
 } from '@open-pencil/compiler/flutter-preview'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import type { DocumentSaveStatus } from '@/app/document/io/save'
+import type { DocumentSaveStatus } from '@/app/document/io/save/actions'
 import type { PreviewRefreshPolicy } from '@/app/lowcode/preview-pane/compile-scheduler'
 import { createFlutterNativePreview } from '@/app/lowcode/preview-pane/flutter-native/controller'
 import type {

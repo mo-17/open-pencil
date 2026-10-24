@@ -24,7 +24,7 @@ export {
   type ToolInterface,
   type ToolExposure
 } from './schema'
-export { toolNumber } from './input'
+export { toolNumber } from './schema'
 export { toolsToAI, buildDebugLog, serializeToolMutation } from './ai-adapter'
 export type {
   ToolLogEntry,
@@ -62,3 +62,10 @@ export type {
 } from './describe/brief'
 
 export type { LowcodeNodeRead, LowcodeNodesRead } from './read/lowcode'
+export {
+  getStockPhotoProviders,
+  registerStockPhotoProvider,
+  setActiveStockPhotoProvider,
+  type StockPhotoProvider,
+  type StockPhotoResult
+} from './stock-photo/providers'

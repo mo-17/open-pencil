@@ -9,7 +9,7 @@ import {
   type IRElement,
   type IRNode
 } from '@open-pencil/compiler/ir/types'
-import { validateModuleInstance } from '@open-pencil/scene-graph'
+import { validateModuleInstance } from '@open-pencil/scene-graph/module'
 
 import { walktourGraph } from '#tests/helpers/compiler/components/walktour/fixture'
 

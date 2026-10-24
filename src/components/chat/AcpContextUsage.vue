@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import { useAIMessages } from '@open-pencil/vue'
 
-import type { ACPContextUsageView } from '@/app/ai/acp/context-usage'
+import type { ACPContextUsageView } from '@/app/ai/agents/acp/context-usage'
 import { contextUsageTheme } from '@/theme/chat/context-usage'
 
 const { usage } = defineProps<{ usage: ACPContextUsageView }>()

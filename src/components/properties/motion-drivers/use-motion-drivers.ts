@@ -5,13 +5,13 @@ import {
   motionDriverPageStates,
   motionDriverVariables
 } from '@open-pencil/motion'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   MOTION_DRIVER_LIMITS,
   type MotionDriver,
   type MotionDriverSource,
-  type MotionDriverSpecV1,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type MotionDriverSpecV1
+} from '@open-pencil/scene-graph/motion'
 import { useSelectionState } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

@@ -29,14 +29,14 @@ import {
   MINIPROGRAM_SOURCE_COMPILER_WORKER_PROTOCOL_VERSION,
   MINIPROGRAM_SOURCE_COMPILER_WORKER_STAGES,
   type MiniProgramSourceCompilerWorkerStage
-} from './worker-bootstrap-protocol'
+} from './worker/bootstrap-protocol'
 
 export { MINIPROGRAM_SOURCE_COMPILER_WORKER_LIMITS } from './limits'
 export {
   MINIPROGRAM_SOURCE_COMPILER_WORKER_PROTOCOL_VERSION,
   MINIPROGRAM_SOURCE_COMPILER_WORKER_STAGES,
   type MiniProgramSourceCompilerWorkerStage
-} from './worker-bootstrap-protocol'
+} from './worker/bootstrap-protocol'
 
 export type MiniProgramCompilerGraphSnapshot = PortableSceneGraphData
 

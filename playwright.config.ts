@@ -115,10 +115,11 @@ export default defineConfig({
       ? []
       : [
           {
-            command: `bun run dev --port ${appPort} --strictPort`,
+            command: `bun --filter @open-pencil/dev-server-tools browser --port ${appPort} --strictPort`,
             cwd: import.meta.dirname,
             url: origin,
             env: {
+              OPENPENCIL_TEST_ROOT: import.meta.dirname,
               OPENPENCIL_DEV_ORIGIN: origin,
               OPENPENCIL_DEV_MCP_PORT: mcpPort,
               PORTLESS_URL: ''

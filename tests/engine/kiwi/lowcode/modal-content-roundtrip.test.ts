@@ -2,9 +2,10 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { collectTree } from '#compiler/ir/collect/tree'
 
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import { createModalModuleFrameOverrides, resolveModalModule } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
 function nodeNamed(graph: SceneGraph, name: string): SceneNode {

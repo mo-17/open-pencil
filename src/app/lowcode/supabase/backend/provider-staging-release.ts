@@ -10,7 +10,7 @@ import {
   type DesktopSupabaseBackendStagingReleaseResult,
   type DesktopSupabaseBackendStagingReleaseService
 } from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/release'
-import { appDesktopSupabaseBackendStagingReleaseService } from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/release-app'
+import { appDesktopSupabaseBackendStagingReleaseService } from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/release/app'
 
 export type SupabaseBackendProviderStagingReleaseState =
   | 'idle'

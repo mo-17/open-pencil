@@ -1,3 +1,4 @@
+import { generatedFrameOwner } from '@open-pencil/scene-graph/generated'
 import { CONTAINER_TYPES } from '@open-pencil/scene-graph/node-defaults'
 
 import { createSelectionContainerActions } from './selection/container'
@@ -23,11 +24,18 @@ export function createSelectionActions(ctx: EditorContext) {
     )
   }
 
+  /** A generated frame's sublayer is selected as the frame, such as a sticky note's body. */
+  function selectable(id: string): string {
+    const node = ctx.graph.getNode(id)
+    return (node && generatedFrameOwner(ctx.graph, node)?.id) ?? id
+  }
+
   /**
    * Figma never selects a layer together with one of its ancestors. A plain selection keeps the
    * outermost layers; adding a layer replaces its selected ancestors and descendants.
    */
-  function select(ids: string[], additive = false) {
+  function select(requested: string[], additive = false) {
+    const ids = requested.map(selectable)
     if (!additive) {
       ctx.setSelectedIds(outermost(ids))
       return

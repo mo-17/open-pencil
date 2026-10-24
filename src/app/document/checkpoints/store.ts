@@ -17,7 +17,7 @@ import {
   CheckpointMetadataSchema,
   type CheckpointStore,
   type CheckpointMetadata
-} from './types'
+} from './schema'
 
 interface CheckpointDatabase extends DBSchema {
   meta: { key: string; value: CheckpointMetadata }

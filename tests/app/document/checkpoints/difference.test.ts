@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { compareCheckpointGraphs } from '@/app/document/checkpoints/difference'
-import { CHECKPOINT_LIMITS } from '@/app/document/checkpoints/types'
+import { CHECKPOINT_LIMITS } from '@/app/document/checkpoints/schema'
 
 function pair() {
   const before = new SceneGraph()

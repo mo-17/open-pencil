@@ -9,7 +9,8 @@ import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 //   bun tools/dev/lowcode/src/make/layout-roundtrip-testdoc.ts
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
 import { SceneGraph } from '@open-pencil/scene-graph'
-import type { Color, Fill, Stroke } from '@open-pencil/scene-graph'
+import type { Fill, Stroke } from '@open-pencil/scene-graph'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
 const graph = new SceneGraph()
 const pageId = graph.getPages()[0].id

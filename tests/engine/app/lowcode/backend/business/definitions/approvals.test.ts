@@ -1,6 +1,5 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
 import { parseExpression } from '@open-pencil/lowcode'
 
 import { enterpriseApprovalsDefinition } from '@/app/lowcode/backend/business/definitions/approvals'
@@ -11,7 +10,10 @@ import {
 } from '@/app/lowcode/backend/business/pages/module'
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+
+afterAll(disposeOwnedEditors)
 
 const definition = enterpriseApprovalsDefinition()
 const application = () =>
@@ -33,7 +35,7 @@ const action = (id: string) => {
 describe('enterprise approval page definition', () => {
   for (const locale of ['en', 'zh-CN'])
     test(`renders all eight ${locale} pages with strict query expressions`, () => {
-      const editor = createEditor()
+      const editor = createOwnedEditor()
       const plan = prepareBusinessModulePages(editor, application(), definition.id, { locale })
       const result = editor.undo.runBatch('Approval pages test', () =>
         renderBusinessModulePages(editor, plan)

@@ -15,7 +15,7 @@ import {
   type TeamMotionLibraryRegistryState,
   type TeamMotionLibrarySource,
   type VerifiedTeamMotionLibrarySnapshot
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import packageJSON from '../../../package.json'
 import {

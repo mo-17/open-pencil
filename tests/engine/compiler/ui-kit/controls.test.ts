@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 /**
  * Phase 3 §15 Phase B — shadcn Radix-composition controls. With `uiKit: 'shadcn'`
@@ -20,7 +21,7 @@ function compileShadcn(graph: SceneGraph, pageId: string, pkg: string, i18n = fa
   return compile({
     graph,
     pageIds: [pageId],
-    options: withDefaults({ packageName: pkg, uiKit: 'shadcn', i18n })
+    options: withDefaults({ devMode: false, packageName: pkg, uiKit: 'shadcn', i18n })
   })
 }
 
@@ -356,7 +357,7 @@ describe('compile — shadcn Radix controls (Phase 3 §15 Phase B)', () => {
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'kb-checkbox-group-off' })
+      options: withDefaults({ devMode: false, packageName: 'kb-checkbox-group-off' })
     })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('type="checkbox" value="Apple"')
@@ -395,7 +396,7 @@ describe('compile — shadcn Radix controls (Phase 3 §15 Phase B)', () => {
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'kb-off' })
+      options: withDefaults({ devMode: false, packageName: 'kb-off' })
     })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('role="switch"')

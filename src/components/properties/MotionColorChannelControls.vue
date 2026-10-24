@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MOTION_LIMITS, type MotionColor } from '@open-pencil/scene-graph'
+import { MOTION_LIMITS, type MotionColor } from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import type { MotionColorComponent } from '@/app/properties/motion/v2'

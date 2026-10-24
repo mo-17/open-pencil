@@ -1,14 +1,14 @@
 import { computed, ref, watch } from 'vue'
 
-import {
-  type MotionEasingName,
-  type PrototypeAction,
-  type PrototypeConnection,
-  type PrototypeSpecV1,
-  type PrototypeTransition,
-  type PrototypeTransitionDirection,
-  type PrototypeTrigger
-} from '@open-pencil/scene-graph'
+import type {
+  MotionEasingName,
+  PrototypeAction,
+  PrototypeConnection,
+  PrototypeSpecV1,
+  PrototypeTransition,
+  PrototypeTransitionDirection,
+  PrototypeTrigger
+} from '@open-pencil/scene-graph/motion'
 import { useI18n, useSceneComputed } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

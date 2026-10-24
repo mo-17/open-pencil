@@ -10,7 +10,7 @@ import {
   type MotionFill,
   type MotionTrack,
   type MotionTrigger
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import type { MotionTrackTimingPatch } from '@/app/properties/motion/timeline'

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { buildPreviewProject } from '@open-pencil/compiler/build'
-import type { MotionDriverSpecV1, MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionDriverSpecV1, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

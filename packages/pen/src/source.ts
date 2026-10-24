@@ -1,8 +1,8 @@
 import type { SceneGraph, SceneNode, Variable, VariableCollection } from '@open-pencil/scene-graph'
 
-import type { PenDocument, PenNode } from './convert'
 import { PEN_MOTION_CONTRACT_FIELDS, type PenMotionContractField } from './metadata'
 import { isPlainPenRecord } from './record'
+import type { PenDocument, PenNode } from './schema'
 
 interface PenTextStyle {
   indent: string | number

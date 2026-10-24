@@ -7,7 +7,7 @@ import { useI18n } from '@open-pencil/vue'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 import { AppDialogRoot, AppDialogHeader } from '@/components/ui/dialog'
-import theme from '@/theme/backend-getting-started'
+import theme from '@/theme/backend/getting-started'
 
 import type { BackendGettingStartedGuide } from './index'
 import { backendGettingStartedViewCopy } from './view-copy'

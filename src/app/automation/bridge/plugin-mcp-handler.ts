@@ -9,8 +9,8 @@ import {
   type DeclarativeExporterContributionV2,
   type PluginConnectorOperationV1
 } from '@open-pencil/plugin-contracts'
-import { canonicalManifestValue } from '@open-pencil/scene-graph'
 import type { JSONObject, JSONValue } from '@open-pencil/scene-graph/primitives'
+import { canonicalManifestValue } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { AutomationRequestContext } from '@/app/automation/bridge/request-context'
 import { isUnknownRecord, type AutomationTarget } from '@/app/automation/bridge/target'

@@ -1,6 +1,6 @@
 import { isEqual } from 'es-toolkit'
 
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 export interface ModuleEditorCommit<Value> {

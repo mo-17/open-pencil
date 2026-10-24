@@ -2,7 +2,10 @@ import { timingSafeEqual } from 'node:crypto'
 
 import { Hono, type Context } from 'hono'
 
-import { importEd25519PublicKeyPem, parseSha256Base64URL } from '@open-pencil/scene-graph'
+import {
+  importEd25519PublicKeyPem,
+  parseSha256Base64URL
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   MARKETPLACE_ADMIN_ASSERTION_HEADER,

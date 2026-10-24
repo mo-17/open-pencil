@@ -5,20 +5,22 @@ import type {
   LocalFontAccessState,
   WebFontProviderId
 } from '@open-pencil/core/text'
-import { useDialogMessages, useI18n } from '@open-pencil/vue'
+import { useDialogMessages } from '@open-pencil/vue'
+import { useI18n } from '@open-pencil/vue/i18n'
 
 import {
   clearDownloadedFontCache,
   downloadedFontCacheSummary,
   fontProviderSettings,
+  type FontProviderSettings,
   importFontFile,
   localFontAccessState,
   onlineFontsEnabled,
   predownloadFallbackFonts,
-  requestLocalFontAccess,
-  type FontProviderSettings
+  requestLocalFontAccess
 } from '@/app/editor/fonts'
 import type { DownloadedFontCacheSummary } from '@/app/editor/fonts/cache'
+import { useDateFormat } from '@/app/i18n/date'
 
 type FontCacheSummary = DownloadedFontCacheSummary
 
@@ -49,6 +51,7 @@ const defaultActions: FontSettingsActions = {
 export function useFontSettings(actions: FontSettingsActions = defaultActions) {
   const { common, fonts } = useI18n()
   const dialogs = useDialogMessages()
+  const dates = useDateFormat()
   const cacheCount = ref(0)
   const cacheByteLength = ref(0)
   const cacheUpdatedAt = ref<number | null>(null)
@@ -72,7 +75,7 @@ export function useFontSettings(actions: FontSettingsActions = defaultActions) {
 
   const cacheUpdatedLabel = computed(() => {
     if (cacheUpdatedAt.value === null) return common.value.never
-    return new Date(cacheUpdatedAt.value).toLocaleDateString()
+    return dates.format(cacheUpdatedAt.value, 'date')
   })
 
   const canRequestLocalFonts = computed(

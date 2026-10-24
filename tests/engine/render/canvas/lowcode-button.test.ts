@@ -80,13 +80,7 @@ describe('lowcode BUTTON canvas label', () => {
     })
     const r = createMockRenderer({
       renderEffects: mock(
-        (
-          _canvas: Canvas,
-          _node: SceneNode,
-          _rect: Float32Array,
-          _hasRadius: boolean,
-          pass: 'behind' | 'front'
-        ) => {
+        (_canvas: Canvas, _node: SceneNode, _graph: SceneGraph, pass: 'behind' | 'front') => {
           callOrder.push(`effects:${pass}`)
         }
       ),
@@ -99,7 +93,13 @@ describe('lowcode BUTTON canvas label', () => {
 
     renderShapeUncached(r, asCanvas(canvas), node, graph)
 
-    expect(callOrder).toEqual(['effects:behind', 'fill', 'effects:front', 'text:整理行囊'])
+    expect(callOrder).toEqual([
+      'effects:behind',
+      'fill',
+      'effects:inner',
+      'text:整理行囊',
+      'effects:front'
+    ])
     expect(renderText).toHaveBeenCalledTimes(1)
     const renderedLabel = mockCalls(renderText)[0]?.[1] as SceneNode
     expect(renderedLabel.type).toBe('TEXT')

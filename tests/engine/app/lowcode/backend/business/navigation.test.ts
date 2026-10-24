@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
@@ -12,9 +12,12 @@ import {
   renderBusinessNavigation
 } from '@/app/lowcode/backend/business/pages/navigation'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
 
 import { moduleInstallationFixture } from './installation/helpers'
+
+afterAll(disposeOwnedEditors)
 
 function descendants(graph: SceneGraph, id: string): SceneNode[] {
   return graph.getChildren(id).flatMap((node) => [node, ...descendants(graph, node.id)])

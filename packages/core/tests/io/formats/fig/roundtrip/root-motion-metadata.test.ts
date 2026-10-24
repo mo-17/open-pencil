@@ -3,25 +3,24 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { uint8ArrayToArrayBuffer } from '#core-tests/helpers/fig/fixtures'
 import { deflateSync } from 'fflate'
 
-import {
-  exportFigFile,
-  getSchemaBytes,
-  importNodeChanges,
-  initCodec,
-  parseFigFile
-} from '@open-pencil/core'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { parseFigBuffer, writeFigArchive } from '@open-pencil/fig'
+import { FIGMA_INTERACTION_MEDIA_MOTION_RAW_FIELD_KEYS } from '@open-pencil/fig/node-change'
 import {
-  FIGMA_INTERACTION_MEDIA_MOTION_RAW_FIELD_KEYS,
-  guidToString
-} from '@open-pencil/fig/node-change'
-import { encodeMessage } from '@open-pencil/kiwi/fig/codec'
-import type { FigmaMessage, NodeChange } from '@open-pencil/kiwi/fig/codec'
+  getSchemaBytes,
+  initCodec,
+  encodeMessage,
+  type FigmaMessage,
+  type NodeChange
+} from '@open-pencil/kiwi/fig/codec'
+import { guidToString } from '@open-pencil/kiwi/fig/guid'
 import {
   ByteBuffer,
   decodeBinarySchema,
   encodeBinarySchema
 } from '@open-pencil/kiwi/schema-runtime'
+
+import { importNodeChanges } from '#core/kiwi/fig/import'
 
 const documentGuid = { sessionID: 0, localID: 0 }
 const canvasGuid = { sessionID: 0, localID: 1 }

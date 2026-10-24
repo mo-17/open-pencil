@@ -2,7 +2,7 @@
 import { compact } from 'es-toolkit/array'
 import { computed, ref } from 'vue'
 
-import type { MotionPresetCategory } from '@open-pencil/scene-graph'
+import type { MotionPresetCategory } from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import type {

@@ -1,25 +1,24 @@
 import type { CanvasKit, Surface } from 'canvaskit-wasm'
-import { onMounted, onScopeDispose } from 'vue'
-import type { Ref } from 'vue'
+import { onMounted, onScopeDispose, type Ref } from 'vue'
 
+import type { Editor } from '@open-pencil/core'
 import {
+  type CanvasPerformanceMode,
   DEFAULT_CANVAS_PERFORMANCE_MODE,
-  SkiaRenderer,
   normalizeCanvasPerformanceMode,
-  type CanvasPerformanceMode
+  SkiaRenderer
 } from '@open-pencil/core/canvas'
-import type { Editor } from '@open-pencil/core/editor'
 
 import {
-  supportsWideGamutPresentation,
-  type PresentationColorSpace
+  type PresentationColorSpace,
+  supportsWideGamutPresentation
 } from '#vue/canvas/surface/color-space'
 import {
+  type CanvasGLContext,
+  type CanvasGLHandle,
   makeGLSurface,
   releaseWebGLContext,
-  sizeCanvas,
-  type CanvasGLContext,
-  type CanvasGLHandle
+  sizeCanvas
 } from '#vue/canvas/surface/gl-surface'
 import { createImagePreviewDecoder } from '#vue/canvas/surface/image-preview'
 import { useCanvasKitLoader } from '#vue/canvas/surface/kit-loader'
@@ -27,6 +26,7 @@ import { createCanvasRenderLoop } from '#vue/canvas/surface/render-loop'
 import { useCanvasResizeObserver } from '#vue/canvas/surface/resize-observer'
 import { createShaderRasterizer } from '#vue/canvas/surface/shader/rasterizer'
 import type { UseCanvasOptions } from '#vue/canvas/surface/types'
+import { editorMessages } from '#vue/i18n/messages/editor'
 
 type SurfaceManagerState = {
   renderer: SkiaRenderer | null
@@ -89,6 +89,22 @@ export function createCanvasSurfaceManager({
   let surfaceRecoveryTimer: ReturnType<typeof setTimeout> | null = null
   let surfaceRecoveryAttempts = 0
   let performanceMode = normalizeCanvasPerformanceMode(initialPerformanceMode)
+
+  // The scene of an editing canvas shows an empty sticky note's placeholder in the interface
+  // language, and draws it again when the language changes.
+  const showsStickyPlaceholder = options?.layer !== 'overlays'
+  let stickyPlaceholder: string = editorMessages.get().stickyPlaceholder
+  const stopStickyPlaceholder = editorMessages.subscribe((messages) => {
+    if (messages.stickyPlaceholder === stickyPlaceholder) return
+    stickyPlaceholder = messages.stickyPlaceholder
+    if (!state.renderer || !showsStickyPlaceholder) return
+    state.renderer.stickyPlaceholder = stickyPlaceholder
+    editor.requestRender()
+  })
+
+  function showStickyPlaceholder(renderer: SkiaRenderer) {
+    if (showsStickyPlaceholder) renderer.stickyPlaceholder = stickyPlaceholder
+  }
 
   function clearSceneBackingRenderTimer() {
     if (sceneBackingRenderTimer === null) return
@@ -250,6 +266,7 @@ export function createCanvasSurfaceManager({
       return false
     }
 
+    showStickyPlaceholder(renderer)
     // Ownership is moved only after the replacement renderer is fully constructed and registered.
     // Present the handoff before destroying the old renderer, so even repeated first-frame
     // failures retain a visible scene rather than clearing the canvas.
@@ -455,6 +472,7 @@ export function createCanvasSurfaceManager({
   )
 
   function destroy() {
+    stopStickyPlaceholder()
     stopPresentationRefresh()
     stopColorSpaceRefresh()
     clearSceneBackingRenderTimer()

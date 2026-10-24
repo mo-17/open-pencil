@@ -1,10 +1,5 @@
-import type {
-  DocumentStateDef,
-  MotionDriverSpecV1,
-  SceneNode,
-  StateDef,
-  Variable
-} from '@open-pencil/scene-graph'
+import type { DocumentStateDef, SceneNode, StateDef, Variable } from '@open-pencil/scene-graph'
+import type { MotionDriverSpecV1 } from '@open-pencil/scene-graph/motion'
 
 /** Minimal graph surface required to enumerate and validate continuous-driver sources. */
 export interface MotionDriverSourceGraph {

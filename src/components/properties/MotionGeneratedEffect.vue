@@ -7,7 +7,7 @@ import {
   parseGeneratedEffectSpec,
   type GeneratedEffectPreset,
   type GeneratedEffectSpecV1
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n, useSelectionState } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

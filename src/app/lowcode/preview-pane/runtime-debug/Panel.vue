@@ -8,14 +8,9 @@ import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 
 import { runtimeDebugCopy } from './copy'
-import type { RuntimeDebugEntry } from './protocol'
+import type { RuntimeDebugPanelProps } from './protocol'
 
-const { entries, recording, available, dropped } = defineProps<{
-  entries: readonly RuntimeDebugEntry[]
-  recording: boolean
-  available: boolean
-  dropped: number
-}>()
+const { entries, recording, available, dropped } = defineProps<RuntimeDebugPanelProps>()
 const emit = defineEmits<{
   record: [enabled: boolean]
   clear: []

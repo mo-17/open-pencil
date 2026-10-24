@@ -73,6 +73,7 @@ async function installFontLoadMock(page: Page, options: FontLoadMockOptions) {
               }
               case 'take_pending_open':
               case 'take_pending_rooms':
+              case 'take_pending_cloud_links':
                 return []
               case 'plugin:event|listen':
               case 'plugin:event|unlisten':

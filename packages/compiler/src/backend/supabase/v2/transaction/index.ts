@@ -1,7 +1,7 @@
 /* oxlint-disable max-lines -- The closed atomic validator and resolver intentionally share one auditable contract. */
 import { canonicalBackendValue, digestCanonicalBackendValue } from '#compiler/backend/canonical'
 import { backendDiagnostic } from '#compiler/backend/diagnostics'
-import { atomicPostgresType } from '#compiler/backend/supabase/v2/sql-primitives'
+import { atomicPostgresType } from '#compiler/backend/supabase/v2/sql/primitives'
 import type { BackendProviderAdapterContextV2 } from '#compiler/backend/v2/contracts'
 
 import type {

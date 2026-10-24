@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { effectScope, ref, shallowRef } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { LOWCODE_APPLICATION_PLUGIN_KEY } from '@open-pencil/lowcode'
 
 import { setApplicationEnabled, setApplicationStart } from '@/app/lowcode/application-mode/mutation'

@@ -21,8 +21,11 @@ for (const theme of ['light', 'dark']) {
     await expect(page.getByTestId('settings-ai-panel')).toBeVisible()
     await expect(dialog).toHaveScreenshot(`mobile-settings-models-${theme}.png`)
     await section.click()
-    await page.getByRole('option', { name: 'Cloud storage', exact: true }).click()
+    await page.getByRole('option', { name: 'Storage', exact: true }).click()
     await expect(page.getByTestId('settings-storage-panel')).toBeVisible()
+    const storage = page.getByTestId('settings-storage-panel')
+    await expect(storage.getByRole('radio', { name: /S3 storage/ })).toHaveCount(1)
+    await expect(storage.locator('[data-provider-id="openpencil-cloud"]')).toHaveCount(0)
     await expect(dialog).toHaveScreenshot(`mobile-settings-storage-${theme}.png`)
   })
 }

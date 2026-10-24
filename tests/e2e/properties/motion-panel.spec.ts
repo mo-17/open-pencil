@@ -10,7 +10,7 @@ import {
   type MotionSpec,
   type MotionTrack,
   type TeamMotionLibraryPayload
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { expect, test, useEditorSetupWithClear } from '#tests/e2e/fixtures'
 import {
@@ -494,14 +494,23 @@ async function editMotionPathAndInsertKeyframe(timeline: Locator): Promise<void>
   expect(track.keyframes.every((keyframe) => keyframe.pathProgress === undefined)).toBe(true)
 }
 
+async function reloadMotionFixture() {
+  await editor.page.evaluate(async () => {
+    const store = window.openPencil?.getStore?.()
+    if (!store) throw new Error('Editor test API is unavailable')
+    await store.discardRecovery()
+  })
+  await editor.page.reload()
+  await editor.canvas.waitForInit()
+}
+
 test.beforeEach(async () => {
   await editor.page.evaluate(() => {
     const storageName = 'localStorage'
     window[storageName].removeItem('open-pencil:inspector-section:motion')
     window[storageName].removeItem('open-pencil:motion-preset-library:v1')
   })
-  await editor.page.reload()
-  await editor.canvas.waitForInit()
+  await reloadMotionFixture()
 })
 
 test('single-selection presets are keyboard accessible and expose motion controls', async () => {
@@ -747,8 +756,7 @@ test('preset library searches, persists favorites, and exchanges Chinese persona
   ])
   expect(download.suggestedFilename()).toBe('openpencil-motion-presets.json')
 
-  await editor.page.reload()
-  await editor.canvas.waitForInit()
+  await reloadMotionFixture()
   await createRectangles(1)
   await editor.canvas.waitForRender()
 

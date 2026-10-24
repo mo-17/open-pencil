@@ -7,8 +7,10 @@ import { getAliyunDriveRuntimeServices } from './aliyun-drive/runtime'
 import { BAIDU_NETDISK_STORAGE_PROVIDER_ID } from './baidu-netdisk/config'
 import { getBaiduNetdiskRuntimeServices } from './baidu-netdisk/runtime'
 import { createStorageConfigurationReader } from './configuration'
+import { StorageUnavailableError } from './errors'
 import { GOOGLE_DRIVE_STORAGE_PROVIDER_ID } from './google-drive/config'
 import { getGoogleDriveRuntimeServices } from './google-drive/runtime'
+import { storageProfileId } from './location'
 import { ONEDRIVE_STORAGE_PROVIDER_ID } from './onedrive/config'
 import { getOneDriveRuntimeServices } from './onedrive/runtime'
 import { storageProviderPluginEnabled } from './plugin-gate'
@@ -20,11 +22,13 @@ import {
   storagePreferencesComplete
 } from './preferences'
 import { storageProviderRegistry } from './providers'
+import type { StorageProviderRegistry } from './registry'
 import { ensureS3StorageAuthority, S3_COMPATIBLE_STORAGE_PROVIDER_ID } from './s3/authority'
 import {
   requireStorageProfileID,
   type StorageAdapter,
   type StorageDocumentAuthority,
+  type StorageLocation,
   type StorageProviderID
 } from './types'
 
@@ -199,4 +203,50 @@ export async function readStoredStorageAuthority(
     return readBaiduNetdiskStoredAuthority(id)
   }
   return null
+}
+
+let registry: StorageProviderRegistry = storageProviderRegistry
+
+/** Swaps the registered providers, so tests can supply an in-memory one. */
+export function resetStorageProviderRegistryForTests(replacement?: StorageProviderRegistry) {
+  registry = replacement ?? storageProviderRegistry
+}
+
+/** An adapter for one location: its provider, profile, and container. */
+export function createStorageAdapter(location: StorageLocation): StorageAdapter {
+  if (!storageProviderPluginEnabled(location.providerId))
+    throw new StorageUnavailableError('Storage provider plugin is disabled')
+  return registry.createAdapter(location.providerId, {
+    preferences: readStoragePreferences(location.providerId, storageProfileId(location)),
+    credentials: appCredentialServices.resolver,
+    credentialManager: appCredentialServices.manager,
+    profileId: storageProfileId(location),
+    containerId: location.containerId
+  })
+}
+
+/**
+ * An adapter for a location that is ready to use, for background work. Throws
+ * `StorageUnavailableError` while the location still needs settings or credentials; providers
+ * that sign in rather than store fields throw it from their own calls.
+ */
+export async function openStorageAdapter(location: StorageLocation): Promise<StorageAdapter> {
+  const provider = registry.get(location.providerId)
+  const required = provider.preferenceFields.filter((field) => field.required)
+  const preferences = readStoragePreferences(location.providerId, storageProfileId(location))
+  if (required.some((field) => !preferences[field.id]?.trim())) {
+    throw new StorageUnavailableError(`${provider.label} is not configured`)
+  }
+  const missing = await Promise.all(
+    provider.credentialFields
+      .filter((field) => field.required)
+      .map(async (field) => {
+        const ref = credentialRef(location.providerId, field.id, storageProfileId(location))
+        return (await appCredentialServices.manager.status(ref)) !== 'configured'
+      })
+  )
+  if (missing.includes(true)) {
+    throw new StorageUnavailableError(`${provider.label} credentials are unavailable`)
+  }
+  return createStorageAdapter(location)
 }

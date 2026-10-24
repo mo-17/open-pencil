@@ -2,13 +2,12 @@ import {
   inspectMotionDriverSourceBindings,
   type MotionDriverSourceGraph
 } from '@open-pencil/motion'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   motionDriverNodeReferences,
   validateMotionDriverSpec,
-  type MotionDriverSpecV1,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type MotionDriverSpecV1
+} from '@open-pencil/scene-graph/motion'
 
 import type { IRMotionDriverSpec } from '../drivers'
 import type { IRWarning } from '../types'

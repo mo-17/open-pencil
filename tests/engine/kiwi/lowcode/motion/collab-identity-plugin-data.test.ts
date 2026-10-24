@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
-import { initCodec } from '@open-pencil/core'
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
-import type { MotionSpec, PluginDataEntry, SceneNode } from '@open-pencil/scene-graph'
+import type { PluginDataEntry, SceneNode } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import {
   extractLowcodeAndPluginData,

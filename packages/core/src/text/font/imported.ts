@@ -4,7 +4,7 @@ import { assessFontLicenseBytes } from '#core/text/font/license'
 import {
   fontFamilyLicenseDisplayFromAssessments,
   type FontFamilyLicenseDisplay
-} from '#core/text/font/license-display'
+} from '#core/text/font/license/display'
 
 export const MAX_IMPORTED_FONT_BYTES = 32 * 1024 * 1024
 

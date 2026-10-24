@@ -5,7 +5,7 @@ import type {
   BackendReleaseProviderAuthorityV1,
   BackendReleaseStateV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createAppPluginStore,

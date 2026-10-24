@@ -29,13 +29,13 @@ import {
   BROWSER_PREVIEW_WORKER_PROTOCOL_VERSION,
   BROWSER_PREVIEW_WORKER_STAGES,
   type BrowserPreviewWorkerStage
-} from './worker-bootstrap-protocol'
+} from './worker/bootstrap-protocol'
 
 export {
   BROWSER_PREVIEW_WORKER_PROTOCOL_VERSION,
   BROWSER_PREVIEW_WORKER_STAGES,
   type BrowserPreviewWorkerStage
-} from './worker-bootstrap-protocol'
+} from './worker/bootstrap-protocol'
 export const BROWSER_PREVIEW_FONT_PROVIDER_IDS = [
   'google',
   'fontsource',

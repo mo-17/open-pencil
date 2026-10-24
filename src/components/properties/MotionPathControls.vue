@@ -7,7 +7,7 @@ import {
   type MotionKeyframe,
   type MotionPolylinePath,
   type MotionTrack
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import NumberField from '@/components/inputs/NumberField.vue'

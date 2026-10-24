@@ -1,49 +1,48 @@
 import { isEqual } from 'es-toolkit'
 import { toUint8Array } from 'js-base64'
 
-import { slotPropertyId } from '@open-pencil/scene-graph'
-import type { SceneNode, SceneGraph, Fill, Stroke } from '@open-pencil/scene-graph'
+import type { Fill, SceneGraph, SceneNode, Stroke } from '@open-pencil/scene-graph'
 import type { RenderColorSpace, ResolvedRenderColor } from '@open-pencil/scene-graph/color'
 import type { Color, Rect, Vector } from '@open-pencil/scene-graph/primitives'
-import type { SnapGuide } from '@open-pencil/scene-graph/snap'
+import { slotPropertyId } from '@open-pencil/scene-graph/slots'
 
-/* eslint-disable max-lines -- SkiaRenderer facade owns CanvasKit state and delegates domain drawing */
 import {
-  DEFAULT_SELECTION_THEME,
-  COMPONENT_COLOR,
-  SLOT_COLOR,
   CANVAS_BG_COLOR,
-  DEFAULT_FONT_SIZE,
+  COMPONENT_COLOR,
+  COMPONENT_SET_BORDER_WIDTH,
   COMPONENT_SET_DASH,
   COMPONENT_SET_DASH_GAP,
-  COMPONENT_SET_BORDER_WIDTH,
-  IS_BROWSER
+  DEFAULT_FONT_SIZE,
+  DEFAULT_SELECTION_THEME,
+  IS_BROWSER,
+  SLOT_COLOR
 } from '#core/constants'
 import type { EditorState } from '#core/editor/types'
 import { RenderProfiler } from '#core/profiler'
-import type { TextEditor } from '#core/text/editor'
 import type { FontResolutionSnapshot } from '#core/text/resolver'
 
+/* eslint-disable max-lines -- SkiaRenderer facade owns CanvasKit state and delegates domain drawing */
 import { ImagePreviewCache } from './images/previews'
 import { LabelCache } from './labels/cache'
 import * as LabelHitTest from './labels/hit-test'
 import { LabelParagraphCache } from './labels/paragraph-cache'
 import { labelHitOptions } from './labels/style'
+import { NodePathCaches } from './paths/cache'
 import {
+  type CanvasPerformanceMode,
   canvasPerformanceProfile,
   DEFAULT_CANVAS_PERFORMANCE_MODE,
-  normalizeCanvasPerformanceMode,
-  type CanvasPerformanceMode
+  normalizeCanvasPerformanceMode
 } from './performance'
 import * as RenderColors from './renderer/colors'
 import * as RendererFonts from './renderer/fonts'
 import {
+  type DecodedImageCacheEntry,
   DEFAULT_DECODED_IMAGE_CACHE_BUDGET_BYTES,
-  removeDecodedImageCacheEntry,
-  type DecodedImageCacheEntry
+  removeDecodedImageCacheEntry
 } from './renderer/image-cache'
 import { destroyRenderer, releaseLiveImages } from './renderer/lifecycle'
-import { installRendererDomainMethods } from './renderer/methods'
+import { installRendererDomainMethods, type RendererDomainMethods } from './renderer/methods'
 import { initializeRendererPaints, initializeSelectionPaintColors } from './renderer/paints'
 import * as RenderPipeline from './renderer/pipeline'
 import type {
@@ -55,7 +54,9 @@ import * as RendererState from './renderer/state'
 import * as RenderText from './text'
 import type { SavedDecorationCache } from './text/decorations'
 import { createDerivedGlyphPathCache, createGlyphSilhouetteCache } from './text/derived'
+import { createEmojiImageCache } from './text/emoji'
 import { TextPreparationCache } from './text/preparation/cache'
+
 export type {
   MeasurementMode,
   PresenceCursor,
@@ -64,7 +65,6 @@ export type {
   SelectionTheme
 } from './renderer/types'
 import type {
-  Path,
   CanvasKit,
   Surface,
   Canvas,
@@ -94,10 +94,11 @@ export interface PendingFontNode {
 }
 
 import type { PlacedIssueMarker } from './issues/types'
+import type { PlacedStatusLabel } from './labels/status'
 import { EffectRasterCache } from './renderer/effect-raster-cache'
 import { TiledSceneController } from './renderer/tiles'
 import type { TransientCanvasPreview } from './renderer/transient-previews'
-import type { PresenceCursor, RenderOverlays, RulerTheme, SelectionTheme } from './renderer/types'
+import type { RenderOverlays, RulerTheme, SelectionTheme } from './renderer/types'
 
 /**
  * A picture uploaded as a texture that knows its size: an `ImageBitmap`, or a canvas, which
@@ -165,15 +166,13 @@ export class SkiaRenderer {
   imageMemoryPage: string | null = null
   onImagePreviewReady: (() => void) | null = null
   readonly imagePreviews = new ImagePreviewCache(() => this.onImagePreviewReady?.())
-  vectorPathCache = new Map<string, Path[]>()
-  vectorStrokePathCache = new Map<string, Path[]>()
-  vectorStrokeOutlineCache = new Map<string, Path[]>()
-  fillGeometryCache = new Map<string, Path[]>()
-  strokeGeometryCache = new Map<string, Path[]>()
+  nodePaths = new NodePathCaches()
   /** Path-text glyph silhouettes (stroke-and-union, font units) keyed by blob hash + relative weight. */
   glyphSilhouetteCache = createGlyphSilhouetteCache()
   derivedGlyphPathCache = createDerivedGlyphPathCache()
   derivedDecorationCache: SavedDecorationCache = new WeakMap()
+  /** Images of the emoji saved text draws, by what drew them and the emoji. */
+  emojiImageCache = createEmojiImageCache()
   renderingSceneBacking = false
   scenePicture: SkPicture | null = null
   scenePictureVersion = -1
@@ -192,7 +191,14 @@ export class SkiaRenderer {
   sceneBackingLastViewportEventAt = 0
   navigationPhase: EditorState['navigation']['phase'] = 'idle'
   navigationGeneration = 0
+  /** The document is read-only: selections draw without handles to drag. */
+  readOnly = false
   tiledSceneEnabled = false
+  /**
+   * What an empty sticky note shows while it is edited on this canvas, in the interface language;
+   * null for a canvas that draws only the document, such as an export.
+   */
+  stickyPlaceholder: string | null = null
   tracksSceneSettlement = true
   /** Colour space this renderer's surface presents; colours convert into it when painting. */
   presentationColorSpace: RenderColorSpace = 'srgb'
@@ -201,8 +207,8 @@ export class SkiaRenderer {
   lastSceneViewport: { panX: number; panY: number; zoom: number } | null = null
   performanceMode = DEFAULT_CANVAS_PERFORMANCE_MODE
   nodePictureCache = new Map<string, SkPicture | null>()
+  nodePictureCacheDependencies = new Map<string, string[]>()
   nodePictureCacheGenerations = new Map<string, number>()
-  nodePictureCacheDependencies = new Map<string, readonly string[]>()
   effectRasterCache = new EffectRasterCache()
   subtreePictureCache = new Map<string, SubtreePictureCacheEntry>()
   subtreePictureCachePageId: string | null = null
@@ -245,6 +251,8 @@ export class SkiaRenderer {
   pageId: string | null = null
   /** Issue markers placed in the last overlay pass; hit testing reads the same layout. */
   issueMarkers: PlacedIssueMarker[] = []
+  /** Status labels drawn in the last label pass; clicks on them open the status menu. */
+  statusLabels: PlacedStatusLabel[] = []
   /** Screen rectangles of UI floating over this canvas, which overlays such as edge pins avoid. */
   overlayObstacles: readonly Rect[] = []
 
@@ -262,207 +270,63 @@ export class SkiaRenderer {
   readonly COMPONENT_SET_DASH = COMPONENT_SET_DASH
   readonly COMPONENT_SET_DASH_GAP = COMPONENT_SET_DASH_GAP
 
-  declare drawHoverHighlight: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    hoveredNodeId?: string | null,
-    preview?: RenderOverlays['rotationPreview']
-  ) => void
-  declare drawMeasurements: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    selectedIds: Set<string>,
-    targetId?: string | null
-  ) => void
-  declare drawEnteredContainer: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    enteredContainerId?: string | null,
-    preview?: RenderOverlays['rotationPreview']
-  ) => void
-  declare drawSelection: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    selectedIds: Set<string>,
-    overlays: RenderOverlays
-  ) => void
-  declare drawNodeSelection: (
-    canvas: Canvas,
-    node: SceneNode,
-    rotation: number,
-    graph: SceneGraph,
-    preview?: RenderOverlays['rotationPreview']
-  ) => void
-  declare drawSelectionLabels: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    selectedIds: Set<string>,
-    overlays?: RenderOverlays
-  ) => void
-  declare drawParentFrameOutlines: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    selectedIds: Set<string>,
-    preview?: RenderOverlays['rotationPreview']
-  ) => void
-  declare drawNodeOutline: (
-    canvas: Canvas,
-    node: SceneNode,
-    rotation: number,
-    graph: SceneGraph,
-    preview?: RenderOverlays['rotationPreview']
-  ) => void
-  declare drawGroupBounds: (
-    canvas: Canvas,
-    nodes: SceneNode[],
-    graph: SceneGraph,
-    preview?: RenderOverlays['rotationPreview']
-  ) => void
-  declare getRotatedCorners: (node: SceneNode, abs: Vector) => Vector[]
-  declare drawHandle: (canvas: Canvas, x: number, y: number) => void
-  declare drawSnapGuides: (canvas: Canvas, guides?: SnapGuide[]) => void
-  declare drawMarquee: (canvas: Canvas, marquee?: Rect | null) => void
-  declare drawFlashes: (canvas: Canvas, graph: SceneGraph) => void
-  declare drawLayoutInsertIndicator: (
-    canvas: Canvas,
-    indicator?: RenderOverlays['layoutInsertIndicator']
-  ) => void
-  declare drawAutoLayoutHover: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    hover?: RenderOverlays['autoLayoutHover']
-  ) => void
-  declare drawTextEditOverlay: (canvas: Canvas, node: SceneNode, editor: TextEditor) => void
-  declare drawNodeEditOverlay: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    editState?: RenderOverlays['nodeEditState']
-  ) => void
-  declare drawPenOverlay: (canvas: Canvas, penState: RenderOverlays['penState']) => void
-  declare drawPencilOverlay: (canvas: Canvas, pencilState: RenderOverlays['pencilState']) => void
-  declare drawPresenceCursors: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    cursors?: PresenceCursor[]
-  ) => void
-  declare drawRulers: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    selectedIds: Set<string>,
-    guides?: RenderOverlays['guides']
-  ) => void
-  declare drawFrameTitles: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    selectedIds: ReadonlySet<string>,
-    overlays?: RenderOverlays
-  ) => void
-  declare drawSectionTitles: (canvas: Canvas, graph: SceneGraph, overlays?: RenderOverlays) => void
-  declare drawComponentLabels: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    overlays?: RenderOverlays
-  ) => void
-  declare renderNodeSelf: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    nodeId: string,
-    overlays?: RenderOverlays
-  ) => void
-  declare renderNode: (
-    canvas: Canvas,
-    graph: SceneGraph,
-    nodeId: string,
-    overlays: RenderOverlays,
-    parentAbsX?: number,
-    parentAbsY?: number,
-    hasTransformedAncestor?: boolean,
-    hasTransientTransformedAncestor?: boolean
-  ) => void
-  declare renderSection: (canvas: Canvas, node: SceneNode, graph: SceneGraph) => void
-  declare renderComponentSet: (canvas: Canvas, node: SceneNode, graph: SceneGraph) => void
-  declare renderShape: (canvas: Canvas, node: SceneNode, graph: SceneGraph) => void
-  declare renderShapeUncached: (canvas: Canvas, node: SceneNode, graph: SceneGraph) => void
-  declare renderEffects: (
-    canvas: Canvas,
-    node: SceneNode,
-    rect: Float32Array,
-    hasRadius: boolean,
-    pass: 'behind' | 'front',
-    shadowShapeChild?: SceneNode | null
-  ) => void
-  declare renderText: (canvas: Canvas, node: SceneNode, fill?: Fill) => void
-  declare drawNodeFill: (
-    canvas: Canvas,
-    node: SceneNode,
-    rect: Float32Array,
-    hasRadius: boolean,
-    fill?: Fill
-  ) => void
-  declare applyFill: (fill: Fill, node: SceneNode, graph: SceneGraph, fillIndex?: number) => boolean
-  declare applyGradientFill: (fill: Fill, node: SceneNode, graph: SceneGraph) => boolean
-  declare applyImageFill: (fill: Fill, node: SceneNode, graph: SceneGraph) => boolean
-  declare drawArc: (canvas: Canvas, node: SceneNode, paint: Paint) => void
-  declare drawNodeStroke: (
-    canvas: Canvas,
-    node: SceneNode,
-    rect: Float32Array,
-    hasRadius: boolean
-  ) => void
-  declare drawStrokeWithAlign: (
-    canvas: Canvas,
-    node: SceneNode,
-    rect: Float32Array,
-    hasRadius: boolean,
-    align: 'INSIDE' | 'CENTER' | 'OUTSIDE'
-  ) => void
-  declare drawRRectStrokeWithAlign: (
-    canvas: Canvas,
-    rrect: Float32Array,
-    node: SceneNode,
-    stroke: Stroke
-  ) => void
-  declare drawIndividualSideStrokes: (
-    canvas: Canvas,
-    node: SceneNode,
-    align: 'INSIDE' | 'CENTER' | 'OUTSIDE'
-  ) => void
-  declare strokeNodeShape: (canvas: Canvas, node: SceneNode, paint: Paint) => void
-  declare makeNodeShapePath: (node: SceneNode, rect: Float32Array, hasRadius: boolean) => Path
-  declare makePolygonPath: (node: SceneNode) => Path
-  declare makeRRect: (node: SceneNode) => Float32Array
-  declare makeRRectWithSpread: (node: SceneNode, spread: number) => Float32Array
-  declare makeRRectWithOffset: (
-    node: SceneNode,
-    ox: number,
-    oy: number,
-    spread: number
-  ) => Float32Array
-  declare clipNodeShape: (
-    canvas: Canvas,
-    node: SceneNode,
-    rect: Float32Array,
-    hasRadius: boolean
-  ) => void
-  declare getVectorPaths: (node: SceneNode) => Path[] | null
-  declare getFillGeometry: (node: SceneNode) => Path[] | null
-  declare getStrokeGeometry: (node: SceneNode) => Path[] | null
-  declare getCachedDropShadow: (
-    dx: number,
-    dy: number,
-    sigma: number,
-    color: Float32Array
-  ) => ImageFilter
-  declare getCachedBlur: (sigma: number) => ImageFilter
-  declare getCachedDecalBlur: (sigma: number) => ImageFilter
-  declare getCachedMaskBlur: (sigma: number) => MaskFilter
-  declare applyClippedBlur: (
-    canvas: Canvas,
-    node: SceneNode,
-    rect: Float32Array,
-    hasRadius: boolean,
-    sigma: number
-  ) => void
+  declare drawHoverHighlight: RendererDomainMethods['drawHoverHighlight']
+  declare drawMeasurements: RendererDomainMethods['drawMeasurements']
+  declare drawEnteredContainer: RendererDomainMethods['drawEnteredContainer']
+  declare drawSelection: RendererDomainMethods['drawSelection']
+  declare drawNodeSelection: RendererDomainMethods['drawNodeSelection']
+  declare drawSelectionLabels: RendererDomainMethods['drawSelectionLabels']
+  declare drawParentFrameOutlines: RendererDomainMethods['drawParentFrameOutlines']
+  declare drawNodeOutline: RendererDomainMethods['drawNodeOutline']
+  declare drawGroupBounds: RendererDomainMethods['drawGroupBounds']
+  declare getRotatedCorners: RendererDomainMethods['getRotatedCorners']
+  declare drawHandle: RendererDomainMethods['drawHandle']
+  declare drawSnapGuides: RendererDomainMethods['drawSnapGuides']
+  declare drawSnapMarks: RendererDomainMethods['drawSnapMarks']
+  declare drawMarquee: RendererDomainMethods['drawMarquee']
+  declare drawFlashes: RendererDomainMethods['drawFlashes']
+  declare drawLayoutInsertIndicator: RendererDomainMethods['drawLayoutInsertIndicator']
+  declare drawAutoLayoutHover: RendererDomainMethods['drawAutoLayoutHover']
+  declare drawTextEditOverlay: RendererDomainMethods['drawTextEditOverlay']
+  declare drawNodeEditOverlay: RendererDomainMethods['drawNodeEditOverlay']
+  declare drawPenOverlay: RendererDomainMethods['drawPenOverlay']
+  declare drawPencilOverlay: RendererDomainMethods['drawPencilOverlay']
+  declare drawPresenceCursors: RendererDomainMethods['drawPresenceCursors']
+  declare drawRulers: RendererDomainMethods['drawRulers']
+  declare drawFrameTitles: RendererDomainMethods['drawFrameTitles']
+  declare drawSectionTitles: RendererDomainMethods['drawSectionTitles']
+  declare drawComponentLabels: RendererDomainMethods['drawComponentLabels']
+  declare renderNodeSelf: RendererDomainMethods['renderNodeSelf']
+  declare renderNode: RendererDomainMethods['renderNode']
+  declare renderSection: RendererDomainMethods['renderSection']
+  declare renderComponentSet: RendererDomainMethods['renderComponentSet']
+  declare renderShape: RendererDomainMethods['renderShape']
+  declare renderShapeUncached: RendererDomainMethods['renderShapeUncached']
+  declare paintShapeContent: RendererDomainMethods['paintShapeContent']
+  declare renderEffects: RendererDomainMethods['renderEffects']
+  declare renderText: RendererDomainMethods['renderText']
+  declare drawNodeFill: RendererDomainMethods['drawNodeFill']
+  declare applyFill: RendererDomainMethods['applyFill']
+  declare applyGradientFill: RendererDomainMethods['applyGradientFill']
+  declare applyImageFill: RendererDomainMethods['applyImageFill']
+  declare drawNodeStroke: RendererDomainMethods['drawNodeStroke']
+  declare drawStrokeWithAlign: RendererDomainMethods['drawStrokeWithAlign']
+  declare drawRRectStrokeWithAlign: RendererDomainMethods['drawRRectStrokeWithAlign']
+  declare drawIndividualSideStrokes: RendererDomainMethods['drawIndividualSideStrokes']
+  declare strokeNodeShape: RendererDomainMethods['strokeNodeShape']
+  declare makeNodeShapePath: RendererDomainMethods['makeNodeShapePath']
+  declare makePolygonPath: RendererDomainMethods['makePolygonPath']
+  declare makeRRect: RendererDomainMethods['makeRRect']
+  declare makeRRectWithSpread: RendererDomainMethods['makeRRectWithSpread']
+  declare clipNodeShape: RendererDomainMethods['clipNodeShape']
+  declare getVectorPaths: RendererDomainMethods['getVectorPaths']
+  declare getFillGeometry: RendererDomainMethods['getFillGeometry']
+  declare getStrokeGeometry: RendererDomainMethods['getStrokeGeometry']
+  declare getCachedDropShadow: RendererDomainMethods['getCachedDropShadow']
+  declare getCachedBlur: RendererDomainMethods['getCachedBlur']
+  declare getCachedDecalBlur: RendererDomainMethods['getCachedDecalBlur']
+  declare getCachedMaskBlur: RendererDomainMethods['getCachedMaskBlur']
+  declare applyClippedBlur: RendererDomainMethods['applyClippedBlur']
   color4f(r: number, g: number, b: number, a: number): Float32Array {
     const c = this._tmpColor
     c[0] = r
@@ -826,24 +690,7 @@ export class SkiaRenderer {
   }
 
   invalidateVectorPath(nodeId: string): void {
-    for (const cache of [this.vectorPathCache, this.vectorStrokePathCache]) {
-      const old = cache.get(nodeId)
-      if (!old) continue
-      for (const p of old) p.delete()
-      cache.delete(nodeId)
-    }
-    for (const [key, paths] of this.vectorStrokeOutlineCache) {
-      if (!key.startsWith(`${nodeId}|`)) continue
-      for (const p of paths) p.delete()
-      this.vectorStrokeOutlineCache.delete(key)
-    }
-    for (const cache of [this.fillGeometryCache, this.strokeGeometryCache]) {
-      const oldGeom = cache.get(nodeId)
-      if (oldGeom) {
-        for (const p of oldGeom) p.delete()
-        cache.delete(nodeId)
-      }
-    }
+    this.nodePaths.invalidate(nodeId)
   }
 
   measureTextNode(node: SceneNode, maxWidth?: number): { width: number; height: number } | null {

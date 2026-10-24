@@ -2,8 +2,9 @@ import { describe, expect, test } from 'bun:test'
 
 import { expectFills } from '#core-tests/helpers/assert'
 
-import { FigmaAPI, SceneGraph } from '@open-pencil/core'
-import type { Color } from '@open-pencil/scene-graph'
+import { FigmaAPI } from '@open-pencil/core/figma-api'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
 // Results recorded from the same scripts run in live Figma (2026-10-11). OpenPencil reports
 // lengths in pixels, as its node getters do, and paints in the shape `fills` returns.

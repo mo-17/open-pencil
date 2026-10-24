@@ -1,5 +1,7 @@
 import { aiMessageDefaults, aiMessages } from '#vue/i18n/messages/ai'
 import { automationMessageDefaults, automationMessages } from '#vue/i18n/messages/automation'
+import { cloudMessageDefaults, cloudMessages } from '#vue/i18n/messages/cloud/editor'
+import { cloudPortalMessageDefaults, cloudPortalMessages } from '#vue/i18n/messages/cloud/portal'
 import { codeMessageDefaults, codeMessages } from '#vue/i18n/messages/code'
 import {
   collaborationMessageDefaults,
@@ -13,6 +15,7 @@ import { designCheckMessageDefaults, designCheckMessages } from '#vue/i18n/messa
 import { diagnosticsMessageDefaults, diagnosticsMessages } from '#vue/i18n/messages/diagnostics'
 import { dialogMessageDefaults, dialogMessages } from '#vue/i18n/messages/dialogs'
 import { editorMessageDefaults, editorMessages } from '#vue/i18n/messages/editor'
+import { figJamMessageDefaults, figJamMessages } from '#vue/i18n/messages/figjam'
 import { filesMessageDefaults, filesMessages } from '#vue/i18n/messages/files'
 import { fontsMessageDefaults, fontsMessages } from '#vue/i18n/messages/fonts'
 import { mediaMessageDefaults, mediaMessages } from '#vue/i18n/messages/media'
@@ -23,14 +26,16 @@ import { recoveryMessageDefaults, recoveryMessages } from '#vue/i18n/messages/re
 import { renameMessageDefaults, renameMessages } from '#vue/i18n/messages/rename'
 import { renderingMessageDefaults, renderingMessages } from '#vue/i18n/messages/rendering'
 import { settingsMessageDefaults, settingsMessages } from '#vue/i18n/messages/settings'
+import { shapeMessageDefaults, shapeMessages } from '#vue/i18n/messages/shapes'
+import { statusMessageDefaults, statusMessages } from '#vue/i18n/messages/statuses'
 import { storageMessageDefaults, storageMessages } from '#vue/i18n/messages/storage'
 import { toolMessageDefaults, toolMessages } from '#vue/i18n/messages/tools'
 import { updatesMessageDefaults, updatesMessages } from '#vue/i18n/messages/updates'
+import { variablesMessageDefaults, variablesMessages } from '#vue/i18n/messages/variables/panel'
 import {
   variableTypeMessageDefaults,
   variableTypeMessages
-} from '#vue/i18n/messages/variable-types'
-import { variablesMessageDefaults, variablesMessages } from '#vue/i18n/messages/variables'
+} from '#vue/i18n/messages/variables/types'
 
 export {
   aiMessages,
@@ -45,6 +50,7 @@ export {
   diagnosticsMessages,
   dialogMessages,
   editorMessages,
+  figJamMessages,
   filesMessages,
   fontsMessages,
   mediaMessages,
@@ -55,9 +61,13 @@ export {
   renderingMessages,
   renameMessages,
   settingsMessages,
+  shapeMessages,
+  statusMessages,
   storageMessages,
   toolMessages,
   updatesMessages,
+  cloudMessages,
+  cloudPortalMessages,
   variablesMessages,
   variableTypeMessages
 }
@@ -75,6 +85,7 @@ export const messageDefaults = {
   diagnostics: diagnosticsMessageDefaults,
   dialogs: dialogMessageDefaults,
   editor: editorMessageDefaults,
+  figjam: figJamMessageDefaults,
   files: filesMessageDefaults,
   fonts: fontsMessageDefaults,
   media: mediaMessageDefaults,
@@ -85,9 +96,13 @@ export const messageDefaults = {
   rendering: renderingMessageDefaults,
   rename: renameMessageDefaults,
   settings: settingsMessageDefaults,
+  shapes: shapeMessageDefaults,
+  statuses: statusMessageDefaults,
   storage: storageMessageDefaults,
   tools: toolMessageDefaults,
   updates: updatesMessageDefaults,
+  cloud: cloudMessageDefaults,
+  cloudPortal: cloudPortalMessageDefaults,
   variables: variablesMessageDefaults,
   variableTypes: variableTypeMessageDefaults
 } as const

@@ -8,13 +8,13 @@ import { fromUint8Array } from 'js-base64'
 import * as v from 'valibot'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import {
   TEAM_MOTION_LIBRARY_FORMAT,
   TEAM_MOTION_LIBRARY_SCHEMA_VERSION,
   parseTeamMotionLibraryRegistryState,
-  SceneGraph,
   type TeamMotionLibraryPayload
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { expectRecord, expectString } from '#tests/helpers/assert'
 import { runOpenPencilCLI } from '#tests/helpers/cli'

@@ -32,7 +32,7 @@ import {
   type CreateBackendReleaseEvidenceSubjectInput
 } from '#lowcode/backend/release/capability-evidence'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { backendApplicationFixture } from '../fixture'
 

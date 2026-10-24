@@ -1,6 +1,6 @@
 import { createMotionContractValidationHelpers } from './contract-validation'
 import type { MotionValidationIssue } from './types'
-import { assertMotionPortableValue, MotionIssueValidationError } from './validation-helpers'
+import { assertMotionPortableValue, MotionIssueValidationError } from './validation/helpers'
 
 export const MOTION_SCENE_VERSION = 1 as const
 

@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- strict event parsing, lifecycle checks, authenticated anchors, and append CAS form one audit boundary */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import type { BackendReleaseEnvironment } from './types'
 import {

@@ -1,14 +1,11 @@
-import type { ShaderFrameStatus } from '@open-pencil/core/editor'
+import type { ShaderFrameStatus } from '@open-pencil/core'
+import type { Fill, SceneGraph, SceneNode, Stroke } from '@open-pencil/scene-graph'
 import {
   contentShader,
   readShaderPaints,
   shaderContentNode,
-  shaderOfPaint,
-  type Fill,
-  type Stroke,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  shaderOfPaint
+} from '@open-pencil/scene-graph/shaders'
 
 export type ExportIssueCode =
   | 'missing-image'

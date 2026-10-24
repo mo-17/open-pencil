@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test'
 import { indexedDB as fakeIndexedDB } from 'fake-indexeddb'
 
 import type { BackendReleaseAuthorityV1, MigrationPlan } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createBackendHostReleaseController,
@@ -14,12 +14,12 @@ import {
   type BackendHostReleaseReconcileInput,
   type BackendHostReleaseReconcileResult,
   type BackendHostReleaseRunInput
-} from '@/app/plugins/host/deployment/backend/release-controller'
+} from '@/app/plugins/host/deployment/backend/release/controller'
 import {
   createIdbBackendHostReleaseDispatchJournal,
   createMemoryBackendHostReleaseDispatchJournal,
   type BackendHostReleaseDispatchJournal
-} from '@/app/plugins/host/deployment/backend/release-journal'
+} from '@/app/plugins/host/deployment/backend/release/journal'
 
 const NOW = '2026-08-30T10:00:00.000Z'
 

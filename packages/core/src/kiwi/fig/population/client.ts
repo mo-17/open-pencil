@@ -1,19 +1,22 @@
 import type { NodeMutationOrigin, SceneGraph } from '@open-pencil/scene-graph'
 import { randomHex } from '@open-pencil/scene-graph/random'
 
-import { releaseFigArchive } from '#core/kiwi/fig/session/archive'
-import { trackArchiveChanges } from '#core/kiwi/fig/session/archive-changes'
-import { updateReaderRecovery, releaseReaderRecovery } from '#core/kiwi/fig/session/document-state'
+import { releaseFigArchive } from '#core/kiwi/fig/session/archive/access'
+import { trackArchiveChanges } from '#core/kiwi/fig/session/archive/changes'
+import { releaseReaderRecovery, updateReaderRecovery } from '#core/kiwi/fig/session/document-state'
 import type { FigSessionResponse } from '#core/kiwi/fig/session/protocol'
 
 import { applyFigPopulationDelta } from './delta'
 import { persistentGraphLevelSignature } from './state-signature'
 
-/** The two responses this client acts on, taken from the session protocol itself. */
-type WorkerResult = Extract<FigSessionResponse, { type: 'population-result' | 'population-error' }>
+/** The responses this client acts on, taken from the session protocol itself. */
+type WorkerResult = Extract<
+  FigSessionResponse,
+  { type: 'population-result' | 'population-error' | 'population-progress' }
+>
 
 const MAX_FIG_POPULATION_WORKER_NODES = 200_000
-const FIG_POPULATION_WORKER_TIMEOUT_MS = 30_000
+const FIG_POPULATION_WORKER_STALL_MS = 30_000
 const LAYOUT_DERIVED_NODE_UPDATE_FIELDS = new Set([
   'counterAxisSizing',
   'derivedLayout',
@@ -299,17 +302,20 @@ export function createPopulationWorkerClient(
     unbind?.()
     unbind = undefined
   }
-  const fail = (emit = true, stop = true) => {
-    if (failed) return
-    failed = true
-    stale = true
-    if (emit) emitTelemetry({ event: 'fallback', reason: 'worker-error' })
+  const settlePending = () => {
     for (const request of pending.values()) {
       clearTimeout(request.timeout)
       request.abort?.()
       request.resolve(null)
     }
     pending.clear()
+  }
+  const fail = (emit = true, stop = true) => {
+    if (failed) return
+    failed = true
+    stale = true
+    if (emit) emitTelemetry({ event: 'fallback', reason: 'worker-error' })
+    settlePending()
     releaseSubscription()
     // A session port owns both population and the raw archive. Legacy workers
     // use an independent main-thread archive and must not invalidate it here.
@@ -350,8 +356,16 @@ export function createPopulationWorkerClient(
     fail(false, false)
   }
   unbind = onArchiveEdits(graph, invalidate)
+  const watchForStall = () => setTimeout(() => fail(), FIG_POPULATION_WORKER_STALL_MS)
   const receive = (result: WorkerResult) => {
     if (result.type === 'population-error') return fail(true, false)
+    if (result.type === 'population-progress') {
+      const request = pending.get(result.requestId)
+      if (!request) return
+      clearTimeout(request.timeout)
+      request.timeout = watchForStall()
+      return
+    }
     const request = pending.get(result.requestId)
     if (!request) return
     clearTimeout(request.timeout)
@@ -405,13 +419,12 @@ export function createPopulationWorkerClient(
           reject(new DOMException('Aborted', 'AbortError'))
         }
         signal?.addEventListener('abort', abort, { once: true })
-        const timeout = setTimeout(() => fail(), FIG_POPULATION_WORKER_TIMEOUT_MS)
         pending.set(requestId, {
           resolve,
           abort: () => signal?.removeEventListener('abort', abort),
           revision: baseRevision,
           startedAt: performance.now(),
-          timeout
+          timeout: watchForStall()
         })
         if (port)
           port.postMessage({

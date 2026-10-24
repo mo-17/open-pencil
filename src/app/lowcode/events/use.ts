@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
 
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 import type { ActionDef, EventName, SceneNode } from '@open-pencil/scene-graph'
 
 import { clearLowcodeActionFocus, peekLowcodeActionFocus } from '../action/focus'

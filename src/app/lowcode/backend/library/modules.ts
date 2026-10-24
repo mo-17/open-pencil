@@ -1,6 +1,6 @@
 import { toRaw } from 'vue'
 
-import { canonicalManifestJSON } from '@open-pencil/scene-graph'
+import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
 
 import { listAppBackendProviderDescriptors } from '@/app/plugins/host/backend-provider'
 

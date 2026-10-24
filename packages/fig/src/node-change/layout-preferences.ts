@@ -1,10 +1,7 @@
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
-import {
-  isGridTrackList,
-  isNonnegativeFiniteNumber,
-  isPlainJSONObject
-} from '@open-pencil/scene-graph'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { isGridTrackList, isNonnegativeFiniteNumber } from '@open-pencil/scene-graph/grid'
+import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
 
 import { getOpenPencilPluginValue, OPEN_PENCIL_PLUGIN_ID, upsertPluginData } from './plugin-data'
 

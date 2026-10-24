@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { colorToHexRaw, parseColor } from '@open-pencil/core/color'
 import type { Fill, SceneNode } from '@open-pencil/scene-graph'
+import { colorToHexRaw, parseColor } from '@open-pencil/scene-graph/color'
 import { useI18n, useSceneComputed, useSelectionState } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

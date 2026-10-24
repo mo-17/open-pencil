@@ -8,10 +8,12 @@ import * as v from 'valibot'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { REMOTE_PEN_PARSE_LIMITS } from '@open-pencil/pen'
-import { REMOTE_COMPONENT_LIBRARY_DESCRIPTOR_LIMITS, SceneGraph } from '@open-pencil/scene-graph'
-import type { LibraryManifest, SceneNode } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { LibraryManifest } from '@open-pencil/scene-graph/libraries'
+import { REMOTE_COMPONENT_LIBRARY_DESCRIPTOR_LIMITS } from '@open-pencil/scene-graph/remote-library-manifest'
 
-import { parseCLILibraryManifest } from '#tests/helpers/cli-reports'
+import { parseCLILibraryManifest } from '#tests/helpers/cli/reports'
 import { cliSourcePath } from '#tests/helpers/paths'
 import { heavy } from '#tests/helpers/test-utils'
 

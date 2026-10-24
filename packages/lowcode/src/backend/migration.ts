@@ -1,6 +1,6 @@
 import { uniq } from 'es-toolkit'
 
-import { canonicalManifestBytes } from '@open-pencil/scene-graph'
+import { canonicalManifestBytes } from '@open-pencil/scene-graph/signed-manifest'
 
 import { digestDataModel } from './canonical'
 import { BACKEND_LIMITS } from './limits'

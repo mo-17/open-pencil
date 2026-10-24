@@ -2,13 +2,13 @@ import { describe, expect, test } from 'bun:test'
 
 import * as v from 'valibot'
 
+import { SceneGraph } from '@open-pencil/scene-graph'
 import {
   shaderPaintSchema,
   createShaderPaint,
-  SceneGraph,
-  shaderContentKey,
-  withShaderPaints
-} from '@open-pencil/scene-graph'
+  withShaderPaints,
+  shaderContentKey
+} from '@open-pencil/scene-graph/shaders'
 
 describe('Shader content data compatibility', () => {
   test('old saved paint entries omit input and keep their original preset', () => {

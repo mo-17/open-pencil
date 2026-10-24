@@ -8,7 +8,7 @@ import type {
   BackendListQueryBinding,
   BackendRequestAction,
   BackendResourceDataSource
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/backend-client'
 
 import { isBackendAuthReturnPath } from '../browser-client'
 import type { BackendValidationResult } from '../types'

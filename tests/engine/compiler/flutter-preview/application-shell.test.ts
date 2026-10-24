@@ -5,7 +5,7 @@ import {
   validateFlutterPreviewSnapshot
 } from '@open-pencil/compiler/flutter-preview'
 import { LOWCODE_APPLICATION_PLUGIN_KEY } from '@open-pencil/lowcode'
-import { remapNodeApplicationReferences } from '@open-pencil/scene-graph'
+import { remapNodeApplicationReferences } from '@open-pencil/scene-graph/copy'
 
 import { expectDefined } from '#tests/helpers/assert'
 

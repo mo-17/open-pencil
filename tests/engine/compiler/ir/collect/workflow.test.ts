@@ -9,7 +9,8 @@ import type {
   IRToastHandler
 } from '#compiler/ir/types'
 
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef } from '@open-pencil/scene-graph'
 
 /**

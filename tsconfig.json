@@ -171,6 +171,141 @@
       ],
       "#fig-tests/*": [
         "./packages/fig/tests/*"
+      ],
+      "@open-pencil/cloud/*": [
+        "./packages/cloud/src/*"
+      ],
+      "#cloud/*": [
+        "./packages/cloud/src/*"
+      ],
+      "@open-pencil/vue/*": [
+        "./packages/vue/src/*"
+      ],
+      "@open-pencil/core": [
+        "./packages/core/src/index.ts"
+      ],
+      "@open-pencil/core/geometry": [
+        "./packages/core/src/geometry/index.ts"
+      ],
+      "@open-pencil/core/text": [
+        "./packages/core/src/text/index.ts"
+      ],
+      "@open-pencil/core/text/web-font/assets": [
+        "./packages/core/src/text/web-font/assets.ts"
+      ],
+      "@open-pencil/core/vector": [
+        "./packages/core/src/vector/index.ts"
+      ],
+      "@open-pencil/core/openpencil-api": [
+        "./packages/core/src/openpencil-api/index.ts"
+      ],
+      "@open-pencil/core/figma-api": [
+        "./packages/core/src/figma-api/index.ts"
+      ],
+      "@open-pencil/core/icons": [
+        "./packages/core/src/icons/index.ts"
+      ],
+      "@open-pencil/core/canvas": [
+        "./packages/core/src/canvas/index.ts"
+      ],
+      "@open-pencil/core/design-jsx": [
+        "./packages/core/src/design-jsx/index.ts"
+      ],
+      "@open-pencil/core/tools": [
+        "./packages/core/src/tools/index.ts"
+      ],
+      "@open-pencil/core/profiler": [
+        "./packages/core/src/profiler/index.ts"
+      ],
+      "@open-pencil/core/rpc": [
+        "./packages/core/src/rpc/index.ts"
+      ],
+      "@open-pencil/core/library": [
+        "./packages/core/src/library/index.ts"
+      ],
+      "@open-pencil/core/lint": [
+        "./packages/core/src/lint/index.ts"
+      ],
+      "@open-pencil/core/io": [
+        "./packages/core/src/io/index.ts"
+      ],
+      "@open-pencil/core/io/formats/fig": [
+        "./packages/core/src/io/formats/fig/index.ts"
+      ],
+      "@open-pencil/core/io/formats/html": [
+        "./packages/core/src/io/formats/html/index.ts"
+      ],
+      "@open-pencil/core/io/formats/html/import": [
+        "./packages/core/src/io/formats/html/import.ts"
+      ],
+      "@open-pencil/core/io/formats/html/layers": [
+        "./packages/core/src/io/formats/html/layers.ts"
+      ],
+      "@open-pencil/core/io/formats/raster": [
+        "./packages/core/src/io/formats/raster/index.ts"
+      ],
+      "@open-pencil/core/io/formats/design-tokens": [
+        "./packages/core/src/io/formats/design-tokens/index.ts"
+      ],
+      "@open-pencil/core/io/formats/svg": [
+        "./packages/core/src/io/formats/svg/index.ts"
+      ],
+      "@open-pencil/core/clipboard": [
+        "./packages/core/src/clipboard.ts"
+      ],
+      "@open-pencil/core/constants": [
+        "./packages/core/src/constants.ts"
+      ],
+      "@open-pencil/core/xpath": [
+        "./packages/core/src/xpath.ts"
+      ],
+      "@open-pencil/core/canvaskit": [
+        "./packages/core/src/canvaskit.ts"
+      ],
+      "@open-pencil/core/layout": [
+        "./packages/core/src/layout.ts"
+      ],
+      "@open-pencil/core/motion": [
+        "./packages/core/src/motion/index.ts"
+      ],
+      "@open-pencil/core/plugins": [
+        "./packages/core/src/plugins/index.ts"
+      ],
+      "@open-pencil/core/ai-draft": [
+        "./packages/core/src/ai-draft/index.ts"
+      ],
+      "@open-pencil/core/lowcode-validation": [
+        "./packages/core/src/lowcode-validation/index.ts"
+      ],
+      "@open-pencil/core/lowcode-validation/application-runtime": [
+        "./packages/core/src/lowcode-validation/application-runtime.ts"
+      ],
+      "@open-pencil/core/lowcode-deployment": [
+        "./packages/core/src/lowcode-deployment.ts"
+      ],
+      "@open-pencil/core/io/motion-export": [
+        "./packages/core/src/io/motion-export/index.ts"
+      ],
+      "@open-pencil/core/color": [
+        "./packages/core/src/color/index.ts"
+      ],
+      "@open-pencil/core/bytes": [
+        "./packages/core/src/bytes/index.ts"
+      ],
+      "@open-pencil/core/text/direction": [
+        "./packages/core/src/text/direction.ts"
+      ],
+      "#marketplace/*": [
+        "./packages/marketplace/src/*"
+      ],
+      "#motion/*": [
+        "./packages/motion/src/*"
+      ],
+      "#plugin-contracts/*": [
+        "./packages/plugin-contracts/src/*"
+      ],
+      "#lowcode-tests/*": [
+        "./packages/lowcode/tests/*"
       ]
     }
   },

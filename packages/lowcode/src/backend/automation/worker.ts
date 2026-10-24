@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- queue lease, worker lifecycle, and mutation proposals form one fail-closed boundary */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   compareReleaseTimestamps,

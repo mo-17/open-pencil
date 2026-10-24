@@ -18,7 +18,7 @@ import type {
   MotionDriverSource,
   MotionDriverSpecV1,
   MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 class ManualFrameScheduler implements MotionInputFrameScheduler {
   readonly callbacks = new Map<number, () => void>()

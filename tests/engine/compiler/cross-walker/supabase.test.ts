@@ -4,7 +4,8 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { stripNavigateForSinglePage } from '@open-pencil/compiler/adapters/react/ir-walk'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRNode } from '@open-pencil/compiler/ir/types'
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef, SupabaseConfig } from '@open-pencil/scene-graph'
 
 /**

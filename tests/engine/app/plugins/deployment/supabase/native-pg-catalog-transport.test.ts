@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { encodeBase64URL } from '@open-pencil/scene-graph'
+import { encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SUPABASE_PG_CATALOG_AGGREGATE_SQL,

@@ -10,7 +10,7 @@ import {
   getFigmaNativeMotionTransactionSource,
   type FigmaNativeMotionIssue
 } from '@open-pencil/fig'
-import type { MotionSpec, MotionTrack } from '@open-pencil/scene-graph'
+import type { MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
 
 function createTrack(overrides: Partial<MotionTrack> = {}): MotionTrack {
   return {

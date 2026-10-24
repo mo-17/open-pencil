@@ -4,8 +4,9 @@ import { emitEventHandler } from '#compiler/adapters/react/emit/event'
 import { collectTree } from '#compiler/ir/collect/tree'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { initCodec } from '@open-pencil/core'
-import type { ActionDef, MotionSpec } from '@open-pencil/scene-graph'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import type { ActionDef } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

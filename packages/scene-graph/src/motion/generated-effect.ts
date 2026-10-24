@@ -4,7 +4,7 @@ import {
   createMotionValidationHelpers,
   MotionIssueValidationError,
   type MotionValidationRecord
-} from './validation-helpers'
+} from './validation/helpers'
 
 export const GENERATED_EFFECT_SPEC_VERSION = 1 as const
 

@@ -14,7 +14,7 @@ import {
   parseMarketplaceReleaseCoordinate,
   parseMarketplaceState
 } from '@open-pencil/marketplace'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 describe('marketplace v1 domain schema', () => {
   test('keeps every lifecycle transition explicit and terminal states closed', () => {

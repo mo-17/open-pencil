@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-chatgpt-oauth-listen"
+description = "Enables the chatgpt_oauth_listen command without any pre-configured scope."
+commands.allow = ["chatgpt_oauth_listen"]
+
+[[permission]]
+identifier = "deny-chatgpt-oauth-listen"
+description = "Denies the chatgpt_oauth_listen command without any pre-configured scope."
+commands.deny = ["chatgpt_oauth_listen"]

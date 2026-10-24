@@ -6,7 +6,10 @@ import {
   signMarketplaceSnapshot,
   type MarketplaceSnapshotPayloadV1
 } from '@open-pencil/plugin-contracts'
-import { digestCanonicalManifest, exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import {
+  digestCanonicalManifest,
+  exportEd25519PublicKeyPem
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createMarketplaceSnapshotClient,

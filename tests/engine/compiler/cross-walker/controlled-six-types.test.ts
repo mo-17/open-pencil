@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 /**
  * Phase 3 §3.v4 step 3 — cross-walker regression for the 6 new controlled
@@ -32,7 +33,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-checkbox' })
+      options: withDefaults({ devMode: false, packageName: 'cw-checkbox' })
     })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('checked={agreed}')
@@ -54,7 +55,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-switch' })
+      options: withDefaults({ devMode: false, packageName: 'cw-switch' })
     })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('role="switch"')
@@ -76,7 +77,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-textarea' })
+      options: withDefaults({ devMode: false, packageName: 'cw-textarea' })
     })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('<textarea')
@@ -99,7 +100,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-select' })
+      options: withDefaults({ devMode: false, packageName: 'cw-select' })
     })
     const app = out.files.get('src/App.tsx') as string
     // Tag, value binding, and onChange writer all on the <select> wrapper
@@ -127,7 +128,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-radio' })
+      options: withDefaults({ devMode: false, packageName: 'cw-radio' })
     })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('checked={gender === "M"}')
@@ -152,7 +153,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-date' })
+      options: withDefaults({ devMode: false, packageName: 'cw-date' })
     })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('type="date"')
@@ -175,7 +176,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-bad' })
+      options: withDefaults({ devMode: false, packageName: 'cw-bad' })
     })
     const app = out.files.get('src/App.tsx') as string
     // Falls back to uncontrolled — no `checked={name}` JSX expr should appear.
@@ -203,7 +204,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-checkbox-group' })
+      options: withDefaults({ devMode: false, packageName: 'cw-checkbox-group' })
     })
     const app = out.files.get('src/App.tsx') as string
     // Wrapper is a div (CHECKBOX with options renders as group), not <input>.
@@ -233,7 +234,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-checkbox-single-backcompat' })
+      options: withDefaults({ devMode: false, packageName: 'cw-checkbox-single-backcompat' })
     })
     const app = out.files.get('src/App.tsx') as string
     // Boolean branch unchanged.
@@ -262,7 +263,7 @@ describe('cross-walker — §3.v4 6 controlled component types (Phase 3)', () =>
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'cw-conflict' })
+      options: withDefaults({ devMode: false, packageName: 'cw-conflict' })
     })
     const app = out.files.get('src/App.tsx') as string
     expect(out.warnings.map((w) => w.code)).not.toContain('input-controlled-onchange-conflict')

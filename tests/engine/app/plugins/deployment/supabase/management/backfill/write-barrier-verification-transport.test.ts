@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 /* eslint-disable max-lines -- one transport threat matrix stays auditable in one fixture */
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { SupabaseBackfillLiveCatalogAuthorityV1 } from '@/app/plugins/host/deployment/supabase/backfill/live-inspector'
 import {

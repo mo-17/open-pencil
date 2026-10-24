@@ -21,7 +21,7 @@ import {
   signMarketplaceRequest,
   type MarketplaceVerifiedPublisherMutationRequest
 } from '@open-pencil/marketplace'
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 const NOW = Date.parse('2026-08-27T12:00:00.000Z')
 const temporaryDirectories: string[] = []

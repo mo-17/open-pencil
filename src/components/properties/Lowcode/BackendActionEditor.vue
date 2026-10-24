@@ -2,12 +2,12 @@
 import { computed } from 'vue'
 
 import { validateBackendClientAction } from '@open-pencil/lowcode/backend'
+import type { DocumentStateDef } from '@open-pencil/scene-graph'
 import type {
   ActionPayloadEntry,
   BackendAuthAction,
-  BackendRequestAction,
-  DocumentStateDef
-} from '@open-pencil/scene-graph'
+  BackendRequestAction
+} from '@open-pencil/scene-graph/backend-client'
 import { useI18n } from '@open-pencil/vue'
 
 import { useBackendBindingApplication } from '@/app/lowcode/backend/bindings/context'

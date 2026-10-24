@@ -1,11 +1,11 @@
+import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
 import {
-  isPlainJSONObject,
   type MotionEasing,
   type MotionKeyframe,
   type MotionSpec,
   type MotionTrack,
   validateMotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { FIGMA_MOTION_API_REVISION } from './applicator'
 

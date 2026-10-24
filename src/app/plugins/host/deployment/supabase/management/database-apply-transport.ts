@@ -1,7 +1,7 @@
 import { fromUint8Array } from 'js-base64'
 
 import { digestSupabaseInspectedMigrationReviewManifest } from '@open-pencil/compiler/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   isPlainSupabaseDataRecord,

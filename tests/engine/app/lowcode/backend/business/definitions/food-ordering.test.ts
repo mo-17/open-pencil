@@ -1,8 +1,7 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { uniq } from 'es-toolkit'
 
-import { createEditor } from '@open-pencil/core/editor'
 import { parseExpression } from '@open-pencil/lowcode'
 
 import { foodOrderingDefinition } from '@/app/lowcode/backend/business/definitions/food-ordering'
@@ -16,7 +15,10 @@ import {
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 import { createBusinessScreen } from '@/app/lowcode/backend/business/pages/screen'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+
+afterAll(disposeOwnedEditors)
 
 const application = () =>
   createFoodOrderingApplication('food-definition-test', {
@@ -109,7 +111,7 @@ describe('restaurant ordering business definition', () => {
   })
 
   test('required boolean choices accept false while maintaining a typed command payload', () => {
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const root = editor.graph.getNode(editor.graph.rootId)
     if (!root) throw new Error('Missing graph root')
     const context = createBusinessPageContext(editor, root, application(), definition, 'en')
@@ -126,7 +128,7 @@ describe('restaurant ordering business definition', () => {
 
   for (const locale of ['en', 'zh-CN'])
     test(`renders ${locale} pages with local primary-list refresh and valid expressions`, () => {
-      const editor = createEditor()
+      const editor = createOwnedEditor()
       const plan = prepareBusinessModulePages(editor, application(), 'food-ordering', { locale })
       const result = editor.undo.runBatch('Food definition test', () =>
         renderBusinessModulePages(editor, plan)

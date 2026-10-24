@@ -21,10 +21,10 @@ import {
   type StagedMigrationExecutionTargetAuthorityV1,
   type StagedMigrationExecutionPlanV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { runOpenPencilCLI } from '#tests/helpers/cli'
-import { parseCLISourceMigrationLedger } from '#tests/helpers/cli-reports'
+import { parseCLISourceMigrationLedger } from '#tests/helpers/cli/reports'
 
 const temporaryDirectories: string[] = []
 

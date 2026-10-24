@@ -1,4 +1,5 @@
-import { parseStableSemver, validateModuleIdentity } from '@open-pencil/scene-graph'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
+import { parseStableSemver } from '@open-pencil/scene-graph/signed-manifest'
 
 import { safeSourceProjectPackageName } from '@/app/plugins/host/source-project'
 

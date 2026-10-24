@@ -7,7 +7,11 @@ import {
   samplePreparedMotionPlan,
   samplePreparedMotionPlanWithDiagnostics
 } from '@open-pencil/motion'
-import { createMotionPreset, type MotionSpec, type MotionTrack } from '@open-pencil/scene-graph'
+import {
+  createMotionPreset,
+  type MotionSpec,
+  type MotionTrack
+} from '@open-pencil/scene-graph/motion'
 
 function spec(tracks: MotionTrack[], reducedMotion?: MotionSpec['reducedMotion']): MotionSpec {
   return { version: 1, tracks, ...(reducedMotion ? { reducedMotion } : {}) }

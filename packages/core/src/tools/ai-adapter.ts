@@ -6,15 +6,17 @@
  */
 
 import type { valibotSchema as createValibotSchema } from '@ai-sdk/valibot'
-// eslint-disable-next-line open-pencil/no-mixed-case-acronym-identifiers -- Upstream export spelling.
+// oxlint-disable-next-line open-pencil/no-mixed-case-acronym-identifiers -- Vendor export spelling.
 import { toStandardJsonSchema as toStandardJSONSchema } from '@valibot/to-json-schema'
-import type { JSONValue, ToolResultPart, ToolSet, tool as createTool } from 'ai'
+import type { JSONValue, tool as createTool, ToolResultPart, ToolSet } from 'ai'
+import { isEmptyObject } from 'es-toolkit'
 import type * as valibot from 'valibot'
 
 import { abortError, isAbortError } from '#core/async-work'
 import type { FigmaAPI } from '#core/figma-api'
 
-import { isToolExposed, isAtomicTool, type ToolCtx, type ToolDef } from './schema'
+// eslint-disable-next-line open-pencil/no-mixed-case-acronym-identifiers -- Upstream export spelling.
+import { isAtomicTool, isToolExposed, type ToolCtx, type ToolDef } from './schema'
 
 export interface ToolLogEntry {
   tool: string
@@ -413,7 +415,7 @@ export function toolsToAI(
           mediaType: mimeType,
           data: { type: 'data' as const, data: base64 }
         }
-        return Object.keys(metadata).length > 0
+        return !isEmptyObject(metadata)
           ? {
               type: 'content',
               value: [{ type: 'text', text: JSON.stringify(metadata) }, image]

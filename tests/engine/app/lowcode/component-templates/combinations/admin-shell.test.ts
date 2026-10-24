@@ -1,8 +1,9 @@
 import { beforeAll, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { validateExpression } from '@open-pencil/lowcode'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 

@@ -1,8 +1,7 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
 import { parseExpression } from '@open-pencil/lowcode'
-import { readModuleInstance } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 
 import { videoLiveDefinition } from '@/app/lowcode/backend/business/definitions/media'
 import { createMediaApplication } from '@/app/lowcode/backend/business/model/media/application'
@@ -17,7 +16,10 @@ import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/pre
 import { createBusinessScreen } from '@/app/lowcode/backend/business/pages/screen'
 import type { BusinessText } from '@/app/lowcode/backend/business/types'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+
+afterAll(disposeOwnedEditors)
 
 const authentication = {
   kind: 'oidc-pkce' as const,
@@ -181,7 +183,7 @@ describe('video and live business page definition', () => {
   })
 
   test('encodes boolean select values as constants in the restricted expression grammar', () => {
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const root = editor.graph.getNode(editor.graph.rootId)
     if (!root) throw new Error('Missing test document root')
     const context = createBusinessPageContext(
@@ -220,7 +222,7 @@ describe('video and live business page definition', () => {
 
   for (const locale of ['en', 'zh-CN']) {
     test(`renders ${locale} pages with four explicit selection-bound players and typed favorite conditions`, () => {
-      const editor = createEditor()
+      const editor = createOwnedEditor()
       const plan = prepareBusinessModulePages(editor, application(), 'video-live', { locale })
       const result = editor.undo.runBatch('Test media pages', () =>
         renderBusinessModulePages(editor, plan)

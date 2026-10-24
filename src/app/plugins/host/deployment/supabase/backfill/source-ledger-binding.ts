@@ -19,7 +19,7 @@ import {
   type BackendSourceLedgerBindingSubjectV1,
   type SourceMigrationLedgerV1
 } from '@open-pencil/lowcode/backend'
-import { encodeBase64URL } from '@open-pencil/scene-graph'
+import { encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import { supabaseBackfillReceiptReviewBindings } from '@/app/plugins/host/deployment/supabase/backfill/receipt/v2/review'
 /* oxlint-disable eslint(max-lines), eslint(complexity) -- Source-ledger evidence, testing trust root, and final scope materialization stay in one audit boundary. */

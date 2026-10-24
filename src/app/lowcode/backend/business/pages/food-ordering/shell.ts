@@ -5,7 +5,7 @@ import { groupTemplateNodes } from '@/app/lowcode/backend/responsive/structure'
 
 import type { BusinessPageContext } from '../context'
 import { businessMarkerData } from '../markers'
-import type { BusinessNavigationEntry } from '../module-types'
+import type { BusinessNavigationEntry } from '../module/types'
 import { FOOD_ORDERING_COLORS as colors, foodButton, foodSurface, foodText } from './style'
 
 const subtitles: Record<string, { en: string; zh: string }> = {

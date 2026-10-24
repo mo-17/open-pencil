@@ -1,4 +1,4 @@
-import { parseSha256Base64URL } from '@open-pencil/scene-graph'
+import { parseSha256Base64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import { containsBackendSecretLikeMaterial } from '../secret-boundary'
 import type { BackendCredentialRef } from '../types'

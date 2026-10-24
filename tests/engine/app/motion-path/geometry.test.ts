@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
-import { SceneGraph, TransformMatrix, type MotionCubicPath } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import TransformMatrix from '@open-pencil/scene-graph/matrix'
+import type { MotionCubicPath } from '@open-pencil/scene-graph/motion'
 
 import {
   motionPathCoordinateTransform,

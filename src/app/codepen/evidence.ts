@@ -1,11 +1,11 @@
+import { requireExactJSONObject } from '@open-pencil/scene-graph/module'
 import {
   canonicalManifestValue,
   digestCanonicalManifest,
   encodeBase64URL,
   parseSha256Base64URL,
-  requireExactJSONObject,
   webCryptoBuffer
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   CODEPEN_EXPECTED_MEDIA_TYPES,

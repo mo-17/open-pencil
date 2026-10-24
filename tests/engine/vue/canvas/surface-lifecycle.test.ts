@@ -2,8 +2,8 @@ import { afterEach, expect, mock, test } from 'bun:test'
 
 import type { CanvasKit, Surface, GrDirectContext } from 'canvaskit-wasm'
 
+import type { Editor } from '@open-pencil/core'
 import type { CanvasPerformanceMode, SkiaRenderer } from '@open-pencil/core/canvas'
-import type { Editor } from '@open-pencil/core/editor'
 
 import { createCanvasSurfaceManager, surfaceRecoveryDelayMs } from '#vue/canvas/surface/lifecycle'
 

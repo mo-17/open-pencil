@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { sampleMotionEasing, sampleMotionSpec } from '@open-pencil/motion'
-import type { MotionEasing, MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionEasing, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 function spec(): MotionSpec {
   return {

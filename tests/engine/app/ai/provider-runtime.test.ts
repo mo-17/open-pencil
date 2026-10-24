@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test'
 
 import { generateText, jsonSchema, tool } from 'ai'
 
-import { createLanguageModel } from '@/app/ai/chat/model'
-import { mergeAIToolSets } from '@/app/ai/chat/transports'
+import { mergeAIToolSets } from '@/app/ai/chat/session'
+import { createLanguageModel } from '@/app/ai/models/language-model'
 import { modelProviderAdapter } from '@/app/ai/providers/registry'
 import type { ModelConfig, ProviderFeaturePolicy } from '@/app/ai/providers/types'
 

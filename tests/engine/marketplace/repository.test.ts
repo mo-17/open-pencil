@@ -9,7 +9,10 @@ import {
   createMemoryMarketplaceRepository,
   marketplaceListingDigest
 } from '@open-pencil/marketplace'
-import { digestCanonicalManifest, exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import {
+  digestCanonicalManifest,
+  exportEd25519PublicKeyPem
+} from '@open-pencil/scene-graph/signed-manifest'
 
 const times = Array.from(
   { length: 32 },

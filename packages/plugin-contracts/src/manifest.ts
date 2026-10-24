@@ -1,14 +1,13 @@
+import { validateModuleIdentity, validateModuleInstance } from '@open-pencil/scene-graph/module'
+import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 import {
   canonicalManifestValue,
   normalizeStableEngineRange,
   parseBoundedManifestArray as array,
   parseExactManifestRecord as record,
   parseSignedManifestIntegrity,
-  parseStableSemver,
-  validateModuleIdentity,
-  validateModuleInstance
-} from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+  parseStableSemver
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   parsePluginBackendProviderContribution,

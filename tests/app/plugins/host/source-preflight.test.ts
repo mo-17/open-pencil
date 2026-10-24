@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
 import { withDefaults, type CompilerOutput } from '@open-pencil/compiler'
-import { createShaderPaint, SceneGraph, withShaderPaints } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { createShaderPaint, withShaderPaints } from '@open-pencil/scene-graph/shaders'
 
 import { exportPreflightReport } from '@/app/document/export/preflight/state'
 import {

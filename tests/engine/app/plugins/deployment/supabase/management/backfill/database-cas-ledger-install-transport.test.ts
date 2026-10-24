@@ -14,12 +14,12 @@ import {
   type SupabaseManagementDatabaseWriteCredentialLeaseIssuerV1,
   type SupabaseManagementDatabaseWriteCredentialLeaseV1
 } from '@/app/lowcode/supabase/management-database-write-credential-lease'
-import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release-journal'
+import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release/journal'
 import {
   deriveSupabaseBackfillDatabaseCASLedgerInstallCredentialLeaseBindingV1,
   type SupabaseBackfillDatabaseCASLedgerInstallDispatchContextV1
 } from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install'
-import { createSupabaseBackfillDatabaseCASLedgerInstallDurableAuthorityForTestingV1 } from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install-durable-authority'
+import { createSupabaseBackfillDatabaseCASLedgerInstallDurableAuthorityForTestingV1 } from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install/durable-authority'
 import {
   consumeSupabaseManagementBackfillDatabaseCASLedgerInstallKnownNotDispatchedProofV1,
   createSupabaseManagementBackfillDatabaseCASLedgerInstallTransportForTestingV1,

@@ -17,11 +17,11 @@ import {
   type PluginManifestPayload,
   type PluginManifest
 } from '@open-pencil/plugin-contracts'
+import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
 import {
   digestCanonicalManifest,
-  exportEd25519PublicKeyPem,
-  type ModuleInstanceV1
-} from '@open-pencil/scene-graph'
+  exportEd25519PublicKeyPem
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { CanvasHelper } from '#tests/helpers/canvas'
 

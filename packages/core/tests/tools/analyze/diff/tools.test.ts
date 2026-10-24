@@ -4,7 +4,8 @@ import { expectDefined, getNodeOrThrow } from '#core-tests/helpers/assert'
 
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { ALL_TOOLS, diffDocuments } from '@open-pencil/core/tools'
-import { SceneGraph, type Color } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
 const WHITE: Color = { r: 1, g: 1, b: 1, a: 1 }
 

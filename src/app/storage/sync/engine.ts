@@ -6,17 +6,17 @@ import {
   storageOperationForJob
 } from '@/app/diagnostics'
 import {
-  createActiveStorageAdapter,
   ensureS3StorageAuthority,
+  openStorageAdapter,
   S3_COMPATIBLE_STORAGE_PROVIDER_ID,
-  storageCredentialStatuses,
-  storageDocumentAuthorityMatches,
-  storagePreferencesComplete,
-  storageProviderRegistry,
   type StorageAdapter,
+  storageDocumentAuthorityMatches,
   type StorageDocumentBinding,
+  storageLocationOf,
   type StoragePutDocumentResult,
-  type StorageRemoteRevision
+  type StorageRemoteRevision,
+  StorageRevisionConflictError,
+  StorageUnavailableError
 } from '@/app/integrations/storage'
 import { assertS3LegacyMigrationComplete } from '@/app/integrations/storage/s3/legacy-migration-state'
 import { evictLocalFigCache } from '@/app/storage/cache-eviction'
@@ -24,10 +24,10 @@ import {
   getLocalCanvasStore,
   localCanvasBinding,
   localCanvasKey,
-  resolveLocalCanvasLocator,
   type LocalCanvasLocator,
   type LocalCanvasMeta,
-  type LocalCanvasStore
+  type LocalCanvasStore,
+  resolveLocalCanvasLocator
 } from '@/app/storage/local-store'
 import {
   storageSyncErrorPolicy,
@@ -43,7 +43,7 @@ import {
 import { getOutbox } from '@/app/storage/sync/outbox'
 import { setUploadProgress } from '@/app/storage/sync/progress'
 import { setPendingSyncCount, setSyncUI } from '@/app/storage/sync/status'
-import type { OutboxJob, OutboxJobType } from '@/app/storage/sync/types'
+import { type OutboxJob, type OutboxJobType, PARKED_ATTEMPT_AT } from '@/app/storage/sync/types'
 import { emitStorageWorkspaceEvent } from '@/app/storage/workspace/events'
 
 const MAX_ATTEMPTS = 8
@@ -72,8 +72,10 @@ let onlineBound = false
 const providerRetryNotBefore = new Map<string, number>()
 
 function isOnline(): boolean {
+  // Runtimes without a network indicator, such as workers and tests, count as online.
   if (typeof navigator === 'undefined') return true
-  return navigator.onLine
+  const online: unknown = Reflect.get(navigator, 'onLine')
+  return online !== false
 }
 
 function backoffMs(attempts: number): number {
@@ -124,10 +126,12 @@ export async function recordStorageConflictCopy(
         id: result.conflictDocumentId,
         providerId: binding.providerId,
         profileId: binding.profileId,
+        containerId: binding.containerId,
         authority: binding.authority ?? null,
         name: conflictCopyIndexName(original.name),
         updatedAt,
         syncStatus: 'synced',
+        conflictRevision: null,
         lastSyncedAt: updatedAt,
         lastSyncError: null,
         remoteRevision: result.conflictCopyRevision ?? null,
@@ -149,7 +153,7 @@ export async function recordStorageConflictCopy(
 export function nextSyncWakeDelay(jobs: OutboxJob[], now = Date.now()): number | null {
   if (jobs.length === 0) return null
   const nextAt = Math.min(...jobs.map((job) => job.nextAttemptAt))
-  return nextAt === Number.MAX_SAFE_INTEGER ? null : Math.max(250, nextAt - now)
+  return nextAt === PARKED_ATTEMPT_AT ? null : Math.max(250, nextAt - now)
 }
 
 function providerRetryAt(providerId: string, now: number): number {
@@ -199,18 +203,7 @@ async function createAuthorizedStorageAdapter(
       )
     }
   }
-  if (!storagePreferencesComplete(providerID, binding.profileId)) {
-    throw new StorageSyncBlockedError('Storage is not configured')
-  }
-  const provider = storageProviderRegistry.get(providerID)
-  const statuses = await storageCredentialStatuses(providerID, binding.profileId)
-  const missingCredential = provider.credentialFields.some(
-    (field) => field.required && statuses[field.id] !== 'configured'
-  )
-  if (missingCredential) {
-    throw new StorageSyncBlockedError('Storage credentials are unavailable')
-  }
-  const adapter = createActiveStorageAdapter(providerID, binding.profileId)
+  const adapter = await openStorageAdapter(storageLocationOf(binding))
   if (!adapter.getAuthority) {
     if (!binding.authority) return adapter
     throw new StorageSyncBlockedError('Storage provider cannot verify document authorization')
@@ -303,6 +296,7 @@ async function runPutCanvasJob(store: LocalCanvasStore, job: OutboxJob): Promise
       binding,
       {
         syncStatus: 'synced',
+        conflictRevision: null,
         lastSyncedAt: new Date().toISOString(),
         lastSyncError: null,
         remoteRevision: result.remoteRevision
@@ -315,7 +309,7 @@ async function runPutCanvasJob(store: LocalCanvasStore, job: OutboxJob): Promise
     if (updated && !updated.tombstoned) {
       await evictLocalFigCache(new Set([progressKey]))
       emitStorageWorkspaceEvent({
-        providerId: binding.providerId,
+        ...storageLocationOf(binding),
         documentId: binding.documentId,
         kind: 'synced'
       })
@@ -371,6 +365,26 @@ async function handleJobFailure(job: OutboxJob, error: unknown): Promise<void> {
       lastSyncError: message
     })
     await outbox.update({ ...job, nextAttemptAt: Number.MAX_SAFE_INTEGER })
+    setSyncUI('error', message)
+    return
+  }
+  if (error instanceof StorageRevisionConflictError) {
+    await updateStorageSyncMetaForJob(getLocalCanvasStore(), job, {
+      syncStatus: 'conflict',
+      conflictRevision: error.currentRevision,
+      lastSyncError: null
+    })
+    await outbox.update({ ...job, nextAttemptAt: PARKED_ATTEMPT_AT })
+    emitStorageWorkspaceEvent({
+      ...storageLocationOf(job.binding),
+      documentId: job.binding.documentId,
+      kind: 'changed'
+    })
+    scheduleWake(50)
+    return
+  }
+  if (error instanceof StorageUnavailableError) {
+    await outbox.update({ ...job, nextAttemptAt: PARKED_ATTEMPT_AT })
     setSyncUI('error', message)
     return
   }

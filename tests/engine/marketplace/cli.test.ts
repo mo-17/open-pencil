@@ -93,7 +93,7 @@ describe('marketplace CLI', () => {
     const child = Bun.spawn(
       [
         process.execPath,
-        'packages/marketplace/src/cli.ts',
+        'packages/marketplace/src/cli/index.ts',
         'init',
         '--database',
         database,
@@ -156,7 +156,7 @@ describe('marketplace CLI', () => {
     const child = Bun.spawn(
       [
         process.execPath,
-        'packages/marketplace/src/cli.ts',
+        'packages/marketplace/src/cli/index.ts',
         'serve',
         '--enable-admin',
         '--enable-online-signing'
@@ -177,11 +177,14 @@ describe('marketplace CLI', () => {
   })
 
   test('fails closed on the legacy direct Root-signing command before reading keys', async () => {
-    const child = Bun.spawn([process.execPath, 'packages/marketplace/src/cli.ts', 'publish'], {
-      cwd: process.cwd(),
-      stdout: 'pipe',
-      stderr: 'pipe'
-    })
+    const child = Bun.spawn(
+      [process.execPath, 'packages/marketplace/src/cli/index.ts', 'publish'],
+      {
+        cwd: process.cwd(),
+        stdout: 'pipe',
+        stderr: 'pipe'
+      }
+    )
     const [exitCode, stdout, stderr] = await Promise.all([
       child.exited,
       new Response(child.stdout).text(),

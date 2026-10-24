@@ -102,6 +102,43 @@ describe('web font coverage requests', () => {
     expect(result?.buffers[0]?.byteLength).toBe(4)
   })
 
+  test('proxies only font provider requests while a provider resolves', async () => {
+    const resolver = new WebFontResolver()
+    resolver.setEnabled({ google: true })
+    const started = Promise.withResolvers<undefined>()
+    const blocked = Promise.withResolvers<Response>()
+    const proxied: string[] = []
+    resolver.setRemoteFetch(async (url) => {
+      proxied.push(url)
+      started.resolve(undefined)
+      return blocked.promise
+    })
+    const originalFetch = globalThis.fetch
+    const direct: string[] = []
+    globalThis.fetch = Object.assign(
+      async (input: RequestInfo | URL) => {
+        direct.push(input instanceof Request ? input.url : input.toString())
+        return new Response('{}')
+      },
+      { preconnect: originalFetch.preconnect }
+    )
+    try {
+      const loading = resolver.listFamilies('google')
+      await started.promise
+      await fetch('https://cloud.example.com/api/session')
+      await fetch('http://localhost:1420/fixture.pen')
+      expect(direct).toEqual([
+        'https://cloud.example.com/api/session',
+        'http://localhost:1420/fixture.pen'
+      ])
+      expect(proxied).not.toContain('https://cloud.example.com/api/session')
+      blocked.resolve(new Response('{}', { status: 200 }))
+      await loading
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
   test('requests script-specific subsets instead of Latin only', () => {
     expect(webFontSubsetsForText('مرحبا')).toContain('arabic')
     expect(webFontSubsetsForText('한글')).toContain('korean')
@@ -160,14 +197,16 @@ describe('web font coverage requests', () => {
     const fetchB = async () => new Response('b')
 
     const first = withWebFontFetchProxy(fetchA, async () => {
-      expect(await (await globalThis.fetch('https://fonts.test/a')).text()).toBe('a')
+      expect(await (await globalThis.fetch('https://fonts.googleapis.com/a')).text()).toBe('a')
       await firstGate
-      expect(await (await globalThis.fetch('https://fonts.test/a-again')).text()).toBe('a')
+      expect(await (await globalThis.fetch('https://fonts.googleapis.com/a-again')).text()).toBe(
+        'a'
+      )
     })
     await Promise.resolve()
     const second = withWebFontFetchProxy(fetchB, async () => {
       secondStarted = true
-      expect(await (await globalThis.fetch('https://fonts.test/b')).text()).toBe('b')
+      expect(await (await globalThis.fetch('https://fonts.googleapis.com/b')).text()).toBe('b')
     })
     await Promise.resolve()
 

@@ -1,6 +1,6 @@
 /* oxlint-disable eslint(max-lines), eslint/complexity -- Fixed catalog SQL and its strict decoder stay together for auditability. */
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { SupabaseBackfillLiveCatalogAuthorityV1 } from '@/app/plugins/host/deployment/supabase/backfill/live-inspector'
 

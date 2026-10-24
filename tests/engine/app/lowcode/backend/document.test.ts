@@ -1,6 +1,4 @@
-import { describe, expect, test } from 'bun:test'
-
-import { createEditor } from '@open-pencil/core/editor'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { collectServerWorkflowOptions } from '@/app/lowcode/action/server-workflow-options'
 import {
@@ -26,6 +24,10 @@ import {
   listAppBackendProviderDescriptors,
   type AppBackendProviderDescriptor
 } from '@/app/plugins/host/backend-provider'
+
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
+afterAll(disposeOwnedEditors)
 
 function bundledBackendProvider(): AppBundlePluginCatalogEntry {
   const entry = createBundledPluginCatalog().find(
@@ -80,7 +82,7 @@ describe('Backend document adapter', () => {
 
   test('commits one atomic undo entry and restores it with undo/redo', async () => {
     const descriptor = await activeDescriptor()
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     editor.graph.updateNode(editor.graph.rootId, {
       pluginData: [{ pluginId: 'example.plugin', key: 'keep', value: 'untouched' }]
     })
@@ -105,7 +107,7 @@ describe('Backend document adapter', () => {
 
   test('invalid or secret-like drafts never mutate the graph', async () => {
     const descriptor = await activeDescriptor()
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const before = structuredClone(editor.graph.getNode(editor.graph.rootId)?.pluginData)
     const application = createEmptyBackendApplication('sk_live_backend_canary')
 
@@ -118,7 +120,7 @@ describe('Backend document adapter', () => {
 
   test('uses explicit Backend workflows as the action selector authority', async () => {
     const descriptor = await activeDescriptor()
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     editor.graph.updateNode(editor.graph.rootId, {
       lowcodeServerWorkflows: [
         {

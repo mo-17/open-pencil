@@ -30,7 +30,7 @@ export interface CreateMiniProgramSourceCompilerOptions {
 }
 
 function defaultWorkerFactory(): MiniProgramSourceCompilerWorkerLike {
-  return new Worker(new URL('./worker.ts', import.meta.url), {
+  return new Worker(new URL('./worker/index.ts', import.meta.url), {
     name: 'openpencil-miniprogram-source-compiler',
     type: 'module'
   })

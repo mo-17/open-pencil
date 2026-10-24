@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- subject, receipt, actual-IR derivation, and evidence evaluation form one fail-closed authority boundary */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   BACKEND_CAPABILITIES_V2,

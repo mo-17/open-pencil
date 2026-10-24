@@ -1,4 +1,4 @@
-import type { MotionDirection, MotionTrack } from '@open-pencil/scene-graph'
+import type { MotionDirection, MotionTrack } from '@open-pencil/scene-graph/motion'
 
 import type { PreparedMotionSamplingPlan } from './types'
 

@@ -2,7 +2,7 @@ import type { IRModule, IRNode, IRWarning } from '#compiler/ir/types'
 
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
-import { collectWalktourContentSlots, isWalktourModule } from './walktour-content'
+import { collectWalktourContentSlots, isWalktourModule } from './walktour/content'
 
 interface ContentRequest {
   name: string

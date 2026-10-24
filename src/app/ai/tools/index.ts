@@ -6,7 +6,7 @@ import {
   graphFromPageSnapshot,
   isEmptyDocumentChange,
   type DocumentChange
-} from '@open-pencil/core/editor'
+} from '@open-pencil/core'
 import { computeAllLayoutsAsync } from '@open-pencil/core/layout'
 import {
   registerComponentCatalog,
@@ -21,7 +21,25 @@ import type {
   ToolCtx
 } from '@open-pencil/core/tools'
 
-import { DEFAULT_AGENT_STEPS } from '@/app/ai/chat/step-limit'
+import {
+  getRunState,
+  currentRun,
+  markRunChange,
+  recordRunUndoEntry,
+  takeRunUndoNote,
+  type Run,
+  markRunWork,
+  moveRunToPage,
+  recordRunBaseline,
+  runBaseline,
+  runPageId,
+  stepBudget,
+  recordStep as recordRunStep,
+  resetRunState,
+  endRun,
+  runAgentId
+} from '@/app/ai/reply/run'
+import { DEFAULT_AGENT_STEPS } from '@/app/ai/reply/step-limit'
 import { makeFigmaFromStore } from '@/app/automation/bridge/figma-factory'
 import { executeAtomicEditorTool } from '@/app/automation/execution/editor'
 import { createCodePenAITools, getCodePenAIManager } from '@/app/codepen/ai/tools'
@@ -42,27 +60,10 @@ import {
 } from './business'
 import { aiToolDefinitions } from './catalog'
 import { recordToolChange } from './changes/capture'
-import {
-  getRunState,
-  currentRun,
-  markRunChange,
-  recordRunUndoEntry,
-  takeRunUndoNote,
-  type Run,
-  markRunWork,
-  moveRunToPage,
-  recordRunBaseline,
-  runBaseline,
-  runPageId,
-  stepBudget,
-  recordStep as recordRunStep,
-  startRun as startAgentRun,
-  resetRunState,
-  endRun,
-  runAgentId
-} from './run'
 export { endRun, runAgentId, runPageId }
-export { currentRun, didHitStepLimit, markRunPreview, runUndoEntries } from './run'
+export { currentRun, didHitStepLimit, markRunPreview, runUndoEntries } from '@/app/ai/reply/run'
+import { createVisualInspectionTool } from '@/app/ai/tools/vision/inspect'
+
 import {
   createCommerceAITools,
   COMMERCE_AI_TOOL_NAME,
@@ -78,7 +79,6 @@ import {
   SINGLE_SKU_SHOP_AI_TOOL_NAME,
   type SingleSkuShopAIToolOptions
 } from './single-sku-shop'
-import { createVisualInspectionTool } from './vision'
 
 export const MAX_AGENT_STEPS = DEFAULT_AGENT_STEPS
 const DOCUMENT_SCOPE_TOOLS = new Set([
@@ -294,9 +294,7 @@ export interface CreateAIToolsOptions {
   readonly singleSkuShop?: SingleSkuShopAIToolOptions
 }
 
-export function startRun(store: EditorStore, maxSteps: number, model?: string): void {
-  startAgentRun(store, maxSteps, model)
-}
+export { startRun } from '@/app/ai/reply/run'
 
 function isDiagnosticContext(
   input: CreateAIToolsOptions | AIDiagnosticContext

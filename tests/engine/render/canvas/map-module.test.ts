@@ -50,7 +50,7 @@ describe('map module canvas preview', () => {
     renderShapeUncached(renderer, asCanvas(canvas), node, new SceneGraph())
 
     expect(renderer.drawNodeFill).toHaveBeenCalledTimes(1)
-    expect(renderer.renderEffects).toHaveBeenCalledTimes(2)
+    expect(renderer.renderEffects).toHaveBeenCalledTimes(3)
     expect(canvas.drawRect).toHaveBeenCalledTimes(1)
     expect(canvas.drawLine).toHaveBeenCalled()
   })

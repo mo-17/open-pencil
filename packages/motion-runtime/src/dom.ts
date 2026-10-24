@@ -1,5 +1,5 @@
 import type { MotionVisualState } from '@open-pencil/motion'
-import { TRANSPARENT } from '@open-pencil/scene-graph'
+import { TRANSPARENT } from '@open-pencil/scene-graph/constants'
 
 import { colorToCSS } from './color'
 

@@ -2,9 +2,12 @@ import { describe, expect, test } from 'bun:test'
 
 import { expectDefined } from '#core-tests/helpers/assert'
 
-import { createEditor } from '@open-pencil/core/editor'
-import { getInstanceOverride, setInstanceOverride } from '@open-pencil/scene-graph'
+import { createEditor } from '@open-pencil/core'
 import { getAxisAlignedWorldBounds } from '@open-pencil/scene-graph/coordinate'
+import {
+  getInstanceOverride,
+  setInstanceOverride
+} from '@open-pencil/scene-graph/instances/overrides'
 
 describe('create instance undo/redo', () => {
   test('places a nested component beside its world bounds on the page', () => {

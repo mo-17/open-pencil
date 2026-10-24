@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test'
 
 import { effectScope, nextTick } from 'vue'
 
-import { SceneGraph } from '@open-pencil/core'
 import { fontFaceDemand, fontManager, fontResolver } from '@open-pencil/core/text'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { useNodeFontStatus } from '#vue/shared/font-status/use'
 

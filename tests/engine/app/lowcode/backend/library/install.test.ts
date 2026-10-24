@@ -1,9 +1,8 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { shallowRef } from 'vue'
 
 import { withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
@@ -32,6 +31,10 @@ import {
   compileAppBackendProviderDocument,
   listAppBackendProviderDescriptors
 } from '@/app/plugins/host/backend-provider'
+
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
+afterAll(disposeOwnedEditors)
 
 function authentication(): BackendHttpAPIOIDCAuthenticationIRV1 {
   return {
@@ -66,7 +69,7 @@ async function fixture() {
     (entry) => entry.providerId === 'nestjs'
   )
   if (!descriptor) throw new Error('Missing NestJS provider')
-  const editor = createEditor()
+  const editor = createOwnedEditor()
   const draft = shallowRef(createEmptyBackendApplication('user-selected-application'))
   const busy = shallowRef(false),
     readError = shallowRef('')

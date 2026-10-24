@@ -10,7 +10,7 @@ import {
   type DesktopSupabaseSourceMigrationExportErrorCode,
   type DesktopSupabaseSourceMigrationExportResult
 } from '@/app/plugins/host/deployment/desktop/supabase/source-migration/export'
-import { appDesktopSupabaseSourceMigrationExportService } from '@/app/plugins/host/deployment/desktop/supabase/source-migration/export-app'
+import { appDesktopSupabaseSourceMigrationExportService } from '@/app/plugins/host/deployment/desktop/supabase/source-migration/export/app'
 import { isTauri } from '@/app/tauri/env'
 
 export type SupabaseSourceMigrationExportLocalError =

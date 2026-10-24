@@ -11,10 +11,10 @@
 use super::{
     map_vault_snapshot_error, parse_database_read_credential_snapshot,
     read_current_database_read_credential_snapshot_from, DatabaseReadCredentialSnapshotError,
-    DATABASE_READ_PASSWORD_ACCOUNT, DATABASE_READ_CREDENTIAL_INCARNATION_ACCOUNT,
-    DATABASE_READ_CONNECTION_PROFILE_ACCOUNT, DATABASE_READ_CONNECTION_PROFILE_DIGEST_ACCOUNT,
-    SHARED_GRANT_GENERATION_ACCOUNT,
     DatabaseReadCredentialSnapshotV1, SupabaseDatabaseReadConnectionProfileV1,
+    DATABASE_READ_CONNECTION_PROFILE_ACCOUNT, DATABASE_READ_CONNECTION_PROFILE_DIGEST_ACCOUNT,
+    DATABASE_READ_CREDENTIAL_INCARNATION_ACCOUNT, DATABASE_READ_PASSWORD_ACCOUNT,
+    SHARED_GRANT_GENERATION_ACCOUNT,
 };
 use crate::credentials::{CredentialVault, CredentialVaultSnapshotObserverV1};
 
@@ -51,13 +51,15 @@ impl DatabaseReadCredentialAdmissionV1 {
         expected_project_ref: &str,
         expected_account_id: &str,
     ) -> Result<Self, DatabaseReadCredentialAdmissionErrorV1> {
-        let (values, observer) = vault.read_secret_snapshot_observed([
-            DATABASE_READ_PASSWORD_ACCOUNT,
-            DATABASE_READ_CREDENTIAL_INCARNATION_ACCOUNT,
-            DATABASE_READ_CONNECTION_PROFILE_ACCOUNT,
-            DATABASE_READ_CONNECTION_PROFILE_DIGEST_ACCOUNT,
-            SHARED_GRANT_GENERATION_ACCOUNT,
-        ]).map_err(map_vault_snapshot_error)?;
+        let (values, observer) = vault
+            .read_secret_snapshot_observed([
+                DATABASE_READ_PASSWORD_ACCOUNT,
+                DATABASE_READ_CREDENTIAL_INCARNATION_ACCOUNT,
+                DATABASE_READ_CONNECTION_PROFILE_ACCOUNT,
+                DATABASE_READ_CONNECTION_PROFILE_DIGEST_ACCOUNT,
+                SHARED_GRANT_GENERATION_ACCOUNT,
+            ])
+            .map_err(map_vault_snapshot_error)?;
         let snapshot = parse_database_read_credential_snapshot(values, None)?;
         let profile = snapshot.connection_profile();
         if profile.project_ref() != expected_project_ref
@@ -68,7 +70,11 @@ impl DatabaseReadCredentialAdmissionV1 {
         if observer.is_revoked() {
             return Err(DatabaseReadCredentialAdmissionErrorV1::Changed);
         }
-        Ok(Self { vault, snapshot, observer })
+        Ok(Self {
+            vault,
+            snapshot,
+            observer,
+        })
     }
 
     /// A secret-free local revocation signal. It cannot read the vault or authorize a request.

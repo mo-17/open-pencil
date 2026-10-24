@@ -2,9 +2,10 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 
 import * as v from 'valibot'
 
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import {

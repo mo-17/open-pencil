@@ -1,14 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 
-import { createEditor, type Editor } from '@open-pencil/core/editor'
+import { createEditor, type Editor } from '@open-pencil/core'
 import { parseFigBuffer } from '@open-pencil/fig'
-import {
-  enforcedAspectRatio,
-  webCryptoBuffer,
-  SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { enforcedAspectRatio } from '@open-pencil/scene-graph/layout'
 import { collectResizeDescendants, createResizeSnapshot } from '@open-pencil/scene-graph/resize'
+import { webCryptoBuffer } from '@open-pencil/scene-graph/signed-manifest'
 
 import { exportFigFile } from '#core/io/formats/fig/export'
 import { applyResize, cancelResizePreview, commitResizePreview } from '#vue/shared/input/resize'

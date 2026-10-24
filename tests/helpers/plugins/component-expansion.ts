@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 
-import { readModuleInstance } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 
 import { CanvasHelper } from '#tests/helpers/canvas'
 

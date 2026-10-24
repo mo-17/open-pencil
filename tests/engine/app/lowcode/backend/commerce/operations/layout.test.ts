@@ -1,6 +1,5 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { createCommerceOperationsApplication } from '@/app/lowcode/backend/commerce/operations/application'
@@ -12,6 +11,10 @@ import {
   createMemoryAppPluginStateStorage
 } from '@/app/plugins'
 import { listAppBackendProviderDescriptors } from '@/app/plugins/host/backend-provider'
+
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
+afterAll(disposeOwnedEditors)
 
 function pageBox(graph: SceneGraph, node: SceneNode) {
   let x = node.x,
@@ -37,7 +40,7 @@ async function fixture(mode: 'single-merchant' | 'multi-merchant', locale: strin
   await store.load()
   const descriptor = listAppBackendProviderDescriptors(store)[0]
   if (!descriptor) throw new Error('Missing NestJS provider')
-  const editor = createEditor()
+  const editor = createOwnedEditor()
   const application = createCommerceOperationsApplication(
     'layout-regression',
     {

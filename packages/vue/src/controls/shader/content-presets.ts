@@ -1,6 +1,6 @@
 import { isEqual } from 'es-toolkit'
 
-import type { ShaderPreset } from '@open-pencil/scene-graph'
+import type { ShaderPreset } from '@open-pencil/scene-graph/shaders'
 
 /** Native input filters verified against the locked shaders registry. No runtime handles persist. */
 export const CONTENT_SHADER_FILTERS = [

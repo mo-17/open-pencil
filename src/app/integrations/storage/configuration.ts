@@ -24,10 +24,11 @@ interface StorageConfigurationServices {
 
 /** Configuration follows the exact profile's durable grant, without refreshing access tokens. */
 export function createStorageConfigurationReader(services: StorageConfigurationServices) {
-  return async (providerId: StorageProviderID): Promise<boolean> => {
-    const profileId = requireStorageProfileID(services.profileId(providerId))
+  return async (providerId: StorageProviderID, requestedProfileId?: string): Promise<boolean> => {
+    const profileId = requireStorageProfileID(requestedProfileId ?? services.profileId(providerId))
     const current = () =>
-      services.enabled(providerId) && services.profileId(providerId) === profileId
+      services.enabled(providerId) &&
+      (requestedProfileId !== undefined || services.profileId(providerId) === profileId)
     if (!current() || !services.preferencesComplete(providerId, profileId)) return false
     const provider = services.provider(providerId)
     if (provider.authorityMode === 'account-grant') {

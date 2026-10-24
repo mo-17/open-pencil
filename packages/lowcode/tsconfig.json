@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
@@ -12,15 +16,35 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "types": ["bun"],
+    "types": [
+      "bun"
+    ],
     "paths": {
-      "#lowcode/*": ["./src/*"],
-      "@open-pencil/lowcode": ["./src/index.ts"],
-      "@open-pencil/lowcode/application-runtime": ["./src/application-runtime.ts"],
-      "@open-pencil/lowcode/backend": ["./src/backend/index.ts"],
-      "#tests/*": ["../../tests/*"]
+      "#lowcode/*": [
+        "./src/*"
+      ],
+      "@open-pencil/lowcode": [
+        "./src/index.ts"
+      ],
+      "@open-pencil/lowcode/application-runtime": [
+        "./src/application-runtime.ts"
+      ],
+      "@open-pencil/lowcode/backend": [
+        "./src/backend/index.ts"
+      ],
+      "#tests/*": [
+        "../../tests/*"
+      ],
+      "#lowcode-tests/*": [
+        "./tests/*"
+      ]
     }
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }

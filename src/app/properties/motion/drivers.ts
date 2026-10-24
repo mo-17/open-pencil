@@ -3,14 +3,14 @@ import {
   prepareMotionDriverTarget,
   type MotionDriverSourceGraph
 } from '@open-pencil/motion'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   cloneMotionDriverSpec,
   parseMotionDriverSpec,
   type MotionDriver,
   type MotionDriverSource,
-  type MotionDriverSpecV1,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type MotionDriverSpecV1
+} from '@open-pencil/scene-graph/motion'
 
 import type { MotionMutationEditor } from '../motion'
 

@@ -14,7 +14,7 @@ import {
   type MotionCubicPath,
   type MotionPath,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 const legacyPath: MotionPath = {
   points: [

@@ -2,12 +2,9 @@ import { describe, expect, test } from 'bun:test'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { parsePenFile, REMOTE_PEN_PARSE_LIMITS } from '@open-pencil/pen'
-import {
-  componentSubtreeVersion,
-  encodeBase64URL,
-  REMOTE_COMPONENT_LIBRARY_DESCRIPTOR_LIMITS,
-  webCryptoBuffer
-} from '@open-pencil/scene-graph'
+import { componentSubtreeVersion } from '@open-pencil/scene-graph/libraries'
+import { REMOTE_COMPONENT_LIBRARY_DESCRIPTOR_LIMITS } from '@open-pencil/scene-graph/remote-library-manifest'
+import { encodeBase64URL, webCryptoBuffer } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   REMOTE_LIBRARY_LIMITS,

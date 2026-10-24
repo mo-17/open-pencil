@@ -1,7 +1,7 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { resolveTabsContent } from '#core/plugins/content/tabs'
-import { tabsPreviewNode } from '#core/plugins/content/tabs-preview'
+import { tabsPreviewNode } from '#core/plugins/content/tabs/preview'
 import { resolveTabsModule } from '#core/plugins/tabs'
 
 import { createSelectionPresentation, isPresentedNode } from './selection/presentation'

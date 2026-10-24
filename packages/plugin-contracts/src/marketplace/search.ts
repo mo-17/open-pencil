@@ -1,4 +1,4 @@
-import { marketplaceChannel, marketplaceIdentity } from './parse-helpers'
+import { marketplaceChannel, marketplaceIdentity } from './parse/helpers'
 import { assertVerifiedMarketplaceSnapshot } from './trust'
 import { MARKETPLACE_SNAPSHOT_LIMITS } from './types'
 import type {

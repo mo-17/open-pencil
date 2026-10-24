@@ -3,7 +3,7 @@ import {
   parseMotionSpec,
   type MotionSpec,
   type MotionTrack
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 export function requireMotionTrack(spec: MotionSpec, trackId: string): MotionTrack {
   const track = spec.tracks.find((candidate) => candidate.id === trackId)

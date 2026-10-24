@@ -37,7 +37,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       bindings: { value: { kind: 'docState', docStateName: 'email' } },
       interactiveProps: { ...opts.extraInputProps, validation }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     return { app: out.files.get('src/App.tsx') as string, warnings: out.warnings, files: out.files }
   }
 
@@ -121,7 +125,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       bindings: { value: { kind: 'docState', docStateName: 'email' } },
       interactiveProps: { validation: { required: true } }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     const form2 = app.split('\n').find((l) => l.includes('onSubmit=')) ?? ''
     expect(form2).toContain(
@@ -168,7 +176,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       }
     })
 
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     const formLine = app.split('\n').find((line) => line.includes('<form')) ?? ''
 
@@ -201,11 +213,13 @@ describe('compile — form validation (Phase 4 §19)', () => {
       interactiveProps: { validation: { required: true } }
     })
 
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
-    const line = app
-      .split('\n')
-      .find((candidate) => candidate.includes(`data-node-id="${checkbox.id}"`))
+    const line = app.split('\n').find((candidate) => candidate.includes('type="checkbox"'))
 
     expect(line).toContain(
       `await __validateFieldValue(${JSON.stringify(checkbox.id)}, (e.target as HTMLInputElement).checked, true)`
@@ -289,7 +303,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       interactiveProps: { text: 'Outside button' }
     })
 
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     const implicitSubmit = app.split('\n').find((line) => line.includes('Implicit submit')) ?? ''
     const configuredAction =
@@ -363,7 +381,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
         }
       }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('const validatorUrl = useDocState("validatorUrl")')
     expect(app).toContain(
@@ -389,7 +411,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       bindings: { value: { kind: 'docState', docStateName: 'email' } },
       interactiveProps: { validation: { required: true } }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     const k = JSON.stringify(input.id)
     expect(app).toContain(`${k}].some((id) => __fieldErrors[id])`)
@@ -415,7 +441,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       height: 40,
       interactiveProps: { validation: { required: true } }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     expect(out.warnings.map((w) => w.code)).toContain('validation-not-controlled')
     expect(app).not.toContain('aria-invalid')
@@ -433,7 +463,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       height: 40,
       bindings: { value: { kind: 'docState', docStateName: 'email' } }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     expect(app).not.toContain('_lowcode_validation')
     expect(app).not.toContain('__validators')
@@ -468,7 +502,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       bindings: { value: { kind: 'docState', docStateName: 'pw' } },
       interactiveProps: { validation: { minLength: 8 } }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain(
       `${JSON.stringify(a.id)}: async (__valueOverride?: unknown, __includeAsync = true, __signal?: AbortSignal) => {`
@@ -507,7 +545,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       bindings: { value: { kind: 'ref', stateId: 's1' } },
       interactiveProps: { validation: { required: true } }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('const __value = __valueOverride !== undefined ? __valueOverride : name')
     expect(app).toContain('setName(e.target.value); await __validateFieldValue(')
@@ -533,7 +575,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       },
       interactiveProps: { validation: { required: true } }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     const k = JSON.stringify(input.id)
     expect(app).toContain(
@@ -572,7 +618,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
       },
       interactiveProps: { validation: { required: true } }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app2 = out.files.get('src/App.tsx') as string
     expect(out.warnings.map((w) => w.code)).not.toContain('validation-onblur-conflict')
     expect(app2).toContain(
@@ -618,7 +668,11 @@ describe('compile — form validation (Phase 4 §19)', () => {
     })
     graph.createInstance(master.id, pageId)
 
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'v' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'v' })
+    })
     const app = out.files.get('src/App.tsx') as string
     const comp = out.files.get('src/components/EmailField.tsx') as string
 

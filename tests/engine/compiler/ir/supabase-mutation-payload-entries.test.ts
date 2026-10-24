@@ -4,7 +4,8 @@ import { collectTree } from '#compiler/ir/collect/tree'
 import type { IREventHandler, IRSupabaseMutationHandler } from '#compiler/ir/types'
 
 import { emitEventHandler } from '@open-pencil/compiler/adapters/react/emit/event'
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef, SupabaseConfig } from '@open-pencil/scene-graph'
 
 /**

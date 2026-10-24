@@ -13,8 +13,16 @@ export type ModelConfig = {
   customAPIType: 'completions' | 'responses'
 }
 
+/** The stored credential of the connection a model belongs to. */
+export type ModelCredentialStore = {
+  load: () => Promise<string | null>
+  save: (value: string) => Promise<void>
+}
+
 export type ModelProviderAdapterContext = {
   fetch?: FetchFunction
+  /** Lets a provider whose sign-in refreshes keep the new credential. */
+  credentials?: ModelCredentialStore
 }
 
 export type ProviderFeaturePolicy = {
@@ -65,3 +73,6 @@ export interface ModelProviderAdapter {
     policy?: ProviderFeaturePolicy
   ): ProviderModelRuntime
 }
+
+/** Context supplied while constructing a provider model. */
+export type ModelProviderRuntime = ModelProviderAdapterContext

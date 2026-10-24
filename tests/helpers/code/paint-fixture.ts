@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-import { exportFigFile } from '@open-pencil/core'
+import { exportFigFile } from '@open-pencil/core/io'
 import { SceneGraph, type Stroke } from '@open-pencil/scene-graph'
 
 import { repoPath } from '#tests/helpers/paths'

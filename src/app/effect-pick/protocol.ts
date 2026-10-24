@@ -7,7 +7,7 @@ const envelope = {
   instanceId: v.pipe(v.string(), v.uuid())
 }
 
-const inbound = v.variant('type', [
+const inboundSchema = v.variant('type', [
   v.strictObject({ ...envelope, type: v.literal('ready') }),
   v.strictObject({ ...envelope, type: v.literal('mounted') }),
   v.strictObject({ ...envelope, type: v.literal('loaded') }),
@@ -19,13 +19,13 @@ const inbound = v.variant('type', [
   })
 ])
 
-export type EffectPickPreviewMessage = v.InferOutput<typeof inbound>
+export type EffectPickPreviewMessage = v.InferOutput<typeof inboundSchema>
 
 export function parseEffectPickPreviewMessage(
   value: unknown,
   instanceId: string
 ): EffectPickPreviewMessage | null {
-  const result = v.safeParse(inbound, value)
+  const result = v.safeParse(inboundSchema, value)
   return result.success && result.output.instanceId === instanceId ? result.output : null
 }
 

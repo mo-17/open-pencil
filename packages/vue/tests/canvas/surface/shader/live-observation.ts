@@ -1,5 +1,5 @@
-import type { Editor } from '@open-pencil/core/editor'
-import { contentShader } from '@open-pencil/scene-graph'
+import type { Editor } from '@open-pencil/core'
+import { contentShader } from '@open-pencil/scene-graph/shaders'
 
 import { shaderFrames } from '#vue/canvas/surface/shader/frames'
 import { createShaderRasterizer } from '#vue/canvas/surface/shader/rasterizer'

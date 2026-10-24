@@ -1,8 +1,9 @@
 import { describe, expect, mock, test } from 'bun:test'
 
 import type { MotionVisualState } from '@open-pencil/motion'
-import { SceneGraph, type MotionSpec, type SceneNode } from '@open-pencil/scene-graph'
+import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import Matrix from '@open-pencil/scene-graph/matrix'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { renderBooleanOperation } from '#core/canvas/boolean'
 import { motionProjectionFlags, motionTrimProjection } from '#core/canvas/motion-projection'
@@ -74,6 +75,7 @@ function createRenderer() {
       setBlendMode: mock(() => undefined)
     },
     getCachedBlur: mock(() => null),
+    renderEffects: mock(() => undefined),
     renderShape: mock(() => undefined),
     renderSection: mock(() => undefined),
     renderComponentSet: mock(() => undefined),
@@ -84,7 +86,7 @@ function createRenderer() {
 }
 
 function rendererFixture(value: object): SkiaRenderer {
-  return asRenderer(value)
+  return asRenderer({ renderEffects: mock(() => undefined), ...value })
 }
 
 function isolatedRendererFixture(value: object): SkiaRenderer {

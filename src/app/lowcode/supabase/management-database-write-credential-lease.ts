@@ -1,5 +1,5 @@
 /* oxlint-disable eslint(max-lines) -- The issuer, one-shot lifecycle, and credential sandwich stay together so the same-process trust boundary remains reviewable. */
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'
 import { appCredentialServices } from '@/app/settings/credentials/app'

@@ -24,7 +24,7 @@ import {
   type BackendAutomationWorkerCASCandidateV1,
   type BackendAutomationWorkerRecordV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   HOST_AUTOMATION_QUEUE_RUNNER_REMAINING_PRODUCTION_BLOCKERS,

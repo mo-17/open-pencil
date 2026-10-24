@@ -6,7 +6,8 @@ import {
   motionDriverPageStates,
   motionDriverVariables
 } from '@open-pencil/motion'
-import { SceneGraph, type MotionDriverSpecV1 } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { MotionDriverSpecV1 } from '@open-pencil/scene-graph/motion'
 
 describe('continuous Motion driver sources', () => {
   test('enumerates only scalar page, document, and design-variable inputs', () => {

@@ -15,7 +15,7 @@ import {
   type ModulePropertyField,
   type TabsItemV1
 } from '@open-pencil/core/plugins'
-import { readModuleInstance } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 import { useI18n, useSelectionState } from '@open-pencil/vue'
 

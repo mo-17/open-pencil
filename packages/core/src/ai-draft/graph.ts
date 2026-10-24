@@ -1,9 +1,9 @@
+import type { SceneGraph } from '@open-pencil/scene-graph'
 import {
   canonicalManifestBytes,
   digestCanonicalManifest,
-  encodeBase64URL,
-  type SceneGraph
-} from '@open-pencil/scene-graph'
+  encodeBase64URL
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   deserializeSceneGraph,

@@ -13,7 +13,8 @@ import {
   LOWCODE_APPLICATION_PLUGIN_KEY,
   LOWCODE_APPLICATION_PAGE_PLUGIN_KEY
 } from '@open-pencil/lowcode'
-import { SceneGraph, type MotionSpec } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { typeCheckCompilerFiles } from '#tests/helpers/compiler/typecheck'

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 
 import { effectScope, nextTick, reactive, ref } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import type { ActionDef, StateDef } from '@open-pencil/scene-graph'
 import { SceneGraph } from '@open-pencil/scene-graph'
 

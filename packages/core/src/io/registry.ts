@@ -1,4 +1,5 @@
-import { assertShaderFrames, type SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneGraph } from '@open-pencil/scene-graph'
+import { assertShaderFrames } from '@open-pencil/scene-graph/shaders'
 
 import { exportTargetNodeIds } from './subgraph'
 import type {

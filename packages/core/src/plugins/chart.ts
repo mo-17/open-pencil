@@ -1,10 +1,10 @@
 import { mergePluginConfigWithDefaults } from '@open-pencil/plugin-contracts/adapter-helpers'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   isPlainJSONObject,
   validateModuleInstance,
-  type ModuleInstanceV1,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type ModuleInstanceV1
+} from '@open-pencil/scene-graph/module'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import { CHART_MODULE_LIMITS } from './chart/limits'

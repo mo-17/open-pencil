@@ -1,4 +1,5 @@
-import type { ModuleInstanceV1, SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
 
 import * as moduleContract from '#core/plugins/module-contract'
 import { createModuleFrameOverrides } from '#core/plugins/module-frame'

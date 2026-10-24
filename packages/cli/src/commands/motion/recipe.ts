@@ -4,13 +4,13 @@ import { dirname, extname, resolve } from 'node:path'
 
 import { defineCommand } from 'citty'
 
+import type { SceneGraph } from '@open-pencil/scene-graph'
 import {
   instantiateMotionRecipe,
   parseMotionRecipe,
   type MotionRecipe,
-  type MotionRecipeInstantiationInput,
-  type SceneGraph
-} from '@open-pencil/scene-graph'
+  type MotionRecipeInstantiationInput
+} from '@open-pencil/scene-graph/motion'
 
 import { bold, fmtList, ok } from '#cli/format'
 import { loadDocument, populateWholeDocument, saveDocument } from '#cli/headless'

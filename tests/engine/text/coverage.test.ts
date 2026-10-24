@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
-import { SceneGraph } from '@open-pencil/scene-graph'
-
 import {
   collectGraphFontKeys,
   collectGraphFontRequirements,
   fontManager,
   missingGraphFontScripts,
   textNeededFallbackScripts
-} from '#core/text'
+} from '@open-pencil/core/text'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { repoPath } from '#tests/helpers/paths'
 

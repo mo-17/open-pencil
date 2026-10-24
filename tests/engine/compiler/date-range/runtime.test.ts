@@ -7,7 +7,7 @@ import {
 } from '#compiler/adapters/date-range/source'
 import { DATE_RANGE_COMPILER_MODULE_LOWERER } from '#compiler/modules/date-range'
 
-import { createDefaultNode } from '@open-pencil/scene-graph'
+import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { createDateRangeModuleInstance } from '#core/plugins/date-range'
 

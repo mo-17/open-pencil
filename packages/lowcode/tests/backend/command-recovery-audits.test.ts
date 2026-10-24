@@ -3,7 +3,8 @@ import { describe, expect, test } from 'bun:test'
 import { auditLowcodeNavigation, collectRlsRequirements } from '@open-pencil/lowcode'
 import { auditApplicationRuntime } from '@open-pencil/lowcode/application-runtime'
 import { lowerLegacySupabaseApplication } from '@open-pencil/lowcode/backend'
-import { SceneGraph, type BackendCommandRecoveryAction } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { BackendCommandRecoveryAction } from '@open-pencil/scene-graph/backend-client'
 
 function fixture(branch: 'onSuccess' | 'onError') {
   const graph = new SceneGraph()

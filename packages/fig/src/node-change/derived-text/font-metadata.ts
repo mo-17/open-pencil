@@ -1,6 +1,6 @@
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
-import { normalizeFontFamily, weightToStyle } from '@open-pencil/scene-graph'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { normalizeFontFamily, weightToStyle } from '@open-pencil/scene-graph/font-style'
 
 import type { FigNodeChangeExportRuntime } from '../export/runtime'
 import { weightToFigmaStyle } from '../font/style'

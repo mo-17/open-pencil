@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
-import { SceneGraph, setInstanceOverride } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { setInstanceOverride } from '@open-pencil/scene-graph/instances/overrides'
 
 import { exportFigFile, parseFigFile } from '#core/io/formats/fig'
 import { cloneSceneGraphForFigExport } from '#core/kiwi/fig/parse/transfer'

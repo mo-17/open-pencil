@@ -13,7 +13,7 @@ import {
   trustedSupabaseBackfillDatabaseCASLedgerInstallAppliedContextV1,
   type SupabaseBackfillDatabaseCASLedgerInstallAppliedResultV1,
   type TrustedSupabaseBackfillDatabaseCASLedgerInstallAppliedContextV1
-} from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install-durable-authority'
+} from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install/durable-authority'
 import {
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_MAX_RECEIPT_BYTES,
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_MAX_SCOPE_BYTES,

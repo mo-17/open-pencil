@@ -33,7 +33,7 @@ import {
   signPluginRuntimePackage,
   signVersionedPluginManifest
 } from '@open-pencil/plugin-contracts'
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   pluginBackendProviderContribution,
@@ -524,7 +524,7 @@ describe('Phase 6 local Publisher signed-envelope hand-off', () => {
     const processResult = Bun.spawn(
       [
         process.execPath,
-        join(process.cwd(), 'packages/marketplace/src/cli.ts'),
+        join(process.cwd(), 'packages/marketplace/src/cli/index.ts'),
         'request',
         'sign',
         '--operation',
@@ -597,7 +597,7 @@ describe('Phase 6 local Publisher signed-envelope hand-off', () => {
     const processResult = Bun.spawn(
       [
         process.execPath,
-        join(process.cwd(), 'packages/marketplace/src/cli.ts'),
+        join(process.cwd(), 'packages/marketplace/src/cli/index.ts'),
         'request',
         'sign',
         '--operation',
@@ -663,7 +663,7 @@ describe('Phase 6 local Publisher signed-envelope hand-off', () => {
     })
     const command = [
       process.execPath,
-      join(process.cwd(), 'packages/marketplace/src/cli.ts'),
+      join(process.cwd(), 'packages/marketplace/src/cli/index.ts'),
       'request',
       'sign',
       '--operation',
@@ -738,7 +738,7 @@ describe('Phase 6 local Publisher signed-envelope hand-off', () => {
       const processResult = Bun.spawn(
         [
           process.execPath,
-          join(process.cwd(), 'packages/marketplace/src/cli.ts'),
+          join(process.cwd(), 'packages/marketplace/src/cli/index.ts'),
           'request',
           'sign',
           '--operation',

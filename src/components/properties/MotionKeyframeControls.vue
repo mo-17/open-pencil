@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   MOTION_LIMITS,
   type MotionEasing,
   type MotionKeyframe,
   type MotionSpec,
-  type SceneNode,
   type MotionTrack
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import { MOTION_CHANNELS, type MotionChannel } from '@/app/properties/motion/timeline'

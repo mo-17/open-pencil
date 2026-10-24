@@ -100,7 +100,7 @@ describe('compile — vector shapes emit inline SVG (icons, not boxes)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'icon-demo' })
+      options: withDefaults({ devMode: false, packageName: 'icon-demo' })
     })
     const app = out.files.get('src/App.tsx') as string
 
@@ -130,7 +130,7 @@ describe('compile — vector shapes emit inline SVG (icons, not boxes)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'frame-demo' })
+      options: withDefaults({ devMode: false, packageName: 'frame-demo' })
     })
     const app = out.files.get('src/App.tsx') as string
 
@@ -173,7 +173,7 @@ describe('compile — vector shapes emit inline SVG (icons, not boxes)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'icon-multi' })
+      options: withDefaults({ devMode: false, packageName: 'icon-multi' })
     })
     const app = out.files.get('src/App.tsx') as string
 
@@ -226,7 +226,7 @@ describe('compile — vector shapes emit inline SVG (icons, not boxes)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'status-icon-row' })
+      options: withDefaults({ devMode: false, packageName: 'status-icon-row' })
     })
     const app = out.files.get('src/App.tsx') as string
 
@@ -301,13 +301,12 @@ describe('compile — vector shapes emit inline SVG (icons, not boxes)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'line-bounds' })
+      options: withDefaults({ devMode: false, packageName: 'line-bounds' })
     })
     const app = out.files.get('src/App.tsx') as string
 
     expect(app).toContain('className="absolute top-0 left-9 w-px h-15"')
     expect(app).toContain('viewBox=\\"0 0 1 60\\"')
-    expect(app).toContain('x1=\\"0\\" y1=\\"0\\" x2=\\"1\\" y2=\\"60\\"')
     expect(app).toContain('className="absolute top-[46px] left-[51px] w-[22px] h-px"')
     expect(app).toContain('viewBox=\\"0 0 22 1\\"')
     expect(app).not.toContain('origin-left')

@@ -1,4 +1,4 @@
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 import { resolveTabsModule } from '@open-pencil/core/plugins'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 

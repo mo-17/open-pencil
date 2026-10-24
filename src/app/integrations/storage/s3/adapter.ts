@@ -1,3 +1,4 @@
+import { sumBy } from 'es-toolkit'
 import * as v from 'valibot'
 
 import { extractFigThumbnailFromReader } from '@open-pencil/fig'
@@ -80,7 +81,7 @@ async function resolveConfig(
 }
 
 /** Each field falls back on its own; only a document with both fields is authoritative. */
-const DocumentMetadataJSON = v.pipe(
+const documentMetadataSchema = v.pipe(
   v.string(),
   v.parseJson(),
   v.object({
@@ -102,7 +103,7 @@ function parseMetadata(
   fallback: StorageDocumentMetadata
 ): { metadata: StorageDocumentMetadata; authoritative: boolean } {
   if (!bytes) return { metadata: fallback, authoritative: false }
-  const parsed = v.safeParse(DocumentMetadataJSON, new TextDecoder().decode(bytes))
+  const parsed = v.safeParse(documentMetadataSchema, new TextDecoder().decode(bytes))
   if (!parsed.success) return { metadata: fallback, authoritative: false }
   const { name, updatedAt } = parsed.output
   return {
@@ -270,7 +271,7 @@ export function createS3StorageAdapter(runtime: StorageProviderRuntime): S3Stora
         name: id,
         updatedAt: new Date(0).toISOString()
       })
-      return { bytes, metadata, remoteRevision: null }
+      return { bytes, metadata, remoteRevision: null, revision: null }
     },
 
     async putDocument(id, bytes, metadata, options) {
@@ -300,7 +301,7 @@ export function createS3StorageAdapter(runtime: StorageProviderRuntime): S3Stora
         undefined,
         options?.signal
       )
-      return { outcome: existed ? 'updated' : 'created', remoteRevision: null }
+      return { outcome: existed ? 'updated' : 'created', remoteRevision: null, revision: null }
     },
 
     async getDocumentMetadata(id, options) {
@@ -331,7 +332,7 @@ export function createS3StorageAdapter(runtime: StorageProviderRuntime): S3Stora
       const config = await resolveConfig(runtime)
       const objects = await listObjects(config, `${STORAGE_NAMESPACE}/`, options?.signal)
       return {
-        bytesUsed: objects.reduce((total, object) => total + (object.size ?? 0), 0),
+        bytesUsed: sumBy(objects, (object) => object.size ?? 0),
         objectCount: objects.length,
         documentCount: objects.filter((object) => documentIdFromFigKey(object.key)).length
       }

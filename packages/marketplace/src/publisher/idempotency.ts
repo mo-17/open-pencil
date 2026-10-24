@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 
-import { parseSha256Base64URL } from '@open-pencil/scene-graph'
+import { parseSha256Base64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { MarketplaceVerifiedRequestSignature } from '../auth'
 import {

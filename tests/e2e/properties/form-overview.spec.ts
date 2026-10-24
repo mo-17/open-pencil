@@ -119,12 +119,11 @@ test('overview reveals existing controls and nested failure actions without modi
 })
 
 test('document switching clears temporary reveals, and Chinese copy fits the inspector', async () => {
-  await editor.page.evaluate(async () => {
-    const cache = await import(new URL('/src/app/cache/index.ts', window.location.origin).href)
-    cache.writeLocalStorageText('open-pencil-locale', 'zh-CN')
-  })
-  await editor.page.reload()
-  await editor.canvas.waitForInit()
+  await editor.page.getByTestId('app-settings-trigger').click()
+  await editor.page.getByTestId('settings-language').click()
+  await editor.page.getByRole('option', { name: '中文（简体）', exact: true }).click()
+  await editor.page.getByTestId('app-settings-done').click()
+  await expect(editor.page.getByTestId('app-settings-dialog')).toBeHidden()
   await createForm()
   const panel = editor.page.getByTestId('lowcode-form-overview')
   await expect(panel).toContainText('表单配置')

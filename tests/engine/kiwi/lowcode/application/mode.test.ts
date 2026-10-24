@@ -1,13 +1,17 @@
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test'
 
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec } from '@open-pencil/core/kiwi'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import {
   LOWCODE_APPLICATION_PLUGIN_KEY as ROOT_KEY,
   LOWCODE_APPLICATION_PAGE_PLUGIN_KEY as PAGE_KEY,
   resolveLowcodeApplicationPages
 } from '@open-pencil/lowcode'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import {
+  OPEN_PENCIL_PLUGIN_DATA,
+  OPEN_PENCIL_PLUGIN_ID
+} from '@open-pencil/scene-graph/plugin-data'
 
 import {
   extractLowcodeAndPluginData,
@@ -144,7 +148,13 @@ describe('application mode FIG persistence', () => {
             : reopened.getPages()[0]
         expect(reopenedOwner.lowcodeApplication).toBeUndefined()
         expect(reopenedOwner.lowcodeApplicationPage).toBeUndefined()
-        expect(reopenedOwner.pluginData).toEqual(extracted.pluginData)
+        expect(
+          reopenedOwner.pluginData?.filter(
+            (entry) =>
+              entry.pluginId !== OPEN_PENCIL_PLUGIN_ID ||
+              entry.key !== OPEN_PENCIL_PLUGIN_DATA.documentId.key
+          )
+        ).toEqual(extracted.pluginData)
       }
     } finally {
       warn.mockRestore()

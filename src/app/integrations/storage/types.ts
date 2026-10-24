@@ -31,8 +31,19 @@ export type StorageDocumentAuthority = {
   authorizationVersion: string
 }
 
-export type StorageDocumentBinding = {
+/**
+ * Where documents live: a provider, the account or server profile used with it, and, for
+ * providers that hold several collections such as Cloud workspaces, which one.
+ */
+export type StorageLocation = {
   providerId: StorageProviderID
+  /** Defaults to `default`, the one profile of single-account providers. */
+  profileId?: string
+  containerId?: string
+  authority?: StorageDocumentAuthority
+}
+
+export type StorageDocumentBinding = StorageLocation & {
   profileId: string
   documentId: string
   authority?: StorageDocumentAuthority
@@ -59,6 +70,7 @@ export function resolveStorageDocumentBinding(
     providerId,
     profileId,
     documentId,
+    ...(binding.containerId ? { containerId: binding.containerId } : {}),
     ...(accountId && authorizationVersion ? { authority: { accountId, authorizationVersion } } : {})
   }
 }
@@ -83,6 +95,7 @@ export function storageDocumentKey(binding: StorageDocumentBindingInput): string
     resolved.providerId,
     resolved.profileId,
     resolved.authority?.accountId ?? null,
+    ...(resolved.containerId ? [resolved.containerId] : []),
     resolved.documentId
   ])
 }
@@ -135,6 +148,30 @@ export type StorageDocument = StorageDocumentMetadata & {
   metadataAuthoritative?: boolean
   /** False when the provider cannot prove whether remote content is newer than a synced cache. */
   contentTimestampAuthoritative?: boolean
+  /**
+   * The provider's opaque version of the stored bytes, for providers that track revisions. A
+   * local copy based on the same revision is current.
+   */
+  revision?: string | null
+}
+
+/** Stored bytes and the revision they are, when the provider tracks revisions. */
+export type StorageDocumentContent = {
+  bytes: Uint8Array
+  revision: string | null
+}
+
+export type StoragePutOptions = {
+  /**
+   * The revision the local bytes were edited from. A provider that tracks revisions refuses
+   * the write with `StorageRevisionConflictError` when the stored revision has moved on.
+   */
+  baseRevision?: string | null
+}
+
+export type StoragePutResult = {
+  /** The revision the write created, or null when the provider does not track revisions. */
+  revision: string | null
 }
 
 export type StorageTransferOptions = {
@@ -145,10 +182,12 @@ export type StorageTransferOptions = {
 }
 
 export type StoragePutDocumentOptions = StorageTransferOptions & {
+  baseRevision?: string | null
   expectedRemoteRevision?: StorageRemoteRevision | null
 }
 
 export type StorageGetDocumentResult = {
+  revision?: string | null
   bytes: Uint8Array
   metadata: StorageDocumentMetadata
   remoteRevision: StorageRemoteRevision | null
@@ -157,15 +196,18 @@ export type StorageGetDocumentResult = {
 export type StoragePutDocumentResult =
   | {
       outcome: 'created' | 'updated'
+      revision?: string | null
       remoteRevision: StorageRemoteRevision | null
     }
   | {
       outcome: 'conflict'
+      revision?: string | null
       remoteRevision: StorageRemoteRevision | null
     }
   | {
       outcome: 'conflict-copy'
       /** Revision of the original bound document after conflict detection. */
+      revision?: string | null
       remoteRevision: StorageRemoteRevision | null
       conflictDocumentId: string
       /** Provider revision of the preserved copy, when available. */
@@ -265,6 +307,7 @@ export type StorageProviderRuntime = {
   credentialManager: CredentialManager
   credentialResolver: CredentialResolver
   resolveCredential(field: StorageFieldID): Promise<string | null>
+  containerId?: string
 }
 
 export type StorageProviderRegistration = {
@@ -287,4 +330,5 @@ export type StorageAdapterContext = {
   credentials: CredentialResolver
   credentialManager: CredentialManager
   profileId?: string
+  containerId?: string
 }

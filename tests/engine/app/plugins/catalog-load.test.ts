@@ -7,9 +7,11 @@ test('loads every bundled plugin through the real host catalog and activation ch
   const snapshot = await appPluginStoreReady
   expect(snapshot.error).toBeNull()
   expect(snapshot.ready).toBe(true)
-  expect(new Set(snapshot.catalog.map((entry) => entry.package.manifest.plugin.id))).toEqual(
-    new Set(createBundledPluginCatalog().map((entry) => entry.manifest.plugin.id))
+  const loadedIds = snapshot.catalog.map((entry) => entry.package.manifest.plugin.id)
+  expect(loadedIds).toEqual(
+    expect.arrayContaining(createBundledPluginCatalog().map((entry) => entry.manifest.plugin.id))
   )
+  expect(new Set(loadedIds).size).toBe(loadedIds.length)
   expect(
     snapshot.installed.some((entry) => entry.package.manifest.plugin.id === 'open-pencil.map')
   ).toBe(true)

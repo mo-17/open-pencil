@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- Receipt V2 parsing, canonical digests, and fail-closed transition verification form one portable audit boundary */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import type { BackendReleaseEnvironment } from './types'
 import {

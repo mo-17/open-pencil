@@ -4,10 +4,16 @@ import type {
   StorageRemoteRevision
 } from '@/app/integrations/storage/types'
 
+/** Where a stored canvas lives besides its provider; see `StorageLocation`. */
+type LocalCanvasLocation = {
+  profileId?: string
+  containerId?: string
+}
+
 export type LocalSyncStatus = 'synced' | 'pending' | 'error' | 'conflict'
 
 /** Metadata for a stored canvas cached on device (document bytes stored separately). */
-export type LocalCanvasMeta = {
+export type LocalCanvasMeta = LocalCanvasLocation & {
   /** Provider/profile/document composite key used by the local persistence layer. */
   key: string
   id: string
@@ -31,6 +37,8 @@ export type LocalCanvasMeta = {
   figSize?: number
   /** Last time this canvas was opened on this device (LRU eviction key). */
   lastOpenedAt?: string
+  /** The provider revision found when an upload conflicted. */
+  conflictRevision?: string | null
   /** Latest provider-created preserved copy for this conflicted original. */
   conflictCopyDocumentId?: string
   /** Original document whose local edit was preserved in this provider-created copy. */
@@ -74,7 +82,7 @@ export type LocalCanvasIndexInput = Omit<
   hasThumb?: boolean
 }
 
-export type LocalCanvasWriteInput = {
+export type LocalCanvasWriteInput = LocalCanvasLocation & {
   id: string
   providerId: StorageProviderID
   profileId?: string

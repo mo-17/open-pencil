@@ -1,10 +1,10 @@
+import type { SceneNode } from '@open-pencil/scene-graph'
 import type {
   MotionCubicPath,
   MotionKeyframe,
   MotionSpec,
-  MotionTrack,
-  SceneNode
-} from '@open-pencil/scene-graph'
+  MotionTrack
+} from '@open-pencil/scene-graph/motion'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 import type { EditorStore } from '@/app/editor/session'

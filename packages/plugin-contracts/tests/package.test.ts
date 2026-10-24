@@ -19,7 +19,7 @@ import {
   normalizeStableEngineRange,
   satisfiesStableEngineRange,
   stableSemverParts
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { pluginPayload, pluginPayloadV2 } from './helpers'
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { getAbsolutePositionFull } from '@open-pencil/scene-graph/coordinate'
 
 function positions(editor: ReturnType<typeof createEditor>, ids: string[], axis: 'x' | 'y') {

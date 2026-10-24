@@ -7,7 +7,8 @@ import {
   embeddedFontLicenseMetadata,
   requiredNodeFontFaces
 } from '@open-pencil/core/text'
-import { normalizeFontFamily, parseFontStyle, type SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneGraph } from '@open-pencil/scene-graph'
+import { normalizeFontFamily, parseFontStyle } from '@open-pencil/scene-graph/font-style'
 
 import { exactArrayBuffer } from './bytes'
 import type {

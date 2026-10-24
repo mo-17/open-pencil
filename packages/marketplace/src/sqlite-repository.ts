@@ -12,12 +12,12 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   canonicalManifestJSON,
   canonicalManifestValue,
-  parseSha256Base64URL,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  parseSha256Base64URL
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { verifyMarketplaceAuditChain } from './audit'
 import {

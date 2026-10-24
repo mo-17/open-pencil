@@ -2,7 +2,7 @@ import {
   parseBoundedManifestArray,
   parseExactManifestRecord,
   parseSha256Base64URL
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { marketplaceAuditPayloadDigest, verifyMarketplaceAuditChain } from './audit'
 import {

@@ -1,6 +1,6 @@
 /* oxlint-disable eslint/max-lines, eslint/complexity -- Durable claim, evidence, settlement, recovery, and one-shot permit invariants stay together for authority auditing. */
 import { containsBackendSecretLikeMaterial } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   BACKEND_RELEASE_DISPATCH_LEASE_MS,
@@ -14,7 +14,7 @@ import {
   type BackendHostReleaseDispatchEvidenceRecord,
   type BackendHostReleaseDispatchJournal,
   type BackendHostReleaseDispatchJournalRecord
-} from '../release-journal'
+} from '../release/journal'
 import { claimBackendReleaseDispatch, settleBackendReleaseDispatch } from './journal'
 
 export const HOST_DURABLE_MUTATION_DISPATCH_CLAIM_FORMAT =

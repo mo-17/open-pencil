@@ -5,7 +5,7 @@ import type {
   BackendHostReleaseReconcileInput,
   BackendHostReleaseReconcileResult,
   BackendHostReleaseReconciler
-} from '../release-controller'
+} from '../release/controller'
 import {
   BACKEND_RELEASE_DISPATCH_JOURNAL_VERSION,
   parseBackendHostReleaseDispatchJournalRecord,
@@ -14,7 +14,7 @@ import {
   type BackendHostReleaseDispatchJournal,
   type BackendHostReleaseDispatchJournalRecord,
   type BackendHostReleaseDispatchSettlementInput
-} from '../release-journal'
+} from '../release/journal'
 
 interface JournalBinding {
   readonly singleFlightKey: string

@@ -2,7 +2,7 @@
 import { useDevicePixelRatio, useElementSize, useMutationObserver } from '@vueuse/core'
 import { computed, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue'
 
-import type { MotionCubicBezierEasing } from '@open-pencil/scene-graph'
+import type { MotionCubicBezierEasing } from '@open-pencil/scene-graph/motion'
 
 import type { CubicBezierCurveUI } from './types'
 

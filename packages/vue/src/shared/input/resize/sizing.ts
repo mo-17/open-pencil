@@ -93,13 +93,12 @@ function limitedProportionalSize(original: Rect, node: SceneNode, requested: Rec
 
 import { pick } from 'es-toolkit'
 
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   layoutSizing,
   layoutSizingUpdates,
-  type SceneNode,
-  type LayoutSizingAxis,
-  type SceneGraph
-} from '@open-pencil/scene-graph'
+  type LayoutSizingAxis
+} from '@open-pencil/scene-graph/layout'
 
 const SIZING_FIELDS = [
   'primaryAxisSizing',

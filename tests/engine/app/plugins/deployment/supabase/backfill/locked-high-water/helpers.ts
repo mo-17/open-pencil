@@ -1,4 +1,4 @@
-import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release-journal'
+import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release/journal'
 import {
   captureSupabaseBackfillLockedHighWaterV1,
   createSupabaseBackfillLockedHighWaterCaptureReviewV1,
@@ -13,7 +13,7 @@ import {
   dispatchSupabaseBackfillWriteBarrierInstallV1,
   reconcileSupabaseBackfillWriteBarrierInstallV1,
   type SupabaseBackfillWriteBarrierInstallReconciliationResultV1
-} from '@/app/plugins/host/deployment/supabase/backfill/write-barrier/install-controller'
+} from '@/app/plugins/host/deployment/supabase/backfill/write-barrier/install/controller'
 import type { SupabaseBackfillWriteBarrierVerificationV1 } from '@/app/plugins/host/deployment/supabase/backfill/write-barrier/verifier'
 import {
   createSupabaseManagementBackfillLockedHighWaterCaptureTransport,

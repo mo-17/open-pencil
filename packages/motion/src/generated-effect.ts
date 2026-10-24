@@ -1,12 +1,11 @@
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   cloneGeneratedEffectSpec,
   parseGeneratedEffectSpec,
   type GeneratedEffectBlendMode,
   type GeneratedEffectSpecV1,
-  type MotionColor,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type MotionColor
+} from '@open-pencil/scene-graph/motion'
 
 export interface GeneratedEffectRectPrimitive {
   kind: 'rect'

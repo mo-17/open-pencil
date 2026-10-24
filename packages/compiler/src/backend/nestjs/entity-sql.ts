@@ -1,7 +1,7 @@
 import type { DataEntityIR } from '@open-pencil/lowcode/backend'
 
 import { sqlIdentifier } from './artifact'
-import { nestJSReadColumn } from './schema-fields'
+import { nestJSReadColumn } from './schema/fields'
 
 /** Map validated entity fields to quoted identifiers and scalar-safe SQL projections. */
 export function nestJSEntitySQL(entity: DataEntityIR) {

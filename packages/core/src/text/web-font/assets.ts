@@ -2,7 +2,7 @@ import type { RemoteFontSource, ResolveFontResult } from 'unifont'
 
 import type { WebFontFaceAsset, WebFontFaceRequest } from '@open-pencil/dom-css/export'
 
-import { WEB_FONT_LICENSE_POLICIES } from '#core/text/font/license-display'
+import { WEB_FONT_LICENSE_POLICIES } from '#core/text/font/license/display'
 import {
   coordinatedWebFontFetch,
   retryableCachedPromise,

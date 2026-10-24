@@ -1,14 +1,10 @@
 import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { decompressFigKiwiDataAsync } from '@open-pencil/kiwi/fig/container'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-
-import {
-  decompressFigKiwiDataAsync,
-  exportFigFile,
-  initCodec,
-  parseFigFile,
-  SceneGraph
-} from '#core/index'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { parseFixture } from '#tests/helpers/fig/fixtures'
@@ -122,7 +118,7 @@ describe('text node export', () => {
     const { unzipSync, inflateSync } = await import('fflate')
     const { decodeBinarySchema, compileSchema, ByteBuffer } =
       await import('@open-pencil/kiwi/schema-runtime')
-    const { parseFigKiwiChunks } = await import('#core/index')
+    const { parseFigKiwiChunks } = await import('@open-pencil/kiwi/fig/container')
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
@@ -190,7 +186,7 @@ describe('text node export', () => {
     const { unzipSync, inflateSync } = await import('fflate')
     const { decodeBinarySchema, compileSchema, ByteBuffer } =
       await import('@open-pencil/kiwi/schema-runtime')
-    const { parseFigKiwiChunks } = await import('#core/index')
+    const { parseFigKiwiChunks } = await import('@open-pencil/kiwi/fig/container')
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
@@ -236,7 +232,7 @@ describe('text node export', () => {
     const { unzipSync, inflateSync } = await import('fflate')
     const { decodeBinarySchema, compileSchema, ByteBuffer } =
       await import('@open-pencil/kiwi/schema-runtime')
-    const { parseFigKiwiChunks } = await import('#core/index')
+    const { parseFigKiwiChunks } = await import('@open-pencil/kiwi/fig/container')
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
@@ -313,7 +309,7 @@ describe('text node export', () => {
     const { unzipSync, inflateSync } = await import('fflate')
     const { decodeBinarySchema, compileSchema, ByteBuffer } =
       await import('@open-pencil/kiwi/schema-runtime')
-    const { parseFigKiwiChunks } = await import('#core/index')
+    const { parseFigKiwiChunks } = await import('@open-pencil/kiwi/fig/container')
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]

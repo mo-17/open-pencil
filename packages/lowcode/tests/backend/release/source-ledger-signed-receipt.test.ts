@@ -32,7 +32,7 @@ import {
   digestCanonicalManifest,
   encodeBase64URL,
   signedManifestBytes
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 const ATTESTED_AT = '2026-09-08T10:00:00.000Z'
 const RECORDED_AT = '2026-09-08T10:00:01.000Z'

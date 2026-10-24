@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-destroy",
@@ -180,6 +182,14 @@
       ]
     },
     {
+      "identifier": "fs:allow-lstat",
+      "allow": [
+        {
+          "path": "**"
+        }
+      ]
+    },
+    {
       "identifier": "fs:allow-open",
       "allow": [
         {
@@ -314,6 +324,16 @@
           "args": false
         },
         {
+          "name": "claude-agent-acp-sign-in",
+          "cmd": "claude-agent-acp",
+          "args": [
+            "--cli",
+            "auth",
+            "login",
+            "--claudeai"
+          ]
+        },
+        {
           "name": "codex-acp",
           "cmd": "codex-acp",
           "args": false
@@ -321,7 +341,9 @@
         {
           "name": "gemini",
           "cmd": "gemini",
-          "args": ["--acp"]
+          "args": [
+            "--acp"
+          ]
         },
         {
           "name": "npm",
@@ -360,17 +382,39 @@
         {
           "name": "cmd-claude-agent-acp",
           "cmd": "cmd",
-          "args": ["/c", "claude-agent-acp"]
+          "args": [
+            "/c",
+            "claude-agent-acp"
+          ]
+        },
+        {
+          "name": "cmd-claude-agent-acp-sign-in",
+          "cmd": "cmd",
+          "args": [
+            "/c",
+            "claude-agent-acp",
+            "--cli",
+            "auth",
+            "login",
+            "--claudeai"
+          ]
         },
         {
           "name": "cmd-codex-acp",
           "cmd": "cmd",
-          "args": ["/c", "codex-acp"]
+          "args": [
+            "/c",
+            "codex-acp"
+          ]
         },
         {
           "name": "cmd-gemini",
           "cmd": "cmd",
-          "args": ["/c", "gemini", "--acp"]
+          "args": [
+            "/c",
+            "gemini",
+            "--acp"
+          ]
         },
         {
           "name": "cmd-npm",
@@ -403,12 +447,18 @@
         {
           "name": "cmd-openpencil-mcp-http",
           "cmd": "cmd",
-          "args": ["/c", "openpencil-mcp-http"]
+          "args": [
+            "/c",
+            "openpencil-mcp-http"
+          ]
         },
         {
           "name": "cmd-openpencil-harness",
           "cmd": "cmd",
-          "args": ["/c", "openpencil-harness"]
+          "args": [
+            "/c",
+            "openpencil-harness"
+          ]
         },
         {
           "name": "openpencil-mcp",
@@ -418,7 +468,10 @@
         {
           "name": "cmd-openpencil-mcp",
           "cmd": "cmd",
-          "args": ["/c", "openpencil-mcp"]
+          "args": [
+            "/c",
+            "openpencil-mcp"
+          ]
         },
         {
           "name": "lowcode-preview",
@@ -490,7 +543,9 @@
         {
           "name": "flutter-preview",
           "cmd": "bun",
-          "args": ["tools/dev/flutter-preview/src/index.ts"]
+          "args": [
+            "tools/dev/flutter-preview/src/index.ts"
+          ]
         },
         {
           "name": "binaries/openpencil-codepen-sidecar",
@@ -501,10 +556,19 @@
     },
     "shell:allow-stdin-write",
     "shell:allow-kill",
+    "allow-set-native-menu-features",
     "allow-agent-lookup",
     "allow-cancel-http-request",
     "allow-sharing-disabled-by-env",
     "allow-take-pending-rooms",
-    "allow-webview-version"
+    "allow-webview-version",
+    "allow-agent-workspace",
+    "allow-chatgpt-oauth-cancel",
+    "allow-chatgpt-oauth-listen",
+    "allow-chatgpt-oauth-wait",
+    "allow-open-external-url",
+    "allow-take-pending-cloud-links",
+    "allow-native-test-open-deep-link",
+    "allow-take-native-test-opened-urls"
   ]
 }

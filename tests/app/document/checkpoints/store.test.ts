@@ -3,12 +3,12 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 
 import { IDBFactory } from 'fake-indexeddb'
 
-import { createCheckpointStore } from '@/app/document/checkpoints/store'
 import {
   assertCheckpointCapacity,
   CHECKPOINT_LIMITS,
   type CheckpointInput
-} from '@/app/document/checkpoints/types'
+} from '@/app/document/checkpoints/schema'
+import { createCheckpointStore } from '@/app/document/checkpoints/store'
 import { createIdbRecoveryStore } from '@/app/document/recovery/idb'
 
 const input: CheckpointInput = {

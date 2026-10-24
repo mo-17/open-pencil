@@ -20,6 +20,7 @@ import {
   type TrustedPluginKeyringV1,
   type VerifiedPluginPackage
 } from '@open-pencil/plugin-contracts'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   canonicalManifestJSON,
   compareStableSemver,
@@ -27,9 +28,8 @@ import {
   parseSha256Base64URL,
   parseStableSemver,
   satisfiesStableEngineRange,
-  stableSemverParts,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  stableSemverParts
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   sameReviewedInstalledPublisherAuthority,

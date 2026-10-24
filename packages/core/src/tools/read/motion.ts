@@ -19,7 +19,7 @@ import {
   type MotionSpec,
   type MotionTransitionKey,
   type PrototypeSpecV1
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { defineTool } from '#core/tools/schema'
 

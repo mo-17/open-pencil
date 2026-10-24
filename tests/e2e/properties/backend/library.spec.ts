@@ -149,10 +149,10 @@ test('selects a provider explicitly for the draft without writing the document',
   page
 }) => {
   const provider = await openAdvancedProviderSettings(page)
-  const initial = await provider.inputValue()
-  const chosen = initial.includes('nestjs') ? 'Supabase' : 'NestJS'
   const before = await documentState(page)
   const library = await openBackendLibrary(page)
+  const initial = await provider.inputValue()
+  const chosen = initial.includes('nestjs') ? 'Supabase' : 'NestJS'
   await library.getByRole('button', { name: 'Providers', exact: true }).click()
   await library.getByRole('button', { name: chosen, exact: true }).click()
   await expect(provider).toHaveValue(initial)

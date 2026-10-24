@@ -16,7 +16,7 @@ import {
   PLUGIN_MANIFEST_SCHEMA_VERSION,
   signPluginManifest
 } from '@open-pencil/plugin-contracts'
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 const directories: string[] = []
 const CLI = fileURLToPath(import.meta.resolve('@open-pencil/marketplace/cli'))

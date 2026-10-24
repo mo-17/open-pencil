@@ -4,7 +4,7 @@ import {
   createSignedManifestIntegrity,
   stableSemverParts,
   verifySignedManifestIntegrity
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { verifyPluginCatalog } from '../catalog'
 import { pluginTrustNow, resolveTrustedPluginKey } from '../keyring'
@@ -16,7 +16,7 @@ import {
   parseMarketplaceSnapshot,
   parseMarketplaceSnapshotPayload
 } from './parse'
-import { marketplaceIdentity } from './parse-helpers'
+import { marketplaceIdentity } from './parse/helpers'
 import { MARKETPLACE_SNAPSHOT_LIMITS } from './types'
 import type {
   MarketplaceCatalogVerificationOptions,

@@ -9,14 +9,14 @@ import { fromUint8Array } from 'js-base64'
 import * as v from 'valibot'
 
 import { createSqliteMarketplaceRepository } from '@open-pencil/marketplace'
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { CLICommandResult } from '#tests/helpers/cli'
 
 setDefaultTimeout(30_000)
 
 const temporaryDirectories: string[] = []
-const CLI = join(process.cwd(), 'packages/marketplace/src/cli.ts')
+const CLI = join(process.cwd(), 'packages/marketplace/src/cli/index.ts')
 
 function privateKeyPem(bytes: ArrayBuffer): string {
   const encoded = fromUint8Array(new Uint8Array(bytes))

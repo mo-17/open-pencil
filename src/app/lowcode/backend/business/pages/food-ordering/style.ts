@@ -1,5 +1,5 @@
-import { parseColor } from '@open-pencil/core/color'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { parseColor } from '@open-pencil/scene-graph/color'
 
 export const FOOD_ORDERING_COLORS = {
   background: '#FBF8F3',

@@ -3,12 +3,8 @@ import {
   motionAdvancedChannelTemplate,
   type MotionAdvancedCapabilityIssue
 } from '@open-pencil/motion'
-import {
-  type MotionColor,
-  type MotionKeyframe,
-  type MotionSpec,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { MotionColor, MotionKeyframe, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { editAuthoredMotionSpec, requireMotionTrack } from './spec-edit'
 

@@ -1,9 +1,5 @@
-import type {
-  ActionDef,
-  BackendResourceDataSource,
-  SceneNode,
-  StateDef
-} from '@open-pencil/scene-graph'
+import type { ActionDef, SceneNode, StateDef } from '@open-pencil/scene-graph'
+import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
 
 import { commerceState, setCommerceState } from '../state'
 import type { OperationsContext } from './context'

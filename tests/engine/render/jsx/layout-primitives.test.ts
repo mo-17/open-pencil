@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
-import { renderJSX, SceneGraph } from '#core/index'
+import { renderJSX } from '@open-pencil/core/design-jsx'
+import { SceneGraph } from '@open-pencil/scene-graph'
+
 import { collectLayoutPrimitiveClasses, selectionToJSX } from '#core/io/formats/jsx/index'
 
 function paragraph(interactiveProps: Record<string, unknown>) {

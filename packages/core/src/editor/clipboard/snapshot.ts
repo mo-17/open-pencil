@@ -1,5 +1,6 @@
-import { styleRunReferences, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { createPaintNodeIdResolver, remapNodePaintReferences } from '@open-pencil/scene-graph/copy'
+import { styleRunReferences } from '@open-pencil/scene-graph/text'
 
 import { collectClipboardNodeImageHashes } from '#core/clipboard/image-references'
 
@@ -18,6 +19,8 @@ export interface ClipboardSnapshot {
   /** Where the copied layers sat on the canvas when they were copied. */
   placement: ClipboardPlacement
   images: Map<string, Uint8Array>
+  /** Written by Copy properties: Paste skips it and Paste properties reads it, as in Figma. */
+  properties?: boolean
 }
 
 const documentIds = new WeakMap<SceneGraph, string>()

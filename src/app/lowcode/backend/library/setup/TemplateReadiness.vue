@@ -8,7 +8,7 @@ import { useI18n } from '@open-pencil/vue'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppBadge from '@/components/ui/feedback/AppBadge.vue'
-import theme from '@/theme/backend-template-setup'
+import theme from '@/theme/backend/template-setup'
 
 import { templateSetupCopy } from './copy'
 import { templateSetupReadiness, type TemplateSetupAction, type TemplateSetupPage } from './model'

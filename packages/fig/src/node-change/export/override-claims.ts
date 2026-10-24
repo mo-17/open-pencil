@@ -6,15 +6,14 @@ import {
 import { compact } from 'es-toolkit'
 
 import { stringToGuid } from '@open-pencil/kiwi/fig/guid'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   forEachInstanceOverride,
-  getInstanceOverride,
-  ownsSlotContent,
-  scaleNodeChanges,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  getInstanceOverride
+} from '@open-pencil/scene-graph/instances/overrides'
 import type { GUID, Vector } from '@open-pencil/scene-graph/primitives'
+import { scaleNodeChanges } from '@open-pencil/scene-graph/scaling'
+import { ownsSlotContent } from '@open-pencil/scene-graph/slots'
 
 import { instanceExportAddress } from '../instance/geometry'
 import { mergeVariableConsumptionMaps, overrideVariableBindingEntry } from '../variable/bindings'
@@ -22,8 +21,8 @@ import { serializeComponentPropertyAssignments } from './component-values'
 import {
   createFillPaints,
   createStrokePaints,
-  getOrCreateNodeGuid,
   exportedStyleReference,
+  getOrCreateNodeGuid,
   instanceGuidResolver,
   isDescendantOf,
   type KiwiNodeChange,

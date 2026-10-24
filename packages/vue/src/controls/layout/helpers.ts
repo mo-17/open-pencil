@@ -1,9 +1,18 @@
 import { computed, ref } from 'vue'
 import type { ComputedRef } from 'vue'
 
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
+import { isAutoLayoutMode } from '@open-pencil/scene-graph'
+import type {
+  GridTrack,
+  LayoutAlign,
+  LayoutCounterAlign,
+  LayoutSizing,
+  NumericNodeProperty,
+  SceneGraph,
+  SceneNode
+} from '@open-pencil/scene-graph'
 import {
-  isAutoLayoutMode,
   aspectRatioLockEditable,
   enforcedAspectRatio,
   layoutSizing,
@@ -11,15 +20,8 @@ import {
   layoutSizingUpdates,
   lockedAspectRatioTarget,
   sizeKeepingAspectRatio,
-  type GridTrack,
-  type LayoutAlign,
-  type LayoutCounterAlign,
-  type LayoutSizing,
-  type LayoutSizingAxis,
-  type NumericNodeProperty,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type LayoutSizingAxis
+} from '@open-pencil/scene-graph/layout'
 
 import { useNodePreview } from '#vue/controls/node-preview/use'
 import { useSelectedNodeState } from '#vue/editor/selection-state/nodes'

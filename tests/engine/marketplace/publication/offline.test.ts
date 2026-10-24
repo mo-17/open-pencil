@@ -38,7 +38,10 @@ import {
   type PreparedMarketplacePublication
 } from '@open-pencil/marketplace'
 import { signPluginManifest } from '@open-pencil/plugin-contracts'
-import { canonicalManifestJSON, exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestJSON,
+  exportEd25519PublicKeyPem
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { pluginPayload } from '#tests/engine/plugins/helpers'
 import { expectDefined } from '#tests/helpers/assert'

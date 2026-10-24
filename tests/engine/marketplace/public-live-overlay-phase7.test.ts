@@ -19,7 +19,7 @@ import {
   type MarketplaceService
 } from '@open-pencil/marketplace'
 import { signPluginManifest } from '@open-pencil/plugin-contracts'
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 import { pluginPayload } from '../plugins/helpers'
 import { recordTestMarketplacePublication } from './publication/helpers'

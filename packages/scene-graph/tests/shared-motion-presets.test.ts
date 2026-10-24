@@ -14,7 +14,7 @@ import {
   serializeSharedMotionPresetManifest,
   validateSharedMotionPresetManifest,
   type SharedMotionPresetManifest
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 function manifest(
   sourceVersion = 'v1',

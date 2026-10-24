@@ -8,7 +8,7 @@ import { unzipSync } from 'fflate'
 import { fromUint8Array } from 'js-base64'
 
 import { compile, type CompilerInput } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import {
   createLocalizedVRTourConfig,
   createVRTourModuleFrameOverrides,

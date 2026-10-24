@@ -10,7 +10,7 @@ import { AppDialogRoot, AppDialogHeader, AppDialogFooter } from '@/components/ui
 import AppBadge from '@/components/ui/feedback/AppBadge.vue'
 import AppInput from '@/components/ui/input/AppInput.vue'
 import SegmentedControl from '@/components/ui/select/SegmentedControl.vue'
-import theme from '@/theme/backend-library'
+import theme from '@/theme/backend/library'
 
 import type { BusinessModuleReview } from '../business/installation/types'
 import type { BusinessTemplateId } from '../business/model/types'

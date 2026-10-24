@@ -3,20 +3,16 @@ import { describe, expect, test } from 'bun:test'
 import { expectDefined } from '#core-tests/helpers/assert'
 import { advancedMotionSpec } from '#core-tests/helpers/motion-v3-advanced'
 
+import { createEditor } from '@open-pencil/core'
 import {
   buildFigmaClipboardHTML,
   buildOpenPencilClipboardHTML,
   importClipboardNodes,
-  parseFigmaClipboard,
   parseOpenPencilClipboard
 } from '@open-pencil/core/clipboard'
-import { createEditor } from '@open-pencil/core/editor'
-import {
-  createMotionPreset,
-  upgradeMotionSpecV2,
-  type ActionDef,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import { parseFigmaClipboard } from '@open-pencil/fig/clipboard'
+import type { ActionDef, SceneNode } from '@open-pencil/scene-graph'
+import { createMotionPreset, upgradeMotionSpecV2 } from '@open-pencil/scene-graph/motion'
 
 function createMotionRoots(editor: ReturnType<typeof createEditor>) {
   const pageId = editor.state.currentPageId

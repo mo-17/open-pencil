@@ -1,4 +1,4 @@
-import type { MotionTrigger } from '@open-pencil/scene-graph'
+import type { MotionTrigger } from '@open-pencil/scene-graph/motion'
 
 import { encodeBase64 } from '#core/bytes'
 import {

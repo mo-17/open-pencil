@@ -1,5 +1,5 @@
-import { parseColor } from '@open-pencil/core/color'
 import type { ActionDef, DocumentStateDef, NodeType, SceneNode } from '@open-pencil/scene-graph'
+import { parseColor } from '@open-pencil/scene-graph/color'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import type { ComponentTemplateEditor } from './types'

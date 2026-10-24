@@ -3,8 +3,7 @@ import * as v from 'valibot'
 
 import { isAutoLayoutMode } from '@open-pencil/scene-graph'
 
-import { toolNumber } from '#core/tools/input'
-import { defineTool } from '#core/tools/schema'
+import { defineTool, toolNumber } from '#core/tools/schema'
 
 export const analyzeSpacing = defineTool({
   name: 'analyze_spacing',

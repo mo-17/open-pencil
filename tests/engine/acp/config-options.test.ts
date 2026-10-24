@@ -6,7 +6,7 @@ import {
   findACPConfigOption,
   groupACPConfigOptions,
   selectedACPConfigLabel
-} from '@/app/ai/acp/config-options'
+} from '@/app/ai/agents/acp/config-options'
 
 const modelOption: SessionConfigOption = {
   type: 'select',

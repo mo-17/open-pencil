@@ -1,4 +1,7 @@
-import { canonicalManifestJSON, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestJSON,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 export const SUPABASE_DATABASE_READ_CONNECTION_PROFILE_FORMAT =
   'openpencil.supabase-database-read-connection-profile.v1' as const

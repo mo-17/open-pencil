@@ -5,7 +5,7 @@ import {
   type WorkerBootstrapRuntimeLoaderOptions
 } from '@/app/workers/correlation'
 
-import { MINIPROGRAM_SOURCE_COMPILER_WORKER_PROTOCOL_VERSION } from './worker-bootstrap-protocol'
+import { MINIPROGRAM_SOURCE_COMPILER_WORKER_PROTOCOL_VERSION } from './worker/bootstrap-protocol'
 
 export interface MiniProgramSourceCompilerWorkerRuntime {
   executeMiniProgramSourceCompilerWorkerRequest(

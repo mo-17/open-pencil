@@ -16,7 +16,7 @@ import {
   type BackendAutomationIdempotencyRecordV1
 } from '#lowcode/backend/automation/idempotency'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 const CREATED_AT = '2026-09-09T00:00:00.000Z'
 const EXPIRES_AT = '2026-09-10T00:00:00.000Z'

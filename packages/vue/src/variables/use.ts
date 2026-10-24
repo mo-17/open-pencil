@@ -1,6 +1,6 @@
 import { ref, computed, watch, type ComputedRef, type Ref } from 'vue'
 
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 import type { Variable, VariableCollection, VariableCollectionMode } from '@open-pencil/scene-graph'
 
 import { useEditor } from '#vue/editor/context'
@@ -41,12 +41,16 @@ export function useVariables(): VariablesContext {
     if (!activeCollectionId.value && cols[0]) activeCollectionId.value = cols[0].id
   })
 
-  const activeCollection = computed(() => editor.getCollection(activeCollectionId.value) ?? null)
+  const activeCollection = computed(
+    () => collections.value.find((collection) => collection.id === activeCollectionId.value) ?? null
+  )
   const activeModes = computed(() => activeCollection.value?.modes ?? [])
 
   const variables = useSceneComputed(() => {
     if (!activeCollectionId.value) return [] as Variable[]
-    const all = editor.getVariablesForCollection(activeCollectionId.value)
+    const all = editor
+      .getVariablesForCollection(activeCollectionId.value)
+      .map((variable) => structuredClone(variable))
     return fuzzyFilter(all, ['name', 'description'], searchTerm.value)
   })
 

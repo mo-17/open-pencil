@@ -25,7 +25,7 @@ export interface CreateBrowserPreviewWorkerClientOptions {
 const DEFAULT_IDLE_TIMEOUT_MS = 30_000
 
 function defaultWorkerFactory(): BrowserPreviewWorkerLike {
-  return new Worker(new URL('./worker.ts', import.meta.url), {
+  return new Worker(new URL('./worker/index.ts', import.meta.url), {
     name: 'openpencil-browser-preview',
     type: 'module'
   })

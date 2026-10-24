@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { effectScope, reactive } from 'vue'
 
-import type { FontLoadProgress } from '@open-pencil/core/editor'
+import type { FontLoadProgress } from '@open-pencil/core'
 
 import type { EditorStore } from '@/app/editor/active-store'
 import {

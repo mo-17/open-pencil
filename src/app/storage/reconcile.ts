@@ -34,7 +34,8 @@ export function reconcileStorageDocuments(
       name: metadata.name,
       updatedAt: metadata.updatedAt,
       remoteRevision: metadata.remoteRevision,
-      metadataAuthoritative: true
+      metadataAuthoritative: true,
+      revision: metadata.remoteRevision?.revisionId ?? null
     })
   }
 

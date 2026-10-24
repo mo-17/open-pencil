@@ -1,16 +1,17 @@
 import { expect, test } from 'bun:test'
 
 import { parseFigBuffer } from '@open-pencil/fig'
-import { computeImageHash, SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { computeImageHash } from '@open-pencil/scene-graph/images'
 
 import { exportFigFile, parseFigFile } from '#core/io/formats/fig'
-import { archiveImagesNamedForFigma } from '#core/io/formats/fig/patch/export'
+import { archiveImagesNamedForFigma } from '#core/io/formats/fig/export/patch'
 import { initCodec } from '#core/kiwi'
 import {
   serializeSceneGraph,
   serializedSceneGraphTransferList
 } from '#core/kiwi/fig/parse/transfer'
-import { figArchive, registerFigArchive } from '#core/kiwi/fig/session/archive'
+import { figArchive, registerFigArchive } from '#core/kiwi/fig/session/archive/access'
 
 const BYTES = new Uint8Array([1, 2, 3])
 const HASH = computeImageHash(BYTES)

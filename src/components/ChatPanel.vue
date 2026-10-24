@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, useTemplateRef, watch } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useI18n } from '@open-pencil/vue/i18n'
 
-import { useACPContextUsage } from '@/app/ai/acp/context-usage'
+import { useACPContextUsage } from '@/app/ai/agents/acp/context-usage'
 import { MAX_VISUAL_ATTACHMENTS } from '@/app/ai/chat/attachments'
 import { chatDocumentId } from '@/app/ai/chat/history/document'
 import { useChatRunLocation } from '@/app/ai/chat/run-location'
@@ -125,6 +125,10 @@ const failureMessage = computed(() => {
       return ai.value.chatRateLimited
     case 'request-failed':
       return ai.value.chatRequestFailed
+    case 'sign-in-expired':
+      return ai.value.chatSignInExpired
+    case 'plan-forbidden':
+      return ai.value.chatPlanForbidden
     default:
       return null
   }
@@ -132,14 +136,12 @@ const failureMessage = computed(() => {
 watch(acpSessionRestoreNotice, (notice) => {
   if (notice) toast.warning(dialogs.value.aiSessionRestoreFailed)
 })
-watch(
-  () => acpSessionStatus.value.persistenceError,
-  (error, previousError) => {
-    if (error && error !== previousError) {
-      toast.warning(dialogs.value.aiSessionPersistenceFailed({ error }))
-    }
-  }
+const failureHasSettingsAction = computed(() =>
+  ['authentication', 'forbidden', 'model-not-found', 'sign-in-expired', 'plan-forbidden'].includes(
+    chatFailure.value?.reason ?? ''
+  )
 )
+
 let failureToast: number | null = null
 function clearFailureToast(): void {
   if (failureToast !== null) toast.remove(failureToast)
@@ -162,7 +164,6 @@ watch(
   (failure) => {
     clearFailureToast()
     if (!failure) return
-    const reason = failure.reason
     const failedId = messages.value.at(-1)?.id
     const conversationId = history.current.value?.id
     const tabId = activeTab.value?.id
@@ -170,7 +171,7 @@ watch(
     const failedRevision = sessionRevision.value
     failureToast = toast.error(
       failureMessage.value ?? ai.value.chatRequestFailed,
-      ['authentication', 'forbidden', 'model-not-found'].includes(reason)
+      failureHasSettingsAction.value
         ? { label: ai.value.openProviderSettingsAction, run: () => openSettingsDialog('ai') }
         : {
             label: ai.value.retryRequest,

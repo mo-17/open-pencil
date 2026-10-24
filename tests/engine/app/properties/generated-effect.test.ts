@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
-import { parseGeneratedEffectSpec } from '@open-pencil/scene-graph'
+import { createEditor } from '@open-pencil/core'
+import { parseGeneratedEffectSpec } from '@open-pencil/scene-graph/motion'
 
 import {
   createGeneratedEffect,

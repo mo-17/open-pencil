@@ -6,8 +6,8 @@ import { computed, ref, watch } from 'vue'
 
 import type { AIProviderID } from '@open-pencil/core/constants'
 
+import { createChatSessionManager, trimChatHistory } from '@/app/ai/chat/session'
 import { collectAssistantFiles, MAX_ASSISTANT_INLINE_DATA_URL_CHARS } from '@/app/ai/chat/sources'
-import { createChatSessionManager, trimChatHistory } from '@/app/ai/chat/transports'
 import type { AIModelRuntime } from '@/app/ai/models'
 import * as automationMCP from '@/app/automation/mcp/spawn'
 import type { getActiveEditorStore } from '@/app/editor/active-store'
@@ -679,6 +679,8 @@ describe('ACP chat session manager', () => {
     }
 
     await mockTauriIPC((cmd, args) => {
+      if (cmd === 'agent_workspace')
+        return '/Users/tester/Library/Application Support/OpenPencil/agent-workspace'
       if (cmd === 'plugin:path|resolve_directory') return '/Users/tester'
       if (cmd === 'plugin:shell|spawn') {
         spawnCount++
@@ -782,6 +784,8 @@ describe('ACP chat session manager', () => {
     }
 
     await mockTauriIPC((cmd, args) => {
+      if (cmd === 'agent_workspace')
+        return '/Users/tester/Library/Application Support/OpenPencil/agent-workspace'
       if (cmd === 'plugin:path|resolve_directory') return '/Users/tester'
       if (cmd === 'plugin:shell|spawn') {
         const pid = nextPid++

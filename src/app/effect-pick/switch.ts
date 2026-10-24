@@ -1,11 +1,12 @@
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 import {
   createEffectPickModuleInstance,
   getEffectPickCatalogEntry,
   resolveEffectPickModule,
   type EffectPickEditableField
 } from '@open-pencil/core/plugins'
-import type { EventName, ModuleInstanceV1, SceneNode } from '@open-pencil/scene-graph'
+import type { EventName, SceneNode } from '@open-pencil/scene-graph'
+import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
 
 import {
   currentModuleEditorOwner,

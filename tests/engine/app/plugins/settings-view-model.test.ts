@@ -8,7 +8,10 @@ import {
   verifyMarketplaceSnapshot,
   type MarketplaceSnapshotPayloadV1
 } from '@open-pencil/plugin-contracts'
-import { digestCanonicalManifest, exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import {
+  digestCanonicalManifest,
+  exportEd25519PublicKeyPem
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   GOOGLE_DRIVE_STORAGE_PLUGIN_ID,
@@ -187,7 +190,7 @@ describe('plugin settings marketplace view model', () => {
         permissions: ['document.variables.read', 'file.save'],
         outputs: [{ extension: '.json', mimeType: 'application/json' }],
         parameterMaxBytes: 2,
-        resultMaxBytes: 2
+        resultMaxBytes: 512 * 1024
       }
     ])
     expect(pluginV2ContractSummaries(manifest(COMPILER_PREVIEW_POPOUT_PLUGIN_ID))).toEqual([

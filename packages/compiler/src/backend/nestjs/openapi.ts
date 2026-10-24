@@ -8,7 +8,7 @@ import type { JSONValue } from '@open-pencil/scene-graph/primitives'
 import { nestJSJSONArtifact } from './artifact'
 import { nestJSCommandOpenAPIPaths } from './commands/openapi'
 import { nestJSResources, type NestJSResource } from './model'
-import { NESTJS_DATE_PATTERN, NESTJS_DATETIME_PATTERN, nestJSEnum } from './schema-fields'
+import { NESTJS_DATE_PATTERN, NESTJS_DATETIME_PATTERN, nestJSEnum } from './schema/fields'
 
 function fieldSchema(field: DataFieldIR, model: DataModelIR): JSONValue {
   const common = { nullable: field.nullable }

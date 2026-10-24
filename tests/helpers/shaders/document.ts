@@ -1,5 +1,5 @@
-import type { ShaderFrameStatus } from '@open-pencil/core/editor'
-import { readShaderPaints, shaderPresetKey } from '@open-pencil/scene-graph'
+import type { ShaderFrameStatus } from '@open-pencil/core'
+import { readShaderPaints, shaderPresetKey } from '@open-pencil/scene-graph/shaders'
 
 function editor() {
   const store = window.openPencil?.getStore?.()

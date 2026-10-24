@@ -2,12 +2,12 @@ import {
   PLUGIN_RUNTIME_CAPABILITIES,
   type PluginRuntimeCapabilityV1
 } from '@open-pencil/plugin-contracts'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   parseBoundedManifestArray,
   parseExactManifestRecord,
-  parseSha256Base64URL,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  parseSha256Base64URL
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { openIdb, runIdbReadonlyRequest, txDone } from '@/app/storage/idb'
 

@@ -5,7 +5,8 @@ import {
   CAROUSEL_NAVIGATION_DEFAULTS,
   createCarouselModuleFrameOverrides
 } from '@open-pencil/core/plugins'
-import { readModuleInstance, SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 
 import {
   createAppPluginStore,

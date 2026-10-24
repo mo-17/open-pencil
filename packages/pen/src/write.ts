@@ -1,15 +1,13 @@
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   parseGeneratedEffectSpec,
   parseMotionDriverSpec,
   parseMotionSceneSpec,
   parseMotionSpec,
   parseMotionTransitionKey,
-  parsePrototypeSpec,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  parsePrototypeSpec
+} from '@open-pencil/scene-graph/motion'
 
-import type { PenDocument, PenNode } from './convert'
 import {
   inspectPenOpenPencilMetadata,
   PEN_MOTION_CONTRACT_FIELDS,
@@ -23,6 +21,7 @@ import {
   type PenOpenPencilValues
 } from './metadata'
 import { isPlainPenRecord, type PenRecord } from './record'
+import type { PenDocument, PenNode } from './schema'
 import {
   assertPenMotionWriteSafe,
   clonePenSourceDocument,
@@ -139,7 +138,7 @@ function mergeEditedContracts(
   return isOnlyOpenPencilType(next) ? undefined : next
 }
 
-function nextMetadata(rawNode: PenNode, sceneNode: SceneNode): PenMetadata | undefined {
+function nextMetadata(rawNode: PenNode, sceneNode: SceneNode): unknown {
   const editedFields = PEN_MOTION_CONTRACT_FIELDS.filter((field) =>
     sceneNode.source.editedFields.includes(field)
   )

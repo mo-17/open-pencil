@@ -3,7 +3,7 @@ import {
   createSignedManifestIntegrity,
   parseExactManifestRecord,
   verifySignedManifestIntegrity
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   PLUGIN_MANIFEST_LIMITS,

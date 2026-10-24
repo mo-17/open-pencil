@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from 'bun:test'
 
 import { ref } from 'vue'
 
+import { createEditor, type Editor } from '@open-pencil/core'
 import { SkiaRenderer } from '@open-pencil/core/canvas'
-import { createEditor, type Editor } from '@open-pencil/core/editor'
 import { createSceneGeometry } from '@open-pencil/core/geometry'
 import { initCanvasKit } from '@open-pencil/core/io'
 import { getTextMeasurer, setTextMeasurer } from '@open-pencil/core/layout'
@@ -11,10 +11,11 @@ import {
   createEffectPickModuleFrameOverrides,
   EFFECT_PICK_CATALOG
 } from '@open-pencil/core/plugins'
-import type { SceneNode, Vector } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 import { createCanvasPointer } from '#vue/canvas/pointer/use'
-import { handleMoveMove, handleMoveUp, type MoveModifiers } from '#vue/shared/input/move'
+import { handleMoveMove, handleMoveUp, type MoveModifiers } from '#vue/shared/input/move/drag'
 import { handleSelectDown } from '#vue/shared/input/select'
 import type { DragMove, DragState } from '#vue/shared/input/types'
 

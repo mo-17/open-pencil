@@ -1,5 +1,5 @@
 import { promiseTimeout } from '@vueuse/core'
-import { shallowRef, computed, triggerRef } from 'vue'
+import { computed, shallowRef, triggerRef } from 'vue'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import {
@@ -16,6 +16,7 @@ import { describeDiagnosticError, recordStorageFailure } from '@/app/diagnostics
 import { confirmAllDocuments } from '@/app/document/close/all'
 import { confirmDocumentClose } from '@/app/document/close/controller'
 import { requestDocumentClose } from '@/app/document/close/prompt'
+import { documentAssetReader } from '@/app/document/io/assets'
 import { readFigDocument, showFigPageManifest } from '@/app/document/io/fig'
 import { applyImportedDocument } from '@/app/document/io/imported-document'
 import type { DocumentSourceIdentity } from '@/app/document/io/types'
@@ -25,19 +26,21 @@ import type {
   EditorPreparationHandle as DocumentLoadSession,
   EditorPreparationKind
 } from '@/app/editor/preparation/types'
-import { createEditorStore } from '@/app/editor/session'
-import type { EditorStore } from '@/app/editor/session'
+import { createEditorStore, type EditorStore } from '@/app/editor/session'
 import { notificationMessages } from '@/app/i18n/notifications'
 import {
   activeStorageProviderID,
-  createActiveStorageAdapter,
+  openStorageAdapter,
   readActiveStorageProfileID,
   resolveStorageDocumentBinding,
+  type StorageDocument,
   storageDocumentAuthorityMatches,
-  storageDocumentKey,
   type StorageDocumentBinding,
   type StorageDocumentBindingInput,
-  type StorageDocument,
+  storageDocumentKey,
+  type StorageLocation,
+  createActiveStorageAdapter,
+  storageProfileId,
   type StorageTransferOptions
 } from '@/app/integrations/storage'
 import {
@@ -58,6 +61,7 @@ import {
   type OpenFileSource
 } from '@/app/tabs/open/file-source'
 import { findTabByFileIdentity } from '@/app/tabs/open/identity'
+import { readCachedStorageDocument } from '@/app/tabs/open/storage'
 
 export type TabKind = 'home' | 'document'
 
@@ -405,6 +409,7 @@ function storageOpenPath(binding: StorageDocumentBindingInput): string {
   return `storage://${[
     resolved.providerId,
     resolved.profileId,
+    resolved.containerId ?? '',
     resolved.authority?.accountId ?? '',
     resolved.authority?.authorizationVersion ?? '',
     resolved.documentId
@@ -441,6 +446,38 @@ function failPreparation(
   })
 }
 
+/** Reads the same guarded .fig import used by tabs for a detached version preview. */
+export function readFigBytes(
+  bytes: Uint8Array,
+  name: string,
+  signal?: AbortSignal
+): Promise<SceneGraph> {
+  return readFigDocument(
+    new File([new Uint8Array(bytes).buffer], `${name}.fig`, { type: 'application/octet-stream' }),
+    signal
+  ).then(prepareFigGraphForTab)
+}
+
+export async function reloadStorageDocumentInTab(
+  store: EditorStore,
+  bytes?: Uint8Array
+): Promise<void> {
+  const binding = store.getStorageBinding()
+  if (!binding) return
+  const name = store.state.documentName
+  const load = store.preparationController.begin({ kind: 'storage-open', subject: name })
+  try {
+    const content = bytes ?? (await getLocalCanvasStore().readFig(binding))
+    if (!content) throw new Error('Local document missing')
+    const graph = await readFigBytes(content, name, load.signal)
+    await showImportedGraph(store, graph, () => store.setStorageDocumentSource(binding, name), load)
+    load.complete()
+  } catch (error) {
+    failPreparation(load, 'read-failed', error)
+    throw error
+  }
+}
+
 type ExistingTabLookup = () => Tab | null | undefined | Promise<Tab | null | undefined>
 
 async function decideDocumentOpen(
@@ -459,6 +496,7 @@ async function decideDocumentOpen(
       return {
         kind: 'pending' as const,
         completion: pending.completion,
+        store: pending.store,
         previousTabId,
         targetTabId: tab?.id
       }
@@ -474,7 +512,12 @@ async function decideDocumentOpen(
           console.warn('[Recent files] Failed to cache the Cover thumbnail', error)
         })
       }
-      return { kind: 'existing' as const, previousTabId, targetTabId: existing.id }
+      return {
+        kind: 'existing' as const,
+        previousTabId,
+        targetTabId: existing.id,
+        store: existing.store
+      }
     }
 
     const previousTabId = activeTab.value?.id
@@ -511,11 +554,11 @@ async function completeDocumentOpen(
   decision: DocumentOpenDecision,
   open: (store: EditorStore, load: DocumentLoadSession) => Promise<void>,
   failureCode: 'read-failed' | 'decode-failed' = 'decode-failed'
-): Promise<void> {
-  if (decision.kind === 'existing') return
+): Promise<EditorStore> {
+  if (decision.kind === 'existing') return decision.store
   if (decision.kind === 'pending') {
     await decision.completion
-    return
+    return decision.store
   }
 
   const { completion, pendingOpen, store, created, load } = decision
@@ -524,6 +567,7 @@ async function completeDocumentOpen(
     await open(store, load)
     completion.resolve(undefined)
     succeeded = true
+    return store
   } catch (error) {
     failPreparation(load, failureCode, error)
     completion.reject(error)
@@ -562,28 +606,43 @@ export function isStorageDocumentOpen(binding: StorageDocumentBinding): boolean 
   )
 }
 
+async function storageDocumentAdapter(
+  documentId: string,
+  location: StorageLocation,
+  signal?: AbortSignal
+) {
+  const adapter =
+    location.containerId === undefined
+      ? createActiveStorageAdapter(location.providerId, storageProfileId(location))
+      : await openStorageAdapter(location)
+  const authority =
+    location.authority ?? (await adapter.getAuthority?.({ signal: signal })) ?? undefined
+  const binding = resolveStorageDocumentBinding({
+    providerId: location.providerId,
+    profileId: location.profileId,
+    containerId: location.containerId,
+    documentId: documentId,
+    ...(authority ? { authority } : {})
+  })
+  return { adapter, binding }
+}
+
 export async function openStorageDocumentInNewTab(
   document: StorageDocument,
-  bindingInput?: StorageDocumentBindingInput,
+  bindingInput?: StorageLocation | StorageDocumentBindingInput,
   options: StorageDocumentOpenOptions = {}
-): Promise<void> {
+): Promise<EditorStore> {
   options.signal?.throwIfAborted()
   await assertCloudStorageDurability()
   options.signal?.throwIfAborted()
   const providerId = bindingInput?.providerId ?? activeStorageProviderID.value
   const profileId = bindingInput?.profileId ?? readActiveStorageProfileID(providerId)
-  await withStorageProfileMutationLease({ providerId, profileId }, async () => {
-    const adapter = createActiveStorageAdapter(providerId, profileId)
-    const authority =
-      bindingInput?.authority ??
-      (await adapter.getAuthority?.({ signal: options.signal })) ??
-      undefined
-    const binding = resolveStorageDocumentBinding({
-      providerId,
-      profileId,
-      documentId: document.id,
-      ...(authority ? { authority } : {})
-    })
+  return withStorageProfileMutationLease({ providerId, profileId }, async () => {
+    const { adapter, binding } = await storageDocumentAdapter(
+      document.id,
+      { ...bindingInput, providerId, profileId },
+      options.signal
+    )
     const identity = storageOpenIdentity(binding)
     const decision = await decideDocumentOpen(
       identity,
@@ -614,15 +673,7 @@ export async function openStorageDocumentInNewTab(
             load.signal.throwIfAborted()
             load.update({ phase: 'reading', detail: document.name })
             const local = getLocalCanvasStore()
-            const localMetadata = await local.getMeta(binding)
-            load.signal.throwIfAborted()
-            const localBytes = localMetadata?.hasFig ? await local.readFig(binding) : null
-            load.signal.throwIfAborted()
-            const localIsAuthoritative =
-              localMetadata?.syncStatus !== 'synced' ||
-              (document.contentTimestampAuthoritative !== false &&
-                localMetadata.updatedAt >= document.updatedAt)
-            let bytes = localBytes && localIsAuthoritative ? localBytes : null
+            let bytes = await readCachedStorageDocument(local, binding, document, load.signal)
 
             if (!bytes) {
               const currentAuthority =
@@ -647,6 +698,7 @@ export async function openStorageDocumentInNewTab(
               await seedStorageCanvasFromRemote({
                 providerId: binding.providerId,
                 profileId: binding.profileId,
+                containerId: binding.containerId,
                 ...(binding.authority ? { authority: binding.authority } : {}),
                 canvasId: document.id,
                 name: downloaded.metadata.name,
@@ -717,7 +769,8 @@ export async function openStorageDocumentInNewTab(
     } finally {
       clearOpeningStorageBinding(decision)
     }
-    rememberRecentStorageDocument(providerId, document.id, document.name)
+    rememberRecentStorageDocument(binding, document.name)
+    return decision.store
   })
 }
 
@@ -725,7 +778,7 @@ export async function openFileInNewTab(
   file: OpenFileSource,
   handle?: FileSystemFileHandle,
   path?: string
-): Promise<void> {
+): Promise<EditorStore> {
   const identity: DocumentSourceIdentity = {
     handle: handle ?? null,
     path: path ?? null
@@ -737,7 +790,7 @@ export async function openFileInNewTab(
     isDOMImportFile(file) ? 'dom-import' : 'document-open'
   )
 
-  await completeDocumentOpen(decision, async (store, load) => {
+  return completeDocumentOpen(decision, async (store, load) => {
     if (isDOMImportFile(file)) {
       await openDOMSource(store, file, handle, path, load)
       return
@@ -757,7 +810,8 @@ export async function openFileInNewTab(
       const result = await io.readDocument({
         name: file.name,
         mimeType: file.type || undefined,
-        data: await readDeferredFile(file, load.signal)
+        data: await readDeferredFile(file, load.signal),
+        readAsset: documentAssetReader(path)
       })
       imported = result.graph
       sourceFormat = result.sourceFormat

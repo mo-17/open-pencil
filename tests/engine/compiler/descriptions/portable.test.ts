@@ -3,13 +3,15 @@ import { beforeAll, expect, test } from 'bun:test'
 import { DESCRIPTIONS_COMPILER_MODULE_LOWERER } from '#compiler/modules/descriptions'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import {
   createDescriptionsModuleFrameOverrides,
   createDescriptionsModuleInstance
 } from '@open-pencil/core/plugins'
-import { createDefaultNode, SceneGraph } from '@open-pencil/scene-graph'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 beforeAll(initCodec)
 

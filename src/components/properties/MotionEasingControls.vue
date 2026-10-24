@@ -10,7 +10,7 @@ import {
   type MotionSpec,
   type MotionSpringEasing,
   type MotionStepsEasing
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import {

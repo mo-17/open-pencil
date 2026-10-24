@@ -1,5 +1,4 @@
-import { parseColor } from '@open-pencil/core/color'
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 import {
   createModalModuleInstance,
   resolveModalModule,
@@ -10,6 +9,7 @@ import {
   POPOVER_PLUGIN_ID
 } from '@open-pencil/core/plugins'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { parseColor } from '@open-pencil/scene-graph/color'
 
 type ContentEditor = Pick<
   Editor,

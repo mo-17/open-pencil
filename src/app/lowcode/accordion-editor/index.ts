@@ -1,6 +1,6 @@
 import { uniq, isEqual } from 'es-toolkit'
 
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 import {
   ACCORDION_MODULE_LIMITS,
   createAccordionModuleInstance,

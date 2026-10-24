@@ -9,7 +9,7 @@ import {
   type SupabaseInspectedMigrationSnapshotV1
 } from '@open-pencil/compiler/backend'
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SUPABASE_MANAGEMENT_DATABASE_WRITE_PAT_CREDENTIAL,
@@ -34,14 +34,14 @@ import {
   type AppBackendProviderDocumentGraph,
   type AppBackendProviderHostStore
 } from '@/app/plugins/host/backend-provider'
-import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release-journal'
+import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release/journal'
 import type { DesktopSupabaseBackendReviewResult } from '@/app/plugins/host/deployment/desktop/supabase/backend/review'
-import { createAppDesktopSupabaseBackendReviewServiceForTestingV1 } from '@/app/plugins/host/deployment/desktop/supabase/backend/review-app'
+import { createAppDesktopSupabaseBackendReviewServiceForTestingV1 } from '@/app/plugins/host/deployment/desktop/supabase/backend/review/app'
 import { DesktopSupabaseBackendStagingVerificationError } from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/verification'
 import {
   createAppDesktopSupabaseBackendStagingVerificationService,
   createAppDesktopSupabaseBackendStagingVerificationServiceForTestingV1
-} from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/verification-app'
+} from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/verification/app'
 import type { DesktopSupabaseBackendTarget } from '@/app/plugins/host/deployment/desktop/supabase/backend/target'
 import type { SupabaseManagementEdgeFunctionFetch } from '@/app/plugins/host/deployment/supabase/management/edge-function-transport'
 import type { SupabaseManagementDesktopFetch } from '@/app/plugins/host/deployment/supabase/management/pg-catalog-transport'

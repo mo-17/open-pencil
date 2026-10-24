@@ -1,4 +1,4 @@
-import { commandInteger } from '../commands/shape-values'
+import { commandInteger } from '../commands/shape/values'
 import {
   diagnostic,
   id,

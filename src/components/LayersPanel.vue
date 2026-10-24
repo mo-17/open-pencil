@@ -3,7 +3,8 @@ import { SplitterGroup, SplitterPanel, SplitterResizeHandle } from 'reka-ui'
 import { tv } from 'tailwind-variants'
 import { computed, ref, watch } from 'vue'
 
-import { useI18n, vTestId } from '@open-pencil/vue'
+import { useI18n } from '@open-pencil/vue/i18n'
+import { vTestId } from '@open-pencil/vue/testing'
 
 import { useAssetLibraryRequest } from '@/app/assets/navigation'
 import { getActiveEditorStore } from '@/app/editor/active-store'

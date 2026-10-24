@@ -1,4 +1,5 @@
-import type { Color, Variable } from '@open-pencil/scene-graph'
+import type { Variable } from '@open-pencil/scene-graph'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
 export type ColorVariableBindingAPI = {
   store: {

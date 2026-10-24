@@ -3,12 +3,14 @@ import * as v from 'valibot'
 import type { PortableSceneGraphData } from '@open-pencil/core/io/formats/fig'
 import {
   SceneGraph,
-  serializeInstanceOverrideState,
-  deserializeInstanceOverrideState,
   type SceneNode,
   type Variable,
   type VariableCollection
 } from '@open-pencil/scene-graph'
+import {
+  serializeInstanceOverrideState,
+  deserializeInstanceOverrideState
+} from '@open-pencil/scene-graph/instances/overrides'
 
 import { compile, withDefaults } from '../index'
 import type { CompilerOutput } from '../types'
@@ -16,7 +18,7 @@ import { decodePreviewImage, encodePreviewImage, previewBinaryLength } from './b
 import { validatePreviewComponents, validatePreviewDependencies } from './dependencies'
 import { cloneFlutterPreviewJSON } from './json'
 import { FLUTTER_PREVIEW_SNAPSHOT_LIMITS as LIMITS, invalidFlutterPreviewSnapshot } from './limits'
-import type { flutterPreviewNodeSchema } from './node-schema'
+import type { flutterPreviewNodeSchema } from './nodes/schema'
 import { flutterPreviewSnapshotSchema } from './schema'
 
 /** The wire representation is JSON; runtime classes and binary arrays are restored separately. */

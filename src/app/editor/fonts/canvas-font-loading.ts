@@ -1,7 +1,7 @@
 import { tryOnScopeDispose } from '@vueuse/core'
 import { readonly, shallowRef, type DeepReadonly, type ShallowRef } from 'vue'
 
-import type { FontLoadProgress } from '@open-pencil/core/editor'
+import type { FontLoadProgress } from '@open-pencil/core'
 
 import type { EditorStore } from '@/app/editor/active-store'
 

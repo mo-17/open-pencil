@@ -25,7 +25,7 @@ import {
   PLUGIN_RUNTIME_INDEX_FORMAT,
   PLUGIN_RUNTIME_INDEX_SCHEMA_VERSION
 } from '@open-pencil/plugin-contracts'
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 const MARKETPLACE_ID = 'openpencil-marketplace'
 const ROOT_KEY_ID = 'marketplace-root-2026'

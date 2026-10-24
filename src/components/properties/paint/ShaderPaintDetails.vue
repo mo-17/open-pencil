@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import type { ShaderFrameStatus, ShaderPaintList } from '@open-pencil/core/editor'
+import type { ShaderFrameStatus, ShaderPaintList } from '@open-pencil/core'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   readShaderPaints,
-  type SceneNode,
   type ShaderPaint,
   type ShaderPreset
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/shaders'
 import {
   CONTENT_SHADER_FILTERS,
   contentShaderFilter,
@@ -60,7 +60,7 @@ const compatible = computed(() => {
   )
 })
 const revision = ref(0)
-useEditorEvent('shader:status-changed', (id) => {
+useEditorEvent('shader:status-changed', (id: string | null) => {
   if (id === null || id === node?.id) revision.value++
 })
 const status = computed(() => {

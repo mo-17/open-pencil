@@ -77,7 +77,7 @@ heavy('fig component metadata import', () => {
 test(
   'visible Buttons metadata remains distinct from the authored internal copy',
   async () => {
-    const { parseFigFile } = await import('@open-pencil/core')
+    const { parseFigFile } = await import('@open-pencil/core/io/formats/fig')
     const { populateFigPage } = await import('@open-pencil/core/io/formats/fig')
     const graph = await parseFigFile(readFixtureArrayBuffer('material3.fig'), {
       populate: 'none'

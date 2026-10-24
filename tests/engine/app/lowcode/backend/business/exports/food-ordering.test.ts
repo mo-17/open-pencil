@@ -1,6 +1,10 @@
-import { expect, test } from 'bun:test'
+import { afterAll, expect, test } from 'bun:test'
+
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
 import { withBusinessStaticExport } from './helpers'
+
+afterAll(disposeOwnedEditors)
 
 for (const target of ['react', 'vue'] as const) {
   test(`${target} food ordering builds all routes and keeps server transaction code out of public assets`, async () => {

@@ -4,7 +4,7 @@ import { guidToString } from '@open-pencil/kiwi/fig/guid'
 import { nodeChangeToProps } from '../node-change'
 import { applyDocumentLayoutBindings } from './bindings/layout'
 import { applyDocumentPaintBindings } from './bindings/paint'
-import { applyDocumentTextBindings } from './bindings/text'
+import { applyDocumentValueBindings } from './bindings/values'
 import { linkComponentPropertyValues, resolveVariantPropertyValues } from './component/values'
 import type { AssemblyState, DocumentAssemblyOptions } from './materialize'
 import type { createDocumentReader } from './read'
@@ -66,7 +66,7 @@ export function materializeSourceRecords(
     resolveVariantPropertyValues(graph, nodes)
     applyDocumentLayoutBindings(graph, state.savedSizeNodes, nodes)
     applyDocumentPaintBindings(graph, nodes)
-    applyDocumentTextBindings(graph, nodes)
+    applyDocumentValueBindings(graph, nodes)
     options.afterMaterialize?.(
       graph,
       sources,

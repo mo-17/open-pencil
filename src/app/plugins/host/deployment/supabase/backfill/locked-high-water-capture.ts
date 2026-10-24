@@ -6,7 +6,7 @@ import {
   type SupabaseBackfillInspectionSubjectEnvelopeV1,
   type SupabaseBackfillInspectionSubjectV1
 } from '@open-pencil/compiler/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   parseSupabaseStagingTargetBinding,
@@ -24,7 +24,7 @@ import {
   trustedSupabaseBackfillWriteBarrierAppliedReconciliationV1,
   type SupabaseBackfillWriteBarrierInstallReconciliationResultV1,
   type TrustedSupabaseBackfillWriteBarrierAppliedReconciliationV1
-} from './write-barrier/install-controller'
+} from './write-barrier/install/controller'
 
 export const SUPABASE_BACKFILL_LOCKED_HIGH_WATER_CAPTURE_REVIEW_FORMAT =
   'openpencil.supabase-backfill-locked-high-water-capture-review.v1' as const

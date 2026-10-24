@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import { validateBackendResourceDataSource } from '@open-pencil/lowcode/backend'
-import type { BackendResourceDataSource } from '@open-pencil/scene-graph'
+import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
 import { useI18n, useSceneComputed } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

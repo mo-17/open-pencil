@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { ref } from 'vue'
 
-import { createEditor, type Editor } from '@open-pencil/core/editor'
+import { createEditor, type Editor } from '@open-pencil/core'
 import { exportFigFile, isFigPagePending, parseFigFile } from '@open-pencil/core/io/formats/fig'
 import {
   LOWCODE_APPLICATION_PLUGIN_KEY,
@@ -10,7 +10,7 @@ import {
 } from '@open-pencil/lowcode'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { previewSidecarCommandArgs } from '@/app/lowcode/preview-pane/host/tauri-sidecar'
+import { previewSidecarCommandArgs } from '@/app/lowcode/preview-pane/host/tauri/sidecar'
 import { createPreviewSourcePreparation } from '@/app/lowcode/preview-pane/source-preparation'
 import {
   parsePreviewSidecarReady,

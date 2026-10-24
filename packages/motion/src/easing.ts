@@ -1,4 +1,4 @@
-import type { MotionEaseMode, MotionEasing } from '@open-pencil/scene-graph'
+import type { MotionEaseMode, MotionEasing } from '@open-pencil/scene-graph/motion'
 
 const NAMED_EASINGS = {
   linear: [0, 0, 1, 1],

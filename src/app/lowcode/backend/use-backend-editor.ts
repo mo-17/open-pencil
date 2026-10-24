@@ -1,7 +1,8 @@
 import { computed, nextTick, onScopeDispose, ref, toRaw, watch } from 'vue'
 
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
-import { canonicalManifestJSON, type PluginDataEntry } from '@open-pencil/scene-graph'
+import type { PluginDataEntry } from '@open-pencil/scene-graph'
+import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
 import { useI18n, useSceneComputed } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

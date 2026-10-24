@@ -5,7 +5,7 @@ import {
 } from '@open-pencil/compiler/backend'
 import type { ApplicationRuntimeGraph } from '@open-pencil/lowcode/application-runtime'
 
-import type { CodegenWebTarget } from '#cli/codegen-target'
+import type { CodegenWebTarget } from '#cli/codegen/target'
 
 function declarations(graph: Pick<ApplicationRuntimeGraph, 'rootId' | 'getNode'>) {
   return (graph.getNode(graph.rootId)?.pluginData ?? []).filter(

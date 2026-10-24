@@ -1,4 +1,4 @@
-import { type MotionEasing, type MotionEasingName, type MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionEasing, MotionEasingName, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 export type MotionEasingKind =
   | MotionEasingName

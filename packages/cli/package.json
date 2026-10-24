@@ -5,7 +5,11 @@
   "type": "module",
   "imports": {
     "#cli/*": "./src/*.ts",
-    "#cli-tests/*": "./tests/*.ts"
+    "#cli-tests/*": "./tests/*.ts",
+    "#cli/codegen": "./src/codegen/index.ts",
+    "#cli/commands/motion/presets": "./src/commands/motion/presets/index.ts",
+    "#cli/commands/plugin/runtime": "./src/commands/plugin/runtime/index.ts",
+    "#cli/commands/motion/export": "./src/commands/motion/export/index.ts"
   },
   "bin": {
     "openpencil": "./bin/openpencil.js"

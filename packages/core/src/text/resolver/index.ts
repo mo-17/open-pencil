@@ -1,4 +1,5 @@
-import { parseFontStyle } from '#core/text/face'
+import { parseFontStyle } from '@open-pencil/scene-graph/font-style'
+
 import type { FontFallbackScript } from '#core/text/fallbacks'
 import { fontManager } from '#core/text/fonts'
 import { FontResolver } from '#core/text/resolver/resolver'

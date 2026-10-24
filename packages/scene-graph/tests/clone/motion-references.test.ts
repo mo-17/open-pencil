@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { SceneGraph, createMotionPreset } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { createMotionPreset } from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from '#tests/helpers/assert'
 

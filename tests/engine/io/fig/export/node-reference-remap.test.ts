@@ -1,9 +1,12 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
-import { exportFigFile, initCodec, SceneGraph } from '@open-pencil/core'
+import { exportFigFile } from '@open-pencil/core/io'
 import { parseFigBuffer } from '@open-pencil/fig'
-import { guidToString, nodeChangeToProps } from '@open-pencil/fig/node-change'
+import { nodeChangeToProps } from '@open-pencil/fig/node-change'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { guidToString } from '@open-pencil/kiwi/fig/guid'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { GUID } from '@open-pencil/scene-graph/primitives'
 

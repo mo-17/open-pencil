@@ -2,48 +2,49 @@ import type { CanvasKit } from 'canvaskit-wasm'
 import { deflateSync, inflateSync } from 'fflate'
 import { toUint8Array } from 'js-base64'
 
+import { figArchiveMetaJSON } from '@open-pencil/fig'
 import {
   buildComponentPropIndex,
   exportCanvasGuides,
   figImageEntries,
+  type FigNodeChangeExportRuntime,
   importCanvasGuides,
-  parseGuidOrNull,
-  stringToGuid,
-  type FigNodeChangeExportRuntime
+  makeCanvasNodeChange,
+  parseGuidOrNull
 } from '@open-pencil/fig/node-change'
-import { getCompiledSchema, getSchemaBytes } from '@open-pencil/kiwi/fig/codec'
-import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { getCompiledSchema, getSchemaBytes, type NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { stringToGuid } from '@open-pencil/kiwi/fig/guid'
 import {
-  decodeBinarySchema,
-  compileSchema,
   ByteBuffer,
+  compileSchema,
+  decodeBinarySchema,
   type Schema
 } from '@open-pencil/kiwi/schema-runtime'
+import type { PluginDataEntry, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
-  ownsSlotContent,
   readBehaviour,
   renameBehaviourProperties,
-  withBehaviour,
-  type PluginDataEntry,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  withBehaviour
+} from '@open-pencil/scene-graph/behaviours'
 import { fractionalPosition } from '@open-pencil/scene-graph/order-keys'
-import type { GUID } from '@open-pencil/scene-graph/primitives'
+import type { GUID, Rect, Size } from '@open-pencil/scene-graph/primitives'
+import { ownsSlotContent } from '@open-pencil/scene-graph/slots'
 
 import type { SkiaRenderer } from '#core/canvas'
 import { CANVAS_BG_COLOR, IS_BROWSER, IS_TAURI } from '#core/constants'
+import { getPageColor } from '#core/figma-api/page-backgrounds'
 import { findFigThumbnailPageId } from '#core/io/formats/fig/thumbnail-page'
-import { assignVariableGuid, assignVariableGuids } from '#core/io/formats/fig/variable-export'
-import { renderThumbnail } from '#core/io/formats/raster'
-import { makeCanvasNodeChange, settleFontDigestMap } from '#core/kiwi/fig/node-change/serialize'
+import { renderThumbnail, thumbnailFrame } from '#core/io/formats/raster'
+import type { FigExportProfile } from '#core/io/types'
+import { settleFontDigestMap } from '#core/kiwi/fig/node-change/serialize'
 import { FIGMA_CANVAS_METADATA_FIELD_KEYS } from '#core/kiwi/fig/root-metadata'
 
 import {
-  makeExportDocumentNodeChange,
+  applyCanvasPluginData,
   applyPreservedRootMetadata,
-  applyCanvasPluginData
+  makeExportDocumentNodeChange
 } from './metadata'
+import { assignVariableGuid, assignVariableGuids } from './variables'
 
 /**
  * What a `.fig` write shares however many records it writes: the GUID maps, caches and
@@ -64,43 +65,72 @@ export interface CanvasExportEntry {
 
 const THUMBNAIL_WIDTH = 512
 const THUMBNAIL_HEIGHT = 512
+/** The name Figma gives a file it was not told the name of. */
+const UNTITLED_FILE_NAME = 'Untitled'
+
+interface FigThumbnail {
+  png: Uint8Array
+  size: Size
+  /** The page-space rectangle the thumbnail shows; empty for the 1×1 placeholder. */
+  region: Rect
+}
+
+function placeholderThumbnail(): FigThumbnail {
+  return {
+    png: THUMBNAIL_1X1,
+    size: { width: 1, height: 1 },
+    region: { x: 0, y: 0, width: 0, height: 0 }
+  }
+}
+
+async function renderFigThumbnailPNG(
+  graph: SceneGraph,
+  pageId: string,
+  options: FigFileExtrasOptions
+): Promise<Uint8Array | null> {
+  const { ck, renderer } = options
+  if (ck && renderer) {
+    return renderThumbnail(ck, renderer, graph, pageId, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
+  }
+  if (!options.renderHeadlessThumbnail || IS_BROWSER || IS_TAURI) return null
+  const { headlessRenderThumbnail } = await import('#core/io/formats/raster')
+  return headlessRenderThumbnail(graph, pageId, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)
+}
 
 async function renderFigThumbnail(
   graph: SceneGraph,
   pageId: string | undefined,
-  ck?: CanvasKit,
-  renderer?: SkiaRenderer,
-  renderHeadless = false
-): Promise<Uint8Array> {
-  if (!pageId) return THUMBNAIL_1X1
-  if (ck && renderer) {
-    return (
-      renderThumbnail(ck, renderer, graph, pageId, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT) ??
-      THUMBNAIL_1X1
-    )
+  options: FigFileExtrasOptions
+): Promise<FigThumbnail> {
+  const frame = pageId ? thumbnailFrame(graph, pageId, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT) : null
+  if (!pageId || !frame) return placeholderThumbnail()
+  const png = await renderFigThumbnailPNG(graph, pageId, options)
+  if (!png) return placeholderThumbnail()
+  const { minX, minY, maxX, maxY } = frame.bounds
+  return {
+    png,
+    size: { width: frame.width, height: frame.height },
+    region: { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
   }
-  if (!renderHeadless || IS_BROWSER || IS_TAURI) return THUMBNAIL_1X1
-  const { headlessRenderThumbnail } = await import('#core/io/formats/raster')
-  return (
-    (await headlessRenderThumbnail(graph, pageId, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT)) ??
-    THUMBNAIL_1X1
-  )
 }
 
 /**
- * The GUID a layer that was never opened from a file is saved under: its graph ID, which has
- * Figma's `sessionID:localID` shape and never changes, so later saves keep it. Saved GUIDs of
- * opened layers and GUIDs already written win over it.
+ * The GUID a layer without a `source.id` is saved under: its graph ID, which has Figma's
+ * `sessionID:localID` shape and never changes, so later saves keep it. A layer opened from a
+ * file has its record's GUID as its ID, so it keeps that record even when something, such as a
+ * room's copy of it, cleared its `source.id`. Another layer that keeps the GUID as its
+ * `source.id`, and GUIDs already written, win over it.
  */
 function ownGuid(
   id: string,
-  sourceGuidValues: ReadonlySet<string>,
+  sourceOwners: ReadonlyMap<string, string>,
   assignedGuidValues: ReadonlySet<string>
 ): GUID | null {
   if (!/^\d+:\d+$/.test(id)) return null
   const guid = stringToGuid(id)
   const key = `${guid.sessionID}:${guid.localID}`
-  return sourceGuidValues.has(key) || assignedGuidValues.has(key) ? null : guid
+  const owner = sourceOwners.get(key)
+  return (owner !== undefined && owner !== id) || assignedGuidValues.has(key) ? null : guid
 }
 
 /**
@@ -114,13 +144,13 @@ function savedFromFile(node: SceneNode): boolean {
 
 function assignOwnLayerGuids(
   graph: SceneGraph,
-  sourceGuidValues: ReadonlySet<string>,
+  sourceOwners: ReadonlyMap<string, string>,
   nodeIdToGuid: Map<string, GUID>,
   assignedGuidValues: Set<string>
 ): void {
   for (const node of graph.nodes.values()) {
     if (savedFromFile(node) || node.id === graph.rootId || nodeIdToGuid.has(node.id)) continue
-    const guid = ownGuid(node.id, sourceGuidValues, assignedGuidValues)
+    const guid = ownGuid(node.id, sourceOwners, assignedGuidValues)
     if (!guid) continue
     nodeIdToGuid.set(node.id, guid)
     assignedGuidValues.add(`${guid.sessionID}:${guid.localID}`)
@@ -146,6 +176,13 @@ export function firstUnclaimedLocalId(graph: SceneGraph, propertyIds: readonly s
     if (guid.sessionID <= 1) last = Math.max(last, guid.localID)
   }
   return last + 1
+}
+
+/** The layer that keeps each GUID as its `source.id`, by GUID. */
+function layerSourceOwners(graph: SceneGraph): Map<string, string> {
+  const owners = new Map<string, string>()
+  for (const node of graph.nodes.values()) if (node.source.id) owners.set(node.source.id, node.id)
+  return owners
 }
 
 /** The GUIDs layers keep from the file they were read from, which variables must not take. */
@@ -251,7 +288,7 @@ function buildCanvasEntries(
   localIdCounter: { value: number },
   nodeIdToGuid: Map<string, GUID>,
   assignedGuidValues: Set<string>,
-  sourceGuidValues: ReadonlySet<string>,
+  sourceOwners: ReadonlyMap<string, string>,
   ownGuids = true,
   blobs: Uint8Array[] = [],
   blobIndexByHex: Map<string, number> = new Map()
@@ -263,7 +300,7 @@ function buildCanvasEntries(
     const canvasGuid = (() => {
       if (!page.source.id) {
         return (
-          (ownGuids ? ownGuid(page.id, sourceGuidValues, assignedGuidValues) : null) ?? {
+          (ownGuids ? ownGuid(page.id, sourceOwners, assignedGuidValues) : null) ?? {
             sessionID: 0,
             localID: localIdCounter.value++
           }
@@ -382,7 +419,7 @@ export interface FigExportSetup {
 }
 
 export interface FigExportSetupOptions {
-  /** Saved identities on pages that may not be loaded; new layer IDs must not claim them. */
+  /** Saved identities on pages that may not be loaded; new variable IDs must not claim them. */
   archiveRecordIds?: readonly string[]
   /** The first local ID a new GUID may take, above every GUID the target archive holds. */
   nextLocalId?: number
@@ -426,7 +463,8 @@ export async function prepareFigExport(
   const propertyIdToGuid = new Map<string, GUID>()
 
   const nodeSourceGuidValues = layerSourceGuids(graph)
-  const reservedLayerGuids = new Set([...nodeSourceGuidValues, ...(options.archiveRecordIds ?? [])])
+  const sourceOwners = layerSourceOwners(graph)
+  const archiveRecordIds = new Set(options.archiveRecordIds)
   const propertyIds = collectComponentPropertyIds(graph)
   // Before any canvas, variable or layer takes a counter GUID, so none collides.
   localIdCounter.value = Math.max(
@@ -442,7 +480,7 @@ export async function prepareFigExport(
     localIdCounter,
     nodeIdToGuid,
     assignedGuidValues,
-    reservedLayerGuids,
+    sourceOwners,
     true,
     blobs,
     blobIndexByHex
@@ -465,7 +503,9 @@ export async function prepareFigExport(
     assignedGuidValues,
     nodeSourceGuidValues,
     archived
-      ? (id) => archived.has(id) || ownGuid(id, reservedLayerGuids, assignedGuidValues) !== null
+      ? (id) =>
+          archived.has(id) ||
+          (!archiveRecordIds.has(id) && ownGuid(id, sourceOwners, assignedGuidValues) !== null)
       : undefined
   )
 
@@ -477,7 +517,7 @@ export async function prepareFigExport(
     nodeSourceGuidValues
   )
   const pluginDataOverrides = renamedBehaviourPluginData(graph, propertyIdToGuid)
-  assignOwnLayerGuids(graph, reservedLayerGuids, nodeIdToGuid, assignedGuidValues)
+  assignOwnLayerGuids(graph, sourceOwners, nodeIdToGuid, assignedGuidValues)
 
   return {
     graph,
@@ -527,6 +567,17 @@ export interface FigFileExtras {
   images: Array<{ name: string; data: Uint8Array }>
 }
 
+export interface FigFileExtrasOptions {
+  profile?: FigExportProfile
+  ck?: CanvasKit
+  renderer?: SkiaRenderer
+  /** The page the thumbnail shows; the cover page when absent. */
+  pageId?: string
+  renderHeadlessThumbnail?: boolean
+  /** The name `meta.json` records for the file. */
+  documentName?: string
+}
+
 /**
  * The thumbnail, metadata and images a written `.fig` carries besides its records, the images
  * under the names `nameImagesForFigma` gave them in those records.
@@ -534,26 +585,19 @@ export interface FigFileExtras {
 export async function figFileExtras(
   graph: SceneGraph,
   imageNames: ReadonlyMap<string, string>,
-  pageId: string | undefined,
-  ck: CanvasKit | undefined,
-  renderer: SkiaRenderer | undefined,
-  renderHeadlessThumbnail: boolean
+  options: FigFileExtrasOptions
 ): Promise<FigFileExtras> {
-  const currentPageId = pageId ?? findFigThumbnailPageId(graph.getPages(true))
-  const thumbnailPNG = await renderFigThumbnail(
-    graph,
-    currentPageId,
-    ck,
-    renderer,
-    renderHeadlessThumbnail
-  )
-  const metaJSON = JSON.stringify({
-    version: 1,
-    app: 'OpenPencil',
-    createdAt: new Date().toISOString()
+  const thumbnailPageId = options.pageId ?? findFigThumbnailPageId(graph.getPages(true))
+  const thumbnail = await renderFigThumbnail(graph, thumbnailPageId, options)
+  const metaJSON = figArchiveMetaJSON({
+    fileName: options.documentName || UNTITLED_FILE_NAME,
+    backgroundColor: getPageColor(thumbnailPageId ? graph.getNode(thumbnailPageId) : undefined),
+    thumbnailSize: thumbnail.size,
+    renderCoordinates: thumbnail.region,
+    exportedAt: new Date()
   })
   return {
-    thumbnailPNG,
+    thumbnailPNG: thumbnail.png,
     metaJSON,
     images: figImageEntries(graph.images, imageNames)
   }

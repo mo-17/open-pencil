@@ -7,11 +7,9 @@
   "text": "Tekst",
   "new": "Nowy",
   "open": "Otwórz…",
-  "openStorageWorkspace": "Otwórz obszar przechowywania…",
   "openTour": "Otwórz przewodnik",
   "save": "Zapisz",
   "saveAs": "Zapisz jako…",
-  "saveToStorage": "Zapisz w obszarze przechowywania…",
   "exportSelection": "Eksportuj zaznaczenie…",
   "autosave": "Automatyczny zapis do pliku",
   "copy": "Kopiuj",
@@ -94,5 +92,13 @@
   "exportMpxProject": "Eksportuj projekt Mpx…",
   "resetToOrigin": "Umieść początek płótna (0, 0) w lewym górnym rogu",
   "clipboardToolkit": "Narzędzia schowka",
-  "applicationRuntimeGuide": "Przewodnik Application Runtime"
+  "applicationRuntimeGuide": "Przewodnik Application Runtime",
+  "copyProperties": "Kopiuj właściwości",
+  "pasteProperties": "Wklej właściwości",
+  "browseFiles": "Przeglądaj pliki…",
+  "saveTo": "Zapisz w…",
+  "showVersionHistory": "Pokaż historię wersji",
+  "saveToVersionHistory": "Zapisz w historii wersji…",
+  "saveToStorage": "Zapisz w obszarze przechowywania…",
+  "openStorageWorkspace": "Otwórz obszar przechowywania…"
 }

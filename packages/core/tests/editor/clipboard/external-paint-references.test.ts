@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test'
 
 import { expectDefined } from '#core-tests/helpers/assert'
 
+import { createEditor } from '@open-pencil/core'
 import { buildFigmaClipboardHTML, buildOpenPencilClipboardHTML } from '@open-pencil/core/clipboard'
-import { createEditor } from '@open-pencil/core/editor'
 import type { SceneNode, Stroke } from '@open-pencil/scene-graph'
 
 const pattern: Stroke = {

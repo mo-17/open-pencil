@@ -2,7 +2,11 @@ import { describe, expect, test } from 'bun:test'
 
 import { toUint8Array } from 'js-base64'
 
-import { IMAGE_INSPECTION_LIMITS, inspectImageBytes, type Fill } from '@open-pencil/scene-graph'
+import type { Fill } from '@open-pencil/scene-graph'
+import {
+  IMAGE_INSPECTION_LIMITS,
+  inspectImageBytes
+} from '@open-pencil/scene-graph/image-inspection'
 
 import { getTool, setupToolTest } from '#tests/helpers/tools'
 

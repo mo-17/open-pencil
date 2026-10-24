@@ -8,7 +8,7 @@ import {
   type BackendValidationContext
 } from '../validation-helpers'
 import type { CommandReferences } from './references'
-import { commandError } from './shape-values'
+import { commandError } from './shape/values'
 import type { BackendCommandDefinitionIR, BackendCommandStepIR } from './types'
 import type { CommandValueContext } from './value-types'
 

@@ -153,7 +153,9 @@ async function seedUnknownSession(page: Page) {
       loadedURL('/src/app/lowcode/supabase/backend/provider-staging-release.ts')
     )
     const service: typeof StagingService = await import(
-      loadedURL('/src/app/plugins/host/deployment/desktop/supabase/backend/staging/release.ts')
+      loadedURL(
+        '/src/app/plugins/host/deployment/desktop/supabase/backend/staging/release/index.ts'
+      )
     )
     const editor = active.getActiveEditorStore()
     const readConfig = () => editor.graph.getNode(editor.graph.rootId)?.lowcodeSupabaseConfig

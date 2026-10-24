@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
-import { initCodec, SceneGraph, sceneNodeToKiwi } from '@open-pencil/core'
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
-import type { StateDef } from '@open-pencil/scene-graph'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph, type StateDef } from '@open-pencil/scene-graph'
 
 import {
   LOWCODE_BINDINGS_KEY,
@@ -12,6 +12,7 @@ import {
   LOWCODE_STATE_OVERRIDES_KEY,
   LOWCODE_STATE_KEY
 } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
+import { sceneNodeToKiwi } from '#core/kiwi/fig/node-change/serialize'
 
 beforeAll(async () => {
   await initCodec()

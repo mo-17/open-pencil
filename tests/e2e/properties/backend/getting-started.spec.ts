@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import type * as BackendDocumentModule from '@/app/lowcode/backend/document'
 
 import { expect, test } from '#tests/e2e/fixtures'
-import { closeBackendPreviewIfOpen } from '#tests/helpers/backend-library'
+import { closeBackendPreviewIfOpen, openBackendLibrary } from '#tests/helpers/backend-library'
 import { CanvasHelper } from '#tests/helpers/canvas'
 
 async function savedApplication(page: Page) {
@@ -33,13 +33,7 @@ for (const locale of ['en', 'zh-CN'] as const) {
       await canvas.waitForInit()
       const card = page.locator('[data-property="backend-getting-started"]')
       await expect(card).toHaveCount(0)
-      await page
-        .getByRole('button', { name: text('Browse backend library', '浏览后端库'), exact: true })
-        .click()
-      const library = page.getByRole('dialog', {
-        name: text('Backend library', '后端库'),
-        exact: true
-      })
+      const library = await openBackendLibrary(page, locale)
       await library
         .getByRole('button', { name: text('Customer CRM', '客户与跟进'), exact: true })
         .click()
@@ -62,9 +56,7 @@ for (const locale of ['en', 'zh-CN'] as const) {
         }
       ]
       for (const module of modules) {
-        await page
-          .getByRole('button', { name: text('Browse backend library', '浏览后端库'), exact: true })
-          .click()
+        await openBackendLibrary(page, locale)
         await library.getByRole('button', { name: module.name, exact: true }).click()
         await library
           .getByRole('button', { name: text('Add module', '添加模块'), exact: true })

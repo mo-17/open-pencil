@@ -11,7 +11,7 @@ import {
   type Node as YogaNode
 } from 'yoga-layout'
 
-import { resolveNodeLayoutDirection } from '@open-pencil/scene-graph/text-direction'
+import { resolveNodeLayoutDirection } from '@open-pencil/scene-graph/text/direction'
 
 import { resolveModalContent } from '#core/plugins/content/modal'
 import { resolveTabsContent } from '#core/plugins/content/tabs'
@@ -42,17 +42,16 @@ export {
   type TextMeasurer
 } from './layout/text-measurement'
 import type { MotionVisualState } from '@open-pencil/motion'
-import {
-  isAutoLayoutMode,
-  layoutSizing,
-  type LayoutSizing,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import { isAutoLayoutMode } from '@open-pencil/scene-graph'
+import type { LayoutSizing, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { connectorSublayers, layoutConnector } from '@open-pencil/scene-graph/connectors'
+import { isGeneratedFrame } from '@open-pencil/scene-graph/generated'
+import { layoutSizing } from '@open-pencil/scene-graph/layout'
 
 import { throwIfAborted, yieldToHost } from '#core/async-work'
 
-import { estimateTextSize, getTextMeasurer } from './layout/text-measurement'
+import { fitShapeWithTextFrame } from './layout/shape-with-text'
+import { estimateTextSize, getTextMeasurer, measureTextForLayout } from './layout/text-measurement'
 import {
   applyMinMaxConstraints,
   applyLockedAspectRatio,
@@ -154,6 +153,7 @@ function* computeLayoutSteps(graph: LayoutGraph, frameId: string): LayoutSteps {
     return
   }
   if (!isAutoLayoutMode(frame.layoutMode)) return
+  fitShapeWithTextFrame(graph, frame)
 
   const rootDirection = resolveComputedLayoutDirection(graph, frame)
   const yogaRoot = yield* asLayoutSteps(
@@ -209,6 +209,7 @@ export function computeAllLayouts(graph: SceneGraph, scopeId?: string): void {
     if (applyEffectiveGeneratedTextLayout(graph, rootId)) {
       computeLayoutsBottomUp(graph, rootId, new Set())
     }
+    routeUnroutedConnectors(graph, rootId)
   })
 }
 
@@ -574,7 +575,22 @@ function fixAnimatedAxis(
   if (parent.layoutMode === 'GRID' || !isParentMain) node.layoutAlignSelf = 'MIN'
 }
 
-/** * Gives content an author wrote, such as design JSX, HTML, or a `.pen` file, the sizes and
+/**
+ * Routes each connector that has no route yet, as one read from a file that saved none, once its
+ * label is measured, as FigJam routes such a connector when it opens. A saved route is kept.
+ */
+export function routeUnroutedConnectors(graph: SceneGraph, rootId: string): void {
+  for (const { node } of graph.flattenTree(rootId)) {
+    if (node.type !== 'CONNECTOR') continue
+    const line = connectorSublayers(graph, node)?.line
+    if (!line || (line.vectorNetwork?.vertices.length ?? 0) > 0) continue
+    sizeAutoResizingText(graph, node.id)
+    layoutConnector(graph, node)
+  }
+}
+
+/**
+ * Gives content an author wrote, such as design JSX, HTML, or a `.pen` file, the sizes and
  * positions its layout implies, which the source does not store, measuring its text first.
  * Documents that store their geometry, such as `.fig` files, keep theirs and do not come here.
  */
@@ -595,6 +611,12 @@ export function layoutAuthoredNodes(graph: SceneGraph, rootIds: Iterable<string>
   layout()
   // Layout gives wrapping text its width, which its height follows.
   if (roots.map((id) => sizeAutoResizingText(graph, id, true)).some(Boolean)) layout()
+  // Connectors authored with the layers they join route once those layers are in place.
+  for (const id of roots) {
+    for (const { node } of graph.flattenTree(id)) {
+      if (node.type === 'CONNECTOR') layoutConnector(graph, node)
+    }
+  }
 }
 
 function computeLayoutsBottomUp(graph: SceneGraph, nodeId: string, visited: Set<string>): void {
@@ -697,7 +719,10 @@ function configureFlexContainer(
   yogaNode.setPadding(Edge.Bottom, node.paddingBottom)
   yogaNode.setPadding(Edge.Left, node.paddingLeft)
 
-  const primaryGap = node.primaryAxisAlign === 'SPACE_BETWEEN' ? 0 : node.itemSpacing
+  // Space between takes the place of the gap in Figma's auto layout. A generated frame keeps it
+  // as the least space between its sublayers, as a sticky note keeps its author clear of a long body.
+  const primaryGap =
+    node.primaryAxisAlign === 'SPACE_BETWEEN' && !isGeneratedFrame(node) ? 0 : node.itemSpacing
   yogaNode.setGap(
     Gutter.Column,
     node.layoutMode === 'HORIZONTAL' ? primaryGap : node.counterAxisSpacing
@@ -1047,8 +1072,7 @@ function configureTextLeaf(
       const cached = cache.get(cacheKey)
       if (cached) return cached
 
-      const measured = getTextMeasurer()?.(child, maxW)
-      const result = measured ?? estimateTextSize(child, maxW)
+      const result = measureTextForLayout(child, maxW)
       cache.set(cacheKey, result)
       return result
     })
@@ -1078,11 +1102,7 @@ function configureTextLeaf(
       if (constraintW === child.width && (child.derivedTextGlyphs?.length ?? 0) > 0) {
         return { width: constraintW, height: child.height }
       }
-      const measured = getTextMeasurer()?.(child, constraintW)
-      const result = {
-        width: constraintW,
-        height: measured?.height ?? estimateTextSize(child, constraintW).height
-      }
+      const result = { width: constraintW, height: measureTextForLayout(child, constraintW).height }
       cache.set(cacheKey, result)
       return result
     })

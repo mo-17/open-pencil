@@ -1,30 +1,31 @@
 import * as v from 'valibot'
 
-import { parseStableSemver, validateModuleIdentity } from '@open-pencil/scene-graph'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
+import { parseStableSemver } from '@open-pencil/scene-graph/signed-manifest'
 
 const MAX_REQUEST_BYTES = 32768
 function withoutControlCharacters(value: string): boolean {
   for (const character of value) if (character.charCodeAt(0) < 32) return false
   return true
 }
-const TEXT = v.pipe(
+const textSchema = v.pipe(
   v.string(),
   v.minLength(1),
   v.maxLength(4096),
   v.check(withoutControlCharacters)
 )
-const PATH = v.pipe(
-  TEXT,
+const pathSchema = v.pipe(
+  textSchema,
   v.check((value) => !value.startsWith('-'))
 )
-const ACTION = v.picklist(['build', 'deploy'])
-const ARGS = v.pipe(v.array(TEXT), v.maxLength(80))
-const IDENTITY = v.pipe(
-  TEXT,
+const actionSchema = v.picklist(['build', 'deploy'])
+const argsSchema = v.pipe(v.array(textSchema), v.maxLength(80))
+const identitySchema = v.pipe(
+  textSchema,
   v.check((value) => validateModuleIdentity(value) === null)
 )
-const SEMVER = v.pipe(
-  TEXT,
+const semverSchema = v.pipe(
+  textSchema,
   v.check((value) => {
     try {
       parseStableSemver(value)
@@ -34,45 +35,49 @@ const SEMVER = v.pipe(
     }
   })
 )
-const PACKAGE_NAME = v.pipe(
-  TEXT,
+const packageNameSchema = v.pipe(
+  textSchema,
   v.maxLength(214),
   v.regex(/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/u)
 )
 const BUILD = [
-  PATH,
+  pathSchema,
   v.literal('-o'),
-  PATH,
+  pathSchema,
   v.literal('--target'),
   v.picklist(['react', 'vue']),
   v.literal('--packaging'),
   v.literal('microfrontend'),
   v.literal('--app-id'),
-  IDENTITY,
+  identitySchema,
   v.literal('--app-version'),
-  SEMVER,
+  semverSchema,
   v.literal('--package-name'),
-  PACKAGE_NAME,
+  packageNameSchema,
   v.literal('--base'),
   v.literal('./'),
   v.literal('--json')
 ] as const
-const BUILD_ARGS = v.union([
+const buildArgsSchema = v.union([
   v.strictTuple(BUILD),
   v.strictTuple([...BUILD, v.literal('--ui-kit'), v.literal('shadcn')])
 ])
 const DEPLOY = [
-  PATH,
+  pathSchema,
   v.literal('--provider'),
   v.picklist(['netlify', 'vercel', 'cloudflare']),
   v.literal('--environment'),
   v.picklist(['preview', 'staging', 'production']),
   v.literal('--json')
 ] as const
-const LOCALE = v.pipe(TEXT, v.maxLength(128), v.regex(/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/u))
+const localeSchema = v.pipe(
+  textSchema,
+  v.maxLength(128),
+  v.regex(/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/u)
+)
 
 export interface NativeLowcodeRequest {
-  action: v.InferOutput<typeof ACTION>
+  action: v.InferOutput<typeof actionSchema>
   args: string[]
 }
 
@@ -83,7 +88,7 @@ function deployArgs(input: string[]): string[] {
   const args: string[] = [...head]
   let cursor = DEPLOY.length
   if (input[cursor] === '--site') {
-    args.push('--site', v.parse(PATH, input[cursor + 1]))
+    args.push('--site', v.parse(pathSchema, input[cursor + 1]))
     cursor += 2
   }
   if (input[cursor] === '--ui-kit') {
@@ -96,7 +101,7 @@ function deployArgs(input: string[]): string[] {
     let locales = 0
     while (input[cursor] === '--locale') {
       if (++locales > 32) throw new Error('Too many deployment locales.')
-      args.push('--locale', v.parse(LOCALE, input[cursor + 1]))
+      args.push('--locale', v.parse(localeSchema, input[cursor + 1]))
       cursor += 2
     }
   }
@@ -110,14 +115,14 @@ function deployArgs(input: string[]): string[] {
 
 export function parseNativeLowcodeRequest(argv: unknown): NativeLowcodeRequest {
   const [action, raw] = v.parse(
-    v.strictTuple([ACTION, v.pipe(v.string(), v.maxLength(MAX_REQUEST_BYTES))]),
+    v.strictTuple([actionSchema, v.pipe(v.string(), v.maxLength(MAX_REQUEST_BYTES))]),
     argv
   )
   if (new TextEncoder().encode(raw).byteLength > MAX_REQUEST_BYTES) {
     throw new Error('Native lowcode request is too large.')
   }
-  const input = v.parse(ARGS, JSON.parse(raw))
-  const args = action === 'build' ? [...v.parse(BUILD_ARGS, input)] : deployArgs(input)
+  const input = v.parse(argsSchema, JSON.parse(raw))
+  const args = action === 'build' ? [...v.parse(buildArgsSchema, input)] : deployArgs(input)
   if (action === 'build' && args[4] === 'vue' && args.length !== BUILD.length) {
     throw new Error('The Vue microfrontend does not use the React UI kit.')
   }

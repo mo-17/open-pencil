@@ -1,5 +1,5 @@
 import { expect, test } from '#tests/e2e/fixtures'
-import { closeBackendPreviewIfOpen } from '#tests/helpers/backend-library'
+import { closeBackendPreviewIfOpen, openBackendLibrary } from '#tests/helpers/backend-library'
 import { CanvasHelper } from '#tests/helpers/canvas'
 import {
   expansionDefinition,
@@ -18,16 +18,7 @@ for (const locale of ['en', 'zh-CN'] as const) {
         await page.goto('/?test&navigation-benchmark')
         const canvas = new CanvasHelper(page)
         await canvas.waitForInit()
-        await page
-          .getByRole('button', {
-            name: chinese ? '浏览后端库' : 'Browse backend library',
-            exact: true
-          })
-          .click()
-        const library = page.getByRole('dialog', {
-          name: chinese ? '后端库' : 'Backend library',
-          exact: true
-        })
+        const library = await openBackendLibrary(page, locale)
         await library.getByRole('button', { name: label(definition.title), exact: true }).click()
         const details = library.getByRole('region', { name: label(definition.title), exact: true })
         for (const role of definition.roles) await expect(details).toContainText(role)

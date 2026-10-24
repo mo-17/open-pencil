@@ -1,29 +1,10 @@
-import { designJSXProp } from '#design-jsx/schema'
+import { designJSXProp } from '#design-jsx/definitions'
+import { STROKE_ALIGN, STROKE_CAP, STROKE_JOIN } from '#design-jsx/enums'
 
-import type { SceneNode, Stroke, StrokeCap, StrokeJoin } from '@open-pencil/scene-graph'
+import type { SceneNode, Stroke } from '@open-pencil/scene-graph'
 import { parseColor } from '@open-pencil/scene-graph/color'
 import { copyStroke } from '@open-pencil/scene-graph/copy'
 import type { Color } from '@open-pencil/scene-graph/primitives'
-
-const ALIGN_VALUES: Record<string, Stroke['align']> = {
-  inside: 'INSIDE',
-  center: 'CENTER',
-  outside: 'OUTSIDE'
-}
-
-const CAP_VALUES: Record<string, StrokeCap> = {
-  none: 'NONE',
-  round: 'ROUND',
-  square: 'SQUARE',
-  arrow_lines: 'ARROW_LINES',
-  arrow_equilateral: 'ARROW_EQUILATERAL'
-}
-
-const JOIN_VALUES: Record<string, StrokeJoin> = {
-  miter: 'MITER',
-  bevel: 'BEVEL',
-  round: 'ROUND'
-}
 
 /** One entry of the `strokes` prop; enums are lowercase, as `blendMode` is. */
 export interface StrokeValue extends Omit<Partial<Stroke>, 'color' | 'align' | 'cap' | 'join'> {
@@ -42,13 +23,9 @@ function isColor(value: unknown): value is Color {
   return value !== null && typeof value === 'object' && 'r' in value && 'a' in value
 }
 
-function isStrokeValue(value: unknown): value is StrokeValue {
+export function isStrokeValue(value: unknown): value is StrokeValue {
   if (value === null || typeof value !== 'object' || !('color' in value)) return false
   return typeof value.color === 'string' || isColor(value.color)
-}
-
-function enumValue<T>(values: Record<string, T>, value: unknown): T | undefined {
-  return typeof value === 'string' ? values[value.toLowerCase()] : undefined
 }
 
 function dashValue(value: unknown): number[] | undefined {
@@ -67,13 +44,13 @@ function toStroke(value: StrokeValue): Stroke {
     opacity: typeof value.opacity === 'number' ? value.opacity : color.a,
     visible: value.visible ?? true,
     weight: value.weight ?? 1,
-    align: enumValue(ALIGN_VALUES, align) ?? 'INSIDE'
+    align: STROKE_ALIGN.parse(align) ?? 'INSIDE'
   }
   const pattern = dashValue(dash ?? value.dashPattern)
   if (pattern) stroke.dashPattern = pattern
-  const strokeCap = enumValue(CAP_VALUES, cap)
+  const strokeCap = STROKE_CAP.parse(cap)
   if (strokeCap) stroke.cap = strokeCap
-  const strokeJoin = enumValue(JOIN_VALUES, join)
+  const strokeJoin = STROKE_JOIN.parse(join)
   if (strokeJoin) stroke.join = strokeJoin
   return copyStroke(stroke)
 }
@@ -107,9 +84,9 @@ function applyStrokeWeights(value: unknown, o: Partial<SceneNode>): void {
 export function applyStrokeOverrides(props: Record<string, unknown>, o: Partial<SceneNode>): void {
   applyStrokeWeights(props.strokeWeights, o)
   // Node-level cap and join, which strokes without their own use.
-  const nodeCap = enumValue(CAP_VALUES, props.strokeCap)
+  const nodeCap = STROKE_CAP.parse(props.strokeCap)
   if (nodeCap) o.strokeCap = nodeCap
-  const nodeJoin = enumValue(JOIN_VALUES, props.strokeJoin)
+  const nodeJoin = STROKE_JOIN.parse(props.strokeJoin)
   if (nodeJoin) o.strokeJoin = nodeJoin
   // The node's own dash pattern, separate from the stroke-local dash `strokeDash` sets.
   const nodeDash = dashValue(props.dashPattern)

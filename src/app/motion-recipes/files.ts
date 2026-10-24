@@ -1,4 +1,4 @@
-import { MOTION_RECIPE_LIBRARY_LIMITS } from '@open-pencil/scene-graph'
+import { MOTION_RECIPE_LIBRARY_LIMITS } from '@open-pencil/scene-graph/motion'
 
 import {
   chooseTauriMotionLibraryFile,

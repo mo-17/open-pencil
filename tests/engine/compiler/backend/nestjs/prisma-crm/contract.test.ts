@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 
 import { emitPrismaCRMContract } from '#compiler/backend/nestjs/prisma-crm/contract'
 import { emitNestJSSchema } from '#compiler/backend/nestjs/schema'
-import { nestJSConstraintName } from '#compiler/backend/nestjs/schema-names'
+import { nestJSConstraintName } from '#compiler/backend/nestjs/schema/names'
 
 import { prismaCRMApplication } from './helpers'
 

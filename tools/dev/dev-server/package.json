@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "browser": "bun src/browser.ts",
     "test": "bun test tests"
   }
 }

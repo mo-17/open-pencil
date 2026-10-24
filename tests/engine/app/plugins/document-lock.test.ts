@@ -4,11 +4,9 @@ import {
   createMapModuleFrameOverrides,
   createSlideMenuModuleFrameOverrides
 } from '@open-pencil/core/plugins'
-import {
-  PLUGIN_DOCUMENT_LOCK_LIMITS,
-  readModuleInstance,
-  SceneGraph
-} from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
+import { PLUGIN_DOCUMENT_LOCK_LIMITS } from '@open-pencil/scene-graph/plugin-lock'
 
 import {
   APP_PLUGIN_DOCUMENT_DATA_ID,

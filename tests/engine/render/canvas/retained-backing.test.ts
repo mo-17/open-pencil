@@ -2,7 +2,8 @@ import { expect, mock, spyOn, test } from 'bun:test'
 
 import type { Canvas, Image as CKImage, ImageInfo, Paint, SkPicture, Surface } from 'canvaskit-wasm'
 
-import { getAbsolutePositionFull, SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { getAbsolutePositionFull } from '@open-pencil/scene-graph/coordinate'
 
 import { DEFAULT_CANVAS_PERFORMANCE_MODE } from '#core/canvas'
 import type { SkiaRenderer } from '#core/canvas/renderer'

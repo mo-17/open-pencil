@@ -1,7 +1,7 @@
 import type { createRendererFromJSON } from 'shaders/core'
 
-import type { Editor } from '@open-pencil/core/editor'
-import type { ShaderPreset } from '@open-pencil/scene-graph'
+import type { Editor } from '@open-pencil/core'
+import type { ShaderPreset } from '@open-pencil/scene-graph/shaders'
 
 import { shaderContentPreset } from '#vue/canvas/surface/shader/content'
 

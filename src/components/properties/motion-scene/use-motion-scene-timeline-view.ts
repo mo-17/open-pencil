@@ -1,13 +1,13 @@
 import { computed, inject, provide, reactive, ref, type InjectionKey } from 'vue'
 
-import { colorToCSS } from '@open-pencil/core/color'
 import type { MotionScenePlanIssue } from '@open-pencil/motion'
+import { colorToCSS } from '@open-pencil/scene-graph/color'
 import {
   MOTION_LIMITS,
   type MotionSceneCue,
   type MotionSceneMarker,
   type MotionSceneTrigger
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import { useCollabInjected } from '@/app/collab/context'

@@ -14,7 +14,11 @@ test('all committed app, integration and package contract suites are assigned ex
     'packages/*/tests/**/*.test.ts'
   ]) {
     for await (const path of new Bun.Glob(pattern).scan({ cwd: root })) {
-      if (!['packages/harness/', 'packages/feedback/'].some((suite) => path.startsWith(suite)))
+      if (
+        !['packages/harness/', 'packages/feedback/', 'packages/cloud/'].some((suite) =>
+          path.startsWith(suite)
+        )
+      )
         expected.push(path)
     }
   }

@@ -1,9 +1,5 @@
-import {
-  contentShader,
-  withoutContentShader,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { contentShader, withoutContentShader } from '@open-pencil/scene-graph/shaders'
 
 import type { SkiaRenderer } from '#core/canvas'
 import type { EditorContext } from '#core/editor/types'

@@ -9,7 +9,7 @@ import {
 } from '../validation-helpers'
 import { validateCommandReferences, type CommandReferences } from './references'
 import { commandDefinition } from './shape'
-import { commandError } from './shape-values'
+import { commandError } from './shape/values'
 import { BACKEND_COMMAND_IR_VERSION, type BackendCommandIRV1 } from './types'
 
 function routeOverlap(command: string, resource: string): boolean {

@@ -1,10 +1,11 @@
 import { expect, test } from 'bun:test'
 
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import { resolvePaginationModule } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { validateExpression } from '@open-pencil/lowcode'
-import { readModuleInstance } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 
 import { getComponentTemplates } from '@/app/lowcode/component-templates'
 

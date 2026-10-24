@@ -82,6 +82,15 @@
       "licenseId": "OFL-1.1",
       "copyright": "(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.",
       "upstreamLicenseUrl": "https://github.com/notofonts/noto-cjk/blob/main/Sans/LICENSE"
+    },
+    {
+      "family": "OpenPencil Emoji Metrics",
+      "style": "Regular",
+      "assetPath": "/OpenPencilEmojiMetrics-Regular.ttf",
+      "sha256": "cc2da572f02b8a2031f6627b7b28f348447bd2dd9c060a65b76742db5759b356",
+      "licenseId": "OFL-1.1",
+      "copyright": "Copyright 2021 Google Inc. All Rights Reserved. Derived from Noto Color Emoji: metrics only.",
+      "upstreamLicenseUrl": "https://github.com/google/fonts/blob/142c8963e7606b510c93a644c82a4c4cdeae6ef9/ofl/notocoloremoji/OFL.txt"
     }
   ]
 }

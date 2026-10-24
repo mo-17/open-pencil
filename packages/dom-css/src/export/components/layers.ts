@@ -5,8 +5,8 @@ import type { StateElement, StateNode, StateStyles } from '#dom-css/behaviours/s
 import type { DesignDocument, DesignElement, DesignNode } from '#dom-css/types'
 import { zip } from 'es-toolkit/array'
 
-import { assertShaderFrames } from '@open-pencil/scene-graph'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { assertShaderFrames } from '@open-pencil/scene-graph/shaders'
 
 import { extractImageAssets, type ExportHTMLFile } from '../bundle'
 import { serializedElements, serializeHTML } from '../html'

@@ -8,7 +8,10 @@ import {
   type MarketplaceSnapshotPayloadV1,
   type VerifiedMarketplaceSnapshot
 } from '@open-pencil/plugin-contracts'
-import { digestCanonicalManifest, exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import {
+  digestCanonicalManifest,
+  exportEd25519PublicKeyPem
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   canonicalizeMarketplaceSourceConfig,

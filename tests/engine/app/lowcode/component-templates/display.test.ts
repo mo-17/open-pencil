@@ -1,14 +1,15 @@
 import { expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import {
   AVATAR_MODULE_DEFINITION,
   BADGE_MODULE_DEFINITION,
   TIMELINE_MODULE_DEFINITION,
   TIMELINE_ITEM_FIELDS
 } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 
 import { feedbackPropertyVisible } from '@/app/lowcode/feedback-controls/properties'
 import { localizedAppPluginModulePropertyText } from '@/app/plugins/localization'

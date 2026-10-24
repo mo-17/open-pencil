@@ -4,7 +4,7 @@ import {
   quoteIdentifier,
   quoteLiteral,
   atomicPostgresType
-} from '#compiler/backend/supabase/v2/sql-primitives'
+} from '#compiler/backend/supabase/v2/sql/primitives'
 
 import type { BackendApplicationSpecV2, DataFieldIR } from '@open-pencil/lowcode/backend'
 

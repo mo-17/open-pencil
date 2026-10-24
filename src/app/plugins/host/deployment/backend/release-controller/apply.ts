@@ -13,7 +13,7 @@ import type {
   BackendHostReleasePreparedApply,
   BackendHostReleaseReconciler,
   BackendHostReleaseReviewInput
-} from '../release-controller'
+} from '../release/controller'
 import {
   BACKEND_RELEASE_DISPATCH_LEASE_MS,
   BackendHostReleaseUnresolvedScopeError,
@@ -21,7 +21,7 @@ import {
   type BackendHostReleaseDispatchClaimResult,
   type BackendHostReleaseDispatchJournal,
   type BackendHostReleaseDispatchJournalRecord
-} from '../release-journal'
+} from '../release/journal'
 import {
   exactApplySucceeded,
   claimBackendReleaseDispatch,

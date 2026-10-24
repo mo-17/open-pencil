@@ -6,7 +6,7 @@ import * as v from 'valibot'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRElement } from '@open-pencil/compiler/ir/types'
-import type { MotionEasing, MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionEasing, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

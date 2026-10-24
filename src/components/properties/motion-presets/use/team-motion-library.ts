@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 
-import type { TeamMotionLibraryEntry } from '@open-pencil/scene-graph'
+import type { TeamMotionLibraryEntry } from '@open-pencil/scene-graph/motion'
 import { useI18n, useSelectionState } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

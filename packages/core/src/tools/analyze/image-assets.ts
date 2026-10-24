@@ -1,12 +1,10 @@
+import type { Fill, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   IMAGE_INSPECTION_LIMITS,
   inspectImageBytes,
-  type Fill,
   type ImageByteInspection,
-  type ImageDimensions,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type ImageDimensions
+} from '@open-pencil/scene-graph/image-inspection'
 
 import { defineTool } from '#core/tools/schema'
 

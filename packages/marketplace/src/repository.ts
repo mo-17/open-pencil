@@ -3,7 +3,7 @@ import {
   canonicalManifestJSON,
   importEd25519PublicKeyPem,
   parseSha256Base64URL
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   appendMarketplaceAuditEvent,

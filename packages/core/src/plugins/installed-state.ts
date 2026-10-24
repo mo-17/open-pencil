@@ -13,7 +13,7 @@ import {
   parseBoundedManifestArray as array,
   parseExactManifestRecord as record,
   stableSemverParts
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 export const PLUGIN_INSTALLED_STATE_VERSION = 1 as const
 export const PLUGIN_INSTALLED_HISTORY_LIMIT = 8

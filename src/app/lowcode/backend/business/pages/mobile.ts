@@ -3,7 +3,7 @@ import type { ActionDef, SceneNode } from '@open-pencil/scene-graph'
 import { businessLabel, type BusinessTemplateEditor } from '../types'
 import { businessMarkerData, readBusinessPageMarker } from './markers'
 import type { BusinessNavigationAddition } from './navigation'
-import { updateBusinessNavigationNode } from './navigation-history'
+import { updateBusinessNavigationNode } from './navigation/history'
 
 /** Appending a module also appends choices to generated mobile navigation, preserving authored options. */
 export function appendBusinessMobileNavigation(

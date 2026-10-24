@@ -1,6 +1,5 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
 import { parseExpression } from '@open-pencil/lowcode'
 
 import { assetManagementDefinition } from '@/app/lowcode/backend/business/definitions/assets'
@@ -13,7 +12,10 @@ import {
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 import type { BusinessActionWhen } from '@/app/lowcode/backend/business/types'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+
+afterAll(disposeOwnedEditors)
 
 const application = () =>
   createAssetsApplication('asset-pages', {
@@ -39,7 +41,7 @@ function action(id: string) {
 
 describe('asset management page definition', () => {
   test('gates handover entry and submission while retaining form state and receipt review', () => {
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const plan = prepareBusinessModulePages(editor, application(), 'asset-management', {
       locale: 'en'
     })
@@ -205,7 +207,7 @@ describe('asset management page definition', () => {
 
   for (const locale of ['en', 'zh-CN'])
     test(`renders ${locale} seven-route asset application with strict expressions`, () => {
-      const editor = createEditor()
+      const editor = createOwnedEditor()
       const plan = prepareBusinessModulePages(editor, application(), 'asset-management', { locale })
       const result = editor.undo.runBatch('Assets fixture', () =>
         renderBusinessModulePages(editor, plan)

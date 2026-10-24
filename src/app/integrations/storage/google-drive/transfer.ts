@@ -1,4 +1,4 @@
-import { defaultSleep, discard, retryDelay } from './client-helpers'
+import { defaultSleep, discard, retryDelay } from './client/helpers'
 import { GoogleDriveError, isAbortError, isRetryableStatus, throwIfAborted } from './errors'
 import {
   GOOGLE_DRIVE_MAX_UPLOAD_CHUNK_BYTES,

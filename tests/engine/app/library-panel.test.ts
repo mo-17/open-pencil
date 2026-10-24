@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { SceneGraph } from '@open-pencil/scene-graph'
 import {
   importLibraryComponent,
   publishLibraryComponent,
-  SceneGraph,
   type LibraryManifest
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/libraries'
 
 import { libraryPanelRows, parseLibraryManifestText } from '@/app/lowcode/libraries'
 

@@ -1,3 +1,5 @@
+import { toolNumber } from './number'
+export { toolNumber } from './number'
 /**
  * Tool definition schema.
  *
@@ -271,4 +273,27 @@ export function nodeSummary(node: FigmaNodeProxy): {
   type: string
 } {
   return { id: node.id, name: node.name, type: node.type }
+}
+
+export const nodeIdInputSchema = v.pipe(v.string(), v.description('Node ID'))
+export const nodeInputSchema = v.strictObject({ id: nodeIdInputSchema })
+export const nodeComparisonInputSchema = v.strictObject({
+  from: v.pipe(v.string(), v.description('Source node ID')),
+  to: v.pipe(v.string(), v.description('Target node ID'))
+})
+
+export function nodeTraversalInput(depthDescription: string) {
+  return v.strictObject({
+    id: nodeIdInputSchema,
+    depth: v.optional(toolNumber(v.pipe(v.number(), v.description(depthDescription))))
+  })
+}
+export const positionInputs = {
+  x: toolNumber(v.pipe(v.number(), v.description('X position in the parent, or on the page'))),
+  y: toolNumber(v.pipe(v.number(), v.description('Y position in the parent, or on the page')))
+}
+
+export const optionalPositionInputs = {
+  x: v.optional(toolNumber(v.pipe(v.number(), v.description('X position')))),
+  y: v.optional(toolNumber(v.pipe(v.number(), v.description('Y position'))))
 }

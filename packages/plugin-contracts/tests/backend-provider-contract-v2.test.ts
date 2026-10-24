@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { parsePluginBackendProviderContribution } from '../src/backend/contract'
 import {
@@ -10,7 +10,7 @@ import {
   parsePluginBackendProviderContributionV2,
   parseVersionedPluginBackendProviderContribution,
   type PluginBackendProviderContributionV2
-} from '../src/backend/contract-v2'
+} from '../src/backend/contract/v2'
 import { pluginBackendProviderContribution } from './helpers'
 
 function providerV2(): PluginBackendProviderContributionV2 {

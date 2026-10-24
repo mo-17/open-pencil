@@ -1,6 +1,7 @@
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createVRTourModuleInstance } from '@open-pencil/core/plugins'
-import type { BindingExpr, ModuleInstanceV1 } from '@open-pencil/scene-graph'
+import type { BindingExpr } from '@open-pencil/scene-graph'
+import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

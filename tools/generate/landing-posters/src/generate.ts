@@ -1,9 +1,10 @@
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { capturePosters, posterTargets } from '#landing-posters/capture'
+import { capturePosters } from '#landing-posters/capture'
 import { landingPosterFingerprint } from '#landing-posters/fingerprint'
+import { parseShard, posterFiles, posterTargets, shardTargets } from '#landing-posters/targets'
 
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools/workspace'
 
@@ -12,10 +13,25 @@ const DIST = 'packages/docs/.vitepress/dist'
 const CACHE = '.cache'
 const POSTERS = 'landing-posters'
 
+const exists = (path: string) =>
+  stat(path).then(
+    () => true,
+    () => false
+  )
+
+function argumentAfter(flag: string): string | null {
+  const position = process.argv.indexOf(flag)
+  return position === -1 ? null : (process.argv[position + 1] ?? '')
+}
+
 /**
  * Adds stage stills to a production docs build. The build names the fingerprint in each landing
  * page's data; this captures the stills from that build unless the cache already holds them for
  * the fingerprint, then copies them into the build. `--force` captures again.
+ *
+ * CI spreads the capture over runners: `--shard 2/4` captures only that part of the pages into
+ * the cache, and `--assemble`, run once the parts are gathered in the cache, checks that every
+ * still is there before copying them into the build.
  */
 async function main(): Promise<void> {
   const root = await resolveWorkspaceRoot(fileURLToPath(import.meta.url))
@@ -32,16 +48,49 @@ async function main(): Promise<void> {
   const cacheRoot = join(root, CACHE)
   const cached = join(cacheRoot, POSTERS, fingerprint)
   const complete = `${cached}.complete`
+  const targets = posterTargets(fingerprint, process.env.DOCS_LOCALES)
+
   const captureIdentity = `${JSON.stringify(posterTargets(fingerprint, process.env.DOCS_LOCALES))}\n`
   const previousIdentity = await readFile(complete, 'utf8').catch((error: unknown) => {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null
     throw error
   })
-  if (process.argv.includes('--force') || previousIdentity !== captureIdentity) {
+
+  const shard = argumentAfter('--shard')
+  if (shard !== null) {
+    const part = shardTargets(targets, parseShard(shard))
+    await mkdir(cacheRoot, { recursive: true })
+    await capturePosters({ dist, out: cacheRoot, targets: part })
+    console.log(`landing posters ${fingerprint}: shard ${shard} captured ${part.length} pages`)
+    return
+  }
+
+  if (process.argv.includes('--assemble')) {
+    // Recapturing here would delete the gathered stills and redo every page on one runner.
+    if (process.argv.includes('--force'))
+      throw new Error('--force cannot be combined with --assemble')
+    const files = targets.flatMap(posterFiles)
+    const missing = (
+      await Promise.all(
+        files.map(async (file) => ((await exists(join(cacheRoot, file))) ? [] : [file]))
+      )
+    ).flat()
+    if (missing.length > 0) {
+      throw new Error(
+        `${missing.length} of ${files.length} landing posters are missing, first ${missing[0]}`
+      )
+    }
+    await writeFile(complete, captureIdentity)
+  }
+
+  if (
+    !process.argv.includes('--assemble') &&
+    (process.argv.includes('--force') || previousIdentity !== captureIdentity)
+  ) {
     // Stills of older sources are never served again.
     await rm(join(cacheRoot, POSTERS), { recursive: true, force: true })
     await mkdir(cacheRoot, { recursive: true })
-    await capturePosters({ dist, out: cacheRoot, fingerprint })
+    await capturePosters({ dist, out: cacheRoot, targets })
     await writeFile(complete, captureIdentity)
   }
   await cp(cached, join(dist, POSTERS, fingerprint), { recursive: true })

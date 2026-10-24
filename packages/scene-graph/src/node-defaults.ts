@@ -4,7 +4,7 @@ import {
   DEFAULT_STROKE_MITER_LIMIT,
   DEFAULT_STROKE_WEIGHT
 } from './constants'
-import { createInstanceOverrideState } from './instance-overrides'
+import { createInstanceOverrideState } from './instances/overrides'
 import type { Color } from './primitives'
 import type { Fill, NodeType, SceneNode, SourceMetadata, Stroke } from './types'
 
@@ -192,6 +192,11 @@ export function createDefaultNode(
     minHeight: null,
     maxHeight: null,
     targetAspectRatio: null,
+    connectorStart: null,
+    connectorEnd: null,
+    connectorLineType: 'ELBOWED',
+    connectorStartCap: 'ROUND',
+    connectorEndCap: 'ARROW_LINES',
     isMask: false,
     maskType: 'ALPHA',
     maskIsOutline: false,
@@ -208,6 +213,9 @@ export function createDefaultNode(
     autoRename: true,
     pointCount: 5,
     starInnerRadius: 0.38,
+    shapeWithTextType: 'SQUARE',
+    shapeUserHeight: 0,
+    shapeTruncates: false,
     componentId: null,
     instanceOverrides: createInstanceOverrideState(),
     overrides: {},
@@ -238,6 +246,7 @@ export function createDefaultNode(
     componentScale: 1,
     variableModes: {},
     exportSettings: [],
+    status: null,
     pluginData: [],
     pluginRelaunchData: [],
     internalOnly: false,
@@ -369,6 +378,15 @@ function interactiveDefaults(type: NodeType): Partial<SceneNode> {
 export const FITTED_CONTAINER_TYPES: ReadonlySet<NodeType> = new Set<NodeType>([
   'GROUP',
   'BOOLEAN_OPERATION'
+])
+
+/** Layers whose stroke can take a weight per side, as Figma's `strokeTopWeight` and its siblings. */
+export const SIDE_STROKE_TYPES: ReadonlySet<NodeType> = new Set<NodeType>([
+  'RECTANGLE',
+  'FRAME',
+  'COMPONENT',
+  'COMPONENT_SET',
+  'INSTANCE'
 ])
 
 export const CONTAINER_TYPES = new Set<NodeType>([

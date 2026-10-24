@@ -3,7 +3,7 @@ import {
   BACKEND_BACKFILL_EXECUTION_V2_MAX_RECEIPTS,
   isWellFormedBackendText
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import { SUPABASE_BACKFILL_RECEIPT_ZERO_CAS_PARAMETER_ORDER } from '@/app/plugins/host/deployment/supabase/backfill/receipt/zero/cas/review'
 

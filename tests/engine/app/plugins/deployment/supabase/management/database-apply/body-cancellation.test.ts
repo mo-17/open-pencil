@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from 'bun:test'
 
-import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release-journal'
+import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release/journal'
 import {
   createSupabaseManagementDatabaseApplyTransport,
   SUPABASE_MANAGEMENT_DATABASE_APPLY_LIMITS,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { prepareMotionScenePlan, samplePreparedMotionScenePlan } from '@open-pencil/motion'
-import type { MotionSceneSpec, MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionSceneSpec, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from './helpers'
 

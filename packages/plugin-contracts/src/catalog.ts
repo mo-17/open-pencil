@@ -1,3 +1,4 @@
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   assertEd25519PublicKey,
   canonicalManifestValue,
@@ -8,10 +9,9 @@ import {
   parseSignedManifestIntegrity,
   parseStableSemver,
   satisfiesStableEngineRange,
-  validateModuleIdentity,
   verifySignedManifestIntegrity,
   type SignedManifestIntegrity
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   PluginTrustError,

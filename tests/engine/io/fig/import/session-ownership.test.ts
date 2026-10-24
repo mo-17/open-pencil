@@ -6,7 +6,7 @@ import { compact } from 'es-toolkit'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
 import { createComponentSyncScheduler } from '#core/editor/component-sync'
-import { restoreDocumentFromSnapshot, snapshotDocument } from '#core/editor/history/snapshot'
+import { restoreDocumentFromSnapshot, snapshotDocument } from '#core/editor/history/snapshot/page'
 import { createDefaultEditorState } from '#core/editor/state'
 import {
   createFigPopulationWorker,
@@ -604,7 +604,7 @@ describe('FIG session ownership', () => {
     const archive = new Uint8Array([1, 2, 3])
     registerOriginalArchiveRequest(graph, async () => archive)
 
-    computeAllLayouts(graph, frame.id)
+    graph.applyDerivedLayoutDuring(() => computeAllLayouts(graph, frame.id))
 
     expect(child.x).toBe(10)
     await expect(requestOriginalArchive(graph)).resolves.toBe(archive)
@@ -652,7 +652,7 @@ describe('FIG session ownership', () => {
       }
     })
 
-    computeAllLayouts(graph, frame.id)
+    graph.applyDerivedLayoutDuring(() => computeAllLayouts(graph, frame.id))
     unbind()
 
     expect(authored.x).toBe(777)

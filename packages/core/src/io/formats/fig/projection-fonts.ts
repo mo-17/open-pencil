@@ -1,8 +1,9 @@
 import { uniq } from 'es-toolkit'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { weightToStyle } from '@open-pencil/scene-graph/font-style'
 
-import { fontManager, weightToStyle } from '#core/text/fonts'
+import { fontManager } from '#core/text/fonts'
 import { fontCoversTextSync } from '#core/text/opentype'
 
 export const FIGMA_CJK_PROJECTION_FONT = 'Noto Sans SC'

@@ -1,4 +1,5 @@
-import { useCollaborationMessages, useDialogMessages } from '@open-pencil/vue'
+import { useDialogMessages } from '@open-pencil/vue'
+import { useCollaborationMessages } from '@open-pencil/vue/i18n'
 
 import { parseRoomInvite } from '@/app/collab/room/id'
 import { joinRoom } from '@/app/collab/rooms'

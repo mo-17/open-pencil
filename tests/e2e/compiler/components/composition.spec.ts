@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { withCompositionPreview } from '#tests/helpers/compiler/components/composition-browser'
+import { withCompositionPreview } from '#tests/helpers/compiler/components/composition/browser'
 
 for (const target of ['react', 'vue'] as const) {
   test(`${target} modal projects a real validated form and restores focus and draft`, async ({

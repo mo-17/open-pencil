@@ -7,11 +7,9 @@
   "text": "Text",
   "new": "Neu",
   "open": "Öffnen…",
-  "openStorageWorkspace": "Speicher-Arbeitsbereich öffnen…",
   "openTour": "Rundgang öffnen",
   "save": "Speichern",
   "saveAs": "Speichern unter…",
-  "saveToStorage": "Im Speicher-Arbeitsbereich speichern…",
   "exportSelection": "Auswahl exportieren…",
   "autosave": "Automatisch in Datei speichern",
   "copy": "Kopieren",
@@ -94,5 +92,13 @@
   "exportMpxProject": "Mpx-Projekt exportieren…",
   "resetToOrigin": "Zeichenflächenursprung (0, 0) oben links positionieren",
   "clipboardToolkit": "Zwischenablage-Werkzeuge",
-  "applicationRuntimeGuide": "Application-Runtime-Handbuch"
+  "applicationRuntimeGuide": "Application-Runtime-Handbuch",
+  "copyProperties": "Eigenschaften kopieren",
+  "pasteProperties": "Eigenschaften einfügen",
+  "browseFiles": "Dateien durchsuchen…",
+  "saveTo": "Speichern in…",
+  "showVersionHistory": "Versionsverlauf anzeigen",
+  "saveToVersionHistory": "Im Versionsverlauf speichern…",
+  "saveToStorage": "Im Speicher-Arbeitsbereich speichern…",
+  "openStorageWorkspace": "Speicher-Arbeitsbereich öffnen…"
 }

@@ -1,5 +1,5 @@
 import type { MotionSamplingSelection } from '@open-pencil/motion'
-import type { MotionSpec, MotionTrigger } from '@open-pencil/scene-graph'
+import type { MotionSpec, MotionTrigger } from '@open-pencil/scene-graph/motion'
 
 import { runMotionCleanup } from './cleanup'
 import { createDOMMotionTarget, type DOMMotionTargetOptions, type MotionStyleTarget } from './dom'

@@ -1,4 +1,4 @@
-import type { ShaderComponent, ShaderPreset } from '@open-pencil/scene-graph'
+import type { ShaderComponent, ShaderPreset } from '@open-pencil/scene-graph/shaders'
 
 /** Connect captured pixels through 4.0.4's ImageTexture and its public load notification. */
 export async function shaderContentPreset(

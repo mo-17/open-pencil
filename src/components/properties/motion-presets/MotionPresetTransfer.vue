@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
 
-import { USER_MOTION_PRESET_LIMITS, type MotionPresetMergePolicy } from '@open-pencil/scene-graph'
+import {
+  USER_MOTION_PRESET_LIMITS,
+  type MotionPresetMergePolicy
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import { isTauri } from '@/app/tauri/env'

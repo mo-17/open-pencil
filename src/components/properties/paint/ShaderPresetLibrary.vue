@@ -2,7 +2,7 @@
 import { useLocalStorage } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
-import type { ShaderPreset } from '@open-pencil/scene-graph'
+import type { ShaderPreset } from '@open-pencil/scene-graph/shaders'
 import { contentShaderFilter, useI18n } from '@open-pencil/vue'
 
 import { shaderPresetCopy } from '@/app/editor/shaders/preset-copy'

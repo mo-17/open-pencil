@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
-import { SceneGraph, readShaderPaints } from '@open-pencil/scene-graph'
+import { createEditor } from '@open-pencil/core'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { readShaderPaints } from '@open-pencil/scene-graph/shaders'
 
 import { repoPath } from '#tests/helpers/paths'
 

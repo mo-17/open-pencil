@@ -4,20 +4,17 @@ import { create as createPRNG } from 'lib0/prng'
 import * as Y from 'yjs'
 import { TestConnector, type TestYInstance } from 'yjs/testHelper'
 
+import { SceneGraph, type Fill, type GeometryPath, type SceneNode } from '@open-pencil/scene-graph'
+import { nodeVisualBounds } from '@open-pencil/scene-graph/geometry'
 import {
   cloneMotionSpec,
   createMotionPreset,
   ensureMotionTimelineIds,
-  SceneGraph,
-  type Fill,
-  type GeometryPath,
   type MotionDriverSpecV1,
   type MotionSceneSpec,
-  type SceneNode,
   type MotionSpec,
   type PrototypeSpecV1
-} from '@open-pencil/scene-graph'
-import { nodeVisualBounds } from '@open-pencil/scene-graph/geometry'
+} from '@open-pencil/scene-graph/motion'
 import { createDefaultSourceMetadata } from '@open-pencil/scene-graph/node-defaults'
 
 import {

@@ -6,8 +6,7 @@ import {
   resolveRenderPlacement
 } from '#core/design-jsx/placement'
 import { computeAllLayoutsAsync } from '#core/layout'
-import { toolNumber } from '#core/tools/input'
-import { defineTool } from '#core/tools/schema'
+import { defineTool, toolNumber } from '#core/tools/schema'
 
 export const render = defineTool({
   name: 'render',

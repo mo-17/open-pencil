@@ -17,6 +17,8 @@ export type DocumentSourceAccess = {
   setDownloadName: (name: string | null) => void
   getStorageBinding: () => StorageDocumentBinding | null
   setStorageBinding: (binding: StorageDocumentBindingInput | null) => void
+  /** Whether saving writes to an existing authorized source. */
+  hasWritableSource: () => boolean
   setSourceIdentity: (identity: DocumentSourceIdentity) => void
   getSourceRevision: () => number
   markSourceChanged: () => void

@@ -2,8 +2,10 @@ import { parse, type Node } from 'acorn'
 import { transform } from 'sucrase'
 
 import { REKA_ELEMENTS } from './behaviours'
+import { DESIGN_JSX_ELEMENTS } from './elements'
 import { designJSXHelpers } from './helpers'
 import * as React from './mini-react'
+import { ref as createLayerRef, type LayerRef } from './refs'
 import { designVar, defineVars } from './vars'
 
 type ASTNode = Node & Record<string, unknown>
@@ -13,9 +15,11 @@ interface SafeEvaluatedObject {
 }
 
 const MAX_SAFE_EXPRESSION_DEPTH = 128
+const MAX_SAFE_LAYER_REFS = 4096
 const RESERVED_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
 const TAG_ALIASES = new Map<string, string>([
+  ...DESIGN_JSX_ELEMENTS.map(({ name, runtimeType }): [string, string] => [name, runtimeType]),
   ['Frame', 'frame'],
   ['Text', 'text'],
   ['Span', 'text-span'],
@@ -113,11 +117,21 @@ function transformSafeInput(source: string): string {
   try {
     return transformedExpression(source)
   } catch (expressionError) {
-    try {
-      return transformedExpression(`<>${source}</>`)
-    } catch {
-      throw expressionError
+    const fragment = () => {
+      try {
+        return transformedExpression(`<>${source}</>`)
+      } catch {
+        throw expressionError
+      }
     }
+    try {
+      const code = transform(source, TRANSFORM_OPTIONS).code
+      const program = parse(code, { allowReturnOutsideFunction: true, ecmaVersion: 'latest' })
+      if (program.body.some((statement) => statement.type !== 'ExpressionStatement')) return code
+    } catch {
+      return fragment()
+    }
+    return fragment()
   }
 }
 
@@ -127,7 +141,8 @@ class SafeExpressionEvaluator {
     private readonly helpers: ReturnType<typeof designJSXHelpers> & {
       designVar: typeof designVar
       defineVars: typeof defineVars
-    }
+    },
+    private readonly layerRefs: ReadonlyMap<string, LayerRef> = new Map()
   ) {}
 
   evaluate(node: ASTNode): unknown {
@@ -137,6 +152,14 @@ class SafeExpressionEvaluator {
       switch (node.type) {
         case 'Literal':
           return literalValue(node)
+        case 'Identifier': {
+          const value = this.layerRefs.get(identifierName(node))
+          if (!value)
+            return unsafe(
+              'expression type Identifier is not allowed unless it names a declared layer ref'
+            )
+          return value
+        }
         case 'ArrayExpression':
           return this.#array(node)
         case 'ObjectExpression':
@@ -289,13 +312,44 @@ export function parseSafeDesignJSX(source: string, warnings: string[] = []): unk
     ecmaVersion: 'latest',
     sourceType: 'script'
   })
-  if (program.body.length !== 1 || program.body[0]?.type !== 'ReturnStatement') {
-    return unsafe('input must contain one JSX expression')
+  const helpers = { ...designJSXHelpers(warnings), designVar, defineVars }
+  const layerRefs = new Map<string, LayerRef>()
+  const returned = program.body.at(-1)
+  if (returned?.type !== 'ReturnStatement') return unsafe('input must return one JSX expression')
+  for (const statement of program.body.slice(0, -1)) {
+    const declaration = requireNode(statement, 'layer ref declaration')
+    if (
+      declaration.type !== 'VariableDeclaration' ||
+      declaration.kind !== 'const' ||
+      !Array.isArray(declaration.declarations) ||
+      declaration.declarations.length !== 1
+    ) {
+      return unsafe('only const layer = ref() declarations may precede JSX')
+    }
+    if (layerRefs.size >= MAX_SAFE_LAYER_REFS) return unsafe('too many layer refs')
+    const entry = requireNode(declaration.declarations[0], 'layer ref binding')
+    const name = identifierName(requireNode(entry.id, 'layer ref name'))
+    if (
+      layerRefs.has(name) ||
+      RESERVED_OBJECT_KEYS.has(name) ||
+      Object.hasOwn(helpers, name) ||
+      TAG_ALIASES.has(name) ||
+      name === '__h'
+    )
+      return unsafe('reserved or duplicate layer ref name')
+    const init = requireNode(entry.init, 'layer ref initializer')
+    if (
+      init.type !== 'CallExpression' ||
+      init.optional === true ||
+      identifierName(requireNode(init.callee, 'layer ref helper')) !== 'ref' ||
+      !Array.isArray(init.arguments) ||
+      init.arguments.length !== 0
+    ) {
+      return unsafe('layer refs must be initialized by ref() without arguments')
+    }
+    layerRefs.set(name, createLayerRef())
   }
-  const argument = (program.body[0] as ASTNode).argument
-  return new SafeExpressionEvaluator({
-    ...designJSXHelpers(warnings),
-    designVar,
-    defineVars
-  }).evaluate(requireNode(argument, 'return value'))
+  return new SafeExpressionEvaluator(helpers, layerRefs).evaluate(
+    requireNode((returned as ASTNode).argument, 'return value')
+  )
 }

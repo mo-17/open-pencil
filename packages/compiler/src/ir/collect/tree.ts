@@ -19,7 +19,6 @@ import { designTokenCSSVariableName } from '#compiler/theme-css'
 import lucideIcons from '@iconify-json/lucide/icons.json' with { type: 'json' }
 import { compact } from 'es-toolkit'
 
-import { colorToHex8 } from '@open-pencil/core/color'
 import { gradientFillCSS } from '@open-pencil/core/io'
 import { renderNodesToSVG } from '@open-pencil/core/io/formats/svg'
 import {
@@ -50,12 +49,7 @@ import {
 } from '@open-pencil/lowcode'
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 import {
-  shaderContentNode,
   isAutoLayoutMode,
-  getMotionChannels,
-  parseVariantName,
-  remapLowcodeMotionActionTargets,
-  remapMotionDriverNodeReferences,
   type Effect,
   type Fill,
   type AnalyticsConfig,
@@ -64,9 +58,14 @@ import {
   type SceneNode,
   type Stroke,
   type SupabaseConfig,
-  type WorkflowDef,
-  type BackendResourceDataSource
+  type WorkflowDef
 } from '@open-pencil/scene-graph'
+import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
+import { colorToHex8 } from '@open-pencil/scene-graph/color'
+import { remapLowcodeMotionActionTargets } from '@open-pencil/scene-graph/copy'
+import { getMotionChannels, remapMotionDriverNodeReferences } from '@open-pencil/scene-graph/motion'
+import { shaderContentNode } from '@open-pencil/scene-graph/shaders'
+import { parseVariantName } from '@open-pencil/scene-graph/variant-name'
 
 import { inputSuggestionFeatures } from '../autocomplete'
 import type { IRBackendResourceQuery } from '../backend-types'
@@ -146,7 +145,7 @@ import {
 import { collectMotionDriverNodeIds, collectNodeMotionDrivers } from './drivers'
 import { collectLayoutFields } from './layout'
 import { collectNodeMotion, type MotionLoweringCache } from './motion'
-import { collectMotionScene } from './motion-scene'
+import { collectMotionScene } from './motion/scene'
 import { collectPageViewport } from './page-viewport'
 import {
   buildPrototypeCollectIndex,

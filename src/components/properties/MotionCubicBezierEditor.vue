@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MOTION_LIMITS, type MotionCubicBezierEasing } from '@open-pencil/scene-graph'
+import { MOTION_LIMITS, type MotionCubicBezierEasing } from '@open-pencil/scene-graph/motion'
 import { CubicBezierCurve, useI18n } from '@open-pencil/vue'
 
 import NumberField from '@/components/inputs/NumberField.vue'

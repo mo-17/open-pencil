@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 
-import { USER_MOTION_PRESET_LIMITS, type UserMotionPresetCategory } from '@open-pencil/scene-graph'
+import {
+  USER_MOTION_PRESET_LIMITS,
+  type UserMotionPresetCategory
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import type { MotionPresetEditorValue } from '@/app/motion-presets/types'

@@ -5,10 +5,19 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
-    "types": ["bun"],
+    "types": [
+      "bun"
+    ],
     "paths": {
-      "#marketplace/*": ["./src/*"]
+      "#marketplace/*": [
+        "./src/*"
+      ],
+      "#tests/*": [
+        "../../tests/*"
+      ]
     }
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts"
+  ]
 }

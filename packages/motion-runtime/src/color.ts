@@ -1,4 +1,4 @@
-import type { MotionColor } from '@open-pencil/scene-graph'
+import type { MotionColor } from '@open-pencil/scene-graph/motion'
 
 function colorChannel(value: number): number {
   return Math.round(Math.min(1, Math.max(0, value)) * 255)

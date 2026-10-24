@@ -1,11 +1,10 @@
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { computeImageHash } from '@open-pencil/scene-graph/images'
 import {
-  computeImageHash,
   createShaderPaint,
   withShaderPaints,
-  type SceneGraph,
-  type SceneNode,
   type ShaderPaint
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/shaders'
 
 /** Give a mutable output its own name without changing any retained source pixels. */
 export function independentShaderImage(node: SceneNode, shader: ShaderPaint) {

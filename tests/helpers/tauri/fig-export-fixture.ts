@@ -39,7 +39,8 @@ mockIPC((cmd, args) => {
 
   const reader = new PayloadReader(args)
   if (new TextDecoder().decode(reader.bytes(8)) !== 'OPFIGIPC') throw new Error('Invalid magic')
-  if (reader.u32() !== 1) throw new Error('Invalid envelope version')
+  const envelope = reader.u32()
+  if (envelope !== 1 && envelope !== 2) throw new Error('Invalid envelope version')
   if (reader.u32() !== 1) throw new Error('Expected fig-kiwi version flag')
   if (reader.u32() !== 77) throw new Error('Expected custom fig-kiwi version')
   const schemaLength = reader.u32()
@@ -47,6 +48,7 @@ mockIPC((cmd, args) => {
   const thumbnailLength = reader.u32()
   const metaLength = reader.u32()
   const imageCount = reader.u32()
+  if (envelope === 2) reader.u32()
   if (schemaLength === 0) throw new Error('schemaDeflated is empty')
   if (kiwiLength === 0) throw new Error('kiwiData is empty')
   if (thumbnailLength === 0) throw new Error('thumbnailPng is empty')

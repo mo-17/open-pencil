@@ -10,7 +10,8 @@ import {
   planMotionFrames,
   type MotionFrameRenderRequest
 } from '@open-pencil/core/io'
-import { SceneGraph, type MotionSpec } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { generatedEffect } from '#tests/helpers/generated-effect'

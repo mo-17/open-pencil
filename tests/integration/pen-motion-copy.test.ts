@@ -6,7 +6,7 @@ import { join } from 'node:path'
 
 import { parsePenFile, writePenFile } from '@open-pencil/pen'
 
-import { advancedMotionSpec } from '#tests/helpers/motion-v3-advanced'
+import { advancedMotionSpec } from '#tests/helpers/motion/v3-advanced'
 import { repoPath } from '#tests/helpers/paths'
 
 test('an actual PEN fixture writes Motion to a unique copy and rejects geometry before creating output', () => {

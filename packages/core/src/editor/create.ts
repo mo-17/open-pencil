@@ -1,6 +1,5 @@
 import type { CanvasKit } from 'canvaskit-wasm'
-import { createNanoEvents } from 'nanoevents'
-import type { Emitter } from 'nanoevents'
+import { createNanoEvents, type Emitter } from 'nanoevents'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { UndoManager } from '@open-pencil/scene-graph/undo'
@@ -31,30 +30,42 @@ import { createLintFixBridge } from './bridges/lint'
 import { createStructureBridge } from './bridges/structure'
 import { createUndoBridge } from './bridges/undo'
 import { createClipboardActions } from './clipboard'
+import { createClipboardPropertiesActions } from './clipboard/paste/properties'
 import { createColorSpaceActions } from './color-space'
 import { createComponentSyncScheduler } from './component-sync'
 import { createComponentActions } from './components'
+import { createConnectorDrawActions, createConnectorEndpointActions } from './connectors/draw'
+import { createConnectorRouting } from './connectors/routing'
+import { createConnectorStyleActions } from './connectors/style'
 import { createContentEditActions } from './content-edit'
 import { createDesignTokenActions } from './design-tokens'
+import { createDocumentSettingsActions } from './document-settings'
+import { createFigCompressionActions } from './fig-compression'
 import { createGraphEventSubscription } from './graph-events'
 import { createGraphReadActions } from './graph-reads'
 import { createGuideActions } from './guides'
 import { createIconActions } from './icons'
 import { createDesignIssueActions } from './issues'
+import { createLineEndActions } from './line-ends'
 import { createMotionPreviewActions } from './motion-preview'
 import { createNodeActions } from './nodes'
 import { createPageActions } from './pages'
 import { createPlayActions } from './play/actions'
+import { createReadOnlyActions, guardReadOnly, guardUndo, READ_ONLY_TOOLS } from './read-only'
 import { createSelectionActions } from './selection'
 import { createShaderActions } from './shaders/actions'
 import { createShaderFrames } from './shaders/frames'
 import { createShapeActions } from './shapes'
+import { createShapeWithTextActions } from './shapes/with-text'
 import { createDefaultEditorState } from './state'
+import { createStatusActions } from './statuses'
+import { createStickyActions } from './stickies'
 import { createStructureActions } from './structure'
 import { createTabsPreviewActions } from './tabs-preview'
 import { createTextActions } from './text'
 import { createPendingTextLayout } from './text/pending-layout'
 import { createTextSelectionStyle } from './text/selection-style'
+import { createGeneratedTextActions } from './text/typeface'
 import type {
   EditorContext,
   EditorEventName,
@@ -261,10 +272,14 @@ export function createEditor(options: EditorOptions = {}) {
   }
 
   function setActiveTool(tool: EditorState['activeTool']) {
+    if (state.readOnly && !READ_ONLY_TOOLS.has(tool)) return
     const previous = state.activeTool
     state.activeTool = tool
     if (tool !== 'SELECT') state.measurementMode = 'off'
-    if (previous !== tool) emitEditorEvent('tool:changed', tool, previous)
+    if (previous === tool) return
+    // Guides the pen showed for its next point do not belong to the next tool.
+    if (previous === 'PEN') state.snapGuides = []
+    emitEditorEvent('tool:changed', tool, previous)
   }
 
   const graphReads = createGraphReadActions(() => _graph)
@@ -309,6 +324,7 @@ export function createEditor(options: EditorOptions = {}) {
     resolveFigmaClipboardImages: options.resolveFigmaClipboardImages ?? null,
     getViewportSize: _getViewportSize,
     prefersReducedMotion: _prefersReducedMotion,
+    getUserName: () => options.getUserName?.() ?? '',
     icons: options.icons ?? iconify,
     getCk: () => _ck,
     getRenderer: () => _renderer,
@@ -333,7 +349,19 @@ export function createEditor(options: EditorOptions = {}) {
   // Assemble domain modules
   const viewport = createViewportActions(ctx)
   const designIssues = createDesignIssueActions(ctx)
-  const shapes = createShapeActions(ctx)
+  const structure = createStructureActions(ctx)
+  const components = createComponentActions(ctx)
+  const clipboard = createClipboardActions(ctx)
+  const colorSpace = createColorSpaceActions(ctx)
+  const documentSettings = createDocumentSettingsActions(ctx)
+  const undoActions = createUndoActions(ctx)
+  const nodes = createNodeActions(ctx)
+  const shapes = createShapeActions(ctx, nodes.updateNodeWithUndo)
+  const clipboardProperties = createClipboardPropertiesActions(
+    ctx,
+    nodes.updateNodeWithUndo,
+    clipboard.loadFontsForNodes
+  )
   const text = createTextActions(ctx)
   const contentEdit = createContentEditActions(ctx, (preserveDrafts) => {
     if (!preserveDrafts) _textEditor?.stop()
@@ -349,12 +377,6 @@ export function createEditor(options: EditorOptions = {}) {
   const shaderFrames = createShaderFrames(ctx, options)
   const { cancelPendingSwitch, ...pages } = createPageActions(ctx, shaderFrames)
   const guides = createGuideActions(ctx)
-  const structure = createStructureActions(ctx)
-  const components = createComponentActions(ctx)
-  const clipboard = createClipboardActions(ctx)
-  const colorSpace = createColorSpaceActions(ctx)
-  const undoActions = createUndoActions(ctx)
-  const nodes = createNodeActions(ctx)
   const motionPreview = createMotionPreviewActions(ctx)
   const clearPreviewForTarget = (nodeId: string) => {
     if (motionPreview.hasMotionPreview(nodeId)) motionPreview.stopMotionPreview()
@@ -373,6 +395,20 @@ export function createEditor(options: EditorOptions = {}) {
   const designTokens = createDesignTokenActions(ctx, variables, nodes)
   const vectorize = createVectorizeActions(ctx)
   const icons = createIconActions(ctx)
+  const stickies = createStickyActions(ctx)
+  const shapesWithText = createShapeWithTextActions(ctx)
+  const generatedText = createGeneratedTextActions(ctx)
+  const statuses = createStatusActions(ctx)
+  const figCompression = createFigCompressionActions(ctx)
+  createConnectorRouting(ctx)
+  const connectorDrawing = createConnectorDrawActions(ctx)
+  const connectorEndpoints = createConnectorEndpointActions(
+    ctx,
+    nodes.beginNodePreview,
+    clipboard.deleteNodes
+  )
+  const connectorStyles = createConnectorStyleActions(ctx)
+  const lineEnds = createLineEndActions(ctx, nodes.beginNodePreview)
   const shaders = createShaderActions(ctx, nodes)
   const alignment = createAlignmentActions(ctx)
   const preview = createPlayActions(ctx)
@@ -383,6 +419,14 @@ export function createEditor(options: EditorOptions = {}) {
   const undoBridge = createUndoBridge(undoActions, selection, nodes.flushNudge)
   const lintFixBridge = createLintFixBridge(ctx, nodes, structure, clipboard)
   const textSelectionStyle = createTextSelectionStyle(ctx, text.runTextEditStep)
+  const readOnly = createReadOnlyActions(ctx, () => {
+    nodes.flushNudge()
+    nodes.cancelNodePreviews()
+    if (state.editingTextId) text.commitTextEdit()
+    shapes.penCancel()
+    shapes.pencilCancel()
+    state.gradientEdit = null
+  })
 
   // The edited text follows changes made outside the editor, such as a panel field being
   // dragged, so its caret and selection move with the text instead of after the change.
@@ -471,7 +515,7 @@ export function createEditor(options: EditorOptions = {}) {
     releaseOriginalFigArchive(graph)
   }
 
-  return {
+  const editor = {
     get graph() {
       return _graph
     },
@@ -484,7 +528,7 @@ export function createEditor(options: EditorOptions = {}) {
     get textEditor() {
       return _textEditor
     },
-    undo,
+    undo: guardUndo(undo, () => state.readOnly),
     state,
 
     // Graph reads
@@ -551,6 +595,17 @@ export function createEditor(options: EditorOptions = {}) {
     // Bitmap-to-vector replacement
     ...vectorize,
     ...icons,
+    ...stickies,
+    ...shapesWithText,
+    ...generatedText,
+    statusWorkflow: statuses.statusWorkflow,
+    getShownStatus: statuses.getShownStatus,
+    setStatus: statuses.setStatus,
+    setStatusWorkflow: statuses.setStatusWorkflow,
+    ...connectorDrawing,
+    ...connectorEndpoints,
+    ...lineEnds,
+    ...connectorStyles,
     ...shaders,
     ...shaderFrames,
 
@@ -579,9 +634,16 @@ export function createEditor(options: EditorOptions = {}) {
     redoAction: () => text.runTextEditStep(undoBridge.redoAction),
 
     setDocumentColorSpace: colorSpace.setDocumentColorSpace,
+    updateEnabledLibraries: documentSettings.updateEnabledLibraries,
+    refreshDocumentSettings: documentSettings.refreshDocumentSettings,
+    figCompression: figCompression.figCompression,
+    setFigCompression: figCompression.setFigCompression,
 
     // Clipboard — bridge functions that need selectedNodes
     ...clipboardBridge,
+
+    // Paste properties: the look of a copied layer, onto the selection
+    ...clipboardProperties,
 
     // Components — bridge functions
     ...componentBridge,
@@ -590,8 +652,12 @@ export function createEditor(options: EditorOptions = {}) {
     ...structureBridge,
 
     // Lint fixes, which touch nodes, structure and deletion in one undo step
-    ...lintFixBridge
+    ...lintFixBridge,
+
+    // Read-only documents, which refuse every action above that changes them
+    ...readOnly
   }
+  return guardReadOnly(editor, () => state.readOnly)
 }
 
 /** Stable public name for the composed editor surface used by SDK declarations. */

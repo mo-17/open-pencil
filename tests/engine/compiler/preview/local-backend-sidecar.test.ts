@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline'
 
 import { serializePreviewFiles } from '@open-pencil/compiler'
 
-import { previewSidecarCommandArgs } from '@/app/lowcode/preview-pane/host/tauri-sidecar'
+import { previewSidecarCommandArgs } from '@/app/lowcode/preview-pane/host/tauri/sidecar'
 
 async function port(server: Server): Promise<number> {
   server.listen(0, '127.0.0.1')

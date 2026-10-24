@@ -1,6 +1,4 @@
-import { expect, test } from 'bun:test'
-
-import { createEditor } from '@open-pencil/core/editor'
+import { afterAll, expect, test } from 'bun:test'
 
 import { onlineCoursesDefinition } from '@/app/lowcode/backend/business/definitions/courses'
 import { createCoursesApplication } from '@/app/lowcode/backend/business/model/courses/application'
@@ -10,7 +8,11 @@ import {
 } from '@/app/lowcode/backend/business/pages/module'
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { MODULE_AUTHENTICATION } from '../installation/helpers'
+
+afterAll(disposeOwnedEditors)
 
 test('all learning commands have exact bindings, enrollment selection and complete grade details', () => {
   const app = createCoursesApplication('course-pages', MODULE_AUTHENTICATION)
@@ -34,7 +36,7 @@ test('all learning commands have exact bindings, enrollment selection and comple
 
 for (const locale of ['en', 'zh-CN'])
   test(`renders editable ${locale} course pages with learning and grading routes`, () => {
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const app = createCoursesApplication('course-pages', MODULE_AUTHENTICATION)
     const plan = prepareBusinessModulePages(editor, app, 'online-courses', { locale })
     const result = renderBusinessModulePages(editor, plan)

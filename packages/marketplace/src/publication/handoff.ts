@@ -3,7 +3,10 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import { compact } from 'es-toolkit'
 
-import { canonicalManifestJSON, parseExactManifestRecord } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestJSON,
+  parseExactManifestRecord
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { MARKETPLACE_LIMITS, parseMarketplaceState, type MarketplaceStateV1 } from '../types'
 import {

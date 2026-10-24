@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { runInNewContext } from 'node:vm'
 
 import { NESTJS_UTC_RANGE_VALIDATOR_SOURCE } from '#compiler/backend/nestjs/dto'
-import { nestJSValidTemporalLiteral } from '#compiler/backend/nestjs/schema-fields'
+import { nestJSValidTemporalLiteral } from '#compiler/backend/nestjs/schema/fields'
 
 import type { DataFieldIR } from '@open-pencil/lowcode/backend'
 

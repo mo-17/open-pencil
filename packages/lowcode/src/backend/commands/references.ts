@@ -9,7 +9,7 @@ import type {
 } from '../types'
 import type { BackendValidationContext } from '../validation-helpers'
 import { commandInheritedOwner, validateCommandRowPolicy } from './row-policy'
-import { commandError } from './shape-values'
+import { commandError } from './shape/values'
 import { validateCommandTenantAccess, validateCommandTenantStep } from './tenant'
 import type { BackendCommandDefinitionIR, BackendCommandStepIR } from './types'
 import {

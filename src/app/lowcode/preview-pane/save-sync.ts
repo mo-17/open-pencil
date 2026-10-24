@@ -1,6 +1,6 @@
 import { watch, type WatchStopHandle } from 'vue'
 
-import type { DocumentSaveStatus } from '@/app/document/io/save'
+import type { DocumentSaveStatus } from '@/app/document/io/save/actions'
 
 /** Successful writes create a new status; a cancelled save restores the old status. */
 export function watchPreviewSaveSync(

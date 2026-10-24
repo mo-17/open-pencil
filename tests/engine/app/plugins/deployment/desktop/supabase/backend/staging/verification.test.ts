@@ -2,13 +2,13 @@ import { describe, expect, test } from 'bun:test'
 
 import { indexedDB as fakeIndexedDB } from 'fake-indexeddb'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createIdbBackendHostReleaseDispatchJournal,
   createMemoryBackendHostReleaseDispatchJournal,
   type BackendHostReleaseDispatchJournal
-} from '@/app/plugins/host/deployment/backend/release-journal'
+} from '@/app/plugins/host/deployment/backend/release/journal'
 import {
   createDesktopSupabaseBackendStagingVerificationService,
   type DesktopSupabaseStrictStagingVerificationInput

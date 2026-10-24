@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 /**
  * Phase 1 §7.4 — navigate handler end-to-end through the React adapter.
@@ -57,7 +58,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: [home.id, about.id],
-      options: withDefaults({ packageName: 'nav-multipage' })
+      options: withDefaults({ devMode: false, packageName: 'nav-multipage' })
     })
 
     const indexTsx = out.files.get('src/pages/index.tsx') as string
@@ -89,7 +90,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: [home.id, about.id],
-      options: withDefaults({ packageName: 'nav-missing-target' })
+      options: withDefaults({ devMode: false, packageName: 'nav-missing-target' })
     })
 
     expect(out.warnings).toContainEqual(
@@ -107,7 +108,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: graph.getPages().map((page) => page.id),
-      options: withDefaults({ packageName: 'nav-component' })
+      options: withDefaults({ devMode: false, packageName: 'nav-component' })
     })
 
     const component = out.files.get('src/components/MenuNav.tsx') as string
@@ -134,7 +135,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: graph.getPages().map((page) => page.id),
-      options: withDefaults({ packageName: 'nav-component-params' })
+      options: withDefaults({ devMode: false, packageName: 'nav-component-params' })
     })
 
     const component = out.files.get('src/components/MenuNav.tsx') as string
@@ -150,7 +151,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'nav-singlepage' })
+      options: withDefaults({ devMode: false, packageName: 'nav-singlepage' })
     })
 
     const app = out.files.get('src/App.tsx') as string
@@ -171,7 +172,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'nav-component-singlepage' })
+      options: withDefaults({ devMode: false, packageName: 'nav-component-singlepage' })
     })
 
     const component = out.files.get('src/components/MenuNav.tsx') as string
@@ -198,7 +199,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: graph.getPages().map((page) => page.id),
-      options: withDefaults({ packageName: 'nav-component-root' })
+      options: withDefaults({ devMode: false, packageName: 'nav-component-root' })
     })
 
     const page = out.files.get('src/pages/index.tsx') as string
@@ -229,7 +230,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: pages.map((p) => p.id),
-      options: withDefaults({ packageName: 'nav-cond' })
+      options: withDefaults({ devMode: false, packageName: 'nav-cond' })
     })
 
     const indexTsx = out.files.get('src/pages/index.tsx') as string
@@ -258,7 +259,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: pages.map((p) => p.id),
-      options: withDefaults({ packageName: 'nav-list' })
+      options: withDefaults({ devMode: false, packageName: 'nav-list' })
     })
 
     const indexTsx = out.files.get('src/pages/index.tsx') as string
@@ -281,7 +282,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: [page.id],
-      options: withDefaults({ packageName: 'nav-cond-single' })
+      options: withDefaults({ devMode: false, packageName: 'nav-cond-single' })
     })
 
     const app = out.files.get('src/App.tsx') as string
@@ -312,7 +313,7 @@ describe('navigate action — React adapter emit', () => {
     const out = compile({
       graph,
       pageIds: pages.map((p) => p.id),
-      options: withDefaults({ packageName: 'nav-mixed' })
+      options: withDefaults({ devMode: false, packageName: 'nav-mixed' })
     })
 
     const indexTsx = out.files.get('src/pages/index.tsx') as string

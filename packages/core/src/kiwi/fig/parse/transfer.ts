@@ -1,5 +1,6 @@
-import { SceneGraph, cloneNodeProps } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { EnabledLibraryBinding, SceneNode } from '@open-pencil/scene-graph'
+import { cloneNodeProps } from '@open-pencil/scene-graph/copy'
 
 import { cloneFigPayload } from '#core/kiwi/fig/copy'
 import type { PortableSceneGraphData } from '#core/kiwi/fig/parse/portable-data'
@@ -90,6 +91,7 @@ export function cloneSceneGraphForFigExport(graph: SceneGraph): SceneGraph {
   cloned.instanceIndex = new Map(
     [...graph.instanceIndex].map(([id, nodeIds]) => [id, new Set(nodeIds)])
   )
+  cloned.connectorIds = new Set(graph.connectorIds)
   cloned.figKiwiVersion = graph.figKiwiVersion
   cloned.figSchemaDeflated = graph.figSchemaDeflated
   cloned.figMessageObjectAnimations = graph.figMessageObjectAnimations
@@ -120,6 +122,8 @@ export function deserializeSceneGraph(data: SerializedSceneGraph): SceneGraph {
   graph.variableCollections = new Map(data.variableCollections)
   graph.activeMode = new Map(data.activeMode)
   graph.instanceIndex = new Map(data.instanceIndex.map(([id, nodeIds]) => [id, new Set(nodeIds)]))
+  // Routing finds connectors through the index the nodes it was sent without imply.
+  for (const [id, node] of graph.nodes) if (node.type === 'CONNECTOR') graph.connectorIds.add(id)
   graph.figKiwiVersion = data.figKiwiVersion
   graph.figSchemaDeflated = data.figSchemaDeflated
   graph.figMessageObjectAnimations = data.figMessageObjectAnimations

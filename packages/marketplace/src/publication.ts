@@ -27,13 +27,13 @@ import {
   type SignedPluginCatalogV1,
   type SignedPluginRuntimeIndexV1
 } from '@open-pencil/plugin-contracts'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   compareStableSemver,
   importEd25519PublicKeyPem,
   parseSha256Base64URL,
-  stableSemverParts,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  stableSemverParts
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import type { MarketplaceArtifact, MarketplaceArtifactStore } from './artifacts'
 import type {

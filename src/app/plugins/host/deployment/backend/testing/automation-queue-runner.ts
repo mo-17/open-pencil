@@ -32,7 +32,7 @@ import {
   type BackendAutomationWorkerCASCandidateV1,
   type BackendAutomationWorkerRecordV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 export const HOST_AUTOMATION_QUEUE_INJECTED_ADAPTERS_TESTING_FORMAT =
   'openpencil.host-automation-queue-injected-adapters.testing.v1' as const

@@ -1,5 +1,6 @@
 import { inspectMotionNodeCapabilities } from '@open-pencil/motion'
-import { cloneMotionSpec, type MotionSpec, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { cloneMotionSpec, type MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { printError } from '#cli/format'
 

@@ -1,7 +1,7 @@
 import type { createRendererFromJSON } from 'shaders/core'
 
-import type { ShaderRasterizer } from '@open-pencil/core/editor'
-import { shaderFrameEncoding } from '@open-pencil/scene-graph'
+import type { ShaderRasterizer } from '@open-pencil/core'
+import { shaderFrameEncoding } from '@open-pencil/scene-graph/shaders'
 
 import { shaderContentPreset } from './content'
 

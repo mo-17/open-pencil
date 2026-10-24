@@ -1,7 +1,7 @@
 import type { IRMotion, IRMotionKeyframe, IRMotionPoint, IRMotionTrack } from '#compiler/ir/motion'
 
-import { colorToCSS } from '@open-pencil/core/color'
 import { TRANSPARENT } from '@open-pencil/core/constants'
+import { colorToCSS } from '@open-pencil/scene-graph/color'
 
 import {
   compareMotionTrackComposition,

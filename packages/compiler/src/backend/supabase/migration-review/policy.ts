@@ -15,7 +15,7 @@ import {
   supabasePolicyOperationClause,
   supabasePolicyTargetRole,
   visitSupabaseWorkflowSteps
-} from '../policy-helpers'
+} from '../policy/helpers'
 import { addBlocker, qualified, quoteIdentifier, quoteLiteral, stableSQLName } from './common'
 import type {
   SupabaseMigrationReviewBlockerV1,

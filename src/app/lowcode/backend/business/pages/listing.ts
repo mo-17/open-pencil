@@ -1,9 +1,5 @@
-import type {
-  ActionDef,
-  BackendResourceDataSource,
-  SceneNode,
-  StateDef
-} from '@open-pencil/scene-graph'
+import type { ActionDef, SceneNode, StateDef } from '@open-pencil/scene-graph'
+import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
 
 import { backendTemplateListProps } from '@/app/lowcode/backend/notes-template-style'
 

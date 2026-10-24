@@ -71,6 +71,8 @@ export interface CollabState {
   /** Whether the active tab is in a room. */
   inRoom: boolean
   connected: boolean
+  /** Whether the person may leave it, which a stored document's room never offers. */
+  canLeave: boolean
   roomId: string | null
   roomKey: string | null
   motionConflicts: MotionTimelineConflict[]
@@ -84,6 +86,7 @@ export interface CollabState {
 export const DEFAULT_COLLAB_STATE: CollabState = {
   inRoom: false,
   connected: false,
+  canLeave: false,
   roomId: null,
   roomKey: null,
   motionConflicts: [],

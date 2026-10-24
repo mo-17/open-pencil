@@ -1,3 +1,4 @@
+import type { SceneNode, VectorNetwork } from '@open-pencil/scene-graph'
 import type {
   MotionEffectTarget,
   MotionFontAxisTarget,
@@ -5,10 +6,8 @@ import type {
   MotionKeyframe,
   MotionPaintTarget,
   MotionSpec,
-  MotionVectorMorph,
-  SceneNode,
-  VectorNetwork
-} from '@open-pencil/scene-graph'
+  MotionVectorMorph
+} from '@open-pencil/scene-graph/motion'
 
 import type { MotionVisualState } from './types'
 

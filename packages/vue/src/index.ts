@@ -1,19 +1,6 @@
-export type {
-  Editor,
-  EditorState,
-  EditorOptions,
-  EditorEvents,
-  EditorEventName,
-  Tool,
-  EditorToolDef
-} from '@open-pencil/core/editor'
-export { createEditor, EDITOR_TOOLS, TOOL_SHORTCUTS } from '@open-pencil/core/editor'
-
 /**
- * Public editor-context API for the Vue SDK.
- *
- * These are the primary entry points for making an editor available to a Vue
- * subtree and reading it back inside composables and headless primitives.
+ * Public editor-context API for the Vue SDK: makes an editor available to a Vue subtree and
+ * reads it back. Every other domain is a subpath named after its source folder.
  */
 export { provideEditor, useEditor, EDITOR_KEY } from '#vue/editor/context'
 
@@ -136,7 +123,9 @@ export type {
   UseDocumentWorkspaceOptions
 } from '#vue/document/workspace/use'
 export { useExport } from '#vue/document/export/use'
-export type { ExportFormatId, ExportFormatOption, ExportSetting } from '#vue/document/export/use'
+export type { ExportFormatOption } from '#vue/document/export/use'
+export type { ExportFormatId } from '@open-pencil/scene-graph/export-format'
+export type { ExportSetting } from '@open-pencil/scene-graph'
 export { useFillControls } from '#vue/controls/fill/use'
 export { canDrawShaders, createShaderRasterizer } from '#vue/canvas/surface/shader/rasterizer'
 export {
@@ -229,12 +218,7 @@ export type {
   FillSwatchSlots
 } from '#vue/primitives/Fill'
 export { FontPickerRoot } from '#vue/primitives/FontPicker'
-export type {
-  FontFamilyLicenseDisplay,
-  FontFamilyOption,
-  FontLicenseDisplayStatus,
-  FontPickerUI
-} from '#vue/primitives/FontPicker'
+export type { FontPickerUI } from '#vue/primitives/FontPicker'
 export {
   GradientEditorRoot,
   GradientEditorBar,
@@ -474,6 +458,74 @@ export {
 } from '#vue/shared/dom-events'
 
 /** Internationalization. */
-export * from '#vue/i18n'
+export {
+  useI18n,
+  useI18nNamespace,
+  useAIMessages,
+  useAutomationMessages,
+  useCodeMessages,
+  useCollaborationMessages,
+  useCommandMessages,
+  useCommentMessages,
+  useCommonMessages,
+  useCredentialMessages,
+  useDesignCheckMessages,
+  useDiagnosticsMessages,
+  useDialogMessages,
+  useEditorMessages,
+  useFileMessages,
+  useFontMessages,
+  useMediaMessages,
+  useMenuMessages,
+  usePageMessages,
+  usePanelMessages,
+  useRecoveryMessages,
+  useRenderingMessages,
+  useRenameMessages,
+  useSettingsMessages,
+  useStorageMessages,
+  useToolMessages,
+  useUpdateMessages,
+  useVariableMessages,
+  useVariableTypeMessages,
+  i18n,
+  locale,
+  localeSetting,
+  setLocale,
+  AVAILABLE_LOCALES,
+  TRANSLATED_LOCALES,
+  LOCALE_DIR_NAMES,
+  LOCALE_LABELS,
+  type Locale,
+  type TranslatedLocale,
+  aiMessages,
+  automationMessages,
+  codeMessages,
+  collaborationMessages,
+  commandMessages,
+  commentMessages,
+  commonMessages,
+  credentialsMessages,
+  designCheckMessages,
+  diagnosticsMessages,
+  dialogMessages,
+  editorMessages,
+  filesMessages,
+  fontsMessages,
+  mediaMessages,
+  menuMessages,
+  pageMessages,
+  panelMessages,
+  recoveryMessages,
+  renderingMessages,
+  renameMessages,
+  settingsMessages,
+  storageMessages,
+  toolMessages,
+  updatesMessages,
+  variablesMessages,
+  variableTypeMessages,
+  messageDefaults
+} from '#vue/i18n'
 
 export { CubicBezierCurve, type CubicBezierCurveUI } from '#vue/primitives/CubicBezierCurve'

@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test'
 
+import { createEditor } from '@open-pencil/core'
+import { exportFigFile, parseFigFile, populateFigPage } from '@open-pencil/core/io/formats/fig'
 import { createFigRecordSession, parseFigBuffer } from '@open-pencil/fig'
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
-import { initCodec } from '@open-pencil/kiwi/fig/codec'
-import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { initCodec, type NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { resolveLowcodeApplicationPages } from '@open-pencil/lowcode'
-import { SceneGraph, createMotionPreset } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { createMotionPreset } from '@open-pencil/scene-graph/motion'
 
-import { createEditor } from '#core/editor'
-import { exportFigFile, parseFigFile, populateFigPage } from '#core/io/formats/fig'
 import { importNodeChanges } from '#core/kiwi/fig/import'
-import { snapshotReaderState, restoreReaderState } from '#core/kiwi/fig/session/document-state'
+import { restoreReaderState, snapshotReaderState } from '#core/kiwi/fig/session/document-state'
 import { readerSessionOptions } from '#core/kiwi/fig/session/options'
 
 test('new pages in reader-backed graphs are live and never queried from the archive', async () => {
@@ -121,7 +121,8 @@ function expectApplicationReferences(graph: SceneGraph, enabled = true) {
     leaveConfirm: { dirtyExpr: 'false', message: 'Leave?' }
   })
   expect(root?.pluginData).toEqual([
-    { pluginId: 'future-plugin', key: 'policy', value: '{"version":9}' }
+    { pluginId: 'future-plugin', key: 'policy', value: '{"version":9}' },
+    { pluginId: 'open-pencil', key: 'documentId', value: JSON.stringify(graph.rootId) }
   ])
   if (enabled) {
     const scope = resolveLowcodeApplicationPages(graph)

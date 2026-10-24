@@ -11,7 +11,7 @@ import {
   parseSharedMotionPresetManifest,
   parseTeamMotionLibraryManifest,
   parseUserMotionPresetLibrary
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 type PortableParser = (value: unknown) => unknown
 

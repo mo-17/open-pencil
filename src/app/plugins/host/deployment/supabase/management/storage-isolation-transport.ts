@@ -1,4 +1,4 @@
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { SupabaseStagingTestUserInput } from '@/app/lowcode/supabase/credentials'
 import type { SupabaseManagementAccountAuthorityV1 } from '@/app/lowcode/supabase/management-client'

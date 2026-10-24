@@ -7,7 +7,7 @@ import {
   type ShallowRef
 } from 'vue'
 
-import type { MotionSpec, MotionTrigger } from '@open-pencil/scene-graph'
+import type { MotionSpec, MotionTrigger } from '@open-pencil/scene-graph/motion'
 
 import { runMotionCleanup } from './cleanup'
 import type { DOMMotionTargetOptions } from './dom'

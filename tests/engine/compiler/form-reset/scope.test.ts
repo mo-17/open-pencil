@@ -9,7 +9,8 @@ import {
   createPopoverModuleFrameOverrides,
   createSlideMenuModuleFrameOverrides
 } from '@open-pencil/core/plugins'
-import { SceneGraph, validateModuleInstance } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { validateModuleInstance } from '@open-pencil/scene-graph/module'
 
 for (const [name, create, legacy] of [
   ['Modal', createModalModuleFrameOverrides, false],

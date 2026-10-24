@@ -3,7 +3,7 @@ import type {
   MotionPresetId,
   MotionTrigger,
   UserMotionPresetCategory
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 export type MotionPresetLibraryKey =
   | `builtin:${MotionPresetId}`

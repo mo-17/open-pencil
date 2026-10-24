@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createMotionPreset, SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { createMotionPreset } from '@open-pencil/scene-graph/motion'
 
 import { computeActionErrors } from '@/app/lowcode/action/errors'
 import { collectMotionActionOptions } from '@/app/lowcode/motion-action-options'

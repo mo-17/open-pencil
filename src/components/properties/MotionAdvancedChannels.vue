@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { MotionKeyframe, SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import type { MotionKeyframe } from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import {
@@ -15,7 +16,7 @@ import {
   motionV2ChannelCapabilityReason,
   motionV2ChannelSupported,
   type MotionV2ChannelCapabilityReason
-} from '@/app/properties/motion/v2-capabilities'
+} from '@/app/properties/motion/v2/capabilities'
 import NumberField from '@/components/inputs/NumberField.vue'
 import MotionColorChannelControls from '@/components/properties/MotionColorChannelControls.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'

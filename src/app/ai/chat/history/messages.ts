@@ -8,9 +8,9 @@ import {
 import { finalizePendingToolApprovals } from '@/app/ai/chat/approval'
 import { archiveVisualChatMessages } from '@/app/ai/chat/attachments'
 import { finalizeInterruptedToolParts } from '@/app/ai/chat/interruption'
-import { visibleMessageText, setVisibleMessageText } from '@/app/ai/chat/presentation'
-import { settleMessage } from '@/app/ai/chat/settle'
+import { setVisibleMessageText, visibleMessageText } from '@/app/ai/chat/presentation'
 import { archiveAssistantFileMessages } from '@/app/ai/chat/sources'
+import { settleMessage } from '@/app/ai/reply/settle'
 import { readToolChange, setToolChange } from '@/app/ai/tools/changes/store'
 
 import type { ConversationMessage } from './types'

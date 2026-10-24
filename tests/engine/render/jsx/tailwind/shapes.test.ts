@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { SceneGraph, sceneNodeToJSX } from '@open-pencil/core'
+import { sceneNodeToJSX } from '@open-pencil/core/io'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { BLACK } from '#core/constants'
 

@@ -1,7 +1,8 @@
 import { toUint8Array } from 'js-base64'
 
 import { compile, withDefaults, type CompilerTarget } from '@open-pencil/compiler'
-import { SceneGraph, readModuleInstance, type Fill } from '@open-pencil/scene-graph'
+import { SceneGraph, type Fill } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 
 import { createAvatarModuleFrameOverrides } from '#core/plugins/avatar'
 

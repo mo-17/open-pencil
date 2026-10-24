@@ -31,7 +31,7 @@ import {
   assertMotionPortableValue,
   MotionIssueValidationError,
   parseMotionSourceReference
-} from './validation-helpers'
+} from './validation/helpers'
 
 export const TEAM_MOTION_LIBRARY_FORMAT = 'openpencil-team-motion-library' as const
 export const TEAM_MOTION_LIBRARY_SCHEMA_VERSION = 1 as const

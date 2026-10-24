@@ -1,4 +1,4 @@
-import { encodeBase64URL } from '@open-pencil/scene-graph'
+import { encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createSupabaseDataAdmission,

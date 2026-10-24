@@ -157,6 +157,8 @@ test('module font preflight excludes hidden table rows, popup bodies and authore
 for (const [name, overrides] of cases) {
   test(`${name} late fallback settlement invalidates its already recorded host`, async () => {
     const h = await carouselPixelHarness()
+    const onlineProviders = fontManager.enabledOnlineFontProviders()
+    fontManager.setOnlineFontProviders({})
     const graph = new SceneGraph()
     const node = graph.createNode('FRAME', graph.getPages()[0].id, {
       ...overrides(),
@@ -164,7 +166,7 @@ for (const [name, overrides] of cases) {
       height: name === 'table' ? 120 : 48,
       effects: [
         {
-          type: 'DROP_SHADOW',
+          type: 'LAYER_BLUR',
           color: { r: 0, g: 0, b: 0, a: 0.2 },
           offset: { x: 1, y: 1 },
           radius: 2,
@@ -195,15 +197,22 @@ for (const [name, overrides] of cases) {
     try {
       const pending = paint()
       expect(h.renderer.pendingFontNodes.has(node.id)).toBe(true)
-      expect(h.renderer.nodePictureCache.has(node.id)).toBe(true)
+      expect(
+        h.renderer.nodePictureCache.has(node.id) ||
+          h.renderer.effectRasterCache.get(node.id) !== undefined
+      ).toBe(true)
       release.resolve(undefined)
       await settled.promise
       expect(h.renderer.nodePictureCache.has(node.id)).toBe(false)
+      expect(h.renderer.effectRasterCache.get(node.id)).toBeUndefined()
       expect(h.renderer.pendingFontNodes.has(node.id)).toBe(false)
       expect(paint()).not.toEqual(pending)
     } finally {
       release.resolve(undefined)
       fallback.mockRestore()
+      fontManager.setOnlineFontProviders(
+        Object.fromEntries(onlineProviders.map((provider) => [provider, true]))
+      )
       h.dispose()
     }
   })

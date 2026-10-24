@@ -19,7 +19,7 @@ import {
   planBackendMigration,
   type BackendReleaseAuthorityV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { backendModelFixture, stripeSecretCanary } from '../fixture'
 

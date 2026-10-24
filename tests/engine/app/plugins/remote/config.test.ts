@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 import { parseRemotePluginTrustConfig } from '@/app/plugins'
 

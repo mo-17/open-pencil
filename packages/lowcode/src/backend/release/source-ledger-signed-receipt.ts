@@ -4,7 +4,7 @@ import {
   parseSignedManifestIntegrity,
   signedManifestBytes,
   type SignedManifestIntegrity
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { isWellFormedBackendText } from '../scalar-text'
 import {

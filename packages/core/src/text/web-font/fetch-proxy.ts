@@ -21,6 +21,28 @@ function requestURL(input: RequestInfo | URL): string {
   return input.url
 }
 
+const PROVIDER_METADATA_HOSTS = new Set([
+  'fonts.google.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+  'api.fontsource.org',
+  'fonts.bunny.net',
+  'api.fontshare.com'
+])
+
+/** Route Unifont's requests only; unrelated app traffic keeps the ambient fetch. */
+function isProviderRequest(rawURL: string): boolean {
+  try {
+    const url = new URL(rawURL)
+    return (
+      PROVIDER_METADATA_HOSTS.has(url.hostname) ||
+      (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/fontsource/'))
+    )
+  } catch {
+    return false
+  }
+}
+
 /**
  * Unifont providers use the ambient fetch implementation internally. Keep
  * every temporary replacement in one process-wide queue so independent font
@@ -37,7 +59,7 @@ export async function withWebFontFetchProxy<T>(
   if (fetcher) {
     globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
       const url = requestURL(input)
-      if (/^https?:\/\//.test(url)) return fetcher(url, init)
+      if (isProviderRequest(url)) return fetcher(url, init)
       return originalFetch(input, init)
     }) as typeof fetch
   }

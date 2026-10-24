@@ -7,7 +7,7 @@ import {
   parseExactManifestRecord,
   parseSha256Base64URL,
   webCryptoBuffer
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { MARKETPLACE_ARTIFACT_LIMITS } from './artifacts'
 import {

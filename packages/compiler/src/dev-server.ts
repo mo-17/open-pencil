@@ -455,7 +455,7 @@ export async function createPreviewServer(opts: PreviewServerOptions = {}): Prom
 // CLI / sidecar entrypoint
 // ────────────────────────────────────────────────────────────────────────────
 
-const SerializedFileSchema = v.tuple([
+const serializedFileSchema = v.tuple([
   v.string(),
   v.union([
     v.string(),
@@ -463,11 +463,11 @@ const SerializedFileSchema = v.tuple([
     v.strictObject({ type: v.literal('binary-ref') })
   ])
 ])
-const IncomingCommandSchema = v.variant('type', [
-  v.strictObject({ type: v.literal('update'), files: v.array(SerializedFileSchema) }),
+const incomingCommandSchema = v.variant('type', [
+  v.strictObject({ type: v.literal('update'), files: v.array(serializedFileSchema) }),
   v.strictObject({ type: v.literal('close') })
 ])
-type IncomingCommand = v.InferOutput<typeof IncomingCommandSchema>
+type IncomingCommand = v.InferOutput<typeof incomingCommandSchema>
 
 interface OutgoingEvent {
   type: 'ready' | 'updated' | 'error' | 'closing'
@@ -543,7 +543,7 @@ async function runCLI(): Promise<void> {
       nl = buffer.indexOf('\n')
       if (!line) continue
       try {
-        const cmd = v.parse(v.pipe(v.string(), v.parseJson(), IncomingCommandSchema), line)
+        const cmd = v.parse(v.pipe(v.string(), v.parseJson(), incomingCommandSchema), line)
         handleCommand(server, cmd, decodeCache).catch((e) => {
           emit({ type: 'error', message: e instanceof Error ? e.message : String(e) })
         })

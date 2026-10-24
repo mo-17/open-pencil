@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createDefaultEditorState, createEditor } from '@open-pencil/core/editor'
+import { createDefaultEditorState, createEditor } from '@open-pencil/core'
 import { createModalModuleFrameOverrides } from '@open-pencil/core/plugins'
-import type { MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { createCanvasPaneRegistry } from '@/app/editor/panes/registry'
 import {
+  type CanvasSplitNode,
   closePaneNode,
   leafPaneIds,
   MAX_VISIBLE_CANVAS_PANES,
@@ -14,7 +15,6 @@ import {
   splitPaneNode,
   updateSplitSizes
 } from '@/app/editor/panes/split-tree'
-import type { CanvasSplitNode } from '@/app/editor/panes/split-tree'
 
 const MOTION: MotionSpec = {
   version: 1,

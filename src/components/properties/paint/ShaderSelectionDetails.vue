@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { readShaderPaints } from '@open-pencil/scene-graph'
+import { readShaderPaints } from '@open-pencil/scene-graph/shaders'
 
 import { useEditorStore } from '@/app/editor/active-store'
 

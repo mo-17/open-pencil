@@ -1,12 +1,13 @@
 import { toRaw, type Ref } from 'vue'
 
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
 import { parseBackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 import type {
   BackendApplicationSpecV1,
   BackendHttpAPIOIDCAuthenticationIRV1
 } from '@open-pencil/lowcode/backend'
-import { canonicalManifestJSON, type SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneGraph } from '@open-pencil/scene-graph'
+import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   AppBackendProviderBuildError,

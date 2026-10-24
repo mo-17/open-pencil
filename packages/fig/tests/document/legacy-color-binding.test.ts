@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 import { materializeFigArchive, parseFigBuffer } from '#fig/index'
 
-import { resolvedPaintBindings } from '@open-pencil/scene-graph'
+import { resolvedPaintBindings } from '@open-pencil/scene-graph/variables'
 
 test('embedded legacy schema decodes fill and stroke bindings without alternate recovery data', () => {
   const bytes = readFileSync(new URL('../fixtures/legacy-color-binding.fig', import.meta.url))

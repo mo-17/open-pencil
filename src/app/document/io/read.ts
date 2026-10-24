@@ -1,5 +1,5 @@
-import type { Editor, EditorState } from '@open-pencil/core/editor'
-import { populateLazyFigImportRoots } from '@open-pencil/core/kiwi'
+import type { Editor, EditorState } from '@open-pencil/core'
+import { populateFigPage } from '@open-pencil/core/io/formats/fig'
 import type { computeAllLayoutsAsync } from '@open-pencil/core/layout'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
@@ -205,7 +205,7 @@ export function createReloadActions(
       if (computeLayouts) {
         // Explicit host/test preparation seam; production uses the isolated staging editor.
         load?.update({ phase: 'materializing', detail: state.documentName })
-        populateLazyFigImportRoots(imported, [pageId])
+        populateFigPage(imported, pageId)
         await computeLayouts(imported, pageId, signal)
         signal.throwIfAborted()
         installReloadGraph(imported, pageId, () => {

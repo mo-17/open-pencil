@@ -9,7 +9,7 @@ import {
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
 import { IS_BROWSER } from '#core/constants'
-import type { PenWorkerResponse } from '#core/io/formats/pen/worker-types'
+import type { PenWorkerResponse } from '#core/io/formats/pen/worker/types'
 import { deserializeSceneGraph, type SerializedSceneGraph } from '#core/kiwi/fig/parse/transfer'
 
 export interface ReadPenDocumentOptions {
@@ -66,7 +66,7 @@ function parsePenViaWorker(
   return new Promise((resolve, reject) => {
     let worker: Worker
     try {
-      worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+      worker = new Worker(new URL('./worker/index.ts', import.meta.url), { type: 'module' })
     } catch (error) {
       reject(asError(error, 'Failed to start the .pen parse Worker'))
       return

@@ -1,10 +1,11 @@
 import { shallowReactive } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
-import { createShaderRasterizer } from '@open-pencil/vue'
+import { createShaderRasterizer } from '@open-pencil/vue/canvas/surface'
 
+import { useCollabIdentity } from '@/app/collab/identity'
 import {
   getActiveEditorStore,
   setActiveEditorStore,
@@ -22,21 +23,21 @@ import {
   type EditorPreparationEventName,
   type EditorPreparationEvents
 } from '@/app/editor/preparation/events'
-import { pageProgressUnit, type EditorPreparationHandle } from '@/app/editor/preparation/types'
+import { type EditorPreparationHandle, pageProgressUnit } from '@/app/editor/preparation/types'
 import {
   createEditorComputedRefs,
   createEditorStoreModules,
   defineEditorStoreAccessors
 } from '@/app/editor/session/modules'
 import { scopedStoreFactory } from '@/app/editor/session/scope'
-import { createInitialAppEditorState, type AppEditorState } from '@/app/editor/session/types'
+import { type AppEditorState, createInitialAppEditorState } from '@/app/editor/session/types'
 import { notificationMessages } from '@/app/i18n/notifications'
 import { createDeferred } from '@/app/runtime/deferred'
 import { toast } from '@/app/shell/ui'
 import { IS_BROWSER, IS_TAURI } from '@/constants'
 
-export { EDITOR_TOOLS as TOOLS, TOOL_SHORTCUTS } from '@open-pencil/core/editor'
-export type { EditorToolDef as ToolDef, Tool } from '@open-pencil/core/editor'
+export { EDITOR_TOOLS as TOOLS, TOOL_SHORTCUTS } from '@open-pencil/core'
+export type { EditorToolDef as ToolDef, Tool } from '@open-pencil/core'
 
 function buildEditorStore(initialGraph?: SceneGraph) {
   const graph = initialGraph ?? new SceneGraph()
@@ -52,6 +53,7 @@ function buildEditorStore(initialGraph?: SceneGraph) {
     shaderRasterizer: createShaderRasterizer(),
     resolveFigmaClipboardImages: IS_TAURI ? resolveFigmaClipboardImages : undefined,
     skipInitialGraphSetup: !!initialGraph,
+    getUserName: () => useCollabIdentity().name.value,
     getViewportSize: () => {
       const pane = panes.getActivePane()
       if (pane.viewportWidth > 0 && pane.viewportHeight > 0) {

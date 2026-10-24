@@ -1,7 +1,8 @@
 import { beforeAll, expect, test } from 'bun:test'
 
 import { parseFigBuffer } from '@open-pencil/fig'
-import { getSharedStyles, SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { getSharedStyles } from '@open-pencil/scene-graph/shared-styles'
 
 import { exportFigFile, parseFigFile } from '#core/io'
 import { initCodec } from '#core/kiwi'

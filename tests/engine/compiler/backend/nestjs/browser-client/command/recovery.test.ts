@@ -10,7 +10,7 @@ import type { IRBackendCommandRecoveryHandler } from '#compiler/ir/types'
 import { encode } from 'js-base64'
 
 import { emitExpression, parseExpression } from '@open-pencil/lowcode'
-import type { BackendCommandRecoveryAction } from '@open-pencil/scene-graph'
+import type { BackendCommandRecoveryAction } from '@open-pencil/scene-graph/backend-client'
 
 import { compileBrowser, setSubmit } from '../helpers'
 import { commandAction, commandApplication, commandGraph } from './helpers'

@@ -36,13 +36,13 @@ import {
   type PluginBackendProviderContributionV1,
   type PluginBackendProviderOutputKindV1
 } from '@open-pencil/plugin-contracts'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   parseBoundedManifestArray,
   parseExactManifestRecord,
   parseSha256Base64URL,
-  parseStableSemver,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  parseStableSemver
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import type { JSONTraversalState } from '../json-data'
 import {

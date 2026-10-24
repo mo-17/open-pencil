@@ -24,7 +24,11 @@ function compileWithWorkflows(onClick: ActionDef[], workflows: WorkflowDef[], do
   const pageId = firstPageId(graph)
   const btn = graph.createNode('BUTTON', pageId, { interactiveProps: { text: 'Save' } })
   btn.events = { onClick }
-  return compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'flow-app' }) })
+  return compile({
+    graph,
+    pageIds: [pageId],
+    options: withDefaults({ devMode: false, packageName: 'flow-app' })
+  })
 }
 
 describe('compile — named WorkflowDef inline expansion (Phase 3 §10 v4)', () => {

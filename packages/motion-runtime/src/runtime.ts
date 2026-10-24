@@ -5,7 +5,7 @@ import {
   type MotionSamplingSelection,
   type PreparedMotionSamplingPlan
 } from '@open-pencil/motion'
-import { parseMotionSpec, type MotionSpec } from '@open-pencil/scene-graph'
+import { parseMotionSpec, type MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { createDefaultMotionClock, type MotionRuntimeClock } from './clock'
 import { createMotionFrameLoop, type MotionFrameLoop } from './kernel'

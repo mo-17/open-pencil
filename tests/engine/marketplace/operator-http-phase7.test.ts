@@ -21,7 +21,7 @@ import {
   type MarketplaceOperatorOperation,
   type MarketplaceOperatorRole
 } from '@open-pencil/marketplace'
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 const NOW = '2026-08-22T08:00:00.000Z'
 const BEFORE = '2026-08-22T07:58:00.000Z'

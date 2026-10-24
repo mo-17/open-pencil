@@ -1,14 +1,14 @@
-import type { Editor } from '@open-pencil/core/editor'
+import type { Editor } from '@open-pencil/core'
+import type { SceneGraph } from '@open-pencil/scene-graph'
+import type { Rect } from '@open-pencil/scene-graph/primitives'
 import {
   contentShader,
   readShaderPaints,
   shaderContentKey,
   shaderOfPaint,
   shaderPresetKey,
-  type ShaderPreset,
-  type SceneGraph
-} from '@open-pencil/scene-graph'
-import type { Rect } from '@open-pencil/scene-graph/primitives'
+  type ShaderPreset
+} from '@open-pencil/scene-graph/shaders'
 
 export interface PlaybackSource {
   preset: ShaderPreset

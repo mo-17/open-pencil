@@ -15,7 +15,7 @@ import {
   type StorageDocumentCopyResult,
   type GoogleDriveDocumentCopyInput,
   type GoogleDriveDocumentCopyResult
-} from '@/app/storage/workspace/create-copy'
+} from '@/app/storage/workspace/create/copy'
 
 export type GoogleDriveCopySource = Readonly<{
   state: { documentName: string }

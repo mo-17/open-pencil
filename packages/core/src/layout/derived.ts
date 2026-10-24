@@ -1,10 +1,11 @@
-import { SceneGraph, isAutoLayoutMode, type SceneNode } from '@open-pencil/scene-graph'
+import { isAutoLayoutMode, type SceneNode } from '@open-pencil/scene-graph'
+import { LAYOUT_AFFECTING_KEYS } from '@open-pencil/scene-graph/fields'
 
 import type { LayoutGraph } from './graph'
 
 /** Edits that make saved geometry stale: layout fields, visibility, and text laid out again. */
 const LAYOUT_EDIT_FIELDS: ReadonlySet<string> = new Set([
-  ...SceneGraph.LAYOUT_AFFECTING_KEYS,
+  ...LAYOUT_AFFECTING_KEYS,
   'visible',
   'derivedLayout'
 ])

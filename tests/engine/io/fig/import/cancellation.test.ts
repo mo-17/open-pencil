@@ -30,7 +30,9 @@ describe('FIG parsing cancellation', () => {
       globalThis.window = {}
       const { parseFigFile } = await import(${JSON.stringify(READ_MODULE_URL)})
       let terminations = 0
+      const workerStarted = Promise.withResolvers()
       class PendingSessionWorker {
+        constructor() { workerStarted.resolve() }
         onerror = null
         onmessageerror = null
         postMessage(message, transfer) {
@@ -48,6 +50,7 @@ describe('FIG parsing cancellation', () => {
         signal: controller.signal,
         allowMainThreadFallback: false
       })
+      await workerStarted.promise
       controller.abort(new DOMException('session cancelled', 'AbortError'))
       await assert.rejects(pending, /session cancelled/)
       assert.equal(terminations, 1)

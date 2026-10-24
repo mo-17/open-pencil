@@ -1,6 +1,5 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
 import { parseExpression } from '@open-pencil/lowcode'
 
 import { hospitalRegistrationDefinition } from '@/app/lowcode/backend/business/definitions/hospital'
@@ -11,7 +10,10 @@ import {
 } from '@/app/lowcode/backend/business/pages/module'
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+
+afterAll(disposeOwnedEditors)
 
 const application = () =>
   createHospitalApplication('hospital-definition-test', {
@@ -167,7 +169,7 @@ describe('hospital registration page definition', () => {
 
   for (const locale of ['en', 'zh-CN'])
     test(`renders ${locale} eleven-page application with valid strict expressions`, () => {
-      const editor = createEditor()
+      const editor = createOwnedEditor()
       const plan = prepareBusinessModulePages(editor, application(), 'hospital-registration', {
         locale
       })

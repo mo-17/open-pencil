@@ -564,7 +564,7 @@ describe('bundled plugin catalog contributions', () => {
       expect.objectContaining({
         ...DESIGN_TOKENS_EXPORTER,
         parameters: expect.objectContaining({ maxBytes: 2 }),
-        result: expect.objectContaining({ maxBytes: 2 })
+        result: expect.objectContaining({ maxBytes: 512 * 1024 })
       })
     ])
     expect(figmaProjection.contributions.modules).toEqual([])
@@ -573,7 +573,7 @@ describe('bundled plugin catalog contributions', () => {
       expect.objectContaining({
         ...FIGMA_PROJECTION_EXPORTER,
         parameters: expect.objectContaining({ maxBytes: 2 }),
-        result: expect.objectContaining({ maxBytes: 2 })
+        result: expect.objectContaining({ maxBytes: 512 * 1024 })
       })
     ])
     for (const [manifest, exporter] of [

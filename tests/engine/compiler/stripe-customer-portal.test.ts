@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { emitEventHandler } from '@open-pencil/compiler/adapters/react/emit/event'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRStripeCustomerPortalHandler } from '@open-pencil/compiler/ir/types'
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef } from '@open-pencil/scene-graph'
 
 function setupGraph(onClick: ActionDef[]): { graph: SceneGraph; pageId: string } {

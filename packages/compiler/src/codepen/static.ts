@@ -3,7 +3,8 @@ import {
   sceneGraphToDesignDocument
 } from '@open-pencil/dom-css/static-export'
 import { findCodePenSecretKinds } from '@open-pencil/lowcode'
-import { inspectImageBytes, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { inspectImageBytes } from '@open-pencil/scene-graph/image-inspection'
 
 import { CodePenShowcaseError } from './error'
 import { finalizeCodePenShowcase } from './prefill'

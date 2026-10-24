@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
 import { motionVectorTopologyId } from '@open-pencil/motion'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import {
-  SceneGraph,
   type MotionPaintTarget,
   type MotionSpec,
   validateMotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   addMotionStructuredTarget,

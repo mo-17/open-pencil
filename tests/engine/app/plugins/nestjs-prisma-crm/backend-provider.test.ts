@@ -5,8 +5,9 @@ import {
   nestJSPreviewApplicationDigest,
   validateNestJSConnectedPreview
 } from '@open-pencil/compiler/backend'
-import { createEditor } from '@open-pencil/core/editor'
-import { digestCanonicalManifest, SceneGraph } from '@open-pencil/scene-graph'
+import { createEditor } from '@open-pencil/core'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { createBusinessApplication } from '@/app/lowcode/backend/business/model'
 import {

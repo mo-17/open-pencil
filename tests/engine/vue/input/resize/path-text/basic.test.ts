@@ -2,9 +2,14 @@ import { describe, expect, test } from 'bun:test'
 
 import { reactive } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
-import { SceneGraph } from '@open-pencil/scene-graph'
-import type { DerivedTextGlyph, Fill, SceneNode, Stroke } from '@open-pencil/scene-graph'
+import { createEditor } from '@open-pencil/core'
+import {
+  type DerivedTextGlyph,
+  type Fill,
+  SceneGraph,
+  type SceneNode,
+  type Stroke
+} from '@open-pencil/scene-graph'
 import { copyGeometryPaths, copyStrokes } from '@open-pencil/scene-graph/copy'
 import type { ResizeSnapshot } from '@open-pencil/scene-graph/resize'
 

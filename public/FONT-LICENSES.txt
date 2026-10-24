@@ -10,6 +10,9 @@ Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
 Noto Sans SC Regular
 (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 
+OpenPencil Emoji Metrics Regular
+Copyright 2021 Google Inc. All Rights Reserved. Derived from Noto Color Emoji: metrics only.
+
 These bundled font files are distributed under the SIL Open Font License,
 Version 1.1:
 

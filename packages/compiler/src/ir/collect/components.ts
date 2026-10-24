@@ -3,7 +3,8 @@ import { tailwindClassName, type CompilerStyleOptions } from '#compiler/ir/style
 import type { ComponentProp, VariantAxis } from '#compiler/ir/types'
 
 import { LOWCODE_GENERATED_RUNTIME_IDENTIFIERS } from '@open-pencil/lowcode'
-import { parseVariantName, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { parseVariantName } from '@open-pencil/scene-graph/variant-name'
 
 export const COMPONENT_FIXED_PROP_NAMES = [
   '__opPrototypeScope',

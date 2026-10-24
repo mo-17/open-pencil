@@ -2,7 +2,7 @@ import { isEqual, omit, uniq } from 'es-toolkit'
 
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
-import { CHECKPOINT_LIMITS } from './types'
+import { CHECKPOINT_LIMITS } from './schema'
 
 export interface CheckpointNodeDifference {
   id: string

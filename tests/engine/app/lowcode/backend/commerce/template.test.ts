@@ -1,7 +1,6 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
 import { validateBackendClientAction } from '@open-pencil/lowcode/backend'
 import type { ActionDef } from '@open-pencil/scene-graph'
 
@@ -24,6 +23,10 @@ import {
   listAppBackendProviderDescriptors
 } from '@/app/plugins/host/backend-provider'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
+afterAll(disposeOwnedEditors)
+
 async function fixture() {
   const entry = createBundledPluginCatalog().find(
     (value) => value.manifest.plugin.id === 'open-pencil.nestjs-backend'
@@ -45,7 +48,7 @@ async function fixture() {
     scopes: ['openid', 'profile'],
     callbackPath: '/_openpencil/auth/callback'
   })
-  return { store, descriptor, application, editor: createEditor() }
+  return { store, descriptor, application, editor: createOwnedEditor() }
 }
 
 describe('single-item checkout example', () => {

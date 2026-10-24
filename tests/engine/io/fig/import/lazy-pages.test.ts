@@ -1,8 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { parseFigBuffer } from '@open-pencil/fig'
-import { initCodec } from '@open-pencil/kiwi/fig/codec'
-import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { initCodec, type NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import {
@@ -17,9 +16,9 @@ import { populateLazyFigImportRoots } from '#core/kiwi/fig/lazy-import'
 import { readFigmaProjectionMarker } from '#core/kiwi/fig/node-change/figma-projection'
 import { reapplyInstanceOverrides } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
 import {
-  snapshotReaderState,
   copyReaderState,
-  isReaderPagePending
+  isReaderPagePending,
+  snapshotReaderState
 } from '#core/kiwi/fig/session/document-state'
 
 import { expectDefined } from '#tests/helpers/assert'

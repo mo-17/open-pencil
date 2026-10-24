@@ -3,10 +3,10 @@ import { compact } from 'es-toolkit/array'
 import { computed, ref } from 'vue'
 
 import { ACP_AGENTS } from '@open-pencil/core/constants'
-import { useI18n } from '@open-pencil/vue'
+import { useI18n } from '@open-pencil/vue/i18n'
 
 import type { VisualChatAttachment } from '@/app/ai/chat/attachments'
-import { resolveReferencedNodes, MAX_REFERENCED_NODES } from '@/app/ai/chat/context'
+import { MAX_REFERENCED_NODES, resolveReferencedNodes } from '@/app/ai/chat/context'
 import { useChatDraft, useChatNodeIds } from '@/app/ai/chat/drafts'
 import { useAIChat } from '@/app/ai/chat/use'
 import { designModelProfile, designModelProfiles } from '@/app/ai/models'

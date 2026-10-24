@@ -1,4 +1,5 @@
-import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import type { CharacterStyleOverride, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { weightToStyle } from '@open-pencil/scene-graph/font-style'
 
 import { checkboxTextNode } from '#core/canvas/checkbox/state'
 import { textInputDesignContent } from '#core/canvas/control-state'
@@ -35,12 +36,24 @@ import { tooltipTextNode } from '#core/canvas/modules/tooltip/text'
 import { treeTextNode } from '#core/canvas/modules/tree/text'
 import { triggerTextNode } from '#core/canvas/modules/trigger/text'
 import { walktourTextNode } from '#core/canvas/modules/walktour/text'
-import { selectDesignContent } from '#core/canvas/select-state'
+import { selectDesignContent } from '#core/canvas/select/state'
 import { DEFAULT_FONT_FAMILY } from '#core/constants'
 import { shownCharacters } from '#core/text/case'
+import type { FontFaceRef } from '#core/text/face'
 import { cjkFallbackScriptForLanguage, type FontFallbackScript } from '#core/text/fallbacks'
-import { weightToStyle } from '#core/text/font/style'
 import { lowcodeTextNode, selectTextProjection, textInputProjection } from '#core/text/lowcode'
+
+/** The face a text draws in, or the face a style run over it draws in. */
+export function textFontFace(node: SceneNode, style: CharacterStyleOverride = {}): FontFaceRef {
+  const weight = style.fontWeight ?? (node.fontWeight || 400)
+  const italic = style.italic ?? node.italic
+  return {
+    family: style.fontFamily ?? (node.fontFamily || DEFAULT_FONT_FAMILY),
+    style: weightToStyle(weight, italic),
+    weight,
+    italic
+  }
+}
 
 export interface NodeFontFace {
   family: string

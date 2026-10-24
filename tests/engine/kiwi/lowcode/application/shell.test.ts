@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test'
 
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec } from '@open-pencil/core/kiwi'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import {
   LOWCODE_APPLICATION_PLUGIN_KEY as ROOT_KEY,
   resolveLowcodeApplicationPages
 } from '@open-pencil/lowcode'
-import { SceneGraph, remapNodeApplicationReferences } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { remapNodeApplicationReferences } from '@open-pencil/scene-graph/copy'
 
 import {
   remapImportedLowcodeMotionActionReferences,

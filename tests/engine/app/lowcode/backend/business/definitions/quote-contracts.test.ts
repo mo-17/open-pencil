@@ -1,6 +1,5 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
 import { parseExpression } from '@open-pencil/lowcode'
 
 import { quoteContractsDefinition } from '@/app/lowcode/backend/business/definitions/contracts'
@@ -11,7 +10,10 @@ import {
 } from '@/app/lowcode/backend/business/pages/module'
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+
+afterAll(disposeOwnedEditors)
 
 const definition = quoteContractsDefinition()
 const application = () =>
@@ -33,7 +35,7 @@ const action = (id: string) => {
 describe('quotation and contract pages', () => {
   for (const locale of ['en', 'zh-CN'])
     test(`renders seven ${locale} pages with valid bounded expressions`, () => {
-      const editor = createEditor()
+      const editor = createOwnedEditor()
       const plan = prepareBusinessModulePages(editor, application(), definition.id, { locale })
       const result = editor.undo.runBatch('Contract pages test', () =>
         renderBusinessModulePages(editor, plan)

@@ -42,13 +42,21 @@ export function buildAdoptedAuthorityMeta(
   return { ...existing, authority: { ...nextAuthority } }
 }
 
-function baseMeta(input: LocalCanvasWriteInput | LocalCanvasIndexInput) {
-  const binding = localCanvasBinding(input)
+function baseMeta(
+  input: LocalCanvasWriteInput | LocalCanvasIndexInput,
+  existing: LocalCanvasMeta | null
+) {
+  const binding = localCanvasBinding({
+    ...input,
+    profileId: input.profileId ?? existing?.profileId,
+    containerId: input.containerId ?? existing?.containerId
+  })
   return {
     key: storageDocumentKey(binding),
     id: input.id,
     providerId: binding.providerId,
     profileId: binding.profileId,
+    containerId: binding.containerId,
     authority: binding.authority ?? null,
     name: input.name
   }
@@ -94,6 +102,23 @@ export function sortAndFilterMetas(
   return filtered.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 
+/**
+ * Local edits keep the revision they build on and any unresolved conflict; bytes written straight
+ * from the provider replace the base revision and leave nothing to resolve.
+ */
+function writtenRevisions(
+  input: LocalCanvasWriteInput,
+  existing: LocalCanvasMeta | null
+): Pick<LocalCanvasMeta, 'remoteRevision' | 'conflictRevision'> {
+  if (input.remoteRevision !== undefined) {
+    return { remoteRevision: input.remoteRevision, conflictRevision: null }
+  }
+  return {
+    remoteRevision: existing?.remoteRevision ?? null,
+    conflictRevision: existing?.conflictRevision ?? null
+  }
+}
+
 /** Meta row for a full canvas write (fig bytes present). */
 export function buildWriteMeta(
   input: LocalCanvasWriteInput,
@@ -101,16 +126,12 @@ export function buildWriteMeta(
   hasThumb: boolean
 ): LocalCanvasMeta {
   return {
-    ...baseMeta(input),
+    ...baseMeta(input, existing),
     updatedAt: input.updatedAt ?? new Date().toISOString(),
     revision: input.revision ?? (existing ? existing.revision + 1 : 1),
     syncStatus: input.syncStatus ?? 'pending',
     lastSyncedAt: existing?.lastSyncedAt ?? null,
     lastSyncError: input.syncStatus === 'synced' ? null : (existing?.lastSyncError ?? null),
-    remoteRevision:
-      input.remoteRevision === undefined
-        ? (existing?.remoteRevision ?? null)
-        : input.remoteRevision,
     // A deleted canvas stays deleted — an in-flight autosave must not resurrect it
     tombstoned: existing?.tombstoned ?? false,
     hasFig: true,
@@ -118,7 +139,8 @@ export function buildWriteMeta(
     figSize: input.figBytes.byteLength,
     lastOpenedAt: existing?.lastOpenedAt,
     conflictCopyDocumentId: existing?.conflictCopyDocumentId,
-    conflictOfDocumentId: existing?.conflictOfDocumentId
+    conflictOfDocumentId: existing?.conflictOfDocumentId,
+    ...writtenRevisions(input, existing)
   }
 }
 
@@ -128,7 +150,7 @@ export function buildIndexMeta(
   existing: LocalCanvasMeta | null
 ): LocalCanvasMeta {
   return {
-    ...baseMeta(input),
+    ...baseMeta(input, existing),
     updatedAt: input.updatedAt,
     revision: input.revision ?? existing?.revision ?? 1,
     syncStatus: input.syncStatus,
@@ -142,6 +164,7 @@ export function buildIndexMeta(
     hasFig: input.hasFig ?? existing?.hasFig ?? false,
     hasThumb: input.hasThumb ?? existing?.hasThumb ?? false,
     conflictCopyDocumentId: input.conflictCopyDocumentId ?? existing?.conflictCopyDocumentId,
-    conflictOfDocumentId: input.conflictOfDocumentId ?? existing?.conflictOfDocumentId
+    conflictOfDocumentId: input.conflictOfDocumentId ?? existing?.conflictOfDocumentId,
+    conflictRevision: existing?.conflictRevision ?? null
   }
 }

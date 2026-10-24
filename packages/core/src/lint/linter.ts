@@ -1,20 +1,18 @@
-import {
-  cloneGeneratedEffectSpec,
-  cloneMotionSpec,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import { uniq } from 'es-toolkit'
+
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { colorToHex } from '@open-pencil/scene-graph/color'
+import { cloneGeneratedEffectSpec, cloneMotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { presets } from './presets'
 import { allRules } from './rules'
 import type {
   LinterOptions,
   LintLimits,
-  LintVariables,
   LintMessage,
   LintNode,
   LintResult,
+  LintVariables,
   Rule,
   RuleContext,
   Severity
@@ -85,7 +83,7 @@ export class Linter {
     this.capturedStructuredPayloadNodes = 0
     this.variables = describeVariables(graph)
     const roots = rootIds && rootIds.length > 0 ? rootIds : graph.getPages().map((p) => p.id)
-    this.capture(graph, roots)
+    this.capture(graph, outermostRoots(graph, roots))
     this.lintNodes()
     return {
       messages: this.messages,
@@ -445,6 +443,21 @@ function boundedCodePoints(
     end += codePoint.length
   }
   return { value, count, truncated: false }
+}
+
+/**
+ * The roots no other root contains, each once. A layer inside another root is linted with it,
+ * so it has its real parents and reports once.
+ */
+function outermostRoots(graph: SceneGraph, ids: readonly string[]): string[] {
+  const requested = new Set(ids)
+  return uniq(ids).filter((id) => {
+    for (let parentId = graph.getNode(id)?.parentId; parentId;) {
+      if (requested.has(parentId)) return false
+      parentId = graph.getNode(parentId)?.parentId
+    }
+    return true
+  })
 }
 
 function describeVariables(graph: SceneGraph): LintVariables {

@@ -15,7 +15,7 @@ import {
   digestCanonicalManifest,
   encodeBase64URL,
   verifyEd25519
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { repoPath } from '#tests/helpers/paths'
 

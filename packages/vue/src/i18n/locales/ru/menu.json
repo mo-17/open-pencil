@@ -7,11 +7,9 @@
   "text": "Текст",
   "new": "Создать",
   "open": "Открыть…",
-  "openStorageWorkspace": "Открыть рабочее пространство хранилища…",
   "openTour": "Открыть тур",
   "save": "Сохранить",
   "saveAs": "Сохранить как…",
-  "saveToStorage": "Сохранить в хранилище…",
   "exportSelection": "Экспорт выделения…",
   "autosave": "Автосохранение в файл",
   "copy": "Копировать",
@@ -94,5 +92,13 @@
   "exportMpxProject": "Экспортировать проект Mpx…",
   "resetToOrigin": "Переместить начало холста (0, 0) в левый верхний угол",
   "clipboardToolkit": "Инструменты буфера обмена",
-  "applicationRuntimeGuide": "Руководство по Application Runtime"
+  "applicationRuntimeGuide": "Руководство по Application Runtime",
+  "copyProperties": "Копировать свойства",
+  "pasteProperties": "Вставить свойства",
+  "browseFiles": "Обзор файлов…",
+  "saveTo": "Сохранить в…",
+  "showVersionHistory": "Показать историю версий",
+  "saveToVersionHistory": "Сохранить в историю версий…",
+  "saveToStorage": "Сохранить в хранилище…",
+  "openStorageWorkspace": "Открыть рабочее пространство хранилища…"
 }

@@ -2,7 +2,7 @@ import { expect, mock, test } from 'bun:test'
 
 import { effectScope, nextTick, shallowRef, type WatchStopHandle } from 'vue'
 
-import type { DocumentSaveStatus } from '@/app/document/io/save'
+import type { DocumentSaveStatus } from '@/app/document/io/save/actions'
 import { watchPreviewSaveSync } from '@/app/lowcode/preview-pane/save-sync'
 
 const TIMESTAMP = '2026-10-01T12:00:00.000Z'

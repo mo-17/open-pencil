@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { indexedDB as fakeIndexedDB } from 'fake-indexeddb'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createHostDurableMutationDispatchKernelV1,
@@ -16,7 +16,7 @@ import {
   createMemoryBackendHostReleaseDispatchJournal,
   type BackendHostReleaseDispatchJournalRecord,
   type BackendHostReleaseDispatchJournalRecordV2
-} from '@/app/plugins/host/deployment/backend/release-journal'
+} from '@/app/plugins/host/deployment/backend/release/journal'
 
 function v2Claim(
   claim: BackendHostReleaseDispatchJournalRecord

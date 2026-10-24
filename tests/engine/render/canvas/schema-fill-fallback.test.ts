@@ -1,7 +1,8 @@
 import { describe, expect, mock, test } from 'bun:test'
 
-import { SceneGraph, createDefaultNode } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { Fill } from '@open-pencil/scene-graph'
+import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { applyFill } from '#core/canvas/fills'
 

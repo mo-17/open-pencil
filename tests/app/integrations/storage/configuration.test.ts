@@ -56,6 +56,22 @@ const authority: StorageDocumentAuthority = {
 }
 
 describe('storage configuration reads the current profile authority', () => {
+  test('a captured destination reads its own profile without changing the active selection', async () => {
+    const f = fixture()
+    f.profile('personal')
+    f.authorities.set('work', authority)
+    const read = createStorageConfigurationReader(f.services)
+    expect(await read('google-drive', 'work')).toBe(true)
+    expect(await f.read()).toBe(false)
+    expect(f.calls).toEqual(['authority:google-drive:work', 'authority:google-drive:personal'])
+  })
+  test('a disabled provider cannot configure an explicitly captured destination', async () => {
+    const f = fixture()
+    f.authorities.set('work', authority)
+    f.enable(false)
+    expect(await createStorageConfigurationReader(f.services)('google-drive', 'work')).toBe(false)
+    expect(f.calls).toEqual([])
+  })
   test('an account provider without a connected grant is unconfigured even with no declared credentials', async () => {
     const f = fixture()
     expect(await f.read()).toBe(false)

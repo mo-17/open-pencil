@@ -19,7 +19,7 @@ import {
   qualifiedSupabaseTable,
   quoteSupabaseIdentifier,
   supabaseModelFieldName
-} from './policy-helpers'
+} from './policy/helpers'
 
 const SQL_OPERATION_ORDER = ['select', 'insert', 'update', 'delete'] as const
 type StorageSQLOperation = (typeof SQL_OPERATION_ORDER)[number]

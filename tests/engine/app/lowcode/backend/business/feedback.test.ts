@@ -1,10 +1,14 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import type { ActionDef } from '@open-pencil/scene-graph'
 
 import { BUSINESS_TEMPLATE_IDS } from '@/app/lowcode/backend/business/model/types'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { businessBrowserFixture } from './browser/helpers'
+
+afterAll(disposeOwnedEditors)
 
 function actionsIn(actions: readonly ActionDef[]): ActionDef[] {
   return actions.flatMap((action) => [

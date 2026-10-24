@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 
+import type { NodeType } from '@open-pencil/scene-graph'
 import {
   createMotionPreset,
   MOTION_LIMITS,
   parseMotionSpec,
   upgradeMotionSpecV3,
   type MotionKeyframe,
-  type NodeType,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { createEditorStore } from '@/app/editor/session'
 import { addMotionKeyframe } from '@/app/properties/motion/timeline'
@@ -34,8 +34,8 @@ import {
   motionNodeAuthoringSupported,
   motionV2ChannelCapabilityReason,
   motionV2ChannelSupported
-} from '@/app/properties/motion/v2-capabilities'
-import { motionV2ColorDefault, motionV2NumericDefault } from '@/app/properties/motion/v2-defaults'
+} from '@/app/properties/motion/v2/capabilities'
+import { motionV2ColorDefault, motionV2NumericDefault } from '@/app/properties/motion/v2/defaults'
 
 function pathPoints(spec: MotionSpec) {
   const path = spec.tracks[0]?.path

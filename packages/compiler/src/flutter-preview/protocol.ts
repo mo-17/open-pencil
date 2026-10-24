@@ -7,35 +7,45 @@ export const FLUTTER_PREVIEW_MAX_COMMAND_BYTES = 16 * 1024 * 1024
 export const FLUTTER_PREVIEW_MAX_EVENT_BYTES = 64 * 1024
 
 const text = (maximum: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(maximum))
-const id = v.pipe(v.string(), v.uuid())
-const revision = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(Number.MAX_SAFE_INTEGER))
+const idSchema = v.pipe(v.string(), v.uuid())
+const revisionSchema = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(0),
+  v.maxValue(Number.MAX_SAFE_INTEGER)
+)
 const deviceSchema = v.strictObject({
   id: text(256),
   name: text(256),
   platform: v.picklist(['ios', 'android'])
 })
 const stateSchema = v.strictObject({
-  sessionId: v.nullable(id),
+  sessionId: v.nullable(idSchema),
   phase: v.picklist(['idle', 'preparing', 'running', 'reloading', 'stopping', 'failed']),
   deviceId: v.nullable(text(256)),
-  revision: v.nullable(revision),
+  revision: v.nullable(revisionSchema),
   projectDirectory: v.nullable(text(4096))
 })
-const common = { version: v.literal(1), type: v.literal('command'), id }
+const common = { version: v.literal(1), type: v.literal('command'), id: idSchema }
 const commandSchema = v.variant('command', [
   v.strictObject({ ...common, command: v.literal('devices') }),
   v.strictObject({
     ...common,
     command: v.literal('start'),
     deviceId: text(256),
-    revision,
+    revision: revisionSchema,
     snapshot: v.unknown()
   }),
-  v.strictObject({ ...common, command: v.literal('update'), revision, snapshot: v.unknown() }),
+  v.strictObject({
+    ...common,
+    command: v.literal('update'),
+    revision: revisionSchema,
+    snapshot: v.unknown()
+  }),
   v.strictObject({ ...common, command: v.literal('stop') }),
   v.strictObject({ ...common, command: v.literal('close') })
 ])
-const eventCommon = { version: v.literal(1), id: v.nullable(id) }
+const eventCommon = { version: v.literal(1), id: v.nullable(idSchema) }
 const warningSchema = v.strictObject({
   code: text(256),
   message: text(1024),

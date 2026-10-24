@@ -1,12 +1,21 @@
-import { serializePenFile } from '@open-pencil/pen'
+import {
+  buildPenGraph,
+  isDataURL,
+  parsePenDocument,
+  penAssets,
+  type PenIconSource,
+  serializePenFile
+} from '@open-pencil/pen'
+import type { SceneGraph } from '@open-pencil/scene-graph'
 
+import { drawIcon, type IconData, iconify, type IconProvider } from '#core/icons'
 import { layoutAuthoredNodes } from '#core/layout'
 
 import { exportFigFileWithOptions, readFigSource } from './formats/fig'
 import { sceneNodeToJSX, selectionToJSX } from './formats/jsx'
 import { readPenDocument } from './formats/pen/read'
 import type { PPTXExportOptions } from './formats/pptx'
-import { headlessRenderNodes, renderNodesToImage, type RasterExportFormat } from './formats/raster'
+import { headlessRenderNodes, type RasterExportFormat, renderNodesToImage } from './formats/raster'
 import { renderNodesToSVG } from './formats/svg'
 import { extractExportGraph, findPageId } from './subgraph'
 import type {
@@ -19,6 +28,7 @@ import type {
   IOFormatExportOptions,
   IOFormatSupport,
   RasterExportOptions,
+  ReadDocumentInput,
   SVGExportOptions
 } from './types'
 
@@ -188,31 +198,93 @@ export const figFormat: IOFormatAdapter<'fig'> = {
     return { graph, sourceFormat: 'fig' }
   },
   async writeDocument(graph, options?: FigWriteOptions, context?: IOContext) {
-    const data = await exportFigFileWithOptions(graph, {
-      ...context,
-      ...options,
-      profile: options?.profile ?? 'roundtrip'
-    })
-    return {
-      format: 'fig',
-      mimeType: 'application/octet-stream',
-      extension: 'fig',
-      data
-    }
+    return writeFig(graph, options, context, options?.thumbnailPageId)
   },
   async exportContent(request, options?: FigWriteOptions, context?: IOContext) {
+    if (request.target.scope === 'document')
+      return writeFig(
+        request.graph,
+        { ...options, profile: options?.profile ?? 'figma-compatible' },
+        context,
+        options?.thumbnailPageId,
+        request.fileName
+      )
     const extracted = extractExportGraph(request.graph, request.target)
-    const data = await exportFigFileWithOptions(extracted.graph, {
-      ...context,
-      ...options,
-      thumbnailPageId: options?.thumbnailPageId ?? extracted.pageId ?? undefined,
-      profile: options?.profile ?? 'figma-compatible'
+    return writeFig(
+      extracted.graph,
+      { ...options, profile: options?.profile ?? 'figma-compatible' },
+      context,
+      options?.thumbnailPageId ?? extracted.pageId ?? undefined,
+      request.fileName
+    )
+  }
+}
+
+/** A `.fig` named as asked, or else after the file it is written to, or else Untitled. */
+async function writeFig(
+  graph: SceneGraph,
+  options: FigWriteOptions | undefined,
+  context: IOContext | undefined,
+  pageId: string | undefined,
+  fileName?: string
+): Promise<ExportResult> {
+  const data = await exportFigFileWithOptions(graph, {
+    canvasKit: context?.canvasKit,
+    profile: options?.profile ?? 'roundtrip',
+    renderer: context?.renderer,
+    thumbnailPageId: pageId,
+    renderThumbnail: options?.renderThumbnail ?? false,
+    documentName: options?.documentName ?? fileName?.replace(/\.fig$/i, '')
+  })
+  return { format: 'fig', mimeType: 'application/octet-stream', extension: 'fig', data }
+}
+
+/** The size icons are fetched at; each is scaled to the box it is drawn in. */
+const PEN_ICON_SIZE = 24
+
+/**
+ * An image's bytes: a data URL decoded by the platform's own URL handling, a file through the
+ * host; null when either fails.
+ */
+async function loadPenImage(url: string, input: ReadDocumentInput): Promise<Uint8Array | null> {
+  try {
+    if (!isDataURL(url)) return (await input.readAsset?.(url)) ?? null
+    // Through `URL`, which lowercases the scheme for runtimes that only fetch `data:`.
+    return new Uint8Array(await (await fetch(new URL(url))).arrayBuffer())
+  } catch {
+    return null
+  }
+}
+
+async function loadPenImages(
+  urls: readonly string[],
+  input: ReadDocumentInput
+): Promise<Map<string, Uint8Array>> {
+  const images = new Map<string, Uint8Array>()
+  await Promise.all(
+    urls.map(async (url) => {
+      const bytes = await loadPenImage(url, input)
+      if (bytes) images.set(url, bytes)
     })
-    return {
-      format: 'fig',
-      mimeType: 'application/octet-stream',
-      extension: 'fig',
-      data
+  )
+  return images
+}
+
+/** Icons from `provider`; a document whose icons cannot be fetched opens with empty icons. */
+async function loadPenIcons(
+  names: readonly string[],
+  provider: IconProvider
+): Promise<PenIconSource> {
+  const glyphs: Map<string, IconData> =
+    names.length > 0
+      ? await provider.icons(names, PEN_ICON_SIZE).catch(() => new Map<string, IconData>())
+      : new Map()
+  return {
+    draw(graph, frameId, name, size, color) {
+      const icon = glyphs.get(name)
+      if (!icon) return false
+      drawIcon(graph, frameId, icon, size, color)
+      return true
     }
   }
 }
@@ -231,13 +303,45 @@ export const penFormat: IOFormatAdapter<'pen'> = {
   matchesFile(fileName, mimeType) {
     return lowerExt(fileName) === 'pen' || mimeType === 'application/json'
   },
-  async readDocument(input, _context, options) {
-    const graph = await readPenDocument(input.data, {
-      limits: options?.penLimits,
-      signal: options?.signal,
-      allowMainThreadFallback: options?.allowMainThreadFallback
-    })
-    if (options?.deriveLayout !== false) {
+  async readDocument(input, context, options) {
+    const guarded =
+      options?.penLimits !== undefined ||
+      options?.signal !== undefined ||
+      options?.allowMainThreadFallback !== undefined
+    let graph: SceneGraph
+    if (guarded) {
+      graph = await readPenDocument(input.data, {
+        limits: options.penLimits,
+        signal: options.signal,
+        allowMainThreadFallback: options.allowMainThreadFallback
+      })
+    } else {
+      const source = new TextDecoder().decode(input.data)
+      const doc = parsePenDocument(source)
+      const assets = penAssets(doc)
+      const [images, icons] = await Promise.all([
+        loadPenImages(assets.images, input),
+        loadPenIcons(assets.icons, context?.icons ?? iconify)
+      ])
+      graph = buildPenGraph(doc, {
+        images,
+        icons,
+        sourceText: source,
+        layout:
+          options?.deriveLayout === false
+            ? undefined
+            : (target) =>
+                target.applyDerivedLayoutDuring(() =>
+                  target.preserveSourceMetadataDuring(() =>
+                    layoutAuthoredNodes(
+                      target,
+                      target.getPages(true).map((page) => page.id)
+                    )
+                  )
+                )
+      })
+    }
+    if (guarded && options.deriveLayout !== false) {
       graph.applyDerivedLayoutDuring(() =>
         graph.preserveSourceMetadataDuring(() =>
           layoutAuthoredNodes(

@@ -1,4 +1,4 @@
-import { styleToWeight } from '@open-pencil/core/text'
+import { styleToWeight } from '@open-pencil/scene-graph/font-style'
 
 type ItalicStyleMatcher = (style: string) => boolean
 

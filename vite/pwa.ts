@@ -1,5 +1,17 @@
 import { VitePWA } from 'vite-plugin-pwa'
 
+/**
+ * Pages that are not the editor's: OAuth callbacks, which relay a redirect, and, where a Cloud
+ * server serves the editor, its API and its own pages, `CLOUD_PORTAL_PAGE_ROOTS` in
+ * `@open-pencil/cloud/contract`, which loads only once packages are built.
+ */
+export const NOT_EDITOR_PAGES = [
+  /^\/oauth\//,
+  /^\/api\//,
+  /^\/\.well-known\//,
+  /^\/(?:welcome|auth|cloud\/device|account|admin)(?:\/|$)/
+]
+
 export function openPencilPwaPlugin() {
   return VitePWA({
     registerType: 'autoUpdate',
@@ -14,8 +26,7 @@ export function openPencilPwaPlugin() {
       globIgnores: ['**/esbuild-*.wasm'],
 
       navigateFallback: '/index.html',
-      // OAuth callbacks are standalone pages that relay a redirect, not app routes.
-      navigateFallbackDenylist: [/^\/oauth\//]
+      navigateFallbackDenylist: NOT_EDITOR_PAGES
     },
     manifest: {
       name: 'OpenPencil',

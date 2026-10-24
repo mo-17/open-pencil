@@ -8,7 +8,7 @@ import {
   upgradeMotionSpecV3,
   validateMotionSpec,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 function composableV3(): MotionSpec {
   return {

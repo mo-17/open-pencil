@@ -1,11 +1,9 @@
+import { isAutoLayoutMode, type LayoutSizing, type SceneNode } from '@open-pencil/scene-graph'
 import {
-  isAutoLayoutMode,
   layoutSizingInParent,
   layoutSizingOptions,
-  layoutSizingUpdates,
-  type LayoutSizing,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  layoutSizingUpdates
+} from '@open-pencil/scene-graph/layout'
 
 type Axis = 'width' | 'height'
 

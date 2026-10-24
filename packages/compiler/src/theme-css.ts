@@ -1,10 +1,10 @@
-import { colorToHex } from '@open-pencil/core/color'
 import type {
   SceneGraph,
   Variable,
   VariableCollection,
   VariableValue
 } from '@open-pencil/scene-graph'
+import { colorToHex } from '@open-pencil/scene-graph/color'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
 type ThemeModeLines = Map<string, { name: string; lines: string[] }>

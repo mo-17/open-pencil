@@ -3,13 +3,13 @@ import { describe, expect, test } from 'bun:test'
 import { expectDefined } from '#core-tests/helpers/assert'
 import { generatedEffect } from '#core-tests/helpers/generated-effect'
 
+import { createEditor } from '@open-pencil/core'
 import {
   buildFigmaClipboardHTML,
   buildOpenPencilClipboardHTML,
-  importClipboardNodes,
-  parseFigmaClipboard
+  importClipboardNodes
 } from '@open-pencil/core/clipboard'
-import { createEditor } from '@open-pencil/core/editor'
+import { parseFigmaClipboard } from '@open-pencil/fig/clipboard'
 
 describe('generated-effect clipboard persistence', () => {
   test('OpenPencil paste restores an isolated spec', async () => {

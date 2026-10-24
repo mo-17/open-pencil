@@ -1,4 +1,3 @@
-import 'fake-indexeddb/auto'
 import { expect, spyOn, test } from 'bun:test'
 
 import { simulateReadableStream } from 'ai'
@@ -8,13 +7,14 @@ import { toRaw } from 'vue'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 
 import { maxAgentSteps, reasoningDisplay } from '@/app/ai/chat/preferences'
-import { DEFAULT_AGENT_STEPS, resolveAgentStepLimit } from '@/app/ai/chat/step-limit'
-import { createToolLoopTransport } from '@/app/ai/chat/transports'
+import { DEFAULT_AGENT_STEPS, resolveAgentStepLimit } from '@/app/ai/reply/step-limit'
+import { didHitStepLimit } from '@/app/ai/tools'
 import { aiToolOverrides } from '@/app/ai/tools/preferences'
-import { didHitStepLimit } from '@/app/ai/tools/run'
+import { createToolLoopTransport } from '@/app/ai/transports/tool-loop'
 import * as figmaFactory from '@/app/automation/bridge/figma-factory'
 import { createEditorStore } from '@/app/editor/session/create'
 import { appPreferences } from '@/app/settings/preferences/store'
+import 'fake-indexeddb/auto'
 
 import { MOCK_USAGE } from '#tests/helpers/chat/usage'
 

@@ -1,11 +1,7 @@
 import { Align, type Node as YogaNode } from 'yoga-layout'
 
-import {
-  isAutoLayoutMode,
-  layoutSizing,
-  type LayoutSizing,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import { isAutoLayoutMode, type LayoutSizing, type SceneNode } from '@open-pencil/scene-graph'
+import { layoutSizing } from '@open-pencil/scene-graph/layout'
 
 import type { LayoutGraph } from './graph'
 

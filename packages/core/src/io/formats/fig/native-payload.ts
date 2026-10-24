@@ -12,6 +12,7 @@ export interface NativeFigBuildPayload {
   metaJson: string
   images: readonly { name: string; data: Uint8Array }[]
   figKiwiVersion?: number
+  compressionLevel?: number
 }
 
 function assertU32(value: number, label: string): number {
@@ -48,7 +49,15 @@ export function encodeNativeFigBuildPayload(input: NativeFigBuildPayload): Uint8
   assertU32(metaBytes.byteLength, 'Metadata')
   assertU32(images.length, 'Image count')
 
-  let total = FIXED_HEADER_BYTES
+  if (
+    input.compressionLevel !== undefined &&
+    (!Number.isInteger(input.compressionLevel) ||
+      input.compressionLevel < -131072 ||
+      input.compressionLevel > 22)
+  ) {
+    throw new RangeError('Invalid native .fig compression level')
+  }
+  let total = FIXED_HEADER_BYTES + (input.compressionLevel === undefined ? 0 : 4)
   total = checkedTotal(total, input.schemaDeflated.byteLength)
   total = checkedTotal(total, input.kiwiData.byteLength)
   total = checkedTotal(total, input.thumbnailPng.byteLength)
@@ -74,7 +83,7 @@ export function encodeNativeFigBuildPayload(input: NativeFigBuildPayload): Uint8
     offset += value.byteLength
   }
 
-  writeU32(NATIVE_FIG_BUILD_VERSION)
+  writeU32(input.compressionLevel === undefined ? NATIVE_FIG_BUILD_VERSION : 2)
   writeU32(input.figKiwiVersion === undefined ? 0 : FIG_KIWI_VERSION_PRESENT)
   writeU32(assertU32(input.figKiwiVersion ?? 0, 'figKiwiVersion'))
   writeU32(input.schemaDeflated.byteLength)
@@ -82,6 +91,7 @@ export function encodeNativeFigBuildPayload(input: NativeFigBuildPayload): Uint8
   writeU32(input.thumbnailPng.byteLength)
   writeU32(metaBytes.byteLength)
   writeU32(images.length)
+  if (input.compressionLevel !== undefined) writeU32(input.compressionLevel >>> 0)
   writeBytes(input.schemaDeflated)
   writeBytes(input.kiwiData)
   writeBytes(input.thumbnailPng)

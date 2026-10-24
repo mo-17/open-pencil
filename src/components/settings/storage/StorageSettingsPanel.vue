@@ -4,10 +4,12 @@ import { useRouter } from 'vue-router'
 
 import { useI18n } from '@open-pencil/vue'
 
+import { CLOUD_STORAGE_PROVIDER_ID } from '@/app/cloud/integration'
+import { homeLocation } from '@/app/home/location'
 import {
-  ALIYUN_DRIVE_STORAGE_PROVIDER_ID,
   activeStorageProfileID,
   activeStorageProviderID,
+  ALIYUN_DRIVE_STORAGE_PROVIDER_ID,
   BAIDU_NETDISK_STORAGE_PROVIDER_ID,
   copyStorageProfilePreferences,
   createStorageProfile,
@@ -18,13 +20,13 @@ import {
   MAX_STORAGE_PROFILE_NAME_LENGTH,
   MAX_STORAGE_PROFILES_PER_PROVIDER,
   ONEDRIVE_STORAGE_PROVIDER_ID,
-  renameStorageProfile,
   readStoragePreferences,
+  renameStorageProfile,
   S3_COMPATIBLE_STORAGE_PROVIDER_ID,
-  storageProviderPluginState,
-  storageProviderRegistry,
   type StorageProfile,
-  type StorageProviderID
+  type StorageProviderID,
+  storageProviderPluginState,
+  storageProviderRegistry
 } from '@/app/integrations/storage'
 import { settingsDialogOpen } from '@/app/settings/dialog'
 import {
@@ -33,11 +35,12 @@ import {
 } from '@/app/storage/durability'
 import { storageProfileHasOpenTabs } from '@/app/storage/mutation-drain'
 import {
-  StorageProfileRemovalBlockedError,
-  storageProfileRemovalBlocked
+  storageProfileRemovalBlocked,
+  StorageProfileRemovalBlockedError
 } from '@/app/storage/profile-removal'
 import { prepareS3LegacyMigration } from '@/app/storage/sync'
 import { getTabsSnapshot } from '@/app/tabs'
+import SettingsSection from '@/components/settings/layout/SettingsSection.vue'
 import AliyunDriveStorageConnection from '@/components/settings/storage/AliyunDriveStorageConnection.vue'
 import BaiduNetdiskStorageConnection from '@/components/settings/storage/BaiduNetdiskStorageConnection.vue'
 import GoogleDriveStorageConnection from '@/components/settings/storage/GoogleDriveStorageConnection.vue'
@@ -66,7 +69,10 @@ const activePluginState = computed(() => storageProviderPluginState(activeStorag
 const providers = computed(() =>
   storageProviderRegistry
     .list()
-    .filter((item) => storageProviderPluginState(item.id) !== 'disabled')
+    .filter(
+      (item) =>
+        item.id !== CLOUD_STORAGE_PROVIDER_ID && storageProviderPluginState(item.id) !== 'disabled'
+    )
 )
 const profiles = computed(() => listStorageProfiles(activeStorageProviderID.value))
 const activeProfile = computed(
@@ -153,6 +159,7 @@ function updateS3Readiness(ready: boolean): void {
 async function openWorkspace(): Promise<void> {
   if (!configured.value) return
   settingsDialogOpen.value = false
+  homeLocation.value = { kind: 'storage' }
   await router.push('/storage')
 }
 
@@ -302,14 +309,9 @@ watch(
 </script>
 
 <template>
-  <section class="flex flex-col gap-4" data-test-id="settings-storage-panel">
-    <div>
-      <h3 class="text-xs font-semibold text-surface">{{ settings.storage }}</h3>
-      <p class="mt-1 text-[10px] leading-4 text-muted">
-        {{ dialogs.storageProviderChoiceDescription }}
-      </p>
-    </div>
-
+  <SettingsSection data-test-id="settings-storage-panel">
+    <template #title>{{ settings.storage }}</template>
+    <template #description>{{ dialogs.storageProviderChoiceDescription }}</template>
     <div
       class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5"
       role="radiogroup"
@@ -528,5 +530,5 @@ watch(
     >
       {{ storage.openWorkspace }}
     </button>
-  </section>
+  </SettingsSection>
 </template>

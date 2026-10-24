@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import {
-  BLACK,
-  type MotionColor,
-  type MotionEffectTarget,
-  type MotionFontAxisTarget,
-  type MotionGradientStopTarget,
-  type MotionPaintTarget,
-  type MotionSpec,
-  type MotionVectorMorph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { BLACK } from '@open-pencil/scene-graph/constants'
+import type {
+  MotionColor,
+  MotionEffectTarget,
+  MotionFontAxisTarget,
+  MotionGradientStopTarget,
+  MotionPaintTarget,
+  MotionSpec,
+  MotionVectorMorph
+} from '@open-pencil/scene-graph/motion'
 
 import {
   addMotionStructuredTarget,

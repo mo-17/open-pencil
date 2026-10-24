@@ -4,10 +4,12 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider'
 
 import type { AIProviderID } from '@open-pencil/core/constants'
 
+import { chatGPTAdapter } from '@/app/ai/providers/chatgpt/adapter'
 import {
   createAnthropicCompatibleAdapter,
   createOpenAICompatibleAdapter
 } from '@/app/ai/providers/compatible'
+import { DIRECT_CAPABILITIES, directRuntime } from '@/app/ai/providers/runtime'
 import type {
   ModelProviderAdapter,
   ProviderCapabilityReport,
@@ -15,21 +17,6 @@ import type {
 } from '@/app/ai/providers/types'
 
 type DirectProviderID = Exclude<AIProviderID, `acp:${string}` | `harness:${string}`>
-
-const DIRECT_CAPABILITIES: ProviderCapabilityReport = {
-  functionTools: {
-    state: 'supported',
-    owner: 'application',
-    evidence: 'adapter'
-  },
-  imageInput: { state: 'unknown', reason: 'Image input support depends on the selected model' },
-  webSearch: { state: 'unsupported', reason: 'The provider adapter does not expose web search' },
-  codeExecution: {
-    state: 'unsupported',
-    reason: 'The provider adapter does not expose code execution'
-  },
-  mcpTools: { state: 'unsupported', reason: 'The provider adapter does not expose MCP tools' }
-}
 
 const OPENROUTER_CAPABILITIES: ProviderCapabilityReport = {
   ...DIRECT_CAPABILITIES,
@@ -42,14 +29,6 @@ const OPENROUTER_CAPABILITIES: ProviderCapabilityReport = {
   codeExecution: {
     state: 'unsupported',
     reason: 'OpenRouter Shell requires a Responses API adapter'
-  }
-}
-
-function directRuntime(model: ProviderModelRuntime['model']): ProviderModelRuntime {
-  return {
-    model,
-    capabilities: DIRECT_CAPABILITIES,
-    providerTools: {}
   }
 }
 
@@ -86,6 +65,7 @@ const MODEL_PROVIDER_ADAPTERS = {
   },
   anthropic: createAnthropicCompatibleAdapter(),
   openai: createOpenAICompatibleAdapter({ openAIResponsesTools: true }),
+  chatgpt: chatGPTAdapter,
   google: {
     create(config, runtime) {
       return directRuntime(

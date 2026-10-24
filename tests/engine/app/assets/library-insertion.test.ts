@@ -3,7 +3,10 @@ import { expect, test } from 'bun:test'
 import { MemoryLibraryCatalog } from '@open-pencil/core/library'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
+import type { EditorStore } from '@/app/editor/active-store'
 import { LibraryService } from '@/app/libraries/service'
+
+import { asDouble } from '#tests/helpers/doubles'
 
 class DeferredCatalog extends MemoryLibraryCatalog {
   readonly gate = Promise.withResolvers<undefined>()
@@ -34,7 +37,7 @@ test('checks the target after async library loading and before mutating either g
   const originalSize = original.nodes.size
   const replacementSize = replacement.nodes.size
   const insertion = service.materialize(
-    target,
+    asDouble<EditorStore>(target),
     'cards',
     revision.manifest.revisionId,
     'card',

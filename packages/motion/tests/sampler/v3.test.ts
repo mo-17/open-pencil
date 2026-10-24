@@ -5,7 +5,11 @@ import {
   sampleMotionSpec,
   samplePreparedMotionPlanWithDiagnostics
 } from '@open-pencil/motion'
-import type { MotionSpec, MotionTrack, MotionTrackComposition } from '@open-pencil/scene-graph'
+import type {
+  MotionSpec,
+  MotionTrack,
+  MotionTrackComposition
+} from '@open-pencil/scene-graph/motion'
 
 function track(id: string, x: [number, number], composition?: MotionTrackComposition): MotionTrack {
   return {

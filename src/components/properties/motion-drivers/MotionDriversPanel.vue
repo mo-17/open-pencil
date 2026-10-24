@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { MOTION_DRIVER_LIMITS, type MotionDriverSource } from '@open-pencil/scene-graph'
+import { MOTION_DRIVER_LIMITS, type MotionDriverSource } from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import NumberField from '@/components/inputs/NumberField.vue'

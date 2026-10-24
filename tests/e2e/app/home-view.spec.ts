@@ -4,6 +4,7 @@ for (const width of [390, 1280]) {
   test(`home view selection remains selected and persists at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/?recent-files')
+    await page.locator('#boot-splash').waitFor({ state: 'detached' })
     const home = page.getByTestId('recent-files-home')
     await expect(home).toBeVisible()
     const grid = home.getByRole('button', { name: 'Grid view', exact: true })
@@ -15,6 +16,7 @@ for (const width of [390, 1280]) {
     await list.click()
     await expect(list).toHaveAttribute('aria-pressed', 'true')
     await page.reload()
+    await page.locator('#boot-splash').waitFor({ state: 'detached' })
     await expect(list).toHaveAttribute('aria-pressed', 'true')
   })
 }

@@ -6,8 +6,8 @@ import { buildOpenPencilVueTree } from '#compiler/adapters/vue/modules/tree'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRElement } from '@open-pencil/compiler/ir/types'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import {
   createTreeModuleInstance,
   createTreeModuleFrameOverrides,
@@ -15,6 +15,7 @@ import {
   treeVisibleRows,
   moduleValueFields
 } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { planValidatedFormValueBindings } from '@open-pencil/lowcode'
 import { SceneGraph } from '@open-pencil/scene-graph'
 

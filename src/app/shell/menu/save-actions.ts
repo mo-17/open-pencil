@@ -1,0 +1,65 @@
+import { useI18n } from '@open-pencil/vue'
+
+import { openVersionDialog, openVersionHistory } from '@/app/cloud/integration'
+import { getActiveEditorStore, type EditorStore } from '@/app/editor/active-store'
+import {
+  activeStorageProviderID,
+  GOOGLE_DRIVE_STORAGE_PROVIDER_ID,
+  ONEDRIVE_STORAGE_PROVIDER_ID
+} from '@/app/integrations/storage'
+import { ALIYUN_DRIVE_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/aliyun-drive/config'
+import { BAIDU_NETDISK_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/baidu-netdisk/config'
+import { openSettingsDialog } from '@/app/settings/dialog'
+import { toast } from '@/app/shell/ui'
+import { openSaveTo } from '@/app/storage/save-to/session'
+import {
+  queueEditorDocumentCopyToStorage,
+  StorageEditorCopyError
+} from '@/app/storage/workspace/editor-copy'
+import { saveDocumentToStorage } from '@/app/storage/workspace/save'
+
+export function createSaveMenuActions(store: EditorStore) {
+  const { dialogs } = useI18n()
+
+  async function saveCopyToStorage(providerId: string, providerLabel: string): Promise<void> {
+    const source = getActiveEditorStore()
+    const name = source.state.documentName
+    try {
+      const result = await queueEditorDocumentCopyToStorage(source, providerId)
+      toast.info(
+        result.queueState === 'queued'
+          ? dialogs.value.storageProviderCopyQueued({ name, provider: providerLabel })
+          : dialogs.value.storageProviderCopyRecoveryPending({ name, provider: providerLabel })
+      )
+    } catch (reason) {
+      if (reason instanceof StorageEditorCopyError && reason.code === 'in-progress') {
+        toast.info(dialogs.value.storageProviderCopyInProgress({ provider: providerLabel }))
+        return
+      }
+      if (reason instanceof StorageEditorCopyError && reason.code === 'not-connected') {
+        activeStorageProviderID.value = providerId
+        openSettingsDialog('storage')
+        toast.error(dialogs.value.storageProviderNotConnected({ provider: providerLabel }))
+        return
+      }
+      console.error(`[Storage] Failed to queue a ${providerLabel} document copy:`, reason)
+      toast.error(dialogs.value.storageProviderCopyFailed({ provider: providerLabel }))
+    }
+  }
+
+  return {
+    'save-copy-google-drive': () =>
+      void saveCopyToStorage(GOOGLE_DRIVE_STORAGE_PROVIDER_ID, 'Google Drive'),
+    'save-copy-onedrive': () => void saveCopyToStorage(ONEDRIVE_STORAGE_PROVIDER_ID, 'OneDrive'),
+    'save-copy-aliyun-drive': () =>
+      void saveCopyToStorage(ALIYUN_DRIVE_STORAGE_PROVIDER_ID, 'Aliyun Drive'),
+    'save-copy-baidu-netdisk': () =>
+      void saveCopyToStorage(BAIDU_NETDISK_STORAGE_PROVIDER_ID, 'Baidu Netdisk'),
+    'save-to-storage': () => void saveDocumentToStorage(store),
+    save: () => void store.saveFigFile(),
+    'save-as': () => void store.saveFigFileAs(),
+    'save-to': () => void openSaveTo(store),
+    'save-version': () => openVersionDialog(store),
+    'version-history': () => openVersionHistory(store)
+  }
+}

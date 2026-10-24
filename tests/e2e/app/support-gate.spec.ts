@@ -10,6 +10,7 @@ test.describe('browser support gate', () => {
       Reflect.deleteProperty(String.prototype, 'isWellFormed')
     })
     await page.goto('/')
+    await page.locator('#boot-splash').waitFor({ state: 'detached' })
 
     const notice = page.getByRole('alert')
     await expect(notice.getByRole('heading', { level: 1 })).toHaveText(
@@ -47,6 +48,7 @@ test.describe('browser support gate', () => {
       })
     })
     await page.goto('/')
+    await page.locator('#boot-splash').waitFor({ state: 'detached' })
 
     const notice = page.getByRole('alert')
     await expect(notice.getByRole('heading', { level: 1 })).toHaveText("OpenPencil couldn't start")
@@ -67,6 +69,7 @@ test.describe('browser support gate', () => {
       })
     })
     await page.goto('/')
+    await page.locator('#boot-splash').waitFor({ state: 'detached' })
 
     const notice = page.getByRole('alert')
     await expect(notice.getByRole('heading', { level: 1 })).toHaveText("OpenPencil couldn't start")

@@ -10,7 +10,7 @@ import {
   type MotionDriver,
   type MotionDriverSpecV1,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { createDOMMotionTarget, type DOMMotionTarget, type DOMMotionTargetOptions } from './dom'
 

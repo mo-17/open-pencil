@@ -1,5 +1,5 @@
-import { canonicalManifestJSON } from '@open-pencil/scene-graph'
 import type { ActionDef, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createBackendProviderDocumentRequest,

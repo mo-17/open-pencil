@@ -1,5 +1,5 @@
 import type { RPCJSONObject } from '#mcp/json'
-import type { RootScopedRPCSender } from '#mcp/root-scoped-rpc'
+import type { RootScopedRPCSender } from '#mcp/root/scoped-rpc'
 
 /**
  * What MCP clients can reach: the whole document, or only the layers the user selected. In

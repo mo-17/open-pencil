@@ -18,7 +18,7 @@ import { DesktopSupabaseBackendReviewError } from '@/app/plugins/host/deployment
 import {
   createAppDesktopSupabaseBackendReviewService,
   createAppDesktopSupabaseBackendReviewServiceForTestingV1
-} from '@/app/plugins/host/deployment/desktop/supabase/backend/review-app'
+} from '@/app/plugins/host/deployment/desktop/supabase/backend/review/app'
 import type { SupabaseManagementDesktopFetch } from '@/app/plugins/host/deployment/supabase/management/pg-catalog-transport'
 import { appCredentialServices } from '@/app/settings/credentials/app'
 

@@ -1,15 +1,20 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { withDefaults } from '@open-pencil/compiler'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 
 import { prepareBusinessModuleInstallation } from '@/app/lowcode/backend/business/installation'
 import { readBackendProviderDocumentRequest } from '@/app/lowcode/backend/document'
 import { compileAppBackendProviderDocument } from '@/app/plugins/host/backend-provider'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { BOUNDED_BUSINESS_GROUPS } from '../composition/helpers'
 import { moduleInstallationFixture } from './helpers'
+
+afterAll(disposeOwnedEditors)
 
 describe('combined application persistence and export', () => {
   test.each([...BOUNDED_BUSINESS_GROUPS])(

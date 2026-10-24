@@ -1,4 +1,7 @@
-import { parseGeneratedEffectSpec, type GeneratedEffectPreset } from '@open-pencil/scene-graph'
+import {
+  parseGeneratedEffectSpec,
+  type GeneratedEffectPreset
+} from '@open-pencil/scene-graph/motion'
 
 import examples from '../fixtures/generated-effects.json'
 

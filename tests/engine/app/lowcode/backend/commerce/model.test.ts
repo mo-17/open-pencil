@@ -1,9 +1,8 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { nestJSCommandPlan } from '#compiler/backend/nestjs/commands/plan'
 
 import { withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
 import { parseBackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 
 import { createCommerceApplication } from '@/app/lowcode/backend/commerce/application'
@@ -29,6 +28,9 @@ import {
 } from '#tests/engine/compiler/backend/nestjs/commands/helpers'
 import { QUERY_SPEC, queryRuntime } from '#tests/engine/compiler/backend/nestjs/query/helpers'
 import { expectString } from '#tests/helpers/assert'
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
+afterAll(disposeOwnedEditors)
 
 function application() {
   return createCommerceApplication('order-history', {
@@ -54,7 +56,7 @@ async function fixture() {
   await store.load()
   const descriptor = listAppBackendProviderDescriptors(store)[0]
   if (!descriptor) throw new Error('Missing active NestJS provider')
-  return { store, descriptor, application: application(), editor: createEditor() }
+  return { store, descriptor, application: application(), editor: createOwnedEditor() }
 }
 
 describe('commerce order history model', () => {

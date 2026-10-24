@@ -2,6 +2,7 @@ import {
   inspectMotionDriverSourceBindings,
   inspectMotionNodeCapabilities
 } from '@open-pencil/motion'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   assertMotionStaggerBatch,
   cloneMotionDriverSpec,
@@ -33,9 +34,8 @@ import {
   type MotionStaggerRhythm,
   type MotionTransitionKey,
   type PrototypeSpecV1,
-  type SceneNode,
   withMotionStagger
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import type { FigmaAPI } from '#core/figma-api'
 import { defineTool, type ParamDef, type ToolCtx } from '#core/tools/schema'

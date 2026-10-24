@@ -1,8 +1,7 @@
 import * as v from 'valibot'
 
 import { getComponentCatalog } from '#core/tools/component-catalog'
-import { optionalPositionInputs } from '#core/tools/input'
-import { defineTool } from '#core/tools/schema'
+import { defineTool, optionalPositionInputs } from '#core/tools/schema'
 
 export const listLibraries = defineTool({
   name: 'list_libraries',

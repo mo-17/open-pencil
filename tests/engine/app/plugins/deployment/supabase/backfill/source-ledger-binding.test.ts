@@ -46,7 +46,7 @@ import {
   type StagedMigrationExecutionReceiptV1,
   type StagedMigrationExecutionTargetAuthorityV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SUPABASE_MANAGEMENT_DATABASE_WRITE_CREDENTIAL_INCARNATION_CREDENTIAL,
@@ -57,13 +57,13 @@ import {
   createSupabaseManagementDatabaseWriteCredentialLeaseIssuerForTestingV1,
   issueSupabaseManagementDatabaseWriteCredentialLeaseV1
 } from '@/app/lowcode/supabase/management-database-write-credential-lease'
-import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release-journal'
+import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release/journal'
 import { deriveSupabaseBackfillDatabaseCASLedgerInstallCredentialLeaseBindingV1 } from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install'
 import {
   createSupabaseBackfillDatabaseCASLedgerInstallDurableAuthorityForTestingV1,
   type SupabaseBackfillDatabaseCASLedgerInstallAppliedResultV1,
   type SupabaseBackfillDatabaseCASLedgerInstallTransportBindingV1
-} from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install-durable-authority'
+} from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install/durable-authority'
 import {
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_EXPECTED_COLUMNS_V1,
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_EXPECTED_CONSTRAINTS_V1,

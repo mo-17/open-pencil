@@ -9,13 +9,13 @@ import {
   type BackendReleaseAuthorityV1,
   type DataModelIR
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
-import type { BackendHostReleaseReconcileInput } from '@/app/plugins/host/deployment/backend/release-controller'
+import type { BackendHostReleaseReconcileInput } from '@/app/plugins/host/deployment/backend/release/controller'
 import {
   BACKEND_RELEASE_DISPATCH_JOURNAL_FORMAT,
   type BackendHostReleaseDispatchJournalRecordV2
-} from '@/app/plugins/host/deployment/backend/release-journal'
+} from '@/app/plugins/host/deployment/backend/release/journal'
 import { reconcileSupabaseStagingBaseline } from '@/app/plugins/host/deployment/supabase/staging-reconciliation'
 
 const CLAIMED_AT = '2026-09-03T08:00:00.000Z'

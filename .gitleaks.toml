@@ -100,3 +100,24 @@ regexes = ['''^NmoHzskYNiSKOaRX14bMd[w]$''']
 description = "Exact SHA-1 of the public three-byte image rejection fixture [1, 2, 3]"
 regexTarget = "secret"
 regexes = ['^(?:7037807198c22a7d2b0807371d763779a84fdfcf)$']
+
+
+[[allowlists]]
+description = "Exact public Garage example RPC secret"
+regexTarget = "secret"
+regexes = ['''^0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$''']
+
+[[allowlists]]
+description = "Synthetic Cloud test auth secrets"
+regexTarget = "secret"
+regexes = ['''^[a-z-]+-secret-at-least-32-characters(-long)?$''']
+
+[[allowlists]]
+description = "Exact immutable merge baseline Git object IDs"
+regexTarget = "secret"
+regexes = ['''^eba91e4ad68cb16c6c1ef176edcdeef2a4a33a8[6]$''', '''^ab2875cc761ee6cff17d389ff1c85fedae50aea[b]$''']
+
+[[allowlists]]
+description = "Exact public upstream FigJam clipboard fixture file identifier"
+regexTarget = "secret"
+regexes = ['''^giVwAMDgQj1rqYFvZ3wS2[b]$''']

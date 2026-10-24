@@ -15,7 +15,8 @@ import {
   type FigmaNativeMotionPlan,
   type FigmaNativeMotionSnapshot
 } from '@open-pencil/fig'
-import { SceneGraph, type MotionSpec } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { runOpenPencilCLI } from '#tests/helpers/cli'
 

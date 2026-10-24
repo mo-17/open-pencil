@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { ALL_TOOLS } from '@open-pencil/core/tools'
@@ -8,8 +8,12 @@ import { BUSINESS_AI_TOOL_NAME, createBusinessAITools } from '@/app/ai/tools/bus
 import { BUSINESS_TEMPLATE_IDS } from '@/app/lowcode/backend/business/model/types'
 import { readBackendProviderDocumentRequest } from '@/app/lowcode/backend/document'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { businessBrowserFixture } from '../lowcode/backend/business/browser/helpers'
 import { moduleInstallationFixture } from '../lowcode/backend/business/installation/helpers'
+
+afterAll(disposeOwnedEditors)
 
 describe('business template AI entry', () => {
   test('instructs only the Direct facade to use the reviewed workflow kinds', () => {

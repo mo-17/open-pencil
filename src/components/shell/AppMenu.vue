@@ -18,7 +18,8 @@ import {
 import { ref, useTemplateRef, watch } from 'vue'
 import IconChevronRight from '~icons/lucide/chevron-right'
 
-import { vTestId, useI18n } from '@open-pencil/vue'
+import { useI18n } from '@open-pencil/vue/i18n'
+import { vTestId } from '@open-pencil/vue/testing'
 
 import { checkpointMessages } from '@/app/document/checkpoints/messages'
 import { useEditorStore } from '@/app/editor/active-store'
@@ -40,6 +41,7 @@ import {
 import { appMenuShortcutLabel } from '@/app/shell/menu/shortcut'
 import { resolvedAppTheme } from '@/app/shell/theme'
 import BrandMark from '@/components/brand/BrandMark.vue'
+import { CloudDocumentStatusHost } from '@/components/cloud/integration'
 import DocumentCheckpointsDialog from '@/components/document/DocumentCheckpointsDialog.vue'
 import { useScrollOverflow } from '@/components/shell/useScrollOverflow'
 import IconButton from '@/components/ui/button/IconButton.vue'
@@ -99,6 +101,7 @@ const { overflowStart, overflowEnd, scrollTowardHidden } = useScrollOverflow(men
       <IconButton :label="checkpointsText.title" @click="checkpointsOpen = true">
         <icon-lucide-history class="size-3.5" />
       </IconButton>
+      <CloudDocumentStatusHost />
       <IconButton
         :label="settings.title"
         data-test-id="app-settings-trigger"

@@ -1,6 +1,7 @@
-import type { EditorState } from '@open-pencil/core/editor'
+import type { EditorState } from '@open-pencil/core'
 
 import { describeDiagnosticError, recordDocumentFailure } from '@/app/diagnostics'
+import { storageLocationOf } from '@/app/integrations/storage/location'
 import type { StorageDocumentBinding } from '@/app/integrations/storage/types'
 import type { StorageProfileMutationLease } from '@/app/storage/mutation-drain'
 import { persistStorageCanvasLocally } from '@/app/storage/sync/persist'
@@ -57,9 +58,7 @@ async function writeDocumentTarget(
 ): Promise<void> {
   if (target.kind === 'storage') {
     await persistStorageCanvasLocally({
-      providerId: target.binding.providerId,
-      profileId: target.binding.profileId,
-      ...(target.binding.authority ? { authority: target.binding.authority } : {}),
+      ...storageLocationOf(target.binding),
       canvasId: target.binding.documentId,
       name: target.documentName || 'Untitled',
       figBytes: data,

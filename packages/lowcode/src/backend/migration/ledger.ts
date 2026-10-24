@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- source migration history, replay, canonical Receipts, and transition invariants share one fail-closed boundary */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { BACKEND_LIMITS } from '../limits'
 import { assertBackendSecretFreeData } from '../secret-boundary'

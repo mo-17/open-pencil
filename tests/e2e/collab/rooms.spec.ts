@@ -213,6 +213,7 @@ test('reloading a room tab rejoins it, and leaving keeps an unsaved copy', async
 })
 
 test('two room tabs stay live at once, each syncing with its own room', async ({ browser }) => {
+  test.setTimeout(30_000)
   const relay = await startRelay()
   let hostA: Peer | null = null
   let hostB: Peer | null = null

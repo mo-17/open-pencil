@@ -56,4 +56,4 @@ export {
   type MotionVisualState,
   type PreparedMotionSamplingPlan
 } from '@open-pencil/motion'
-export type { MotionSpec } from '@open-pencil/scene-graph'
+export type { MotionSpec } from '@open-pencil/scene-graph/motion'

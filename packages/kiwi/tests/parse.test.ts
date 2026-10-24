@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test'
 
 import { deflateSync } from 'fflate'
 
+import type { NodeChange } from '../src/fig/codec'
 import {
   decodeFigKiwiCanvas,
   deduplicateNodeChangePluginData,
-  parseFigKiwiContainer,
-  type NodeChange
+  parseFigKiwiContainer
 } from '../src/fig/parse'
 import { encodeBinarySchema, type Schema } from '../src/schema-runtime'
 

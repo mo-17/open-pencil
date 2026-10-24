@@ -13,7 +13,7 @@ import {
   STAGED_MIGRATION_EXECUTION_FORMAT,
   digestStagedMigrationExecutionPlan
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createAppPluginStore,

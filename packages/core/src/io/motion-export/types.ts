@@ -1,5 +1,6 @@
 import type { MotionVisualState } from '@open-pencil/motion'
-import type { MotionTrigger, SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneGraph } from '@open-pencil/scene-graph'
+import type { MotionTrigger } from '@open-pencil/scene-graph/motion'
 
 import type { RasterRenderBounds } from '#core/io/formats/raster'
 

@@ -1,5 +1,5 @@
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 
 import { getComponentTemplates } from '@/app/lowcode/component-templates'
 import { createComponentTemplate } from '@/app/lowcode/component-templates/build'

@@ -3,7 +3,7 @@ import {
   type SharedMotionPresetFetchResponse,
   type SharedMotionPresetManifest,
   type SharedMotionPresetSource
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { isTauri } from '@/app/tauri/env'
 

@@ -2,7 +2,9 @@ import { expect, setDefaultTimeout, test } from 'bun:test'
 
 import { expectDefined } from '#core-tests/helpers/assert'
 
-import { exportFigFile, initCodec, readFigFile, SceneGraph } from '@open-pencil/core'
+import { exportFigFile, readFigFile } from '@open-pencil/core/io/formats/fig'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { populateAllFigPages } from '#core/io/formats/fig'
 

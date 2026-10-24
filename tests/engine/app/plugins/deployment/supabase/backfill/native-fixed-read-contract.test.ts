@@ -7,7 +7,7 @@ import {
   canonicalManifestBytes,
   digestCanonicalManifest,
   encodeBase64URL
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SUPABASE_BACKFILL_NATIVE_FIXED_READ_LIMITS,

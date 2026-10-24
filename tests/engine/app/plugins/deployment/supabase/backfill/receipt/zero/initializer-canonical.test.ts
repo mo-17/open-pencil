@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { encode, toUint8Array } from 'js-base64'
 import * as v from 'valibot'
 
-import { canonicalManifestJSON as canonicalJSON } from '@open-pencil/scene-graph'
+import { canonicalManifestJSON as canonicalJSON } from '@open-pencil/scene-graph/signed-manifest'
 
 import { repoPath } from '#tests/helpers/paths'
 

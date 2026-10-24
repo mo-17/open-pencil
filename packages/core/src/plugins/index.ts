@@ -80,7 +80,7 @@ export {
   validateModuleInstance,
   type ModuleInstanceV1,
   type ModuleInstanceValidationResult
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/module'
 export {
   MAP_MODULE_CONFIG_VERSION,
   MAP_MODULE_ATTRIBUTION,

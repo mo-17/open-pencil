@@ -1,12 +1,11 @@
 import type { Canvas } from 'canvaskit-wasm'
 
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   moduleDefinitionKey,
   readModuleInstance,
-  validateModuleIdentity,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  validateModuleIdentity
+} from '@open-pencil/scene-graph/module'
 
 import { renderMapModulePreview } from '#core/canvas/lowcode'
 import type { SkiaRenderer } from '#core/canvas/renderer'

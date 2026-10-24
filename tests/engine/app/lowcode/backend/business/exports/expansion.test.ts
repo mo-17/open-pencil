@@ -1,8 +1,12 @@
-import { expect, test } from 'bun:test'
+import { afterAll, expect, test } from 'bun:test'
 
 import { businessTemplateDefinition } from '@/app/lowcode/backend/business/definitions'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { expectServerSource, withBusinessStaticExport } from './helpers'
+
+afterAll(disposeOwnedEditors)
 
 const templates = [
   'procurement-inventory',

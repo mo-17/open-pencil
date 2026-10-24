@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 
 import Panel from './Panel.vue'
-import type { RuntimeDebugEntry } from './protocol'
+import type { RuntimeDebugEntry, RuntimeDebugPanelProps } from './protocol'
 
 const entries: RuntimeDebugEntry[] = [
   {
@@ -47,9 +47,9 @@ const meta = {
   component: Panel,
   args: { entries, recording: false, available: true, dropped: 0 },
   decorators: [() => ({ template: '<div class="w-96 bg-panel"><story /></div>' })]
-} satisfies Meta<typeof Panel>
+} satisfies Meta<RuntimeDebugPanelProps>
 export default meta
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<RuntimeDebugPanelProps>
 export const RequestFailure: Story = {}
 export const EmptyRecording: Story = { args: { entries: [], recording: true } }
 export const Unavailable: Story = { args: { entries: [], available: false } }

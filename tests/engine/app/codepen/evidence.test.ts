@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { encodeBase64URL, webCryptoBuffer } from '@open-pencil/scene-graph'
+import { encodeBase64URL, webCryptoBuffer } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   CODEPEN_ISOLATED_RENDERER_CONTRACT,

@@ -1,4 +1,4 @@
-import type { MotionRecipeInstantiation } from '@open-pencil/scene-graph'
+import type { MotionRecipeInstantiation } from '@open-pencil/scene-graph/motion'
 
 import { applyMotionApplications, type MotionMutationEditor } from '@/app/properties/motion'
 

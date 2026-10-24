@@ -13,7 +13,7 @@ import {
   type TeamMotionLibraryInstantiation,
   type TeamMotionLibraryRegistryState,
   type VerifiedTeamMotionLibrarySnapshot
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { defineTool, type ToolCtx } from '#core/tools/schema'
 

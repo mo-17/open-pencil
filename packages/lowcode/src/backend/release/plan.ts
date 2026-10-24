@@ -1,4 +1,4 @@
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { validateMigrationPlan } from '../migration'
 import type { MigrationPlan } from '../types'

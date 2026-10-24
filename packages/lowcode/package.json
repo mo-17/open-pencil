@@ -18,7 +18,9 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "imports": {
-    "#lowcode/*": "./src/*.ts"
+    "#lowcode/*": "./src/*.ts",
+    "#lowcode/backend/commands/shape": "./src/backend/commands/shape/index.ts",
+    "#lowcode-tests/*": "./tests/*.ts"
   },
   "exports": {
     ".": {

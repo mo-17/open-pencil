@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 
-import { toolNumber } from './input'
+import { toolNumber } from './number'
 import type { ParamDef } from './schema'
 
 /** Convert the retained fork declaration format once; every transport uses this same schema. */

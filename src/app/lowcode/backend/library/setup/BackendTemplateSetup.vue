@@ -12,7 +12,7 @@ import AppButton from '@/components/ui/button/AppButton.vue'
 import { AppDialogRoot, AppDialogHeader, AppDialogFooter } from '@/components/ui/dialog'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppInput from '@/components/ui/input/AppInput.vue'
-import theme from '@/theme/backend-template-setup'
+import theme from '@/theme/backend/template-setup'
 
 import {
   templateAuthentication,

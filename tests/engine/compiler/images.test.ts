@@ -30,7 +30,11 @@ describe('compile — images & aspect-ratio (Phase 4 §24.1/§24.3)', () => {
       height: 180,
       interactiveProps
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'img' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'img' })
+    })
     return { app: out.files.get('src/App.tsx') as string, warnings: out.warnings, files: out.files }
   }
 
@@ -245,7 +249,11 @@ describe('compile — images & aspect-ratio (Phase 4 §24.1/§24.3)', () => {
         onClick: [{ id: 'a', kind: 'setVariable', targetName: 'open', valueExpr: '"yes"' }]
       }
     })
-    const out = compile({ graph, pageIds: [pageId], options: withDefaults({ packageName: 'img' }) })
+    const out = compile({
+      graph,
+      pageIds: [pageId],
+      options: withDefaults({ devMode: false, packageName: 'img' })
+    })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toContain('<img')
     expect(app).toContain('onClick={')
@@ -287,7 +295,7 @@ describe('compile — Figma image fills (Phase 4 §24 v2)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'image-fill' })
+      options: withDefaults({ devMode: false, packageName: 'image-fill' })
     })
     return { app: out.files.get('src/App.tsx') as string, warnings: out.warnings, files: out.files }
   }
@@ -400,7 +408,7 @@ describe('compile — Figma image fills (Phase 4 §24 v2)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'image-fill' })
+      options: withDefaults({ devMode: false, packageName: 'image-fill' })
     })
     const app = out.files.get('src/App.tsx') as string
     const css = out.files.get('src/index.css') as string
@@ -459,7 +467,7 @@ describe('compile — Figma image fills (Phase 4 §24 v2)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'image-fill' })
+      options: withDefaults({ devMode: false, packageName: 'image-fill' })
     })
     const app = out.files.get('src/App.tsx') as string
 
@@ -496,7 +504,7 @@ describe('compile — Figma image fills (Phase 4 §24 v2)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'image-fill' })
+      options: withDefaults({ devMode: false, packageName: 'image-fill' })
     })
     const app = out.files.get('src/App.tsx') as string
 
@@ -541,7 +549,7 @@ describe('compile — Figma image fills (Phase 4 §24 v2)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'image-fill' })
+      options: withDefaults({ devMode: false, packageName: 'image-fill' })
     })
     const app = out.files.get('src/App.tsx') as string
     const codes = out.warnings.map((w) => w.code)
@@ -583,7 +591,7 @@ describe('compile — Figma image fills (Phase 4 §24 v2)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'image-fill' })
+      options: withDefaults({ devMode: false, packageName: 'image-fill' })
     })
     const app = out.files.get('src/App.tsx') as string
     const css = out.files.get('src/index.css') as string

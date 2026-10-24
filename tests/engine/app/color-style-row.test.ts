@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import type { Color, Variable } from '@open-pencil/scene-graph'
+import type { Variable } from '@open-pencil/scene-graph'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
 import { boundGradientStopColor } from '@/app/properties/color-variable-binding'
 import type { GradientStopColorVariableBindingAPI } from '@/app/properties/color-variable-binding'

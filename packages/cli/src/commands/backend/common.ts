@@ -29,7 +29,7 @@ import {
   type BackendReleaseProviderAuthorityV1,
   type BackendReleaseReceiptV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { readBoundedJSON } from '#cli/commands/bounded-input'
 import { printError } from '#cli/format'

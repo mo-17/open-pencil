@@ -1,13 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
+import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import {
   createMotionPreset,
-  SceneGraph,
   type MotionDriverSpecV1,
   type MotionSceneSpec,
-  type PrototypeSpecV1,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type PrototypeSpecV1
+} from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from '#tests/helpers/assert'
 

@@ -1,5 +1,4 @@
-import type { Component } from 'vue'
-import { computed } from 'vue'
+import { type Component, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import IconDownload from '~icons/lucide/download'
 import IconEye from '~icons/lucide/eye'
@@ -17,8 +16,13 @@ import IconZoomIn from '~icons/lucide/zoom-in'
 import IconZoomOut from '~icons/lucide/zoom-out'
 
 import type { BuiltinIOFormatId } from '@open-pencil/core/io'
-import type { CommandPaletteGroup, CommandPaletteItem, MenuEntry } from '@open-pencil/vue'
-import { shortcutPlatform, useEditorCommands, useI18n } from '@open-pencil/vue'
+import { shortcutPlatform, useEditorCommands } from '@open-pencil/vue/editor/commands'
+import type { MenuEntry } from '@open-pencil/vue/editor/menu-model'
+import { useI18n } from '@open-pencil/vue/i18n'
+import type {
+  CommandPaletteGroup,
+  CommandPaletteItem
+} from '@open-pencil/vue/primitives/CommandPalette'
 
 import { openTour } from '@/app/demo/document'
 import { useEditorStore } from '@/app/editor/active-store'
@@ -32,20 +36,22 @@ import {
 import { appPreferences } from '@/app/settings/preferences/store'
 import { createSharedEditorMenuActions } from '@/app/shell/menu/actions/editor'
 import { createSelectionMenuActions } from '@/app/shell/menu/actions/selection'
-import { openStorageWorkspace } from '@/app/shell/menu/navigation'
+import { menuFeatureAvailable } from '@/app/shell/menu/features'
+import { browseFiles, openStorageWorkspace } from '@/app/shell/menu/navigation'
 import { createPluginMenuActions } from '@/app/shell/menu/plugin-actions'
-import type {
-  AppMenuActionItem,
-  AppMenuEntry,
-  AppMenuGroupSchema,
-  AppMenuIcon
+import { createSaveMenuActions } from '@/app/shell/menu/save-actions'
+import {
+  APP_MENU_SCHEMA,
+  type AppMenuActionItem,
+  type AppMenuEntry,
+  type AppMenuFeature,
+  type AppMenuGroupSchema,
+  type AppMenuIcon
 } from '@/app/shell/menu/schema'
-import { APP_MENU_SCHEMA } from '@/app/shell/menu/schema'
 import { appMenuShortcutLabel } from '@/app/shell/menu/shortcut'
 import { openFileDialog } from '@/app/shell/menu/use'
 import { useAppTheme } from '@/app/shell/theme'
-import { saveDocumentToStorage } from '@/app/storage/workspace/save'
-import { closeTab, activeTab } from '@/app/tabs'
+import { activeTab, closeTab } from '@/app/tabs'
 
 export interface AppMenuGroup {
   label: string
@@ -81,8 +87,8 @@ function shortcutKeys(shortcut: string | undefined): string[] | undefined {
   })
 }
 
-function isVisible(entry: { target?: string }): boolean {
-  return entry.target !== 'native'
+function isVisible(entry: { target?: string; feature?: AppMenuFeature }): boolean {
+  return entry.target !== 'native' && menuFeatureAvailable(entry.feature)
 }
 
 function isSeparator(entry: AppMenuEntry): entry is Extract<AppMenuEntry, { type: 'separator' }> {
@@ -104,6 +110,7 @@ export function useAppMenu() {
   const translatedMenuItemLabels: Partial<Record<string, keyof typeof menu.value>> = {
     new: 'new',
     open: 'open',
+    'browse-files': 'browseFiles',
     'open-storage-workspace': 'openStorageWorkspace',
     'open-tour': 'openTour',
     save: 'save',
@@ -120,6 +127,9 @@ export function useAppMenu() {
     'plugin.export.uni-app': 'exportUniAppProject',
     'plugin.export.mpx': 'exportMpxProject',
     'save-to-storage': 'saveToStorage',
+    'save-to': 'saveTo',
+    'save-version': 'saveToVersionHistory',
+    'version-history': 'showVersionHistory',
     'export-selection': 'exportSelection',
     autosave: 'autosave',
     close: 'closeTab',
@@ -189,13 +199,12 @@ export function useAppMenu() {
       void import('@/app/tabs').then((m) => m.createTab())
     },
     open: () => void openFileDialog(),
+    'browse-files': () => browseFiles(router),
     'open-storage-workspace': () => openStorageWorkspace(router),
     'open-tour': () => {
       openTour().catch((error: unknown) => console.error('[Tour] Could not open the tour:', error))
     },
-    save: () => void store.saveFigFile(),
-    'save-as': () => void store.saveFigFileAs(),
-    'save-to-storage': () => void saveDocumentToStorage(store),
+    ...createSaveMenuActions(store),
     'export-selection': () => exportSelection('png'),
     ...createSelectionMenuActions(store),
     ...createPluginMenuActions(store, {

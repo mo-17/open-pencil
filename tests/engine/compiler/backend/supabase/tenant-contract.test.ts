@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { supabaseAllowPolicyPredicate } from '#compiler/backend/supabase/policy-helpers'
+import { supabaseAllowPolicyPredicate } from '#compiler/backend/supabase/policy/helpers'
 import { validateSupabaseBackendProvider } from '#compiler/backend/supabase/validation'
 
 import {

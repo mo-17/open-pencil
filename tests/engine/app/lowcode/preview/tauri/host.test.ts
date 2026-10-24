@@ -5,7 +5,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { applicationPageSessionSignature } from '@/app/lowcode/preview-pane/application-session/cache'
 import { createTauriPreviewHost } from '@/app/lowcode/preview-pane/host/tauri'
-import type { TauriPreviewSidecar } from '@/app/lowcode/preview-pane/host/tauri-sidecar'
+import type { TauriPreviewSidecar } from '@/app/lowcode/preview-pane/host/tauri/sidecar'
 import { parsePreviewInboundMessage } from '@/app/lowcode/preview-pane/iframe/messages'
 
 import { applicationSessionFixture } from '#tests/helpers/compiler/application-session/fixture'

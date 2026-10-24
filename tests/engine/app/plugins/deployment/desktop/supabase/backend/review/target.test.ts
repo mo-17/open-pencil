@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { createAppPluginStore, createMemoryAppPluginStateStorage } from '@/app/plugins'
 import {
@@ -16,7 +16,7 @@ import {
   type DesktopSupabaseBackendReviewDependencies,
   type DesktopSupabaseBackendReviewInput
 } from '@/app/plugins/host/deployment/desktop/supabase/backend/review'
-import { createAppDesktopSupabaseBackendReviewServiceForTestingV1 } from '@/app/plugins/host/deployment/desktop/supabase/backend/review-app'
+import { createAppDesktopSupabaseBackendReviewServiceForTestingV1 } from '@/app/plugins/host/deployment/desktop/supabase/backend/review/app'
 import type { DesktopSupabaseBackendTarget } from '@/app/plugins/host/deployment/desktop/supabase/backend/target'
 
 import {

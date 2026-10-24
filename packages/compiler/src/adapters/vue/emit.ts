@@ -39,7 +39,7 @@ import {
   vueValidationErrorExpression,
   vueValidationKeyBinding
 } from './lowcode/validation'
-import { buildVueValidationImport, emitVueValidationSummary } from './lowcode/validation-summary'
+import { buildVueValidationImport, emitVueValidationSummary } from './lowcode/validation/summary'
 import { emitVueModuleElement } from './modules/emit'
 import { buildVueModuleImports, findVueModuleAdapter } from './modules/registry'
 import { componentRootAttrs, pageRootAttrs } from './root-attributes'

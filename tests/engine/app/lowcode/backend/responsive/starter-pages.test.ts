@@ -1,6 +1,5 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { createCommerceApplication } from '@/app/lowcode/backend/commerce/application'
@@ -18,7 +17,10 @@ import {
 } from '@/app/plugins'
 import { listAppBackendProviderDescriptors } from '@/app/plugins/host/backend-provider'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+
+afterAll(disposeOwnedEditors)
 
 const kinds = [
   ['notes', 2],
@@ -48,7 +50,7 @@ async function fixture(kind: string) {
     scopes: ['openid', 'profile'],
     callbackPath: '/_openpencil/auth/callback'
   }
-  const editor = createEditor()
+  const editor = createOwnedEditor()
   if (kind === 'notes') {
     const application = createNestJSNotesApplication('compact-notes')
     if (!application.httpApi?.browserClient) throw new Error('Missing client')

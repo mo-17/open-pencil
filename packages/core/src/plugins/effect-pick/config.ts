@@ -1,28 +1,11 @@
+import { effectPickConfigSchema } from './schema'
+export { EFFECT_PICK_LIMITS, effectPickConfigSchema as EFFECT_PICK_CONFIG_SCHEMA } from './schema'
 import * as v from 'valibot'
 
-import { isPlainJSONObject } from '@open-pencil/scene-graph'
+import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
 
-import { EFFECT_PICK_COLLECTION_VERSIONS, getEffectPickCatalogEntry } from './catalog'
+import { getEffectPickCatalogEntry } from './catalog'
 import type { EffectPickCatalogEntry, EffectPickConfigV1 } from './types'
-
-export const EFFECT_PICK_LIMITS = Object.freeze({ text: 160, minSpeed: 0.1, maxSpeed: 4 })
-
-const color = v.pipe(v.string(), v.regex(/^#[\da-fA-F]{6}(?:[\da-fA-F]{2})?$/))
-
-export const EFFECT_PICK_CONFIG_SCHEMA = v.strictObject({
-  effectId: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
-  collectionVersion: v.picklist(EFFECT_PICK_COLLECTION_VERSIONS),
-  artifactDigest: v.pipe(v.string(), v.regex(/^[\da-f]{64}$/)),
-  text: v.pipe(v.string(), v.maxLength(EFFECT_PICK_LIMITS.text)),
-  color,
-  secondaryColor: color,
-  speed: v.pipe(
-    v.number(),
-    v.finite(),
-    v.minValue(EFFECT_PICK_LIMITS.minSpeed),
-    v.maxValue(EFFECT_PICK_LIMITS.maxSpeed)
-  )
-})
 
 export type EffectPickConfigResult =
   | { ok: true; config: EffectPickConfigV1 }
@@ -32,7 +15,7 @@ export function parseEffectPickConfig(value: unknown): EffectPickConfigResult {
   if (!isPlainJSONObject(value)) {
     return { ok: false, reason: 'EffectPick config must be a plain JSON object' }
   }
-  const parsed = v.safeParse(EFFECT_PICK_CONFIG_SCHEMA, value)
+  const parsed = v.safeParse(effectPickConfigSchema, value)
   if (!parsed.success) return { ok: false, reason: parsed.issues[0].message }
   const entry = getEffectPickCatalogEntry(parsed.output.effectId)
   if (!entry) return { ok: false, reason: `Unknown EffectPick effect ${parsed.output.effectId}` }

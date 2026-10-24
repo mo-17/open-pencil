@@ -9,7 +9,7 @@ import {
   recordACPPrompt,
   recordACPSessionUpdate,
   resetACPDiagnostics
-} from '@/app/ai/acp/diagnostics'
+} from '@/app/ai/agents/acp/diagnostics'
 import { formatTokenUsage } from '@/app/ai/debug'
 
 beforeEach(() => resetACPDiagnostics())

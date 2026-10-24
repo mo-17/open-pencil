@@ -46,7 +46,7 @@ export interface DeployOptions {
   onProgress?: (p: DeployProgress) => void
 }
 
-const APIResponseObject = v.record(v.string(), v.unknown())
+const apiResponseObjectSchema = v.record(v.string(), v.unknown())
 
 const NETLIFY_API = 'https://api.netlify.com/api/v1'
 const VERCEL_API = 'https://api.vercel.com'
@@ -138,7 +138,7 @@ async function apiFetch(
   // These endpoints return JSON; tolerate an empty body.
   const text = await res.text()
   if (!text) return {}
-  return v.parse(v.pipe(v.string(), v.parseJson(), APIResponseObject), text)
+  return v.parse(v.pipe(v.string(), v.parseJson(), apiResponseObjectSchema), text)
 }
 
 type ProgressFn = ((p: DeployProgress) => void) | undefined
@@ -447,7 +447,10 @@ async function cloudflareFetch(
       `Cloudflare API ${path} failed: ${res.status}${hint}${detail ? ` — ${detail}` : ''}`
     )
   }
-  const parsed = v.parse(v.pipe(v.string(), v.parseJson(), APIResponseObject), await res.text())
+  const parsed = v.parse(
+    v.pipe(v.string(), v.parseJson(), apiResponseObjectSchema),
+    await res.text()
+  )
   return 'result' in parsed && isCloudflareAPIResult(parsed.result) ? parsed.result : parsed
 }
 

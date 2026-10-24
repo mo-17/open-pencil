@@ -6,7 +6,7 @@ import {
   createMotionValidationHelpers,
   MotionIssueValidationError,
   normalizedMotionText
-} from './validation-helpers'
+} from './validation/helpers'
 
 export const USER_MOTION_PRESET_FORMAT = 'openpencil-motion-presets' as const
 export const USER_MOTION_PRESET_SCHEMA_VERSION = 1 as const

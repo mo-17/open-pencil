@@ -188,9 +188,13 @@ fn read_database_read_credential_snapshot_with_expected(
     parse_database_read_credential_snapshot(values, expected_grant_generation)
 }
 
-fn map_vault_snapshot_error(error: CredentialVaultSnapshotError) -> DatabaseReadCredentialSnapshotError {
+fn map_vault_snapshot_error(
+    error: CredentialVaultSnapshotError,
+) -> DatabaseReadCredentialSnapshotError {
     match error {
-        CredentialVaultSnapshotError::Unavailable => DatabaseReadCredentialSnapshotError::Unavailable,
+        CredentialVaultSnapshotError::Unavailable => {
+            DatabaseReadCredentialSnapshotError::Unavailable
+        }
         CredentialVaultSnapshotError::Failed => DatabaseReadCredentialSnapshotError::Failed,
     }
 }
@@ -199,7 +203,8 @@ fn parse_database_read_credential_snapshot(
     values: RawCredentialSnapshot,
     expected_grant_generation: Option<&str>,
 ) -> Result<DatabaseReadCredentialSnapshotV1, DatabaseReadCredentialSnapshotError> {
-    let [password, credential_incarnation, connection_profile, connection_profile_digest, grant_generation] = values;
+    let [password, credential_incarnation, connection_profile, connection_profile_digest, grant_generation] =
+        values;
 
     let (
         Some(password),

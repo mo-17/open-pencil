@@ -9,7 +9,7 @@ import {
   type DesktopSupabaseBackendReviewResult,
   type DesktopSupabaseBackendReviewService
 } from '@/app/plugins/host/deployment/desktop/supabase/backend/review'
-import { appDesktopSupabaseBackendReviewService } from '@/app/plugins/host/deployment/desktop/supabase/backend/review-app'
+import { appDesktopSupabaseBackendReviewService } from '@/app/plugins/host/deployment/desktop/supabase/backend/review/app'
 import type { DesktopSupabaseBackendTarget } from '@/app/plugins/host/deployment/desktop/supabase/backend/target'
 
 export type SupabaseBackendProviderReviewState = 'idle' | 'loading' | 'ready' | 'error'

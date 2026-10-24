@@ -1,5 +1,13 @@
 import type { Page, Locator } from '@playwright/test'
 
+import { OFFICIAL_CLOUD_URL } from '@/constants'
+
+/**
+ * The app asks the official Cloud server whether Cloud is open yet and carries on without an
+ * answer, so a request to it that fails is the network's, not the app's.
+ */
+const OFFICIAL_CLOUD_ORIGIN = new URL(OFFICIAL_CLOUD_URL).origin
+
 export class CanvasHelper {
   readonly page: Page
   readonly canvas: Locator
@@ -10,7 +18,9 @@ export class CanvasHelper {
     this.canvas = page.getByTestId('canvas-area')
     page.on('pageerror', (err) => this.errors.push(err.message))
     page.on('console', (msg) => {
-      if (msg.type() === 'error') this.errors.push(msg.text())
+      if (msg.type() !== 'error') return
+      if (msg.location().url.startsWith(OFFICIAL_CLOUD_ORIGIN)) return
+      this.errors.push(msg.text())
     })
   }
 
@@ -25,18 +35,21 @@ export class CanvasHelper {
   async waitForRender() {
     await this.page.waitForFunction(() => {
       const store = window.openPencil?.getStore?.()
-      const canvas = document.querySelector<HTMLCanvasElement>(
-        '[data-test-id="scene-canvas-element"]'
+      const canvases = document.querySelectorAll<HTMLCanvasElement>(
+        '[data-test-id="scene-canvas-element"], [data-test-id="canvas-element"]'
       )
-      if (!store || !canvas) return false
-      const state = canvas.dataset.paneId
-        ? store.getPaneRenderState(canvas.dataset.paneId)
-        : store.state
-      return (
-        canvas.dataset.renderPending === '0' &&
-        canvas.dataset.renderVersion === String(state.renderVersion) &&
-        canvas.dataset.sceneVersion === String(state.sceneVersion)
-      )
+      if (!store || canvases.length === 0) return false
+      return Array.from(canvases).every((canvas) => {
+        const state = canvas.dataset.paneId
+          ? store.getPaneRenderState(canvas.dataset.paneId)
+          : store.state
+        return (
+          (canvas.dataset.testId !== 'scene-canvas-element' ||
+            canvas.dataset.renderPending === '0') &&
+          canvas.dataset.renderVersion === String(state.renderVersion) &&
+          canvas.dataset.sceneVersion === String(state.sceneVersion)
+        )
+      })
     })
   }
 
@@ -46,8 +59,13 @@ export class CanvasHelper {
       .and(this.page.locator('[data-ready="1"]'))
       .waitFor({ timeout: 30000 })
     await this.page.getByTestId('canvas-loading').waitFor({ state: 'hidden', timeout: 30000 })
-    await this.page.locator('#loader').waitFor({ state: 'detached', timeout: 30000 })
+    await this.page.locator('#boot-splash').waitFor({ state: 'detached', timeout: 30000 })
+    await this.page.waitForFunction(() => {
+      const renderers = window.openPencil?.getStore?.()?.canvasRenderers
+      return renderers?.length && renderers.every((renderer) => renderer.fontsLoaded)
+    })
     await this.useLightPage()
+    await this.waitForRender()
   }
 
   /**

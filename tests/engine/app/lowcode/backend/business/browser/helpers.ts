@@ -1,5 +1,4 @@
 import { withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
 
 import { businessTemplateDefinition } from '@/app/lowcode/backend/business/definitions'
 import { prepareBusinessModuleInstallation } from '@/app/lowcode/backend/business/installation'
@@ -16,6 +15,8 @@ import {
   compileAppBackendProviderDocument,
   listAppBackendProviderDescriptors
 } from '@/app/plugins/host/backend-provider'
+
+import { createOwnedEditor } from '#tests/helpers/editor/owned'
 
 export const BUSINESS_BROWSER_USER_ID = '00000000-0000-4000-8000-000000000001'
 
@@ -67,7 +68,7 @@ export async function businessBrowserFixture(
     },
     kind
   )
-  const editor = createEditor()
+  const editor = createOwnedEditor()
   const pages = createBusinessPages(editor, descriptor, application, kind, locale)
   for (const moduleKind of modules) {
     const installation = prepareBusinessModuleInstallation({ editor, store, kind: moduleKind })

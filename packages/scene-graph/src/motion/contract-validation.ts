@@ -1,5 +1,5 @@
 import type { MotionValidationIssue } from './types'
-import { createMotionValidationHelpers, normalizedMotionText } from './validation-helpers'
+import { createMotionValidationHelpers, normalizedMotionText } from './validation/helpers'
 
 const SAFE_ID = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
 const SAFE_REFERENCE = /^[A-Za-z0-9][A-Za-z0-9:_-]{0,127}$/

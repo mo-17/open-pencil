@@ -5,6 +5,7 @@ import { dirname, extname, resolve } from 'node:path'
 
 import { defineCommand } from 'citty'
 
+import type { SceneGraph } from '@open-pencil/scene-graph'
 import {
   MOTION_RECIPE_LIMITS,
   TEAM_MOTION_LIBRARY_LIMITS,
@@ -22,11 +23,10 @@ import {
   signTeamMotionLibraryManifest,
   verifyTeamMotionLibraryManifest,
   type MotionSpec,
-  type SceneGraph,
   type TeamMotionLibraryInstantiation,
   type TeamMotionLibraryRegistryState,
   type VerifiedTeamMotionLibrarySnapshot
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { bold, fmtList, ok } from '#cli/format'
 import { loadDocument, populateWholeDocument, saveDocument } from '#cli/headless'

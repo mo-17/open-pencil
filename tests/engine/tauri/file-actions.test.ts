@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import * as v from 'valibot'
 
 import { saveExportedFile } from '@/app/document/export/files'
-import { watchTauriFile } from '@/app/document/io/watch-targets'
+import { watchTauriFile } from '@/app/document/io/watch/targets'
 import {
   chooseTauriOpenPaths,
   readTauriDesignBytes,

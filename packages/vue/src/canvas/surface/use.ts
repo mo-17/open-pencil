@@ -1,12 +1,12 @@
 import { useElementSize } from '@vueuse/core'
 import type { CanvasKit } from 'canvaskit-wasm'
-import { watch, type Ref } from 'vue'
+import { type Ref, watch } from 'vue'
 
+import type { Editor } from '@open-pencil/core'
 import {
-  normalizeCanvasPerformanceMode,
-  type CanvasPerformanceMode
+  type CanvasPerformanceMode,
+  normalizeCanvasPerformanceMode
 } from '@open-pencil/core/canvas'
-import type { Editor } from '@open-pencil/core/editor'
 
 import {
   createCanvasSurfaceManager,
@@ -81,8 +81,13 @@ export function useCanvas(
     })
   }
 
-  const { hitTestSectionTitle, hitTestComponentLabel, hitTestFrameTitle, hitTestIssueMarker } =
-    createCanvasHitTests(editor, surface.getRenderer)
+  const {
+    hitTestSectionTitle,
+    hitTestComponentLabel,
+    hitTestFrameTitle,
+    hitTestIssueMarker,
+    hitTestStatusLabel
+  } = createCanvasHitTests(editor, surface.getRenderer)
 
   return {
     render: surface.markDirty,
@@ -90,6 +95,7 @@ export function useCanvas(
     hitTestSectionTitle,
     hitTestComponentLabel,
     hitTestFrameTitle,
-    hitTestIssueMarker
+    hitTestIssueMarker,
+    hitTestStatusLabel
   }
 }

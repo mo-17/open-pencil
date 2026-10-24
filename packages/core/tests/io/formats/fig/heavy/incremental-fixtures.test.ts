@@ -4,8 +4,8 @@ import { parseFixture, VALID_NODE_TYPES } from '#core-tests/helpers/fig/fixtures
 import { collectAllNodes } from '#core-tests/helpers/fig/traversal'
 import { heavy } from '#core-tests/helpers/test-utils'
 
-import { SceneGraph, type SceneNode } from '@open-pencil/core'
 import { populateFigPage } from '@open-pencil/core/io/formats/fig'
+import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
 import { releaseFigPopulationWorker } from '#core/kiwi/fig/population/client'
 

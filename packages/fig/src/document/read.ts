@@ -297,6 +297,7 @@ function createScopedReader(
     })
   const knownPageIds = new Set(pages.map((page) => page.id))
   const assets = assetIds(changes)
+  let recordIds: ReadonlySet<string> | undefined
   return {
     resolveStyleReference: (reference: StyleReference): string | null => {
       if (reference.guid) return guidToString(reference.guid)
@@ -331,6 +332,13 @@ function createScopedReader(
               )
             ) as NodeChange
         )
+    },
+    /** Every live record's GUID, on every page, read or not. */
+    get recordIds(): ReadonlySet<string> {
+      recordIds ??= new Set(
+        changes.flatMap((change) => (change.guid ? [guidToString(change.guid)] : []))
+      )
+      return recordIds
     },
     get documentRecord() {
       const document = changes.find((change) => change.type === 'DOCUMENT')

@@ -21,7 +21,7 @@ function compileWithClick(onClick: ActionDef[]) {
   return compile({
     graph,
     pageIds: [pageId],
-    options: withDefaults({ packageName: 'confirm-app' })
+    options: withDefaults({ devMode: false, packageName: 'confirm-app' })
   })
 }
 

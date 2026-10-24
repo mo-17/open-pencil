@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { resolveValueBinding } from '@open-pencil/compiler/ir/collect/bindings'
 import type { IRDocStateDecl, IRStateDecl, IRWarning } from '@open-pencil/compiler/ir/types'
-import { SceneGraph } from '@open-pencil/core'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { BindingExpr, DocumentStateDef, SceneNode, StateDef } from '@open-pencil/scene-graph'
 
 /**

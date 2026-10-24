@@ -1,4 +1,7 @@
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import type { BackendApplicationSpecV1, DataModelIR } from './types'
 import { parseBackendApplicationSpecV1, validateDataModelIR } from './validate'

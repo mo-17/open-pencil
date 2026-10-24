@@ -1,14 +1,14 @@
 import { sha256 } from '@noble/hashes/sha2.js'
 
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   canonicalManifestValue,
   encodeBase64URL,
   parseBoundedManifestArray,
   parseExactManifestRecord,
   parseSha256Base64URL,
-  parseStableSemver,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  parseStableSemver
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   OPENPENCIL_MICROFRONTEND_ABI_V1,

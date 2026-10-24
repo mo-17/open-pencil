@@ -1,5 +1,6 @@
-import { colorToCSS } from '@open-pencil/core/color'
-import type { Color, Fill } from '@open-pencil/scene-graph'
+import type { Fill } from '@open-pencil/scene-graph'
+import { colorToCSS } from '@open-pencil/scene-graph/color'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
 import { resolveColorVariable } from '@/app/properties/color-variable-binding'
 

@@ -2,7 +2,7 @@ import { describe, expect, mock, test } from 'bun:test'
 
 import { effectScope, ref } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 
 import { createGuideInput, selectedTopLevelGuideFrameId } from '#vue/canvas/guides/input'
 import { useCanvasInput } from '#vue/canvas/useCanvasInput'

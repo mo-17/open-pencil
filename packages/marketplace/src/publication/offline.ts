@@ -26,6 +26,7 @@ import {
   type SignedPluginCatalogV1,
   type SignedPluginRuntimeIndexV1
 } from '@open-pencil/plugin-contracts'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   assertEd25519PrivateKey,
   assertEd25519PublicKey,
@@ -35,9 +36,8 @@ import {
   parseExactManifestRecord,
   parseSha256Base64URL,
   signEd25519,
-  verifyEd25519,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  verifyEd25519
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import type { MarketplaceArtifactStore } from '../artifacts'
 import { marketplaceAuditPayloadDigest, verifyMarketplaceAuditChain } from '../audit'

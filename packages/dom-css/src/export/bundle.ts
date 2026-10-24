@@ -1,7 +1,7 @@
 import { fromUint8Array, isValid, toUint8Array } from 'js-base64'
 import { parseFragment, serialize, type DefaultTreeAdapterTypes } from 'parse5'
 
-import { normalizeFontFamily } from '@open-pencil/scene-graph'
+import { normalizeFontFamily } from '@open-pencil/scene-graph/font-style'
 
 import { loadHeadlessCSSOM } from '../runtime/cssom'
 import { tokenStylesheet, type TokenStylesheetFormat } from '../tokens/stylesheet'

@@ -18,7 +18,7 @@ export type {
   BusinessModulePagePlan,
   BusinessNavigationEntry,
   BusinessPageReference
-} from './pages/module-types'
+} from './pages/module/types'
 
 export function createBusinessPages(
   editor: BusinessTemplateEditor,

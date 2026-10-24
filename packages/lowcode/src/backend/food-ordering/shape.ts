@@ -3,20 +3,20 @@ import * as v from 'valibot'
 import { diagnostic, id, uniqueBy, type BackendValidationContext } from '../validation-helpers'
 import { FOOD_ORDERING_ENTITY_KEYS, type BackendFoodOrderingIRV1 } from './types'
 
-const identifier = v.pipe(v.string(), v.minLength(1), v.maxLength(128))
+const identifierSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(128))
 const profileSchema = v.strictObject({
   version: v.literal(1),
   currency: v.literal('CNY'),
   maxItems: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(50)),
   maxQuantity: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(99)),
-  managerRoleId: identifier,
+  managerRoleId: identifierSchema,
   entities: v.strictObject({
-    menuItems: identifier,
-    carts: identifier,
-    cartItems: identifier,
-    orders: identifier,
-    orderItems: identifier,
-    orderHistory: identifier
+    menuItems: identifierSchema,
+    carts: identifierSchema,
+    cartItems: identifierSchema,
+    orders: identifierSchema,
+    orderItems: identifierSchema,
+    orderHistory: identifierSchema
   })
 })
 

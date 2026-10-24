@@ -2,13 +2,13 @@ import { describe, expect, mock, spyOn, test } from 'bun:test'
 
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
 import type { PluginData } from '@open-pencil/kiwi/fig/codec'
-import {
-  createDefaultNode,
-  type StateDef,
-  type DocumentStateDef,
-  type SceneNode,
-  type PluginDataEntry
+import type {
+  StateDef,
+  DocumentStateDef,
+  SceneNode,
+  PluginDataEntry
 } from '@open-pencil/scene-graph'
+import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import {
   extractLowcodeAndPluginData,

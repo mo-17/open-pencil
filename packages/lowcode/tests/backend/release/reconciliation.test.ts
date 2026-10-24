@@ -9,7 +9,7 @@ import {
   type BackendReleaseStateV1,
   type VerifiedBackendReleasePlanV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 const NOW = '2026-08-30T10:00:00.000Z'
 

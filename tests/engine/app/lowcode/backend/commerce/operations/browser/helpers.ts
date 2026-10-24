@@ -1,5 +1,4 @@
 import { withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
 
 import { createCommerceOperationsApplication } from '@/app/lowcode/backend/commerce/operations/application'
 import { createCommerceOperationsPages } from '@/app/lowcode/backend/commerce/operations/template'
@@ -12,6 +11,8 @@ import {
   compileAppBackendProviderDocument,
   listAppBackendProviderDescriptors
 } from '@/app/plugins/host/backend-provider'
+
+import { createOwnedEditor } from '#tests/helpers/editor/owned'
 
 /** Auth and HTTP are fixture boundaries; all page, routing, form and recovery code is generated. */
 const TEST_SESSION = `
@@ -50,7 +51,7 @@ export async function commerceBrowserFixture(target: 'react' | 'vue') {
     'multi-merchant',
     500
   )
-  const editor = createEditor()
+  const editor = createOwnedEditor()
   const pages = createCommerceOperationsPages(editor, descriptor, application, 'multi-merchant')
   const output = compileAppBackendProviderDocument(store, {
     graph: editor.graph,

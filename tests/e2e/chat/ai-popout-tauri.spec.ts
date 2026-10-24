@@ -154,7 +154,8 @@ export async function listen(event, handler) {
         if (
           command === 'list_system_fonts' ||
           command === 'take_pending_open' ||
-          command === 'take_pending_rooms'
+          command === 'take_pending_rooms' ||
+          command === 'take_pending_cloud_links'
         )
           return []
         return null

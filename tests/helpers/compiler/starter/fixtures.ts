@@ -1,5 +1,5 @@
 import { withDefaults } from '@open-pencil/compiler'
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 
 import { createCommerceApplication } from '@/app/lowcode/backend/commerce/application'
 import { createMerchantCommerceApplication } from '@/app/lowcode/backend/commerce/merchant/application'

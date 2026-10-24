@@ -1,9 +1,13 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { prepareBusinessModuleInstallation } from '@/app/lowcode/backend/business/installation'
 import { readBusinessPageMarker } from '@/app/lowcode/backend/business/pages/markers'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { moduleInstallationFixture } from './installation/helpers'
+
+afterAll(disposeOwnedEditors)
 
 describe('business mobile module navigation', () => {
   test('uses the current selection event and retains the same cleanup as desktop navigation', async () => {

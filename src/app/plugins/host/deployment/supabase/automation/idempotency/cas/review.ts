@@ -11,7 +11,7 @@ import {
   type BackendAutomationIdempotencyCASCandidateV1,
   type BackendAutomationIdempotencyRecordV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 export const SUPABASE_AUTOMATION_IDEMPOTENCY_CAS_REVIEW_FORMAT =
   'openpencil.supabase-automation-idempotency-cas-review.v1' as const

@@ -16,14 +16,14 @@ import {
   recordACPConfigOptions,
   recordACPNewSession,
   resetACPDiagnostics
-} from '@/app/ai/acp/diagnostics'
-import { mapUpdate } from '@/app/ai/acp/map-update'
+} from '@/app/ai/agents/acp/diagnostics'
+import { mapUpdate } from '@/app/ai/agents/acp/map-update'
 import {
   buildCrashChunks,
   createSessionUpdateBuffer,
   formatConnectionError,
   requestACPConfigOption
-} from '@/app/ai/acp/transport'
+} from '@/app/ai/transports/acp'
 
 const TEXT_ID = 'text-1'
 

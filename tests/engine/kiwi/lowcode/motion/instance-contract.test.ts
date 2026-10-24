@@ -1,13 +1,15 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
-import { exportFigFile, initCodec, parseFigFile, SceneGraph } from '@open-pencil/core'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import type {
   MotionDriverSpecV1,
   MotionSceneSpec,
   MotionSpec,
-  PrototypeSpecV1,
-  SceneNode
-} from '@open-pencil/scene-graph'
+  PrototypeSpecV1
+} from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'

@@ -247,7 +247,7 @@ export async function mockDesktopPreview(page: Page) {
             emit(pid, 'Terminated', { code: 0, signal: null })
             return null
           }
-          if (command === 'plugin:opener|open_url') {
+          if (command === 'plugin:opener|open_url' || command === 'open_external_url') {
             state.opened.push(String(args?.url))
             return null
           }
@@ -255,6 +255,7 @@ export async function mockDesktopPreview(page: Page) {
           if (
             command === 'take_pending_open' ||
             command === 'take_pending_rooms' ||
+            command === 'take_pending_cloud_links' ||
             command === 'list_system_fonts'
           )
             return []

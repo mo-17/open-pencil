@@ -1,4 +1,7 @@
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { parseCapabilityRequirements, validateRequiredCapabilities } from '../capabilities'
 import { deriveBackendApplicationCapabilities } from '../capability-derivation'

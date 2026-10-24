@@ -3,7 +3,7 @@ import { open } from 'node:fs/promises'
 
 import { fromUint8Array, isValid, toUint8Array } from 'js-base64'
 
-import { parseExactManifestRecord } from '@open-pencil/scene-graph'
+import { parseExactManifestRecord } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   MARKETPLACE_REQUEST_AUTH_LIMITS,

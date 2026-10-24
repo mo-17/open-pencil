@@ -7,9 +7,9 @@ import {
 import {
   assessFontLicenseBytes,
   buildBundledFontRedistributionNotice,
-  weightToStyle,
   type NodeFontFace
 } from '@open-pencil/core/text'
+import { weightToStyle } from '@open-pencil/scene-graph/font-style'
 
 import { type AppBackendProviderHostStore } from '../backend-provider'
 import { throwIfPluginExportAborted } from '../exporter-abort'

@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto'
 import { fromUint8Array } from 'js-base64'
 
 import { parsePluginTrustTimestamp } from '@open-pencil/plugin-contracts'
-import { validateModuleIdentity, webCryptoBuffer } from '@open-pencil/scene-graph'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
+import { webCryptoBuffer } from '@open-pencil/scene-graph/signed-manifest'
 
 import { canonicalBase64URLBytes } from './canonical-base64url'
 

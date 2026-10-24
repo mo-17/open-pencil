@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MOTION_LIMITS } from '@open-pencil/scene-graph'
+import { MOTION_LIMITS } from '@open-pencil/scene-graph/motion'
 
 import NumberField from '@/components/inputs/NumberField.vue'
 import FigmaMotionAdapterCard from '@/components/properties/FigmaMotionAdapterCard.vue'

@@ -4,8 +4,9 @@ import { readFixtureArrayBuffer } from '#core-tests/helpers/fig/fixtures'
 import { HEAVY_TEST_TIMEOUT_MS, runsHeavyTests } from '#core-tests/helpers/test-utils'
 
 import { parseFigBuffer } from '@open-pencil/fig'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 
-import { exportFigFile, initCodec, parseFigFile } from '#core/index'
+import { exportFigFile, parseFigFile } from '#core/io/index'
 import { readerDiagnostics, registerReaderSession } from '#core/kiwi/fig/session/document-state'
 import { openReaderSession } from '#core/kiwi/fig/session/reader'
 

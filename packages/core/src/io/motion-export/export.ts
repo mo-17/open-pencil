@@ -7,12 +7,12 @@ import {
   type MotionVisualState,
   type PreparedMotionSamplingPlan
 } from '@open-pencil/motion'
+import type { SceneGraph } from '@open-pencil/scene-graph'
 import {
   validateMotionSpec,
   type MotionSpec,
-  type MotionTrack,
-  type SceneGraph
-} from '@open-pencil/scene-graph'
+  type MotionTrack
+} from '@open-pencil/scene-graph/motion'
 
 import { computeContentBounds, headlessRenderNodes } from '#core/io/formats/raster'
 

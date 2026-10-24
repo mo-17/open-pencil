@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import { createComponentTemplate, getComponentTemplates } from '@/app/lowcode/component-templates'

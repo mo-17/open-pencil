@@ -2,7 +2,9 @@ import { expect, test } from 'bun:test'
 
 import { imageAliasesPluginData, restoreImageAliases } from '#fig/document/image-aliases'
 
-import { computeImageHash, OPEN_PENCIL_PLUGIN_ID, SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { computeImageHash } from '@open-pencil/scene-graph/images'
+import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/scene-graph/plugin-data'
 
 const BYTES = new Uint8Array([1, 2, 3])
 const HASH = computeImageHash(BYTES)

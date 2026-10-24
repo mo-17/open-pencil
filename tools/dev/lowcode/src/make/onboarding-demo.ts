@@ -7,12 +7,12 @@ import { fontManager } from '@open-pencil/core/text'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type {
   ActionDef,
-  Color,
   DocumentStateDef,
   Fill,
   SceneNode,
   WorkflowDef
 } from '@open-pencil/scene-graph'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
 export const LOWCODE_ONBOARDING_DEMO_PATH = 'packages/demos/lowcode/lowcode-onboarding-demo.fig'
 

@@ -9,7 +9,9 @@
     "packages/demos"
   ],
   "ignoreUnresolved": [
-    "~icons/*"
+    "~icons/*",
+    "/src/app/plugins/host/marketplace.ts",
+    "/tests/helpers/settings/plugins/marketplace-export-probe.ts"
   ],
   "ignoreBinaries": [
     "open",

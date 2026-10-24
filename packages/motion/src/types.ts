@@ -15,7 +15,7 @@ import type {
   MotionTrack,
   MotionTrigger,
   MotionVectorMorph
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import type { PreparedMotionPath } from './path'
 

@@ -5,7 +5,8 @@ import { collectComponents } from '#compiler/ir/collect/tree'
 import type { IRElement } from '#compiler/ir/types'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import type { PrototypeConnection, SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneGraph } from '@open-pencil/scene-graph'
+import type { PrototypeConnection } from '@open-pencil/scene-graph/motion'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

@@ -3,11 +3,11 @@ import {
   parseTrustedPluginKeyring,
   type TrustedPluginKeyringV1
 } from '@open-pencil/plugin-contracts'
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   importEd25519PublicKeyPem,
-  parseExactManifestRecord,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  parseExactManifestRecord
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { parseRemotePluginURL } from './transport'
 

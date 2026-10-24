@@ -19,11 +19,11 @@ import type {
   SupabaseBackfillDatabaseCASLedgerInstallPermitConsumerV1,
   SupabaseBackfillDatabaseCASLedgerInstallTransportBindingV1,
   SupabaseBackfillDatabaseCASLedgerInstallTransportPermitV1
-} from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install-durable-authority'
+} from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install/durable-authority'
 import {
   isSupabaseBackfillDatabaseCASLedgerInstallAuthorityPermitConsumerPairV1,
   trustedSupabaseBackfillDatabaseCASLedgerInstallPermitConsumerV1
-} from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install-durable-authority'
+} from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/install/durable-authority'
 import {
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_INSTALL_MARKER_CONSTRAINT,
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_INSTALL_MARKER_PREFIX

@@ -9,24 +9,8 @@
  */
 
 /* eslint-disable max-lines -- Deep-copy and reference-remapping helpers share one ownership boundary. */
-import type {
-  ArcData,
-  ComponentPropertyDefinition,
-  Effect,
-  DerivedTextGlyph,
-  Fill,
-  GeometryPath,
-  GradientStop,
-  LayoutGrid,
-  LibraryRef,
-  LowcodeApplicationPageV1,
-  LowcodeApplicationV1,
-  SceneNode,
-  Stroke,
-  StyleRun
-} from './'
 import { geometryCommandCoordCount } from './geometry'
-import { cloneInstanceOverrideState, createInstanceOverrideState } from './instance-overrides'
+import { cloneInstanceOverrideState, createInstanceOverrideState } from './instances/overrides'
 import {
   cloneGeneratedEffectSpec,
   cloneMotionDriverSpec,
@@ -44,6 +28,23 @@ import {
   validatePrototypeSpec
 } from './motion'
 import { createDefaultSourceMetadata } from './node-defaults'
+import type {
+  ArcData,
+  ComponentPropertyDefinition,
+  ConnectorEndpoint,
+  DerivedTextGlyph,
+  Effect,
+  Fill,
+  GeometryPath,
+  GradientStop,
+  LayoutGrid,
+  LibraryRef,
+  LowcodeApplicationPageV1,
+  LowcodeApplicationV1,
+  SceneNode,
+  Stroke,
+  StyleRun
+} from './types'
 import { cloneVectorNetwork } from './vector-network'
 
 // --- Individual copy functions ---
@@ -373,11 +374,21 @@ function copyLibraryRefs(libraries: LibraryRef[] | undefined): LibraryRef[] | un
 
 /** Deep-copy path-text glyphs (fresh commandsBlob buffers). */
 export function copyDerivedGlyphs(glyphs: DerivedTextGlyph[] | null): DerivedTextGlyph[] | null {
-  return glyphs ? glyphs.map((g) => ({ ...g, commandsBlob: new Uint8Array(g.commandsBlob) })) : null
+  return glyphs
+    ? glyphs.map((g) => ({
+        ...g,
+        commandsBlob: new Uint8Array(g.commandsBlob),
+        ...(g.emojiCodePoints ? { emojiCodePoints: [...g.emojiCodePoints] } : {})
+      }))
+    : null
 }
 
 // --- Complex structure copy functions ---
 // These replace structuredClone for known types, avoiding its ~24× overhead.
+
+export function copyConnectorEndpoint(endpoint: ConnectorEndpoint): ConnectorEndpoint {
+  return { ...endpoint, position: { ...endpoint.position } }
+}
 
 function copyArcData(a: ArcData): ArcData {
   return { startingAngle: a.startingAngle, endingAngle: a.endingAngle, innerRadius: a.innerRadius }
@@ -516,13 +527,16 @@ type ApplicationReferenceUpdates = Partial<
 function remapApplicationPolicy(
   policy: LowcodeApplicationV1,
   pluginData: SceneNode['pluginData'],
-  resolveNodeId: LowcodeNodeIdResolver
+  resolveNodeId: LowcodeNodeIdResolver,
+  requireComplete = false
 ): ApplicationReferenceUpdates | null {
   const ids: string[] = []
   if (policy.startPageId !== undefined) ids.push(policy.startPageId)
   if (policy.shell) ids.push(policy.shell.frameNodeId, policy.shell.slotNodeId)
   const mapped = new Map([...new Set(ids)].map((id) => [id, resolveNodeId(id)]))
-  if (!ids.some((id) => mapped.get(id) !== undefined && mapped.get(id) !== id)) return null
+  const missing = ids.some((id) => !applicationReferenceId(mapped.get(id)))
+  const changed = ids.some((id) => mapped.get(id) !== undefined && mapped.get(id) !== id)
+  if (!changed && !(requireComplete && missing)) return null
   if (ids.some((id) => !applicationReferenceId(mapped.get(id)))) {
     return {
       lowcodeApplication: undefined,
@@ -551,7 +565,8 @@ function remapApplicationPolicy(
 /** Application references remap together; incomplete imports retain the whole policy as inert data. */
 export function remapNodeApplicationReferences(
   node: Pick<SceneNode, 'lowcodeApplication' | 'lowcodeApplicationPage' | 'pluginData'>,
-  resolveNodeId: LowcodeNodeIdResolver
+  resolveNodeId: LowcodeNodeIdResolver,
+  requireComplete = false
 ): ApplicationReferenceUpdates | null {
   let updates: ApplicationReferenceUpdates = {}
   if (
@@ -560,7 +575,9 @@ export function remapNodeApplicationReferences(
     )
   ) {
     const policy = applicationReferencePolicy(node.lowcodeApplication)
-    if (policy) updates = remapApplicationPolicy(policy, node.pluginData, resolveNodeId) ?? updates
+    if (policy)
+      updates =
+        remapApplicationPolicy(policy, node.pluginData, resolveNodeId, requireComplete) ?? updates
   }
   const page = applicationPageReferencePolicy(node.lowcodeApplicationPage)
   const entry = page?.entryNodeId
@@ -970,6 +987,9 @@ export function cloneNodeProps(
     pluginRelaunchData: copySpread(src.pluginRelaunchData),
     exportSettings: copySpread(src.exportSettings),
     lowcodeLibraries: copyLibraryRefs(src.lowcodeLibraries),
+    // Generated instance descendants have no status of their own.
+    status: componentId === null ? src.status : null,
+    componentPropertyValues: { ...src.componentPropertyValues },
     derivedLayout: src.derivedLayout ? { ...src.derivedLayout } : null,
     arcData: src.arcData ? copyArcData(src.arcData) : null,
     vectorNetwork: src.vectorNetwork ? cloneVectorNetwork(src.vectorNetwork) : null,
@@ -980,6 +1000,8 @@ export function cloneNodeProps(
     textPathData: src.textPathData ? structuredClone(src.textPathData) : null,
     textPathBox: src.textPathBox ? { ...src.textPathBox } : null,
     gridPosition: src.gridPosition ? { ...src.gridPosition } : null,
-    targetAspectRatio: src.targetAspectRatio ? { ...src.targetAspectRatio } : null
+    targetAspectRatio: src.targetAspectRatio ? { ...src.targetAspectRatio } : null,
+    connectorStart: src.connectorStart ? copyConnectorEndpoint(src.connectorStart) : null,
+    connectorEnd: src.connectorEnd ? copyConnectorEndpoint(src.connectorEnd) : null
   }
 }

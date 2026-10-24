@@ -120,13 +120,7 @@ describe('lowcode INPUT and TEXTAREA canvas text', () => {
     })
     const renderer = createMockRenderer({
       renderEffects: mock(
-        (
-          _canvas: Canvas,
-          _node: SceneNode,
-          _rect: Float32Array,
-          _hasRadius: boolean,
-          pass: 'behind' | 'front'
-        ) => {
+        (_canvas: Canvas, _node: SceneNode, _graph: SceneGraph, pass: 'behind' | 'front') => {
           callOrder.push(`effects:${pass}`)
         }
       ),
@@ -138,7 +132,13 @@ describe('lowcode INPUT and TEXTAREA canvas text', () => {
 
     renderShapeUncached(renderer, asCanvas(canvas), node, new SceneGraph())
 
-    expect(callOrder).toEqual(['effects:behind', 'fill', 'effects:front', 'text:Email address'])
+    expect(callOrder).toEqual([
+      'effects:behind',
+      'fill',
+      'effects:inner',
+      'text:Email address',
+      'effects:front'
+    ])
     expect(renderer.color4f).toHaveBeenCalledWith(0.2, 0.4, 0.6, 1)
     expect(canvas.translate).toHaveBeenCalledWith(16, 0)
     const rendered = mockCalls(renderText)[0]?.[1] as SceneNode

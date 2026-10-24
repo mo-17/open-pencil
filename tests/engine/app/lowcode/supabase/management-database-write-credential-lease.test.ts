@@ -1,7 +1,7 @@
 /* oxlint-disable eslint(max-lines) -- Credential lease lifecycle and adversarial same-realm timing cases stay together for security review. */
 import { describe, expect, test } from 'bun:test'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   SUPABASE_MANAGEMENT_DATABASE_WRITE_CREDENTIAL_INCARNATION_CREDENTIAL,

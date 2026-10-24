@@ -8,7 +8,7 @@ import {
   type MotionSpec,
   type MotionTrack,
   type MotionTrigger
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import { useCollabInjected } from '@/app/collab/context'
@@ -67,8 +67,8 @@ import {
   type MotionV2ColorChannel,
   type MotionV2NumericChannel
 } from './motion/v2'
-import { motionNodeAuthoringSupported, motionV2ChannelSupported } from './motion/v2-capabilities'
-import { motionV2ColorDefault, motionV2NumericDefault } from './motion/v2-defaults'
+import { motionNodeAuthoringSupported, motionV2ChannelSupported } from './motion/v2/capabilities'
+import { motionV2ColorDefault, motionV2NumericDefault } from './motion/v2/defaults'
 
 const SAFE_TRACK_ID = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
 const DANGEROUS_TRACK_IDS = new Set(['constructor', 'prototype', '__proto__', 'javascript'])

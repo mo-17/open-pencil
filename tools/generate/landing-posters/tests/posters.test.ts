@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { FEATURE_KINDS } from '#docs-config/theme/landing/content/features'
 import { posterParts, posterPath } from '#docs-config/theme/landing/posters'
-import { posterTargets } from '#landing-posters/capture'
+import { posterTargets } from '#landing-posters/targets'
 
 const TARGET = {
   fingerprint: '0123456789abcdef',

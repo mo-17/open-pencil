@@ -3,21 +3,15 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { expectDefined } from '#core-tests/helpers/assert'
 import { uint8ArrayToArrayBuffer } from '#core-tests/helpers/fig/fixtures'
 
-import {
-  exportFigFile,
-  importNodeChanges,
-  initCodec,
-  parseFigFile,
-  SceneGraph
-} from '@open-pencil/core'
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { effectiveFigmaRawNodeFields, parseFigBuffer } from '@open-pencil/fig'
-import {
-  FIGMA_OPAQUE_NODE_TYPES,
-  guidToString,
-  nodeChangeToProps
-} from '@open-pencil/fig/node-change'
+import { FIGMA_OPAQUE_NODE_TYPES, nodeChangeToProps } from '@open-pencil/fig/node-change'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { guidToString } from '@open-pencil/kiwi/fig/guid'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
+import { importNodeChanges } from '#core/kiwi/fig/import'
 function decodeExport(bytes: Uint8Array) {
   return parseFigBuffer(uint8ArrayToArrayBuffer(bytes))
 }
@@ -245,6 +239,7 @@ describe('fig roundtrip source metadata', () => {
     text.source.fig.rawNodeFields.toggledOffOTFeatures = ['LIGA']
     text.source.fig.rawNodeFields.semanticWeight = 'BOLD'
     text.source.fig.rawNodeFields.semanticItalic = 'ITALIC'
+    text.source.fig.rawNodeFields.emojiImageSet = 'NOTO'
     text.source.fig.rawNodeFields.derivedTextData = {
       layoutSize: { x: 80, y: 20 },
       derivedLines: [{ directionality: 'LTR' }]
@@ -272,6 +267,7 @@ describe('fig roundtrip source metadata', () => {
     expect(exported?.toggledOffOTFeatures).toEqual(['LIGA'])
     expect(exported?.semanticWeight).toBe('BOLD')
     expect(exported?.semanticItalic).toBe('ITALIC')
+    expect(exported?.emojiImageSet).toBe('NOTO')
     expect(exported?.derivedTextData?.layoutSize).toEqual({ x: 80, y: 20 })
   })
 
@@ -840,10 +836,8 @@ describe('fig roundtrip source metadata', () => {
 
     const reopened = await parseFigFile(saved.slice().buffer)
     const page = reopened.getPages()[0]
-    const inserted = reopened.createNode('RECTANGLE', page.id, {
-      name: 'Inserted'
-    })
-    reopened.reorderChild(inserted.id, page.id, 0)
+    const inserted = reopened.createNode('RECTANGLE', page.id, { name: 'Inserted' })
+    reopened.insertChildAt(inserted.id, page.id, 0)
     const resaved = await exportFigFile(reopened)
 
     const cardGuid = savedGuidOf(saved, 'Card')
@@ -860,10 +854,8 @@ describe('fig roundtrip source metadata', () => {
     graph.createNode('FRAME', page.id, { name: 'Card' })
     const cardGuid = savedGuidOf(await exportFigFile(graph), 'Card')
 
-    const inserted = graph.createNode('RECTANGLE', page.id, {
-      name: 'Inserted'
-    })
-    graph.reorderChild(inserted.id, page.id, 0)
+    const inserted = graph.createNode('RECTANGLE', page.id, { name: 'Inserted' })
+    graph.insertChildAt(inserted.id, page.id, 0)
     const resaved = await exportFigFile(graph)
 
     expect(cardGuid).toBeDefined()

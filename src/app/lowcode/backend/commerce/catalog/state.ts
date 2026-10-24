@@ -1,9 +1,9 @@
+import type { ActionDef } from '@open-pencil/scene-graph'
 import type {
-  ActionDef,
   BackendResourceDataSource,
   BackendRequestAction,
   BackendCommandAction
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/backend-client'
 
 import { templateToast } from '@/app/lowcode/backend/feedback/actions'
 import { templateCommandRecoveryActions } from '@/app/lowcode/backend/template-command-recovery'

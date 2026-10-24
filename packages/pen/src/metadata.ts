@@ -1,3 +1,4 @@
+import type { PluginDataEntry } from '@open-pencil/scene-graph'
 import {
   parseGeneratedEffectSpec,
   parseMotionDriverSpec,
@@ -10,9 +11,8 @@ import {
   type MotionSceneSpec,
   type MotionSpec,
   type MotionTransitionKey,
-  type PluginDataEntry,
   type PrototypeSpecV1
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { isPlainPenRecord, type PenRecord } from './record'
 

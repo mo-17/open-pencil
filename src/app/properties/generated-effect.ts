@@ -5,7 +5,7 @@ import {
   type GeneratedEffectParams,
   type GeneratedEffectPreset,
   type GeneratedEffectSpecV1
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import type { EditorStore } from '@/app/editor/active-store'
 

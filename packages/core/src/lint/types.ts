@@ -1,4 +1,5 @@
-import type { GeneratedEffectSpecV1, LayoutMode, MotionSpec } from '@open-pencil/scene-graph'
+import type { LayoutMode } from '@open-pencil/scene-graph'
+import type { GeneratedEffectSpecV1, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 export type Severity = 'error' | 'warning' | 'info' | 'off'
 

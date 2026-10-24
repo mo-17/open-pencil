@@ -1,7 +1,7 @@
 import { parseBackendFieldDefault } from '../field-default-validation'
 import type { DataEntityIR, DataFieldIR, DataModelIR } from '../types'
 import type { BackendValidationContext } from '../validation-helpers'
-import { commandError } from './shape-values'
+import { commandError } from './shape/values'
 import type {
   BackendCommandDefinitionIR,
   BackendCommandLeafIR,

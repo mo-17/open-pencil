@@ -4,7 +4,8 @@ import {
   parseBackendClientActionFields,
   validateBackendClientAction
 } from '@open-pencil/lowcode/backend'
-import type { BackendCommandAction, DocumentStateDef } from '@open-pencil/scene-graph'
+import type { DocumentStateDef } from '@open-pencil/scene-graph'
+import type { BackendCommandAction } from '@open-pencil/scene-graph/backend-client'
 
 import { commandBrowserApplication as application } from '../browser-fixtures'
 

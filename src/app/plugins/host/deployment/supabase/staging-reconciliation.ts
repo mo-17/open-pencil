@@ -1,7 +1,7 @@
 import type {
   BackendHostReleaseReconcileInput,
   BackendHostReleaseReconcileResult
-} from '../backend/release-controller'
+} from '../backend/release/controller'
 
 const EMPTY_REMOTE_OPERATION_IDS: readonly string[] = Object.freeze([])
 const UNKNOWN_RESULT: BackendHostReleaseReconcileResult = Object.freeze({

@@ -1,7 +1,7 @@
 /* oxlint-disable open-pencil/no-broad-double-cast -- Minimal EventTarget fakes model browser structural types without a DOM implementation. */
 import { describe, expect, test } from 'bun:test'
 
-import type { MotionDriverSpecV1, MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionDriverSpecV1, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import {
   createDOMMotionDrivers,

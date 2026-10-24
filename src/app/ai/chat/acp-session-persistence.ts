@@ -1,6 +1,5 @@
 import type { ACPAgentID, AIProviderID } from '@open-pencil/core/constants'
 
-import type { ACPSessionOpenedEvent } from '@/app/ai/acp/transport'
 import type { ResolvedAIModelRole } from '@/app/ai/models'
 import {
   acpSessionScopeKey,
@@ -15,6 +14,7 @@ import type {
   AIDocumentScopeId,
   AISessionStore
 } from '@/app/ai/sessions'
+import type { ACPSessionOpenedEvent } from '@/app/ai/transports/acp'
 import type { getActiveEditorStore } from '@/app/editor/active-store'
 import { DEFAULT_STORAGE_PROFILE_ID } from '@/app/integrations/storage/types'
 

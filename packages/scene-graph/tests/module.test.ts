@@ -9,7 +9,7 @@ import {
   validateModuleIdentity,
   validateModuleInstance,
   type ModuleInstanceV1
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/module'
 
 function instance(config: Record<string, unknown> = {}): ModuleInstanceV1 {
   return {

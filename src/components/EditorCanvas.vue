@@ -7,7 +7,7 @@ import {
   PopoverPortal,
   PopoverRoot
 } from 'reka-ui'
-import { computed, onUnmounted, ref, shallowRef, useTemplateRef, watch, type Component } from 'vue'
+import { type Component, computed, onUnmounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import IconLucideAlignHorizontalSpaceBetween from '~icons/lucide/align-horizontal-space-between'
 import IconLucideAlignVerticalSpaceBetween from '~icons/lucide/align-vertical-space-between'
 import IconLucidePanelBottom from '~icons/lucide/panel-bottom'
@@ -15,6 +15,7 @@ import IconLucidePanelLeft from '~icons/lucide/panel-left'
 import IconLucidePanelRight from '~icons/lucide/panel-right'
 import IconLucidePanelTop from '~icons/lucide/panel-top'
 
+import type { PlacedStatusLabel } from '@open-pencil/core/canvas'
 import {
   AUTO_LAYOUT_PADDING_EDITOR_OFFSET_X,
   AUTO_LAYOUT_PADDING_EDITOR_OFFSET_Y,
@@ -24,19 +25,16 @@ import {
   SECTION_TITLE_HEIGHT
 } from '@open-pencil/core/constants'
 import type { ViewportTransform } from '@open-pencil/core/geometry'
-import {
-  autoLayoutValueAnchor,
-  PlayIslands,
-  toolCursor,
-  useCanvas,
-  useCanvasDrop,
-  useCanvasInput,
-  useCanvasIssueMarkers,
-  useCanvasVirtualReference,
-  useI18n,
-  useTextEdit,
-  type AutoLayoutValueField
-} from '@open-pencil/vue'
+import { useI18n } from '@open-pencil/vue'
+import { PlayIslands, useCanvasInput } from '@open-pencil/vue/canvas'
+import { useCanvasDrop } from '@open-pencil/vue/canvas/drop'
+import { useCanvasIssueMarkers } from '@open-pencil/vue/canvas/issues'
+import { useCanvasVirtualReference } from '@open-pencil/vue/canvas/overlays'
+import { useCanvasStatusLabels } from '@open-pencil/vue/canvas/statuses'
+import { useCanvas } from '@open-pencil/vue/canvas/surface'
+import { useTextEdit } from '@open-pencil/vue/canvas/text-edit'
+import { toolCursor } from '@open-pencil/vue/editor/tool-cursor'
+import { autoLayoutValueAnchor, type AutoLayoutValueField } from '@open-pencil/vue/shared/input'
 
 import { useAIChat } from '@/app/ai/chat/use'
 import { useEditorStore } from '@/app/editor/active-store'
@@ -51,6 +49,7 @@ import CommentsLayer from '@/components/comments/CommentsLayer.vue'
 import IssueMarkerTooltip from '@/components/design-check/IssueMarkerTooltip.vue'
 import PreparationOverlay from '@/components/preparation/canvas/Overlay.vue'
 import FollowFrame from '@/components/presence/FollowFrame.vue'
+import StatusLabelMenu from '@/components/statuses/StatusLabelMenu.vue'
 import AppDropOverlay from '@/components/ui/feedback/AppDropOverlay.vue'
 import { motionStyles } from '@/theme/motion/styles'
 import { floatingSurface } from '@/theme/overlay'
@@ -126,6 +125,9 @@ const shouldSuspendRender = () =>
 /** The pan and zoom of the scene's last drawn frame, which preview islands follow. */
 const drawnView = shallowRef<ViewportTransform | null>(null)
 
+// The tab's scene is presented only here, so waiting for it times out only while it is shown.
+onUnmounted(store.preparationController.attachCanvas())
+
 useCanvas(sceneCanvasRef, store, {
   layer: 'scene',
   onFrame: (view) => {
@@ -145,18 +147,23 @@ useCanvas(sceneCanvasRef, store, {
     store.state.canvasPresentation = colorSpace
   }
 })
-const { hitTestSectionTitle, hitTestComponentLabel, hitTestFrameTitle, hitTestIssueMarker } =
-  useCanvas(canvasRef, store, {
-    layer: 'overlays',
-    performanceMode: getCanvasPerformanceMode,
-    get showRulers() {
-      return appRuntimeConfig.showRulers && store.state.showRulers && paneView.value.play === null
-    },
-    getOverlayObstacles: () => canvasOverlayObstacles(canvasRef.value),
-    shouldSuspendRender,
-    getRenderState,
-    onViewportResize
-  })
+const {
+  hitTestSectionTitle,
+  hitTestComponentLabel,
+  hitTestFrameTitle,
+  hitTestIssueMarker,
+  hitTestStatusLabel
+} = useCanvas(canvasRef, store, {
+  layer: 'overlays',
+  performanceMode: getCanvasPerformanceMode,
+  get showRulers() {
+    return appRuntimeConfig.showRulers && store.state.showRulers && paneView.value.play === null
+  },
+  getOverlayObstacles: () => canvasOverlayObstacles(canvasRef.value),
+  shouldSuspendRender,
+  getRenderState,
+  onViewportResize
+})
 const {
   cursorOverride,
   canvasLabelEdit,
@@ -186,6 +193,14 @@ watch(isActivePane, (active) => {
 onUnmounted(cleanupInteractions)
 
 const { activeTab: propertiesTab } = useAIChat()
+const openStatusLabel = shallowRef<PlacedStatusLabel | null>(null)
+const { cursor: statusLabelCursor } = useCanvasStatusLabels(canvasRef, store, {
+  hitTest: hitTestStatusLabel,
+  onActivate: (label) => {
+    activatePane()
+    openStatusLabel.value = label
+  }
+})
 const { detailMarker: hoveredIssueMarker, cursor: issueMarkerCursor } = useCanvasIssueMarkers(
   canvasRef,
   store,
@@ -262,7 +277,10 @@ const valueEditorIcon = computed(() => {
 })
 
 const cursor = computed(() =>
-  toolCursor(store.state.activeTool, issueMarkerCursor.value ?? cursorOverride.value)
+  toolCursor(
+    store.state.activeTool,
+    issueMarkerCursor.value ?? statusLabelCursor.value ?? cursorOverride.value
+  )
 )
 </script>
 
@@ -345,6 +363,11 @@ const cursor = computed(() =>
         <PlayIslands :view="paneView" :drawn="drawnView" :canvas="canvasRef" />
         <AppDropOverlay :visible="isDraggingOver" />
         <IssueMarkerTooltip :marker="hoveredIssueMarker" :canvas="canvasRef" />
+        <StatusLabelMenu
+          :label="openStatusLabel"
+          :canvas="canvasRef"
+          @close="openStatusLabel = null"
+        />
         <CanvasLabelEditor
           :edit="canvasLabelEdit"
           :presentation="canvasLabelEditPresentation"

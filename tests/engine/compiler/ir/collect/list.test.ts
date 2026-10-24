@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { collectTree } from '#compiler/ir/collect/tree'
 import type { IRElement, IRList } from '#compiler/ir/types'
 
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 /**
  * Phase 2 §9 — LIST resolution. `collectListDirective` reads

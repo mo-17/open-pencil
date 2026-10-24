@@ -1,15 +1,11 @@
-import { readFile, writeFile, stat } from 'node:fs/promises'
-import { extname } from 'node:path'
+import { readFile, realpath, stat, writeFile } from 'node:fs/promises'
+import { dirname, extname, resolve, sep } from 'node:path'
 
 import { SkiaRenderer } from '@open-pencil/core/canvas'
-import {
-  BUILTIN_IO_FORMATS,
-  IORegistry,
-  ORDINARY_FIG_ARCHIVE_LIMITS,
-  initCanvasKit
-} from '@open-pencil/core/io'
+import { BUILTIN_IO_FORMATS, IORegistry, ORDINARY_FIG_ARCHIVE_LIMITS } from '@open-pencil/core/io'
 import { populateAllFigPages, populateFigPage } from '@open-pencil/core/io/formats/fig'
 import { headlessHTMLReader } from '@open-pencil/core/io/formats/html/import'
+import { initCanvasKit } from '@open-pencil/core/io/formats/raster'
 import { computeAllLayouts, installTextMeasurer } from '@open-pencil/core/layout'
 import { assertFigArchiveByteLength } from '@open-pencil/fig'
 import type { SceneGraph } from '@open-pencil/scene-graph'
@@ -23,12 +19,29 @@ export const CLI_IO_FORMATS = [...BUILTIN_IO_FORMATS, headlessHTMLReader]
 
 const io = new IORegistry(CLI_IO_FORMATS)
 
+/**
+ * Reads a file a document names relative to itself, only from the document's folder: a path that
+ * leaves it, through `..` or a link, reads nothing.
+ */
+function documentAssetReader(filePath: string) {
+  return async (path: string): Promise<Uint8Array | null> => {
+    const folder = await realpath(dirname(filePath))
+    const target = await realpath(resolve(folder, path)).catch(() => null)
+    if (!target?.startsWith(folder + sep)) return null
+    return new Uint8Array(await readFile(target))
+  }
+}
+
 export async function loadDocument(filePath: string): Promise<SceneGraph> {
   if (/\.fig$/i.test(filePath)) {
     assertFigArchiveByteLength((await stat(filePath)).size, ORDINARY_FIG_ARCHIVE_LIMITS)
   }
   const bytes = new Uint8Array(await readFile(filePath))
-  const { graph } = await io.readDocument({ name: filePath, data: bytes })
+  const { graph } = await io.readDocument({
+    name: filePath,
+    data: bytes,
+    readAsset: documentAssetReader(filePath)
+  })
   graph.applyDerivedLayoutDuring(() => computeAllLayouts(graph))
   return graph
 }

@@ -8,10 +8,10 @@ import type {
 
 import { NESTJS_COMMERCE_RESERVED_NAMES } from '../commerce/ledger'
 import { nestJSDiagnostic } from '../model'
-import { nestJSValidTemporalLiteral } from '../schema-fields'
-import { nestJSRelationNames } from '../schema-names'
+import { nestJSValidTemporalLiteral } from '../schema/fields'
+import { nestJSRelationNames } from '../schema/names'
 import { NESTJS_COMMAND_LEDGER_TABLE } from './ledger'
-import { nestJSCommandResultField, nestJSCommandValueType } from './plan-values'
+import { nestJSCommandResultField, nestJSCommandValueType } from './plan/values'
 
 function temporalLiteralDiagnostics(
   source: BackendCommandValueSourceIR,

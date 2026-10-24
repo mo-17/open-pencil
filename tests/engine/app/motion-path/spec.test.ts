@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { sampleMotionPath, sampleMotionSpec } from '@open-pencil/motion'
-import { parseMotionSpec, type MotionSpec } from '@open-pencil/scene-graph'
+import { parseMotionSpec, type MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import {
   addMotionCubicPathSegment,

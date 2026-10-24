@@ -7,7 +7,7 @@ import {
   createUserMotionPresetLibrary,
   instantiateUserMotionPreset,
   type MotionSpec
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

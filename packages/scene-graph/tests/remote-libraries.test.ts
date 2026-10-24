@@ -1,18 +1,17 @@
 import { describe, expect, test } from 'bun:test'
 
+import { SceneGraph, type Fill } from '@open-pencil/scene-graph'
+import { cloneNodeProps } from '@open-pencil/scene-graph/copy'
 import {
   acceptLibraryUpdate,
-  cloneNodeProps,
   componentSubtreeVersion,
   ensureLibraryCachePage,
   importLibraryComponent,
   publishLibraryComponent,
   REMOTE_LIBRARY_IMAGE_LIMITS,
   REMOTE_LIBRARY_VALIDATION_LIMITS,
-  SceneGraph,
-  type Fill,
   validateLibraryArtifact
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/libraries'
 
 const BLACK = { r: 0, g: 0, b: 0, a: 1 }
 

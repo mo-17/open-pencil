@@ -2,9 +2,9 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
-import { initCodec } from '@open-pencil/core'
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type DocumentStateDef, type StateDef } from '@open-pencil/scene-graph'
 
 import { expectRecord } from '#tests/helpers/assert'
@@ -129,7 +129,7 @@ describe('lowcode tools — cross-walker (IR + emit + deps)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'cw-mega-emit' })
+      options: withDefaults({ devMode: false, packageName: 'cw-mega-emit' })
     })
     expect(out.warnings).toEqual([])
 
@@ -185,7 +185,7 @@ describe('lowcode tools — cross-walker (IR + emit + deps)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'cw-docstates' })
+      options: withDefaults({ devMode: false, packageName: 'cw-docstates' })
     })
     const app = out.files.get('src/App.tsx') as string
     expect(app).toMatch(/import \{ useDocState[^}]*\} from '\.\/_lowcode_state'/)
@@ -232,7 +232,7 @@ describe('lowcode tools — cross-walker (IR + emit + deps)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'cw-supabase-set' })
+      options: withDefaults({ devMode: false, packageName: 'cw-supabase-set' })
     })
     expect(out.files.has('src/_lowcode_supabase.ts')).toBe(true)
     const app = out.files.get('src/App.tsx') as string
@@ -257,7 +257,7 @@ describe('lowcode tools — cross-walker (IR + emit + deps)', () => {
     const before = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'cw-clear-before' })
+      options: withDefaults({ devMode: false, packageName: 'cw-clear-before' })
     })
     expect(before.files.has('src/_lowcode_supabase.ts')).toBe(true)
 
@@ -272,7 +272,7 @@ describe('lowcode tools — cross-walker (IR + emit + deps)', () => {
     const after = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'cw-clear-after' })
+      options: withDefaults({ devMode: false, packageName: 'cw-clear-after' })
     })
     expect(after.files.has('src/_lowcode_supabase.ts')).toBe(false)
     const app = after.files.get('src/App.tsx') as string
@@ -311,7 +311,7 @@ describe('lowcode tools — cross-walker (IR + emit + deps)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'cw-zero-regression' })
+      options: withDefaults({ devMode: false, packageName: 'cw-zero-regression' })
     })
     expect(out.warnings).toEqual([])
     const app = out.files.get('src/App.tsx') as string
@@ -384,7 +384,7 @@ describe('lowcode tools — cross-walker (IR + emit + deps)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'cw-input-controlled' })
+      options: withDefaults({ devMode: false, packageName: 'cw-input-controlled' })
     })
     expect(out.warnings).toEqual([])
     const app = out.files.get('src/App.tsx') as string
@@ -534,7 +534,7 @@ describe('lowcode tools — cross-walker (IR + emit + deps)', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'cw-payload-entries' })
+      options: withDefaults({ devMode: false, packageName: 'cw-payload-entries' })
     })
     expect(out.warnings.map((warning) => warning.code)).toEqual([
       'legacy-backend-auth-intent-required',

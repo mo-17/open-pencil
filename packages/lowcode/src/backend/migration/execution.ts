@@ -1,5 +1,8 @@
 /* eslint-disable max-lines -- staged migration contracts keep their closed schemas, normalization, and canonical Receipt validation together */
-import { canonicalManifestBytes, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestBytes,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { BACKEND_FIELD_TYPES, parseBackendFieldDefault } from '../field-default-validation'
 import { BACKEND_LIMITS } from '../limits'

@@ -1,5 +1,5 @@
 import { deriveBackendApplicationCapabilities } from '@open-pencil/lowcode/backend'
-import type { BackendCommandAction } from '@open-pencil/scene-graph'
+import type { BackendCommandAction } from '@open-pencil/scene-graph/backend-client'
 
 import { browserApplication, browserGraph, setSubmit } from '../helpers'
 

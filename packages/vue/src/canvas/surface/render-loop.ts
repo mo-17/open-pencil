@@ -1,16 +1,15 @@
+import type { Editor, EditorState } from '@open-pencil/core'
 import {
-  canvasPerformanceProfile,
-  normalizeCanvasPerformanceMode,
   type CanvasPerformanceMode,
-  type CanvasPerformanceProfile
+  canvasPerformanceProfile,
+  type CanvasPerformanceProfile,
+  normalizeCanvasPerformanceMode
 } from '@open-pencil/core/canvas'
-import type { Editor, EditorState } from '@open-pencil/core/editor'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
-  validateGeneratedEffectSpec,
   type GeneratedEffectPreset,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  validateGeneratedEffectSpec
+} from '@open-pencil/scene-graph/motion'
 
 import type { CanvasActiveFrameSample, CanvasRenderLayer } from './types'
 

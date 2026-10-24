@@ -10,7 +10,7 @@ import {
   signMarketplaceRequest,
   type MarketplaceRepository
 } from '@open-pencil/marketplace'
-import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 const NOW = '2026-08-05T12:00:00.000Z'
 const MARKETPLACE_ID = 'openpencil-marketplace'

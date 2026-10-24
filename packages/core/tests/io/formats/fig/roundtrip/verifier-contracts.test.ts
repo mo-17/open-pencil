@@ -47,6 +47,23 @@ function comparePreferred(a: string, b: string): boolean {
   return verifier(context)
 }
 
+test('emoji defaults normalize only on the first roundtrip and preserve an explicit set', () => {
+  const context = referenceContext('asset', 'asset')
+  const verifier = RAW_VERIFIERS.get('emojiImageSet')
+  if (!verifier) throw new Error('Missing emoji-set verifier')
+  context.a = undefined
+  context.b = 'APPLE'
+  expect(verifier(context)).toBe(true)
+  context.b = 'NOTO'
+  expect(verifier(context)).toBe(false)
+  context.a = 'NOTO'
+  context.b = 'APPLE'
+  expect(verifier(context)).toBe(false)
+  context.a = undefined
+  context.generation = 1
+  expect(verifier(context)).toBe(false)
+})
+
 test('raw letter-spacing comparison uses the saved unit and still rejects wrong spacing', () => {
   const context = referenceContext('asset', 'asset')
   const text = context.aGraph.createNode('TEXT', context.aGraph.getPages()[0].id, {

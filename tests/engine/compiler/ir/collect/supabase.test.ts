@@ -8,7 +8,8 @@ import type {
   IRSupabaseQueryHandler
 } from '#compiler/ir/types'
 
-import { SceneGraph, initCodec } from '@open-pencil/core'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef, SupabaseConfig } from '@open-pencil/scene-graph'
 
 /**

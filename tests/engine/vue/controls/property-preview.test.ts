@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test'
 
 import { computed, createApp, effectScope } from 'vue'
 
-import { createEditor, type Editor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
+import type { Editor } from '@open-pencil/core'
 
 import { createLayoutActions } from '#vue/controls/layout/helpers'
 import { usePropScrub } from '#vue/controls/prop-scrub/use'

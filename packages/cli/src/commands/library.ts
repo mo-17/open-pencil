@@ -7,24 +7,23 @@ import * as v from 'valibot'
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { REMOTE_FIG_ARCHIVE_LIMITS } from '@open-pencil/fig'
 import { REMOTE_PEN_PARSE_LIMITS } from '@open-pencil/pen'
+import type { LibraryRef, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   acceptLibraryUpdate,
   checkLibraryUpdates,
-  encodeBase64URL,
   importLibraryComponent,
-  parseRemoteComponentLibraryDescriptor,
   publishLibraryComponent,
+  validateLibraryArtifact,
+  type LibraryManifest,
+  type LibraryUpdateCheck
+} from '@open-pencil/scene-graph/libraries'
+import {
+  parseRemoteComponentLibraryDescriptor,
   REMOTE_COMPONENT_LIBRARY_FORMAT,
   REMOTE_COMPONENT_LIBRARY_SCHEMA_VERSION,
-  validateLibraryArtifact,
-  webCryptoBuffer,
-  type LibraryManifest,
-  type LibraryRef,
-  type LibraryUpdateCheck,
-  type RemoteComponentLibraryDescriptor,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type RemoteComponentLibraryDescriptor
+} from '@open-pencil/scene-graph/remote-library-manifest'
+import { encodeBase64URL, webCryptoBuffer } from '@open-pencil/scene-graph/signed-manifest'
 
 import { requireFile } from '#cli/app/client'
 import { bold, fmtList, ok, printError } from '#cli/format'
@@ -66,7 +65,7 @@ function documentFormat(file: string): string {
   return ext || 'fig'
 }
 
-const LibraryManifestSchema: v.GenericSchema<unknown, LibraryManifest> = v.object({
+const libraryManifestSchema: v.GenericSchema<unknown, LibraryManifest> = v.object({
   libraryId: v.string(),
   name: v.string(),
   source: v.optional(v.object({ kind: v.picklist(['file', 'url']), ref: v.string() })),
@@ -83,7 +82,7 @@ const LibraryManifestSchema: v.GenericSchema<unknown, LibraryManifest> = v.objec
 
 async function readManifest(file: string): Promise<LibraryManifest> {
   return v.parse(
-    v.pipe(v.string(), v.parseJson(), LibraryManifestSchema),
+    v.pipe(v.string(), v.parseJson(), libraryManifestSchema),
     await Bun.file(file).text()
   )
 }

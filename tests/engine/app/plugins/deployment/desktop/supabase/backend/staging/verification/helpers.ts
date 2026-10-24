@@ -2,7 +2,7 @@ import type {
   BackendApplicationSpecV1,
   BackendReleaseProviderAuthorityV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createAppPluginStore,
@@ -18,7 +18,7 @@ import {
   type AppBackendProviderDocumentGraph,
   type PreparedAppBackendProviderBuild
 } from '@/app/plugins/host/backend-provider'
-import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release-journal'
+import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release/journal'
 import type { DesktopSupabaseBackendReviewResult } from '@/app/plugins/host/deployment/desktop/supabase/backend/review'
 import {
   DesktopSupabaseBackendStagingVerificationError,

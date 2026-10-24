@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import type { MotionSpec } from '@open-pencil/scene-graph'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { createManualMotionClock, createMotionRuntime } from '../src'
 

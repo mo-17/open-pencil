@@ -9,7 +9,10 @@ import {
   createSupabaseBackfillInspectionSubjectV1,
   SUPABASE_BACKEND_PROVIDER_BUNDLE_V2
 } from '@open-pencil/compiler'
-import { canonicalManifestJSON, digestCanonicalManifest } from '@open-pencil/scene-graph'
+import {
+  canonicalManifestJSON,
+  digestCanonicalManifest
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   supabaseBackfillApplicationV2,

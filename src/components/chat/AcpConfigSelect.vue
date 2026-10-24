@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { ACPConfigCategory } from '@/app/ai/acp/config-options'
+import type { ACPConfigCategory } from '@/app/ai/agents/acp/config-options'
 import {
   findACPConfigOption,
   groupACPConfigOptions,
   selectedACPConfigLabel
-} from '@/app/ai/acp/config-options'
+} from '@/app/ai/agents/acp/config-options'
 import { useAIChat } from '@/app/ai/chat/use'
 import { toast } from '@/app/shell/ui'
 import AppGroupedSelect from '@/components/ui/select/AppGroupedSelect.vue'

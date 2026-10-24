@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test'
 
 import { effectScope, ref, shallowRef } from 'vue'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import {
   createOrgChartModuleFrameOverrides,
   createOrgChartModuleInstance,
   resolveOrgChartModule
 } from '@open-pencil/core/plugins'
-import { readModuleInstance } from '@open-pencil/scene-graph'
+import { readModuleInstance } from '@open-pencil/scene-graph/module'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import type { ModuleScalarCommit } from '@/app/lowcode/module-editor/scalar'

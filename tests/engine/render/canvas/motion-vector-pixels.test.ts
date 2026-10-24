@@ -2,11 +2,12 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 
 import type { CanvasKit } from 'canvaskit-wasm'
 
+import { SkiaRenderer } from '@open-pencil/core/canvas'
 import type { MotionVisualState } from '@open-pencil/motion'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { initCanvasKit } from '#cli/headless'
 import { renderNode } from '#core/canvas/scene'
-import { SceneGraph, SkiaRenderer } from '#core/index'
 
 import { expectRgbaPixels } from '#tests/engine/render/canvas/helpers'
 import { expectDefined } from '#tests/helpers/assert'

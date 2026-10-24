@@ -24,6 +24,9 @@
       ],
       "@open-pencil/vue": [
         "./src/index.ts"
+      ],
+      "@open-pencil/vue/*": [
+        "./src/*"
       ]
     }
   },

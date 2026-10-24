@@ -1,4 +1,4 @@
-import { readShaderPaints, withoutContentShader } from '@open-pencil/scene-graph'
+import { readShaderPaints, withoutContentShader } from '@open-pencil/scene-graph/shaders'
 
 import { SHADER_PRESET_LIBRARY_KEY } from '@/app/editor/shaders/preset-library'
 

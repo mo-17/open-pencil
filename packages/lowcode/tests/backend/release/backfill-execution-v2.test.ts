@@ -25,7 +25,7 @@ import {
   type BackendBackfillExecutionScopeV2
 } from '#lowcode/backend/release/backfill-execution-v2'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { stripeSecretCanary } from '../fixture'
 

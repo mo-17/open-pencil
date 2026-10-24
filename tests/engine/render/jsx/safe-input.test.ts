@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 
-import {
-  buildComponent,
-  createElement,
-  isTreeNode,
-  renderJSX,
-  resolveToTree
-} from '@open-pencil/core'
+import { renderJSX } from '@open-pencil/core/design-jsx'
+import { buildComponent, createElement, isTreeNode, resolveToTree } from '@open-pencil/design-jsx'
 
 import { makeSceneGraph } from '#tests/helpers/scene'
 

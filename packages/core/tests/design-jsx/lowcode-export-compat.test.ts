@@ -2,8 +2,10 @@ import { describe, expect, test } from 'bun:test'
 
 import { expectDefined } from '#core-tests/helpers/assert'
 
-import { SceneGraph, renderJSX, sceneNodeToJSX, selectionToJSX } from '@open-pencil/core'
+import { renderJSX } from '@open-pencil/core/design-jsx'
+import { sceneNodeToJSX, selectionToJSX } from '@open-pencil/core/io'
 import { buildComponent, createElement, resolveToTree } from '@open-pencil/design-jsx'
+import { SceneGraph } from '@open-pencil/scene-graph'
 function makeGraph() {
   const graph = new SceneGraph()
   graph.createNode('CANVAS', graph.rootId, { name: 'Page 1' })

@@ -1,4 +1,3 @@
-import { createEditor } from '@open-pencil/core/editor'
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
 
 import { createBusinessApplication } from '@/app/lowcode/backend/business/model'
@@ -9,6 +8,8 @@ import {
   createMemoryAppPluginStateStorage
 } from '@/app/plugins'
 import { listAppBackendProviderDescriptors } from '@/app/plugins/host/backend-provider'
+
+import { createOwnedEditor } from '#tests/helpers/editor/owned'
 
 export const MODULE_AUTHENTICATION: BackendHttpAPIOIDCAuthenticationIRV1 = {
   kind: 'oidc-pkce',
@@ -38,7 +39,7 @@ export async function moduleInstallationFixture() {
     (entry) => entry.providerId === 'nestjs'
   )
   if (!descriptor) throw new Error('Missing module test Provider')
-  const editor = createEditor()
+  const editor = createOwnedEditor()
   const application = createBusinessApplication(
     'modular-application',
     MODULE_AUTHENTICATION,

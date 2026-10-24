@@ -1,4 +1,4 @@
-import { publishLibraryComponent } from '@open-pencil/scene-graph'
+import { publishLibraryComponent } from '@open-pencil/scene-graph/libraries'
 
 import { defineTool } from '#core/tools/schema'
 

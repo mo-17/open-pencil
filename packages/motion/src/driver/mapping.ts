@@ -1,4 +1,4 @@
-import type { MotionDriverMapping } from '@open-pencil/scene-graph'
+import type { MotionDriverMapping } from '@open-pencil/scene-graph/motion'
 
 /** Scalar values accepted by page/document state inputs and the generic controller entry point. */
 export type MotionInputValue = number | boolean

@@ -1,4 +1,7 @@
-import { exportEd25519PublicKeyPem, importEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import {
+  exportEd25519PublicKeyPem,
+  importEd25519PublicKeyPem
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   TRUSTED_PLUGIN_KEYRING_SCHEMA_VERSION,
@@ -15,7 +18,7 @@ import {
   marketplaceText,
   parseBoundedManifestArray,
   parseExactManifestRecord
-} from './parse-helpers'
+} from './parse/helpers'
 import { MARKETPLACE_SNAPSHOT_LIMITS } from './types'
 import type {
   MarketplacePluginOwnershipV1,

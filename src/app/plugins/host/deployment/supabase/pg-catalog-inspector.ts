@@ -22,7 +22,7 @@ import {
   type SupabaseManagedMarkerV1
 } from '@open-pencil/compiler/backend'
 import { BACKEND_LIMITS } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { SupabaseManagementProjectAuthorityV1 } from '@/app/lowcode/supabase/management-client'
 

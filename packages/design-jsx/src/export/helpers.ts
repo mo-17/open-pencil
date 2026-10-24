@@ -1,14 +1,14 @@
 import {
+  type Effect,
+  type Fill,
+  type GridTrack,
   isAutoLayoutMode,
   type SceneGraph,
   type SceneNode,
-  type Color,
-  type Effect,
-  type Fill,
-  type Stroke,
-  type GridTrack
+  type Stroke
 } from '@open-pencil/scene-graph'
 import { colorToHex8 } from '@open-pencil/scene-graph/color'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
 export function formatColor(color: Color, opacity = 1): string {
   return colorToHex8(color, opacity)

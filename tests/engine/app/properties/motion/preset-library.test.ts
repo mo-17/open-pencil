@@ -8,7 +8,7 @@ import {
   USER_MOTION_PRESET_SCHEMA_VERSION,
   createMotionPreset,
   parseUserMotionPresetLibraryJSON
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   MOTION_PRESET_LIBRARY_FILE_NAME,

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect, userEvent, within } from 'storybook/test'
 
-import type { ACPContextUsageView } from '@/app/ai/acp/context-usage'
+import type { ACPContextUsageView } from '@/app/ai/agents/acp/context-usage'
 
 import ACPContextUsage from './AcpContextUsage.vue'
 

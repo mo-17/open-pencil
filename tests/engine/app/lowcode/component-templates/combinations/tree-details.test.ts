@@ -1,14 +1,15 @@
 import { expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import {
   moduleValueFields,
   resolveTreeModule,
   treeSelectedIds,
   type TreeModuleConfigV1
 } from '@open-pencil/core/plugins'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { collectReferences, parseExpression } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'
 

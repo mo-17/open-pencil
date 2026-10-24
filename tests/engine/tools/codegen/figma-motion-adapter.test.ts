@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { CORE_TOOLS, EXTENDED_TOOLS } from '@open-pencil/core'
-import type { MotionSpec } from '@open-pencil/scene-graph'
+import { CORE_TOOLS, EXTENDED_TOOLS } from '@open-pencil/core/tools'
+import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { getTool, setupToolTest } from '#tests/helpers/tools'
 

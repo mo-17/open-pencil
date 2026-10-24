@@ -44,7 +44,7 @@ describe('count button — end-to-end compile', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'counter-demo' })
+      options: withDefaults({ devMode: false, packageName: 'counter-demo' })
     })
 
     expect(out.warnings).toEqual([])
@@ -72,7 +72,7 @@ describe('count button — end-to-end compile', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'demo' })
+      options: withDefaults({ devMode: false, packageName: 'demo' })
     })
 
     expect(out.warnings.some((w) => w.code === 'action-invalid-expression')).toBe(true)
@@ -91,7 +91,7 @@ describe('count button — end-to-end compile', () => {
     const out = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'demo' })
+      options: withDefaults({ devMode: false, packageName: 'demo' })
     })
 
     const app = out.files.get('src/App.tsx') as string

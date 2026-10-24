@@ -1,14 +1,11 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
-import {
-  CORE_TOOLS,
-  exportFigFileWithOptions,
-  initCodec,
-  parseFigFile,
-  renderJSX,
-  SceneGraph
-} from '@open-pencil/core'
+import { renderJSX } from '@open-pencil/core/design-jsx'
+import { exportFigFileWithOptions, parseFigFile } from '@open-pencil/core/io'
+import { CORE_TOOLS } from '@open-pencil/core/tools'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { NodeType, SceneNode } from '@open-pencil/scene-graph'
 
 import { getTool, setupToolTest } from '#tests/helpers/tools'
@@ -351,7 +348,7 @@ describe('CORE_TOOLS render lowcode → compiler → Figma-compatible .fig', () 
     const output = compile({
       graph,
       pageIds: [pageId],
-      options: withDefaults({ packageName: 'render-lowcode-fig-e2e' })
+      options: withDefaults({ devMode: false, packageName: 'render-lowcode-fig-e2e' })
     })
     const app = output.files.get('src/App.tsx') as string
 

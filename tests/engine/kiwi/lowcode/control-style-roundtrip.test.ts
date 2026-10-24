@@ -2,12 +2,13 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { deflateSync } from 'fflate'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
+import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
-import { initCodec, parseFigFile } from '@open-pencil/core/kiwi'
 import { parseFigBuffer, writeFigArchive } from '@open-pencil/fig'
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
 import {
+  initCodec,
   createNodeChangesMessage,
   encodeMessage,
   getSchemaBytes,

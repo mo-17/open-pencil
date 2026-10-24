@@ -19,14 +19,14 @@ interface PublishedWorkerURL {
 export const CORE_PUBLISHED_WORKER_URLS = Object.freeze([
   {
     ownerEntry: 'src/io/formats/pen/read.ts',
-    sourceSpecifier: './worker.ts',
-    publishedSpecifier: './worker.js',
-    workerEntry: 'src/io/formats/pen/worker.ts'
+    sourceSpecifier: './worker/index.ts',
+    publishedSpecifier: './worker/index.js',
+    workerEntry: 'src/io/formats/pen/worker/index.ts'
   },
   {
-    ownerEntry: 'src/io/formats/fig/export.ts',
-    sourceSpecifier: './export/worker.ts',
-    publishedSpecifier: './export/worker.js',
+    ownerEntry: 'src/io/formats/fig/export/index.ts',
+    sourceSpecifier: './worker.ts',
+    publishedSpecifier: './worker.js',
     workerEntry: 'src/io/formats/fig/export/worker.ts'
   },
   {

@@ -1,7 +1,7 @@
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
 import { compareCheckpointGraphs } from './difference'
-import { CheckpointError, type CheckpointInput, type CheckpointStore } from './types'
+import { CheckpointError, type CheckpointInput, type CheckpointStore } from './schema'
 
 export interface CheckpointTarget {
   scope(): string

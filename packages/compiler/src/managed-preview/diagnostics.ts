@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-import { DOCTOR_CHECKS_SOURCE } from '../backend/nestjs/local-run/doctor-checks'
+import { DOCTOR_CHECKS_SOURCE } from '../backend/nestjs/local-run/doctor/checks'
 import { nestJSPreviewApplicationDigest } from '../backend/nestjs/preview-digest'
 import type { ManagedPreviewDirectory } from './directory'
 import type { ManagedSnapshot } from './plan'

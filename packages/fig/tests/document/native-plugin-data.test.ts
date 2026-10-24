@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { readFixtureArrayBuffer } from '#fig-tests/helpers/fig-fixtures'
 
 import { createFigDocumentSession, parseFigBuffer } from '@open-pencil/fig'
-import { guidToString } from '@open-pencil/fig/node-change'
+import { guidToString } from '@open-pencil/kiwi/fig/guid'
 
 // Native Figma export, 2026-10-05; all 945 authored instances carry token metadata.
 // Partial overrides of these instances used to erase 526 entries on 319 instances.

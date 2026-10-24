@@ -1,4 +1,4 @@
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { BackendDiagnostic, BackendValidationResult } from '../types'
 import { parseBackendReleaseAuthority } from './authority'

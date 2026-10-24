@@ -104,7 +104,7 @@ describe('a frame read from a .fig file reflows once its layout is edited', () =
   test('a new layer in the flow moves the saved ones along', () => {
     const { editor, row, first, second } = savedRow()
     const added = editor.graph.createNode('RECTANGLE', row.id, { width: 50, height: 40 })
-    editor.graph.reorderChild(added.id, row.id, 0)
+    editor.graph.insertChildAt(added.id, row.id, 0)
     editor.runLayoutForNode(row.id)
     expect([row.width, added.x, first.x, second.x]).toEqual([290, 10, 70, 180])
     editor.dispose()

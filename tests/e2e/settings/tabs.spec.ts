@@ -35,6 +35,12 @@ test('settings tabs associate panels and support vertical keyboard navigation', 
   await expect(general).toBeFocused()
   await expect(page.getByTestId('settings-general-panel')).toBeVisible()
   await general.press('End')
+  await expect(page.getByTestId('settings-section-cloud')).toBeFocused()
+  await expect(dialog.getByRole('tabpanel')).toHaveAttribute(
+    'aria-labelledby',
+    (await page.getByTestId('settings-section-cloud').getAttribute('id')) ?? ''
+  )
+  await page.keyboard.press('ArrowUp')
   await expect(page.getByTestId('settings-section-storage')).toBeFocused()
   await page.getByTestId('app-settings-done').click()
   await expect(dialog).not.toBeVisible()

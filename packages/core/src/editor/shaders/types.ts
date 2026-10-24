@@ -1,5 +1,5 @@
-import type { ShaderPreset } from '@open-pencil/scene-graph'
 import type { Size } from '@open-pencil/scene-graph/primitives'
+import type { ShaderPreset } from '@open-pencil/scene-graph/shaders'
 
 /** Isolated, encoded input pixels for a live host; never a saved output frame. */
 export interface ShaderContentFrame {

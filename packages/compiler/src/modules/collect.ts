@@ -1,6 +1,7 @@
 import type { IRModule, IRWarning } from '#compiler/ir/types'
 
-import { validateModuleInstance, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
+import { validateModuleInstance } from '@open-pencil/scene-graph/module'
 
 import type { CompilerModuleRegistry } from './registry'
 import type { CompilerModuleLoweringResult } from './types'

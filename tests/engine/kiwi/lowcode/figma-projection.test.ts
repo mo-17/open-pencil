@@ -1,15 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
-import {
-  exportFigFileWithOptions,
-  importNodeChanges,
-  parseFigFile,
-  SceneGraph
-} from '@open-pencil/core'
+import { exportFigFileWithOptions, parseFigFile } from '@open-pencil/core/io'
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { GUID } from '@open-pencil/scene-graph/primitives'
 
+import { importNodeChanges } from '#core/kiwi/fig/import'
 import {
   collapseFigmaProjectionChildren,
   createFigmaProjectionMarker,

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { unsupportedBackendHttpAPIDiagnostics } from '#compiler/backend/http-api-support'
-import { nestJSConstraintDiagnostics } from '#compiler/backend/nestjs/model-constraints'
+import { nestJSConstraintDiagnostics } from '#compiler/backend/nestjs/model/constraints'
 import {
   isSupabaseAllowPolicyEmittable,
   evaluateSupabaseRowAccess

@@ -2,11 +2,8 @@
 import { computed } from 'vue'
 
 import { validateStateName } from '@open-pencil/lowcode'
-import type {
-  BackendResourceDataSource,
-  DocumentStateDef,
-  StateDef
-} from '@open-pencil/scene-graph'
+import type { DocumentStateDef, StateDef } from '@open-pencil/scene-graph'
+import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 import { useI18n, useSceneComputed, useSelectionState } from '@open-pencil/vue'
 

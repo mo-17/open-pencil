@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { CORE_TOOLS } from '@open-pencil/core/tools'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import {
   parseMotionSpec,
   createMotionPreset,
   type MotionPresetDefinition,
-  type MotionRecipe,
-  SceneGraph
-} from '@open-pencil/scene-graph'
+  type MotionRecipe
+} from '@open-pencil/scene-graph/motion'
 
 import type {
   LowcodeNodeRead,

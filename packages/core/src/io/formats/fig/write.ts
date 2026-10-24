@@ -2,6 +2,8 @@ export {
   exportFigFile,
   exportFigFileWithOptions,
   compressFigData,
-  compressFigDataSync,
   type ExportFigFileOptions
 } from './export'
+export type { FigFileExtrasOptions } from './export'
+
+export { compressFigDataSync } from '@open-pencil/fig'

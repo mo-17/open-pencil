@@ -16,7 +16,7 @@ import {
   type BackendReleasePlanV1,
   type BackendReleaseStaleField
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { backendModelFixture, stripeSecretCanary } from '../fixture'
 

@@ -333,7 +333,12 @@ async function installTauriPreviewMock(page: Page, options?: { autoUpdateAck?: b
           return null
         }
         if (cmd === 'plugin:event|emit') return null
-        if (cmd === 'take_pending_open' || cmd === 'take_pending_rooms') return []
+        if (
+          cmd === 'take_pending_open' ||
+          cmd === 'take_pending_rooms' ||
+          cmd === 'take_pending_cloud_links'
+        )
+          return []
         if (cmd === 'list_system_fonts') return []
         return null
       }

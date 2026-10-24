@@ -1,11 +1,10 @@
+import { isPlainJSONObject, validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   compareStableSemver,
-  isPlainJSONObject,
   parseBoundedManifestArray,
   parseStableSemver,
-  stableSemverParts,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  stableSemverParts
+} from '@open-pencil/scene-graph/signed-manifest'
 
 export const PLUGIN_TRUST_TIMESTAMP_MAX_LENGTH = 32 as const
 

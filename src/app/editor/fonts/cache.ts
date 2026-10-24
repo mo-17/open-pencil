@@ -1,13 +1,14 @@
+import { sumBy } from 'es-toolkit'
 import { uniq } from 'es-toolkit/array'
 
 import {
   importedFontFormat,
-  styleToWeight,
   type DownloadedFontCache,
   type FontFamilyLicenseDisplay,
   type ImportedFontFormat,
   type ImportedFontInspection
 } from '@open-pencil/core/text'
+import { styleToWeight } from '@open-pencil/scene-graph/font-style'
 
 import {
   readCacheBytes,
@@ -21,7 +22,7 @@ import {
   CachedFontManifest,
   type FontCacheEntry,
   type FontCacheManifest
-} from '@/app/editor/fonts/cache-schema'
+} from '@/app/editor/fonts/cache/schema'
 import { preferredFontStyle } from '@/app/editor/fonts/style-selection'
 
 export interface DownloadedFontCacheSummary {
@@ -216,7 +217,7 @@ export async function downloadedFontCacheSummary(): Promise<DownloadedFontCacheS
   )
   return {
     count: entries.length,
-    byteLength: entries.reduce((sum, entry) => sum + entry.byteLength, 0),
+    byteLength: sumBy(entries, (entry) => entry.byteLength),
     updatedAt: entries.length > 0 ? Math.max(...entries.map((entry) => entry.updatedAt)) : null
   }
 }

@@ -10,7 +10,7 @@ import {
   parseBackendApplicationSpecV1,
   type BackendApplicationSpecV1
 } from '@open-pencil/lowcode/backend'
-import { canonicalManifestJSON } from '@open-pencil/scene-graph'
+import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
 
 import { businessTemplateDefinition } from '@/app/lowcode/backend/business/definitions'
 import type { BusinessTemplateId } from '@/app/lowcode/backend/business/model/types'

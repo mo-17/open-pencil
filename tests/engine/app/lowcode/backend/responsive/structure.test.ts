@@ -1,7 +1,6 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
-import { canonicalManifestJSON } from '@open-pencil/scene-graph'
+import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
 
 import { groupTemplateFormFields } from '@/app/lowcode/backend/responsive/content'
 import { createTemplateMobileNavigation } from '@/app/lowcode/backend/responsive/navigation'
@@ -10,9 +9,13 @@ import {
   orderTemplateChildren
 } from '@/app/lowcode/backend/responsive/structure'
 
+import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
+afterAll(disposeOwnedEditors)
+
 describe('template semantic structure', () => {
   test('grouping preserves desktop geometry, form ancestry, sibling order and complete undo', () => {
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const page = editor.graph.getPages()[0]
     const form = editor.createShape('FORM', 80, 90, 500, 300, page.id, 'Edit', {
       layoutMode: 'NONE'
@@ -59,7 +62,7 @@ describe('template semantic structure', () => {
   })
 
   test('reordering is undoable and rejects incomplete or cross-form groups before writing', () => {
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const page = editor.graph.getPages()[0]
     const first = editor.createShape('FRAME', 0, 0, 200, 200, page.id, 'First')
     const second = editor.createShape('FRAME', 220, 0, 200, 200, page.id, 'Second')
@@ -76,7 +79,7 @@ describe('template semantic structure', () => {
   })
 
   test('mobile navigation uses the current input value and retains cleanup before route changes', () => {
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const page = editor.graph.getPages()[0]
     const frame = editor.createShape('FRAME', 0, 0, 1000, 600, page.id, 'Page')
     const actions = [
@@ -105,7 +108,7 @@ describe('template semantic structure', () => {
   })
 
   test('same-title routes remain independently selectable with an unambiguous current label', () => {
-    const editor = createEditor()
+    const editor = createOwnedEditor()
     const page = editor.graph.getPages()[0]
     const frame = editor.createShape('FRAME', 0, 0, 1000, 600, page.id, 'Page')
     const entries = ['/notes', '/notes-2'].map((path) => ({

@@ -2,7 +2,7 @@ import { createMotionContractValidationHelpers } from './contract-validation'
 import type { MotionEasing, MotionValidationIssue } from './types'
 import { MOTION_LIMITS } from './types'
 import { MotionValidationError, parseMotionEasing } from './validation'
-import { assertMotionPortableValue, MotionIssueValidationError } from './validation-helpers'
+import { assertMotionPortableValue, MotionIssueValidationError } from './validation/helpers'
 
 export const PROTOTYPE_SPEC_VERSION = 1 as const
 

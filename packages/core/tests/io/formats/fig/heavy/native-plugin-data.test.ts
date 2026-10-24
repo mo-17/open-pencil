@@ -3,8 +3,8 @@ import { expect, test } from 'bun:test'
 import { readFixtureArrayBuffer } from '#core-tests/helpers/fig/fixtures'
 
 import { parseFigBuffer } from '@open-pencil/fig'
-import { guidToString } from '@open-pencil/fig/node-change'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { guidToString } from '@open-pencil/kiwi/fig/guid'
 
 import { exportFigFileWithOptions, parseFigFile } from '#core/io'
 import { populateAllFigPages } from '#core/io/formats/fig'

@@ -3,6 +3,7 @@ import {
   storageDocumentAuthoritiesEqual,
   storageDocumentKey,
   type StorageDocumentAuthority,
+  type StorageDocumentBindingInput,
   type StorageProviderID
 } from '@/app/integrations/storage/types'
 import { APP_DATABASE_NAMES, openIdb, reqToPromise, txDone } from '@/app/storage/idb'
@@ -14,8 +15,9 @@ const DB_VERSION = 2
 const STORE = 'jobs'
 export type OutboxEnqueueInput = Omit<
   OutboxJob,
-  'id' | 'createdAt' | 'attempts' | 'nextAttemptAt' | 'expectedRemoteRevision'
+  'id' | 'createdAt' | 'attempts' | 'nextAttemptAt' | 'expectedRemoteRevision' | 'binding'
 > & {
+  binding: StorageDocumentBindingInput
   id?: string
   attempts?: number
   nextAttemptAt?: number

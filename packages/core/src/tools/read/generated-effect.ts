@@ -2,7 +2,7 @@ import {
   cloneGeneratedEffectSpec,
   generatedEffectIsAnimated,
   type GeneratedEffectSpecV1
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import { defineTool } from '#core/tools/schema'
 

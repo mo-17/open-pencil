@@ -2,19 +2,20 @@
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { REMOTE_FIG_ARCHIVE_LIMITS } from '@open-pencil/fig'
 import { REMOTE_PEN_PARSE_LIMITS } from '@open-pencil/pen'
+import type { SceneGraph } from '@open-pencil/scene-graph'
+import { type LibraryManifest, validateLibraryArtifact } from '@open-pencil/scene-graph/libraries'
+import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
 import {
-  encodeBase64URL,
-  isPlainJSONObject,
   parseRemoteComponentLibraryDescriptor,
-  parseSha256Base64URL,
   REMOTE_COMPONENT_LIBRARY_DESCRIPTOR_LIMITS,
   REMOTE_COMPONENT_LIBRARY_FORMAT,
-  REMOTE_COMPONENT_LIBRARY_SCHEMA_VERSION,
-  type LibraryManifest,
-  type SceneGraph,
-  validateLibraryArtifact,
+  REMOTE_COMPONENT_LIBRARY_SCHEMA_VERSION
+} from '@open-pencil/scene-graph/remote-library-manifest'
+import {
+  encodeBase64URL,
+  parseSha256Base64URL,
   webCryptoBuffer
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   abortable,

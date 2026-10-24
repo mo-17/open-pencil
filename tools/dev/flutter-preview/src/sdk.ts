@@ -113,7 +113,7 @@ export async function ensureFlutterEngineCache(
   }
 }
 
-const rawDevice = v.looseObject({
+const rawDeviceSchema = v.looseObject({
   id: v.pipe(v.string(), v.regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$/)),
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(256)),
   emulator: v.boolean(),
@@ -132,7 +132,7 @@ export function parseFlutterDevices(stdout: string): FlutterPreviewDevice[] {
       'The local Flutter SDK returned an invalid device list.'
     )
   }
-  const parsed = v.safeParse(v.pipe(v.array(rawDevice), v.maxLength(128)), input)
+  const parsed = v.safeParse(v.pipe(v.array(rawDeviceSchema), v.maxLength(128)), input)
   if (!parsed.success)
     throw new FlutterPreviewError(
       'flutter-preview-devices-invalid',

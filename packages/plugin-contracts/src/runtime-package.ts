@@ -1,3 +1,4 @@
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 /* eslint-disable max-lines -- Runtime package parsing, signatures, embedded assets, and WASM safety form one trust boundary. */
 import {
   canonicalManifestValue,
@@ -8,11 +9,10 @@ import {
   parseSha256Base64URL,
   parseSignedManifestIntegrity,
   parseStableSemver,
-  validateModuleIdentity,
   verifySignedManifestIntegrity,
   webCryptoBuffer,
   type SignedManifestIntegrity
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import { parseSortedUniqueStringArray } from './parse-helpers'
 

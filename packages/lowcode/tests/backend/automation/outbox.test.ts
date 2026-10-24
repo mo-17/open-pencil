@@ -20,7 +20,7 @@ import {
   parseBackendAutomationQueueMessageEnvelope
 } from '#lowcode/backend/automation/worker'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 const ENQUEUED_AT = '2026-09-09T00:00:00.000000000Z'
 const RETENTION_DEADLINE = '2026-09-09T01:00:00.000000000Z'

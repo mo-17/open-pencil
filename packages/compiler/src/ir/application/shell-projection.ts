@@ -1,5 +1,6 @@
 import type { ResolvedLowcodeApplicationShell } from '@open-pencil/lowcode'
-import { getAbsolutePosition, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { getAbsolutePosition } from '@open-pencil/scene-graph/coordinate'
 
 import type { IRLayout, IRNode, IRTree, IRWarning } from '../types'
 

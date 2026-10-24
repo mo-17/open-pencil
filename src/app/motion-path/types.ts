@@ -1,4 +1,4 @@
-import type { MotionPathPoint } from '@open-pencil/scene-graph'
+import type { MotionPathPoint } from '@open-pencil/scene-graph/motion'
 
 export type MotionPathHandle =
   | { kind: 'start' }

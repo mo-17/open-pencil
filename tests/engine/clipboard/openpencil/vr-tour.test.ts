@@ -1,14 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 
+import { createEditor } from '@open-pencil/core'
 import { buildOpenPencilClipboardHTML, parseOpenPencilClipboard } from '@open-pencil/core/clipboard'
-import { createEditor } from '@open-pencil/core/editor'
 import {
   createVRTourModuleFrameOverrides,
   createVRTourSampleScenes,
   VR_TOUR_SAMPLE_ASSETS
 } from '@open-pencil/core/plugins'
-import { validateModuleInstance, SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { validateModuleInstance } from '@open-pencil/scene-graph/module'
 
 import { captureClipboardSnapshot } from '#core/editor/clipboard/snapshot'
 

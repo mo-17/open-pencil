@@ -1,3 +1,4 @@
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 /* eslint-disable max-lines -- Root index verification and publisher package coordinate binding form one trust boundary. */
 import {
   assertEd25519PublicKey,
@@ -8,10 +9,9 @@ import {
   parseSha256Base64URL,
   parseSignedManifestIntegrity,
   parseStableSemver,
-  validateModuleIdentity,
   verifySignedManifestIntegrity,
   type SignedManifestIntegrity
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   parsePluginTrustTimestamp,

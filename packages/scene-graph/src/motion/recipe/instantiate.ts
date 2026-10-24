@@ -3,7 +3,7 @@ import { MotionRecipeValidationError, parseMotionRecipe } from '../recipe'
 import { assertMotionStaggerBatch, withMotionStagger, type MotionStaggerOptions } from '../stagger'
 import type { MotionSpec } from '../types'
 import { cloneMotionSpec, MotionValidationError, parseMotionSpec } from '../validation'
-import { assertMotionPortableValue, remapMotionIssuePaths } from '../validation-helpers'
+import { assertMotionPortableValue, remapMotionIssuePaths } from '../validation/helpers'
 import {
   MOTION_RECIPE_LIMITS,
   type MotionRecipe,

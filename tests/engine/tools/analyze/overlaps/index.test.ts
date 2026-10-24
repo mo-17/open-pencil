@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 
-import { FigmaAPI, SceneGraph } from '#core/index'
+import { FigmaAPI } from '@open-pencil/core/figma-api'
+import { SceneGraph } from '@open-pencil/scene-graph'
+
 import {
   analyzeOverlaps,
-  computeOverlaps,
   type AnalyzeOverlapsResult,
+  computeOverlaps,
   type OverlapScope,
   type OverlapSeverity
-} from '#core/tools/analyze/overlaps/index'
+} from '#core/tools/analyze/overlaps'
 
 import { frame, pageId, rect, text } from './helpers'
 

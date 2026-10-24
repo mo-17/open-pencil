@@ -1,9 +1,22 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
-export async function openBackendLibrary(page: Page): Promise<Locator> {
-  await page.getByRole('button', { name: 'Browse backend library', exact: true }).click()
-  const library = page.getByRole('dialog', { name: 'Backend library', exact: true })
+export async function openBackendLibrary(
+  page: Page,
+  locale: 'en' | 'zh-CN' = 'en'
+): Promise<Locator> {
+  const chinese = locale === 'zh-CN'
+  await page
+    .getByRole('button', { name: chinese ? '浏览后端库' : 'Browse backend library', exact: true })
+    .click()
+  const library = page.getByRole('dialog', {
+    name: chinese ? '后端库' : 'Backend library',
+    exact: true
+  })
   await expect(library).toBeVisible()
+  // A template retains the provider identity reviewed when selected.
+  await expect(library.locator('[aria-busy]')).toHaveAttribute('aria-busy', 'false', {
+    timeout: 15_000
+  })
   return library
 }
 

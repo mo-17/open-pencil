@@ -15,7 +15,7 @@ import type {
 import type { BackendProviderAdapterContext } from '../contracts'
 import { backendDiagnostic } from '../diagnostics'
 import { isSupabaseAllowPolicyEmittable, requiredSupabasePolicyOperations } from './policy'
-import { visitSupabaseWorkflowSteps } from './policy-helpers'
+import { visitSupabaseWorkflowSteps } from './policy/helpers'
 import { unsupportedSupabaseTenantSemantics } from './tenant-semantics'
 
 function hasRequirement(context: BackendProviderAdapterContext, capability: BackendCapability) {
@@ -419,7 +419,7 @@ function validateConditionalDeny(
   )
 }
 
-const JWTClaims = v.looseObject({ role: v.optional(v.unknown()) })
+const jwtClaimsSchema = v.looseObject({ role: v.optional(v.unknown()) })
 
 const JWT_CANDIDATE = /[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/gu
 
@@ -430,7 +430,7 @@ function serviceRoleJWT(value: string): boolean {
     const payload = parts[1].replaceAll('-', '+').replaceAll('_', '/')
     if (!isValid(payload)) return false
     const decoded = decode(payload)
-    const parsed = v.parse(v.pipe(v.string(), v.parseJson(), JWTClaims), decoded)
+    const parsed = v.parse(v.pipe(v.string(), v.parseJson(), jwtClaimsSchema), decoded)
     return parsed.role === 'service_role'
   } catch {
     return false

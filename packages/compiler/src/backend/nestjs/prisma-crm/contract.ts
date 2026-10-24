@@ -8,7 +8,7 @@ import type {
 
 import { nestJSArtifact } from '../artifact'
 import { managedCommandLedgerSchema } from '../commands/ledger'
-import { nestJSConstraintName } from '../schema-names'
+import { nestJSConstraintName } from '../schema/names'
 import { validatePrismaCRMApplication } from './profile'
 
 const MODEL_NAMES: Readonly<Record<string, string>> = {

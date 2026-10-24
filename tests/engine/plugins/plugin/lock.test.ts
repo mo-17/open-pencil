@@ -7,7 +7,7 @@ import {
   serializePluginDocumentLock,
   validatePluginDocumentLock,
   type PluginDocumentLockV1
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/plugin-lock'
 
 const DIGEST_A = 'A'.repeat(43)
 const DIGEST_B = `${'A'.repeat(42)}Q`

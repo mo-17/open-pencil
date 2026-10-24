@@ -44,7 +44,8 @@ export class StorageProviderRegistry {
           return Promise.reject(new Error(`Unknown credential field for ${id}: ${field}`))
         }
         return context.credentials.resolve(credentialRef(id, field, profileId))
-      }
+      },
+      containerId: context.containerId
     })
   }
 }

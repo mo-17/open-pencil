@@ -1,5 +1,5 @@
+import type { EditorState } from '@open-pencil/core'
 import type { CanvasPerformanceMode } from '@open-pencil/core/canvas'
-import type { EditorState } from '@open-pencil/core/editor'
 import type { ViewportTransform } from '@open-pencil/core/geometry'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 

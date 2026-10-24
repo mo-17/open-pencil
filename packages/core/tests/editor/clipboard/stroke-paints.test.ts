@@ -4,10 +4,9 @@ import { createHash } from 'node:crypto'
 import { expectDefined } from '#core-tests/helpers/assert'
 import { readFixtureBytes, uint8ArrayToArrayBuffer } from '#core-tests/helpers/fig/fixtures'
 
-import { exportFigFile, parseFigFile } from '@open-pencil/core'
+import { createEditor } from '@open-pencil/core'
 import { buildFigmaClipboardHTML } from '@open-pencil/core/clipboard'
-import { createEditor } from '@open-pencil/core/editor'
-import { initCanvasKit } from '@open-pencil/core/io'
+import { exportFigFile, parseFigFile, initCanvasKit } from '@open-pencil/core/io'
 import type { SceneNode, Stroke } from '@open-pencil/scene-graph'
 
 const bytes = readFixtureBytes('vectorize/python_logo.png')

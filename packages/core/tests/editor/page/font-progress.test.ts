@@ -2,7 +2,7 @@ import { expect, spyOn, test } from 'bun:test'
 
 import { repoPath } from '#core-tests/helpers/paths'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { fontManager } from '@open-pencil/core/text'
 import { SceneGraph } from '@open-pencil/scene-graph'
 

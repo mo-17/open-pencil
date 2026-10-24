@@ -14,7 +14,9 @@
       "types": "./src/*.ts",
       "bun": "./src/*.ts",
       "default": "./dist/*.mjs"
-    }
+    },
+    "#marketplace/cli": "./src/cli/index.ts",
+    "#marketplace/presentation": "./src/presentation/index.ts"
   },
   "exports": {
     ".": {
@@ -23,8 +25,8 @@
       "default": "./dist/index.mjs"
     },
     "./cli": {
-      "types": "./src/cli.ts",
-      "bun": "./src/cli.ts",
+      "types": "./src/cli/index.ts",
+      "bun": "./src/cli/index.ts",
       "default": "./dist/cli.mjs"
     }
   },

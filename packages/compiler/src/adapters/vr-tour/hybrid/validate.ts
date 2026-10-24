@@ -20,26 +20,26 @@ const PREFIX = 'vr-tour-web/'
 const MANIFEST_PATH = PREFIX + 'manifest.json'
 const CHUNK_BYTES = 1024 * 1024
 const IMAGE_URL = /^\/assets\/vr-tour\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/
-const TOUR_SCHEMA = v.strictObject({
+const tourSchema = v.strictObject({
   sourceId: v.pipe(v.string(), v.minLength(1), v.maxLength(256), v.regex(/^[^\p{Cc}\p{Cf}]+$/u)),
   key: v.pipe(v.string(), v.regex(/^tour-[a-f0-9]{32}$/)),
   config: v.record(v.string(), v.unknown())
 })
-const ASSET_SCHEMA = v.strictObject({
+const assetSchema = v.strictObject({
   url: v.pipe(v.string(), v.maxLength(2048), v.regex(IMAGE_URL)),
   mime: v.picklist(['image/jpeg', 'image/png', 'image/webp']),
   byteLength: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(24 * CHUNK_BYTES)),
   sha256: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/)),
   chunks: v.pipe(v.array(v.pipe(v.string(), v.maxLength(100))), v.minLength(1), v.maxLength(24))
 })
-const MANIFEST_SCHEMA = v.strictObject({
+const manifestSchema = v.strictObject({
   version: v.literal(1),
   target: v.literal('taro'),
-  tours: v.pipe(v.array(TOUR_SCHEMA), v.minLength(1), v.maxLength(100)),
-  assets: v.pipe(v.array(ASSET_SCHEMA), v.maxLength(MINIPROGRAM_PROJECT_LIMITS.maxAssets))
+  tours: v.pipe(v.array(tourSchema), v.minLength(1), v.maxLength(100)),
+  assets: v.pipe(v.array(assetSchema), v.maxLength(MINIPROGRAM_PROJECT_LIMITS.maxAssets))
 })
-type HybridManifest = v.InferOutput<typeof MANIFEST_SCHEMA>
-type HybridAsset = v.InferOutput<typeof ASSET_SCHEMA>
+type HybridManifest = v.InferOutput<typeof manifestSchema>
+type HybridAsset = v.InferOutput<typeof assetSchema>
 
 export interface ReviewedTaroVRTourHybridArtifacts {
   /** Exact files regenerated from validated data, not a directory-prefix exemption. */
@@ -196,7 +196,7 @@ export function reviewTaroVRTourHybridArtifacts(
   } catch {
     invalid()
   }
-  const result = v.safeParse(MANIFEST_SCHEMA, parsed)
+  const result = v.safeParse(manifestSchema, parsed)
   if (!result.success) invalid()
   const manifest = result.output
   const children = tourNodes(manifest.tours)

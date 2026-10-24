@@ -2,7 +2,7 @@
 
 import { describe, expect, test } from 'bun:test'
 
-import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   createSupabaseBackfillDatabaseCASLedgerReviewV1,

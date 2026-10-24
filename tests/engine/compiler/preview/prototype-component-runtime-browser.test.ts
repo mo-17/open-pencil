@@ -4,7 +4,7 @@ import { chromium, type Browser, type Locator, type Page } from '@playwright/tes
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
-import type { PrototypeConnection } from '@open-pencil/scene-graph'
+import type { PrototypeConnection } from '@open-pencil/scene-graph/motion'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

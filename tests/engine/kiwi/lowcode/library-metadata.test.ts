@@ -1,21 +1,19 @@
 import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test'
 
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
+import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
+import { initCodec, type PluginData } from '@open-pencil/kiwi/fig/codec'
 import {
-  exportFigFile,
-  initCodec,
-  parseFigFile,
   SceneGraph,
   type LibraryRef,
-  type SceneNode
-} from '@open-pencil/core'
-import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
-import type { PluginData } from '@open-pencil/kiwi/fig/codec'
+  type SceneNode,
+  type PluginDataEntry
+} from '@open-pencil/scene-graph'
 import {
   ensureLibraryCachePage,
   importLibraryComponent,
-  type LibraryManifest,
-  type PluginDataEntry
-} from '@open-pencil/scene-graph'
+  type LibraryManifest
+} from '@open-pencil/scene-graph/libraries'
 
 import {
   extractLowcodeAndPluginData,

@@ -9,7 +9,7 @@ import type {
 import { IS_TAURI } from '@open-pencil/core/constants'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
-import type { DocumentSaveStatus } from '@/app/document/io/save'
+import type { DocumentSaveStatus } from '@/app/document/io/save/actions'
 import {
   flutterPreviewPageIds,
   flutterPreviewScopeKey

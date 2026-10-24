@@ -15,7 +15,7 @@ import {
   type MotionSpec,
   type MotionTrack,
   type MotionTrigger
-} from '@open-pencil/scene-graph'
+} from '@open-pencil/scene-graph/motion'
 
 import {
   editAuthoredMotionSpec as editMotionSpec,

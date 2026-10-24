@@ -8,7 +8,7 @@ import {
   type BackendReleaseAuthorityV1,
   type MigrationPlan
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
   BackendHostReleaseApplyError,
@@ -16,8 +16,8 @@ import {
   type BackendHostReleaseControllerDependencies,
   type BackendHostReleasePrepareApplyInput,
   type BackendHostReleaseRunInput
-} from '@/app/plugins/host/deployment/backend/release-controller'
-import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release-journal'
+} from '@/app/plugins/host/deployment/backend/release/controller'
+import { createMemoryBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release/journal'
 
 const NOW = '2026-08-30T08:00:00.000Z'
 const CREDENTIAL_REF = 'credential.123e4567-e89b-42d3-a456-426614174000' as BackendCredentialRef

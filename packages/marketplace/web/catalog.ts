@@ -3,7 +3,7 @@ import {
   verifyMarketplaceSnapshot,
   type MarketplacePluginListingV1
 } from '@open-pencil/plugin-contracts'
-import { importEd25519PublicKeyPem } from '@open-pencil/scene-graph'
+import { importEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 export type MarketPlugin = MarketplacePluginListingV1
 

@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   MOTION_RECIPE_FORMAT,
   parseMotionRecipeLibraryJSON,
   createMotionPreset,
   instantiateMotionRecipe,
-  type MotionRecipe,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type MotionRecipe
+} from '@open-pencil/scene-graph/motion'
 
 import {
   MOTION_RECIPE_LIBRARY_FILE_NAME,

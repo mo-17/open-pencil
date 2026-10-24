@@ -1,14 +1,14 @@
 /* eslint-disable max-lines -- Marketplace schemas, strict parsers, and legal transitions form one versioned protocol boundary. */
 import { createHash } from 'node:crypto'
 
+import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   canonicalManifestValue,
   parseBoundedManifestArray,
   parseExactManifestRecord,
   parseSha256Base64URL,
-  parseStableSemver,
-  validateModuleIdentity
-} from '@open-pencil/scene-graph'
+  parseStableSemver
+} from '@open-pencil/scene-graph/signed-manifest'
 
 export const MARKETPLACE_STATE_FORMAT = 'openpencil-marketplace-state' as const
 export const MARKETPLACE_SCHEMA_VERSION = 1 as const

@@ -1,19 +1,17 @@
 import * as v from 'valibot'
 
+import type { PluginDataEntry, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { computeImageHash } from '@open-pencil/scene-graph/images'
 import {
-  computeImageHash,
   OPEN_PENCIL_PLUGIN_ID,
-  OPEN_PENCIL_PLUGIN_DATA,
-  type PluginDataEntry,
-  type SceneGraph,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  OPEN_PENCIL_PLUGIN_DATA
+} from '@open-pencil/scene-graph/plugin-data'
 
 import { REMOTE_FIG_ARCHIVE_LIMITS, type FigArchiveLimits } from '../archive'
 
 /** Document-owned runtime aliases; Figma archive entries and paints remain SHA-1 named. */
 const IMAGE_ALIASES_KEY = 'imageAliasesV1'
-const ImageAliasesSchema = v.strictObject({
+const imageAliasesSchema = v.strictObject({
   version: v.literal(1),
   aliases: v.array(
     v.strictObject({
@@ -88,7 +86,7 @@ function parseImageAliases(text: string, limits?: FigArchiveLimits) {
   )
   if (new TextEncoder().encode(text).byteLength > maxMetadataBytes)
     throw new RangeError('FIG image alias metadata exceeds the data byte limit.')
-  const parsed = v.parse(v.pipe(v.string(), v.parseJson(), ImageAliasesSchema), text)
+  const parsed = v.parse(v.pipe(v.string(), v.parseJson(), imageAliasesSchema), text)
   if (parsed.aliases.length > (limits?.maxEntries ?? REMOTE_FIG_ARCHIVE_LIMITS.maxEntries))
     throw new RangeError('FIG image aliases exceed the archive entry limit.')
   return parsed.aliases

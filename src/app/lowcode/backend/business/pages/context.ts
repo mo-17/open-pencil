@@ -11,7 +11,7 @@ import {
 import { businessPageCopy } from './copy'
 import { foodOrderingStyle } from './food-ordering/style'
 import { createBusinessLayout } from './layout'
-import type { BusinessModulePageOptions, BusinessNavigationEntry } from './module-types'
+import type { BusinessModulePageOptions, BusinessNavigationEntry } from './module/types'
 import { businessPresentation } from './presentation/profiles'
 import { businessPresentationStyle } from './presentation/style'
 

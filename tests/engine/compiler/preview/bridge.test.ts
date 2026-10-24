@@ -1,6 +1,6 @@
 // Fast source-contract coverage for the canvas↔preview bridge runtime. Real
-// iframe/message/DOM behavior for both web targets is covered by the browser
-// runtime suite next to this file.
+// iframe/message/DOM behavior, including message unions and echo suppression for both web
+// targets, is covered by bridge/runtime-browser.test.ts.
 
 import { describe, expect, test } from 'bun:test'
 import { Script, createContext } from 'node:vm'
@@ -195,12 +195,6 @@ describe('preview-bridge — navigate channel (Phase 2 §7)', () => {
     expect(parser({ ...valid, __proto__: null }, channel)).toEqual(valid)
   })
 
-  test('inbound message type is widened to a select | navigate union', () => {
-    expect(bridge).toContain('interface InboundSelect')
-    expect(bridge).toContain('interface InboundNavigate')
-    expect(bridge).toMatch(/type Inbound =\s*\| InboundSelect\s*\| InboundNavigate/)
-  })
-
   test('inbound navigate replays into history.pushState + a synthetic popstate', () => {
     expect(bridge).toContain("if (data.type === 'navigate')")
     // The replay uses the aliased nativePushState so the patched pushState
@@ -255,14 +249,6 @@ describe('preview-bridge — navigate channel (Phase 2 §7)', () => {
 })
 
 describe('preview-bridge — runtime docState channel (Phase 3 §4.6)', () => {
-  test('inbound union is widened with a docState member', () => {
-    expect(bridge).toContain('interface InboundDocState')
-    expect(bridge).toContain('interface InboundMotionDebug')
-    expect(bridge).toMatch(
-      /type Inbound =\s*\| InboundSelect\s*\| InboundNavigate\s*\| InboundDocState\s*\| InboundTheme\s*\| InboundMotionDebug/
-    )
-  })
-
   test('reads the zustand store from the window handle exposed by _lowcode_state', () => {
     expect(bridge).toContain('window.__opDocStore')
     // Both eval orders covered: wire now, or on the ready event.
@@ -279,12 +265,6 @@ describe('preview-bridge — runtime docState channel (Phase 3 §4.6)', () => {
     expect(bridge).toContain("if (data.type === 'docState')")
     expect(bridge).toContain('if (!Object.hasOwn(store.getState(), data.name)) return')
     expect(bridge).toContain('store.setState({ [data.name]: data.value })')
-  })
-
-  test('echo loop is broken by a dedicated suppressDocStateOutbound flag', () => {
-    expect(bridge).toContain('let suppressDocStateOutbound = false')
-    expect(bridge).toContain('if (suppressDocStateOutbound) return')
-    expect(bridge).toContain('suppressDocStateOutbound = true')
   })
 })
 

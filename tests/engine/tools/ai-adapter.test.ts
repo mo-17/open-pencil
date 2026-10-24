@@ -3,7 +3,10 @@ import { describe, expect, test } from 'bun:test'
 import { tool } from 'ai'
 import * as v from 'valibot'
 
-import { ALL_TOOLS, FigmaAPI, SceneGraph, toolsToAI } from '#core/index'
+import { FigmaAPI } from '@open-pencil/core/figma-api'
+import { ALL_TOOLS, toolsToAI } from '@open-pencil/core/tools'
+import { SceneGraph } from '@open-pencil/scene-graph'
+
 import { defineTool, isToolExposed } from '#core/tools/schema'
 
 import { expectDefined, expectFills } from '#tests/helpers/assert'

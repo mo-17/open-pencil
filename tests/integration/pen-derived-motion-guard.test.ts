@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { createEditor } from '@open-pencil/core/editor'
+import { createEditor } from '@open-pencil/core'
 import { parsePenFile, serializePenFile } from '@open-pencil/pen'
 
 for (const foreign of ['self', 'descendant'] as const) {

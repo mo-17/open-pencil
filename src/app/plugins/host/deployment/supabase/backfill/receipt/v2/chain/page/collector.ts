@@ -6,7 +6,7 @@ import {
   type BackendBackfillExecutionReceiptV2
 } from '@open-pencil/lowcode/backend'
 /* oxlint-disable eslint(max-lines), eslint(complexity) -- One bounded provenance and verification boundary is easier to audit as a unit. */
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { SUPABASE_NO_CREATED_AUTHORITY } from '@/app/plugins/host/deployment/supabase/authority-policy'
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'

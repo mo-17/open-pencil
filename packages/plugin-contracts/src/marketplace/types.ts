@@ -1,4 +1,4 @@
-import type { SignedManifestIntegrity } from '@open-pencil/scene-graph'
+import type { SignedManifestIntegrity } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { VerifiedPluginCatalog } from '../catalog'
 import type { TrustedPluginKeyringV1 } from '../keyring'

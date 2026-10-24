@@ -1,8 +1,8 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 
 import { shallowRef } from 'vue'
 
-import { canonicalManifestJSON } from '@open-pencil/scene-graph'
+import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
 
 import { prepareBusinessModuleInstallation } from '@/app/lowcode/backend/business/installation'
 import { readBackendProviderDocumentRequest } from '@/app/lowcode/backend/document'
@@ -10,7 +10,11 @@ import { registerBackendDraftGuard } from '@/app/lowcode/backend/draft/pending'
 import { createBackendModuleInstaller } from '@/app/lowcode/backend/library/modules'
 import { backendProviderDescriptorKey } from '@/app/lowcode/backend/library/provider-identity'
 
+import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
+
 import { moduleInstallationFixture } from './helpers'
+
+afterAll(disposeOwnedEditors)
 
 async function libraryFixture() {
   const fixture = await moduleInstallationFixture()

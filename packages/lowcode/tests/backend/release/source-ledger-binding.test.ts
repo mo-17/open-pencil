@@ -18,7 +18,7 @@ import {
   type BackendSourceLedgerCIAttestationV1
 } from '#lowcode/backend/release/source-ledger-binding'
 
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { stripeSecretCanary } from '../fixture'
 

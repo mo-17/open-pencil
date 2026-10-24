@@ -2,7 +2,7 @@
 import { templateRef, useResizeObserver } from '@vueuse/core'
 import { computed, onBeforeUnmount, watch, watchEffect } from 'vue'
 
-import type { MotionPathPoint } from '@open-pencil/scene-graph'
+import type { MotionPathPoint } from '@open-pencil/scene-graph/motion'
 import { useI18n } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'

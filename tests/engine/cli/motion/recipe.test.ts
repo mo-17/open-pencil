@@ -7,7 +7,8 @@ import { join } from 'node:path'
 import * as v from 'valibot'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
-import { MOTION_RECIPE_FORMAT, SceneGraph, type MotionRecipe } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
+import { MOTION_RECIPE_FORMAT, type MotionRecipe } from '@open-pencil/scene-graph/motion'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { runOpenPencilCLI } from '#tests/helpers/cli'

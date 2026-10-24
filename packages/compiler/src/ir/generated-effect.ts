@@ -1,9 +1,9 @@
+import type { SceneNode } from '@open-pencil/scene-graph'
 import {
   cloneGeneratedEffectSpec,
   validateGeneratedEffectSpec,
-  type GeneratedEffectSpecV1,
-  type SceneNode
-} from '@open-pencil/scene-graph'
+  type GeneratedEffectSpecV1
+} from '@open-pencil/scene-graph/motion'
 
 import type { IRWarning } from './types'
 

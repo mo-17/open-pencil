@@ -8,8 +8,8 @@ import { getTabForStore, openCheckpointInNewTab } from '@/app/tabs'
 
 import { createCheckpointController } from './controller'
 import type { CheckpointDifference } from './difference'
+import { CheckpointError, type CheckpointMetadata } from './schema'
 import { createCheckpointStore } from './store'
-import { CheckpointError, type CheckpointMetadata } from './types'
 
 function checkpointScope(editor: EditorStore): string {
   const storage = editor.getStorageBinding()

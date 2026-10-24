@@ -1,9 +1,9 @@
 import { describe, expect, spyOn, test } from 'bun:test'
 
+import { createEditor } from '@open-pencil/core'
 import { effectiveFigmaRawNodeFields } from '@open-pencil/fig'
-import { SceneGraph, hasInstanceOverride, type SceneNode } from '@open-pencil/scene-graph'
-
-import { createEditor } from '#core/editor/create'
+import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { hasInstanceOverride } from '@open-pencil/scene-graph/instances'
 
 describe('owned node previews', () => {
   for (const terminal of ['cancel', 'commit'] as const) {

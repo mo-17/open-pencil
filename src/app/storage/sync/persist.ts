@@ -1,12 +1,13 @@
 import { extractFigThumbnailFromReader } from '@open-pencil/fig'
 
+import { storageLocationOf } from '@/app/integrations/storage/location'
 import { readStoredStorageAuthority } from '@/app/integrations/storage/runtime'
 import {
   resolveStorageDocumentBinding,
-  storageDocumentAuthorityMatches,
   type StorageDocumentAuthority,
+  storageDocumentAuthorityMatches,
   type StorageDocumentBinding,
-  type StorageProviderID,
+  type StorageLocation,
   type StorageRemoteRevision
 } from '@/app/integrations/storage/types'
 import { evictLocalFigCache } from '@/app/storage/cache-eviction'
@@ -18,8 +19,8 @@ import {
   type LocalCanvasStore
 } from '@/app/storage/local-store'
 import {
-  withStorageProfileMutationLease,
-  type StorageProfileMutationLease
+  type StorageProfileMutationLease,
+  withStorageProfileMutationLease
 } from '@/app/storage/mutation-drain'
 import { enqueuePutCanvas } from '@/app/storage/sync/engine'
 import { emitStorageWorkspaceEvent } from '@/app/storage/workspace/events'
@@ -40,16 +41,23 @@ async function readCurrentAuthority(
   return readStoredStorageAuthority(binding.providerId, binding.profileId)
 }
 
-export type PersistStorageCanvasOptions = {
-  providerId: StorageProviderID
-  profileId?: string
-  authority?: StorageDocumentAuthority
+export type PersistStorageCanvasOptions = StorageLocation & {
   canvasId: string
   name: string
   figBytes: Uint8Array
   /** Initial provider revision, when document identity was reserved remotely. */
   remoteRevision?: StorageRemoteRevision | null
   mutationLease?: StorageProfileMutationLease
+}
+
+/** The preview a `.fig` carries, read in place. */
+function figThumbnail(figBytes: Uint8Array): Promise<Uint8Array | null> {
+  return extractFigThumbnailFromReader({
+    size: figBytes.byteLength,
+    async read(start, endExclusive) {
+      return figBytes.subarray(start, endExclusive)
+    }
+  })
 }
 
 /** Write locally before scheduling remote synchronization. */
@@ -66,6 +74,7 @@ export async function persistStorageCanvasLocally(
   const binding = resolveStorageDocumentBinding({
     providerId: options.providerId,
     profileId: options.profileId,
+    containerId: options.containerId,
     documentId: options.canvasId,
     ...(options.authority ? { authority: options.authority } : {})
   })
@@ -92,6 +101,7 @@ export async function persistStorageCanvasLocally(
         id: binding.documentId,
         providerId: binding.providerId,
         profileId: binding.profileId,
+        containerId: binding.containerId,
         authority: binding.authority,
         name: options.name,
         figBytes: options.figBytes,
@@ -101,7 +111,7 @@ export async function persistStorageCanvasLocally(
       })
       await runtime.enqueueCanvas(binding, metadata.revision, metadata.remoteRevision)
       emitStorageWorkspaceEvent({
-        providerId: binding.providerId,
+        ...storageLocationOf(binding),
         documentId: binding.documentId,
         kind: 'changed'
       })
@@ -111,10 +121,7 @@ export async function persistStorageCanvasLocally(
   )
 }
 
-export type SeedStorageCanvasOptions = {
-  providerId: StorageProviderID
-  profileId?: string
-  authority?: StorageDocumentAuthority
+export type SeedStorageCanvasOptions = StorageLocation & {
   canvasId: string
   name: string
   updatedAt: string
@@ -131,6 +138,7 @@ export async function seedStorageCanvasFromRemote(
   const binding = resolveStorageDocumentBinding({
     providerId: options.providerId,
     profileId: options.profileId,
+    containerId: options.containerId,
     documentId: options.canvasId,
     ...(options.authority ? { authority: options.authority } : {})
   })
@@ -138,13 +146,15 @@ export async function seedStorageCanvasFromRemote(
     id: binding.documentId,
     providerId: binding.providerId,
     profileId: binding.profileId,
+    containerId: binding.containerId,
     authority: binding.authority,
     name: options.name,
     updatedAt: options.updatedAt,
+    remoteRevision: options.remoteRevision ?? null,
     figBytes: options.figBytes,
-    thumbBytes: options.thumbnailBytes,
-    syncStatus: options.markSynced === false ? 'pending' : 'synced',
-    remoteRevision: options.remoteRevision ?? null
+    // Home shows the preview from the local copy, so a downloaded document brings its own.
+    thumbBytes: options.thumbnailBytes ?? (await figThumbnail(options.figBytes)),
+    syncStatus: options.markSynced === false ? 'pending' : 'synced'
   })
   if (options.markSynced === false) return
   await getLocalCanvasStore().updateMeta(binding, {

@@ -9,7 +9,8 @@ import {
 } from '@open-pencil/core/ai-draft'
 import { renderNodesToImage } from '@open-pencil/core/io/formats/raster'
 import { computeAllLayoutsAsync } from '@open-pencil/core/layout'
-import { inspectImageBytes, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { inspectImageBytes } from '@open-pencil/scene-graph/image-inspection'
 
 import type { EditorStore } from '@/app/editor/active-store'
 

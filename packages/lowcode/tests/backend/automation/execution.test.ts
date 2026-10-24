@@ -13,7 +13,7 @@ import {
   planBackendAutomationExecutionDisposition,
   type BackendAutomationExecutionInputV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 async function digest(label: string): Promise<string> {
   return digestCanonicalManifest({ label })

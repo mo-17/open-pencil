@@ -1,6 +1,5 @@
 import { imageAliasesPluginData, isImageAliasesEntry } from '@open-pencil/fig'
 import {
-  guidToString,
   isFigmaNodeExtensionField,
   materializeFigmaPayload,
   mergePluginData,
@@ -8,11 +7,12 @@ import {
   remapFigmaNodeReferences
 } from '@open-pencil/fig/node-change'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { guidToString } from '@open-pencil/kiwi/fig/guid'
 import type { Schema } from '@open-pencil/kiwi/schema-runtime'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import type { GUID } from '@open-pencil/scene-graph/primitives'
 
-import { applyEnabledLibrariesPluginData } from '#core/io/formats/fig/library-metadata'
+import { applyDocumentPluginData } from '#core/io/formats/fig/document-metadata'
 import { serializeLowcodeFields } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
 import { makeDocumentNodeChange } from '#core/kiwi/fig/node-change/serialize'
 import { FIGMA_DOCUMENT_METADATA_FIELD_KEYS } from '#core/kiwi/fig/root-metadata'
@@ -58,7 +58,7 @@ export function makeExportDocumentNodeChange(
     blobs,
     blobIndexByHex
   )
-  applyEnabledLibrariesPluginData(documentNc, graph)
+  applyDocumentPluginData(documentNc, graph)
   const rootLowcode = serializeLowcodeFields(rootNode)
   const rootPluginData = (documentNc.pluginData ?? []).map((entry) => ({
     pluginId: entry.pluginID,

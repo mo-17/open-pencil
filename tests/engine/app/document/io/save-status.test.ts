@@ -2,10 +2,10 @@ import { describe, expect, mock, test } from 'bun:test'
 
 import { nextTick } from 'vue'
 
-import { createDefaultEditorState } from '@open-pencil/core/editor'
+import { createDefaultEditorState } from '@open-pencil/core'
 
-import { createSaveActions } from '@/app/document/io/save'
-import { createDocumentSourceState } from '@/app/document/io/source-state'
+import { createSaveActions } from '@/app/document/io/save/actions'
+import { createDocumentSourceState } from '@/app/document/io/source/state'
 import { watchPreviewSaveSync } from '@/app/lowcode/preview-pane/save-sync'
 
 import { asDouble } from '#tests/helpers/doubles'

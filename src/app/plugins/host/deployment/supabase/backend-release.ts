@@ -12,11 +12,12 @@ import {
   type BackendReleaseProviderAuthorityV1,
   type BackendReleaseStateV1
 } from '@open-pencil/lowcode/backend'
-import { digestCanonicalManifest } from '@open-pencil/scene-graph'
+import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { PreparedAppBackendProviderBuild } from '@/app/plugins/host/backend-provider'
 import { requiredSupabaseSecretReferences } from '@/app/plugins/host/deployment/supabase/required-secrets'
 
+import { deepFreeze } from '../backend/release-controller/normalization'
 import {
   BackendHostReleaseApplyError,
   createBackendHostReleaseController,
@@ -28,9 +29,8 @@ import {
   type BackendHostReleaseReconcileResult,
   type BackendHostReleaseReviewInput,
   type BackendHostReleaseRunInput
-} from '../backend/release-controller'
-import { deepFreeze } from '../backend/release-controller/normalization'
-import type { BackendHostReleaseDispatchJournal } from '../backend/release-journal'
+} from '../backend/release/controller'
+import type { BackendHostReleaseDispatchJournal } from '../backend/release/journal'
 import { verifySupabaseStagingRelease } from './staging-verifier'
 
 type MaybePromise<T> = T | Promise<T>
