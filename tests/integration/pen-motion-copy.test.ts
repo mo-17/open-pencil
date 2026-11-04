@@ -32,5 +32,7 @@ test('an actual PEN fixture writes Motion to a unique copy and rejects geometry 
   expect(() => writeFileSync(rejectedPath, writePenFile(graph))).toThrow()
   expect(existsSync(rejectedPath)).toBe(false)
   expect(createHash('sha256').update(readFileSync(inputPath)).digest('hex')).toBe(inputSha256)
-  console.info(JSON.stringify({ inputSha256, copyPath, rejectedPath, rejectedOutputExists: false }))
+  console.debug(
+    JSON.stringify({ inputSha256, copyPath, rejectedPath, rejectedOutputExists: false })
+  )
 })
