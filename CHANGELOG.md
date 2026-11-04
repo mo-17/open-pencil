@@ -4,6 +4,8 @@
 
 ### Breaking changes
 
+- Extend marketplace audit records with release suspension and restoration actions; upgrade catalog servers and offline publication tools before enabling administrator plugin management.
+
 - Grid child Fill sizing uses independent axes: `layoutGrow > 0` fills width and `layoutAlignSelf: STRETCH` fills height; both flags fill both axes. Legacy fork documents that used only STRETCH for both axes keep their stored geometry, but need width Fill selected explicitly because their files contain no layout-semantics version marker.
 - `@open-pencil/fig/instance-overrides` replaces `populateAndApplyOverrides` with the occurrence-scoped `interpretInstance` and `materializeInstance` APIs. Consumers must interpret source records, resolve component IDs, and materialize the resulting occurrence tree; Core's document reader handles this lifecycle for ordinary imports.
 - The editor state's `remoteCursors` is now `presenceCursors`, typed `PresenceCursor[]` from `@open-pencil/core/canvas`, and each cursor has a `kind` of `'person'` or `'agent'`.
@@ -13,6 +15,18 @@
 - `diff_create` and `diff_show` patches list changed JSX attributes per node, such as `-rounded={8}` and `+rounded={12}`, instead of `key: value` property lines, so they cover every property the JSX export writes and report reordered children as moves. `diff_show` takes JSX attributes in `attributes`, such as `w={200} bg="#FF0000"`, instead of a JSON `props` object, and patches in the old format no longer apply.
 
 ### Added
+
+- Let marketplace administrators manage published versions with confirmed suspension and restoration, editable website names, summaries and categories, and a horizontally scrollable operation history; restoring a default summary also restores its usage guidance.
+
+- Add independent email registration, verification, password login, sign-out and password recovery to the standalone OpenPencil marketplace, with a separate private account service and administrator SMTP settings for connection tests, test mail and encrypted credentials, searchable users with confirmed enable/disable and recoverable deletion, user operation logs filtered by user, action and time, verification-link delivery and usage records, and repeatable self-hosted updates after one-time service authorization.
+- Build searchable public plugin directories and chaptered video lessons with opt-in Marketplace catalog and Course player modules, including visual chapter editing, browser resume progress, practice links, React/Vue output, and independently installable signed marketplace editions on hosts with their adapters.
+- Download a `.fig` copy or opt into direct browser downloads for plugin exports from the File menu.
+- Learn manual low-code template creation, visual plugin publishing, and plugin-platform/classroom website authoring in the Chinese OpenPencil classroom, with chapter navigation, local resume progress, subtitles, downloads, editable practice projects, and direct links to the live plugin-platform and classroom examples, with ChatGPT sign-in and persistent first-use developer profiles on the plugin platform.
+- Publish new signed marketplace plugins from an opt-in local browser workbench with editable listings, exact release review, progress, resumable operations and downloadable receipts on macOS/Linux with Bun, Python 3 and OpenSSH.
+
+- Design local business workspaces with editable line items, exact-cent totals, Kanban, four-week calendars and Gantt views, with visual record editing, React/Vue exports, scrollable installed-module menus and an independently installable signed marketplace edition for hosts with its adapter.
+
+- Edit data-grid columns and rows visually with undo, enable local row editing, and connect backend records and row selection to external forms in React and Vue previews and exports.
 
 - Install eight marketplace editions of built-in audits and exporters independently while keeping their existing bundled editions available.
 
@@ -121,7 +135,7 @@
 - Import optional Business, Soft or Contrast variable presets with light/dark modes into independent collections, then bind selected properties and undo the import in one step.
 - Guide business-template setup from the Backend panel with saved sign-in settings, required roles, first-record steps and current page links; include model-specific identity and startup instructions in NestJS exports.
 - Add asset management, private quotation/contract fulfillment and recruitment with onboarding/offboarding checklists to the Backend library and AI, with editable React/Vue pages and NestJS exports.
-- Add procurement/inventory, fixed two-stage enterprise approvals, versioned surveys, text courses with instructor grading and moderated community templates to the Backend library and AI, with editable React/Vue pages and NestJS exports.
+- Add procurement/inventory, fixed two-stage enterprise approvals, versioned surveys, text courses with instructor grading and moderated community templates to the Backend library and AI, with editable React/Vue pages, whole-number command fields and NestJS exports.
 - Add personal blog and automotive news templates with categories, draft editing, publication, public reading and private bookmarks. Automotive news also includes brand/model catalogs and separate editor/publisher roles; both export React/Vue pages and NestJS backends.
 - Add a single-hospital registration template with departments, doctors, schedule capacity, private patient profiles, appointment cancellation/restoration and staff check-in/completion. Export React/Vue pages and transactional NestJS commands; real payment, identity verification and hospital-system integrations remain post-export work.
 - Add a single-restaurant food-ordering starter with a persistent cart, dine-in/pickup checkout, server price checks, idempotent orders and kitchen transitions. Generate editable React/Vue pages with manual list refresh and a transactional NestJS backend; payments, printers and delivery remain post-export integrations.
@@ -130,12 +144,12 @@
 - Export configured VR tours as Expo and Flutter WebView components or a separate Taro HTTPS viewing page, with bundled sample images, local player preparation and explicit setup guidance.
 - Offer an opt-in experimental Prisma 8 CRM Backend Provider for React/Vue source exports, with Prisma customer queries, retained PostgreSQL business transactions and explicit model compatibility checks.
 - Compose the five business starters into an existing NestJS application through reviewed library or AI module installation, with shared sign-in, separate account-directory permissions, preserved pages and atomic undo. Export real NestJS business modules in one application with validated ownership and dependencies; keep database changes separately reviewed.
-- Add CRM, service desk, content/knowledge-base, booking/registration and project/task starters to the Backend library and Direct AI. Generate editable React/Vue workspaces with relation pickers, full article text, command recovery, role-aware server workflows and append-only business history.
+- Add CRM, service desk, content/knowledge-base, booking/registration and project/task starters to the Backend library and Direct AI. Generate editable React/Vue workspaces with type-checked record-to-form values, relation pickers, full article text, command recovery, role-aware server workflows and append-only business history.
 - Enforce conditional publication reads, active related membership and current-record command authority in generated NestJS applications. Add bounded date/time parameters, server time checks and transactional booking capacity; preserve compound authorization in the visual Backend editor.
-- Add separate commerce operations templates with a persistent multi-product cart, atomic store-split checkout, explicitly gated payment simulation, shipment and receipt actions, whole-order refund decisions, and commission/settlement records. Live payment channels, carrier integrations and actual payouts remain separate integrations.
+- Add separate commerce operations templates with a persistent multi-product cart, atomic store-split checkout, explicitly gated payment simulation, shipment and receipt actions, whole-order refund decisions, and commission/settlement records. Refresh owner-filtered store lists after creation and show merchant catalog permissions. Live payment channels, carrier integrations and actual payouts remain separate integrations.
 - Create single-merchant and multi-merchant commerce applications from the Backend library or Direct AI chat, including catalog management, buyer orders, merchant fulfillment and store pages. Multi-merchant templates use one store per account with verified merchant roles and store membership; payment, carts and settlement remain outside these templates.
 - Generate NestJS resources with selected read policies and tenant membership combined with verified roles, and recheck command membership inside the transaction before replaying a saved result. Unsupported tenant semantics are rejected by the Supabase provider.
-- Browse Backend providers and built-in Personal notes or Single-item checkout templates in a searchable library, choose local Keycloak or custom public OIDC settings, and create each application in one undo step while protecting existing backends, login flows and unsaved drafts. Provider selection remains a draft change requiring an explicit save; plugin management uses the existing settings.
+- Browse Backend providers and built-in Personal notes or Single-item checkout templates in a searchable library, choose local Keycloak or custom public OIDC settings, and create each application in one undo step while protecting existing backends, login flows and unsaved drafts. Personal notes forms validate integer bounds and offer declared enum choices, and React/Vue forms allow immediate resubmission after correcting validation errors. React/Vue source exports isolate browser types when built inside a Bun or Node workspace. Provider selection remains a draft change requiring an explicit save; plugin management uses the existing settings.
 - Recover explicitly opted-in Backend command attempts after reload using an account-bound browser journal, saved-parameter retries, cross-tab exclusion, and visual inspect/acknowledge actions in React/Vue exports and the single-SKU shop example.
 - Add bounded atomic NestJS commands with verified caller access, row locking, checked integer arithmetic and persistent idempotency; include a single-SKU checkout/cancellation example, visual command review, and React/Vue command actions with retained attempt keys and a request deadline.
 - Extend NestJS generation with explicit public reads, verified JWT roles, enum and date types, constrained relations and indexes, and bounded filtering, search and sorted pagination exposed through the visual Backend editor.
@@ -177,9 +191,12 @@
 - Run React lowcode previews in ordinary browsers through a bounded SceneGraph Worker, a
   browser-safe bundler, and a script-only sandbox while preserving the desktop sidecar path. Reusable
   components retain nested component dependencies in React previews and source exports, including
-  references inside variants.
+  references inside variants. Report module import and syntax failures immediately, with retry
+  guidance when sandbox startup cannot complete.
 
 ### Changed
+
+- Reach common Design properties through a pinned search and section shortcuts that adapt to the panel width. Find Chinese property names and multi-word queries, route width and height searches to the editable Layout controls, temporarily open matching groups in every workspace, and restore saved folding when clearing search with Escape. Show each group heading once while retaining its actions, and provide one consistent search-clear button across browsers.
 
 - Keep native Select All, Undo and Redo commands in focused preview inputs, including shadow controls and isolated React/Vue compiler previews, while preserving canvas text editing.
 
@@ -322,6 +339,7 @@
 
 ### Security
 
+- Update generated NestJS 11 backends and both pinned dependency trees, with scoped Multer and Prisma toolchain patches for the reported request parsing and development server advisories.
 - Update DOMPurify to 3.4.17 to prevent cross-site scripting through crafted sanitized HTML (GHSA-cg2g-xh64-v4q7).
 - Update Storybook and its official Vue integration and addons to 10.6.2 to reject untrusted development-preview origins (GHSA-f2ph-cmg5-wxc8).
 - Update the desktop app to Tauri 2.12, which binds large IPC channel responses to the webview that requested them instead of letting another webview fetch them (GHSA-w28w-mhc8-qvjv).
