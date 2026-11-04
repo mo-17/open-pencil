@@ -62,13 +62,13 @@ const toolbarOptions = computed<
   <section class="flex flex-col gap-4" data-test-id="settings-appearance-panel">
     <div>
       <h3 class="text-xs font-semibold text-surface">{{ dialogs.settingsAppearance }}</h3>
-      <p class="mt-0.5 text-[10px] text-muted">
+      <p class="mt-0.5 text-[0.625rem] text-muted">
         {{ dialogs.designPanelWorkspaceDescription }}
       </p>
     </div>
 
     <fieldset class="grid gap-2" data-test-id="settings-design-panel-workspace">
-      <legend class="mb-1 text-[10px] font-medium text-surface">
+      <legend class="mb-1 text-[0.625rem] font-medium text-surface">
         {{ dialogs.designPanelWorkspace }}
       </legend>
 
@@ -114,21 +114,23 @@ const toolbarOptions = computed<
             {{ option.label }}
             <span
               v-if="option.value === 'studio'"
-              class="rounded bg-accent/15 px-1.5 py-0.5 text-[9px] font-medium text-accent"
+              class="rounded bg-accent/15 px-1.5 py-0.5 text-[0.5625rem] font-medium text-accent"
             >
               {{ dialogs.designPanelWorkspaceRecommended }}
             </span>
           </span>
-          <span class="mt-1 block text-[10px] leading-relaxed text-muted">{{ option.hint }}</span>
+          <span class="mt-1 block text-[0.625rem] leading-relaxed text-muted">{{
+            option.hint
+          }}</span>
         </span>
       </label>
     </fieldset>
 
     <fieldset class="grid gap-2" data-test-id="settings-preview-toolbar-layout">
-      <legend class="mb-1 text-[10px] font-medium text-surface">
+      <legend class="mb-1 text-[0.625rem] font-medium text-surface">
         {{ dialogs.previewToolbarLayout }}
       </legend>
-      <p class="-mt-1 mb-1 text-[10px] text-muted">
+      <p class="-mt-1 mb-1 text-[0.625rem] text-muted">
         {{ dialogs.previewToolbarLayoutDescription }}
       </p>
 
@@ -170,12 +172,14 @@ const toolbarOptions = computed<
             {{ option.label }}
             <span
               v-if="option.value === 'adaptive'"
-              class="rounded bg-accent/15 px-1.5 py-0.5 text-[9px] font-medium text-accent"
+              class="rounded bg-accent/15 px-1.5 py-0.5 text-[0.5625rem] font-medium text-accent"
             >
               {{ dialogs.previewToolbarLayoutRecommended }}
             </span>
           </span>
-          <span class="mt-1 block text-[10px] leading-relaxed text-muted">{{ option.hint }}</span>
+          <span class="mt-1 block text-[0.625rem] leading-relaxed text-muted">{{
+            option.hint
+          }}</span>
         </span>
       </label>
     </fieldset>

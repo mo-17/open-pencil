@@ -4628,9 +4628,7 @@ function optionStrings(ip: InteractiveProps): string[] {
 }
 
 function optionSource(ip: InteractiveProps): OptionsSourceConfig | null {
-  return typeof ip.optionsSource === 'object' && ip.optionsSource !== null
-    ? (ip.optionsSource as OptionsSourceConfig)
-    : null
+  return typeof ip.optionsSource === 'object' && ip.optionsSource !== null ? ip.optionsSource : null
 }
 
 function resolveOptionsArrayName(

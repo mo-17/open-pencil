@@ -154,7 +154,7 @@ describe('undo/redo multi-step sequences', () => {
     const pageSnapshot = editor.snapshotPage(pageId)
     const documentSnapshot = editor.snapshotDocument()
 
-    expect(pageSnapshot.get(text.id)?.textPicture).toBeNull()
+    expect(pageSnapshot.nodes.get(text.id)?.textPicture).toBeNull()
     expect(documentSnapshot.nodes.get(text.id)?.textPicture).toBeNull()
     expect(documentSnapshot.images.get('existing')).toBe(imageBytes)
     expect(editor.graph.getNode(text.id)?.textPicture).toBe(textPicture)

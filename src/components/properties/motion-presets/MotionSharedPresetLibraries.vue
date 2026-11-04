@@ -40,7 +40,7 @@ function acceptJSON(): void {
   <div class="mt-2 border-t border-border pt-2" data-test-id="motion-shared-libraries">
     <button
       type="button"
-      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-left text-[10px] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
+      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-left text-[0.625rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
       data-test-id="motion-shared-toggle"
       :aria-expanded="open"
       @click="open = !open"
@@ -54,14 +54,14 @@ function acceptJSON(): void {
         v-model="manifestJSON"
         rows="3"
         :maxlength="SHARED_MOTION_PRESET_LIMITS.maxManifestJsonBytes"
-        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[10px] text-surface outline-none focus:border-accent"
+        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[0.625rem] text-surface outline-none focus:border-accent"
         :placeholder="panels.motionPresetSharedPastePlaceholder"
         :aria-label="panels.motionPresetSharedManifestAria"
         data-test-id="motion-shared-json-input"
       />
       <button
         type="button"
-        class="w-full rounded border border-border bg-input px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+        class="w-full rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
         data-test-id="motion-shared-accept-json"
         :disabled="disabled || !manifestJSON.trim()"
         @click="acceptJSON"
@@ -78,15 +78,15 @@ function acceptJSON(): void {
       >
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <p class="truncate text-[10px] font-medium text-surface">
+            <p class="truncate text-[0.625rem] font-medium text-surface">
               {{ library.manifest.library.name }}
             </p>
-            <p class="truncate text-[9px] text-muted">
+            <p class="truncate text-[0.5625rem] text-muted">
               {{ library.manifest.publisher.name }} · {{ panels.motionPresetSharedReadonly }}
             </p>
           </div>
           <span
-            class="shrink-0 rounded px-1 py-0.5 text-[9px]"
+            class="shrink-0 rounded px-1 py-0.5 text-[0.5625rem]"
             :class="library.updateAvailable ? 'bg-warning/15 text-warning' : 'bg-panel text-muted'"
             data-slot="library-status"
             :data-library-id="library.manifest.library.id"
@@ -101,14 +101,14 @@ function acceptJSON(): void {
 
         <Tip :label="library.manifest.source.ref">
           <p
-            class="mt-1 truncate text-[9px] text-muted"
+            class="mt-1 truncate text-[0.5625rem] text-muted"
             data-slot="library-source"
             :data-library-id="library.manifest.library.id"
           >
             {{ library.manifest.source.kind }} · {{ library.manifest.source.ref }}
           </p>
         </Tip>
-        <p class="mt-0.5 text-[9px] text-muted">
+        <p class="mt-0.5 text-[0.5625rem] text-muted">
           {{ panels.motionPresetSharedAcceptedVersion }} {{ library.manifest.sourceVersion }}
           <template v-if="library.sourceVersion !== library.manifest.sourceVersion">
             · {{ panels.motionPresetSharedSourceVersion }} {{ library.sourceVersion }}
@@ -118,7 +118,7 @@ function acceptJSON(): void {
         <div class="mt-1.5 flex justify-end gap-1">
           <button
             type="button"
-            class="rounded px-1.5 py-0.5 text-[10px] text-muted hover:bg-panel hover:text-surface disabled:opacity-50"
+            class="rounded px-1.5 py-0.5 text-[0.625rem] text-muted hover:bg-panel hover:text-surface disabled:opacity-50"
             data-slot="library-action"
             data-command="check-library"
             :data-library-id="library.manifest.library.id"
@@ -134,7 +134,7 @@ function acceptJSON(): void {
           <button
             v-if="library.updateAvailable"
             type="button"
-            class="rounded bg-accent px-1.5 py-0.5 text-[10px] text-white hover:bg-accent/90 disabled:opacity-50"
+            class="rounded bg-accent px-1.5 py-0.5 text-[0.625rem] text-white hover:bg-accent/90 disabled:opacity-50"
             data-slot="library-action"
             data-command="accept-library"
             :data-library-id="library.manifest.library.id"
@@ -145,7 +145,7 @@ function acceptJSON(): void {
           </button>
           <button
             type="button"
-            class="rounded px-1.5 py-0.5 text-[10px] text-muted hover:bg-error/10 hover:text-error disabled:opacity-50"
+            class="rounded px-1.5 py-0.5 text-[0.625rem] text-muted hover:bg-error/10 hover:text-error disabled:opacity-50"
             data-slot="library-action"
             data-command="remove-library"
             :data-library-id="library.manifest.library.id"
@@ -157,7 +157,7 @@ function acceptJSON(): void {
         </div>
       </div>
 
-      <p v-if="libraries.length === 0" class="text-[10px] text-muted">
+      <p v-if="libraries.length === 0" class="text-[0.625rem] text-muted">
         {{ panels.motionPresetSharedEmpty }}
       </p>
     </div>

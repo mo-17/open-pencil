@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sf-symbols-render"
+description = "Enables the sf_symbols_render command without any pre-configured scope."
+commands.allow = ["sf_symbols_render"]
+
+[[permission]]
+identifier = "deny-sf-symbols-render"
+description = "Denies the sf_symbols_render command without any pre-configured scope."
+commands.deny = ["sf_symbols_render"]

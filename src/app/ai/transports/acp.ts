@@ -1,20 +1,20 @@
 /* oxlint-disable eslint/max-lines -- ACP process, session, prompt drain, and permission cancellation share one protocol lifecycle boundary. */
+/* oxlint-disable eslint/max-lines -- ACP process, session, prompt drain, and permission cancellation share one protocol lifecycle boundary. */
 import {
   ClientSideConnection,
   ndJsonStream as ndJSONStream,
-  PROTOCOL_VERSION
-} from '@agentclientprotocol/sdk'
-import type {
-  Agent,
-  Client,
-  ContentBlock,
-  McpServer as MCPServer,
-  RequestPermissionRequest,
-  RequestPermissionResponse,
-  SessionConfigOption,
-  SessionNotification,
-  Usage,
-  SetSessionConfigOptionRequest
+  PROTOCOL_VERSION,
+  type Agent,
+  type Client,
+  type ContentBlock,
+  type McpServer as MCPServer,
+  type SessionNotification,
+  type SessionUpdate,
+  type RequestPermissionRequest,
+  type RequestPermissionResponse,
+  type SessionConfigOption,
+  type Usage,
+  type SetSessionConfigOptionRequest
 } from '@agentclientprotocol/sdk'
 import {
   isFileUIPart,
@@ -30,6 +30,7 @@ import { decodeBase64, encodeBase64 } from '@open-pencil/core/bytes'
 import type { ACPAgentDef } from '@open-pencil/core/constants'
 
 import { parseAuthStatusUpdate } from '@/app/ai/agents/acp/auth/status'
+import { setAgentCommands } from '@/app/ai/agents/acp/commands'
 import {
   beginACPDiagnostics,
   formatACPRuntimeContext,
@@ -47,8 +48,15 @@ import {
   cancelPermissionsForSession,
   requestPermissionFromUser
 } from '@/app/ai/agents/acp/permission'
-import { spawnACPProcess } from '@/app/ai/agents/acp/process'
-import { linkOwnTools, OWN_TOOLS_ALLOWED, type OwnToolsLink } from '@/app/ai/agents/acp/tools'
+import { type ACPProcess, spawnACPProcess } from '@/app/ai/agents/acp/process'
+import {
+  createOwnToolApproval,
+  linkOwnTools,
+  OWN_TOOLS_ALLOWED,
+  type OwnToolsLink
+} from '@/app/ai/agents/acp/tools'
+import { resolveSpawnCommand } from '@/app/ai/agents/setup/discovery'
+import { AgentNotInstalledError } from '@/app/ai/agents/setup/readiness'
 import {
   DEFAULT_VISUAL_ATTACHMENT_LIMITS,
   MAX_VISUAL_ATTACHMENTS,
@@ -59,8 +67,10 @@ import {
   type VisualAttachmentMediaType
 } from '@/app/ai/chat/attachments'
 import { INTERRUPTED_TOOL_ERROR } from '@/app/ai/chat/interruption'
+import { notifyPermissionWaiting } from '@/app/ai/chat/notifications'
 import { designSystemPromptFor } from '@/app/ai/chat/prompt-policy'
 import { startAgentRun, endRun, forgetAgentChat } from '@/app/ai/reply/run'
+import { getAutomationAuthToken } from '@/app/automation/mcp/spawn'
 import { describeDiagnosticError, recordACPTransportFailure } from '@/app/diagnostics'
 import type { EditorStore } from '@/app/editor/active-store'
 import { buildACPMCPServers, builtInMCPServer } from '@/app/integrations/mcp'
@@ -71,7 +81,65 @@ function stopOwnTools(tools: OwnToolsLink | undefined) {
   if (tools) forgetAgentChat(tools.chat)
 }
 
-type TauriChild = Awaited<ReturnType<typeof spawnACPProcess>>['child']
+type TauriChild = ACPProcess['child']
+
+/** What starting an agent reaches outside the transport, which tests replace. */
+export interface ACPStartup {
+  resolveCommand: typeof resolveSpawnCommand
+  spawn: typeof spawnACPProcess
+  authToken: typeof getAutomationAuthToken
+  linkTools: typeof linkOwnTools
+}
+
+const DEFAULT_STARTUP: ACPStartup = {
+  resolveCommand: resolveSpawnCommand,
+  spawn: spawnACPProcess,
+  authToken: () => getAutomationAuthToken(),
+  linkTools: linkOwnTools
+}
+
+/**
+ * Updates that belong to a turn the agent took, after which it can continue the session even if
+ * the turn is cut off. Claude Code and Codex cannot resume a session that never took a prompt, and
+ * both send command, usage, and session info updates before they take one.
+ */
+function acpUserPrompt(messages: readonly UIMessage[]) {
+  const lastUserMessage = [...messages].reverse().find((m) => m.role === 'user')
+  const fileAttachments = lastUserMessage?.parts.filter(isFileUIPart) ?? []
+  const imageContent = toACPImageContents(fileAttachments)
+  const text =
+    lastUserMessage?.parts
+      .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+      .map((p) => p.text)
+      .join('\n') ?? ''
+  const visualReferenceSourceContext = lastUserMessage
+    ? formatVisualReferenceSourceContext(lastUserMessage)
+    : null
+
+  return { imageContent, text, visualReferenceSourceContext }
+}
+
+function capabilitiesFromInitialize(
+  initializeResult: Awaited<ReturnType<ClientSideConnection['initialize']>>
+): ACPSessionCapabilities {
+  return {
+    list: initializeResult.agentCapabilities?.sessionCapabilities?.list != null,
+    resume: initializeResult.agentCapabilities?.sessionCapabilities?.resume != null,
+    load: initializeResult.agentCapabilities?.loadSession === true
+  }
+}
+
+const TURN_UPDATES: ReadonlySet<SessionUpdate['sessionUpdate']> = new Set([
+  'user_message_chunk',
+  'agent_message_chunk',
+  'agent_thought_chunk',
+  'tool_call',
+  'tool_call_update',
+  'plan'
+])
+
+/** How long each startup request may take; resuming starts the agent's CLI, which is slowest. */
+const AGENT_START_TIMEOUT_MS = 60_000
 
 interface ACPSession {
   tools?: OwnToolsLink
@@ -91,6 +159,7 @@ interface ACPSession {
 }
 
 interface ACPRequestLifecycle {
+  timeoutMs?: number
   closedError: Error | null
   rejectors: Set<(error: Error) => void>
 }
@@ -101,6 +170,7 @@ interface ACPConfigUpdateState {
 
 interface ACPSpawnState {
   tools?: OwnToolsLink
+  ownToolApproval: ReturnType<typeof createOwnToolApproval>
   pendingUsage: ReturnType<typeof createPendingACPUsage>
   diagnosticsGeneration: number
   diagnosticsEnabled: boolean
@@ -151,6 +221,10 @@ export interface ACPChatTransportOptions {
   agentDef: ACPAgentDef
   cwd?: string
   mcpServers?: MCPServer[]
+  startup?: Partial<ACPStartup>
+  startTimeoutMs?: number
+  resume?: string | null
+  onSession?: (id: string | null) => void
   initialSessionId?: string
   resumeFallback?: 'new' | 'error'
   onSessionSetup?: (event: ACPSessionSetupEvent) => void
@@ -534,6 +608,10 @@ export async function requestACPConfigOption(
 function createRequestLifecycle(): ACPRequestLifecycle {
   return { closedError: null, rejectors: new Set() }
 }
+function lifecycleFailure(lifecycle: ACPRequestLifecycle): Error | null {
+  return lifecycle.closedError
+}
+
 function closeRequestLifecycle(lifecycle: ACPRequestLifecycle, error: Error): void {
   if (lifecycle.closedError) return
   lifecycle.closedError = error
@@ -550,9 +628,16 @@ function requestWithLifecycle<T>(
   if (lifecycle.closedError) return Promise.reject(lifecycle.closedError)
   return new Promise<T>((resolve, reject) => {
     let settled = false
+    const timer =
+      lifecycle.timeoutMs === undefined
+        ? undefined
+        : setTimeout(() => {
+            closeRequestLifecycle(lifecycle, new Error('The agent did not answer while starting.'))
+          }, lifecycle.timeoutMs)
     const finish = (action: () => void) => {
       if (settled) return
       settled = true
+      clearTimeout(timer)
       lifecycle.rejectors.delete(rejectForLifecycle)
       action()
     }
@@ -594,14 +679,23 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
   private setupSessions = new WeakSet<ACPSession>()
   private openedSessionIds = new Set<string>()
 
+  private readonly startup: ACPStartup
+  private readonly startTimeoutMs: number
+  private readonly reportedSessionIds = new Set<string>()
+  private readonly onSession?: (id: string | null) => void
   constructor(options: ACPChatTransportOptions) {
+    this.startup = options.startup ? { ...DEFAULT_STARTUP, ...options.startup } : DEFAULT_STARTUP
+    this.startTimeoutMs = options.startTimeoutMs ?? AGENT_START_TIMEOUT_MS
+    this.onSession = options.onSession
+    const existingSession = options.resume ?? options.initialSessionId
+    if (existingSession) this.reportedSessionIds.add(existingSession)
     this.store = options.store
     this.onUsage = options.onUsage
     this.agentDef = options.agentDef
     this.cwd = options.cwd ?? '.'
     this.mcpServers = [...(options.mcpServers ?? [])]
-    this.resumeSessionId = options.initialSessionId || null
-    this.resumeFallback = options.resumeFallback ?? 'new'
+    this.resumeSessionId = options.resume ?? options.initialSessionId ?? null
+    this.resumeFallback = options.resumeFallback ?? (options.resume ? 'error' : 'new')
     this.onSessionSetup = options.onSessionSetup ?? (() => undefined)
     this.onSessionOpened = options.onSessionOpened ?? (() => undefined)
     this.onConfigOptionsChange = options.onConfigOptionsChange ?? (() => undefined)
@@ -615,24 +709,23 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     ReadableStream<UIMessageChunk>
   > {
     if (abortSignal?.aborted) throw abortError()
-    const lastUserMessage = [...messages].reverse().find((m) => m.role === 'user')
-    const fileAttachments = lastUserMessage?.parts.filter(isFileUIPart) ?? []
-    const imageContent = toACPImageContents(fileAttachments)
-    const text =
-      lastUserMessage?.parts
-        .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
-        .map((p) => p.text)
-        .join('\n') ?? ''
-    const visualReferenceSourceContext = lastUserMessage
-      ? formatVisualReferenceSourceContext(lastUserMessage)
-      : null
+    const { imageContent, text, visualReferenceSourceContext } = acpUserPrompt(messages)
 
     let activeSession: ACPSession
     let activePrompt: ACPActivePrompt
     for (;;) {
       if (this.activePrompt) await waitWithAbort(this.activePrompt.done, abortSignal)
       if (abortSignal?.aborted) throw abortError()
-      activeSession = await this.ensureSession()
+      const cancelStartup = () => {
+        if (!this.session && this.requestLifecycle)
+          closeRequestLifecycle(this.requestLifecycle, abortError())
+      }
+      abortSignal?.addEventListener('abort', cancelStartup, { once: true })
+      try {
+        activeSession = await this.ensureSession()
+      } finally {
+        abortSignal?.removeEventListener('abort', cancelStartup)
+      }
       if (abortSignal?.aborted) throw abortError()
       if (this.activePrompt) continue
       if (imageContent.length > 0 && !activeSession.supportsImagePrompts) {
@@ -927,9 +1020,16 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     }
   }
 
+  private reportAnsweredSession(id: string): void {
+    if (this.reportedSessionIds.has(id)) return
+    this.reportedSessionIds.add(id)
+    this.onSession?.(id)
+  }
+
   private publishSessionOpened(session: ACPSession): void {
     if (this.openedSessionIds.has(session.sessionId)) return
     this.openedSessionIds.add(session.sessionId)
+    this.reportAnsweredSession(session.sessionId)
     try {
       this.onSessionOpened({ ...session.openEvent })
     } catch (error) {
@@ -1020,7 +1120,10 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     } catch (error) {
       if (this.isDestroying() || lifecycle.closedError) throw error
       const restoreError = formatConnectionError(error, this.agentDef)
-      if (this.resumeFallback === 'error') throw new Error(restoreError)
+      if (this.resumeFallback === 'error') {
+        this.onSession?.(null)
+        throw new Error(restoreError)
+      }
       updates.discardPending()
       configUpdateState.latest = null
       pendingUsage.clear()
@@ -1043,6 +1146,23 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     updates: ReturnType<typeof createSessionUpdateBuffer>,
     state: ACPSpawnState
   ): Client {
+    const applyConfigOptions = (
+      sessionId: string,
+      configOptions: ACPSession['configOptions']
+    ): void => {
+      state.configUpdateState.latest = { sessionId: sessionId, configOptions }
+      let session: ACPSession | null = null
+      if (state.createdSession?.sessionId === sessionId) {
+        session = state.createdSession
+      } else if (this.session?.lifecycle === lifecycle && this.session.sessionId === sessionId) {
+        session = this.session
+      }
+      if (session) {
+        session.configOptions = configOptions
+        this.runtimeContextDirty = true
+        if (this.session === session) this.publishConfigOptions(configOptions)
+      }
+    }
     return {
       requestPermission: async (
         params: RequestPermissionRequest
@@ -1050,12 +1170,29 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
         if (this.cancellingSessionIds.has(params.sessionId)) {
           return { outcome: { outcome: 'cancelled' } }
         }
-        return requestPermissionFromUser(params)
+        const allowed = state.ownToolApproval.answer(params)
+        if (allowed) return allowed
+        return requestPermissionFromUser(
+          params,
+          this.store
+            ? () =>
+                notifyPermissionWaiting(
+                  this.store as EditorStore,
+                  this.agentDef.name,
+                  params.toolCall.title ?? ''
+                )
+            : undefined
+        )
       },
 
       sessionUpdate: async (params: SessionNotification): Promise<void> => {
         if (this.isDestroying()) return
         state.tools?.noteUpdate(params.update)
+        state.ownToolApproval.noteUpdate(params.update)
+        if (params.update.sessionUpdate === 'available_commands_update')
+          setAgentCommands(this.agentDef.id, params.update.availableCommands)
+        if (TURN_UPDATES.has(params.update.sessionUpdate))
+          this.reportAnsweredSession(params.sessionId)
         if (params.update.sessionUpdate === 'usage_update') {
           const meta = v.safeParse(usageModelSchema, params.update._meta)
           if (meta.success && state.createdSession)
@@ -1071,22 +1208,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
           state.pendingUsage.record(params.sessionId, params.update)
         }
         if (params.update.sessionUpdate === 'config_option_update') {
-          const configOptions = [...params.update.configOptions]
-          state.configUpdateState.latest = { sessionId: params.sessionId, configOptions }
-          let session: ACPSession | null = null
-          if (state.createdSession?.sessionId === params.sessionId) {
-            session = state.createdSession
-          } else if (
-            this.session?.lifecycle === lifecycle &&
-            this.session.sessionId === params.sessionId
-          ) {
-            session = this.session
-          }
-          if (session) {
-            session.configOptions = configOptions
-            this.runtimeContextDirty = true
-            if (this.session === session) this.publishConfigOptions(configOptions)
-          }
+          applyConfigOptions(params.sessionId, [...params.update.configOptions])
         }
         updates.push(params)
       },
@@ -1235,15 +1357,18 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     state: ACPSpawnState,
     token: string | null
   ): Promise<MCPServer[]> {
-    if (this.store) state.tools = await linkOwnTools(token)
+    if (this.store || this.startup !== DEFAULT_STARTUP)
+      state.tools = await this.startup.linkTools(token)
     if (state.tools) return [...state.tools.mcpServers, ...this.mcpServers]
     return buildACPMCPServers({ authorizationToken: token }, this.mcpServers)
   }
 
   private async spawnAgent(): Promise<ACPSession> {
     const lifecycle = createRequestLifecycle()
+    lifecycle.timeoutMs = this.startTimeoutMs
     this.requestLifecycle = lifecycle
     const state: ACPSpawnState = {
+      ownToolApproval: createOwnToolApproval(),
       pendingUsage: createPendingACPUsage(),
       diagnosticsGeneration: beginACPDiagnostics(this.agentDef.name),
       diagnosticsEnabled: true,
@@ -1252,22 +1377,34 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     }
     let process: Awaited<ReturnType<typeof spawnACPProcess>>
     try {
-      process = await spawnACPProcess({
-        command: this.agentDef.command,
-        args: this.agentDef.args,
-        logId: this.agentDef.id,
-        destroying: () => this.destroying,
-        onUnexpectedClose: () => {
-          state.diagnosticsEnabled = false
-          resetACPDiagnostics(state.diagnosticsGeneration)
-          this.handleUnexpectedClose(lifecycle, state.createdSession)
+      process = await requestWithLifecycle(lifecycle, async () => {
+        const command = await this.startup.resolveCommand(this.agentDef)
+        if (lifecycle.closedError || this.isDestroying())
+          throw lifecycle.closedError ?? new Error(TRANSPORT_DESTROYED_MESSAGE)
+        const created = await this.startup.spawn({
+          command,
+          args: this.agentDef.args,
+          logId: this.agentDef.id,
+          destroying: () => this.destroying,
+          onUnexpectedClose: () => {
+            state.diagnosticsEnabled = false
+            resetACPDiagnostics(state.diagnosticsGeneration)
+            this.handleUnexpectedClose(lifecycle, state.createdSession)
+          }
+        })
+        const closedError = lifecycleFailure(lifecycle)
+        if (closedError || this.isDestroying()) {
+          await created.child.kill().catch(() => undefined)
+          throw closedError ?? new Error(TRANSPORT_DESTROYED_MESSAGE)
         }
+        return created
       })
     } catch (e) {
       if (this.requestLifecycle === lifecycle) this.requestLifecycle = null
       if (!this.isDestroying()) {
         recordACPTransportFailure({ operation: 'start', ...describeDiagnosticError(e) })
       }
+      if (e instanceof AgentNotInstalledError) throw e
       throw new Error(formatConnectionError(e, this.agentDef))
     }
     const { child, input, output } = process
@@ -1282,9 +1419,13 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     const clientImpl = this.createClient(lifecycle, updates, state)
 
     const connection = new ClientSideConnection((_agent: Agent) => clientImpl, stream)
+    void connection.closed.then(() =>
+      closeRequestLifecycle(lifecycle, new Error(AGENT_EXITED_MESSAGE))
+    )
     try {
-      const { getAutomationAuthToken } = await import('@/app/automation/mcp/spawn')
-      const automationAuthToken = await getAutomationAuthToken()
+      const automationAuthToken = await requestWithLifecycle(lifecycle, () =>
+        this.startup.authToken()
+      )
       if (this.isDestroying()) throw new Error(TRANSPORT_DESTROYED_MESSAGE)
 
       const initializeResult = await requestWithLifecycle(lifecycle, () =>
@@ -1295,12 +1436,10 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
       )
       if (this.isDestroying()) throw new Error(TRANSPORT_DESTROYED_MESSAGE)
 
-      const mcpServers = await this.sessionMCPServers(state, automationAuthToken)
-      const capabilities: ACPSessionCapabilities = {
-        list: initializeResult.agentCapabilities?.sessionCapabilities?.list != null,
-        resume: initializeResult.agentCapabilities?.sessionCapabilities?.resume != null,
-        load: initializeResult.agentCapabilities?.loadSession === true
-      }
+      const mcpServers = await requestWithLifecycle(lifecycle, () =>
+        this.sessionMCPServers(state, automationAuthToken)
+      )
+      const capabilities = capabilitiesFromInitialize(initializeResult)
       const setup = await this.openAgentSession(
         connection,
         lifecycle,
@@ -1311,6 +1450,16 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
         state.pendingUsage
       )
       if (this.isDestroying()) throw new Error(TRANSPORT_DESTROYED_MESSAGE)
+      if (state.tools) {
+        const outcome = await requestWithLifecycle(lifecycle, () =>
+          state.tools ? state.tools.outcome() : Promise.resolve({ connected: true as const })
+        )
+        if (outcome.connected === false)
+          throw new Error(
+            `The agent could not reach OpenPencil tools: ${outcome.reason ?? 'connection unavailable'}`
+          )
+      }
+      lifecycle.timeoutMs = undefined
       return this.completeSessionSetup(
         connection,
         child,

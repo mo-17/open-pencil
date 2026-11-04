@@ -46,7 +46,7 @@ function changeTarget(value: string): void {
     ]"
     @change="changeTarget(($event.target as HTMLInputElement).value)"
   />
-  <span v-if="action.kind === 'back'" class="basis-full text-[10px] text-muted">{{
+  <span v-if="action.kind === 'back'" class="basis-full text-[0.625rem] text-muted">{{
     panels.lowcodeNavigationFallbackHint
   }}</span>
 </template>

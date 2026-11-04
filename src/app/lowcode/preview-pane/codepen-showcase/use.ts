@@ -1,3 +1,4 @@
+import * as nativeCoreModule from '@tauri-apps/api/core'
 import { onScopeDispose } from 'vue'
 
 import { compile, resolveCompilerWebFonts, withDefaults } from '@open-pencil/compiler'
@@ -134,7 +135,7 @@ const DEFAULT_DEPENDENCIES: CodePenShowcaseDependencies = Object.freeze({
     )
   },
   async openPrefill(data: CodePenShowcaseResult['data']) {
-    const { invoke } = await import('@tauri-apps/api/core')
+    const { invoke } = nativeCoreModule
     await invoke('open_codepen_prefill', { request: { data } })
   },
   digestInput: digestCodePenShowcaseInput

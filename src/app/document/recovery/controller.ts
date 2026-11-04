@@ -1,6 +1,7 @@
 import { watchDebounced } from '@vueuse/core'
 import { shallowRef, watch, type WatchHandle } from 'vue'
 
+import { recoverySessionId } from '@/app/document/recovery/session'
 import { getRecoveryStore, isRecoveryStoreMemoryFallback } from '@/app/document/recovery/store'
 import type { RecoveryStore } from '@/app/document/recovery/types'
 import { createCanvasId } from '@/app/storage/id'
@@ -11,6 +12,8 @@ interface DocumentRecoveryOptions {
   state: RecoveryState
   version?: () => number
   buildFigFile: () => Promise<Uint8Array> | Uint8Array
+  /** The copy's Home card cover, drawn with the document as `buildFigFile` writes it. */
+  buildCover?: () => Uint8Array | null
   hasWritableSource: () => boolean
   isEnabled?: () => boolean
   store?: RecoveryStore
@@ -38,6 +41,7 @@ export function createDocumentRecovery({
   state,
   buildFigFile,
   version: currentVersion = () => state.sceneVersion ?? 0,
+  buildCover,
   hasWritableSource,
   isEnabled = () => true,
   store = getRecoveryStore(),
@@ -64,6 +68,16 @@ export function createDocumentRecovery({
   let cleanup: Promise<void> = Promise.resolve()
   let disposed = false
 
+  /** A copy without a cover still keeps the work, so a failed drawing never stops the write. */
+  function drawCover(): Uint8Array | null {
+    try {
+      return buildCover?.() ?? null
+    } catch (error) {
+      console.warn('[Recovery] Could not draw the cover:', error)
+      return null
+    }
+  }
+
   async function runWrites(generation: number): Promise<void> {
     if (disposed || generation !== lifecycleGeneration || !isEnabled()) return
     if (hasWritableSource() || requestedVersion === protectedVersion) return
@@ -71,12 +85,15 @@ export function createDocumentRecovery({
     const snapshotId = id
     const documentName = state.documentName
     status.value = { ...status.value, phase: 'writing', errorCode: null }
+    const cover = drawCover()
     const bytes = await buildFigFile()
     if (!current(generation) || hasWritableSource() || !isEnabled()) return
     const metadata = await store.write({
       id: snapshotId,
       documentName,
-      figBytes: bytes
+      figBytes: bytes,
+      sessionId: recoverySessionId,
+      cover
     })
     persistedVersion = version
     if (!current(generation)) return

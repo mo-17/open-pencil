@@ -1,12 +1,12 @@
 import type { MotionVisualState } from '@open-pencil/motion'
-import type { VectorRegion, VectorVertex } from '@open-pencil/scene-graph'
-import type { Color, Rect, Vector } from '@open-pencil/scene-graph/primitives'
+import { type Color, type Rect, type Vector } from '@open-pencil/scene-graph/primitives'
 import type { SnapGuide } from '@open-pencil/scene-graph/snap'
 
 import type { GuideOverlayState } from '#core/canvas/guides/types'
 import type { DesignIssueOverlay } from '#core/canvas/issues/types'
+import type { NodeEditOverlayState } from '#core/canvas/node-edit-overlay'
 import type { ConnectorTarget } from '#core/editor/connectors/attach'
-import type { ShapeHandleHover, GradientEdit, PencilState } from '#core/editor/types'
+import { type GradientEdit, type PencilState, type ShapeHandleHover } from '#core/editor/types'
 import type { RotationPreview } from '#core/geometry'
 import type { MotionLayoutPreviewNode } from '#core/layout'
 import type { TabsTabPreview } from '#core/plugins/content/tabs/preview'
@@ -65,8 +65,9 @@ export interface RenderOverlays {
   gradientEdit?: GradientEdit | null
   transforming?: boolean
   measurementMode?: MeasurementMode
-  enteredContainerId?: string | null
   editingTextId?: string | null
+  /** The layer whose name a field over the canvas renames, whose title the canvas leaves out. */
+  renamingLabelId?: string | null
   textEditor?: TextEditor | null
   marquee?: Rect | null
   snapGuides?: SnapGuide[]
@@ -105,25 +106,7 @@ export interface RenderOverlays {
     cursorY?: number
   } | null
   pencilState?: PencilState | null
-  nodeEditState?: {
-    nodeId: string
-    vertices: VectorVertex[]
-    segments: Array<{
-      start: number
-      end: number
-      tangentStart: Vector
-      tangentEnd: Vector
-    }>
-    regions: VectorRegion[]
-    selectedVertexIndices: Set<number>
-    selectedSegmentIndices?: Set<number>
-    selectedHandles?: Set<number>
-    hoveredHandleInfo?: { segmentIndex: number; tangentField: 'tangentStart' | 'tangentEnd' } | null
-    /** The region under the pointer, hatched as in Figma. */
-    hoveredRegion?: number | null
-    /** Regions picked by clicking inside them, hatched while selected. */
-    selectedRegions?: Set<number>
-  } | null
+  nodeEditState?: NodeEditOverlayState | null
   presenceCursors?: PresenceCursor[]
   designIssues?: DesignIssueOverlay | null
   codeFocusNodeId?: string | null

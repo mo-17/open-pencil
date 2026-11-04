@@ -21,7 +21,7 @@ const scene = provideMotionSceneTimelineView()
       v-if="scene.plannerIssues.length"
       role="status"
       data-test-id="motion-scene-issues"
-      class="mt-2 rounded border border-warning/40 bg-warning/10 px-2 py-1.5 text-[9px] leading-4 text-warning"
+      class="mt-2 rounded border border-warning/40 bg-warning/10 px-2 py-1.5 text-[0.5625rem] leading-4 text-warning"
     >
       <div class="font-medium">{{ scene.panels.motionSceneIssues }}</div>
       <ul class="list-disc pl-3.5">
@@ -30,7 +30,7 @@ const scene = provideMotionSceneTimelineView()
         </li>
       </ul>
     </div>
-    <p v-if="scene.errorMessage" role="alert" class="mt-2 text-[10px] leading-4 text-error">
+    <p v-if="scene.errorMessage" role="alert" class="mt-2 text-[0.625rem] leading-4 text-error">
       {{ scene.errorMessage }}
     </p>
   </section>

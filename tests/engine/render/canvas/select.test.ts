@@ -6,7 +6,7 @@ import { controlDesignDependencies } from '#core/canvas/control-state'
 import { renderShapeUncached } from '#core/canvas/scene'
 import { selectDesignContent } from '#core/canvas/select/state'
 import { lowcodeTextProjection } from '#core/text/lowcode'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 
 import { asCanvas } from '#tests/engine/render/canvas/helpers'
 

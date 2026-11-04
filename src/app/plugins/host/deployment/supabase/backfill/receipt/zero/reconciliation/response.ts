@@ -3,7 +3,7 @@ import {
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_EXPECTED_COLUMNS_V1,
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_EXPECTED_CONSTRAINTS_V1
 } from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/verifier'
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- Strict response decoding, Host state recomputation, and provenance checks form one audit boundary. */
+/* oxlint-disable max-lines, complexity -- Strict response decoding, Host state recomputation, and provenance checks form one audit boundary. */
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'
 import { createSupabaseDigests } from '@/app/plugins/host/deployment/supabase/digests'
 import { createSupabaseScalarAdmission } from '@/app/plugins/host/deployment/supabase/scalar-admission'

@@ -223,10 +223,12 @@ function tabLabel(tab: BackendTab): string {
 <template>
   <div data-test-id="lowcode-backend-editor" :class="sectionCls.wrapper">
     <div class="mb-1.5 flex items-center justify-between gap-2">
-      <label class="text-[11px] font-medium text-surface">{{ panels.lowcodeBackendTitle }}</label>
+      <label class="text-[0.6875rem] font-medium text-surface">{{
+        panels.lowcodeBackendTitle
+      }}</label>
       <span
         :class="[
-          'rounded border px-1.5 py-0.5 text-[9px]',
+          'rounded border px-1.5 py-0.5 text-[0.5625rem]',
           draftValidation.ok && selectedDescriptor
             ? 'border-success/40 text-success'
             : 'border-error/40 text-error'
@@ -239,7 +241,7 @@ function tabLabel(tab: BackendTab): string {
         }}
       </span>
     </div>
-    <p class="mb-2 text-[10px] leading-relaxed text-muted">
+    <p class="mb-2 text-[0.625rem] leading-relaxed text-muted">
       {{ panels.lowcodeBackendDescription }}
     </p>
 
@@ -253,7 +255,7 @@ function tabLabel(tab: BackendTab): string {
         </div>
         <AppBadge tone="neutral">{{ libraryText.current }}</AppBadge>
       </div>
-      <p class="mb-3 text-[10px] leading-relaxed text-muted">{{ libraryText.description }}</p>
+      <p class="mb-3 text-[0.625rem] leading-relaxed text-muted">{{ libraryText.description }}</p>
       <AppButton
         ref="libraryTrigger"
         color="primary"
@@ -324,10 +326,10 @@ function tabLabel(tab: BackendTab): string {
     >
       <div class="flex flex-col gap-1.5">
         <details class="rounded border border-border p-2">
-          <summary class="cursor-pointer text-[10px] text-muted">
+          <summary class="cursor-pointer text-[0.625rem] text-muted">
             {{ libraryText.advanced }}
           </summary>
-          <label class="mt-2 block text-[10px] text-muted">{{
+          <label class="mt-2 block text-[0.625rem] text-muted">{{
             panels.lowcodeBackendProvider
           }}</label>
           <select
@@ -352,28 +354,28 @@ function tabLabel(tab: BackendTab): string {
               {{ backendProviderDescriptorLabel(descriptor, locale) }}
             </option>
           </select>
-          <p v-if="providersLoading" class="text-[10px] text-muted">
+          <p v-if="providersLoading" class="text-[0.625rem] text-muted">
             {{ panels.lowcodeBackendProviderLoading }}
           </p>
-          <p v-else-if="providerDescriptors.length === 0" class="text-[10px] text-error">
+          <p v-else-if="providerDescriptors.length === 0" class="text-[0.625rem] text-error">
             {{ panels.lowcodeBackendProviderMissing }}
           </p>
-          <p v-else-if="committedProviderUnavailable" class="text-[10px] text-error">
+          <p v-else-if="committedProviderUnavailable" class="text-[0.625rem] text-error">
             {{ panels.lowcodeBackendProviderUnavailable }}
           </p>
           <p
             v-if="
               committedProviderUnavailable && committedRequest?.selection.providerId === 'nestjs'
             "
-            class="text-[10px] leading-relaxed text-muted"
+            class="text-[0.625rem] leading-relaxed text-muted"
           >
             {{ nestJSText.providerRecovery }}
           </p>
-          <details v-if="selectedDescriptor" class="mt-2 text-[10px] text-muted">
+          <details v-if="selectedDescriptor" class="mt-2 text-[0.625rem] text-muted">
             <summary class="cursor-pointer">{{ libraryText.authority }}</summary>
             <div
               data-test-id="lowcode-backend-provider-authority"
-              class="mt-1 space-y-1 break-all font-mono text-[9px]"
+              class="mt-1 space-y-1 break-all font-mono text-[0.5625rem]"
             >
               <div>
                 adapter {{ selectedDescriptor.adapterId }}@{{ selectedDescriptor.adapterVersion }}
@@ -386,10 +388,10 @@ function tabLabel(tab: BackendTab): string {
             <AppButton variant="outline" size="sm" @click="initializeNestJS">
               {{ panels.lowcodeBackendInitializeNotes }}
             </AppButton>
-            <p class="text-[10px] text-muted">{{ libraryText.modelDraftHint }}</p>
+            <p class="text-[0.625rem] text-muted">{{ libraryText.modelDraftHint }}</p>
           </div>
         </details>
-        <label class="text-[10px] text-muted">{{ panels.lowcodeBackendApplicationId }}</label>
+        <label class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendApplicationId }}</label>
         <input
           v-model="draft.applicationId"
           maxlength="64"
@@ -405,7 +407,7 @@ function tabLabel(tab: BackendTab): string {
           :key="tab"
           type="button"
           :class="[
-            'shrink-0 rounded px-1.5 py-1 text-[10px]',
+            'shrink-0 rounded px-1.5 py-1 text-[0.625rem]',
             activeTab === tab ? 'bg-accent text-white' : 'bg-hover text-muted hover:text-surface'
           ]"
           @click="activeTab = tab"
@@ -417,12 +419,12 @@ function tabLabel(tab: BackendTab): string {
       <p
         v-if="isPrismaCRM"
         data-test-id="lowcode-backend-prisma-crm-hint"
-        class="mt-2 text-[10px] leading-relaxed text-muted"
+        class="mt-2 text-[0.625rem] leading-relaxed text-muted"
       >
         {{ nestJSText.prismaCRMHint }}
       </p>
       <div v-if="isNestJS" class="mt-2 flex flex-col gap-2">
-        <p class="text-[10px] text-muted">{{ nestJSText.modelHint }}</p>
+        <p class="text-[0.625rem] text-muted">{{ nestJSText.modelHint }}</p>
         <button
           v-if="canCreateNotesPages"
           type="button"
@@ -462,30 +464,30 @@ function tabLabel(tab: BackendTab): string {
     <div
       v-if="readError || operationError"
       data-test-id="lowcode-backend-operation-error"
-      class="mt-2 rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+      class="mt-2 rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
     >
       {{ readError || operationError }}
     </div>
     <div v-if="diagnostics.length" data-test-id="lowcode-backend-diagnostics" class="mt-2">
-      <p class="mb-1 text-[10px] text-muted">{{ panels.lowcodeBackendDiagnostics }}</p>
+      <p class="mb-1 text-[0.625rem] text-muted">{{ panels.lowcodeBackendDiagnostics }}</p>
       <ul class="max-h-32 space-y-1 overflow-y-auto">
         <li
           v-for="(diagnostic, index) in diagnostics.slice(0, 12)"
           :key="`${diagnostic.path}:${diagnostic.code}:${index}`"
-          class="rounded border border-error/30 bg-error/5 px-2 py-1 text-[9px] text-error"
+          class="rounded border border-error/30 bg-error/5 px-2 py-1 text-[0.5625rem] text-error"
         >
           <span class="font-mono">{{ diagnostic.path }}</span> · {{ diagnostic.message }}
         </li>
       </ul>
     </div>
-    <p v-if="outcome" class="mt-2 text-[10px] text-success">{{ outcome }}</p>
+    <p v-if="outcome" class="mt-2 text-[0.625rem] text-success">{{ outcome }}</p>
 
     <div class="mt-2 flex gap-1 border-t border-border pt-2">
       <button
         type="button"
         data-test-id="lowcode-backend-save"
         :disabled="!canSave"
-        class="min-w-0 flex-1 rounded bg-accent px-2 py-1 text-[10px] text-white disabled:cursor-not-allowed disabled:opacity-50"
+        class="min-w-0 flex-1 rounded bg-accent px-2 py-1 text-[0.625rem] text-white disabled:cursor-not-allowed disabled:opacity-50"
         @click="saveDraft"
       >
         {{ busy ? panels.lowcodeBackendSaving : panels.lowcodeBackendSave }}
@@ -495,7 +497,7 @@ function tabLabel(tab: BackendTab): string {
         data-test-id="lowcode-backend-clear"
         :disabled="busy || !hasBackendDeclaration"
         :class="[
-          'rounded border px-2 py-1 text-[10px] disabled:opacity-50',
+          'rounded border px-2 py-1 text-[0.625rem] disabled:opacity-50',
           clearArmed ? 'border-error text-error' : 'border-border text-muted hover:bg-hover'
         ]"
         @click="clearDeclaration"

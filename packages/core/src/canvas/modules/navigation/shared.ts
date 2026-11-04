@@ -2,6 +2,7 @@ import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import { withModulePreviewRectClip } from '#core/canvas/modules/preview'
@@ -26,7 +27,7 @@ export function navigationLabelNode(
   return {
     ...moduleLabelTextNode(host, text, width, style.fontSize, host.textLanguage ?? 'en'),
     fontWeight: style.strong ? 600 : 400,
-    lineHeight: style.fontSize * 1.5,
+    lineHeight: pixelLength(style.fontSize * 1.5),
     textAlignHorizontal: style.center ? 'CENTER' : 'LEFT',
     maxLines: style.lines ?? 1
   }

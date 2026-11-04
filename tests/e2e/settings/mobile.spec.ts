@@ -17,7 +17,7 @@ for (const theme of ['light', 'dark']) {
     await expect(dialog).toBeVisible()
     const section = dialog.getByRole('combobox', { name: 'Settings', exact: true })
     await section.click()
-    await page.getByRole('option', { name: 'AI & agents', exact: true }).click()
+    await page.getByRole('option', { name: 'Models', exact: true }).click()
     await expect(page.getByTestId('settings-ai-panel')).toBeVisible()
     await expect(dialog).toHaveScreenshot(`mobile-settings-models-${theme}.png`)
     await section.click()

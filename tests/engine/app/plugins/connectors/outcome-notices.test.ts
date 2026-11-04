@@ -50,8 +50,7 @@ describe('connector outcome-unknown notice store', () => {
 
     // The session store is independent of a Runner/plugin-card component instance and therefore
     // remains readable after that local UI is unmounted by revoke, disable, or uninstall.
-    let localRunner: object | null = {}
-    localRunner = null
+    const localRunner: object | null = null
     expect(localRunner).toBeNull()
     expect(store.snapshot()).toHaveLength(1)
   })

@@ -53,7 +53,7 @@ export async function executeClipboardCommand(
     return 'Copied selection as text'
   }
   if (commandId === CLIPBOARD_COMMANDS.svg.commandId) {
-    await clipboard.writeText(requiredExport(editor.copySelectionAsSVG(ids), 'SVG'))
+    await clipboard.writeText(requiredExport(await editor.copySelectionAsSVG(ids), 'SVG'))
     return 'Copied selection as SVG'
   }
   if (commandId === CLIPBOARD_COMMANDS.jsx.commandId) {

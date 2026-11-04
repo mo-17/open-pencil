@@ -2,21 +2,21 @@ export { constrainToAspectRatio } from '#vue/shared/input/resize/rect'
 export { tryStartResize } from '#vue/shared/input/resize/start'
 import { toRaw } from 'vue'
 
-import { resizedPathTextGlyphs, type Editor } from '@open-pencil/core'
+import { type Editor, resizedPathTextGlyphs } from '@open-pencil/core'
 import { calibratePathTextLayout, reflowPathTextGlyphs } from '@open-pencil/core/text'
-import type { SceneNode, DerivedTextGlyph, TextPathData } from '@open-pencil/scene-graph'
+import { type DerivedTextGlyph, type SceneNode, type TextPathData } from '@open-pencil/scene-graph'
 import { copyStrokes } from '@open-pencil/scene-graph/copy'
 import { recapturedAspectRatio } from '@open-pencil/scene-graph/layout'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 import {
   computeConstrainedResizeChanges,
-  scaledGeometryChanges,
-  type ResizeSnapshot
+  type ResizeSnapshot,
+  scaledGeometryChanges
 } from '@open-pencil/scene-graph/resize'
 
 import { calculateResizeRect } from '#vue/shared/input/resize/rect'
 import { limitResizeRect, resizeSizingPatch } from '#vue/shared/input/resize/sizing'
-import { applyResizeSnap } from '#vue/shared/input/resize/snap'
+import { applyResizeSnap, proportionalResizeRect } from '#vue/shared/input/resize/snap'
 import { resizedSource } from '#vue/shared/input/resize/source'
 import { optionalEditorState } from '#vue/shared/input/snap'
 import type { DragResize } from '#vue/shared/input/types'
@@ -73,6 +73,7 @@ function movedPathTextGlyphs(
 
 function resizeChanges(
   d: DragResize,
+  type: SceneNode['type'],
   cx: number,
   cy: number,
   constrain: boolean,
@@ -86,18 +87,17 @@ function resizeChanges(
       : (d.lockedAspectRatio ??
         (constrain && origRect.height > 0 ? origRect.width / origRect.height : null))
   d.freesLock = disableSnapping && d.lockedAspectRatio !== null
-  const calculatedRect = calculateResizeRect(
-    d.handle,
-    origRect,
-    cx - d.startX,
-    cy - d.startY,
-    aspect
-  )
+  const dx = cx - d.startX
+  const dy = cy - d.startY
   const requestedRect =
-    constrain ||
-    (calculatedRect.width === origRect.width && calculatedRect.height === origRect.height)
-      ? calculatedRect
-      : applyResizeSnap(d, calculatedRect, editor, disableSnapping)
+    aspect !== null
+      ? proportionalResizeRect(d, origRect, dx, dy, aspect, editor, disableSnapping)
+      : applyResizeSnap(
+          d,
+          calculateResizeRect(d.handle, origRect, dx, dy, null),
+          editor,
+          disableSnapping
+        )
   const node = editor.graph.getNode(d.nodeId)
   const newRect = node ? limitResizeRect(d, node, requestedRect, constrain) : requestedRect
 
@@ -105,6 +105,7 @@ function resizeChanges(
     ...newRect,
     ...scaledGeometryChanges(
       {
+        type,
         vectorNetwork: d.origVectorNetwork,
         fillGeometry: d.origFillGeometry,
         strokeGeometry: d.origStrokeGeometry,
@@ -200,7 +201,15 @@ export function applyResize(
   if (!node) return
   // A click on a handle must not detach sizing or create an undo entry.
   d.preview ??= editor.beginNodePreview('Resize', { preserveSourceMetadata: true })
-  const { changes, newRect } = resizeChanges(d, cx, cy, constrain, editor, disableSnapping)
+  const { changes, newRect } = resizeChanges(
+    d,
+    node.type,
+    cx,
+    cy,
+    constrain,
+    editor,
+    disableSnapping
+  )
   if (
     !d.resizeStarted &&
     (['x', 'y', 'width', 'height'] as const).every((key) => newRect[key] === d.origRect[key])

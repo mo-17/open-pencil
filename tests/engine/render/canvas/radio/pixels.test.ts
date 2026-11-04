@@ -5,7 +5,7 @@ import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { initCanvasKit } from '#cli/headless'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { repoPath } from '#tests/helpers/paths'
@@ -16,7 +16,7 @@ let cjkData: ArrayBuffer
 
 beforeAll(async () => {
   ck = await initCanvasKit()
-  interData = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+  interData = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   cjkData = await Bun.file(repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')).arrayBuffer()
 })
 
@@ -159,15 +159,13 @@ describe('RADIO CanvasKit pixels', () => {
             { id: 'plan', name: 'plan', type: 'string', defaultValue }
           ]
         })
-      renderer.renderingSceneBacking = raster
+      renderer.setPerformanceMode(raster ? 'resource-saving' : 'balanced')
       try {
         setValue('个人')
         const first = paint()
         expect(redAt(first, 9, 10)).toBeLessThan(20)
         expect(redAt(first, 9, 39)).toBe(255)
-        expect(
-          raster ? renderer.effectRasterCache.has(node.id) : renderer.nodePictureCache.has(node.id)
-        ).toBe(true)
+        expect(renderer.nodePictures.has(node.id)).toBe(true)
 
         setValue('团队')
         renderer.invalidateNodePicture(stateOwner)

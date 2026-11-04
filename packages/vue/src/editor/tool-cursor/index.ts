@@ -1,6 +1,7 @@
 import type { Tool } from '@open-pencil/core'
 
 import commentCursorSVG from '#vue/shared/assets/cursors/comment.svg?raw'
+import eyedropperCursorSVG from '#vue/shared/assets/cursors/eyedropper.svg?raw'
 import handGrabCursorSVG from '#vue/shared/assets/cursors/hand-grab.svg?raw'
 import handCursorSVG from '#vue/shared/assets/cursors/hand.svg?raw'
 import penCursorSVG from '#vue/shared/assets/cursors/pen.svg?raw'
@@ -14,6 +15,8 @@ function svgCursor(svg: string, x: number, y: number, fallback: string): string 
 export const PEN_CURSOR = svgCursor(penCursorSVG, 4, 4, 'crosshair')
 /** The pencil, pointing at its tip in the lower left. */
 const PENCIL_CURSOR = svgCursor(pencilCursorSVG, 4, 20, 'crosshair')
+/** The eyedropper, pointing at its tip in the lower left. */
+const EYEDROPPER_CURSOR = svgCursor(eyedropperCursorSVG, 4, 20, 'crosshair')
 /** A speech bubble whose tail tip places the comment pin. */
 const COMMENT_CURSOR = svgCursor(commentCursorSVG, 5, 24, 'crosshair')
 /** The open hand of the hand tool. */
@@ -48,10 +51,11 @@ const TOOL_CURSORS: Record<Tool, string> = {
   TEXTAREA: 'crosshair',
   DATEPICKER: 'crosshair',
   SWITCH: 'crosshair',
-  MAP: 'crosshair'
+  MAP: 'crosshair',
+  EYEDROPPER: EYEDROPPER_CURSOR
 }
 
 export function toolCursor(tool: Tool, override?: string | null): string {
   if (override) return override
-  return TOOL_CURSORS[tool] ?? 'default'
+  return TOOL_CURSORS[tool]
 }

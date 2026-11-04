@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(complexity), eslint(max-lines), typescript-eslint(no-unnecessary-condition), typescript-eslint(no-unnecessary-boolean-literal-compare), typescript-eslint(prefer-optional-chain) -- Runtime trust-boundary checks, live probes, cleanup, and receipt invariants stay together for auditability. */
+/* oxlint-disable complexity, max-lines, typescript-eslint/no-unnecessary-condition, typescript-eslint/no-unnecessary-boolean-literal-compare, typescript-eslint/prefer-optional-chain -- Runtime trust-boundary checks, live probes, cleanup, and receipt invariants stay together for auditability. */
 import {
   digestBackendApplication,
   normalizeBackendReleaseProviderAuthority,

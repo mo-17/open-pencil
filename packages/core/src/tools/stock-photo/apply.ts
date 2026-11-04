@@ -1,5 +1,6 @@
 import { abortError, isAbortError, throwIfAborted } from '#core/async-work'
 import type { FigmaAPI } from '#core/figma-api'
+import { storeImage } from '#core/figma-api/images'
 import type { FigmaNodeProxy } from '#core/figma-api/proxy'
 
 import type { StockPhotoProvider, StockPhotoResult } from './providers'
@@ -38,6 +39,22 @@ export interface PhotoResult {
   error?: string
 }
 
+function photoTargetError(node: FigmaNodeProxy): string | null {
+  if (!STOCK_PHOTO_TARGET_TYPES.has(node.type)) {
+    return `"${node.name}" (${node.type}) is not a suitable stock photo target`
+  }
+
+  if (node.type === 'VECTOR' && (node.vectorNetwork.regions?.length ?? 0) === 0) {
+    return `"${node.name}" has no closed vector regions — use closed area geometry`
+  }
+
+  if (node.type !== 'BOOLEAN_OPERATION' && node.children.length > 0) {
+    return `"${node.name}" has children — use a leaf image placeholder`
+  }
+
+  return null
+}
+
 export async function applyPhoto(
   figma: FigmaAPI,
   provider: StockPhotoProvider,
@@ -48,26 +65,8 @@ export async function applyPhoto(
   const node = figma.getNodeById(req.id)
   if (!node) return { id: req.id, error: 'Not found' }
 
-  if (!STOCK_PHOTO_TARGET_TYPES.has(node.type)) {
-    return {
-      id: req.id,
-      error: `"${node.name}" (${node.type}) is not a suitable stock photo target`
-    }
-  }
-
-  if (node.type === 'VECTOR' && (node.vectorNetwork.regions?.length ?? 0) === 0) {
-    return {
-      id: req.id,
-      error: `"${node.name}" has no closed vector regions — use closed area geometry`
-    }
-  }
-
-  if (node.type !== 'BOOLEAN_OPERATION' && node.children.length > 0) {
-    return {
-      id: req.id,
-      error: `"${node.name}" has children — use a leaf image placeholder`
-    }
-  }
+  const targetError = photoTargetError(node)
+  if (targetError) return { id: req.id, error: targetError }
 
   const perPage = Math.min((req.index ?? 0) + 3, 15)
   const orientation = req.orientation ?? 'landscape'
@@ -107,17 +106,10 @@ export async function applyPhoto(
   }
   throwIfAborted(signal, STOCK_PHOTO_ABORT_MESSAGE)
 
-  const image = figma.createImage(imageBytes)
-  node.fills = [
-    {
-      type: 'IMAGE',
-      color: { r: 1, g: 1, b: 1, a: 1 },
-      imageHash: image.hash,
-      imageScaleMode: 'FILL',
-      visible: true,
-      opacity: 1
-    }
-  ]
+  const imageHash = storeImage(figma.graph, imageBytes)
+  node.fills = [{ type: 'IMAGE', imageHash, scaleMode: 'FILL' }]
+  // A missed report does not undo the photo the document already shows.
+  await provider.reportUse?.(photo).catch(() => undefined)
 
   return {
     id: node.id,

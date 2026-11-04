@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleMultilineLabelNode } from '#core/canvas/modules/label'
 import type { SkiaRenderer } from '#core/canvas/renderer'
@@ -25,7 +26,7 @@ export function emptyStateParagraph(
       width,
       fontSize,
       fontWeight: heading ? 600 : 400,
-      lineHeight: fontSize * EMPTY_STATE_LAYOUT.lineHeight
+      lineHeight: pixelLength(fontSize * EMPTY_STATE_LAYOUT.lineHeight)
     }),
     textAlignHorizontal: config.alignment === 'center' ? 'CENTER' : 'LEFT'
   }

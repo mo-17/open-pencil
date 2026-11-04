@@ -27,6 +27,7 @@ import { verifyArtifactConsumers } from '@open-pencil/package-quality-tools/cons
 import { NPM_RELEASE_POLICY } from './policy'
 import {
   discoverPublishPackages,
+  expectedPublishedLegalFiles,
   preparePublishDirectories,
   publishPackageJSON,
   PUBLIC_PACKAGE_NAME_MAP,
@@ -194,7 +195,8 @@ async function packPreparedReleasePackages(
     paths.artifacts,
     preparedPlan,
     await readFile(join(root, 'LICENSE')),
-    workspaceNames
+    workspaceNames,
+    await expectedPublishedLegalFiles(root)
   )
 }
 
@@ -218,7 +220,7 @@ export async function verifyReleasePackages(root: string): Promise<void> {
   })
 }
 
-async function artifactsByPackage(directory: string): Promise<Map<string, string>> {
+export async function artifactsByPackage(directory: string): Promise<Map<string, string>> {
   const artifacts = new Map<string, string>()
   for (const filename of (await readdir(directory)).filter((name) => name.endsWith('.tgz'))) {
     const path = join(directory, filename)

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-native-menu-disabled"
+description = "Enables the set_native_menu_disabled command without any pre-configured scope."
+commands.allow = ["set_native_menu_disabled"]
+
+[[permission]]
+identifier = "deny-set-native-menu-disabled"
+description = "Denies the set_native_menu_disabled command without any pre-configured scope."
+commands.deny = ["set_native_menu_disabled"]

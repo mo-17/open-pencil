@@ -13,6 +13,7 @@ import {
   type DocumentWriteOptions,
   type DocumentWriteTarget
 } from '@/app/document/io/write'
+import { rememberRecentFile } from '@/app/recent-files'
 import { IS_TAURI } from '@/constants'
 
 export type DocumentSaveStatus = Readonly<{
@@ -196,7 +197,7 @@ export function createSaveActions({
     if (!sourceIsUnchanged(sourceRevision)) return false
 
     if (IS_TAURI) {
-      const path = await chooseTauriFigSavePath()
+      const path = await chooseTauriFigSavePath(state.documentKind)
       if (!path || !sourceIsUnchanged(sourceRevision)) return false
       const built = await buildFigFile()
       if (!sourceIsUnchanged(sourceRevision)) return false
@@ -207,6 +208,7 @@ export function createSaveActions({
       setFileHandle(null)
       state.documentName = documentNameFromFigPath(path)
       setSourceIdentity({ handle: null, path })
+      rememberRecentFile(path, state.documentKind)
       markSourceChanged()
       setLastWriteTime(Date.now())
       saved('file')
@@ -228,7 +230,7 @@ export function createSaveActions({
   }
 
   async function saveBrowserFigFileAs(sourceRevision: number): Promise<boolean> {
-    const handle = await chooseBrowserFigSaveHandle()
+    const handle = await chooseBrowserFigSaveHandle(state.documentKind)
     if (!handle || !sourceIsUnchanged(sourceRevision)) return false
     const built = await buildFigFile()
     if (!sourceIsUnchanged(sourceRevision)) return false

@@ -216,7 +216,7 @@ function runtimeField(value: object, key: PropertyKey): unknown {
   return Reflect.get(value, key)
 }
 
-// oxlint-disable-next-line eslint(complexity) -- One auditable predicate binds every trusted artifact, release, authority, operation, and SQL invariant.
+// oxlint-disable-next-line complexity -- One auditable predicate binds every trusted artifact, release, authority, operation, and SQL invariant.
 async function validateApplyContext(
   context: SupabaseBackendStagingApplyContext
 ): Promise<ReviewedApplySnapshot> {

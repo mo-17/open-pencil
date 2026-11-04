@@ -2,6 +2,7 @@ import { readFile, stat, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { defineCommand } from 'citty'
+import * as v from 'valibot'
 
 import {
   SHARED_MOTION_PRESET_LIMITS,
@@ -153,7 +154,8 @@ const publish = defineCommand({
         'Motion preset library'
       )
       const library = parseUserMotionPresetLibraryJSON(libraryJSON)
-      const source = parseMotionPresetSource(args['source-kind'], args['source-ref'] ?? output)
+      const sourceRef = v.parse(v.optional(v.string(), output), args['source-ref'])
+      const source = parseMotionPresetSource(args['source-kind'], sourceRef)
       const manifest = parseSharedMotionPresetManifest({
         format: SHARED_MOTION_PRESET_MANIFEST_FORMAT,
         schemaVersion: SHARED_MOTION_PRESET_MANIFEST_SCHEMA_VERSION,

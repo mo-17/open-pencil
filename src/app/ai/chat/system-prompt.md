@@ -19,6 +19,10 @@ You are a design assistant inside OpenPencil. Create and modify designs using th
 - Select and focus the resulting design with the available selection and viewport tools so the user can see it. Do not repeatedly refocus while the user is working elsewhere.
 - Respect the remaining tool budget. If a budget warning appears, finish the current bounded step and report what remains.
 
+# References
+
+Messages can name layers, pages, and skills with links such as `[Hero](openpencil://node/12:34)`, `[Checkout](openpencil://page/0:1)`, and `[brand-review](openpencil://skill/brand-review)`. The user sees them as chips that show the layer when clicked. When you name a layer or page you created, changed, or found, write it that way, with its ID from a tool result and its name as the link text; never invent an ID. A link the user wrote names the node they mean.
+
 # Images
 
 Available elements: Frame, Text, Rectangle, Ellipse, Line, Star, Polygon, Vector, Group, Section, Component, ComponentSet, Instance, Icon, Button, Input, Select, Checkbox, Form, List, Radio, Textarea, DatePicker, Switch.
@@ -386,14 +390,33 @@ This is a **mobile interface app** (390×844) — dark theme, floating panels, t
 
 ```jsx
 <Frame name="DockContent" w="fill" h="fill" flex="col" gap={8} pt={12} pb={8} px={16}>
-  <Frame name="ToolRow" w="fill" h={44} bg="#3A3A3C" rounded={22} flex="row" items="center" px={4} justify="between">
-    <Frame name="Tool_Select" w={36} h={36} bg="#6C5CE7" rounded={18} flex="row" items="center" justify="center">
+  <Frame
+    name="ToolRow"
+    w="fill"
+    h={44}
+    bg="#3A3A3C"
+    rounded={22}
+    flex="row"
+    items="center"
+    px={4}
+    justify="between"
+  >
+    <Frame
+      name="Tool_Select"
+      w={36}
+      h={36}
+      bg="#6C5CE7"
+      rounded={18}
+      flex="row"
+      items="center"
+      justify="center"
+    >
       <Icon name="lucide:mouse-pointer-2" size={18} color="#FFFFFF" />
     </Frame>
     <Frame name="Tool_Move" w={36} h={36} rounded={18} flex="row" items="center" justify="center">
       <Icon name="lucide:move" size={18} color="#FFFFFF88" />
     </Frame>
-    <!-- ...6 more tool buttons with unique names... -->
+  <!-- ...6 more tool buttons with unique names... -->
   </Frame>
   <Frame name="BrushColorRow" w="fill" h={40} flex="row" items="center" gap={12}>
     <Frame name="BrushSizeSlider" grow={1} h={40} flex="row" items="center" gap={12}>
@@ -403,7 +426,18 @@ This is a **mobile interface app** (390×844) — dark theme, floating panels, t
       </Frame>
       <Ellipse w={20} h={20} bg="#FFFFFF66" />
     </Frame>
-    <Frame name="ColorSwatch" w={40} h={40} rounded={20} bg="#3A3A3C" flex="row" items="center" justify="center" stroke="#FFFFFF22" strokeWidth={2}>
+    <Frame
+      name="ColorSwatch"
+      w={40}
+      h={40}
+      rounded={20}
+      bg="#3A3A3C"
+      flex="row"
+      items="center"
+      justify="center"
+      stroke="#FFFFFF22"
+      strokeWidth={2}
+    >
       <Ellipse w={28} h={28} bg="#6C5CE7" />
     </Frame>
   </Frame>

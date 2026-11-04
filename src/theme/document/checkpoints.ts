@@ -1,6 +1,4 @@
-import { tv } from 'tailwind-variants'
-
-export const checkpointUI = tv({
+export const checkpointUI = {
   slots: {
     body: 'flex flex-col gap-4',
     form: 'flex items-end gap-2',
@@ -17,4 +15,4 @@ export const checkpointUI = tv({
     entry: 'break-words text-muted',
     note: 'text-xs leading-relaxed text-muted'
   }
-})()
+} as const

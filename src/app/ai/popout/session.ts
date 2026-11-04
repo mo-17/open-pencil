@@ -452,7 +452,7 @@ export function createAIPopoutSessionController(
   async function dispatchAIPopoutIntent(payload: unknown): Promise<void> {
     return enqueue(async () => {
       let actionError: string | null = null
-      let projectionOverride: AIPopoutProjection | null = null
+      let projectionOverride: AIPopoutProjection | null
       try {
         await ensurePluginGate()
         const intent = parseNativeIntent(payload)

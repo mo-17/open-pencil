@@ -38,7 +38,7 @@ const { dialogs } = useI18n()
       <AlertDialogTitle class="text-sm font-semibold text-surface">
         {{ dialogs.storageDeleteDocumentTitle({ name: documentName }) }}
       </AlertDialogTitle>
-      <AlertDialogDescription class="mt-1 text-[11px] leading-4 text-muted">
+      <AlertDialogDescription class="mt-1 text-[0.6875rem] leading-4 text-muted">
         {{
           movesToTrash
             ? dialogs.storageDeleteDocumentTrashDescription({ provider: providerLabel })
@@ -47,10 +47,10 @@ const { dialogs } = useI18n()
       </AlertDialogDescription>
     </header>
     <AppDialogBody>
-      <p v-if="blocked" class="text-[11px] leading-4 text-warning" role="alert">
+      <p v-if="blocked" class="text-[0.6875rem] leading-4 text-warning" role="alert">
         {{ dialogs.storageDeleteDocumentOpenWarning }}
       </p>
-      <p v-else class="text-[11px] leading-4 text-muted">
+      <p v-else class="text-[0.6875rem] leading-4 text-muted">
         {{ dialogs.storageDeleteDocumentOfflineNote }}
       </p>
     </AppDialogBody>
@@ -58,7 +58,7 @@ const { dialogs } = useI18n()
       <AlertDialogCancel as-child>
         <button
           type="button"
-          class="rounded border border-border bg-input px-3 py-1.5 text-[11px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+          class="rounded border border-border bg-input px-3 py-1.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
           :disabled="busy"
           @click="emit('update:open', false)"
         >
@@ -68,7 +68,7 @@ const { dialogs } = useI18n()
       <AlertDialogAction as-child>
         <button
           type="button"
-          class="rounded bg-error-fill px-3 py-1.5 text-[11px] font-medium text-white hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded bg-error-fill px-3 py-1.5 text-[0.6875rem] font-medium text-white hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="busy || blocked"
           data-test-id="storage-delete-document-confirm"
           @click="emit('confirm')"

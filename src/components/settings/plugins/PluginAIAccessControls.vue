@@ -18,6 +18,7 @@ import {
 import { localizedAppPluginContributionText } from '@/app/plugins/localization'
 import { AppAlertDialogRoot, AppDialogBody, AppDialogFooter } from '@/components/ui/dialog'
 import AppBadge from '@/components/ui/feedback/AppBadge.vue'
+import { useHeldContent } from '@/components/ui/overlay/held'
 
 type PendingReview = Readonly<{
   action: 'grant' | 'revoke'
@@ -188,6 +189,7 @@ function confirmReview(): void {
     operationError.value = errorReason(cause)
   }
 }
+const heldPending = useHeldContent(pending)
 </script>
 
 <template>
@@ -197,15 +199,17 @@ function confirmReview(): void {
     v-test-id="`plugin-ai-access-${plugin.package.manifest.plugin.id}`"
   >
     <div class="min-w-0">
-      <h5 class="text-[10px] font-medium text-surface">
+      <h5 class="text-[0.625rem] font-medium text-surface">
         {{ dialogs.pluginAIAccess }}
       </h5>
-      <p class="mt-0.5 text-[9px] leading-relaxed text-muted">
+      <p class="mt-0.5 text-[0.5625rem] leading-relaxed text-muted">
         {{ dialogs.pluginAIAccessDescription }}
       </p>
     </div>
 
-    <div class="mt-2 space-y-1 rounded border border-border bg-panel/60 px-2 py-1.5 text-[9px]">
+    <div
+      class="mt-2 space-y-1 rounded border border-border bg-panel/60 px-2 py-1.5 text-[0.5625rem]"
+    >
       <p class="text-surface">{{ dialogs.pluginAIAccessApprovalRequired }}</p>
       <p class="text-muted">{{ dialogs.pluginAIAccessSessionOnly }}</p>
     </div>
@@ -219,7 +223,7 @@ function confirmReview(): void {
       >
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-1.5">
-            <p class="text-[10px] font-medium text-surface">
+            <p class="text-[0.625rem] font-medium text-surface">
               {{ contributionName(review) }}
             </p>
             <AppBadge :tone="grantActive(review) ? 'success' : 'neutral'">
@@ -228,13 +232,13 @@ function confirmReview(): void {
               }}
             </AppBadge>
           </div>
-          <p class="mt-1 break-all text-[9px] text-muted">
+          <p class="mt-1 break-all text-[0.5625rem] text-muted">
             {{ kindLabel(review) }} · {{ review.contributionId }} · {{ review.adapterId }}
           </p>
         </div>
         <button
           type="button"
-          class="shrink-0 rounded border px-2 py-1 text-[9px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          class="shrink-0 rounded border px-2 py-1 text-[0.5625rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           :class="
             grantActive(review)
               ? 'border-error/30 text-error hover:bg-error/10'
@@ -251,7 +255,7 @@ function confirmReview(): void {
       </div>
     </div>
 
-    <p v-if="operationError" class="mt-2 text-[9px] text-error" role="alert">
+    <p v-if="operationError" class="mt-2 text-[0.5625rem] text-error" role="alert">
       {{ dialogs.pluginAIAccessOperationFailed({ reason: operationError }) }}
     </p>
   </section>
@@ -265,21 +269,23 @@ function confirmReview(): void {
     <header class="border-b border-border px-4 py-3">
       <AlertDialogTitle class="text-sm font-semibold text-surface">
         {{
-          pending?.action === 'revoke'
+          heldPending?.action === 'revoke'
             ? dialogs.pluginAIAccessRevokeTitle
             : dialogs.pluginAIAccessGrantTitle
         }}
       </AlertDialogTitle>
-      <AlertDialogDescription class="mt-1 text-[11px] leading-4 text-muted">
+      <AlertDialogDescription class="mt-1 text-[0.6875rem] leading-4 text-muted">
         {{
-          pending?.action === 'revoke'
+          heldPending?.action === 'revoke'
             ? dialogs.pluginAIAccessRevokeDescription
             : dialogs.pluginAIAccessGrantDescription
         }}
       </AlertDialogDescription>
     </header>
     <AppDialogBody v-if="pendingReview" class="space-y-3">
-      <ul class="space-y-1 rounded border border-border bg-input/30 p-2.5 text-[10px] text-muted">
+      <ul
+        class="space-y-1 rounded border border-border bg-input/30 p-2.5 text-[0.625rem] text-muted"
+      >
         <li class="break-all text-surface">
           {{
             dialogs.pluginAIAccessPackageAuthority({
@@ -320,7 +326,7 @@ function confirmReview(): void {
           }}
         </li>
       </ul>
-      <div class="space-y-1 rounded border border-warning/30 bg-warning/5 p-2.5 text-[10px]">
+      <div class="space-y-1 rounded border border-warning/30 bg-warning/5 p-2.5 text-[0.625rem]">
         <p class="text-surface">{{ dialogs.pluginAIAccessApprovalRequired }}</p>
         <p class="text-muted">{{ dialogs.pluginAIAccessSessionOnly }}</p>
       </div>
@@ -329,7 +335,7 @@ function confirmReview(): void {
       <AlertDialogCancel as-child>
         <button
           type="button"
-          class="rounded border border-border px-3 py-1.5 text-[11px] text-muted hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          class="rounded border border-border px-3 py-1.5 text-[0.6875rem] text-muted hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         >
           {{ dialogs.cancel }}
         </button>
@@ -337,13 +343,13 @@ function confirmReview(): void {
       <AlertDialogAction as-child>
         <button
           type="button"
-          class="rounded px-3 py-1.5 text-[11px] font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-          :class="pending?.action === 'revoke' ? 'bg-error-fill' : 'bg-accent'"
+          class="rounded px-3 py-1.5 text-[0.6875rem] font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          :class="heldPending?.action === 'revoke' ? 'bg-error-fill' : 'bg-accent'"
           data-test-id="plugin-ai-access-confirm"
           @click="confirmReview"
         >
           {{
-            pending?.action === 'revoke'
+            heldPending?.action === 'revoke'
               ? dialogs.pluginAIAccessRevokeConfirm
               : dialogs.pluginAIAccessGrantConfirm
           }}

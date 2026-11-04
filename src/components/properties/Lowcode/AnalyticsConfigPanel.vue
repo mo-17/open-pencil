@@ -314,12 +314,12 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
 <template>
   <div data-test-id="lowcode-analytics-config-section" :class="sectionCls.wrapper">
     <div class="mb-1.5 flex items-center justify-between">
-      <label class="text-[11px] text-muted">{{ panels.lowcodeAnalytics }}</label>
+      <label class="text-[0.6875rem] text-muted">{{ panels.lowcodeAnalytics }}</label>
       <button
         v-if="config"
         type="button"
         data-test-id="lowcode-analytics-clear"
-        class="rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="clearConfig"
       >
         {{ panels.lowcodeAnalyticsClear }}
@@ -327,7 +327,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <label class="flex items-center gap-1 pl-1 text-[11px] text-muted">
+      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="enabledDraft"
@@ -336,7 +336,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
         />
         {{ panels.lowcodeAnalyticsEnabled }}
       </label>
-      <label class="flex items-center gap-1 pl-1 text-[11px] text-muted">
+      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="pageViewsDraft"
@@ -345,7 +345,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
         />
         {{ panels.lowcodeAnalyticsTrackPageViews }}
       </label>
-      <label class="flex items-center gap-1 pl-1 text-[11px] text-muted">
+      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="respectDoNotTrackDraft"
@@ -354,7 +354,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
         />
         {{ panels.lowcodeAnalyticsRespectDnt }}
       </label>
-      <label class="grid gap-1 text-[11px] text-muted">
+      <label class="grid gap-1 text-[0.6875rem] text-muted">
         <span class="pl-1">{{ panels.lowcodeAnalyticsConsentPreset }}</span>
         <select
           :value="consentRegionPresetDraft"
@@ -371,7 +371,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
           <option value="eea">{{ panels.lowcodeAnalyticsConsentEea }}</option>
         </select>
       </label>
-      <label class="flex items-center gap-1 pl-1 text-[11px] text-muted">
+      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="consentRequiredDraft"
@@ -385,10 +385,10 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
         data-test-id="lowcode-analytics-consent-copy"
         class="grid gap-1.5 rounded border border-border bg-panel px-2 py-2"
       >
-        <label class="text-[10px] uppercase tracking-normal text-muted">
+        <label class="text-[0.625rem] uppercase tracking-normal text-muted">
           {{ panels.lowcodeAnalyticsConsentCopy }}
         </label>
-        <label class="flex items-center gap-1 pl-1 text-[11px] text-muted">
+        <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
           <input
             type="checkbox"
             :checked="consentAnalyticsDefaultDraft"
@@ -403,7 +403,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
           data-test-id="lowcode-analytics-consent-banner-text"
           spellcheck="false"
           :placeholder="panels.lowcodeAnalyticsConsentBannerPlaceholder"
-          class="min-h-16 w-full resize-y rounded border border-border bg-input px-2 py-1 text-[11px] text-surface outline-none focus:border-accent"
+          class="min-h-16 w-full resize-y rounded border border-border bg-input px-2 py-1 text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="updateConsentCopy"
         />
         <input
@@ -412,7 +412,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
           data-test-id="lowcode-analytics-consent-description"
           spellcheck="false"
           :placeholder="panels.lowcodeAnalyticsConsentDescriptionPlaceholder"
-          class="min-w-0 rounded border border-border bg-input px-2 py-1 text-[11px] text-surface outline-none focus:border-accent"
+          class="min-w-0 rounded border border-border bg-input px-2 py-1 text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="updateConsentCopy"
         />
         <div class="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-1">
@@ -424,7 +424,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
             spellcheck="false"
             placeholder="/privacy"
             :class="[
-              'min-w-0 rounded border bg-input px-2 py-1 text-[11px] text-surface outline-none focus:border-accent',
+              'min-w-0 rounded border bg-input px-2 py-1 text-[0.6875rem] text-surface outline-none focus:border-accent',
               consentPolicyURLError ? 'border-error' : 'border-border'
             ]"
             @change="updateConsentCopy"
@@ -435,7 +435,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
             data-test-id="lowcode-analytics-consent-policy-label"
             spellcheck="false"
             :placeholder="panels.lowcodeAnalyticsConsentPolicyLabelPlaceholder"
-            class="min-w-0 rounded border border-border bg-input px-2 py-1 text-[11px] text-surface outline-none focus:border-accent"
+            class="min-w-0 rounded border border-border bg-input px-2 py-1 text-[0.6875rem] text-surface outline-none focus:border-accent"
             @change="updateConsentCopy"
           />
         </div>
@@ -453,7 +453,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
       </select>
       <p
         data-test-id="lowcode-analytics-provider-help"
-        class="rounded border border-border bg-panel px-2 py-1 text-[10px] text-muted"
+        class="rounded border border-border bg-panel px-2 py-1 text-[0.625rem] text-muted"
       >
         <span class="font-medium text-surface">{{ providerHelp.idLabel }}:</span>
         {{ providerHelp.idHint }}
@@ -480,7 +480,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
         ]"
         @change="commitDraft"
       />
-      <p data-test-id="lowcode-analytics-endpoint-help" class="px-1 text-[10px] text-muted">
+      <p data-test-id="lowcode-analytics-endpoint-help" class="px-1 text-[0.625rem] text-muted">
         {{ providerHelp.endpointHint }}
       </p>
       <input
@@ -502,35 +502,35 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
     <p
       v-if="idError"
       data-test-id="lowcode-analytics-id-error"
-      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
     >
       {{ idError }}
     </p>
     <p
       v-if="endpointError"
       data-test-id="lowcode-analytics-endpoint-error"
-      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
     >
       {{ endpointError }}
     </p>
     <p
       v-if="consentPolicyURLError"
       data-test-id="lowcode-analytics-consent-policy-url-error"
-      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
     >
       {{ consentPolicyURLError }}
     </p>
 
-    <p data-test-id="lowcode-analytics-note" class="mt-1.5 text-[10px] text-muted">
+    <p data-test-id="lowcode-analytics-note" class="mt-1.5 text-[0.625rem] text-muted">
       {{ panels.lowcodeAnalyticsNote }}
     </p>
-    <p data-test-id="lowcode-analytics-privacy-note" class="mt-1 text-[10px] text-muted">
+    <p data-test-id="lowcode-analytics-privacy-note" class="mt-1 text-[0.625rem] text-muted">
       {{ panels.lowcodeAnalyticsPrivacyNote }}
     </p>
     <p
       v-if="!idDraft.trim()"
       data-test-id="lowcode-analytics-id-note"
-      class="mt-1 text-[10px] text-muted"
+      class="mt-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeAnalyticsMissingIdNote }}
     </p>

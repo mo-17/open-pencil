@@ -82,7 +82,7 @@ export const LOTTIE_MODULE_DEFAULT_DATA: Readonly<LottieAnimationDataV1> = Objec
 export const LOTTIE_MODULE_DEFAULT_CONFIG: Readonly<LottieModuleConfigV1> = Object.freeze({
   source: 'url',
   url: '',
-  data: LOTTIE_MODULE_DEFAULT_DATA as LottieAnimationDataV1,
+  data: LOTTIE_MODULE_DEFAULT_DATA,
   autoplay: true,
   loop: true,
   speed: 1,

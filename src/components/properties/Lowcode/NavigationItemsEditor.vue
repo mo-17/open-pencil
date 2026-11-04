@@ -61,10 +61,10 @@ const statuses = computed(() =>
     :aria-label="label"
     class="flex flex-col gap-2"
   >
-    <p class="text-[10px] leading-relaxed text-muted">
+    <p class="text-[0.625rem] leading-relaxed text-muted">
       {{ draft.kind === 'stepper' ? text.stepperHint : text.breadcrumbHint }}
     </p>
-    <span class="text-right text-[9px] text-muted">{{ copy.count(rows.length, 12) }}</span>
+    <span class="text-right text-[0.5625rem] text-muted">{{ copy.count(rows.length, 12) }}</span>
     <div class="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="(item, index) in rows"
@@ -72,7 +72,7 @@ const statuses = computed(() =>
         data-test-id="navigation-item-row"
         class="min-w-0 rounded border border-border bg-input p-2"
       >
-        <legend class="px-1 text-[10px] font-medium text-surface">
+        <legend class="px-1 text-[0.625rem] font-medium text-surface">
           {{ copy.item(index + 1) }}
         </legend>
         <div class="mb-2 flex items-center gap-1">
@@ -115,7 +115,7 @@ const statuses = computed(() =>
             ><icon-lucide-x class="size-3"
           /></AppButton>
         </div>
-        <label class="mb-2 block text-[10px] text-muted"
+        <label class="mb-2 block text-[0.625rem] text-muted"
           >{{ text.title }}
           <AppInput
             :model-value="item.label"
@@ -130,7 +130,7 @@ const statuses = computed(() =>
           />
         </label>
         <template v-if="draft.kind === 'stepper'">
-          <label class="mb-2 block text-[10px] text-muted"
+          <label class="mb-2 block text-[0.625rem] text-muted"
             >{{ text.description }}
             <AppTextarea
               :model-value="item.description"
@@ -153,7 +153,7 @@ const statuses = computed(() =>
             data-test-id="navigation-item-status"
             @update:model-value="edit({ kind: 'status', index, value: $event })"
           />
-          <label class="mt-2 flex items-center gap-2 text-[10px] text-surface"
+          <label class="mt-2 flex items-center gap-2 text-[0.625rem] text-surface"
             ><AppCheckbox
               :model-value="item.disabled"
               :ariaLabel="text.disabled"
@@ -162,7 +162,7 @@ const statuses = computed(() =>
             />{{ text.disabled }}</label
           >
         </template>
-        <label v-else class="block text-[10px] text-muted"
+        <label v-else class="block text-[0.625rem] text-muted"
           >{{ text.href }}
           <AppInput
             :model-value="item.href"

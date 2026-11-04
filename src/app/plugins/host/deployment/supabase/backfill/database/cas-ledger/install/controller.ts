@@ -3,7 +3,7 @@ import {
   issueSupabaseManagementDatabaseWriteCredentialLeaseV1,
   type SupabaseManagementDatabaseWriteCredentialLeaseIssuerV1
 } from '@/app/lowcode/supabase/management-database-write-credential-lease'
-/* oxlint-disable eslint(max-lines), eslint(complexity -- Keep the complete testing-only durable install orchestration boundary auditable in one module. */
+/* oxlint-disable max-lines, eslint(complexity -- Keep the complete testing-only durable install orchestration boundary auditable in one module. */
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'
 import {
   consumeSupabaseManagementBackfillDatabaseCASLedgerInstallKnownNotDispatchedProofV1,

@@ -176,12 +176,12 @@ function removeItem(index: number): void {
         type="button"
         data-test-id="tabs-add-item"
         :disabled="draft.length >= TABS_MODULE_LIMITS.tabsMax"
-        class="rounded border border-border px-1.5 py-1 text-[10px] text-surface disabled:cursor-not-allowed disabled:opacity-40"
+        class="rounded border border-border px-1.5 py-1 text-[0.625rem] text-surface disabled:cursor-not-allowed disabled:opacity-40"
         @click="addItem"
       >
         {{ addLabel }}
       </button>
-      <span data-test-id="tabs-item-count" class="ml-auto text-[9px] text-muted">
+      <span data-test-id="tabs-item-count" class="ml-auto text-[0.5625rem] text-muted">
         {{
           countLabel
             ? countLabel(draft.length, TABS_MODULE_LIMITS.tabsMax)
@@ -197,20 +197,22 @@ function removeItem(index: number): void {
         data-test-id="tabs-item-row"
         class="rounded border border-border bg-input p-1.5"
       >
-        <legend class="flex w-full items-center gap-1 px-0.5 text-[9px] font-medium text-muted">
+        <legend
+          class="flex w-full items-center gap-1 px-0.5 text-[0.5625rem] font-medium text-muted"
+        >
           <span>{{ itemLabel ? itemLabel(index + 1) : `#${index + 1}` }}</span>
           <button
             type="button"
             data-test-id="tabs-remove-item"
             :disabled="draft.length <= TABS_MODULE_LIMITS.tabsMin"
-            class="ml-auto rounded border border-transparent px-1.5 py-0.5 text-[9px] text-muted hover:border-border hover:bg-hover disabled:cursor-not-allowed disabled:opacity-30"
+            class="ml-auto rounded border border-transparent px-1.5 py-0.5 text-[0.5625rem] text-muted hover:border-border hover:bg-hover disabled:cursor-not-allowed disabled:opacity-30"
             @click="removeItem(index)"
           >
             {{ removeLabel }}
           </button>
         </legend>
 
-        <label class="mb-1 block text-[9px] text-muted">
+        <label class="mb-1 block text-[0.5625rem] text-muted">
           {{ idLabel }}
           <input
             :value="item.id"
@@ -219,20 +221,20 @@ function removeItem(index: number): void {
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            class="mt-0.5 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface outline-none focus:border-accent"
+            class="mt-0.5 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface outline-none focus:border-accent"
             @input="updateItem(index, 'id', $event)"
             @blur="commit"
             @keydown="commitShortcut"
           />
         </label>
 
-        <label class="mb-1 block text-[9px] text-muted">
+        <label class="mb-1 block text-[0.5625rem] text-muted">
           {{ titleLabel }}
           <input
             :value="item.label"
             :maxlength="TABS_MODULE_LIMITS.label"
             data-test-id="tabs-item-title"
-            class="mt-0.5 w-full rounded border border-border bg-input px-1.5 py-1 text-[10px] text-surface outline-none focus:border-accent"
+            class="mt-0.5 w-full rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] text-surface outline-none focus:border-accent"
             @input="updateItem(index, 'label', $event)"
             @blur="commit"
             @keydown="commitShortcut"
@@ -240,7 +242,7 @@ function removeItem(index: number): void {
         </label>
 
         <div data-test-id="tabs-content-status">
-          <p v-if="contentChildCopy" class="mb-0.5 text-[9px] text-muted">
+          <p v-if="contentChildCopy" class="mb-0.5 text-[0.5625rem] text-muted">
             {{ panels.lowcodeTabsContentSource }}
           </p>
           <ModuleContentChildSelect
@@ -253,7 +255,7 @@ function removeItem(index: number): void {
           />
           <p
             v-if="item.contentChildName && contentState(item)?.mode === 'mapped'"
-            class="my-1 text-[10px] leading-relaxed text-muted"
+            class="my-1 text-[0.625rem] leading-relaxed text-muted"
             data-test-id="tabs-mapped-content"
           >
             {{ panels.lowcodeTabsMappedContent({ name: item.contentChildName }) }}
@@ -270,14 +272,14 @@ function removeItem(index: number): void {
             :heading="panels.lowcodeTabsContentUnavailable"
           />
         </div>
-        <label v-if="!item.contentChildName" class="block text-[9px] text-muted">
+        <label v-if="!item.contentChildName" class="block text-[0.5625rem] text-muted">
           {{ contentLabel }}
           <textarea
             :value="item.content"
             :maxlength="TABS_MODULE_LIMITS.content"
             data-test-id="tabs-item-content"
             rows="3"
-            class="mt-0.5 w-full resize-y rounded border border-border bg-input px-1.5 py-1 text-[10px] leading-relaxed text-surface outline-none focus:border-accent"
+            class="mt-0.5 w-full resize-y rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] leading-relaxed text-surface outline-none focus:border-accent"
             @input="updateItem(index, 'content', $event)"
             @blur="commit"
             @keydown="commitShortcut"
@@ -307,7 +309,7 @@ function removeItem(index: number): void {
       </fieldset>
     </div>
 
-    <p v-if="owner" class="text-[10px] leading-relaxed text-muted">
+    <p v-if="owner" class="text-[0.625rem] leading-relaxed text-muted">
       {{ panels.lowcodeTabsViewHint }}
     </p>
     <AppButton
@@ -319,7 +321,7 @@ function removeItem(index: number): void {
       >{{ panels.lowcodeTabsReturnInitial }}</AppButton
     >
 
-    <p v-if="error" data-test-id="tabs-items-error" class="text-[10px] text-error">
+    <p v-if="error" data-test-id="tabs-items-error" class="text-[0.625rem] text-error">
       {{ error }}
     </p>
   </div>

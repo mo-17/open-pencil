@@ -2,6 +2,7 @@ import { compact } from 'es-toolkit'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import {
@@ -36,7 +37,7 @@ export function carouselLabelNode(
     ...moduleLabelTextNode(host, text, bounds.width, fontSize, host.textLanguage ?? 'en'),
     height: bounds.height,
     fontWeight: role === 'title' ? 600 : 400,
-    lineHeight: fontSize * (role === 'title' ? 1.25 : 1.5),
+    lineHeight: pixelLength(fontSize * (role === 'title' ? 1.25 : 1.5)),
     textAlignHorizontal: role === 'caption' ? 'CENTER' : alignment,
     textTruncation: role === 'caption' ? 'ENDING' : 'DISABLED',
     maxLines: role === 'caption' ? 1 : null

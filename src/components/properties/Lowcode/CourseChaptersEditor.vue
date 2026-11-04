@@ -79,7 +79,7 @@ function apply(): void {
     class="flex flex-col gap-2 rounded border border-border p-2"
     :aria-label="zh ? '课程章节编辑器' : 'Course chapters editor'"
   >
-    <p class="text-[10px] leading-relaxed text-muted">
+    <p class="text-[0.625rem] leading-relaxed text-muted">
       {{
         zh
           ? '选择章节后修改标题和起点秒数，再点击应用。最多 48 章；运行时可直接跳转。'
@@ -97,7 +97,7 @@ function apply(): void {
       "
     />
     <template v-if="chapter">
-      <label class="text-[10px] text-muted"
+      <label class="text-[0.625rem] text-muted"
         >{{ zh ? '章节标题' : 'Chapter title'
         }}<AppInput
           v-model="chapter.title"
@@ -105,7 +105,7 @@ function apply(): void {
           :maxlength="COURSE_PLAYER_LIMITS.chapterTitle"
           @update:model-value="dirty = true"
       /></label>
-      <label class="text-[10px] text-muted"
+      <label class="text-[0.625rem] text-muted"
         >{{ zh ? '章节起点（秒）' : 'Chapter start (seconds)'
         }}<AppInput
           v-model="chapter.seconds"
@@ -133,7 +133,7 @@ function apply(): void {
       }}</AppButton>
       <AppButton size="xs" @click="apply">{{ zh ? '应用课程章节' : 'Apply chapters' }}</AppButton>
     </div>
-    <p class="text-[10px] text-muted">
+    <p class="text-[0.625rem] text-muted">
       {{ chapters.length }} / {{ COURSE_PLAYER_LIMITS.chapters
       }}{{ dirty ? (zh ? ' · 尚未应用' : ' · Unapplied') : '' }}
     </p>

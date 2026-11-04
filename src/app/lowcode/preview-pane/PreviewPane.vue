@@ -317,6 +317,8 @@ const previewStatusShort = computed(() => {
       return 'Unsupported'
     case 'idle':
       return 'Idle'
+    default:
+      return 'Idle'
   }
 })
 const previewStatusTone = computed(() => {
@@ -819,6 +821,7 @@ const motionDebugMessage = computed(() => {
         : `${trackSummary} · ${activeAnimationCount} active runtime animation${activeAnimationCount === 1 ? '' : 's'}`
     }
   }
+  return 'Motion Debug is off.'
 })
 
 const visibleMotionDebugEntries = computed(
@@ -1430,7 +1433,7 @@ onBeforeUnmount(() => {
               :class="
                 compactToolbar || toolbarBand === 'narrow'
                   ? 'sr-only'
-                  : 'max-w-20 shrink truncate text-[10px] text-muted'
+                  : 'max-w-20 shrink truncate text-[0.625rem] text-muted'
               "
             >
               · {{ compileActivityLabel }}
@@ -1555,7 +1558,7 @@ onBeforeUnmount(() => {
               <span
                 v-if="diagnosticSummary.total > 0"
                 data-test-id="lowcode-preview-diagnostics-count"
-                class="rounded bg-warning/15 px-1 text-[10px] text-warning"
+                class="rounded bg-warning/15 px-1 text-[0.625rem] text-warning"
               >
                 {{ diagnosticSummary.total }}
               </span>
@@ -1573,7 +1576,7 @@ onBeforeUnmount(() => {
                 <icon-lucide-ellipsis class="size-3.5" />
                 <span
                   v-if="!showDiagnosticsInline && diagnosticSummary.total > 0"
-                  class="absolute -mt-5 ml-5 min-w-3 rounded-full bg-warning px-0.5 text-center text-[8px] leading-3 text-black"
+                  class="absolute -mt-5 ml-5 min-w-3 rounded-full bg-warning px-0.5 text-center text-[0.5rem] leading-3 text-black"
                 >
                   {{ diagnosticSummary.total }}
                 </span>
@@ -1760,7 +1763,7 @@ onBeforeUnmount(() => {
               :data-in-flight="compileState.inFlight"
               :data-pending="compileState.pending"
               :data-latest-revision="compileState.latestRevision"
-              class="max-w-24 truncate rounded bg-hover px-1.5 py-0.5 text-[10px] text-muted"
+              class="max-w-24 truncate rounded bg-hover px-1.5 py-0.5 text-[0.625rem] text-muted"
             >
               {{ compileActivityLabel }}
             </span>
@@ -1819,7 +1822,7 @@ onBeforeUnmount(() => {
               <span
                 v-if="diagnosticSummary.total > 0"
                 data-test-id="lowcode-preview-diagnostics-count"
-                class="rounded bg-warning/15 px-1 text-[10px] text-warning"
+                class="rounded bg-warning/15 px-1 text-[0.625rem] text-warning"
               >
                 {{ diagnosticSummary.total }}
               </span>
@@ -1928,7 +1931,7 @@ onBeforeUnmount(() => {
           <div
             v-if="previewKeyboard && status.kind === 'ready'"
             data-test-id="lowcode-preview-keyboard-overlay"
-            class="absolute inset-x-0 bottom-0 flex h-[300px] max-h-[45%] items-center justify-center border-t border-border bg-panel/95 px-4 text-center text-xs text-muted"
+            class="absolute inset-x-0 bottom-0 flex h-[18.75rem] max-h-[45%] items-center justify-center border-t border-border bg-panel/95 px-4 text-center text-xs text-muted"
           >
             {{ codeMessages.previewKeyboardOverlay }}
           </div>
@@ -2019,7 +2022,7 @@ onBeforeUnmount(() => {
               type="button"
               data-test-id="lowcode-preview-diagnostic-jump"
               :aria-label="`Select node ${diagnostic.nodeId}`"
-              class="shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+              class="shrink-0 rounded border border-border px-1.5 py-0.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
               @click="jumpToDiagnostic(diagnostic)"
             >
               Select

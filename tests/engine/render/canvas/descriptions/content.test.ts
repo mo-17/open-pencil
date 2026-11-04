@@ -5,7 +5,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import { renderDescriptionsModulePreview } from '#core/canvas/modules/descriptions'
 import { descriptionsTextNode } from '#core/canvas/modules/descriptions/text'
 import { createDescriptionsModuleFrameOverrides } from '#core/plugins/descriptions'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { carouselPixelHarness } from '../carousel/helpers'

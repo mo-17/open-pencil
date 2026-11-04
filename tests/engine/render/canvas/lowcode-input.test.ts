@@ -4,14 +4,15 @@ import type { Canvas } from 'canvaskit-wasm'
 
 import { SceneGraph, type NodeType, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { initCanvasKit } from '#cli/headless'
 import { controlDesignDependencies } from '#core/canvas/control-state'
 import { lowcodeTextProjection, renderTextInputContent } from '#core/canvas/lowcode'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { renderShapeUncached } from '#core/canvas/scene'
-import { fontManager } from '#core/text/fonts'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { fontManager } from '#core/text/font/manager'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { expectRgbaPixels, asCanvas } from '#tests/engine/render/canvas/helpers'
@@ -28,7 +29,7 @@ function textInput(type: TextInputType, overrides: Partial<SceneNode> = {}): Sce
     fontFamily: 'Inter',
     fontSize: 17,
     fontWeight: 500,
-    letterSpacing: 0.25,
+    letterSpacing: pixelLength(0.25),
     ...overrides
   })
 }
@@ -57,7 +58,7 @@ describe('lowcode INPUT and TEXTAREA canvas text', () => {
       fontFamily: 'Inter',
       fontSize: 17,
       fontWeight: 500,
-      letterSpacing: 0.25,
+      letterSpacing: pixelLength(0.25),
       textAlignHorizontal: 'RIGHT',
       textAlignVertical: 'CENTER',
       textAutoResize: 'NONE',
@@ -200,9 +201,9 @@ describe('lowcode INPUT and TEXTAREA canvas text', () => {
     const fontProvider = ck.TypefaceFontProvider.Make()
     fontManager.attachProvider(ck, fontProvider)
     const interData = await Bun.file(
-      repoPath('packages/core/assets/Inter-Regular.ttf')
+      repoPath('packages/core/assets/InterVariable.ttf')
     ).arrayBuffer()
-    fontManager.markLoaded('Inter', 'Regular', interData)
+    await fontManager.markLoaded('Inter', 'Regular', interData)
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
@@ -399,15 +400,11 @@ test.each([false, true])(
       h.renderer.renderShape(h.canvas, node, graph)
       return h.pixels()
     }
-    h.renderer.renderingSceneBacking = raster
+    h.renderer.setPerformanceMode(raster ? 'resource-saving' : 'balanced')
     try {
       set('初始姓名')
       const first = paint()
-      expect(
-        raster
-          ? h.renderer.effectRasterCache.has(node.id)
-          : h.renderer.nodePictureCache.has(node.id)
-      ).toBe(true)
+      expect(h.renderer.nodePictures.has(node.id)).toBe(true)
       set('更新后的名字')
       h.renderer.invalidateNodePicture(page.id)
       const updated = paint()

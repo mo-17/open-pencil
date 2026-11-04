@@ -4,11 +4,13 @@ import { expectDefined } from '#core-tests/helpers/assert'
 import type { Canvas, CanvasKit, TypefaceFontProvider } from 'canvaskit-wasm'
 
 import { SceneGraph, type SceneNode, type StyleRun } from '@open-pencil/scene-graph'
+import { percentLength, pixelLength } from '@open-pencil/scene-graph/text'
 
 import type { TextLayout } from '#core/canvas/text/layout'
 import { buildParagraph } from '#core/canvas/text/layout/build'
 import { getCanvasKit } from '#core/canvaskit'
-import { fontManager } from '#core/text/fonts'
+import { estimateTextSize } from '#core/layout/text-measurement'
+import { fontManager } from '#core/text/font/manager'
 
 const run = (start: number, length: number, style: StyleRun['style']): StyleRun => ({
   start,
@@ -20,8 +22,19 @@ let ck: CanvasKit
 let provider: TypefaceFontProvider
 
 function layOut(props: Partial<SceneNode>): TextLayout {
+  return buildParagraph(
+    { ck, fontProvider: provider, fontsLoaded: true },
+    textNode(props),
+    undefined,
+    {
+      halfLeading: true
+    }
+  )
+}
+
+function textNode(props: Partial<SceneNode>): SceneNode {
   const graph = new SceneGraph()
-  const node = graph.createNode('TEXT', graph.getPages()[0].id, {
+  return graph.createNode('TEXT', graph.getPages()[0].id, {
     fontFamily: 'Inter',
     fontSize: 24,
     lineHeight: null,
@@ -29,9 +42,6 @@ function layOut(props: Partial<SceneNode>): TextLayout {
     height: 400,
     textAutoResize: 'WIDTH_AND_HEIGHT',
     ...props
-  })
-  return buildParagraph({ ck, fontProvider: provider, fontsLoaded: true }, node, undefined, {
-    halfLeading: true
   })
 }
 
@@ -85,25 +95,23 @@ function rightmostInk(layout: TextLayout, top: number, bottom: number): number {
   )
 }
 
+beforeAll(async () => {
+  ck = await getCanvasKit()
+  provider = fontManager.acquireProvider(ck)
+  const inter = expectDefined(
+    await fontManager.fetchBundledFont('/InterVariable.ttf'),
+    'bundled Inter font'
+  )
+  provider.registerFont(inter, 'Inter')
+  await fontManager.markLoaded('Inter', 'Regular', inter)
+})
+
+afterAll(() => {
+  fontManager.releaseProvider(provider)
+})
+
 // Baselines and heights measured in live Figma (2026-10-11) from the lines it saves, Inter.
 describe('lines of mixed sizes', () => {
-  beforeAll(async () => {
-    ck = await getCanvasKit()
-    provider = ck.TypefaceFontProvider.Make()
-    fontManager.attachProvider(ck, provider)
-    const inter = expectDefined(
-      await fontManager.fetchBundledFont('/Inter-Regular.ttf'),
-      'bundled Inter font'
-    )
-    provider.registerFont(inter, 'Inter')
-    fontManager.markLoaded('Inter', 'Regular', inter)
-  })
-
-  afterAll(() => {
-    fontManager.detachProvider(provider)
-    provider.delete()
-  })
-
   test.each([
     { fontSize: 20, text: '42' },
     { fontSize: 32, text: '42' },
@@ -169,7 +177,10 @@ describe('lines of mixed sizes', () => {
   })
 
   test('gives a line the tallest line height on it, wrapped lines too', () => {
-    const fixed = layOut({ text: 'one\ntwo\nthree', styleRuns: [run(4, 3, { lineHeight: 50 })] })
+    const fixed = layOut({
+      text: 'one\ntwo\nthree',
+      styleRuns: [run(4, 3, { lineHeight: pixelLength(50) })]
+    })
     expectBaselines(fixed, [23.227, 73.227, 102.227])
     expect(Math.ceil(fixed.getHeight())).toBe(108)
 
@@ -200,7 +211,7 @@ describe('lines of mixed sizes', () => {
   test('centres the tallest font of a line in its line height', () => {
     const layout = layOut({
       text: 'Small LARGE\nsecond',
-      lineHeight: 30,
+      lineHeight: pixelLength(30),
       styleRuns: [run(6, 5, { fontSize: 40 })]
     })
     expectBaselines(layout, [29.545, 59.545])
@@ -219,6 +230,17 @@ describe('lines of mixed sizes', () => {
     const empty = layOut({ text: 'one\n\nthree', styleRuns: [run(4, 1, { fontSize: 40 })] })
     expectBaselines(empty, [23.227, 71.227, 100.227])
     expect(Math.ceil(empty.getHeight())).toBe(106)
+  })
+
+  // Typing Enter at the end grows the box at once, and the caret starts the new line.
+  test('counts the empty line a closing newline makes', () => {
+    const closed = layOut({ text: 'abc\n' })
+    const open = layOut({ text: 'abc\nx' })
+    expect(Math.ceil(closed.getHeight())).toBe(Math.ceil(open.getHeight()))
+    const caret = expectDefined(closed.getCaretRect(4, false), 'caret after the newline')
+    const lineTwo = expectDefined(open.getCaretRect(4, false), 'caret before x')
+    expect(caret.x).toBe(lineTwo.x)
+    expect(caret.top).toBeCloseTo(lineTwo.top, 2)
   })
 
   test('draws, selects, and hits each line where it is placed', () => {
@@ -247,6 +269,94 @@ describe('lines of mixed sizes', () => {
       for (const glyphRun of line.runs) {
         expect(Math.abs(glyphRun.positions[1] - line.baseline)).toBeLessThan(1)
       }
+    }
+  })
+
+  test('fits the number of lines whose individual heights fit the box', () => {
+    const smaller = layOut({
+      text: 'small\nsmall\nsmall',
+      fontSize: 40,
+      height: 34,
+      textAutoResize: 'NONE',
+      textTruncation: 'ENDING',
+      styleRuns: [run(0, 17, { fontSize: 12 })]
+    })
+    expect(smaller.getLineMetrics()).toHaveLength(2)
+    expect(smaller.didExceedMaxLines()).toBe(true)
+
+    const larger = layOut({
+      text: 'small\nLARGE\nsmall',
+      height: 70,
+      textAutoResize: 'NONE',
+      textTruncation: 'ENDING',
+      styleRuns: [run(6, 5, { fontSize: 40 })]
+    })
+    expect(larger.getLineMetrics()).toHaveLength(1)
+    expect(larger.didExceedMaxLines()).toBe(true)
+  })
+})
+
+/** Each line's baseline below the first. */
+function baselineSteps(layout: TextLayout): number[] {
+  const [first, ...rest] = layout.getLineMetrics().map((line) => line.baseline)
+  return [0, ...rest.map((baseline) => Math.round((baseline - first) * 1000) / 1000)]
+}
+
+/** The bottom row of each run of rows with ink, drawing the layout at scale 1. */
+function inkBottoms(layout: TextLayout): number[] {
+  const rows = inkRows(layout).map((row) => row.includes(true))
+  return rows.flatMap((inked, y) => (inked && !rows[y + 1] ? [y] : []))
+}
+
+// Figma desktop 126 (2026-11-04), Inter: lines step by an exact line height in pixels and each
+// baseline lands on a whole pixel; a percent line height is whole pixels to begin with.
+describe('fractional line heights', () => {
+  const lines = (count: number) => Array.from({ length: count }, () => 'H').join('\n')
+
+  test('step lines by the whole pixels between baselines an exact line height sets', () => {
+    for (const [fontSize, lineHeight, steps, height] of [
+      [23, 30.6, [0, 30, 61, 91], 123],
+      [23, 25.3, [0, 25, 51, 76], 102],
+      [17, 22.7, [0, 22, 45, 68], 91],
+      [17, 20.45, [0, 21, 41, 62], 82]
+    ] as const) {
+      const layout = layOut({ text: lines(4), fontSize, lineHeight: pixelLength(lineHeight) })
+      expect(baselineSteps(layout)).toEqual([...steps])
+      expect(Math.ceil(layout.getHeight())).toBe(height)
+      layout.delete()
+    }
+  })
+
+  test('draw each line on the baseline it is placed at', () => {
+    const layout = layOut({ text: lines(4), fontSize: 23, lineHeight: pixelLength(30.6) })
+    const bottoms = inkBottoms(layout)
+    expect(bottoms.map((bottom) => bottom - bottoms[0])).toEqual([0, 30, 61, 91])
+    layout.delete()
+  })
+
+  test('step lines by no pixels at a percent line height under half a pixel', () => {
+    // A larger character sets its line apart from the others; Figma still makes it 1 px tall.
+    const layout = layOut({
+      text: 'H\nHH\nH',
+      fontSize: 14,
+      lineHeight: percentLength(2),
+      styleRuns: [run(3, 1, { fontSize: 30 })]
+    })
+    expect(Math.ceil(layout.getHeight())).toBe(1)
+    layout.delete()
+  })
+
+  test('round a percent line height to whole pixels', () => {
+    for (const [fontSize, percent, height] of [
+      [13, 110, 140],
+      [14, 120, 170],
+      [12, 130, 160]
+    ] as const) {
+      const props = { text: lines(10), fontSize, lineHeight: percentLength(percent) }
+      const layout = layOut(props)
+      expect(Math.ceil(layout.getHeight())).toBe(height)
+      layout.delete()
+      expect(estimateTextSize(textNode({ ...props, text: 'H' })).height).toBe(height / 10)
     }
   })
 })

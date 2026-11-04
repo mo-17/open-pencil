@@ -7,7 +7,7 @@ import { ModuleCanvasAdapterRegistry, renderChartModulePreview } from '#core/can
 import { chartTextNode } from '#core/canvas/modules/chart/text'
 import { renderShapeUncached } from '#core/canvas/scene'
 import { createChartModuleFrameOverrides } from '#core/plugins/chart'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { asCanvas } from '#tests/engine/render/canvas/helpers'

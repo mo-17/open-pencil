@@ -8,16 +8,20 @@ export class TileSurfacePool {
   private readonly available: Surface[] = []
 
   acquire(renderer: SkiaRenderer): Surface | null {
-    return (
-      this.available.pop() ??
-      renderer.surface.makeSurface({
+    const available = this.available.pop()
+    if (available) return available
+    try {
+      return renderer.surface.makeSurface({
         width: TILE_DEVICE_SIZE,
         height: TILE_DEVICE_SIZE,
         colorType: renderer.ck.ColorType.RGBA_8888,
         alphaType: renderer.ck.AlphaType.Premul,
         colorSpace: renderer.ck.ColorSpace.SRGB
       })
-    )
+    } catch (error) {
+      console.warn('Tile surface allocation failed; drawing the current scene directly', error)
+      return null
+    }
   }
 
   release(surface: Surface): void {

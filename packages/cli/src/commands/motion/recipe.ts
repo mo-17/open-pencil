@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { rename, rm, stat, writeFile } from 'node:fs/promises'
+import { readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, extname, resolve } from 'node:path'
 
 import { defineCommand } from 'citty'
@@ -53,7 +53,7 @@ async function readRecipe(path: string): Promise<MotionRecipe> {
   if (info.size > MAX_RECIPE_JSON_BYTES) {
     throw new Error(`Motion recipe may not exceed ${MAX_RECIPE_JSON_BYTES} bytes.`)
   }
-  const json = await Bun.file(absolute).text()
+  const json = await readFile(absolute, 'utf8')
   return parseMotionRecipe(JSON.parse(json) as unknown)
 }
 

@@ -43,7 +43,7 @@ function authorityMap(): Partial<Record<string, StoredS3Authority>> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error('Stored S3 profile authorizations are invalid')
   }
-  return value as Partial<Record<string, StoredS3Authority>>
+  return value
 }
 
 function parseStoredAuthority(value: unknown): StorageDocumentAuthority {

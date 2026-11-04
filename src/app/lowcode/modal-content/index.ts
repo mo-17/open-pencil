@@ -10,6 +10,7 @@ import {
 } from '@open-pencil/core/plugins'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { parseColor } from '@open-pencil/scene-graph/color'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 type ContentEditor = Pick<
   Editor,
@@ -128,7 +129,7 @@ export function createModalContent(
       editor.createShape('TEXT', 16, 16, width - 32, 48, childId, name, {
         text: content,
         fontSize: 14,
-        lineHeight: 21,
+        lineHeight: pixelLength(21),
         textAutoResize: 'HEIGHT',
         counterAxisSizing: 'FILL',
         primaryAxisSizing: 'HUG',

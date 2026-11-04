@@ -8,7 +8,8 @@ import {
 } from 'ai'
 import { type ComputedRef, readonly, ref, type Ref, shallowRef } from 'vue'
 
-import { ACP_AGENTS, type ACPAgentID, type AIProviderID } from '@open-pencil/core/constants'
+import { type AIProviderID } from '@open-pencil/core/constants'
+import { acpAgentFor, AI_PROVIDERS } from '@open-pencil/core/constants'
 
 import { resetACPDiagnostics } from '@/app/ai/agents/acp/diagnostics'
 import { AgentSetupError, assertAgentReady } from '@/app/ai/agents/setup/readiness'
@@ -27,7 +28,9 @@ import {
   finalizeInterruptedToolParts,
   finalizeUnfinishedToolParts
 } from '@/app/ai/chat/interruption'
+import { notifyReplyEnded } from '@/app/ai/chat/notifications'
 import { designSystemPromptFor } from '@/app/ai/chat/prompt-policy'
+import { hasSteeringMessage } from '@/app/ai/chat/queue'
 import { archiveAssistantFileMessages } from '@/app/ai/chat/sources'
 import { chatThinkingLevel } from '@/app/ai/chat/thinking'
 import {
@@ -42,16 +45,20 @@ import {
   resolveModelConnectionAPIKey
 } from '@/app/ai/models'
 import { resolveLanguageModelID } from '@/app/ai/models/language-model'
+import { cloudCreditRefusal } from '@/app/ai/providers/openpencil/failure'
+import { OPENPENCIL_AI_PROVIDER } from '@/app/ai/providers/openpencil/provider'
 import { settleMessage } from '@/app/ai/reply/settle'
 import type { AISessionStore } from '@/app/ai/sessions'
+import { harnessSkills } from '@/app/ai/skills/harness'
 import { currentRun } from '@/app/ai/tools'
 import type {
   ACPChatTransportOptions,
   ACPSessionCapabilities,
   ACPSessionListItem,
-  ACPSessionOpenedEvent,
-  ACPSessionSetupEvent
+  ACPSessionSetupEvent,
+  ACPSessionOpenedEvent
 } from '@/app/ai/transports/acp'
+import type { HarnessChatTransport } from '@/app/ai/transports/pi'
 import { createToolLoopTransport } from '@/app/ai/transports/tool-loop'
 import { restAgents } from '@/app/automation/agents'
 import {
@@ -63,6 +70,7 @@ import type { AIDiagnosticContext } from '@/app/diagnostics/events/ai'
 import type { getActiveEditorStore } from '@/app/editor/active-store'
 
 import { createTraceStore } from './history/idb'
+import type { AgentSessionLink } from './history/types'
 import { updateMessage } from './metadata'
 import { createRunRecorder } from './trace/recorder'
 export { createToolLoopTransport, mergeAIToolSets } from '@/app/ai/transports/tool-loop'
@@ -80,6 +88,7 @@ export type CreateACPTransportOptions = Pick<
   ACPChatTransportOptions,
   | 'store'
   | 'onUsage'
+  | 'onSession'
   | 'initialSessionId'
   | 'resumeFallback'
   | 'onSessionSetup'
@@ -264,6 +273,13 @@ function estimateValueBytes(value: unknown, limit: number, seen = new WeakSet<ob
   return bytes
 }
 
+function resumeSessionId(
+  agentSession: AgentSessionLink | undefined,
+  storedSessionId: string | null | undefined
+): string | null {
+  return agentSession?.resume ?? storedSessionId ?? null
+}
+
 export function trimChatHistory(messages: UIMessage[]): UIMessage[] {
   messages = archiveAssistantFileMessages(archiveVisualChatMessages(messages))
   if (messages.length === 0) return messages
@@ -297,9 +313,8 @@ export async function createACPTransport(
     | CreateACPTransportOptions
     | ((options: readonly SessionConfigOption[]) => void)
 ) {
-  const agentId = providerID.replace('acp:', '') as ACPAgentID
-  const agentDef = ACP_AGENTS.find((a) => a.id === agentId)
-  if (!agentDef) throw new Error(`Unknown ACP agent: ${agentId}`)
+  const agentDef = acpAgentFor(providerID)
+  if (!agentDef) throw new Error(`Unknown ACP agent: ${providerID}`)
 
   const { ACPChatTransport } = await import('@/app/ai/transports/acp')
   const { agentWorkspace } = await import('@/app/ai/agents/setup/native')
@@ -331,6 +346,11 @@ async function settleEndedReply(
   )
 }
 
+/** The agent or provider a chat runs on, as the composer names it. */
+function providerName(id: AIProviderID): string {
+  return acpAgentFor(id)?.name ?? AI_PROVIDERS.find((provider) => provider.id === id)?.name ?? id
+}
+
 export function createChatSessionManager({
   isConfigured,
   isACPProvider,
@@ -355,6 +375,7 @@ export function createChatSessionManager({
   let chat: Chat<UIMessage> | null = null
   type ACPTransport = Awaited<ReturnType<CreateACPTransportFactory>>
   let acpTransportInstance: ACPTransport | null = null
+  let harnessTransportInstance: Pick<HarnessChatTransport, 'stop' | 'compact'> | null = null
   const closingACPTransports = new Set<ACPTransport>()
   let acpTransportClosePromise: Promise<void> = Promise.resolve()
   type ModelRuntimeHandle = { dispose: () => Promise<void> }
@@ -367,6 +388,7 @@ export function createChatSessionManager({
   const sessionRevision = ref(0)
   let pendingChatInitialization: {
     generation: number
+    conversationId?: string
     store: EditorStore
     promise: Promise<Chat<UIMessage> | null>
   } | null = null
@@ -609,7 +631,8 @@ export function createChatSessionManager({
 
   async function createActiveACPTransport(
     store: EditorStore,
-    diagnosticContext: AIDiagnosticContext = {}
+    diagnosticContext: AIDiagnosticContext = {},
+    agentSession?: AgentSessionLink
   ) {
     const generation = ++acpTransportGeneration
     const expectedProviderID = providerID.value
@@ -626,7 +649,7 @@ export function createChatSessionManager({
     }
     activeACPSessionBinding = sessionBinding
 
-    const requestedSessionId = sessionBinding?.sessionId ?? null
+    const requestedSessionId = resumeSessionId(agentSession, sessionBinding?.sessionId)
     acpSessionStatus.value = {
       state: 'connecting',
       sessionId: null,
@@ -648,6 +671,14 @@ export function createChatSessionManager({
             diagnosticContext
           ),
         initialSessionId: requestedSessionId ?? undefined,
+        resumeFallback: agentSession?.resume ? 'error' : 'new',
+        onSession:
+          agentSession &&
+          ((id) => {
+            const agent = acpAgentFor(expectedProviderID)
+            if (id === null) agentSession.record(null)
+            else if (agent) agentSession.record({ agent: agent.id, id })
+          }),
         onConfigOptionsChange: (options) => {
           if (generation === acpTransportGeneration) acpConfigOptions.value = [...options]
         },
@@ -752,12 +783,14 @@ export function createChatSessionManager({
           permissionMode: runtime.role.profile.harnessPermissionMode ?? 'allow-edits'
         },
         instructions: designSystemPromptFor('delegated'),
-        mcpServers: await buildPiMCPServers()
+        mcpServers: await buildPiMCPServers(),
+        skills: await harnessSkills()
       },
       apiKey
         ? { OPENPENCIL_HARNESS_API_KEY: apiKey }
         : { OPENPENCIL_HARNESS_AGENT_DIR: account?.agentDir ?? '' }
     )
+    harnessTransportInstance = harnessTransport
     return {
       transport: new VisualReferenceChatTransport({
         transport: harnessTransport,
@@ -766,7 +799,10 @@ export function createChatSessionManager({
         designSupportsVision: false,
         analyze: createVisionRoleAnalyzer()
       }) as ChatTransport<UIMessage>,
-      dispose: () => harnessTransport.stop()
+      dispose: () => {
+        if (harnessTransportInstance === harnessTransport) harnessTransportInstance = null
+        return harnessTransport.stop()
+      }
     }
   }
 
@@ -806,6 +842,7 @@ export function createChatSessionManager({
         providerOptions: runtime.providerOptions,
         diagnosticContext,
         recorder: runRecorder,
+        yieldWhen: hasSteeringMessage,
         thinkingLevel: () =>
           chatThinkingLevel.value === 'default'
             ? runtime.role.profile.thinkingLevel
@@ -835,6 +872,7 @@ export function createChatSessionManager({
     messages?: UIMessage[],
     diagnosticContext: AIDiagnosticContext = {}
   ): Chat<UIMessage> {
+    const chatProviderID = providerID.value
     const createdChat = new Chat<UIMessage>({
       transport: {
         sendMessages: (options) => {
@@ -853,7 +891,20 @@ export function createChatSessionManager({
       onError: (error) => {
         const reportedError = activeProviderError ?? error
         activeProviderError = null
-        failure.value = classifyAIChatError(reportedError)
+        const classified = classifyAIChatError(reportedError, {
+          signInOnly: AI_PROVIDERS.some(
+            (provider) => provider.id === chatProviderID && provider.signInOnly
+          )
+        })
+        const refusal =
+          chatProviderID === OPENPENCIL_AI_PROVIDER ? cloudCreditRefusal(reportedError) : null
+        failure.value = refusal
+          ? {
+              ...classified,
+              reason: 'cloud-credits-exhausted',
+              resetsAt: refusal.resetsAt ?? undefined
+            }
+          : classified
         recordChatFailed(
           {
             errorName: reportedError instanceof Error ? reportedError.name : 'unknown'
@@ -892,6 +943,8 @@ export function createChatSessionManager({
           restAgents(isACPProvider.value ? 'acp' : 'harness')
         if (isAbort || isDisconnect || isError)
           void settleEndedReply(createdChat, store, message.id, isAbort)
+        if (!isAbort && !isDisconnect)
+          void notifyReplyEnded(store, providerName(chatProviderID), isError ? null : message)
       }
     })
     return createdChat
@@ -901,7 +954,8 @@ export function createChatSessionManager({
     store: EditorStore,
     generation: number,
     initialMessages?: UIMessage[],
-    sessionId?: string
+    sessionId?: string,
+    agentSession?: AgentSessionLink
   ): Promise<Chat<UIMessage> | null> {
     await chatStopPromise
     await credentialsReady
@@ -918,7 +972,7 @@ export function createChatSessionManager({
     let pendingModelRuntime: Awaited<ReturnType<typeof createTransport>> | null = null
     if (isACPProvider.value) {
       await detachModelRuntime()
-      transport = await createActiveACPTransport(store, diagnosticContext)
+      transport = await createActiveACPTransport(store, diagnosticContext, agentSession)
     } else {
       await detachACPTransport()
       await detachModelRuntime()
@@ -951,7 +1005,8 @@ export function createChatSessionManager({
 
   function ensureChat(
     initialMessages?: UIMessage[],
-    sessionId?: string
+    sessionId?: string,
+    agentSession?: AgentSessionLink
   ): Promise<Chat<UIMessage> | null> {
     const store = getActiveEditorStore()
     observeDocumentSource(store)
@@ -964,7 +1019,11 @@ export function createChatSessionManager({
       return Promise.resolve(chat)
 
     const pending = pendingChatInitialization
-    if (pending && pending.generation === chatInitializationGeneration && pending.store === store) {
+    if (
+      pending?.generation === chatInitializationGeneration &&
+      pending.store === store &&
+      pending.conversationId === sessionId
+    ) {
       return pending.promise
     }
 
@@ -977,7 +1036,7 @@ export function createChatSessionManager({
     currentChatStore = null
 
     const generation = ++chatInitializationGeneration
-    const promise = initializeChat(store, generation, initialMessages, sessionId)
+    const promise = initializeChat(store, generation, initialMessages, sessionId, agentSession)
       .catch((error: unknown) => {
         if (generation !== chatInitializationGeneration) return ensureChat()
         throw error
@@ -985,7 +1044,7 @@ export function createChatSessionManager({
       .finally(() => {
         if (pendingChatInitialization?.promise === promise) pendingChatInitialization = null
       })
-    pendingChatInitialization = { generation, store, promise }
+    pendingChatInitialization = { generation, store, conversationId: sessionId, promise }
     return promise
   }
 
@@ -1475,6 +1534,11 @@ export function createChatSessionManager({
     }
   }
 
+  /** Asks the chat's agent to compact its own context; false when it has none to compact yet. */
+  async function compactAgent(instructions?: string): Promise<boolean> {
+    return (await harnessTransportInstance?.compact(instructions)) ?? false
+  }
+
   return {
     ensureChat,
     respondToToolApproval,
@@ -1491,6 +1555,7 @@ export function createChatSessionManager({
     refreshACPSessionHistory,
     restoreACPSession,
     setACPConfigOption,
+    compactAgent,
     failure,
     clearFailure
   }

@@ -90,7 +90,7 @@ function changeDynamicDefault(value: string, editOwner: SceneNode | undefined): 
 
 <template>
   <div class="flex flex-col gap-2" data-property="lowcode-select-options">
-    <label class="flex items-center gap-2 text-[10px] text-muted">
+    <label class="flex items-center gap-2 text-[0.625rem] text-muted">
       <AppCheckbox
         :model-value="multiple"
         :disabled="valueBound"
@@ -99,13 +99,15 @@ function changeDynamicDefault(value: string, editOwner: SceneNode | undefined): 
       />
       {{ panels.lowcodeSelectMultiple }}
     </label>
-    <p v-if="valueBound" class="text-[10px] text-muted">{{ panels.lowcodeSelectModeBoundHint }}</p>
-    <label class="text-[10px] text-muted">{{ panels.lowcodeInteractiveDefaultSelected }}</label>
+    <p v-if="valueBound" class="text-[0.625rem] text-muted">
+      {{ panels.lowcodeSelectModeBoundHint }}
+    </p>
+    <label class="text-[0.625rem] text-muted">{{ panels.lowcodeInteractiveDefaultSelected }}</label>
     <template v-if="multiple && !dynamic">
       <label
         v-for="option in options"
         :key="option.value"
-        class="flex items-center gap-2 text-[10px] text-muted"
+        class="flex items-center gap-2 text-[0.625rem] text-muted"
       >
         <AppCheckbox
           :model-value="values.includes(option.value)"
@@ -166,7 +168,7 @@ function changeDynamicDefault(value: string, editOwner: SceneNode | undefined): 
       :disabled="valueBound"
       @update:model-value="chooseDefault"
     />
-    <p v-if="valueBound" class="text-[10px] text-muted">
+    <p v-if="valueBound" class="text-[0.625rem] text-muted">
       {{ panels.lowcodeInteractiveRadioBoundHint }}
     </p>
     <AppAlert v-if="dynamic" tone="info" :heading="panels.lowcodeSelectDynamicHint" />
@@ -178,7 +180,7 @@ function changeDynamicDefault(value: string, editOwner: SceneNode | undefined): 
         data-property="lowcode-select-option"
       >
         <div class="flex items-center gap-1">
-          <span class="min-w-0 flex-1 text-[10px] text-muted">{{ index + 1 }}</span>
+          <span class="min-w-0 flex-1 text-[0.625rem] text-muted">{{ index + 1 }}</span>
           <AppButton
             variant="ghost"
             size="xs"
@@ -203,7 +205,7 @@ function changeDynamicDefault(value: string, editOwner: SceneNode | undefined): 
             ><icon-lucide-x class="size-3"
           /></AppButton>
         </div>
-        <label class="text-[10px] text-muted">{{ panels.lowcodeControlOptionLabel }}</label>
+        <label class="text-[0.625rem] text-muted">{{ panels.lowcodeControlOptionLabel }}</label>
         <InteractiveTextField
           :owner="owner"
           :reset-key="properties"
@@ -213,7 +215,7 @@ function changeDynamicDefault(value: string, editOwner: SceneNode | undefined): 
             (label, editOwner) => edit({ kind: 'update', index, patch: { label } }, editOwner)
           "
         />
-        <label class="text-[10px] text-muted">{{ panels.lowcodeSelectSubmitValue }}</label>
+        <label class="text-[0.625rem] text-muted">{{ panels.lowcodeSelectSubmitValue }}</label>
         <InteractiveTextField
           :owner="owner"
           :reset-key="properties"
@@ -223,7 +225,7 @@ function changeDynamicDefault(value: string, editOwner: SceneNode | undefined): 
             (value, editOwner) => edit({ kind: 'update', index, patch: { value } }, editOwner)
           "
         />
-        <label class="flex items-center gap-1 text-[10px] text-muted">
+        <label class="flex items-center gap-1 text-[0.625rem] text-muted">
           <AppCheckbox
             :model-value="option.disabled === true"
             :ariaLabel="`${panels.lowcodeControlDisabled} ${index + 1}`"

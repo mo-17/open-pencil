@@ -325,6 +325,7 @@ async function savePat(): Promise<void> {
   try {
     await inspector.saveCredential(personalAccessToken)
   } finally {
+    // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
     personalAccessToken = ''
     input.value = ''
   }
@@ -344,6 +345,7 @@ async function saveStagingWritePat(): Promise<void> {
   try {
     await stagingAuthority.saveCredential(personalAccessToken)
   } finally {
+    // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
     personalAccessToken = ''
     input.value = ''
   }
@@ -488,11 +490,13 @@ onScopeDispose(() => {
   >
     <div>
       <div class="flex items-center justify-between gap-2">
-        <label class="text-[11px] text-muted">{{ panels.lowcodeSupabaseSchemaInspector }}</label>
+        <label class="text-[0.6875rem] text-muted">{{
+          panels.lowcodeSupabaseSchemaInspector
+        }}</label>
         <span
           v-if="inspector.source.value"
           data-test-id="lowcode-supabase-schema-source"
-          class="rounded bg-hover px-1.5 py-0.5 text-[9px] uppercase text-muted"
+          class="rounded bg-hover px-1.5 py-0.5 text-[0.5625rem] uppercase text-muted"
         >
           {{
             inspector.source.value === 'cached'
@@ -501,12 +505,12 @@ onScopeDispose(() => {
           }}
         </span>
       </div>
-      <p class="mt-0.5 text-[10px] text-muted">
+      <p class="mt-0.5 text-[0.625rem] text-muted">
         {{ panels.lowcodeSupabaseSchemaInspectorDescription }}
       </p>
     </div>
 
-    <label for="supabase-management-pat" class="text-[10px] text-muted">
+    <label for="supabase-management-pat" class="text-[0.625rem] text-muted">
       {{ panels.lowcodeSupabaseSchemaPat }}
     </label>
     <div class="flex gap-1">
@@ -529,7 +533,7 @@ onScopeDispose(() => {
         type="button"
         data-test-id="lowcode-supabase-schema-pat-save"
         :disabled="stagingBusy"
-        class="rounded border border-border px-2 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+        class="rounded border border-border px-2 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
         @click="savePat"
       >
         {{ panels.lowcodeSupabaseSchemaSavePat }}
@@ -539,7 +543,7 @@ onScopeDispose(() => {
         type="button"
         data-test-id="lowcode-supabase-schema-pat-clear"
         :disabled="stagingBusy"
-        class="rounded px-2 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+        class="rounded px-2 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
         @click="clearPat"
       >
         {{ panels.lowcodeSupabaseSchemaClearPat }}
@@ -547,7 +551,7 @@ onScopeDispose(() => {
     </div>
     <p
       data-test-id="lowcode-supabase-schema-credential-status"
-      :class="['text-[10px]', inspector.credentialError.value ? 'text-error' : 'text-muted']"
+      :class="['text-[0.625rem]', inspector.credentialError.value ? 'text-error' : 'text-muted']"
     >
       {{
         inspector.credentialError.value
@@ -560,7 +564,7 @@ onScopeDispose(() => {
       type="button"
       data-test-id="lowcode-supabase-schema-inspect"
       :disabled="stagingBusy"
-      class="rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
+      class="rounded border border-border px-2 py-1 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
       @click="inspector.inspect"
     >
       {{
@@ -574,7 +578,7 @@ onScopeDispose(() => {
       v-if="inspectionMessage"
       data-test-id="lowcode-supabase-schema-message"
       :class="[
-        'rounded border px-2 py-1 text-[10px]',
+        'rounded border px-2 py-1 text-[0.625rem]',
         messageTone === 'error' && 'border-error/40 bg-error/10 text-error',
         messageTone === 'warning' && 'border-warning/40 bg-warning/10 text-warning',
         messageTone === 'muted' && 'border-border bg-input text-muted'
@@ -585,7 +589,7 @@ onScopeDispose(() => {
     <p
       v-if="copyFailed"
       data-test-id="lowcode-supabase-schema-copy-error"
-      class="text-[10px] text-error"
+      class="text-[0.625rem] text-error"
     >
       {{ panels.lowcodeSupabaseSchemaCopyFailed }}
     </p>
@@ -595,13 +599,13 @@ onScopeDispose(() => {
       data-test-id="lowcode-supabase-schema-catalog"
       class="flex flex-col gap-1"
     >
-      <p class="text-[10px] text-muted">
+      <p class="text-[0.625rem] text-muted">
         {{ inspector.catalog.value.tables.length }} {{ panels.lowcodeSupabaseSchemaTables }}
       </p>
       <p
         v-if="inspector.catalog.value.tables.length === 0"
         data-test-id="lowcode-supabase-schema-no-tables"
-        class="rounded border border-border bg-input px-2 py-1 text-[10px] text-muted"
+        class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-muted"
       >
         {{ panels.lowcodeSupabaseSchemaNoTables }}
       </p>
@@ -614,7 +618,7 @@ onScopeDispose(() => {
         <div class="flex items-center gap-1 px-1.5 py-1">
           <button
             type="button"
-            class="min-w-0 flex-1 truncate text-left font-mono text-[11px] text-surface"
+            class="min-w-0 flex-1 truncate text-left font-mono text-[0.6875rem] text-surface"
             :aria-expanded="expandedTables.has(table.name)"
             @click="toggleTable(table.name)"
           >
@@ -623,7 +627,7 @@ onScopeDispose(() => {
           <button
             type="button"
             :data-copy-table="table.name"
-            class="rounded px-1 text-[9px] text-muted hover:bg-hover hover:text-surface"
+            class="rounded px-1 text-[0.5625rem] text-muted hover:bg-hover hover:text-surface"
             @click="copyName(`table:${table.name}`, table.name)"
           >
             {{
@@ -635,7 +639,7 @@ onScopeDispose(() => {
         </div>
 
         <div v-if="expandedTables.has(table.name)" class="flex flex-col border-t border-border">
-          <p v-if="table.description" class="px-2 py-1 text-[10px] text-muted">
+          <p v-if="table.description" class="px-2 py-1 text-[0.625rem] text-muted">
             {{ table.description }}
           </p>
           <div
@@ -645,13 +649,13 @@ onScopeDispose(() => {
             class="border-t border-border px-2 py-1 first:border-t-0"
           >
             <div class="flex items-start gap-1">
-              <code class="min-w-0 flex-1 break-all text-[10px] text-surface">{{
+              <code class="min-w-0 flex-1 break-all text-[0.625rem] text-surface">{{
                 column.name
               }}</code>
               <button
                 type="button"
                 :data-copy-column="`${table.name}.${column.name}`"
-                class="shrink-0 rounded px-1 text-[9px] text-muted hover:bg-hover hover:text-surface"
+                class="shrink-0 rounded px-1 text-[0.5625rem] text-muted hover:bg-hover hover:text-surface"
                 @click="copyName(`column:${table.name}.${column.name}`, column.name)"
               >
                 {{
@@ -661,7 +665,7 @@ onScopeDispose(() => {
                 }}
               </button>
             </div>
-            <div class="mt-0.5 flex flex-wrap gap-1 text-[9px] text-muted">
+            <div class="mt-0.5 flex flex-wrap gap-1 text-[0.5625rem] text-muted">
               <span class="rounded bg-hover px-1 font-mono">{{ column.type }}</span>
               <span class="rounded bg-hover px-1">
                 {{
@@ -685,7 +689,7 @@ onScopeDispose(() => {
                 {{ panels.lowcodeSupabaseSchemaRelation }} → {{ relationLabel(relation) }}
               </span>
             </div>
-            <p v-if="column.description" class="mt-0.5 text-[9px] text-muted">
+            <p v-if="column.description" class="mt-0.5 text-[0.5625rem] text-muted">
               {{ column.description }}
             </p>
           </div>
@@ -698,17 +702,17 @@ onScopeDispose(() => {
       class="mt-1 flex flex-col gap-1.5 border-t border-border pt-2"
     >
       <div>
-        <label class="text-[11px] text-muted">{{ panels.lowcodeSupabaseBackendReview }}</label>
-        <p class="mt-0.5 text-[10px] text-muted">
+        <label class="text-[0.6875rem] text-muted">{{ panels.lowcodeSupabaseBackendReview }}</label>
+        <p class="mt-0.5 text-[0.625rem] text-muted">
           {{ panels.lowcodeSupabaseBackendReviewDescription }}
         </p>
-        <p class="mt-0.5 text-[10px] text-warning">
+        <p class="mt-0.5 text-[0.625rem] text-warning">
           {{ panels.lowcodeSupabaseBackendReviewOnly }}
         </p>
       </div>
 
       <div class="flex items-center justify-between gap-2">
-        <label class="text-[10px] text-muted">
+        <label class="text-[0.625rem] text-muted">
           {{ panels.lowcodeSupabaseBackendReviewTarget }}
         </label>
         <AppSelect
@@ -723,7 +727,7 @@ onScopeDispose(() => {
       <p
         v-if="!backendReviewAvailable"
         data-test-id="lowcode-supabase-backend-review-desktop-only"
-        class="rounded border border-border bg-input px-2 py-1 text-[10px] text-muted"
+        class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-muted"
       >
         {{ panels.lowcodeSupabaseBackendReviewDesktopOnly }}
       </p>
@@ -732,7 +736,7 @@ onScopeDispose(() => {
         class="rounded border border-border bg-input/60 p-2"
       >
         <div class="flex items-center justify-between gap-2">
-          <label class="text-[10px] text-muted">
+          <label class="text-[0.625rem] text-muted">
             {{ panels.lowcodeSupabaseBackendStagedPlanTitle }}
           </label>
           <button
@@ -740,17 +744,17 @@ onScopeDispose(() => {
             type="button"
             data-test-id="lowcode-supabase-backend-staged-plan-clear"
             :disabled="stagingBusy"
-            class="rounded px-1 text-[9px] text-muted hover:bg-hover disabled:opacity-50"
+            class="rounded px-1 text-[0.5625rem] text-muted hover:bg-hover disabled:opacity-50"
             @click="stagedMigrationPlan.clear"
           >
             {{ panels.lowcodeSupabaseBackendStagedPlanClear }}
           </button>
         </div>
-        <p class="mt-0.5 text-[9px] leading-relaxed text-muted">
+        <p class="mt-0.5 text-[0.5625rem] leading-relaxed text-muted">
           {{ panels.lowcodeSupabaseBackendStagedPlanDescription }}
         </p>
         <label
-          class="mt-1 block cursor-pointer rounded border border-border px-2 py-1 text-center text-[10px] text-muted hover:bg-hover hover:text-surface"
+          class="mt-1 block cursor-pointer rounded border border-border px-2 py-1 text-center text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
           :class="stagingBusy ? 'pointer-events-none opacity-50' : ''"
         >
           {{ panels.lowcodeSupabaseBackendStagedPlanChoose }}
@@ -767,7 +771,7 @@ onScopeDispose(() => {
         <dl
           v-if="stagedMigrationPlan.plan.value"
           data-test-id="lowcode-supabase-backend-staged-plan-summary"
-          class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[9px] text-muted"
+          class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[0.5625rem] text-muted"
         >
           <dt>{{ panels.lowcodeSupabaseBackendStagedPlanFile }}</dt>
           <dd class="min-w-0 break-all font-mono text-surface">
@@ -786,14 +790,14 @@ onScopeDispose(() => {
         </dl>
         <p
           v-if="stagedMigrationPlan.plan.value?.requiresHumanApproval"
-          class="mt-1 text-[9px] text-error"
+          class="mt-1 text-[0.5625rem] text-error"
         >
           {{ panels.lowcodeSupabaseBackendStagedPlanApprovalRequired }}
         </p>
         <p
           v-if="stagedPlanErrorMessage"
           data-test-id="lowcode-supabase-backend-staged-plan-error"
-          class="mt-1 text-[9px] text-error"
+          class="mt-1 text-[0.5625rem] text-error"
         >
           {{ stagedPlanErrorMessage }}
         </p>
@@ -804,7 +808,7 @@ onScopeDispose(() => {
         :disabled="
           !backendReviewAvailable || stagingBusy || stagingRelease.state.value === 'outcome-unknown'
         "
-        class="rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
+        class="rounded border border-border px-2 py-1 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
         @click="runBackendReview"
       >
         {{
@@ -817,7 +821,7 @@ onScopeDispose(() => {
       <p
         v-if="backendReviewErrorMessage"
         data-test-id="lowcode-supabase-backend-review-error"
-        class="rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+        class="rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
       >
         {{ backendReviewErrorMessage }}
       </p>
@@ -830,7 +834,7 @@ onScopeDispose(() => {
         <div class="flex items-center justify-between gap-2">
           <span
             :class="[
-              'text-[10px]',
+              'text-[0.625rem]',
               backendReview.result.value.reviewReady ? 'text-success' : 'text-warning'
             ]"
           >
@@ -840,12 +844,12 @@ onScopeDispose(() => {
                 : panels.lowcodeSupabaseBackendReviewBlocked
             }}
           </span>
-          <span class="text-[9px] uppercase text-muted">staging</span>
+          <span class="text-[0.5625rem] uppercase text-muted">staging</span>
         </div>
-        <p class="text-[10px] text-warning">
+        <p class="text-[0.625rem] text-warning">
           {{ panels.lowcodeSupabaseBackendReviewApplyUnavailable }}
         </p>
-        <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[9px] text-muted">
+        <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[0.5625rem] text-muted">
           <dt>{{ panels.lowcodeSupabaseBackendReviewTarget }}</dt>
           <dd class="text-surface capitalize">
             {{ backendReview.result.value.artifact.manifest.target }}
@@ -865,10 +869,10 @@ onScopeDispose(() => {
           </dd>
         </dl>
         <div v-if="backendReview.result.value.blockerCount > 0">
-          <p class="text-[10px] text-warning">
+          <p class="text-[0.625rem] text-warning">
             {{ panels.lowcodeSupabaseBackendReviewBlockers }}
           </p>
-          <ul class="mt-0.5 flex list-disc flex-col gap-0.5 pl-4 text-[9px] text-muted">
+          <ul class="mt-0.5 flex list-disc flex-col gap-0.5 pl-4 text-[0.5625rem] text-muted">
             <li
               v-for="blocker in backendReview.result.value.artifact.inspectedReview.manifest
                 .blockers"
@@ -879,14 +883,14 @@ onScopeDispose(() => {
           </ul>
         </div>
         <details>
-          <summary class="cursor-pointer text-[10px] text-muted">
+          <summary class="cursor-pointer text-[0.625rem] text-muted">
             {{ panels.lowcodeSupabaseBackendReviewSql }}
           </summary>
           <div class="mt-1 flex justify-end">
             <button
               type="button"
               data-test-id="lowcode-supabase-backend-review-copy-sql"
-              class="rounded border border-border px-2 py-0.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+              class="rounded border border-border px-2 py-0.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
               @click="copyReviewSql"
             >
               {{
@@ -899,13 +903,13 @@ onScopeDispose(() => {
           <p
             v-if="reviewSqlCopyState === 'error'"
             data-test-id="lowcode-supabase-backend-review-copy-error"
-            class="mt-1 text-[10px] text-error"
+            class="mt-1 text-[0.625rem] text-error"
           >
             {{ panels.lowcodeSupabaseBackendReviewCopyFailed }}
           </p>
           <pre
             data-test-id="lowcode-supabase-backend-review-sql"
-            class="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded border border-border bg-panel p-1.5 font-mono text-[9px] text-surface"
+            class="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded border border-border bg-panel p-1.5 font-mono text-[0.5625rem] text-surface"
             >{{ backendReview.result.value.artifact.inspectedReview.sql }}</pre>
         </details>
         <SupabaseSourceMigrationExport
@@ -925,20 +929,20 @@ onScopeDispose(() => {
     >
       <div>
         <div class="flex items-center justify-between gap-2">
-          <label class="text-[11px] text-muted">
+          <label class="text-[0.6875rem] text-muted">
             {{ panels.lowcodeSupabaseBackendStagingTitle }}
           </label>
-          <span class="rounded bg-warning/10 px-1.5 py-0.5 text-[9px] uppercase text-warning">
+          <span class="rounded bg-warning/10 px-1.5 py-0.5 text-[0.5625rem] uppercase text-warning">
             {{ panels.lowcodeSupabaseBackendStagingBadge }}
           </span>
         </div>
-        <p class="mt-0.5 text-[10px] text-muted">
+        <p class="mt-0.5 text-[0.625rem] text-muted">
           {{ panels.lowcodeSupabaseBackendStagingDescription }}
         </p>
-        <p class="mt-0.5 text-[10px] text-warning">
+        <p class="mt-0.5 text-[0.625rem] text-warning">
           {{ panels.lowcodeSupabaseBackendStagingProductionBlocked }}
         </p>
-        <p class="mt-0.5 text-[10px] text-warning">
+        <p class="mt-0.5 text-[0.625rem] text-warning">
           {{ panels.lowcodeSupabaseBackendStagingRlsManual }}
         </p>
       </div>
@@ -946,16 +950,16 @@ onScopeDispose(() => {
       <p
         v-if="!backendReviewAvailable"
         data-test-id="lowcode-supabase-backend-staging-desktop-only"
-        class="rounded border border-border bg-input px-2 py-1 text-[10px] text-muted"
+        class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-muted"
       >
         {{ panels.lowcodeSupabaseBackendStagingDesktopOnly }}
       </p>
 
       <template v-if="backendReview.result.value">
-        <label for="supabase-management-write-pat" class="text-[10px] text-muted">
+        <label for="supabase-management-write-pat" class="text-[0.625rem] text-muted">
           {{ panels.lowcodeSupabaseBackendStagingWriteCredential }}
         </label>
-        <p class="text-[10px] text-warning">
+        <p class="text-[0.625rem] text-warning">
           {{ panels.lowcodeSupabaseBackendStagingWriteCredentialIndependent }}
         </p>
         <div class="flex gap-1">
@@ -979,7 +983,7 @@ onScopeDispose(() => {
             type="button"
             data-test-id="lowcode-supabase-backend-staging-write-pat-save"
             :disabled="stagingBusy"
-            class="rounded border border-border px-2 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+            class="rounded border border-border px-2 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
             @click="saveStagingWritePat"
           >
             {{ panels.lowcodeSupabaseBackendStagingSaveWriteCredential }}
@@ -989,7 +993,7 @@ onScopeDispose(() => {
             type="button"
             data-test-id="lowcode-supabase-backend-staging-write-pat-clear"
             :disabled="stagingBusy"
-            class="rounded px-2 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+            class="rounded px-2 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
             @click="clearStagingWritePat"
           >
             {{ panels.lowcodeSupabaseBackendStagingClearWriteCredential }}
@@ -998,7 +1002,7 @@ onScopeDispose(() => {
         <p
           data-test-id="lowcode-supabase-backend-staging-write-credential-status"
           :class="[
-            'text-[10px]',
+            'text-[0.625rem]',
             stagingAuthority.credentialError.value ? 'text-error' : 'text-muted'
           ]"
         >
@@ -1009,13 +1013,13 @@ onScopeDispose(() => {
           }}
         </p>
 
-        <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[9px] text-muted">
+        <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[0.5625rem] text-muted">
           <dt>{{ panels.lowcodeSupabaseBackendStagingExpectedTarget }}</dt>
           <dd class="min-w-0 break-all font-mono text-surface">
             {{ backendReview.result.value.projectRef }} / {{ backendReview.result.value.accountId }}
           </dd>
         </dl>
-        <label for="supabase-staging-project-confirmation" class="text-[10px] text-muted">
+        <label for="supabase-staging-project-confirmation" class="text-[0.625rem] text-muted">
           {{ panels.lowcodeSupabaseBackendStagingProjectConfirmation }}
         </label>
         <input
@@ -1029,7 +1033,7 @@ onScopeDispose(() => {
           :placeholder="backendReview.result.value.projectRef"
           class="w-full rounded border border-border bg-input px-2 py-1 font-mono text-xs text-surface outline-none focus:border-accent disabled:opacity-50"
         />
-        <label class="flex items-start gap-1.5 text-[10px] text-muted">
+        <label class="flex items-start gap-1.5 text-[0.625rem] text-muted">
           <input
             v-model="stagingIndependentConfirmed"
             type="checkbox"
@@ -1044,7 +1048,7 @@ onScopeDispose(() => {
             type="button"
             data-test-id="lowcode-supabase-backend-staging-bind-target"
             :disabled="!stagingCanBind"
-            class="flex-1 rounded border border-border px-2 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
+            class="flex-1 rounded border border-border px-2 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
             @click="bindStagingTarget"
           >
             {{ panels.lowcodeSupabaseBackendStagingBindTarget }}
@@ -1054,7 +1058,7 @@ onScopeDispose(() => {
             type="button"
             data-test-id="lowcode-supabase-backend-staging-clear-target"
             :disabled="stagingBusy"
-            class="rounded px-2 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+            class="rounded px-2 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
             @click="clearStagingTarget"
           >
             {{ panels.lowcodeSupabaseBackendStagingClearTarget }}
@@ -1062,7 +1066,7 @@ onScopeDispose(() => {
         </div>
         <p
           data-test-id="lowcode-supabase-backend-staging-target-status"
-          :class="['text-[10px]', stagingTargetMatches ? 'text-success' : 'text-warning']"
+          :class="['text-[0.625rem]', stagingTargetMatches ? 'text-success' : 'text-warning']"
         >
           {{ stagingTargetStatusLabel }}
         </p>
@@ -1071,7 +1075,7 @@ onScopeDispose(() => {
           type="button"
           data-test-id="lowcode-supabase-backend-staging-apply"
           :disabled="!stagingCanApply"
-          class="rounded border border-warning/50 px-2 py-1 text-[11px] text-warning hover:bg-warning/10 disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded border border-warning/50 px-2 py-1 text-[0.6875rem] text-warning hover:bg-warning/10 disabled:cursor-not-allowed disabled:opacity-50"
           @click="runStagingRelease"
         >
           {{
@@ -1085,7 +1089,7 @@ onScopeDispose(() => {
       <dl
         v-if="stagingRelease.target.value"
         data-test-id="lowcode-supabase-backend-staging-operation-target"
-        class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[9px] text-muted"
+        class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[0.5625rem] text-muted"
       >
         <dt>{{ panels.lowcodeSupabaseBackendStagingExpectedTarget }}</dt>
         <dd class="min-w-0 break-all font-mono text-surface">
@@ -1095,14 +1099,14 @@ onScopeDispose(() => {
       <p
         v-if="stagingRelease.state.value === 'loading'"
         data-test-id="lowcode-supabase-backend-staging-settling"
-        class="text-[10px] text-warning"
+        class="text-[0.625rem] text-warning"
       >
         {{ panels.lowcodeSupabaseBackendStagingApplying }}
       </p>
       <p
         v-if="stagingRelease.state.value === 'outcome-unknown'"
         data-test-id="lowcode-supabase-backend-staging-no-retry"
-        class="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[10px] text-warning"
+        class="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[0.625rem] text-warning"
       >
         {{ panels.lowcodeSupabaseBackendStagingNoRetry }}
       </p>
@@ -1110,7 +1114,7 @@ onScopeDispose(() => {
       <p
         v-if="stagingReleaseErrorMessage"
         data-test-id="lowcode-supabase-backend-staging-error"
-        class="rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+        class="rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
       >
         {{ stagingReleaseErrorMessage }}
       </p>
@@ -1122,16 +1126,16 @@ onScopeDispose(() => {
       >
         <p
           :class="[
-            'text-[10px]',
+            'text-[0.625rem]',
             stagingRelease.result.value.outcome === 'succeeded' ? 'text-success' : 'text-warning'
           ]"
         >
           {{ stagingOutcomeLabel }}
         </p>
-        <p class="text-[10px] text-warning">
+        <p class="text-[0.625rem] text-warning">
           {{ panels.lowcodeSupabaseBackendStagingProductionBlocked }}
         </p>
-        <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[9px] text-muted">
+        <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[0.5625rem] text-muted">
           <dt>{{ panels.lowcodeSupabaseBackendStagingReceiptId }}</dt>
           <dd class="min-w-0 break-all font-mono text-surface">
             {{ stagingRelease.result.value.receipt.receiptId }}
@@ -1155,10 +1159,10 @@ onScopeDispose(() => {
           </template>
         </dl>
         <div>
-          <p class="text-[10px] text-muted">
+          <p class="text-[0.625rem] text-muted">
             {{ panels.lowcodeSupabaseBackendStagingVerificationGates }}
           </p>
-          <ul class="mt-0.5 flex flex-col gap-0.5 text-[9px] text-muted">
+          <ul class="mt-0.5 flex flex-col gap-0.5 text-[0.5625rem] text-muted">
             <li
               v-for="gate in stagingRelease.result.value.receipt.gates"
               :key="gate.gate"

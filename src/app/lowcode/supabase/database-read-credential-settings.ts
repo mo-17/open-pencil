@@ -174,6 +174,7 @@ export function createSupabaseDatabaseReadCredentialSettingsController(
       } catch (error) {
         update({ error: errorMessage(error) })
       } finally {
+        // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
         passwordForBridge = ''
         finish()
       }

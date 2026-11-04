@@ -590,7 +590,7 @@ test('width can create, bind, and detach a number variable', async () => {
   await editor.page.getByRole('button', { name: 'Create', exact: true }).click()
   await editor.canvas.waitForRender()
 
-  await expect(widthField.getByText('Card/width')).toBeVisible()
+  await expect(widthField).toHaveAttribute('data-bound')
   const boundVariable = await editor.page.evaluate(() => {
     if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
@@ -610,7 +610,7 @@ test('width can create, bind, and detach a number variable', async () => {
   await widthInput.press('Enter')
   await editor.canvas.waitForRender()
 
-  await expect(widthField.getByText('Card/width')).toHaveCount(0)
+  await expect(widthField).not.toHaveAttribute('data-bound')
   const directWidth = await editor.page.evaluate(() => {
     if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
@@ -634,7 +634,7 @@ test('bound NumberField detach edit is one undo step', async () => {
   await editor.page.getByPlaceholder('Variable name').fill('Radius/default')
   await editor.page.getByRole('button', { name: 'Create', exact: true }).click()
   await editor.canvas.waitForRender()
-  await expect(field.getByText('Radius/default')).toBeVisible()
+  await expect(field).toHaveAttribute('data-bound')
 
   const readState = () =>
     editor.page.evaluate(() => {

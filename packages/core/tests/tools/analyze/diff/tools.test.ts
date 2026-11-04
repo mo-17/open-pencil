@@ -1,15 +1,18 @@
-import { describe, expect, test } from 'bun:test'
+import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { expectDefined, getNodeOrThrow } from '#core-tests/helpers/assert'
+import { registerTestFont } from '#core-tests/helpers/figma-api'
 
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { ALL_TOOLS, diffDocuments } from '@open-pencil/core/tools'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
+beforeAll(() => registerTestFont())
+
 const WHITE: Color = { r: 1, g: 1, b: 1, a: 1 }
 
-type DiffResult = { diff?: string | null; error?: string; message?: string }
+type DiffResult = { diff?: string | null; message?: string; error?: string }
 type ApplyResult = {
   error?: string
   applied?: number
@@ -240,7 +243,7 @@ describe('diff_show', () => {
 
   test.each([
     ['w={', 'Invalid JSX attributes'],
-    ['opacity={half}', 'expression type Identifier is not allowed']
+    ['opacity={half}', 'identifier must name a declared value']
   ])('rejects %p', async (attributes, error) => {
     const { figma, card } = setup()
     const shown = await run<DiffResult>(figma, 'diff_show', {

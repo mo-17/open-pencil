@@ -9,8 +9,8 @@ import {
   createDataGridModuleFrameOverrides,
   DATA_GRID_MODULE_DEFAULT_CONFIG
 } from '#core/plugins/data-grid'
-import { fontManager } from '#core/text/fonts'
-import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements'
+import { fontManager } from '#core/text/font/manager'
+import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { expectDefined } from '#tests/helpers/assert'
@@ -88,16 +88,16 @@ test('real CanvasKit shapes Chinese and mixed DataGrid labels using the existing
   const ck = await initCanvasKit()
   const provider = ck.TypefaceFontProvider.Make()
   fontManager.attachProvider(ck, provider)
-  const inter = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+  const inter = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   const noto = await Bun.file(repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')).arrayBuffer()
   const previousFallbacks = [...fontManager.getCJKFallbackFamilies()]
-  fontManager.markLoaded('Inter', 'Regular', inter)
-  fontManager.markLoaded('Noto Sans SC', 'Regular', noto)
+  await fontManager.markLoaded('Inter', 'Regular', inter)
+  await fontManager.markLoaded('Noto Sans SC', 'Regular', noto)
   fontManager.setCJKFallbackFamily('Noto Sans SC')
   const surface = expectDefined(ck.MakeSurface(460, 270), 'DataGrid font surface')
   const renderer = new SkiaRenderer(ck, surface)
   const typeface = expectDefined(ck.Typeface.MakeFreeTypeFaceFromData(inter), 'DataGrid Inter')
-  renderer.labelFont = new ck.Font(typeface, 11)
+  renderer.chromeFonts.label = new ck.Font(typeface, 11)
   renderer.fontProvider = provider
   renderer.fontsLoaded = true
   const canvas = surface.getCanvas()
@@ -131,7 +131,7 @@ test('real CanvasKit shapes Chinese and mixed DataGrid labels using the existing
     }
   }
   try {
-    expect(Array.from(renderer.labelFont.getGlyphIDs('名称中文'))).toContain(0)
+    expect(Array.from(renderer.chromeFonts.label.getGlyphIDs('名称中文'))).toContain(0)
     canvas.clear(ck.WHITE)
     canvas.save()
     canvas.translate(20, 20)
@@ -166,8 +166,8 @@ test('real CanvasKit shapes Chinese and mixed DataGrid labels using the existing
     expect(shaped.every(({ missing }) => missing.length === 0)).toBe(true)
     expect(shaped.find(({ text }) => text === '中文 Alpha')?.fontSize).toBe(20)
     expect(shaped.at(-1)?.fontSize).toBe(12)
-    expect(renderer.labelFont.getSize()).toBe(11)
-    expect(renderer.pendingFontNodes.size).toBe(0)
+    expect(renderer.chromeFonts.label.getSize()).toBe(11)
+    expect(renderer.textFonts.pending.size).toBe(0)
     expect(node.childIds).toEqual([])
     const direct = pixels()
     const { index } = RenderChunkIndex.build(graph, graph.getPages()[0].id)
@@ -198,7 +198,7 @@ test('real CanvasKit shapes Chinese and mixed DataGrid labels using the existing
     canvas.restore()
     expect(shaped.some(({ fontSize }) => fontSize === 32)).toBe(true)
     expect(pixels()).not.toEqual(direct)
-    expect(renderer.labelFont.getSize()).toBe(11)
+    expect(renderer.chromeFonts.label.getSize()).toBe(11)
   } finally {
     draw.mockRestore()
     build.mockRestore()

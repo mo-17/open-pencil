@@ -315,6 +315,33 @@
       ],
       "#lowcode-tests/*": [
         "./packages/lowcode/tests/*"
+      ],
+      "#drawio/*": [
+        "./packages/drawio/src/*"
+      ],
+      "@open-pencil/drawio": [
+        "./packages/drawio/src/index.ts"
+      ],
+      "#mermaid/*": [
+        "./packages/mermaid/src/*"
+      ],
+      "@open-pencil/mermaid": [
+        "./packages/mermaid/src/index.ts"
+      ],
+      "#oxlint-plugin/*": [
+        "./packages/oxlint-plugin/src/*"
+      ],
+      "#oxlint-plugin-tests/*": [
+        "./packages/oxlint-plugin/tests/*"
+      ],
+      "/@id/@open-pencil/scene-graph/module": [
+        "./packages/scene-graph/src/module.ts"
+      ],
+      "/@id/@open-pencil/vue/canvas/surface": [
+        "./packages/vue/src/canvas/surface/index.ts"
+      ],
+      "/@id/@open-pencil/core/text": [
+        "./packages/core/src/text/index.ts"
       ]
     },
     "types": [
@@ -330,7 +357,8 @@
     "packages/dom-css/src/postcss-value-parser.d.ts",
     "packages/design-jsx/src/global.d.ts",
     "tests/**/*.ts",
-    "packages/*/tests/**/*.ts"
+    "packages/*/tests/**/*.ts",
+    "packages/*/tests/**/*.tsx"
   ],
   "exclude": [
     "tests/e2e/native/**",

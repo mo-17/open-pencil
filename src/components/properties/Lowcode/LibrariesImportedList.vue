@@ -29,17 +29,17 @@ const {
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <p class="truncate text-xs font-medium text-surface">{{ row.componentKey }}</p>
-          <p class="truncate text-[10px] text-muted">{{ row.libraryName }}</p>
+          <p class="truncate text-[0.625rem] text-muted">{{ row.libraryName }}</p>
         </div>
         <span
           data-test-id="lowcode-library-status"
-          class="shrink-0 text-[10px]"
+          class="shrink-0 text-[0.625rem]"
           :class="statusClass(row.status)"
         >
           {{ statusLabel(row.status) }}
         </span>
       </div>
-      <dl class="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-1 gap-y-0.5 text-[10px]">
+      <dl class="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-1 gap-y-0.5 text-[0.625rem]">
         <dt class="text-muted">{{ panels.lowcodeLibrariesCurrent }}</dt>
         <dd class="truncate text-surface">
           {{ row.currentVersion ?? panels.lowcodeLibrariesMissing }}
@@ -56,7 +56,7 @@ const {
           v-if="manifestSourceURL(row.libraryId)"
           type="button"
           data-test-id="lowcode-library-check"
-          class="rounded px-2 py-1 text-left text-[11px] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
+          class="rounded px-2 py-1 text-left text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
           :disabled="isMutationBusy"
           :aria-label="panels.lowcodeLibrariesCheckAria({ libraryName: row.libraryName })"
           @click="checkLibrary(row.libraryId)"
@@ -71,7 +71,7 @@ const {
         <button
           type="button"
           data-test-id="lowcode-library-accept"
-          class="rounded px-2 py-1 text-left text-[11px] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
+          class="rounded px-2 py-1 text-left text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
           :disabled="!canAccept(row)"
           :aria-label="panels.lowcodeLibrariesAcceptUpdateAria({ componentKey: row.componentKey })"
           @click="acceptUpdate(row.componentKey)"

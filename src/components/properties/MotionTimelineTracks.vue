@@ -187,10 +187,10 @@ function selectKeyframeFromClick(
 <template>
   <div class="mb-2 flex items-center justify-between gap-2">
     <div class="flex min-w-0 items-center gap-1.5">
-      <div class="text-[11px] font-medium text-surface">{{ panels.motionTimeline }}</div>
+      <div class="text-[0.6875rem] font-medium text-surface">{{ panels.motionTimeline }}</div>
       <span
         v-if="hasInfiniteTrack"
-        class="rounded bg-input px-1 text-[9px] text-muted"
+        class="rounded bg-input px-1 text-[0.5625rem] text-muted"
         :aria-label="panels.motionInfinite"
       >
         ∞ · 1×
@@ -243,7 +243,7 @@ function selectKeyframeFromClick(
     >
       <button
         type="button"
-        class="h-6 w-[72px] shrink-0 truncate rounded px-1.5 text-left text-[10px]"
+        class="h-6 w-[4.5rem] shrink-0 truncate rounded px-1.5 text-left text-[0.625rem]"
         :class="
           track.id === selectedTrackId
             ? 'bg-accent/15 text-surface'
@@ -279,7 +279,7 @@ function selectKeyframeFromClick(
             v-for="(time, occurrenceIndex) in motionKeyframeTimes(track, keyframe)"
             :key="`${track.id}-${keyframeIndex}-${occurrenceIndex}`"
             type="button"
-            class="absolute top-1/2 z-20 size-2.5 touch-none -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] border"
+            class="absolute top-1/2 z-20 size-2.5 touch-none -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[0.0625rem] border"
             :class="[
               track.id === selectedTrackId && keyframeIndex === selectedKeyframeIndex
                 ? 'border-accent bg-accent'
@@ -319,13 +319,13 @@ function selectKeyframeFromClick(
       @input="onPlayheadInput"
       @keydown.stop
     />
-    <span class="w-[66px] text-right text-[10px] tabular-nums text-muted">
+    <span class="w-[4.125rem] text-right text-[0.625rem] tabular-nums text-muted">
       {{ Math.round(playheadMs) }} / {{ Math.round(timelineDuration) }} ms
     </span>
   </div>
 
   <label
-    class="mt-1.5 flex items-center gap-1.5 text-[10px] text-muted"
+    class="mt-1.5 flex items-center gap-1.5 text-[0.625rem] text-muted"
     data-test-id="motion-auto-keyframe"
   >
     <input
@@ -341,7 +341,7 @@ function selectKeyframeFromClick(
   <div class="mt-2 flex gap-1.5">
     <button
       type="button"
-      class="h-7 flex-1 rounded border border-border bg-input px-2 text-[10px] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+      class="h-7 flex-1 rounded border border-border bg-input px-2 text-[0.625rem] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
       :disabled="!canAddKeyframe"
       data-test-id="motion-add-keyframe"
       @click="emit('addKeyframe')"
@@ -351,7 +351,7 @@ function selectKeyframeFromClick(
     </button>
     <button
       type="button"
-      class="h-7 flex-1 rounded border border-border bg-input px-2 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
+      class="h-7 flex-1 rounded border border-border bg-input px-2 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
       :disabled="!canRemoveKeyframe"
       data-test-id="motion-remove-keyframe"
       @click="emit('removeKeyframe')"

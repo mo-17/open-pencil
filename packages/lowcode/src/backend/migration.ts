@@ -114,7 +114,7 @@ type MigrationOperationInput = MigrationOperation extends infer Operation
   : never
 
 function emitOperation(operations: MigrationOperation[], operation: MigrationOperationInput): void {
-  operations.push({ id: nextOperationId(operations.length), ...operation } as MigrationOperation)
+  operations.push({ id: nextOperationId(operations.length), ...operation })
 }
 
 function diffNamedEntries<T extends { id: string }>(

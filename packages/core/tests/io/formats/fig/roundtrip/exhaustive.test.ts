@@ -8,11 +8,11 @@ import { heavy } from '#core-tests/helpers/test-utils'
 import { unzipSync } from 'fflate'
 
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
-import { pngSize } from '@open-pencil/fig'
 import { isZstdCompressed } from '@open-pencil/kiwi/fig'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { parseFigKiwiChunks } from '@open-pencil/kiwi/fig/container'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { imageSize } from '@open-pencil/scene-graph/images'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import { releaseFigPopulationWorker } from '#core/kiwi/fig/population/client'
@@ -80,7 +80,7 @@ function buildPathMap(graph: SceneGraph): Map<string, SceneNode> {
 /** `SceneNode` has no index signature; the generic comparison reads its fields by name. */
 const nodeFields = (node: SceneNode): Map<string, unknown> => new Map(Object.entries(node))
 
-// oxlint-disable-next-line eslint(complexity)
+// oxlint-disable-next-line complexity
 function deepCompare(
   a: unknown,
   b: unknown,
@@ -315,7 +315,7 @@ function compareRawNodeFields(
   if (errors.length > 0) throw new Error(`${label} rawNodeFields:\n${summarize(errors)}`)
 }
 
-// oxlint-disable-next-line eslint(complexity)
+// oxlint-disable-next-line complexity
 function deepCompareRaw(
   a: unknown,
   b: unknown,
@@ -532,7 +532,7 @@ function verifyFixture(spec: FixtureSpec): void {
       await g0Ready
       const thumb = g0Zip['thumbnail.png']
       expect(thumb.byteLength).toBe(spec.thumbnailSize)
-      expect(pngSize(thumb)).toEqual({ width: spec.thumbnailWidth, height: spec.thumbnailHeight })
+      expect(imageSize(thumb)).toEqual({ width: spec.thumbnailWidth, height: spec.thumbnailHeight })
     })
 
     test('original fig-kiwi container', async () => {

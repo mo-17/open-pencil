@@ -24,7 +24,7 @@ function runtimeExports(exports: WebAssembly.Exports): WasmAbiExports {
     typeof exports.openpencil_dealloc !== 'function' ||
     typeof exports.openpencil_compute !== 'function'
   ) {
-    throw new Error(
+    throw new TypeError(
       'WASM runtime must export memory, openpencil_alloc, openpencil_dealloc, and openpencil_compute'
     )
   }

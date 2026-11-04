@@ -1,6 +1,7 @@
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { normalizeFontFamily, weightToStyle } from '@open-pencil/scene-graph/font-style'
+import { normalizeFontFamily, standardStyleName } from '@open-pencil/scene-graph/font-style'
+import { lineHeightPixels } from '@open-pencil/scene-graph/text'
 
 import { bytesToHex } from '../bytes'
 import type { FigNodeChangeExportRuntime } from '../export/runtime'
@@ -32,7 +33,7 @@ function generatedGlyphMetrics(
   return (
     runtime.getGlyphOutlineMetrics?.(
       node.fontFamily,
-      weightToStyle(node.fontWeight, node.italic),
+      standardStyleName(node.fontWeight, node.italic),
       node.text,
       node.fontSize
     ) ?? []
@@ -69,10 +70,11 @@ export function buildLegacyDerivedTextData(
 ): NodeChange['derivedTextData'] {
   const fontMeta = buildDerivedTextFontMetaData(node, digestMap, runtime)
 
-  const lineHeight = node.lineHeight ?? Math.ceil(node.fontSize * 1.2)
+  const lineHeight =
+    lineHeightPixels(node.lineHeight, node.fontSize) ?? Math.ceil(node.fontSize * 1.2)
   const verticalMetrics = runtime.getFontVerticalMetrics?.(
     normalizeFontFamily(node.fontFamily),
-    weightToStyle(node.fontWeight, node.italic),
+    standardStyleName(node.fontWeight, node.italic),
     node.fontSize
   )
   const baselineWithinLine = generatedBaselineWithinLine(lineHeight, verticalMetrics)

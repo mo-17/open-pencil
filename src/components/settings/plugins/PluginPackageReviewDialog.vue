@@ -64,7 +64,7 @@ function catalogAuthorizationCurrent(): boolean {
         </AlertDialogTitle>
         <AppBadge tone="warning">{{ dialogs.pluginTrustPublisher }}</AppBadge>
       </div>
-      <AlertDialogDescription class="mt-1 text-[11px] leading-4 text-muted">
+      <AlertDialogDescription class="mt-1 text-[0.6875rem] leading-4 text-muted">
         {{
           action === 'install'
             ? dialogs.pluginPackageReviewInstallDescription
@@ -81,7 +81,7 @@ function catalogAuthorizationCurrent(): boolean {
     >
       <section
         v-if="currentAuthority"
-        class="rounded border border-border bg-input/20 p-2.5 text-[10px]"
+        class="rounded border border-border bg-input/20 p-2.5 text-[0.625rem]"
         data-test-id="plugin-package-review-current"
       >
         <h3 class="font-medium text-surface">{{ dialogs.pluginPackageReviewCurrent }}</h3>
@@ -97,7 +97,7 @@ function catalogAuthorizationCurrent(): boolean {
       </section>
 
       <section
-        class="rounded border border-border bg-panel p-2.5 text-[10px]"
+        class="rounded border border-border bg-panel p-2.5 text-[0.625rem]"
         data-test-id="plugin-package-review-candidate"
       >
         <h3 class="font-medium text-surface">{{ dialogs.pluginPackageReviewCandidate }}</h3>
@@ -127,7 +127,7 @@ function catalogAuthorizationCurrent(): boolean {
       </section>
 
       <section
-        class="rounded border border-border bg-input/20 p-2.5 text-[10px]"
+        class="rounded border border-border bg-input/20 p-2.5 text-[0.625rem]"
         data-test-id="plugin-package-review-catalog"
       >
         <div class="flex flex-wrap items-center gap-1.5">
@@ -166,7 +166,7 @@ function catalogAuthorizationCurrent(): boolean {
       </section>
 
       <section data-test-id="plugin-package-review-contracts">
-        <h3 class="mb-1.5 text-[10px] font-medium text-surface">
+        <h3 class="mb-1.5 text-[0.625rem] font-medium text-surface">
           {{ dialogs.pluginPackageReviewCapabilities }}
         </h3>
         <PluginV2ContractSummary
@@ -175,18 +175,21 @@ function catalogAuthorizationCurrent(): boolean {
           :version-label="dialogs.pluginVersion({ version: pluginPackage.manifest.plugin.version })"
           scope="catalog"
         />
-        <p v-else class="rounded border border-warning/30 bg-warning/5 p-2 text-[9px] text-warning">
+        <p
+          v-else
+          class="rounded border border-warning/30 bg-warning/5 p-2 text-[0.5625rem] text-warning"
+        >
           {{ dialogs.pluginPackageReviewLegacyContract }}
         </p>
       </section>
 
-      <p class="rounded border border-border bg-input/20 p-2 text-[9px] text-muted">
+      <p class="rounded border border-border bg-input/20 p-2 text-[0.5625rem] text-muted">
         {{ dialogs.pluginBundleOnlyNotice }}
       </p>
 
       <p
         v-if="error"
-        class="rounded border border-error/30 bg-error/5 p-2 text-[10px] text-error"
+        class="rounded border border-error/30 bg-error/5 p-2 text-[0.625rem] text-error"
         data-test-id="plugin-package-review-error"
         role="alert"
         aria-live="assertive"
@@ -199,7 +202,7 @@ function catalogAuthorizationCurrent(): boolean {
       <AlertDialogCancel as-child>
         <button
           type="button"
-          class="rounded border border-border px-3 py-1.5 text-[11px] text-muted hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+          class="rounded border border-border px-3 py-1.5 text-[0.6875rem] text-muted hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
           :disabled="busy"
           data-test-id="plugin-package-review-cancel"
         >
@@ -208,7 +211,7 @@ function catalogAuthorizationCurrent(): boolean {
       </AlertDialogCancel>
       <button
         type="button"
-        class="rounded bg-accent px-3 py-1.5 text-[11px] font-medium text-white hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+        class="rounded bg-accent px-3 py-1.5 text-[0.6875rem] font-medium text-white hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
         :disabled="busy || !pluginPackage || !catalogAuthorizationCurrent()"
         data-test-id="plugin-package-review-confirm"
         @click="emit('confirm')"

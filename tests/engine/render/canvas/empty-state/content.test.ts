@@ -5,7 +5,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import { renderEmptyStateModulePreview } from '#core/canvas/modules/empty-state'
 import { emptyStateTextNode } from '#core/canvas/modules/empty-state/text'
 import { createEmptyStateModuleFrameOverrides } from '#core/plugins/empty-state'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { carouselPixelHarness } from '../carousel/helpers'

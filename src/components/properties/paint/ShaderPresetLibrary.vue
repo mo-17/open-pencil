@@ -102,7 +102,7 @@ function applySelected() {
     <AppButton size="xs" :disabled="!name.trim() || !contentShaderFilter(preset)" @click="save">{{
       copy.save
     }}</AppButton>
-    <p class="text-[10px] text-muted">{{ copy.scope }}</p>
+    <p class="text-[0.625rem] text-muted">{{ copy.scope }}</p>
     <AppAlert
       v-if="feedback"
       :tone="feedback === 'saved' ? 'info' : 'warning'"

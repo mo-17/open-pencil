@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'bun:test'
+import { beforeAll, describe, expect, spyOn, test } from 'bun:test'
 
 import type { Canvas } from 'canvaskit-wasm'
 
@@ -6,6 +6,7 @@ import { SkiaRenderer } from '@open-pencil/core/canvas'
 import { renderNodesToImage } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { getWorldMatrix } from '@open-pencil/scene-graph/coordinate'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { initCanvasKit } from '#cli/headless'
 import { NodePathCaches } from '#core/canvas/paths/cache'
@@ -59,12 +60,35 @@ describe('raster export', () => {
         throw new Error('drawing failed')
       }
     })
-    expect(() => renderSceneToCanvas(renderer, asDouble<Canvas>({}), graph, page.id)).toThrow(
-      'drawing failed'
-    )
+    expect(() =>
+      renderSceneToCanvas(asDouble<SkiaRenderer>(renderer), asDouble<Canvas>({}), graph, page.id)
+    ).toThrow('drawing failed')
     expect(renderer.viewportImageRendering).toBe(true)
     expect(renderer.worldViewport).toBe(viewport)
     renderer.destroy()
+  })
+
+  test('raster rendering isolates live text editing and restores the interactive caches', () => {
+    const graph = new SceneGraph()
+    const page = graph.getPages()[0]
+    graph.createNode('RECTANGLE', page.id)
+    const surface = expectDefined(ck.MakeSurface(32, 32), 'export surface')
+    const renderer = new SkiaRenderer(ck, surface)
+    renderer.editingTextId = 'edited'
+    const retainedPictures = renderer.nodePictures
+    const seen: Array<string | null> = []
+    const draw = spyOn(renderer, 'renderNode').mockImplementation(() => {
+      seen.push(renderer.editingTextId)
+    })
+    try {
+      renderSceneToCanvas(renderer, surface.getCanvas(), graph, page.id)
+      expect(seen).toEqual([null])
+      expect(renderer.editingTextId).toBe('edited')
+      expect(renderer.nodePictures).toBe(retainedPictures)
+    } finally {
+      draw.mockRestore()
+      renderer.destroy()
+    }
   })
 
   test('preserves transformed top-level nodes when preparing a page export', () => {
@@ -247,7 +271,7 @@ describe('raster export', () => {
       height: 40,
       text: 'Primitives',
       fontSize: 30,
-      lineHeight: 40,
+      lineHeight: pixelLength(40),
       fills: [
         {
           type: 'SOLID',

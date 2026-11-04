@@ -3,13 +3,6 @@ import { describe, expect, test } from 'bun:test'
 import * as Y from 'yjs'
 
 import {
-  cloneMotionSpec,
-  ensureMotionTimelineIds,
-  validateMotionSpec,
-  type MotionSpec
-} from '@open-pencil/scene-graph/motion'
-
-import {
   clearMotionSpecYMap,
   compactMotionTimelineYMap,
   createMotionTimelineUndoManager,
@@ -18,7 +11,13 @@ import {
   MOTION_TIMELINE_LOCAL_ORIGIN,
   readMotionSpecFromYMap,
   syncMotionSpecToYMap
-} from '@/app/collab/motion-timeline-yjs'
+} from '@open-pencil/collab/motion-timeline-yjs'
+import {
+  cloneMotionSpec,
+  ensureMotionTimelineIds,
+  validateMotionSpec,
+  type MotionSpec
+} from '@open-pencil/scene-graph/motion'
 
 import { advancedMotionSpec } from '#tests/helpers/motion/v3-advanced'
 

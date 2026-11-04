@@ -6,7 +6,6 @@ import type {
   ManagedPreviewCommand,
   ManagedPreviewConfig,
   ManagedPreviewEvent,
-  ManagedPreviewPhase,
   ManagedPreviewPlan,
   ManagedPreviewState
 } from './protocol'
@@ -226,7 +225,7 @@ export function parseManagedPreviewEvent(value: unknown): ManagedPreviewEvent {
       version: 1,
       type,
       id: id(source.id),
-      phase: choice(source.phase, PHASES) as ManagedPreviewPhase,
+      phase: choice(source.phase, PHASES),
       message: text(source.message)
     }
   if (type === 'diagnostic') {

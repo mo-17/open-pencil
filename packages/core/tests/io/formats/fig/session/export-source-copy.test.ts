@@ -117,7 +117,7 @@ test('export detaches Buffer-backed source bytes while retaining shared byte ref
   if (!copied) throw new Error('Missing cloned document node')
   const fields = copied.source.fig.rawNodeFields
   if (!(fields.bytes instanceof Uint8Array) || !(fields.repeatedBytes instanceof Uint8Array)) {
-    throw new Error('Missing copied source bytes')
+    throw new TypeError('Missing copied source bytes')
   }
   expect(fields.bytes).toBe(fields.repeatedBytes)
   fields.bytes[0] = 0

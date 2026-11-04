@@ -167,7 +167,7 @@ export function createRemotePluginCatalogClient(options: CreateRemotePluginCatal
     refreshError: Error | null
   }> {
     const at = now()
-    let cache: RemotePluginCacheRecordV1 | null = null
+    let cache: RemotePluginCacheRecordV1 | null
     try {
       cache = await cached(storage, options.catalogUrl, 'catalog')
     } catch {
@@ -222,7 +222,7 @@ export function createRemotePluginCatalogClient(options: CreateRemotePluginCatal
     catalog: VerifiedPluginCatalog
   ): Promise<RemotePluginCatalogPackage> {
     const at = now()
-    let cache: RemotePluginCacheRecordV1 | null = null
+    let cache: RemotePluginCacheRecordV1 | null
     try {
       cache = await cached(storage, entry.manifestUrl, 'manifest')
     } catch {

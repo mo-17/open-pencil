@@ -221,7 +221,7 @@ export function updateMotionStructuredChannel(
     const keyframe = requireMotionKeyframeAt(draft, trackId, keyframeIndex)
     const value = keyframe[channel]
     if (value === undefined) throw new RangeError(`Motion channel ${channel} is not enabled`)
-    update(value as NonNullable<MotionKeyframe[MotionStructuredChannel]>)
+    update(value)
   })
 }
 

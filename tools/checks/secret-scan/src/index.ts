@@ -232,7 +232,7 @@ function executeSecretScan(): SecretScanOutcome {
   const configSnapshotRoot = join(temporaryRoot, 'config')
   const reportPath = join(temporaryRoot, 'local-report.json')
   let outcome: SecretScanOutcome = { ignoredLocalFindings: 0, success: false }
-  let cleanupSucceeded = false
+  let cleanupSucceeded: boolean
 
   try {
     const authority = prepareCommitSnapshots(

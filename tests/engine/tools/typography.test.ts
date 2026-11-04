@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
+import { pixelLength } from '@open-pencil/scene-graph/text'
+
 import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 interface TypographyResult {
@@ -25,13 +27,13 @@ describe('analyze_typography', () => {
       fontFamily: sharedFamily,
       fontSize: 16,
       fontWeight: 400,
-      lineHeight: 24
+      lineHeight: pixelLength(24)
     })
     graph.createNode('INPUT', figma.currentPageId, {
       fontFamily: sharedFamily,
       fontSize: 16,
       fontWeight: 400,
-      lineHeight: 24,
+      lineHeight: pixelLength(24),
       interactiveProps: { placeholder: 'Email address', value: '' }
     })
     graph.createNode('TEXTAREA', figma.currentPageId, {
@@ -55,7 +57,7 @@ describe('analyze_typography', () => {
           family: sharedFamily,
           size: 16,
           weight: 400,
-          lineHeight: '24',
+          lineHeight: '24px',
           count: 2
         },
         {

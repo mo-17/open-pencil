@@ -11,6 +11,10 @@ const recordSchema = v.record(v.string(), v.unknown())
 const recordsSchema = v.array(recordSchema)
 const nullableStringSchema = v.nullable(v.string())
 const nullableNumberSchema = v.nullable(finiteSchema)
+const textLengthSchema = v.strictObject({
+  value: finiteSchema,
+  unit: v.picklist(['PIXELS', 'PERCENT'])
+})
 const colorSchema = v.strictObject({
   r: finiteSchema,
   g: finiteSchema,
@@ -226,8 +230,8 @@ export const flutterPreviewNodeSchema = v.looseObject({
   textDecorationSkipInk: v.boolean(),
   textUnderlineOffset: nullableNumberSchema,
   leadingTrim: v.string(),
-  lineHeight: nullableNumberSchema,
-  letterSpacing: finiteSchema,
+  lineHeight: v.nullable(textLengthSchema),
+  letterSpacing: textLengthSchema,
   maxLines: nullableNumberSchema,
   fontVariations: recordsSchema,
   fontFeatures: recordsSchema,

@@ -334,6 +334,14 @@ describe('signed team Motion libraries', () => {
     )
   })
 
+  test('checks beta engine builds against the release contract without accepting beta payloads', () => {
+    expect(satisfiesTeamMotionEngineRange('0.17.0-beta.2', '>=0.13.0 <1.0.0')).toBe(true)
+    expect(satisfiesTeamMotionEngineRange('0.17.0-beta.2', '<0.17.0')).toBe(false)
+    expect(() => satisfiesTeamMotionEngineRange('0.17.0-beta.02', '*')).toThrow()
+    expect(() => satisfiesTeamMotionEngineRange('0.17.0-unknown.2', '*')).toThrow()
+    expect(() => parseTeamMotionLibraryPayload(payload('1.0.0-beta.2'))).toThrow()
+  })
+
   test('instantiates reproducible preset and token-bound recipe snapshots', async () => {
     const snapshot = await verified(await keys())
     const preset = instantiateTeamMotionLibraryEntry(snapshot, 'user-soft-enter')

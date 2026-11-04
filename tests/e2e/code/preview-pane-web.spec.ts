@@ -56,7 +56,7 @@ async function installPinnedFontsourceRoutes(
   page: Page,
   families: readonly PinnedFontsourceFamily[] = [CDN_FONT_FIXTURE]
 ): Promise<PinnedFontFixture> {
-  const fontBytes = await readFile(repoPath('packages/core/assets/Inter-Regular.ttf'))
+  const fontBytes = await readFile(repoPath('packages/core/assets/InterVariable.ttf'))
   const requests: FontsourceRequestRecord[] = []
   const pinnedAssets = new Set(
     families.flatMap((family) => family.weights.map((weight) => pinnedFontURL(family, weight)))

@@ -546,7 +546,7 @@ function numberSchema(
     ...(exclusiveMinimum === undefined ? {} : { exclusiveMinimum }),
     ...(exclusiveMaximum === undefined ? {} : { exclusiveMaximum }),
     ...(multipleOf === undefined ? {} : { multipleOf })
-  }) as PluginNumberParameterSchemaV2
+  })
 }
 
 function objectProperties(
@@ -625,7 +625,7 @@ function objectSchema(
     ...(required ? { required } : {}),
     additionalProperties: false,
     ...parseBounds(source, path, 'minProperties', 'maxProperties', true)
-  }) as PluginObjectParameterSchemaV2
+  })
 }
 
 function parseSchemaNode(
@@ -650,7 +650,7 @@ function parseSchemaNode(
       type,
       ...common,
       ...parseBounds(source, path, 'minLength', 'maxLength', true)
-    }) as PluginStringParameterSchemaV2
+    })
   }
   if (type === 'number' || type === 'integer') {
     return numberSchema(source, path, type, common)
@@ -663,7 +663,7 @@ function parseSchemaNode(
       ...common,
       items: parseSchemaNode(source.items, `${path}.items`, depth + 1, state),
       ...parseBounds(source, path, 'minItems', 'maxItems', true)
-    }) as PluginArrayParameterSchemaV2
+    })
   }
   return objectSchema(source, path, depth, state, common)
 }

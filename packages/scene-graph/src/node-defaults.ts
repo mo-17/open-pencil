@@ -6,7 +6,8 @@ import {
 } from './constants'
 import { createInstanceOverrideState } from './instances/overrides'
 import type { Color } from './primitives'
-import type { Fill, NodeType, SceneNode, SourceMetadata, Stroke } from './types'
+import { NO_LETTER_SPACING } from './text/lengths'
+import { type Fill, type NodeType, type SceneNode, type SourceMetadata, type Stroke } from './types'
 
 // Lowcode interactive nodes should be visible immediately without relying on
 // generated-app theme tokens.
@@ -23,6 +24,7 @@ const fillSolid = (color: Color): Fill => ({
 })
 
 const strokeSolid = (color: Color, weight = 1): Stroke => ({
+  type: 'SOLID',
   color,
   weight,
   opacity: 1,
@@ -128,12 +130,13 @@ export function createDefaultNode(
     fontFamily: DEFAULT_FONT_FAMILY,
     fontWeight: 400,
     italic: false,
+    fontStyle: null,
     textAlignHorizontal: 'LEFT',
     textDirection: 'AUTO',
     textLanguage: null,
     leadingTrim: 'NONE',
     lineHeight: null,
-    letterSpacing: 0,
+    letterSpacing: NO_LETTER_SPACING,
     layoutMode: 'NONE',
     layoutDirection: 'AUTO',
     layoutWrap: 'NO_WRAP',
@@ -173,6 +176,7 @@ export function createDefaultNode(
     hangingList: false,
     styleRuns: [],
     fontVariations: [],
+    opticalSizeFromFontSize: true,
     fontFeatures: [],
     horizontalConstraint: 'MIN',
     verticalConstraint: 'MIN',
@@ -197,6 +201,9 @@ export function createDefaultNode(
     connectorLineType: 'ELBOWED',
     connectorStartCap: 'ROUND',
     connectorEndCap: 'ARROW_LINES',
+    connectorControlPoints: [],
+    connectorCurveHandles: null,
+    connectorLabelPosition: null,
     isMask: false,
     maskType: 'ALPHA',
     maskIsOutline: false,
@@ -212,7 +219,8 @@ export function createDefaultNode(
     textTruncation: 'DISABLED',
     autoRename: true,
     pointCount: 5,
-    starInnerRadius: 0.38,
+    // Figma's: the golden-ratio star, whose inner points line up with its outer ones.
+    starInnerRadius: (3 - Math.sqrt(5)) / 2,
     shapeWithTextType: 'SQUARE',
     shapeUserHeight: 0,
     shapeTruncates: false,
@@ -254,6 +262,7 @@ export function createDefaultNode(
     flipY: false,
     textPicture: null,
     derivedTextGlyphs: null,
+    derivedTextHeight: null,
     textPathData: null,
     textPathBox: null,
     ...interactiveDefaults(type),
@@ -388,6 +397,20 @@ export const SIDE_STROKE_TYPES: ReadonlySet<NodeType> = new Set<NodeType>([
   'COMPONENT_SET',
   'INSTANCE'
 ])
+
+/** The kinds that hold layers of their own on the canvas: what a shadow or a clip encloses. */
+export const LAYER_CONTAINER_TYPES: ReadonlySet<NodeType> = new Set<NodeType>([
+  'FRAME',
+  'GROUP',
+  'SECTION',
+  'COMPONENT',
+  'COMPONENT_SET',
+  'INSTANCE'
+])
+
+export function isLayerContainer(node: Pick<SceneNode, 'type'>): boolean {
+  return LAYER_CONTAINER_TYPES.has(node.type)
+}
 
 export const CONTAINER_TYPES = new Set<NodeType>([
   'CANVAS',

@@ -223,18 +223,18 @@ function updateLiteral(field: DataFieldIR, value: string): void {
   <div class="mt-2 flex flex-col gap-2" data-test-id="lowcode-backend-model">
     <div class="border-b border-border pb-2" data-test-id="lowcode-backend-enums">
       <div class="flex items-center justify-between">
-        <span class="text-[10px] text-muted">{{ panels.lowcodeBackendEnums }}</span>
+        <span class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendEnums }}</span>
         <button
           type="button"
           data-test-id="lowcode-backend-add-enum"
           :disabled="application.dataModel.enums.length >= BACKEND_LIMITS.maxEnums"
-          class="rounded px-1.5 py-0.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+          class="rounded px-1.5 py-0.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
           @click="run(() => addBackendEnum(application))"
         >
           {{ panels.lowcodeBackendAddEnum }}
         </button>
       </div>
-      <p v-if="application.dataModel.enums.length === 0" class="mt-1 text-[9px] text-muted">
+      <p v-if="application.dataModel.enums.length === 0" class="mt-1 text-[0.5625rem] text-muted">
         {{ panels.lowcodeBackendNoEnums }}
       </p>
       <div
@@ -249,7 +249,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
             maxlength="63"
             :aria-label="panels.lowcodeBackendEnumName"
             data-test-id="lowcode-backend-enum-name"
-            class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface"
+            class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface"
           />
           <button
             type="button"
@@ -260,7 +260,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
             ×
           </button>
         </div>
-        <p class="mt-0.5 truncate font-mono text-[9px] text-muted">{{ dataEnum.id }}</p>
+        <p class="mt-0.5 truncate font-mono text-[0.5625rem] text-muted">{{ dataEnum.id }}</p>
         <div
           v-for="(_, index) in dataEnum.values"
           :key="`${dataEnum.id}:${index}`"
@@ -271,7 +271,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
             maxlength="63"
             :aria-label="panels.lowcodeBackendEnumValue"
             data-test-id="lowcode-backend-enum-value"
-            class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface"
+            class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface"
           />
           <button
             type="button"
@@ -286,7 +286,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
           type="button"
           data-test-id="lowcode-backend-add-enum-value"
           :disabled="dataEnum.values.length >= BACKEND_LIMITS.maxEnumValues"
-          class="mt-1 rounded px-1 text-[9px] text-muted hover:bg-hover hover:text-surface"
+          class="mt-1 rounded px-1 text-[0.5625rem] text-muted hover:bg-hover hover:text-surface"
           @click="run(() => addBackendEnumValue(dataEnum))"
         >
           {{ panels.lowcodeBackendAddEnumValue }}
@@ -294,7 +294,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
       </div>
     </div>
     <div class="flex items-center justify-between">
-      <span class="text-[10px] text-muted">{{ panels.lowcodeBackendTabModel }}</span>
+      <span class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendTabModel }}</span>
       <button
         type="button"
         data-test-id="lowcode-backend-add-entity"
@@ -305,13 +305,13 @@ function updateLiteral(field: DataFieldIR, value: string): void {
             !application.modules.modules.some((module) => module.id === newEntityModuleId)
           )
         "
-        class="rounded px-1.5 py-0.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-1.5 py-0.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
         @click="addEntity"
       >
         {{ panels.lowcodeBackendAddEntity }}
       </button>
     </div>
-    <label v-if="application.modules" class="flex flex-col gap-1 text-[10px] text-muted">
+    <label v-if="application.modules" class="flex flex-col gap-1 text-[0.625rem] text-muted">
       {{ moduleLabel }}
       <select
         v-model="newEntityModuleId"
@@ -325,7 +325,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
         </option>
       </select>
     </label>
-    <p v-if="application.dataModel.entities.length === 0" class="text-[10px] text-muted">
+    <p v-if="application.dataModel.entities.length === 0" class="text-[0.625rem] text-muted">
       {{ panels.lowcodeBackendNoEntities }}
     </p>
     <div
@@ -346,7 +346,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
           v-if="!nestjs"
           :value="entity.management"
           :aria-label="panels.lowcodeBackendManagement"
-          class="rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
           @change="
             changeManagement(
               entity,
@@ -366,7 +366,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
           ×
         </button>
       </div>
-      <p class="mt-0.5 truncate font-mono text-[9px] text-muted">{{ entity.id }}</p>
+      <p class="mt-0.5 truncate font-mono text-[0.5625rem] text-muted">{{ entity.id }}</p>
       <div v-if="entity.management === 'managed'" class="mt-1.5 flex flex-col gap-1.5">
         <div
           v-for="field in entity.fields"
@@ -380,13 +380,13 @@ function updateLiteral(field: DataFieldIR, value: string): void {
               maxlength="63"
               :aria-label="panels.lowcodeBackendFieldName"
               data-test-id="lowcode-backend-field-name"
-              class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface"
+              class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface"
             />
             <select
               :disabled="protectedField(entity, field)"
               :value="field.type"
               :aria-label="panels.lowcodeBackendFieldType"
-              class="w-20 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+              class="w-20 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
               @change="
                 changeType(
                   entity,
@@ -417,14 +417,14 @@ function updateLiteral(field: DataFieldIR, value: string): void {
           <select
             v-if="field.type === 'enum'"
             v-model="field.enumId"
-            class="mt-1 w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+            class="mt-1 w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
           >
             <option value="">enum…</option>
             <option v-for="item in application.dataModel.enums" :key="item.id" :value="item.id">
               {{ item.name }}
             </option>
           </select>
-          <div class="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-[9px] text-muted">
+          <div class="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-[0.5625rem] text-muted">
             <label class="flex items-center gap-1"
               ><input
                 type="checkbox"
@@ -455,7 +455,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
               :disabled="protectedField(entity, field)"
               :value="defaultChoice(field)"
               :aria-label="panels.lowcodeBackendFieldDefault"
-              class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+              class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
               @change="
                 setDefault(field, ($event.target as HTMLSelectElement).value as FieldDefaultChoice)
               "
@@ -481,7 +481,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
             <select
               v-if="field.default?.kind === 'literal' && field.type === 'enum'"
               :value="literalValue(field)"
-              class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+              class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
               @change="updateLiteral(field, ($event.target as HTMLSelectElement).value)"
             >
               <option
@@ -497,7 +497,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
             <select
               v-else-if="field.default?.kind === 'literal' && field.type === 'boolean'"
               :value="literalValue(field)"
-              class="w-16 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+              class="w-16 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
               @change="updateLiteral(field, ($event.target as HTMLSelectElement).value)"
             >
               <option value="false">false</option>
@@ -508,7 +508,7 @@ function updateLiteral(field: DataFieldIR, value: string): void {
               :value="literalValue(field)"
               maxlength="1024"
               :type="field.type === 'integer' || field.type === 'number' ? 'number' : 'text'"
-              class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface"
+              class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface"
               @change="updateLiteral(field, ($event.target as HTMLInputElement).value)"
             />
           </div>
@@ -517,13 +517,13 @@ function updateLiteral(field: DataFieldIR, value: string): void {
           type="button"
           data-test-id="lowcode-backend-add-field"
           :disabled="entity.fields.length >= BACKEND_LIMITS.maxFieldsPerEntity"
-          class="self-start rounded px-1.5 py-0.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+          class="self-start rounded px-1.5 py-0.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
           @click="addField(entity)"
         >
           {{ panels.lowcodeBackendAddField }}
         </button>
       </div>
     </div>
-    <p v-if="operationError" class="text-[10px] text-error">{{ operationError }}</p>
+    <p v-if="operationError" class="text-[0.625rem] text-error">{{ operationError }}</p>
   </div>
 </template>

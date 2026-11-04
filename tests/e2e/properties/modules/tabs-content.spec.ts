@@ -10,7 +10,7 @@ test.use({ viewport: { width: 1600, height: 1100 } })
 async function prepare(page: Page, info: TestInfo, renderer: 'retained' | 'tiled') {
   const fixture = await openComponentGallery(page, info, renderer)
   const ids = await page.evaluate(async () => {
-    const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+    const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
 
     if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
@@ -106,7 +106,7 @@ for (const renderer of ['retained', 'tiled'] as const) {
     await editorScreenshot(page, info, 'details-editor.png')
     await canvas.canvas.screenshot({ path: info.outputPath('details-canvas.png') })
     const result = await page.evaluate(async ({ host, details }) => {
-      const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+      const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
 
       if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
@@ -159,7 +159,7 @@ for (const renderer of ['retained', 'tiled'] as const) {
     ).toBeUndefined()
     expect(
       await page.evaluate(async (host) => {
-        const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+        const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
         if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
         return JSON.stringify(
           readModuleInstance(

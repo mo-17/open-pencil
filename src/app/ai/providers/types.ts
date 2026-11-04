@@ -67,6 +67,8 @@ export type ProviderModelRuntime = {
 }
 
 export interface ModelProviderAdapter {
+  /** The provider documents WebP image input. */
+  webpImages?: boolean
   create(
     config: ModelConfig,
     context: ModelProviderAdapterContext,

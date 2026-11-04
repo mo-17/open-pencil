@@ -4,6 +4,17 @@ import { create as createPRNG } from 'lib0/prng'
 import * as Y from 'yjs'
 import { TestConnector, type TestYInstance } from 'yjs/testHelper'
 
+import {
+  createYjsGraphSync,
+  registerYjsObservers,
+  syncNodePropsToYMap,
+  yNodeToProps
+} from '@open-pencil/collab'
+import {
+  MOTION_TIMELINE_CRDT_LIMITS,
+  syncMotionSpecToYMap,
+  type MotionTimelineConflict
+} from '@open-pencil/collab/motion-timeline-yjs'
 import { SceneGraph, type Fill, type GeometryPath, type SceneNode } from '@open-pencil/scene-graph'
 import { nodeVisualBounds } from '@open-pencil/scene-graph/geometry'
 import {
@@ -17,17 +28,7 @@ import {
 } from '@open-pencil/scene-graph/motion'
 import { createDefaultSourceMetadata } from '@open-pencil/scene-graph/node-defaults'
 
-import {
-  MOTION_TIMELINE_CRDT_LIMITS,
-  syncMotionSpecToYMap,
-  type MotionTimelineConflict
-} from '@/app/collab/motion-timeline-yjs'
-import {
-  createYjsGraphSync,
-  registerYjsObservers,
-  syncNodePropsToYMap,
-  yNodeToProps
-} from '@/app/collab/yjs-sync'
+import { collabEditor, followRoomPages } from '@/app/collab/editor'
 import { createEditorStore } from '@/app/editor/session'
 
 import { expectDefined, getNodeOrThrow } from '#tests/helpers/assert'
@@ -113,6 +114,7 @@ type SyncedStoreOptions = {
   hostDoc?: Y.Doc
   peerDoc?: Y.Doc
   connectImmediately?: boolean
+  followPages?: boolean
 }
 
 function createSyncedStores(options: SyncedStoreOptions = {}) {
@@ -133,8 +135,12 @@ function createSyncedStores(options: SyncedStoreOptions = {}) {
   const hostMotionConflicts: MotionTimelineConflict[] = []
   const peerMotionConflicts: MotionTimelineConflict[] = []
 
+  const followHostPages = followRoomPages(hostStore)
   const hostSync = createYjsGraphSync({
-    getStore: () => hostStore,
+    onApplied: () => {
+      if (options.followPages) followHostPages()
+    },
+    getEditor: () => collabEditor(hostStore),
     getYdoc: () => hostDoc,
     getYnodes: () => hostNodes,
     getYimages: () => hostImages,
@@ -145,8 +151,12 @@ function createSyncedStores(options: SyncedStoreOptions = {}) {
     },
     getMotionConflictHandler: () => (conflict) => hostMotionConflicts.push(conflict)
   })
+  const followPeerPages = followRoomPages(peerStore)
   const peerSync = createYjsGraphSync({
-    getStore: () => peerStore,
+    onApplied: () => {
+      if (options.followPages) followPeerPages()
+    },
+    getEditor: () => collabEditor(peerStore),
     getYdoc: () => peerDoc,
     getYnodes: () => peerNodes,
     getYimages: () => peerImages,
@@ -159,7 +169,7 @@ function createSyncedStores(options: SyncedStoreOptions = {}) {
   })
 
   registerYjsObservers({
-    store: hostStore,
+    editor: collabEditor(hostStore),
     ynodes: hostNodes,
     yimages: hostImages,
     ymotions: hostMotions,
@@ -171,7 +181,7 @@ function createSyncedStores(options: SyncedStoreOptions = {}) {
     applyYjsMotionToGraph: hostSync.applyYjsMotionToGraph
   })
   registerYjsObservers({
-    store: peerStore,
+    editor: collabEditor(peerStore),
     ynodes: peerNodes,
     yimages: peerImages,
     ymotions: peerMotions,
@@ -389,47 +399,53 @@ describe('collab yjs-sync', () => {
   })
 
   test('deduplicates a pending page switch and handles its rejection', async () => {
-    await withSyncedStores(async ({ hostStore, peerStore, hostSync }) => {
-      const page = firstPage(hostStore.graph)
-      const node = hostStore.graph.createNode('RECTANGLE', page.id)
-      const { promise: pending, reject: rejectSwitch } = Promise.withResolvers<undefined>()
-      const switchPage = spyOn(peerStore, 'switchPage').mockReturnValue(pending)
-      const log = spyOn(console, 'error').mockImplementation(() => undefined)
-      try {
-        hostSync.syncAllNodesToYjs()
-        hostSync.syncNodeToYjs(node.id)
-        expect(switchPage).toHaveBeenCalledTimes(1)
-        const error = new Error('Page preparation failed')
-        rejectSwitch(error)
-        await pending.catch(() => undefined)
-        await Promise.resolve()
-        expect(log).toHaveBeenCalledWith('[Collab] Failed to switch to a synced page:', error)
-      } finally {
-        switchPage.mockRestore()
-        log.mockRestore()
-      }
-    })
+    await withSyncedStores(
+      async ({ hostStore, peerStore, hostSync }) => {
+        const page = firstPage(hostStore.graph)
+        const node = hostStore.graph.createNode('RECTANGLE', page.id)
+        const { promise: pending, reject: rejectSwitch } = Promise.withResolvers<undefined>()
+        const switchPage = spyOn(peerStore, 'switchPage').mockReturnValue(pending)
+        const log = spyOn(console, 'error').mockImplementation(() => undefined)
+        try {
+          hostSync.syncAllNodesToYjs()
+          hostSync.syncNodeToYjs(node.id)
+          expect(switchPage).toHaveBeenCalledTimes(1)
+          const error = new Error('Page preparation failed')
+          rejectSwitch(error)
+          await pending.catch(() => undefined)
+          await Promise.resolve()
+          expect(log).toHaveBeenCalledWith('[Collab] Failed to switch to a synced page:', error)
+        } finally {
+          switchPage.mockRestore()
+          log.mockRestore()
+        }
+      },
+      { followPages: true }
+    )
   })
 
   test('syncAllNodesToYjs populates peer graph and current page', async () => {
-    await withSyncedStores(async ({ hostStore, peerStore, hostSync }) => {
-      const hostPage = firstPage(hostStore.graph)
-      const rect = hostStore.graph.createNode('RECTANGLE', hostPage.id, { width: 80, height: 60 })
+    await withSyncedStores(
+      async ({ hostStore, peerStore, hostSync }) => {
+        const hostPage = firstPage(hostStore.graph)
+        const rect = hostStore.graph.createNode('RECTANGLE', hostPage.id, { width: 80, height: 60 })
 
-      const pageChanged = new Promise<void>((resolve) => {
-        const off = peerStore.onEditorEvent('page:changed', () => {
-          off()
-          resolve()
+        const pageChanged = new Promise<void>((resolve) => {
+          const off = peerStore.onEditorEvent('page:changed', () => {
+            off()
+            resolve()
+          })
         })
-      })
-      hostSync.syncAllNodesToYjs()
+        hostSync.syncAllNodesToYjs()
 
-      expect(peerStore.graph.rootId).toBe(hostStore.graph.rootId)
-      await pageChanged
-      expect(peerStore.state.currentPageId).toBe(hostPage.id)
-      expect(peerStore.graph.getPages().map((page) => page.id)).toContain(hostPage.id)
-      expect(getNodeOrThrow(peerStore.graph, rect.id).type).toBe('RECTANGLE')
-    })
+        expect(peerStore.graph.rootId).toBe(hostStore.graph.rootId)
+        await pageChanged
+        expect(peerStore.state.currentPageId).toBe(hostPage.id)
+        expect(peerStore.graph.getPages().map((page) => page.id)).toContain(hostPage.id)
+        expect(getNodeOrThrow(peerStore.graph, rect.id).type).toBe('RECTANGLE')
+      },
+      { followPages: true }
+    )
   })
 
   test('live-created and edited nodes sync in both directions', async () => {
@@ -953,7 +969,7 @@ describe('collab yjs-sync', () => {
     let suppressGraphSync = false
     const conflicts: MotionTimelineConflict[] = []
     const sync = createYjsGraphSync({
-      getStore: () => store,
+      getEditor: () => collabEditor(store),
       getYdoc: () => doc,
       getYnodes: () => ynodes,
       getYimages: () => yimages,
@@ -966,7 +982,7 @@ describe('collab yjs-sync', () => {
     })
 
     registerYjsObservers({
-      store,
+      editor: collabEditor(store),
       ynodes,
       yimages,
       ymotions,
@@ -1034,7 +1050,7 @@ describe('collab yjs-sync', () => {
     let suppressGraphSync = false
     const conflicts: MotionTimelineConflict[] = []
     const sync = createYjsGraphSync({
-      getStore: () => store,
+      getEditor: () => collabEditor(store),
       getYdoc: () => doc,
       getYnodes: () => ynodes,
       getYimages: () => yimages,
@@ -1047,7 +1063,7 @@ describe('collab yjs-sync', () => {
     })
 
     registerYjsObservers({
-      store,
+      editor: collabEditor(store),
       ynodes,
       yimages,
       ymotions,

@@ -49,23 +49,23 @@ const { valueErrors, nameErrors, addState, removeState, renameState, changeType,
     <p
       v-if="conflictBanner"
       data-test-id="lowcode-document-state-conflict"
-      class="mb-1.5 text-[10px] text-warning"
+      class="mb-1.5 text-[0.625rem] text-warning"
     >
       {{ conflictBanner }}
     </p>
     <div class="mb-1.5 flex items-center justify-between">
-      <label class="text-[11px] text-muted">{{ panels.lowcodeDocumentState }}</label>
+      <label class="text-[0.6875rem] text-muted">{{ panels.lowcodeDocumentState }}</label>
       <button
         type="button"
         data-test-id="lowcode-document-state-add"
-        class="rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="addState"
       >
         + {{ panels.lowcodeDocumentStateAdd }}
       </button>
     </div>
 
-    <p v-if="states.length === 0" class="text-[11px] text-muted">
+    <p v-if="states.length === 0" class="text-[0.6875rem] text-muted">
       {{ panels.lowcodeDocumentStateEmpty }}
     </p>
 
@@ -145,14 +145,14 @@ const { valueErrors, nameErrors, addState, removeState, renameState, changeType,
         <p
           v-if="nameErrors.has(state.id)"
           data-test-id="lowcode-document-state-name-error"
-          class="pl-1 text-[10px] text-error"
+          class="pl-1 text-[0.625rem] text-error"
         >
           {{ nameErrors.get(state.id) }}
         </p>
         <p
           v-if="valueErrors.has(state.id)"
           data-test-id="lowcode-document-state-default-error"
-          class="pl-1 text-[10px] text-error"
+          class="pl-1 text-[0.625rem] text-error"
         >
           {{ valueErrors.get(state.id) }}
         </p>

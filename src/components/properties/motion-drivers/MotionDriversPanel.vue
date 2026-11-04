@@ -169,17 +169,17 @@ function checkboxValue(event: Event): boolean {
 <template>
   <PanelSection :label="panels.motionDrivers">
     <div data-test-id="motion-drivers-panel" class="space-y-2 border-t border-border pt-3">
-      <p v-if="!owner" class="text-[10px] leading-4 text-muted">
+      <p v-if="!owner" class="text-[0.625rem] leading-4 text-muted">
         {{ panels.motionDriversSelectOwner }}
       </p>
       <template v-else>
         <div class="flex items-center justify-between gap-2">
-          <p class="min-w-0 truncate text-[10px] text-muted">
+          <p class="min-w-0 truncate text-[0.625rem] text-muted">
             {{ owner.name }} · {{ owner.type === 'CANVAS' ? panels.page : panels.frame }}
           </p>
           <button
             type="button"
-            class="rounded px-1.5 py-1 text-[10px] text-accent hover:bg-hover disabled:opacity-40"
+            class="rounded px-1.5 py-1 text-[0.625rem] text-accent hover:bg-hover disabled:opacity-40"
             :disabled="!canAdd"
             data-test-id="motion-driver-add"
             @click="addDriver"
@@ -188,7 +188,10 @@ function checkboxValue(event: Event): boolean {
           </button>
         </div>
 
-        <p v-if="tracks.length === 0" class="rounded bg-hover px-2 py-1.5 text-[10px] text-muted">
+        <p
+          v-if="tracks.length === 0"
+          class="rounded bg-hover px-2 py-1.5 text-[0.625rem] text-muted"
+        >
           {{ panels.motionDriversNoTracks }}
         </p>
 
@@ -202,7 +205,7 @@ function checkboxValue(event: Event): boolean {
             />
             <button
               type="button"
-              class="rounded border border-border px-2 text-[10px] text-error hover:bg-hover"
+              class="rounded border border-border px-2 text-[0.625rem] text-error hover:bg-hover"
               data-test-id="motion-driver-delete"
               @click="deleteSelected"
             >
@@ -210,7 +213,7 @@ function checkboxValue(event: Event): boolean {
             </button>
           </div>
 
-          <label class="block space-y-1 text-[10px] text-muted">
+          <label class="block space-y-1 text-[0.625rem] text-muted">
             <span>{{ panels.motionDriversInputSource }}</span>
             <AppSelect
               v-model="sourceKind"
@@ -274,7 +277,7 @@ function checkboxValue(event: Event): boolean {
               :label="panels.motionDriversStateId"
               data-test-id="motion-driver-state-id"
             />
-            <p v-else class="rounded bg-hover px-2 py-1.5 text-[10px] text-muted">
+            <p v-else class="rounded bg-hover px-2 py-1.5 text-[0.625rem] text-muted">
               {{ panels.motionDriversStateMissing }}
             </p>
           </div>
@@ -286,12 +289,12 @@ function checkboxValue(event: Event): boolean {
               :label="panels.motionDriversVariable"
               data-test-id="motion-driver-variable-id"
             />
-            <p v-else class="rounded bg-hover px-2 py-1.5 text-[10px] text-muted">
+            <p v-else class="rounded bg-hover px-2 py-1.5 text-[0.625rem] text-muted">
               {{ panels.motionDriversVariableMissing }}
             </p>
           </div>
 
-          <label class="block space-y-1 text-[10px] text-muted">
+          <label class="block space-y-1 text-[0.625rem] text-muted">
             <span>{{ panels.motionDriversTargetTrack }}</span>
             <AppSelect
               v-model="targetTrackKey"
@@ -326,7 +329,7 @@ function checkboxValue(event: Event): boolean {
               :step="0.01"
               @commit="setMapping('deadZone', $event, true)"
             />
-            <div class="flex items-center gap-3 px-1 text-[10px] text-muted">
+            <div class="flex items-center gap-3 px-1 text-[0.625rem] text-muted">
               <label class="flex items-center gap-1">
                 <input
                   type="checkbox"
@@ -349,7 +352,7 @@ function checkboxValue(event: Event): boolean {
           </div>
 
           <div class="space-y-1">
-            <div class="flex items-center justify-between text-[10px] text-muted">
+            <div class="flex items-center justify-between text-[0.625rem] text-muted">
               <span>{{ panels.motionDriversPreviewProgress }}</span>
               <span class="tabular-nums">{{ Math.round(previewProgress * 100) }}%</span>
             </div>
@@ -367,7 +370,7 @@ function checkboxValue(event: Event): boolean {
             <button
               v-if="previewingDriverId"
               type="button"
-              class="w-full rounded border border-border py-1 text-[10px] text-muted hover:bg-hover"
+              class="w-full rounded border border-border py-1 text-[0.625rem] text-muted hover:bg-hover"
               data-test-id="motion-driver-preview-stop"
               @click="stopPreview"
             >
@@ -378,7 +381,7 @@ function checkboxValue(event: Event): boolean {
 
         <p
           v-if="localError"
-          class="rounded border border-error/40 bg-error/10 px-2 py-1.5 text-[10px] leading-4 text-error"
+          class="rounded border border-error/40 bg-error/10 px-2 py-1.5 text-[0.625rem] leading-4 text-error"
           data-test-id="motion-driver-error"
         >
           {{ localError }}

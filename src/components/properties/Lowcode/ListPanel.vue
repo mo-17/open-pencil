@@ -133,11 +133,11 @@ function onIndexNameChange(event: Event): void {
     @focusin="presence.onFocusIn"
     @focusout="presence.onFocusOut"
   >
-    <label class="mb-1.5 block text-[11px] text-muted">{{ panels.lowcodeList }}</label>
+    <label class="mb-1.5 block text-[0.6875rem] text-muted">{{ panels.lowcodeList }}</label>
 
     <div class="flex flex-col gap-1.5">
       <div class="flex flex-col gap-0.5">
-        <label class="text-[10px] text-muted">{{ panels.lowcodeListDataSource }}</label>
+        <label class="text-[0.625rem] text-muted">{{ panels.lowcodeListDataSource }}</label>
         <select
           :value="selectedValue"
           :aria-label="panels.lowcodeListDataSource"
@@ -169,7 +169,7 @@ function onIndexNameChange(event: Event): void {
         <p
           v-if="!hasAnyArraySource"
           data-test-id="lowcode-list-no-arrays"
-          class="pl-1 text-[10px] text-warning"
+          class="pl-1 text-[0.625rem] text-warning"
         >
           {{ panels.lowcodeListNoArrayStates }}
         </p>
@@ -182,7 +182,7 @@ function onIndexNameChange(event: Event): void {
       />
       <div class="flex gap-1.5">
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <label class="text-[10px] text-muted">{{ panels.lowcodeListItemName }}</label>
+          <label class="text-[0.625rem] text-muted">{{ panels.lowcodeListItemName }}</label>
           <input
             :value="itemName"
             :aria-label="panels.lowcodeListItemName"
@@ -198,14 +198,14 @@ function onIndexNameChange(event: Event): void {
           <p
             v-if="itemNameError"
             data-test-id="lowcode-list-item-name-error"
-            class="pl-1 text-[10px] text-error"
+            class="pl-1 text-[0.625rem] text-error"
           >
             {{ itemNameError }}
           </p>
         </div>
 
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <label class="text-[10px] text-muted">{{ panels.lowcodeListIndexName }}</label>
+          <label class="text-[0.625rem] text-muted">{{ panels.lowcodeListIndexName }}</label>
           <input
             :value="indexName"
             :aria-label="panels.lowcodeListIndexName"
@@ -221,14 +221,14 @@ function onIndexNameChange(event: Event): void {
           <p
             v-if="indexNameError"
             data-test-id="lowcode-list-index-name-error"
-            class="pl-1 text-[10px] text-error"
+            class="pl-1 text-[0.625rem] text-error"
           >
             {{ indexNameError }}
           </p>
         </div>
       </div>
 
-      <p class="pl-1 text-[10px] text-muted">{{ panels.lowcodeListTemplateHint }}</p>
+      <p class="pl-1 text-[0.625rem] text-muted">{{ panels.lowcodeListTemplateHint }}</p>
     </div>
   </div>
 </template>

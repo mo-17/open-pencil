@@ -2,9 +2,9 @@ import { APP_DATABASE_NAMES, openIdb, reqToPromise, txDone } from '@/app/storage
 import {
   LEGACY_STORAGE_PROVIDER_ID,
   legacyAuthorityMigrationKeys,
-  localCanvasKey,
-  localCanvasBinding,
   legacyLocalCanvasBinding,
+  localCanvasBinding,
+  localCanvasKey,
   resolveLocalCanvasLocator
 } from '@/app/storage/local-store/identity'
 import {
@@ -12,11 +12,12 @@ import {
   buildConflictCopyMetas,
   buildIndexMeta,
   buildWriteMeta,
+  sameLocalCanvasState,
   localCanvasMetaMatchesUpdateOptions,
   sortAndFilterMetas
 } from '@/app/storage/local-store/meta'
 import type { LocalCanvasStore } from '@/app/storage/local-store/store'
-import type { LocalCanvasMeta, LocalCanvasWriteInput } from '@/app/storage/local-store/types'
+import { type LocalCanvasMeta, type LocalCanvasWriteInput } from '@/app/storage/local-store/types'
 
 const DB_NAME = APP_DATABASE_NAMES.localCanvas
 const DB_VERSION = 2
@@ -60,7 +61,7 @@ function migrateLegacyMeta(transaction: IDBTransaction): void {
         profileId: binding.profileId,
         authority: null,
         remoteRevision: null
-      } as LocalCanvasMeta)
+      })
     }
     cursor.continue()
   }
@@ -344,14 +345,25 @@ export function createIdbLocalCanvasStore(databaseName: string = DB_NAME): Local
       return meta
     },
 
-    async remove(locator) {
+    async remove(locator, options) {
       const key = localCanvasKey(locator)
       const database = await db()
       const tx = database.transaction([STORE_META, STORE_FIG, STORE_THUMB], 'readwrite')
+      const expected = options?.unchangedFrom
+      if (expected) {
+        const existing = (await reqToPromise(tx.objectStore(STORE_META).get(key))) as
+          | LocalCanvasMeta
+          | undefined
+        if (!existing || !sameLocalCanvasState(existing, expected)) {
+          await txDone(tx)
+          return false
+        }
+      }
       tx.objectStore(STORE_META).delete(key)
       tx.objectStore(STORE_FIG).delete(key)
       tx.objectStore(STORE_THUMB).delete(key)
       await txDone(tx)
+      return true
     },
 
     async clearAll() {

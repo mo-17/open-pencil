@@ -20,7 +20,8 @@ test('failed page mutation restores changed existing instance indexes and object
     components: new Map(),
     componentIds: new Map(),
     savedSizeNodes: new Set(),
-    unexpandedInstanceSourceIds: new Set()
+    unexpandedInstanceSourceIds: new Set(),
+    propertyCopies: () => new Map()
   }
   let events = 0
   graph.onNodeEvents({

@@ -1,3 +1,6 @@
+import * as nativeCoreModule from '@tauri-apps/api/core'
+import * as nativePluginOsModule from '@tauri-apps/plugin-os'
+
 import { IS_TAURI } from '@open-pencil/core/constants'
 
 import { missingSupportSentinels } from './baseline'
@@ -8,8 +11,8 @@ import { renderSupportNotice } from './render'
 async function desktopFacts(): Promise<DesktopFacts> {
   try {
     const [{ platform, version }, { invoke }] = await Promise.all([
-      import('@tauri-apps/plugin-os'),
-      import('@tauri-apps/api/core')
+      Promise.resolve(nativePluginOsModule),
+      Promise.resolve(nativeCoreModule)
     ])
     const webviewVersion = await invoke<string | null>('webview_version').catch(() => null)
     return {

@@ -178,6 +178,7 @@ async function runVerification(): Promise<void> {
   } catch {
     localError.value = 'invalid-tenant-partitions'
   } finally {
+    // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
     tokens = { edge: '', userA: '', userB: '' }
     clearTokenInputs()
   }
@@ -204,22 +205,22 @@ onScopeDispose(() => {
   >
     <div>
       <div class="flex items-center justify-between gap-2">
-        <label class="text-[11px] text-muted">
+        <label class="text-[0.6875rem] text-muted">
           {{ panels.lowcodeSupabaseBackendCapabilityTitle }}
         </label>
-        <span class="rounded bg-warning/10 px-1.5 py-0.5 text-[9px] uppercase text-warning">
+        <span class="rounded bg-warning/10 px-1.5 py-0.5 text-[0.5625rem] uppercase text-warning">
           {{ panels.lowcodeSupabaseBackendStagingBadge }}
         </span>
       </div>
-      <p class="mt-0.5 text-[10px] text-muted">
+      <p class="mt-0.5 text-[0.625rem] text-muted">
         {{ panels.lowcodeSupabaseBackendCapabilityDescription }}
       </p>
-      <p class="mt-0.5 text-[10px] text-warning">
+      <p class="mt-0.5 text-[0.625rem] text-warning">
         {{ panels.lowcodeSupabaseBackendCapabilityTransientNotice }}
       </p>
     </div>
 
-    <label class="flex flex-col gap-1 text-[10px] text-muted">
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted">
       {{ panels.lowcodeSupabaseBackendCapabilityEdgeToken }}
       <input
         ref="edgeAccessTokenInput"
@@ -233,7 +234,7 @@ onScopeDispose(() => {
     </label>
 
     <div class="grid grid-cols-2 gap-1">
-      <label class="flex flex-col gap-1 text-[10px] text-muted">
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted">
         {{ panels.lowcodeSupabaseBackendCapabilityUserAId }}
         <input
           v-model="userAId"
@@ -245,7 +246,7 @@ onScopeDispose(() => {
           class="min-w-0 rounded border border-border bg-panel px-2 py-1 font-mono text-xs text-surface outline-none focus:border-accent disabled:opacity-50"
         />
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted">
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted">
         {{ panels.lowcodeSupabaseBackendCapabilityUserAToken }}
         <input
           ref="userAAccessTokenInput"
@@ -257,7 +258,7 @@ onScopeDispose(() => {
           class="min-w-0 rounded border border-border bg-panel px-2 py-1 font-mono text-xs text-surface outline-none focus:border-accent disabled:opacity-50"
         />
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted">
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted">
         {{ panels.lowcodeSupabaseBackendCapabilityUserBId }}
         <input
           v-model="userBId"
@@ -269,7 +270,7 @@ onScopeDispose(() => {
           class="min-w-0 rounded border border-border bg-panel px-2 py-1 font-mono text-xs text-surface outline-none focus:border-accent disabled:opacity-50"
         />
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted">
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted">
         {{ panels.lowcodeSupabaseBackendCapabilityUserBToken }}
         <input
           ref="userBAccessTokenInput"
@@ -283,7 +284,7 @@ onScopeDispose(() => {
       </label>
     </div>
 
-    <label class="flex flex-col gap-1 text-[10px] text-muted">
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted">
       {{ panels.lowcodeSupabaseBackendCapabilityTenantPartitions }}
       <textarea
         v-model="tenantPartitionsJSON"
@@ -292,7 +293,7 @@ onScopeDispose(() => {
         data-test-id="lowcode-supabase-backend-capability-tenant-partitions"
         :disabled="busy"
         :placeholder="panels.lowcodeSupabaseBackendCapabilityTenantPlaceholder"
-        class="w-full resize-y rounded border border-border bg-panel px-2 py-1 font-mono text-[10px] text-surface outline-none focus:border-accent disabled:opacity-50"
+        class="w-full resize-y rounded border border-border bg-panel px-2 py-1 font-mono text-[0.625rem] text-surface outline-none focus:border-accent disabled:opacity-50"
       />
     </label>
 
@@ -300,7 +301,7 @@ onScopeDispose(() => {
       type="button"
       data-test-id="lowcode-supabase-backend-capability-verify"
       :disabled="!canVerify"
-      class="rounded border border-warning/50 px-2 py-1 text-[11px] text-warning hover:bg-warning/10 disabled:cursor-not-allowed disabled:opacity-50"
+      class="rounded border border-warning/50 px-2 py-1 text-[0.6875rem] text-warning hover:bg-warning/10 disabled:cursor-not-allowed disabled:opacity-50"
       @click="runVerification"
     >
       {{
@@ -313,7 +314,7 @@ onScopeDispose(() => {
     <p
       v-if="errorMessage"
       data-test-id="lowcode-supabase-backend-capability-error"
-      class="rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+      class="rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
     >
       {{ errorMessage }}
     </p>
@@ -325,7 +326,7 @@ onScopeDispose(() => {
     >
       <p
         :class="[
-          'text-[10px]',
+          'text-[0.625rem]',
           verification.result.value.receipt.outcome === 'succeeded'
             ? 'text-success'
             : 'text-warning'
@@ -335,11 +336,11 @@ onScopeDispose(() => {
       </p>
       <p
         v-if="verification.result.value.receipt.outcome === 'outcome-unknown'"
-        class="text-[10px] text-warning"
+        class="text-[0.625rem] text-warning"
       >
         {{ panels.lowcodeSupabaseBackendStagingNoRetry }}
       </p>
-      <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[9px] text-muted">
+      <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[0.5625rem] text-muted">
         <dt>{{ panels.lowcodeSupabaseBackendStagingReceiptId }}</dt>
         <dd class="min-w-0 break-all font-mono text-surface">
           {{ verification.result.value.receipt.verificationId }}
@@ -362,7 +363,7 @@ onScopeDispose(() => {
           {{ verification.result.value.receipt.storageIsolationReceipts.length }}
         </dd>
       </dl>
-      <ul class="flex flex-col gap-0.5 text-[9px] text-muted">
+      <ul class="flex flex-col gap-0.5 text-[0.5625rem] text-muted">
         <li
           v-for="gate in verification.result.value.receipt.gates"
           :key="gate.gate"
@@ -383,7 +384,7 @@ onScopeDispose(() => {
           </span>
         </li>
       </ul>
-      <p class="text-[10px] text-warning">
+      <p class="text-[0.625rem] text-warning">
         {{ panels.lowcodeSupabaseBackendStagingProductionBlocked }}
       </p>
     </article>

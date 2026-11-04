@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 
 import type { FigmaComponentNode, FigmaNodeProxy } from '#core/figma-api'
+import { prepareSlotInsertion } from '#core/figma-api/slots'
 import { OpenPencilAPI } from '#core/openpencil-api'
 import {
   defineTool,
@@ -77,6 +78,7 @@ export const createInstance = defineTool({
         error: `Cannot create an instance of component "${component.id}" inside "${parent.id}": component/instance reference cycle`
       }
     }
+    prepareSlotInsertion(figma.graph, parent.id, 'create_instance')
     const rawInstance = figma.graph.createInstance(component.id, parent.id)
     if (!rawInstance)
       return {

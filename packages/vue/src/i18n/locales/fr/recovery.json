@@ -1,12 +1,9 @@
 {
   "preserveUnsavedWork": "Conserver automatiquement le travail non enregistré",
   "preserveUnsavedWorkDescription": "Stockez des copies locales afin de restaurer les documents après un arrêt inattendu.",
-  "dialogTitle": "Récupérer le travail non enregistré",
-  "dialogDescription": "OpenPencil a trouvé des documents d’une session précédente.",
   "restoreFailed": "Impossible de restaurer ce document.",
   "settingsTitle": "Récupération",
   "settingsDescription": "Gérez les copies locales de récupération des documents non enregistrés.",
-  "restore": "Restaurer",
   "discard": "Supprimer",
   "fileSaving": "Enregistrement local…",
   "fileFailed": "Échec de l’enregistrement local. Réessayez ou utilisez Enregistrer sous…",
@@ -25,5 +22,10 @@
   "snapshotSessionHelp": "Le stockage persistant est indisponible. Cette copie sera perdue à la fermeture ; enregistrez un fichier maintenant.",
   "retrySave": "Réessayer l’enregistrement",
   "retrySnapshot": "Réessayer la récupération",
-  "remoteSyncDetails": "État et relance de la synchronisation distante…"
+  "remoteSyncDetails": "État et relance de la synchronisation distante…",
+  "sectionTitle": "Travail non enregistré",
+  "sectionDescription": "Modifications non enregistrées de documents fermés sans enregistrer ou ouverts à la fermeture d’OpenPencil. Ouvrez-en un pour continuer à travailler.",
+  "crashNote": "Conservé après un plantage",
+  "discardFailed": "Impossible de supprimer cette copie.",
+  "restore": "Restaurer"
 }

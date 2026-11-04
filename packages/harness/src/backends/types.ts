@@ -1,5 +1,6 @@
 import type {
   HarnessAdapterID,
+  HarnessCompactionEvent,
   HarnessProviderCapability,
   HarnessSessionConfiguration,
   HarnessTurnEvent,
@@ -18,11 +19,13 @@ export interface BackendSession {
   readonly sessionId: string
   readonly isResume: boolean
   runTurn(prompt: string, signal?: AbortSignal): AsyncIterable<BackendEvent>
+  /** Asks the agent to compact its context; the summary arrives on its next or active turn. */
+  compact(instructions?: string): Promise<void>
   stop(): Promise<HarnessResumeState>
   destroy(): Promise<void>
 }
 
-export type BackendEvent = HarnessTurnEvent
+export type BackendEvent = HarnessTurnEvent | HarnessCompactionEvent
 
 export interface HarnessBackend {
   readonly id: HarnessAdapterID

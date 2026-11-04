@@ -52,19 +52,19 @@ function importBrowserFile(event: Event): void {
 
 <template>
   <section class="mt-2 space-y-2 border-t border-border pt-2" data-test-id="motion-recipes">
-    <div class="text-[10px] font-medium text-surface">{{ labels.title }}</div>
+    <div class="text-[0.625rem] font-medium text-surface">{{ labels.title }}</div>
 
     <div class="grid grid-cols-2 gap-1.5">
       <input
         v-model="recipe.createName.value"
         data-test-id="motion-recipe-name"
-        class="rounded border border-border bg-input px-1.5 py-1 text-[10px] text-surface"
+        class="rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] text-surface"
         :placeholder="labels.createNamePlaceholder"
         maxlength="96"
       />
       <input
         v-model="recipe.createDescription.value"
-        class="rounded border border-border bg-input px-1.5 py-1 text-[10px] text-surface"
+        class="rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] text-surface"
         :placeholder="labels.createDescriptionPlaceholder"
         maxlength="512"
       />
@@ -72,14 +72,14 @@ function importBrowserFile(event: Event): void {
     <button
       type="button"
       data-test-id="motion-recipe-create"
-      class="w-full rounded border border-border bg-input px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+      class="w-full rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
       :disabled="recipe.blocked.value || !recipe.createName.value.trim()"
       @click="recipe.createFromSelection"
     >
       {{ labels.createFromSelection }}
     </button>
 
-    <div v-if="recipe.recipes.value.length === 0" class="text-[10px] text-muted">
+    <div v-if="recipe.recipes.value.length === 0" class="text-[0.625rem] text-muted">
       {{ labels.empty }}
     </div>
     <AppSelect
@@ -93,11 +93,11 @@ function importBrowserFile(event: Event): void {
 
     <template v-if="recipe.selectedRecipe.value">
       <div v-if="recipe.selectedRecipe.value.parameters.length" class="space-y-1">
-        <div class="text-[10px] text-muted">{{ labels.parameters }}</div>
+        <div class="text-[0.625rem] text-muted">{{ labels.parameters }}</div>
         <label
           v-for="parameter in recipe.selectedRecipe.value.parameters"
           :key="parameter.id"
-          class="grid grid-cols-[1fr_84px] items-center gap-2 text-[10px] text-surface"
+          class="grid grid-cols-[1fr_5.25rem] items-center gap-2 text-[0.625rem] text-surface"
         >
           <span>{{ parameter.id }}</span>
           <input
@@ -112,11 +112,11 @@ function importBrowserFile(event: Event): void {
       </div>
 
       <div class="space-y-1">
-        <div class="text-[10px] text-muted">{{ labels.roleMapping }}</div>
+        <div class="text-[0.625rem] text-muted">{{ labels.roleMapping }}</div>
         <label
           v-for="role in recipe.selectedRecipe.value.roles"
           :key="role.id"
-          class="grid grid-cols-[80px_1fr] items-center gap-2 text-[10px] text-surface"
+          class="grid grid-cols-[5rem_1fr] items-center gap-2 text-[0.625rem] text-surface"
         >
           <Tip :label="role.id">
             <span class="truncate">{{ role.id }}</span>
@@ -133,7 +133,7 @@ function importBrowserFile(event: Event): void {
       </div>
 
       <div
-        class="rounded px-1.5 py-1 text-[10px]"
+        class="rounded px-1.5 py-1 text-[0.625rem]"
         :class="
           recipe.compatibility.value.compatible
             ? 'bg-success/10 text-success'
@@ -150,7 +150,7 @@ function importBrowserFile(event: Event): void {
       <div class="grid grid-cols-2 gap-1.5">
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+          class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
           :disabled="!recipe.compatibility.value.compatible"
           @click="recipe.preview"
         >
@@ -158,7 +158,7 @@ function importBrowserFile(event: Event): void {
         </button>
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 py-1 text-[10px] text-surface hover:bg-hover"
+          class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface hover:bg-hover"
           @click="recipe.stopPreview"
         >
           {{ labels.stopPreview }}
@@ -166,7 +166,7 @@ function importBrowserFile(event: Event): void {
         <button
           type="button"
           data-test-id="motion-recipe-apply"
-          class="rounded bg-accent px-2 py-1 text-[10px] text-on-accent disabled:opacity-50"
+          class="rounded bg-accent px-2 py-1 text-[0.625rem] text-on-accent disabled:opacity-50"
           :disabled="!recipe.compatibility.value.compatible"
           @click="recipe.apply(labels.apply)"
         >
@@ -174,7 +174,7 @@ function importBrowserFile(event: Event): void {
         </button>
         <button
           type="button"
-          class="rounded border border-error/40 px-2 py-1 text-[10px] text-error hover:bg-error/10"
+          class="rounded border border-error/40 px-2 py-1 text-[0.625rem] text-error hover:bg-error/10"
           @click="recipe.removeSelected"
         >
           {{ labels.delete }}
@@ -187,7 +187,7 @@ function importBrowserFile(event: Event): void {
         v-model="recipe.importJSON.value"
         rows="3"
         :maxlength="MOTION_RECIPE_LIBRARY_LIMITS.maxJsonBytes"
-        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[10px] text-surface"
+        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[0.625rem] text-surface"
         :placeholder="labels.jsonPlaceholder"
       />
       <AppSelect
@@ -205,7 +205,7 @@ function importBrowserFile(event: Event): void {
       <div class="grid grid-cols-2 gap-1.5">
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 py-1 text-[10px] text-surface disabled:opacity-50"
+          class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface disabled:opacity-50"
           :disabled="!recipe.importJSON.value.trim()"
           @click="recipe.importLibrary(conflictPolicy)"
         >
@@ -213,21 +213,21 @@ function importBrowserFile(event: Event): void {
         </button>
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 py-1 text-[10px] text-surface"
+          class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface"
           @click="recipe.exportLibrary"
         >
           {{ labels.exportJson }}
         </button>
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 py-1 text-[10px] text-surface"
+          class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface"
           @click="requestImportFile"
         >
           {{ labels.importFile }}
         </button>
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 py-1 text-[10px] text-surface"
+          class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface"
           @click="recipe.exportFile"
         >
           {{ labels.exportFile }}
@@ -238,11 +238,11 @@ function importBrowserFile(event: Event): void {
         :value="recipe.exportedJSON.value"
         readonly
         rows="3"
-        class="w-full resize-y rounded border border-border bg-panel p-1.5 font-mono text-[10px] text-muted"
+        class="w-full resize-y rounded border border-border bg-panel p-1.5 font-mono text-[0.625rem] text-muted"
       />
     </div>
 
-    <p v-if="recipe.error.value" class="text-[10px] text-error" role="alert">
+    <p v-if="recipe.error.value" class="text-[0.625rem] text-error" role="alert">
       {{ recipe.error.value }}
     </p>
   </section>

@@ -4,17 +4,12 @@ import type { Fill, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { invertGradientTransform } from '@open-pencil/scene-graph/gradient'
 import Matrix from '@open-pencil/scene-graph/matrix'
 import type { Color, Rect, Vector } from '@open-pencil/scene-graph/primitives'
+import { fillGeometryMatchesRegions, hasRegionFills } from '@open-pencil/scene-graph/vector-network'
 
-import { figmaBlendModeToSkia } from './blend'
+import { setPaintBlendMode } from './blend'
 import { makeDiamondGradient } from './gradients/diamond'
 import { previewEdge } from './images/previews'
 import type { SkiaRenderer } from './renderer'
-import {
-  cacheDecodedImage,
-  estimateDecodedImageBytes,
-  getDecodedImageCacheEntry,
-  reserveDecodedImageCacheBytes
-} from './renderer/image-cache'
 import { drawOutline, withNodeOutline } from './shapes'
 
 interface PaintFillsOptions {
@@ -30,6 +25,7 @@ function setOwnedFillShader(
   if (!shader) return false
   try {
     paint.setShader(shader)
+    markShaded(r, paint)
   } finally {
     // SkPaint retains its own native reference. Release the temporary Embind
     // wrapper immediately so repeated fills do not accumulate WASM handles.
@@ -55,12 +51,13 @@ export function paintFills(
       : r.applyFill(fill, node, graph, fillIndex)
     if (!applied) continue
     r.fillPaint.setAlphaf(fill.opacity)
-    r.fillPaint.setBlendMode(figmaBlendModeToSkia(r.ck, fill.blendMode))
+    const blends = fill.blendMode !== undefined && fill.blendMode !== 'NORMAL'
+    if (blends) setPaintBlendMode(r, r.fillPaint, fill.blendMode)
     try {
       draw(fill)
     } finally {
-      r.fillPaint.setShader(null)
-      r.fillPaint.setBlendMode(r.ck.BlendMode.SrcOver)
+      clearFillShader(r)
+      if (blends) setPaintBlendMode(r, r.fillPaint, 'NORMAL')
     }
   }
 }
@@ -72,26 +69,45 @@ export function drawVectorMultiStyleFills(
   graph: SceneGraph,
   patternStack?: Set<string>
 ): boolean {
-  if (node.type !== 'VECTOR' || !node.fillGeometry.some((geometry) => geometry.fills?.length)) {
-    return false
-  }
-  const paths = r.getFillGeometry(node)
+  const network = node.type === 'VECTOR' ? node.vectorNetwork : null
+  if (!network || !hasRegionFills(network)) return false
+  const { regions } = network
+  const paths =
+    (fillGeometryMatchesRegions(node.fillGeometry, network) ? r.getFillGeometry(node) : null) ??
+    r.getVectorPaths(node)
   if (!paths) return false
 
-  for (let index = 0; index < node.fillGeometry.length; index++) {
-    const geometry = node.fillGeometry[index]
+  for (const [index, region] of regions.entries()) {
     const path = paths[index]
-    const usesPathFills = Boolean(geometry.fills?.length)
     paintFills(
       r,
-      usesPathFills ? (geometry.fills ?? []) : node.fills,
+      region.fills ?? node.fills,
       node,
       graph,
       () => canvas.drawPath(path, r.fillPaint),
-      { bindToNodeFills: !usesPathFills, patternStack }
+      { bindToNodeFills: !region.fills, patternStack }
     )
   }
   return true
+}
+
+/** Clears the fill paint's shader, when it has one; a layer with plain fills makes no call. */
+export function clearFillShader(r: SkiaRenderer): void {
+  if (!r.fillPaintShaded) return
+  r.fillPaint.setShader(null)
+  r.fillPaintShaded = false
+}
+
+export function clearStrokeShader(r: SkiaRenderer): void {
+  if (!r.strokePaintShaded) return
+  r.strokePaint.setShader(null)
+  r.strokePaintShaded = false
+}
+
+/** Records that `paint`, when it is a shared one, now carries a shader. */
+function markShaded(r: SkiaRenderer, paint: Paint): void {
+  if (paint === r.fillPaint) r.fillPaintShaded = true
+  else if (paint === r.strokePaint) r.strokePaintShaded = true
 }
 
 export function drawNodeFill(r: SkiaRenderer, canvas: Canvas, node: SceneNode, fill?: Fill): void {
@@ -109,27 +125,27 @@ export function applyFill(
   fillIndex = 0,
   patternStack = new Set<string>()
 ): boolean {
-  r.fillPaint.setShader(null)
+  clearFillShader(r)
 
   if (fill.type === 'SOLID') {
     const c = r.resolveFillColor(fill, fillIndex, node, graph)
-    r.fillPaint.setColor(r.ck.Color4f(c.r, c.g, c.b, c.a))
+    r.fillPaint.setColorComponents(c.r, c.g, c.b, c.a)
     return true
   }
 
   if (fill.type.startsWith('GRADIENT') && fill.gradientStops && fill.gradientTransform) {
-    return r.applyGradientFill(fill, node, graph)
+    return applyGradientFill(r, fill, node, graph)
   }
 
   if (fill.type === 'IMAGE' && fill.imageHash) {
-    return r.applyImageFill(fill, node, graph)
+    return applyImageFill(r, fill, node, graph)
   }
 
   if (fill.type === 'PATTERN' && applyPatternFill(r, fill, node, graph, patternStack)) return true
 
   if (fill.type === 'PATTERN' || fill.type === 'NOISE' || fill.type === 'CUSTOM') {
     const c = r.resolveFillColor(fill, fillIndex, node, graph)
-    r.fillPaint.setColor(r.ck.Color4f(c.r, c.g, c.b, c.a))
+    r.fillPaint.setColorComponents(c.r, c.g, c.b, c.a)
     return true
   }
 
@@ -438,6 +454,7 @@ function setImageShader(
         )
   try {
     paint.setShader(shader)
+    markShaded(r, paint)
   } finally {
     shader.delete()
   }
@@ -453,29 +470,38 @@ export function applyImageFill(
 ): boolean {
   const hash = fill.imageHash
   if (!hash) return false
-  const live = r.liveImages.get(hash)
+  const live = r.images.live.get(hash)
   if (!r.renderingStaticExport && live?.surface === r.surface)
     return setImageShader(r, fill, node, live.image, paint)
+  if (r.viewportImageRendering) {
+    r.noteImageFillUser(hash, node.id)
+    r.images.previewsDrawn = true
+  }
+  // The preview's resolution follows the detail the drawing is for: the viewport's scale, or a
+  // tile's level, whose chunk pictures record again when a finer tile needs more.
   const preview = r.viewportImageRendering
-    ? // eslint-disable-next-line open-pencil/no-zoom-in-scene-drawing -- picks the preview resolution, not a size; preview mode draws the scene uncached on every frame.
-      r.imagePreviews.get(graph, hash, previewEdge(node, r.zoom, r.dpr))
+    ? r.images.previews.get(graph, hash, previewEdge(node, r.images.detailScale))
     : undefined
   if (r.viewportImageRendering && !preview) return false
   const key = preview?.key ?? hash
-  let img = getDecodedImageCacheEntry(r, key)
+  let img = r.images.cache.get(key)
+  let temporary = false
   if (!img) {
     const data = preview?.preview.bytes ?? graph.images.get(hash)
     if (!data) return false
     const decoded = r.ck.MakeImageFromEncoded(data)
     if (!decoded) return false
-    const byteSize = estimateDecodedImageBytes(decoded)
-    reserveDecodedImageCacheBytes(r, byteSize)
     try {
       img = decoded.makeCopyWithDefaultMipmaps()
     } finally {
       decoded.delete()
     }
-    cacheDecodedImage(r, key, img, byteSize)
+    temporary = !r.images.cache.set(key, img)
   }
-  return setImageShader(r, fill, node, img, paint, preview?.preview)
+
+  try {
+    return setImageShader(r, fill, node, img, paint, preview?.preview)
+  } finally {
+    if (temporary) img.delete()
+  }
 }

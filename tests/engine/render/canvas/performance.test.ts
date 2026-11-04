@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test'
+import { expect, mock, test } from 'bun:test'
 
 import {
   CANVAS_PERFORMANCE_MODES,
@@ -74,21 +74,12 @@ test('resource-saving and smooth profiles bound optional animation and backing w
   })
 })
 
-test('hot mode changes update the renderer decoded-image budget without recreating it', () => {
-  const renderer = {
-    performanceMode: 'balanced',
-    imageCacheByteBudget: 128 * 1024 * 1024,
-    sceneBackingPreviewUntil: 100,
-    lastSceneViewport: { panX: 0, panY: 0, zoom: 1 },
-    sceneBackingNeedsCrispRender: false,
-    sceneBacking: null,
-    sceneBackingBuild: null
-  }
-
+test('hot mode changes resize the live decoded-image cache without recreating it', () => {
+  const resize = mock()
+  const renderer = { performanceMode: 'balanced', images: { cache: { resize } } }
   expect(
     SkiaRenderer.prototype.setPerformanceMode.call(asRenderer(renderer), 'resource-saving')
   ).toBe(true)
   expect(renderer.performanceMode).toBe('resource-saving')
-  expect(renderer.imageCacheByteBudget).toBe(64 * 1024 * 1024)
-  expect(renderer.lastSceneViewport).toBeNull()
+  expect(resize).toHaveBeenCalledWith(64 * 1024 * 1024)
 })

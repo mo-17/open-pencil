@@ -6,7 +6,7 @@ import { initCanvasKit } from '#cli/headless'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { createModalModuleFrameOverrides } from '#core/plugins/modal'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { expectDefined } from '#tests/helpers/assert'
@@ -39,12 +39,12 @@ test('real Modal trigger shapes Chinese, hides mapped and unmapped content, and 
   const provider = ck.TypefaceFontProvider.Make()
   const previousFallbacks = [...fontManager.getCJKFallbackFamilies()]
   fontManager.attachProvider(ck, provider)
-  fontManager.markLoaded(
+  await fontManager.markLoaded(
     'Inter',
     'Regular',
-    await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+    await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   )
-  fontManager.markLoaded(
+  await fontManager.markLoaded(
     'Noto Sans SC',
     'Regular',
     await Bun.file(repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')).arrayBuffer()

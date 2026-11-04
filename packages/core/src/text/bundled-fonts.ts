@@ -1,7 +1,9 @@
 import bundledFontLicenseManifest from '#core-assets/font-licenses.json' with { type: 'json' }
 import ofl11LicenseText from '#core-assets/licenses/OFL-1.1.txt?raw'
 
-import type { NodeFontFace } from '#core/text/requirements'
+import { parseFontStyle } from '@open-pencil/scene-graph/font-style'
+
+import type { NodeFontFace } from '#core/text/requirements/collect'
 
 export type FontLicensePermission = 'allowed' | 'allowed_with_conditions' | 'restricted' | 'unknown'
 
@@ -70,7 +72,12 @@ export const BUNDLED_FONT_URLS: Readonly<Record<string, string>> = Object.fromEn
 )
 
 export function bundledFontFace(family: string, style: string): BundledFontFace | undefined {
-  return bundledFacesByKey.get(faceKey(family, style))
+  return (
+    bundledFacesByKey.get(faceKey(family, style)) ??
+    bundledFacesByKey.get(
+      faceKey(family, parseFontStyle(style).italic ? 'Variable Italic' : 'Variable')
+    )
+  )
 }
 
 export function bundledFontFamilyFaces(family: string): readonly BundledFontFace[] {

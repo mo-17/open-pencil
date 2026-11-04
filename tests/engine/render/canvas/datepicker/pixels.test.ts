@@ -5,7 +5,7 @@ import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { initCanvasKit } from '#cli/headless'
 import { renderDatePickerContent } from '#core/canvas/datepicker'
 import { SkiaRenderer } from '#core/canvas/renderer'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { repoPath } from '#tests/helpers/paths'
@@ -15,7 +15,7 @@ let font: ArrayBuffer
 
 beforeAll(async () => {
   ck = await initCanvasKit()
-  font = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+  font = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
 })
 
 function fixture(overrides: Partial<SceneNode> = {}) {

@@ -62,7 +62,7 @@ for (const dpr of [1.25, 1.5, 2]) {
           const renderer = window.openPencil
             ?.getStore?.()
             .canvasRenderers.find((r) => r.tracksSceneSettlement)
-          return renderer?.sceneBacking?.zoom
+          return renderer?.zoom
         })
         expect(backingZoom).toBe(viewport.zoom)
         const retained = await page.screenshot({ clip })

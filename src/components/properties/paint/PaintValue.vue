@@ -36,7 +36,7 @@ const tooltip = computed(() => (variableName ? `${variableName} · #${model.hex.
     v-else
     :aria-label="label"
     data-property="color-hex"
-    class="min-w-[6ch] flex-1 border-none bg-transparent font-mono text-[11px] text-surface outline-none"
+    class="min-w-[6ch] flex-1 border-none bg-transparent font-mono text-2xs text-surface outline-none"
     :value="model.hex.value"
     size="6"
     maxlength="6"

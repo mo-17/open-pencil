@@ -52,7 +52,19 @@ function rendererWithFont() {
       fontSize = value
     })
   }
-  return { renderer: moduleTextRenderer({ labelFont: labelFont as never }), labelFont }
+  return {
+    renderer: moduleTextRenderer({
+      chromeFonts: {
+        text: null,
+        label: labelFont as never,
+        size: null,
+        value: null,
+        sectionTitle: null,
+        componentLabel: null
+      }
+    }),
+    labelFont
+  }
 }
 
 describe('table module canvas preview', () => {

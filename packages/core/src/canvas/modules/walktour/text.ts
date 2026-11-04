@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import { resolveWalktourModule, WALKTOUR_MODULE_TRIGGER_HEIGHT } from '#core/plugins/walktour'
@@ -19,6 +20,6 @@ export function walktourTextNode(node: SceneNode): SceneNode | null {
     height: Math.max(0, Math.min(WALKTOUR_MODULE_TRIGGER_HEIGHT, node.height)),
     textAlignHorizontal: 'CENTER',
     fontWeight: 600,
-    lineHeight: resolved.config.fontSize * 1.5
+    lineHeight: pixelLength(resolved.config.fontSize * 1.5)
   }
 }

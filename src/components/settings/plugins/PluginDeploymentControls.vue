@@ -410,13 +410,13 @@ onBeforeUnmount(() => {
   />
   <section
     v-if="definition"
-    class="mt-2 rounded border border-border/70 bg-panel p-2 text-[9px] text-muted"
+    class="mt-2 rounded border border-border/70 bg-panel p-2 text-[0.5625rem] text-muted"
     data-test-id="plugin-deployment-controls"
     :aria-busy="deploymentActive"
   >
     <div class="flex items-start justify-between gap-2">
       <div>
-        <h5 class="text-[10px] font-semibold text-surface">{{ copy.title }}</h5>
+        <h5 class="text-[0.625rem] font-semibold text-surface">{{ copy.title }}</h5>
         <p>{{ copy.description }}</p>
       </div>
       <AppBadge :tone="statusTone(credentialStatus)">
@@ -432,14 +432,14 @@ onBeforeUnmount(() => {
           type="password"
           autocomplete="off"
           required
-          class="w-full rounded border border-border bg-input px-2 py-1 text-[10px] text-surface"
+          class="w-full rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface"
           :placeholder="copy.tokenPlaceholder"
           :disabled="unavailable || controlsBusy"
         />
       </label>
       <button
         type="submit"
-        class="rounded bg-accent px-2 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+        class="rounded bg-accent px-2 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
         :disabled="unavailable || controlsBusy"
       >
         {{ configured ? copy.replaceToken : copy.saveToken }}
@@ -447,7 +447,7 @@ onBeforeUnmount(() => {
       <button
         v-if="configured"
         type="button"
-        class="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-50"
+        class="rounded border border-border px-2 py-1 text-[0.625rem] disabled:opacity-50"
         :disabled="unavailable || controlsBusy"
         @click="clearToken"
       >
@@ -532,7 +532,7 @@ onBeforeUnmount(() => {
     </div>
     <button
       type="button"
-      class="mt-2 rounded bg-accent px-2.5 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+      class="mt-2 rounded bg-accent px-2.5 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
       :disabled="unavailable || controlsBusy"
       data-test-id="plugin-deployment-review"
       @click="review"
@@ -545,12 +545,12 @@ onBeforeUnmount(() => {
         <AlertDialogTitle class="text-sm font-semibold text-surface">
           {{ copy.reviewTitle }}
         </AlertDialogTitle>
-        <AlertDialogDescription class="mt-1 text-[11px] leading-4 text-muted">
+        <AlertDialogDescription class="mt-1 text-[0.6875rem] leading-4 text-muted">
           {{ copy.reviewDescription }}
         </AlertDialogDescription>
       </header>
       <AppDialogBody v-if="pendingPlan">
-        <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px]">
+        <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[0.6875rem]">
           <dt>Provider</dt>
           <dd class="text-surface">{{ pendingPlan.provider }}</dd>
           <dt>{{ copy.target }}</dt>
@@ -571,20 +571,20 @@ onBeforeUnmount(() => {
         <p v-if="!configured" class="mt-2 text-warning" role="status">
           {{ copy.credentialRequired }}
         </p>
-        <ul class="mt-2 list-disc space-y-1 pl-4 text-[11px] text-muted">
+        <ul class="mt-2 list-disc space-y-1 pl-4 text-[0.6875rem] text-muted">
           <li v-for="item in pendingPlan.sideEffects" :key="item">{{ item }}</li>
         </ul>
       </AppDialogBody>
       <AppDialogFooter>
         <AlertDialogCancel as-child>
-          <button type="button" class="rounded border border-border px-3 py-1.5 text-[11px]">
+          <button type="button" class="rounded border border-border px-3 py-1.5 text-[0.6875rem]">
             {{ copy.cancel }}
           </button>
         </AlertDialogCancel>
         <AlertDialogAction as-child>
           <button
             type="button"
-            class="rounded bg-error-fill px-3 py-1.5 text-[11px] font-medium text-white disabled:opacity-50"
+            class="rounded bg-error-fill px-3 py-1.5 text-[0.6875rem] font-medium text-white disabled:opacity-50"
             :disabled="
               !pendingPlan?.documentSaved ||
               !pendingReview ||

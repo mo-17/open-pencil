@@ -46,7 +46,8 @@ async function waitForCanvasSettlement(page: Page) {
           .getStore()
           .canvasRenderers.filter((renderer) => renderer.tracksSceneSettlement)
         return (
-          renderers.length > 0 && renderers.every((renderer) => renderer.sceneBackingBuild === null)
+          renderers.length > 0 &&
+          renderers.every((renderer) => renderer.tiledSceneCovered && !renderer.tiledScenePending)
         )
       })
     )

@@ -1,7 +1,7 @@
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_SCHEMA } from '@/app/plugins/host/deployment/supabase/backfill/database/cas-ledger/review'
-/* oxlint-disable eslint(max-lines) -- Transport validation and bounded response handling remain co-located. */
+/* oxlint-disable max-lines -- Transport validation and bounded response handling remain co-located. */
 import {
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_VERIFICATION_FIXED_QUERY,
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_VERIFICATION_PARAMETER_ORDER,

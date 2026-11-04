@@ -130,7 +130,7 @@ async function addModule(module: InstalledPluginModule): Promise<void> {
               />
               <span class="min-w-0 flex-1">
                 <span class="block truncate">{{ moduleDisplayName(module) }}</span>
-                <span class="block truncate text-[9px] text-muted">
+                <span class="block truncate text-[0.5625rem] text-muted">
                   {{ pluginDisplayName(module) }}
                 </span>
               </span>

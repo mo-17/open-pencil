@@ -162,7 +162,7 @@ function onUpdatePathPoint(pointIndex: number, axis: 'x' | 'y', value: number): 
 <template>
   <div class="mt-3 border-t border-border pt-3">
     <div class="mb-2 flex items-center justify-between gap-2">
-      <div class="text-[10px] font-medium text-surface">
+      <div class="text-[0.625rem] font-medium text-surface">
         {{ panels.motionKeyframe }} {{ keyframeIndex + 1 }}
       </div>
       <div class="flex items-center gap-1">
@@ -229,10 +229,10 @@ function onUpdatePathPoint(pointIndex: number, axis: 'x' | 'y', value: number): 
       class="mt-3 space-y-2 rounded border border-border bg-input/50 p-2"
       data-test-id="motion-v2-upgrade"
     >
-      <p class="text-[10px] leading-4 text-muted">{{ panels.motionAdvancedUpgradeHint }}</p>
+      <p class="text-[0.625rem] leading-4 text-muted">{{ panels.motionAdvancedUpgradeHint }}</p>
       <button
         type="button"
-        class="h-7 w-full rounded border border-border bg-input px-2 text-[10px] text-surface hover:bg-hover"
+        class="h-7 w-full rounded border border-border bg-input px-2 text-[0.625rem] text-surface hover:bg-hover"
         data-test-id="motion-v2-upgrade-button"
         @click="emit('upgradeVersion')"
         @keydown.stop

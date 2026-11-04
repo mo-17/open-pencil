@@ -87,7 +87,7 @@ describe('Vue source project release archive', () => {
       fontWeight: 400
     })
     const font = new Uint8Array(
-      await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+      await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     )
     let archive: Uint8Array | undefined
     const dependencies: VueSourceExporterDependencies = {

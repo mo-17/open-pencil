@@ -3,6 +3,7 @@ import { hitTestFrame } from '@open-pencil/scene-graph/hit-test'
 
 import { LAYER_HIT_PAD } from '#core/constants'
 import type { EditorContext } from '#core/editor/types'
+import { resolveEditorProfile } from '#core/editor/views'
 import { createSceneGeometry } from '#core/geometry/scene'
 
 import { createSelectionPresentation, isPresentedNode } from './presentation'
@@ -10,7 +11,8 @@ import { createSelectionPresentation, isPresentedNode } from './presentation'
 export function createSelectionHitTestActions(
   ctx: EditorContext,
   select: (ids: string[], additive?: boolean) => void,
-  clearSelection: () => void
+  clearSelection: () => void,
+  enterContainerOf: (nodeId: string) => void
 ) {
   function queryAtPoint(
     cx: number,
@@ -26,7 +28,12 @@ export function createSelectionHitTestActions(
     const pad = LAYER_HIT_PAD / ctx.state.zoom
     const hit = deep
       ? ctx.graph.hitTestDeep(cx, cy, scopeId, pad, presentation)
-      : ctx.graph.hitTestSelectable(cx, cy, scopeId, ctx.state.selectedIds, pad, presentation)
+      : ctx.graph.hitTestSelectable(cx, cy, scopeId, ctx.state.selectedIds, {
+          ...presentation,
+          pad,
+          framesOpen: resolveEditorProfile(ctx.state).framesOpen,
+          enteredId: ctx.state.enteredContainerId
+        })
     if (hit || scopeId !== ctx.state.contentEdit?.rootId) return hit
     const root = ctx.graph.getNode(scopeId)
     if (!root || !isPresentedNode(ctx.graph, root, presentation)) return null
@@ -56,7 +63,7 @@ export function createSelectionHitTestActions(
       ctx.state.contentEdit?.rootId,
       ctx.state.tabsPreview
     )
-    const scopeId = explicitScopeId ?? ctx.state.enteredContainerId ?? ctx.state.contentEdit?.rootId
+    const scopeId = explicitScopeId ?? ctx.state.contentEdit?.rootId ?? ctx.state.enteredContainerId
     if (scopeId) {
       const scopeNode = ctx.graph.getNode(scopeId)
       if (!scopeNode || !isPresentedNode(ctx.graph, scopeNode, presentation)) {
@@ -101,13 +108,17 @@ export function createSelectionHitTestActions(
 
   /**
    * Selects what a right-click is over, as Figma does: the layer a click would select, or else the
-   * frame or section whose empty area is under the point, which a click leaves for a marquee.
+   * frame or section whose empty area is under the point, which a click leaves for a marquee. The
+   * entered container follows the selection, as it does after a press.
    */
   function selectAtPoint(cx: number, cy: number) {
-    const scopeId = ctx.state.enteredContainerId ?? ctx.state.currentPageId
-    const hit = hitTestAtPoint(cx, cy) ?? ctx.graph.hitTestOpenContainer(cx, cy, scopeId)
+    const hit =
+      hitTestAtPoint(cx, cy) ?? ctx.graph.hitTestOpenContainer(cx, cy, ctx.state.currentPageId)
     if (hit) {
-      if (!ctx.state.selectedIds.has(hit.id)) select([hit.id])
+      if (!ctx.state.selectedIds.has(hit.id)) {
+        select([hit.id])
+        enterContainerOf(hit.id)
+      }
     } else {
       clearSelection()
     }

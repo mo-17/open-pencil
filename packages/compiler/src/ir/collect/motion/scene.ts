@@ -36,7 +36,7 @@ export function collectMotionScene(
 function validateScene(owner: SceneNode, warnings: IRWarning[]): MotionSceneSpec | undefined {
   let result: ReturnType<typeof validateMotionSceneSpec>
   try {
-    result = validateMotionSceneSpec(owner.motionScene as unknown)
+    result = validateMotionSceneSpec(owner.motionScene)
   } catch (error) {
     warnings.push({
       code: 'motion-scene-invalid',
@@ -113,7 +113,7 @@ function collectSequence(
 function validatedMotion(node: SceneNode): SceneNode['motion'] {
   if (node.motion === undefined) return undefined
   try {
-    const result = validateMotionSpec(node.motion as unknown)
+    const result = validateMotionSpec(node.motion)
     return result.success ? result.value : undefined
   } catch {
     return undefined

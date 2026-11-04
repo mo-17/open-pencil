@@ -9,11 +9,12 @@ import {
   buildConflictCopyMetas,
   buildIndexMeta,
   buildWriteMeta,
+  sameLocalCanvasState,
   localCanvasMetaMatchesUpdateOptions,
   sortAndFilterMetas
 } from '@/app/storage/local-store/meta'
 import type { LocalCanvasStore } from '@/app/storage/local-store/store'
-import type { LocalCanvasMeta, LocalCanvasWriteInput } from '@/app/storage/local-store/types'
+import { type LocalCanvasMeta, type LocalCanvasWriteInput } from '@/app/storage/local-store/types'
 
 /** In-memory store for unit tests and environments without IndexedDB. */
 export function createMemoryLocalCanvasStore(): LocalCanvasStore {
@@ -182,11 +183,15 @@ export function createMemoryLocalCanvasStore(): LocalCanvasStore {
       return meta
     },
 
-    async remove(locator) {
+    async remove(locator, options) {
       const key = localCanvasKey(locator)
+      const expected = options?.unchangedFrom
+      const existing = metas.get(key)
+      if (expected && (!existing || !sameLocalCanvasState(existing, expected))) return false
       metas.delete(key)
       figs.delete(key)
       thumbs.delete(key)
+      return true
     },
 
     async clearAll() {

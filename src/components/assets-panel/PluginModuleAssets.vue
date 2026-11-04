@@ -21,8 +21,10 @@ const dialogs = useDialogMessages()
 </script>
 <template>
   <section v-if="items.length" class="mb-3" :aria-label="panels.assetSourcePlugin">
-    <h2 class="mb-1 px-1 text-[10px] font-medium text-muted">{{ panels.assetSourcePlugin }}</h2>
-    <p class="mb-2 px-1 text-[10px] leading-4 text-muted">{{ panels.assetModulePreviewHint }}</p>
+    <h2 class="mb-1 px-1 text-[0.625rem] font-medium text-muted">{{ panels.assetSourcePlugin }}</h2>
+    <p class="mb-2 px-1 text-[0.625rem] leading-4 text-muted">
+      {{ panels.assetModulePreviewHint }}
+    </p>
     <ul class="flex flex-col gap-2">
       <li
         v-for="item in items"
@@ -35,7 +37,7 @@ const dialogs = useDialogMessages()
           <icon-lucide-puzzle class="mt-1 size-4 shrink-0 text-component" aria-hidden="true" />
           <div class="min-w-0 flex-1">
             <h3 class="text-xs font-medium text-surface">{{ item.name }}</h3>
-            <p class="mt-0.5 text-[10px] text-muted">{{ item.pluginName }}</p>
+            <p class="mt-0.5 text-[0.625rem] text-muted">{{ item.pluginName }}</p>
           </div>
           <AppButton
             color="neutral"
@@ -54,7 +56,7 @@ const dialogs = useDialogMessages()
             />
           </AppButton>
         </div>
-        <p class="mt-2 text-[11px] leading-4 text-muted">{{ item.description }}</p>
+        <p class="mt-2 text-[0.6875rem] leading-4 text-muted">{{ item.description }}</p>
         <AppButton
           color="neutral"
           variant="outline"

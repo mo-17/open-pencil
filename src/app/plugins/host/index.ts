@@ -1087,7 +1087,7 @@ function contributionArguments(
           'Plugin contribution arguments'
         )
       : parsePluginObjectParameterValue(args, EMPTY_ARGUMENT_SCHEMA, 2, 'Plugin v1 arguments')
-  return value as JSONObject
+  return value
 }
 
 function validatedExecutionResult(
@@ -1102,7 +1102,7 @@ function validatedExecutionResult(
     contract.maxBytes,
     'Plugin contribution result'
   )
-  return execution.data === undefined ? execution : { ...execution, data: data as JSONValue }
+  return execution.data === undefined ? execution : { ...execution, data: data }
 }
 
 export async function runInstalledPluginCommand(

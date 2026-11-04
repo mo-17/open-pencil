@@ -6,7 +6,7 @@ import { createSlideMenuModuleFrameOverrides } from '@open-pencil/core/plugins'
 import { renderSlideMenuModulePreview } from '#core/canvas/modules'
 import { RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { modalHidesContent, resolveModalContent } from '#core/plugins/content/modal'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 
 import { canvasMock, createMockCanvas } from '#tests/engine/render/canvas/effects/helpers'
 import { asCanvas } from '#tests/engine/render/canvas/helpers'

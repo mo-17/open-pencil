@@ -27,7 +27,11 @@ function fixture() {
       width: 288,
       height: 200
     })
-    const child = editor.graph.createNode('RECTANGLE', panel.id, { width: 100, height: 100 })
+    const child = editor.graph.createNode('RECTANGLE', panel.id, {
+      fills: [{ type: 'SOLID', color: { r: 1, g: 0, b: 0, a: 1 }, opacity: 1, visible: true }],
+      width: 100,
+      height: 100
+    })
     return { panel, child }
   })
   editor.select([host.id])

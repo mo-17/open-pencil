@@ -76,7 +76,7 @@ watch(open, (next) => {
       <CollapsibleTrigger
         :data-test-id="`inspector-section-trigger-${id}`"
         data-slot="inspector-section-trigger"
-        class="flex h-8 w-full items-center gap-2 px-3 text-left text-[11px] font-medium text-muted hover:bg-hover hover:text-surface"
+        class="flex h-8 w-full items-center gap-2 px-3 text-left text-[0.6875rem] font-medium text-muted hover:bg-hover hover:text-surface"
         :class="highlighted ? 'bg-accent/10 text-accent' : ''"
       >
         <icon-lucide-chevron-down
@@ -90,7 +90,7 @@ watch(open, (next) => {
         <CollapsibleTrigger
           :data-test-id="`inspector-section-trigger-${id}`"
           data-slot="inspector-section-trigger"
-          class="flex h-8 w-full min-w-0 items-center gap-2 py-0 pr-1 pl-3 text-left text-[11px] font-medium text-muted hover:bg-hover hover:text-surface"
+          class="flex h-8 w-full min-w-0 items-center gap-2 py-0 pr-1 pl-3 text-left text-[0.6875rem] font-medium text-muted hover:bg-hover hover:text-surface"
           :class="highlighted ? 'text-accent' : ''"
         >
           <icon-lucide-chevron-down

@@ -94,7 +94,7 @@ export function createMarketplaceSnapshotClient(options: CreateMarketplaceSnapsh
   async function load(): Promise<MarketplaceSnapshotLoadResult> {
     await pruneRemotePluginCache(storage)
     const cachedValue = await storage.get(options.snapshotUrl)
-    let cached: RemotePluginCacheRecordV1 | null = null
+    let cached: RemotePluginCacheRecordV1 | null
     try {
       cached =
         cachedValue === null || cachedValue === undefined

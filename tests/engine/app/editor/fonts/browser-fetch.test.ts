@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 
-import { browserWebFontFetch, createBrowserWebFontFetch } from '@/app/editor/fonts/browser/fetch'
+import { browserWebFontFetch, createBrowserWebFontFetch } from '@/app/editor/icons/browser-fetch'
 
 import { fetchStub } from '#tests/helpers/fetch'
 

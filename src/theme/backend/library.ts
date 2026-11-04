@@ -8,10 +8,10 @@ export default {
     icon: 'flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-panel text-accent',
     detail:
       'min-w-0 space-y-5 border-t border-border bg-panel p-4 md:overflow-y-auto md:border-t-0 md:border-l',
-    heading: 'text-[11px] font-semibold text-muted',
+    heading: 'text-[0.6875rem] font-semibold text-muted',
     paragraph: 'text-xs leading-relaxed text-muted',
     tags: 'flex flex-wrap gap-1.5',
-    tag: 'max-w-full rounded border border-border px-1.5 py-0.5 text-[10px] break-all text-muted',
+    tag: 'max-w-full rounded border border-border px-1.5 py-0.5 text-[0.625rem] break-all text-muted',
     select:
       'h-9 w-full min-w-0 rounded-md border border-border bg-input px-2 text-xs text-surface outline-none focus-visible:border-accent disabled:opacity-50',
     footer: 'flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3',

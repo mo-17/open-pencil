@@ -2,7 +2,7 @@ import { SUPABASE_NO_CREATED_AUTHORITY } from '@/app/plugins/host/deployment/sup
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'
 import { createSupabaseDigests } from '@/app/plugins/host/deployment/supabase/digests'
 import { createSupabaseScalarAdmission } from '@/app/plugins/host/deployment/supabase/scalar-admission'
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- Native metadata, strict JSON, Host truth table, and authority refusal form one boundary. */
+/* oxlint-disable max-lines, complexity -- Native metadata, strict JSON, Host truth table, and authority refusal form one boundary. */
 
 import {
   SUPABASE_AUTOMATION_IDEMPOTENCY_CAS_RECONCILIATION_PARAMETER_ORDER,
@@ -344,7 +344,7 @@ function strictFlatJSONObject(text: string): Readonly<Record<string, unknown>> {
     SUPABASE_AUTOMATION_IDEMPOTENCY_CAS_RECONCILIATION_RESPONSE_FIELDS,
     code
   )
-  return parsed as Readonly<Record<string, unknown>>
+  return parsed
 }
 
 function nullableRevision(value: unknown): number | null {

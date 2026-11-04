@@ -87,7 +87,9 @@ function limitedProportionalSize(original: Rect, node: SceneNode, requested: Rec
   // Conflicting constraints have no proportional solution; retain the existing
   // independent-axis min/max priority instead of silently discarding a limit.
   if (minimum > maximum) return null
-  const scale = Math.max(minimum, Math.min(maximum, requested.width / original.width))
+  const requestedScale = requested.width / original.width
+  if (requestedScale >= minimum && requestedScale <= maximum) return null
+  const scale = Math.max(minimum, Math.min(maximum, requestedScale))
   return { width: original.width * scale, height: original.height * scale }
 }
 

@@ -19,15 +19,16 @@ import type { BuiltinIOFormatId } from '@open-pencil/core/io'
 import { shortcutPlatform, useEditorCommands } from '@open-pencil/vue/editor/commands'
 import type { MenuEntry } from '@open-pencil/vue/editor/menu-model'
 import { useI18n } from '@open-pencil/vue/i18n'
-import type {
-  CommandPaletteGroup,
-  CommandPaletteItem
+import {
+  type CommandPaletteGroup,
+  type CommandPaletteItem
 } from '@open-pencil/vue/primitives/CommandPalette'
 
 import { openTour } from '@/app/demo/document'
 import { browserExportDownload } from '@/app/document/io/export-delivery'
+import { donate } from '@/app/donation'
 import { useEditorStore } from '@/app/editor/active-store'
-import { openVariablesDialog } from '@/app/editor/tokens/dialog'
+import { openReportDialog } from '@/app/reports/state'
 import { openSettingsDialog } from '@/app/settings/dialog'
 import {
   setCommentsOnCanvas,
@@ -37,6 +38,7 @@ import {
 import { appPreferences } from '@/app/settings/preferences/store'
 import { createSharedEditorMenuActions } from '@/app/shell/menu/actions/editor'
 import { createSelectionMenuActions } from '@/app/shell/menu/actions/selection'
+import { visibleMenuEntries } from '@/app/shell/menu/entry'
 import { menuFeatureAvailable } from '@/app/shell/menu/features'
 import { browseFiles, openStorageWorkspace } from '@/app/shell/menu/navigation'
 import { createPluginMenuActions } from '@/app/shell/menu/plugin-actions'
@@ -52,7 +54,7 @@ import {
 import { appMenuShortcutLabel } from '@/app/shell/menu/shortcut'
 import { openFileDialog } from '@/app/shell/menu/use'
 import { useAppTheme } from '@/app/shell/theme'
-import { activeTab, closeTab } from '@/app/tabs'
+import { activeTab, closeTab, createTab, openNewFileTab, switchAdjacentTab } from '@/app/tabs'
 
 export interface AppMenuGroup {
   label: string
@@ -97,8 +99,8 @@ function isSeparator(entry: AppMenuEntry): entry is Extract<AppMenuEntry, { type
 }
 
 export function useAppMenu() {
-  const store = useEditorStore()
   const router = useRouter()
+  const store = useEditorStore()
   const {
     commands,
     menuItem: commandMenuItem,
@@ -110,10 +112,14 @@ export function useAppMenu() {
 
   const translatedMenuItemLabels: Partial<Record<string, keyof typeof menu.value>> = {
     new: 'new',
+    'new-tab': 'newTab',
     open: 'open',
     'browse-files': 'browseFiles',
     'open-storage-workspace': 'openStorageWorkspace',
     'open-tour': 'openTour',
+    diagnostics: 'diagnostics',
+    'report-problem': 'reportProblem',
+    'support-openpencil': 'supportOpenPencil',
     save: 'save',
     'save-as': 'saveAs',
     'plugin.export.tauri-react': 'exportTauriReactProject',
@@ -134,6 +140,8 @@ export function useAppMenu() {
     'export-selection': 'exportSelection',
     autosave: 'autosave',
     close: 'closeTab',
+    'previous-tab': 'selectPreviousTab',
+    'next-tab': 'selectNextTab',
     copy: 'copy',
     cut: 'cut',
     paste: 'paste',
@@ -143,8 +151,10 @@ export function useAppMenu() {
     'plugin.clipboard.copy-as-svg': 'copyAsSVG',
     'plugin.clipboard.copy-as-jsx': 'copyAsJSX',
     'plugin.clipboard.copy-as-png': 'copyAsPNG',
+    'paste-as-layers': 'pasteAsLayers',
     'selection.rename': 'renameSelection',
     'selection.moveToPage': 'moveToPage',
+    'arrange-layout': 'autoArrange',
     language: 'language',
     preferences: 'preferences',
     settings: 'settings',
@@ -196,9 +206,8 @@ export function useAppMenu() {
   }
 
   const actions: Partial<Record<string, () => void>> = {
-    new: () => {
-      void import('@/app/tabs').then((m) => m.createTab())
-    },
+    new: () => createTab(),
+    'new-tab': () => openNewFileTab(),
     open: () => void openFileDialog(),
     'browse-files': () => browseFiles(router),
     'open-storage-workspace': () => openStorageWorkspace(router),
@@ -214,14 +223,16 @@ export function useAppMenu() {
     close: () => {
       if (activeTab.value) void closeTab(activeTab.value.id)
     },
+    'previous-tab': () => switchAdjacentTab(-1),
+    'next-tab': () => switchAdjacentTab(1),
     settings: openSettingsDialog,
-    variables: () => openVariablesDialog(store),
-    'insert-icon': () => {
-      store.state.iconPickerOpen = true
-    },
+    diagnostics: () => openSettingsDialog('diagnostics'),
+    'report-problem': () => openReportDialog(),
+    'support-openpencil': () => donate('menu'),
     'export-png': () => exportSelection('png'),
     'export-svg': () => exportSelection('svg'),
     'export-pptx': () => exportSelection('pptx'),
+    'export-drawio': () => exportSelection('drawio'),
     'export-fig': () => exportSelection('fig'),
     ...createSharedEditorMenuActions(setTheme)
   }
@@ -380,13 +391,13 @@ export function useAppMenu() {
       disabled: disabled(entry),
       checked: checked(entry),
       onCheckedChange: onCheckedChange(entry),
-      sub: entry.sub?.map(buildEntry).filter((item): item is MenuEntry => item !== null)
+      sub: entry.sub ? visibleMenuEntries(entry.sub.map(buildEntry)) : undefined
     }
   }
 
   function groupLabel(group: AppMenuGroupSchema): string {
-    const key = group.label.toLowerCase() as keyof typeof menu.value
-    return menu.value[key] ?? group.label
+    const key = group.label.toLowerCase()
+    return key in menu.value ? menu.value[key as keyof typeof menu.value] : group.label
   }
 
   function buildGroup(group: AppMenuGroupSchema): AppMenuGroup | null {
@@ -394,7 +405,7 @@ export function useAppMenu() {
     return {
       label: groupLabel(group),
       paletteIcon: group.paletteIcon ? APP_MENU_ICONS[group.paletteIcon] : undefined,
-      items: group.items.map(buildEntry).filter((item): item is MenuEntry => item !== null)
+      items: visibleMenuEntries(group.items.map(buildEntry))
     }
   }
 

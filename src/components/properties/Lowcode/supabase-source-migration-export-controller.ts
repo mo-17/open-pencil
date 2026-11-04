@@ -175,8 +175,8 @@ export function useSupabaseSourceMigrationExportController(
     activeController.value = controller
     let inspectedFile: File | null = inspectedLedgerFile.value
     let promotionFile: File | null = promotionLedgerFile.value
-    let inspectedSourceLedgerJSON = ''
-    let promotionLedgerJSON = ''
+    let inspectedSourceLedgerJSON: string
+    let promotionLedgerJSON: string
     clearSelectedLedgerFiles()
     try {
       inspectedSourceLedgerJSON = (await readLedgerFile(inspectedFile, controller.signal)) ?? ''
@@ -201,9 +201,13 @@ export function useSupabaseSourceMigrationExportController(
       localError.value = code
       if (code === 'outcome-unknown') outcomeUnknown.value = true
     } finally {
+      // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
       inspectedSourceLedgerJSON = ''
+      // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
       promotionLedgerJSON = ''
+      // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
       inspectedFile = null
+      // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
       promotionFile = null
       clearSelectedLedgerFiles()
       if (activeController.value === controller) activeController.value = null

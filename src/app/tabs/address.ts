@@ -2,26 +2,26 @@ import { isEqual, omit } from 'es-toolkit'
 import { watch } from 'vue'
 import type { LocationQuery, RouteLocationNormalizedLoaded, Router } from 'vue-router'
 
-import { cloudDocumentAddress } from '@/app/cloud/integration'
-import { isRoomId } from '@/app/collab/room/id'
+import { cloudDocumentAddress, openingCloudLink } from '@/app/cloud/integration'
+import { isRoomId, parseRoomInput } from '@/app/collab/room/id'
 import { activeRoom } from '@/app/collab/rooms'
 import type { RoomSession } from '@/app/collab/session'
 
 import { activeTab } from './index'
 
-export const SHARE_ROUTE_PREFIX = '/share/'
-const CLOUD_DOCUMENT_PREFIX = '/cloud/documents/'
+export const ROOM_ROUTE_PREFIX = '/rooms/'
+const CLOUD_DOCUMENT_PREFIX = '/documents/'
 /** The query a Cloud document's address adds, and leaving it takes away. */
-const CLOUD_DOCUMENT_QUERY = ['server', 'version']
+const CLOUD_DOCUMENT_QUERY = ['version']
 
 export type TabAddress = { path: string; query: LocationQuery }
 
-export function shareRoutePath(roomId: string): string {
-  return `${SHARE_ROUTE_PREFIX}${roomId}`
+export function roomRoutePath(roomId: string): string {
+  return `${ROOM_ROUTE_PREFIX}${roomId}`
 }
 
 /**
- * The address for the active tab: its Cloud document's, its shared room's link, or `/` after
+ * The address for the active tab: its Cloud document's, its room's link, or `/` after
  * leaving either. A Cloud document's room is the server's relay channel, so its ID never goes in
  * the address. On `opening`, a document address stays for startup to open.
  */
@@ -33,8 +33,8 @@ export function tabAddressFor(
 ): TabAddress {
   const query = omit(current.query, CLOUD_DOCUMENT_QUERY)
   if (cloud) return { path: cloud.path, query: { ...query, ...cloud.query } }
-  if (roomId && isRoomId(roomId)) return { path: shareRoutePath(roomId), query }
-  if (current.path.startsWith(SHARE_ROUTE_PREFIX)) return { path: '/', query }
+  if (roomId && isRoomId(roomId)) return { path: roomRoutePath(roomId), query }
+  if (current.path.startsWith(ROOM_ROUTE_PREFIX)) return { path: '/', query }
   if (current.path.startsWith(CLOUD_DOCUMENT_PREFIX) && !opening) return { path: '/', query }
   return current
 }
@@ -47,7 +47,9 @@ export function tabHashFor(
 ): string {
   if (!isCloudDocument && room && isRoomId(room.roomId))
     return room.roomKey ? `#k=${room.roomKey}` : ''
-  return current.path.startsWith(SHARE_ROUTE_PREFIX) ? '' : current.hash
+  return current.path.startsWith(ROOM_ROUTE_PREFIX) || parseRoomInput(current.path) !== null
+    ? ''
+    : current.hash
 }
 
 /**
@@ -56,17 +58,21 @@ export function tabHashFor(
  * screen.
  */
 export function syncTabAddress(router: Router, route: RouteLocationNormalizedLoaded): () => void {
-  let opening = true
+  let first = true
   return watch(
     () => {
       const store = activeTab.value?.store
-      return [activeRoom.value, store ? cloudDocumentAddress(store) : null] as const
+      return [
+        activeRoom.value,
+        store ? cloudDocumentAddress(store) : null,
+        openingCloudLink.value
+      ] as const
     },
-    ([room, cloud]) => {
+    ([room, cloud, cloudOpening]) => {
       const current = { path: route.path, query: route.query }
-      const next = tabAddressFor(room?.roomId ?? null, cloud, current, opening)
+      const next = tabAddressFor(room?.roomId ?? null, cloud, current, first || cloudOpening)
       const hash = tabHashFor(room ?? null, cloud !== null, route)
-      opening = false
+      first = false
       if (next.path === current.path && isEqual(next.query, current.query) && hash === route.hash)
         return
       void router.replace({ ...next, hash })

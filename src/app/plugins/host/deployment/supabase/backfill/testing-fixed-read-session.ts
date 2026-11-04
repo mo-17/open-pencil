@@ -1,5 +1,5 @@
 import { SUPABASE_NO_CREATED_AUTHORITY } from '@/app/plugins/host/deployment/supabase/authority-policy'
-/* oxlint-disable eslint(max-lines) -- This security boundary keeps the public contract, opaque contexts, lifecycle, and validation together for reviewability. */
+/* oxlint-disable max-lines -- This security boundary keeps the public contract, opaque contexts, lifecycle, and validation together for reviewability. */
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'
 import { createSupabaseDigests } from '@/app/plugins/host/deployment/supabase/digests'
 

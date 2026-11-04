@@ -10,7 +10,7 @@
   },
   "scripts": {
     "test": "bun test ./tests",
-    "check": "tsgo --noEmit -p tsconfig.json"
+    "check": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@open-pencil/compiler": "workspace:*",

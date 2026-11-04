@@ -792,7 +792,7 @@ export function createBrowserWebFontFetch(options: BrowserWebFontFetchOptions = 
   let requestCount = 0
   let totalBytes = 0
 
-  return async (rawURL, init) => {
+  const fetchFont: WebFontFetch = async (rawURL, init) => {
     const requested = validateBrowserWebFontURL(rawURL)
     // This endpoint currently omits Access-Control-Allow-Origin. Do not disguise it behind a
     // proxy: browser Google catalogs are unsupported until Google exposes a CORS-safe endpoint.
@@ -869,4 +869,5 @@ export function createBrowserWebFontFetch(options: BrowserWebFontFetchOptions = 
       combined.cleanup()
     }
   }
+  return Object.assign(fetchFont, { capabilities: { fontsourceVariableFonts: false } })
 }

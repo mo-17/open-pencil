@@ -8,7 +8,7 @@ const MODULE_TYPE = 'upload-button'
 
 async function canvasPluginModules(page: Page) {
   return page.evaluate(async () => {
-    const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+    const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
 
     if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
@@ -26,7 +26,7 @@ async function canvasPluginModules(page: Page) {
 
 async function selectedModuleJSON(page: Page): Promise<string | null> {
   return page.evaluate(async () => {
-    const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+    const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
 
     if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 

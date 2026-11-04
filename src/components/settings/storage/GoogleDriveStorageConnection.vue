@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import * as nativePluginDialogModule from '@tauri-apps/plugin-dialog'
+import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { IS_TAURI } from '@open-pencil/core/constants'
@@ -452,8 +454,8 @@ async function chooseSelfHostedOAuthClient(
 ): Promise<GoogleDriveOAuthConnectClient | null> {
   signal.throwIfAborted()
   const [{ open }, { readTextFile, stat }] = await Promise.all([
-    import('@tauri-apps/plugin-dialog'),
-    import('@tauri-apps/plugin-fs')
+    Promise.resolve(nativePluginDialogModule),
+    Promise.resolve(nativePluginFsModule)
   ])
   const path = await open({
     multiple: false,
@@ -867,15 +869,15 @@ onBeforeUnmount(() => {
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
-            <p class="truncate text-[11px] font-medium text-surface">{{ statusTitle }}</p>
+            <p class="truncate text-[0.6875rem] font-medium text-surface">{{ statusTitle }}</p>
             <span
               v-if="connected"
-              class="rounded-full bg-success/15 px-1.5 py-0.5 text-[9px] font-medium text-success"
+              class="rounded-full bg-success/15 px-1.5 py-0.5 text-[0.5625rem] font-medium text-success"
             >
               {{ dialogs.storageConnected }}
             </span>
           </div>
-          <p class="mt-1 text-[10px] leading-4 text-muted">{{ statusDetail }}</p>
+          <p class="mt-1 text-[0.625rem] leading-4 text-muted">{{ statusDetail }}</p>
         </div>
       </div>
 
@@ -883,7 +885,7 @@ onBeforeUnmount(() => {
         <template v-if="connected">
           <button
             type="button"
-            class="rounded bg-hover px-3 py-1.5 text-[10px] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
+            class="rounded bg-hover px-3 py-1.5 text-[0.625rem] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
             :disabled="busy"
             @click="checkConnection"
           >
@@ -896,7 +898,7 @@ onBeforeUnmount(() => {
           <button
             ref="reconnectButton"
             type="button"
-            class="rounded px-3 py-1.5 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+            class="rounded px-3 py-1.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
             :disabled="!canReconnect"
             @click="connect('reuse')"
           >
@@ -904,7 +906,7 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="rounded px-3 py-1.5 text-[10px] text-error hover:bg-error/10 disabled:opacity-50"
+            class="rounded px-3 py-1.5 text-[0.625rem] text-error hover:bg-error/10 disabled:opacity-50"
             :disabled="busy"
             @click="disconnect(false)"
           >
@@ -915,7 +917,7 @@ onBeforeUnmount(() => {
           v-else-if="connectionState.state !== 'unsupported' && buildClientId"
           ref="reconnectButton"
           type="button"
-          class="rounded bg-accent px-3 py-1.5 text-[11px] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
+          class="rounded bg-accent px-3 py-1.5 text-[0.6875rem] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
           :disabled="!canManagedConnect"
           data-test-id="settings-storage-google-connect"
           @click="connect('publisher')"
@@ -931,7 +933,7 @@ onBeforeUnmount(() => {
         <button
           v-if="busy && operation !== 'repairing' && operation !== 'committing'"
           type="button"
-          class="rounded px-3 py-1.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+          class="rounded px-3 py-1.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
           @click="cancelOperation"
         >
           {{ dialogs.cancel }}
@@ -945,10 +947,13 @@ onBeforeUnmount(() => {
         aria-labelledby="storage-google-reconnect-title"
         aria-describedby="storage-google-reconnect-description"
       >
-        <p id="storage-google-reconnect-title" class="text-[10px] font-medium text-surface">
+        <p id="storage-google-reconnect-title" class="text-[0.625rem] font-medium text-surface">
           {{ dialogs.storageGoogleDriveReconnectWorkTitle }}
         </p>
-        <p id="storage-google-reconnect-description" class="mt-1 text-[9px] leading-4 text-muted">
+        <p
+          id="storage-google-reconnect-description"
+          class="mt-1 text-[0.5625rem] leading-4 text-muted"
+        >
           {{
             dialogs.storageGoogleDriveReconnectWorkDescription({
               documents: pendingReconnect.unfinishedDocumentCount,
@@ -960,7 +965,7 @@ onBeforeUnmount(() => {
           <button
             ref="reconnectConfirmButton"
             type="button"
-            class="rounded bg-warning px-2.5 py-1 text-[10px] font-medium text-white hover:bg-warning/90"
+            class="rounded bg-warning px-2.5 py-1 text-[0.625rem] font-medium text-white hover:bg-warning/90"
             data-test-id="settings-storage-google-reconnect-confirm"
             @click="confirmReconnect"
           >
@@ -968,7 +973,7 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="rounded px-2.5 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface"
+            class="rounded px-2.5 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
             @click="cancelReconnect"
           >
             {{ dialogs.cancel }}
@@ -979,12 +984,12 @@ onBeforeUnmount(() => {
 
     <div
       v-if="showLocalOnly"
-      class="rounded border border-warning/30 bg-warning/10 p-2.5 text-[10px] leading-4 text-muted"
+      class="rounded border border-warning/30 bg-warning/10 p-2.5 text-[0.625rem] leading-4 text-muted"
     >
       <p>{{ dialogs.storageGoogleDriveLocalOnlyWarning }}</p>
       <button
         type="button"
-        class="mt-2 rounded bg-hover px-2.5 py-1 text-[10px] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
+        class="mt-2 rounded bg-hover px-2.5 py-1 text-[0.625rem] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
         :disabled="busy"
         @click="disconnect(true)"
       >
@@ -994,14 +999,14 @@ onBeforeUnmount(() => {
 
     <div
       v-if="staleAuthorizationWork.length > 0"
-      class="rounded border border-warning/30 bg-warning/10 p-2.5 text-[10px] leading-4 text-muted"
+      class="rounded border border-warning/30 bg-warning/10 p-2.5 text-[0.625rem] leading-4 text-muted"
       role="status"
       aria-live="polite"
     >
       <p>{{ dialogs.storageGoogleDriveStaleWorkDescription({ count: staleWorkCount }) }}</p>
       <button
         type="button"
-        class="mt-2 rounded bg-hover px-2.5 py-1 text-[10px] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
+        class="mt-2 rounded bg-hover px-2.5 py-1 text-[0.625rem] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
         :disabled="busy"
         data-test-id="settings-storage-google-repair-authorization"
         @click="repairStaleWork"
@@ -1012,7 +1017,7 @@ onBeforeUnmount(() => {
 
     <p
       v-if="feedback"
-      class="rounded border border-border bg-panel px-2 py-1.5 text-[10px] text-muted data-[tone=success]:text-success data-[tone=error]:text-error"
+      class="rounded border border-border bg-panel px-2 py-1.5 text-[0.625rem] text-muted data-[tone=success]:text-success data-[tone=error]:text-error"
       :data-tone="feedback.tone"
       role="status"
       aria-live="polite"
@@ -1021,11 +1026,11 @@ onBeforeUnmount(() => {
     </p>
 
     <details class="rounded border border-border/70 bg-panel/20 p-2.5">
-      <summary class="cursor-pointer select-none text-[10px] font-medium text-muted">
+      <summary class="cursor-pointer select-none text-[0.625rem] font-medium text-muted">
         {{ dialogs.storageGoogleDriveAdvanced }}
       </summary>
       <div class="mt-3 flex flex-col gap-2">
-        <label v-if="connected" class="flex flex-col gap-1 text-[10px] text-muted">
+        <label v-if="connected" class="flex flex-col gap-1 text-[0.625rem] text-muted">
           {{ dialogs.storageGoogleDriveConnectionMode }}
           <AppInput
             :model-value="connectionModeLabel"
@@ -1035,7 +1040,7 @@ onBeforeUnmount(() => {
             tone="panel"
           />
         </label>
-        <label class="flex flex-col gap-1 text-[10px] text-muted">
+        <label class="flex flex-col gap-1 text-[0.625rem] text-muted">
           {{ dialogs.storageGoogleDriveClientID }}
           <AppInput
             :model-value="maskedActiveClientId"
@@ -1045,17 +1050,17 @@ onBeforeUnmount(() => {
             tone="panel"
           />
         </label>
-        <p class="text-[9px] leading-4 text-muted">
+        <p class="text-[0.5625rem] leading-4 text-muted">
           {{ dialogs.storageGoogleDriveClientIDHint }}
         </p>
-        <p class="text-[9px] leading-4 text-muted">
+        <p class="text-[0.5625rem] leading-4 text-muted">
           {{ dialogs.storageGoogleDriveSelfHostedHint }}
         </p>
         <div class="flex flex-wrap gap-2">
           <button
             ref="credentialsButton"
             type="button"
-            class="rounded bg-hover px-2.5 py-1 text-[10px] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
+            class="rounded bg-hover px-2.5 py-1 text-[0.625rem] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
             :disabled="!canImportCredentials"
             data-test-id="settings-storage-google-import-credentials"
             @click="connect('self-hosted')"
@@ -1069,7 +1074,7 @@ onBeforeUnmount(() => {
           <button
             v-if="selfHostedConnection && buildClientId"
             type="button"
-            class="rounded px-2.5 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+            class="rounded px-2.5 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
             :disabled="!canManagedConnect"
             data-test-id="settings-storage-google-switch-managed"
             @click="connect('publisher')"
@@ -1078,12 +1083,12 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <p
-          class="text-[9px] leading-4 text-muted"
+          class="text-[0.5625rem] leading-4 text-muted"
           data-test-id="settings-storage-google-credential-storage"
         >
           {{ dialogs.storageGoogleDriveCredentialStorage }}
         </p>
-        <p class="text-[9px] text-muted">
+        <p class="text-[0.5625rem] text-muted">
           {{ dialogs.storageProfileID({ profile: activeStorageProfileID }) }}
         </p>
       </div>

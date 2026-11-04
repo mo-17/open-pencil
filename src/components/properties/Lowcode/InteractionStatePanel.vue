@@ -191,11 +191,11 @@ function setCornerRadius(event: Event): void {
     @focusout="presence.onFocusOut"
   >
     <div class="mb-1.5 flex items-center justify-between gap-2">
-      <label class="text-[11px] text-muted">{{ panels.lowcodeInteractionStates }}</label>
+      <label class="text-[0.6875rem] text-muted">{{ panels.lowcodeInteractionStates }}</label>
       <button
         type="button"
         data-test-id="lowcode-interaction-clear"
-        class="rounded px-1.5 py-0.5 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-40"
+        class="rounded px-1.5 py-0.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-40"
         :disabled="!overrides[activeState]"
         @click="clearState"
       >
@@ -213,7 +213,7 @@ function setCornerRadius(event: Event): void {
         data-slot="interaction-state"
         :data-state="state"
         :class="[
-          'relative min-w-0 rounded px-1 py-1 text-[10px] transition-colors',
+          'relative min-w-0 rounded px-1 py-1 text-[0.625rem] transition-colors',
           activeState === state
             ? 'bg-accent text-white'
             : 'bg-input text-muted hover:bg-hover hover:text-surface'
@@ -229,7 +229,7 @@ function setCornerRadius(event: Event): void {
       </button>
     </div>
 
-    <p class="mb-2 text-[10px] leading-4 text-muted">
+    <p class="mb-2 text-[0.625rem] leading-4 text-muted">
       {{ panels.lowcodeInteractionHint }}
     </p>
 
@@ -242,7 +242,7 @@ function setCornerRadius(event: Event): void {
           :aria-label="panels.fill"
           @change="setFillEnabled"
         />
-        <span class="text-[10px] text-muted">{{ panels.fill }}</span>
+        <span class="text-[0.625rem] text-muted">{{ panels.fill }}</span>
         <input
           :value="fillHex"
           type="color"
@@ -262,7 +262,7 @@ function setCornerRadius(event: Event): void {
           :aria-label="panels.stroke"
           @change="setStrokeEnabled"
         />
-        <span class="text-[10px] text-muted">{{ panels.stroke }}</span>
+        <span class="text-[0.625rem] text-muted">{{ panels.stroke }}</span>
         <div class="flex items-center gap-1">
           <input
             :value="strokeHex"
@@ -289,7 +289,7 @@ function setCornerRadius(event: Event): void {
 
       <div class="grid grid-cols-2 gap-1.5">
         <label class="flex min-w-0 flex-col gap-0.5">
-          <span class="text-[10px] text-muted">{{ panels.opacity }} (%)</span>
+          <span class="text-[0.625rem] text-muted">{{ panels.opacity }} (%)</span>
           <input
             :value="opacityPercent"
             type="number"
@@ -302,7 +302,7 @@ function setCornerRadius(event: Event): void {
           />
         </label>
         <label class="flex min-w-0 flex-col gap-0.5">
-          <span class="text-[10px] text-muted">{{ panels.radius }}</span>
+          <span class="text-[0.625rem] text-muted">{{ panels.radius }}</span>
           <input
             :value="cornerRadius"
             type="number"

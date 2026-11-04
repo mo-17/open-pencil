@@ -45,7 +45,7 @@ const finishLabel = computed(() => {
         {{ editingLabel }} ·
         {{ name }}
       </p>
-      <p class="mt-1 text-[10px] leading-relaxed text-muted">
+      <p class="mt-1 text-[0.625rem] leading-relaxed text-muted">
         {{ panels.lowcodeModalEditingHint }}
       </p>
     </div>

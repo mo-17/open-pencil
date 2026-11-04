@@ -2,6 +2,7 @@ import * as v from 'valibot'
 
 import { parseColor } from '@open-pencil/scene-graph/color'
 
+import { prepareSlotInsertion } from '#core/figma-api/slots'
 import { placeIcon } from '#core/icons'
 import { toolNumber, defineTool } from '#core/tools/schema'
 
@@ -25,7 +26,7 @@ export const fetchIconsTool = defineTool({
   execute: async (figma, args, context) => {
     const size = args.size ?? 24
     try {
-      const icons = await figma.icons.icons(args.names, size, context?.signal)
+      const icons = await figma.icons.icons(args.names, size, undefined, context?.signal)
       const fetched = [...icons.keys()]
       const notFound = args.names.filter((name) => !icons.has(name))
       const result: Record<string, unknown> = {
@@ -77,9 +78,12 @@ export const insertIcon = defineTool({
     const color = args.color ?? '#000000'
     const parsedColor = parseColor(color)
 
+    const parentId = args.parent_id ?? figma.currentPage.id
+    prepareSlotInsertion(figma.graph, parentId, 'insert_icon')
+
     let icons
     try {
-      icons = await figma.icons.icons(names, size, context?.signal)
+      icons = await figma.icons.icons(names, size, undefined, context?.signal)
     } catch (e) {
       if (isAbortError(e, context?.signal)) throw e
       return { error: (e as Error).message }
@@ -95,11 +99,7 @@ export const insertIcon = defineTool({
         notFound.push(name)
         continue
       }
-      const parentId = args.parent_id ?? figma.currentPage.id
-      const frame = placeIcon(figma.graph, parentId, icon, {
-        size,
-        color: parsedColor
-      })
+      const frame = placeIcon(figma.graph, parentId, icon, { size, color: parsedColor })
       inserted.push({ id: frame.id, name: frame.name, icon: name })
     }
 

@@ -28,8 +28,10 @@ const slots = computed(() => withUnavailable(model.slotNodeId, model.slots))
     data-test-id="application-shell-settings"
   >
     <h3 :id="`${id}-title`" class="text-xs font-medium">{{ messages.applicationShellTitle }}</h3>
-    <p class="text-[10px] leading-relaxed text-muted">{{ messages.applicationShellHint }}</p>
-    <p class="text-[10px] leading-relaxed text-muted">{{ messages.applicationShellStateHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ messages.applicationShellHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">
+      {{ messages.applicationShellStateHint }}
+    </p>
     <AppAlert
       v-if="model.invalid"
       tone="warning"
@@ -38,7 +40,7 @@ const slots = computed(() => withUnavailable(model.slotNodeId, model.slots))
       data-test-id="application-shell-invalid"
     />
     <div class="space-y-1">
-      <label :for="`${id}-frame`" class="text-[11px] text-muted">{{
+      <label :for="`${id}-frame`" class="text-[0.6875rem] text-muted">{{
         messages.applicationShellFrame
       }}</label>
       <AppSelect
@@ -54,7 +56,7 @@ const slots = computed(() => withUnavailable(model.slotNodeId, model.slots))
       />
     </div>
     <div class="space-y-1">
-      <label :for="`${id}-slot`" class="text-[11px] text-muted">{{
+      <label :for="`${id}-slot`" class="text-[0.6875rem] text-muted">{{
         messages.applicationShellSlot
       }}</label>
       <AppSelect
@@ -69,7 +71,7 @@ const slots = computed(() => withUnavailable(model.slotNodeId, model.slots))
         @update:model-value="model.selectSlot"
       />
     </div>
-    <p v-if="model.dirty" class="text-[10px] leading-relaxed text-muted" role="status">
+    <p v-if="model.dirty" class="text-[0.625rem] leading-relaxed text-muted" role="status">
       {{ messages.applicationShellDraftHint }}
     </p>
     <div class="flex flex-wrap gap-1">

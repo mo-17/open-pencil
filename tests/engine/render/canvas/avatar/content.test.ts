@@ -63,7 +63,7 @@ test('Avatar draws local bytes through the actual scene fill path without a rect
     const pixels = h.pixels()
     expect(h.rgb(pixels, 0, 0)).toEqual([255, 255, 255])
     expect(h.rgb(pixels, 32, 32)).not.toEqual([219, 234, 254])
-    expect(h.renderer.imageCache.size).toBeGreaterThan(0)
+    expect(h.renderer.images.cache.size).toBeGreaterThan(0)
   } finally {
     h.dispose()
   }

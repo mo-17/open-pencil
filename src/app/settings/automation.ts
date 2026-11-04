@@ -9,15 +9,15 @@ import { applySnappingPreferences, setDesignIssuesOnCanvas } from '@/app/setting
 import {
   ANIMATION_PREFERENCES,
   appPreferences,
-  CANVAS_RENDERING_MODES,
   CHANGE_PREVIEW_SIZES,
   DESIGN_CHECK_PRESETS,
   REASONING_DISPLAYS,
   updateDesignCheckPreferences,
   type AppPreferences
 } from '@/app/settings/preferences/store'
+import { APP_THEMES, type AppTheme } from '@/app/settings/theme'
 import { accentPreferenceSchema } from '@/app/shell/accent/schema'
-import { APP_THEMES, getAppTheme, setAppTheme, type AppTheme } from '@/app/shell/theme'
+import { getAppTheme, setAppTheme } from '@/app/shell/theme'
 
 /**
  * The editor preferences that automation clients (CLI, MCP) may read and change.
@@ -32,7 +32,6 @@ export interface AutomationSettings {
     accent: AppPreferences['appearance']['accent']
   }
   editing: AppPreferences['editing']
-  rendering: AppPreferences['rendering']
   recovery: AppPreferences['recovery']
   chat: AppPreferences['chat']
   designCheck: AppPreferences['designCheck']
@@ -59,9 +58,6 @@ const automationSettingsPatchSchema = v.strictObject({
         })
       )
     })
-  ),
-  rendering: v.optional(
-    v.strictObject({ canvasMode: v.optional(v.picklist(CANVAS_RENDERING_MODES)) })
   ),
   recovery: v.optional(v.strictObject({ enabled: optionalBooleanSchema })),
   chat: v.optional(
@@ -93,7 +89,6 @@ export function readAutomationSettings(): AutomationSettings {
       accent: { ...preferences.appearance.accent }
     },
     editing: { snapping: { ...preferences.editing.snapping } },
-    rendering: { ...preferences.rendering },
     recovery: { ...preferences.recovery },
     chat: { ...preferences.chat },
     designCheck: {
@@ -121,7 +116,6 @@ export function updateAutomationSettings(input: unknown): AutomationSettings {
   appPreferences.value = {
     ...current,
     appearance: { ...current.appearance, ...appearance },
-    rendering: { ...current.rendering, ...patch.rendering },
     recovery: { ...current.recovery, ...patch.recovery },
     chat: { ...current.chat, ...patch.chat }
   }

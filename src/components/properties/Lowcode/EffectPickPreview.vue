@@ -121,8 +121,8 @@ function replay() {
 
 <template>
   <section :aria-label="panels.effectPickPreviewTitle" class="mb-3 flex flex-col gap-2">
-    <h3 class="text-[11px] font-medium text-surface">{{ panels.effectPickPreviewTitle }}</h3>
-    <p class="text-[10px] leading-relaxed text-muted">{{ panels.effectPickPreviewHint }}</p>
+    <h3 class="text-[0.6875rem] font-medium text-surface">{{ panels.effectPickPreviewTitle }}</h3>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ panels.effectPickPreviewHint }}</p>
     <div ref="stage" class="flex w-full justify-center">
       <div
         class="relative shrink-0 overflow-hidden rounded bg-input ring-1 ring-border ring-inset"
@@ -157,7 +157,7 @@ function replay() {
         <icon-lucide-rotate-ccw class="size-3" />{{ panels.effectPickPreviewReplay }}
       </AppButton>
     </div>
-    <p v-if="clicks" role="status" class="text-[10px] text-muted">
+    <p v-if="clicks" role="status" class="text-[0.625rem] text-muted">
       {{ panels.effectPickPreviewClicked({ count: clicks }) }}
     </p>
     <a
@@ -165,11 +165,11 @@ function replay() {
       :href="source.url"
       target="_blank"
       rel="noopener noreferrer"
-      class="text-[10px] text-primary underline"
+      class="text-[0.625rem] text-primary underline"
     >
       {{ panels.effectPickSource }} · {{ source.authorName }}
     </a>
-    <p class="text-[10px] leading-relaxed text-muted">
+    <p class="text-[0.625rem] leading-relaxed text-muted">
       <code>{{ source?.license }}</code> · {{ panels.effectPickLicense }}
     </p>
   </section>

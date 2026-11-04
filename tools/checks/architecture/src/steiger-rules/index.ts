@@ -7,6 +7,7 @@ import {
   noBackendProviderRuntimeEffectsInCompiler,
   noHostCredentialsOrDatabaseClientsInBackendSandboxes
 } from './backend-provider-boundary.ts'
+import { multiWordComponentNames, uniqueComponentNames } from './component-names.ts'
 import { noCrossPackageReexportShims } from './cross-package-reexport-shims.ts'
 import {
   noDynamicTailwindStateClasses,
@@ -151,11 +152,16 @@ const ENGINE_TEST_DOMAIN_REDIRECTS: Array<{
   {
     from: 'tests/engine/fonts/',
     to: 'tests/engine/text/fonts/',
-    source: 'packages/core/src/text/fonts.ts'
+    source: 'packages/core/src/text/font/manager.ts'
   },
   {
     from: 'tests/engine/figma-api/',
-    to: 'tests/engine/figma/api/',
+    to: 'packages/core/tests/figma-api/',
+    source: 'packages/core/src/figma-api/'
+  },
+  {
+    from: 'tests/engine/figma/',
+    to: 'packages/core/tests/figma-api/',
     source: 'packages/core/src/figma-api/'
   }
 ]
@@ -391,6 +397,17 @@ const noEditorImportsInCloudPortal = createImportRule(
   }
 )
 
+// A theme is data: the component side wraps it with tv() once and derives its UI type from it.
+const noTailwindVariantsInThemes = createImportRule(
+  'open-pencil/no-tailwind-variants-in-themes',
+  (sourceRel, specifier) => {
+    if (!sourceRel.startsWith('src/theme/')) return null
+    if (specifier !== 'tailwind-variants' && !specifier.startsWith('tailwind-variants/'))
+      return null
+    return 'A theme file exports a plain slots object. Call tv() where the component uses it (src/components/ui/table/ui.ts).'
+  }
+)
+
 const noAppImportsInSharedUI = createImportRule(
   'open-pencil/no-app-imports-in-shared-ui',
   (sourceRel, _specifier, resolved) => {
@@ -557,6 +574,7 @@ export const openPencilArchitecturePlugin = {
     noComponentsImportViews,
     noViewsImportedOutsideEntry,
     noEditorImportsInCloudPortal,
+    noTailwindVariantsInThemes,
     noNonUIImportsInSharedUI,
     noAppImportsInSharedUI,
     noPropertyPanelInternalsOutsidePanel,
@@ -571,6 +589,8 @@ export const openPencilArchitecturePlugin = {
     noBackendApplyAuthorityInUntrustedRuntimes,
     noHostCredentialsOrDatabaseClientsInBackendSandboxes,
     noBackendProviderRuntimeAuthorityInCompiler,
-    noBackendProviderRuntimeEffectsInCompiler
+    noBackendProviderRuntimeEffectsInCompiler,
+    uniqueComponentNames,
+    multiWordComponentNames
   ]
 }

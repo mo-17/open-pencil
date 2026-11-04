@@ -1,11 +1,14 @@
 import { isEqual } from 'es-toolkit/predicate'
 
-import type {
-  NodeMutationOrigin,
-  SceneGraph,
-  SceneNode,
-  Variable,
-  VariableCollection
+import {
+  type DocumentColorSpace,
+  type DocumentKind,
+  type EnabledLibraryBinding,
+  type NodeMutationOrigin,
+  type SceneGraph,
+  type SceneNode,
+  type Variable,
+  type VariableCollection
 } from '@open-pencil/scene-graph'
 
 /**
@@ -29,7 +32,14 @@ interface ArchiveChanges {
   resourceIds: Set<string>
   variables: Map<string, Variable>
   collections: CollectionsSnapshot
-  settings: unknown
+  settings: SettingsSnapshot
+}
+
+/** The document's own settings, which its record holds rather than any layer. */
+interface SettingsSnapshot {
+  colorSpace: DocumentColorSpace
+  kind: DocumentKind
+  libraries: Array<[string, EnabledLibraryBinding]>
 }
 
 /** The variable collections and the modes the document shows them in. */
@@ -40,9 +50,10 @@ interface CollectionsSnapshot {
 
 const changes = new WeakMap<SceneGraph, ArchiveChanges>()
 
-function settingsSnapshot(graph: SceneGraph): unknown {
+function settingsSnapshot(graph: SceneGraph): SettingsSnapshot {
   return structuredClone({
     colorSpace: graph.documentColorSpace,
+    kind: graph.documentKind,
     libraries: [...graph.enabledLibraries]
   })
 }
@@ -147,6 +158,7 @@ export interface ArchiveBaseline {
   loadedAfterEdits: ReadonlySet<string>
   variables: ReadonlyMap<string, Variable>
   collections: CollectionsSnapshot
+  settings: SettingsSnapshot
 }
 
 export function archiveBaseline(graph: SceneGraph): ArchiveBaseline | undefined {
@@ -157,6 +169,7 @@ export function archiveBaseline(graph: SceneGraph): ArchiveBaseline | undefined 
     created: entry.created,
     loadedAfterEdits: entry.loadedAfterEdits,
     variables: entry.variables,
-    collections: entry.collections
+    collections: entry.collections,
+    settings: entry.settings
   }
 }

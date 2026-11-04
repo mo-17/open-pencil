@@ -4,7 +4,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { createBreadcrumbModuleFrameOverrides } from '#core/plugins/breadcrumb'
 import { createStepperModuleFrameOverrides } from '#core/plugins/stepper'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { carouselPixelHarness } from '../carousel/helpers'

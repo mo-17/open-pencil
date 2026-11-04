@@ -1,6 +1,6 @@
-import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createPaintNodeIdResolver, remapNodePaintReferences } from '@open-pencil/scene-graph/copy'
-import { styleRunReferences } from '@open-pencil/scene-graph/text'
+import { referencedStyleIds } from '@open-pencil/scene-graph/shared-styles'
 
 import { collectClipboardNodeImageHashes } from '#core/clipboard/image-references'
 
@@ -68,23 +68,6 @@ export function validateClipboardPaintReferences(
     })
 }
 
-function referencedStyleIds(nodes: SceneNode[]): Set<string> {
-  const ids = new Set<string>()
-  for (const node of nodes) {
-    for (const id of [
-      node.fillStyleId,
-      node.strokeStyleId,
-      node.textStyleId,
-      node.effectStyleId,
-      node.gridStyleId,
-      ...styleRunReferences(node.styleRuns).styles
-    ]) {
-      if (id) ids.add(id)
-    }
-  }
-  return ids
-}
-
 export function captureClipboardSnapshot(
   graph: SceneGraph,
   selectedNodes: SceneNode[]
@@ -124,7 +107,7 @@ export function captureClipboardSnapshot(
     for (const child of node.children ?? []) visitReferences(child)
   }
   for (const node of nodes) visitReferences(node)
-  const styleIds = referencedStyleIds(capturedNodes)
+  const styleIds = new Set(capturedNodes.flatMap(referencedStyleIds))
   const styleDefinitions: SceneNode[] = []
   for (const node of graph.getAllNodes()) {
     if (node.source.id && styleIds.has(node.source.id)) styleDefinitions.push(structuredClone(node))

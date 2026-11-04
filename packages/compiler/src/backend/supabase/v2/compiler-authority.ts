@@ -151,5 +151,5 @@ export function createSupabaseBackfillCompilerSelectionV1(): BackendProviderSele
     descriptor: SUPABASE_BACKEND_PROVIDER_DESCRIPTOR_V2,
     packageDigest: SUPABASE_BACKFILL_COMPILER_TRUST_SELECTION_DIGEST_V1,
     enabled: true
-  }) as BackendProviderSelectionV2
+  })
 }

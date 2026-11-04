@@ -159,16 +159,16 @@ describe('browser Fontsource affected faces', () => {
 
     const assetRequests = seen.filter((url) => url.startsWith('https://cdn.jsdelivr.net/'))
     expect(assetRequests).toContain(
-      `https://cdn.jsdelivr.net/fontsource/fonts/bebas-neue@${FONTSOURCE_VERSION}/latin-400-normal.ttf`
+      `https://cdn.jsdelivr.net/fontsource/fonts/bebas-neue@${FONTSOURCE_VERSION}/latin-400-normal.woff2`
     )
     for (const weight of [700, 500, 400]) {
       expect(assetRequests).toContain(
-        `https://cdn.jsdelivr.net/fontsource/fonts/source-sans-3@${FONTSOURCE_VERSION}/latin-${weight}-normal.ttf`
+        `https://cdn.jsdelivr.net/fontsource/fonts/source-sans-3@${FONTSOURCE_VERSION}/latin-${weight}-normal.woff2`
       )
     }
-    expect(assetRequests.some((url) => url.includes('bebas-neue@5.3.0/latin-700-normal.ttf'))).toBe(
-      false
-    )
+    expect(
+      assetRequests.some((url) => url.includes('bebas-neue@5.3.0/latin-700-normal.woff2'))
+    ).toBe(false)
     expect(assetRequests.some((url) => url.includes('bebas-neue@latest'))).toBe(false)
     expect(seen.some((url) => url.includes('/v1/variable/') || url.includes(':vf@'))).toBe(false)
   })

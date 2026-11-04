@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { DEFAULT_FONT_LOAD_CONCURRENCY, FontManager } from '#core/text/fonts'
+import { DEFAULT_FONT_LOAD_CONCURRENCY, FontManager } from '#core/text/font/manager'
 
 function fontBytes(seed: number): ArrayBuffer {
   return Uint8Array.from([0, 1, 0, 0, seed, seed + 1, seed + 2, seed + 3]).buffer

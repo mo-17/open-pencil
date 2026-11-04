@@ -143,7 +143,7 @@ for (const path of ['/health', '/ready', '/.well-known/openpencil']) {
 for (const [path, title] of [
   ['/auth/sign-in', 'OpenPencil Cloud'],
   ['/', 'OpenPencil'],
-  ['/cloud/documents/missing', 'OpenPencil']
+  ['/documents/missing', 'OpenPencil']
 ]) {
   const page = await fetch(`${base}${path}`, { headers: { Accept: 'text/html' } })
   check(
@@ -200,8 +200,8 @@ try {
   viewer.close()
   await until(async () => {
     const saved = await database
-      .selectFrom('documentCollaborationState')
-      .select('state')
+      .selectFrom('documentRoomSnapshot')
+      .select('snapshotObjectId')
       .where('documentId', '=', documentId)
       .executeTakeFirst()
     return saved !== undefined

@@ -17,16 +17,16 @@ function entityName(id: string): string {
 </script>
 <template>
   <div class="mt-2 space-y-3" data-test-id="backend-commands-editor">
-    <p class="text-[10px] leading-relaxed text-muted">{{ text.commandHint }}</p>
-    <p v-if="!commands.length" class="text-[10px] text-muted">{{ text.empty }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ text.commandHint }}</p>
+    <p v-if="!commands.length" class="text-[0.625rem] text-muted">{{ text.empty }}</p>
     <article
       v-for="command in commands"
       :key="command.id"
       class="space-y-2 rounded border border-border p-2"
     >
       <h4 class="text-xs font-medium text-surface">{{ command.name }}</h4>
-      <p class="break-all font-mono text-[10px] text-muted">POST {{ command.path }}</p>
-      <p class="text-[10px] text-muted">
+      <p class="break-all font-mono text-[0.625rem] text-muted">POST {{ command.path }}</p>
+      <p class="text-[0.625rem] text-muted">
         {{ text.access }}:
         {{
           command.access.kind === 'authenticated'
@@ -36,18 +36,18 @@ function entityName(id: string): string {
               : (command.access.roleId ?? nestJSText.membershipOnly)
         }}
       </p>
-      <p v-if="command.access.kind === 'tenant-member'" class="text-[10px] text-muted">
+      <p v-if="command.access.kind === 'tenant-member'" class="text-[0.625rem] text-muted">
         {{ nestJSText.commandTenant }}: {{ command.access.tenantId }} ·
         {{ command.access.parameter }}
       </p>
-      <p v-if="command.access.kind === 'row-policy'" class="text-[10px] text-muted">
+      <p v-if="command.access.kind === 'row-policy'" class="text-[0.625rem] text-muted">
         {{ entityName(command.access.entityId) }} · {{ command.access.parameter }} ·
         {{ command.access.policyIds.join(', ') }}
         <span v-if="command.access.roleId">
           · {{ nestJSText.roleId }}: {{ command.access.roleId }}</span
         >
       </p>
-      <p class="text-[10px] text-muted">
+      <p class="text-[0.625rem] text-muted">
         {{ text.entities }}:
         {{
           [
@@ -60,11 +60,11 @@ function entityName(id: string): string {
         }}
       </p>
       <fieldset class="space-y-1">
-        <legend class="text-[10px] text-surface">{{ text.parameters }}</legend>
+        <legend class="text-[0.625rem] text-surface">{{ text.parameters }}</legend>
         <p
           v-for="parameter in command.parameters"
           :key="parameter.name"
-          class="font-mono text-[10px] text-muted"
+          class="font-mono text-[0.625rem] text-muted"
         >
           {{ parameter.name }} · {{ parameter.type
           }}<span v-if="parameter.type === 'integer'">
@@ -73,10 +73,10 @@ function entityName(id: string): string {
         </p>
       </fieldset>
       <details>
-        <summary class="cursor-pointer text-[10px] text-surface">
+        <summary class="cursor-pointer text-[0.625rem] text-surface">
           {{ text.steps }} ({{ command.steps.length }})
         </summary>
-        <ol class="mt-2 space-y-2 text-[10px] text-muted">
+        <ol class="mt-2 space-y-2 text-[0.625rem] text-muted">
           <li v-for="step in command.steps" :key="step.id">
             <span class="font-medium">{{ step.id }} · {{ step.kind }}</span>
             <pre class="overflow-auto whitespace-pre-wrap break-all">{{
@@ -85,7 +85,7 @@ function entityName(id: string): string {
           </li>
         </ol>
       </details>
-      <p class="text-[10px] text-muted">
+      <p class="text-[0.625rem] text-muted">
         {{ text.returns }}: {{ command.return.fields.join(', ') }}
       </p>
     </article>

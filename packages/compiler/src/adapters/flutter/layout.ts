@@ -129,13 +129,14 @@ export function projectFlutterLayout(
   }
   if (layout.sourceType === 'TEXT' && Number.isFinite(layout.fontSize) && layout.fontSize > 0)
     result.fontSize = layout.fontSize
+  const lineHeight = layout.lineHeight
   if (
     layout.sourceType === 'TEXT' &&
-    layout.lineHeight !== null &&
-    Number.isFinite(layout.lineHeight) &&
-    layout.lineHeight > 0
+    lineHeight !== null &&
+    Number.isFinite(lineHeight) &&
+    lineHeight > 0
   )
-    result.lineHeight = layout.lineHeight
+    result.lineHeight = lineHeight
   return result
 }
 

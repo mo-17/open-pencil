@@ -181,12 +181,12 @@ function clearAll(): void {
 <template>
   <div data-test-id="lowcode-custom-code-section" :class="sectionCls.wrapper">
     <div class="mb-1.5 flex items-center justify-between">
-      <label class="text-[11px] text-muted">{{ panels.lowcodeCustomCode }}</label>
+      <label class="text-[0.6875rem] text-muted">{{ panels.lowcodeCustomCode }}</label>
       <button
         v-if="headMetadata || customCSS"
         type="button"
         data-test-id="lowcode-custom-code-clear"
-        class="rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="clearAll"
       >
         {{ panels.lowcodeCustomCodeClear }}
@@ -194,19 +194,19 @@ function clearAll(): void {
     </div>
 
     <div class="mb-2 flex items-center justify-between">
-      <span class="text-[10px] uppercase tracking-normal text-muted">
+      <span class="text-[0.625rem] uppercase tracking-normal text-muted">
         {{ panels.lowcodeCustomCodeMeta }}
       </span>
       <button
         type="button"
         data-test-id="lowcode-custom-head-meta-add"
-        class="rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="addMeta"
       >
         + {{ panels.lowcodeCustomCodeAddMeta }}
       </button>
     </div>
-    <p v-if="metaRows.length === 0" class="mb-2 text-[11px] text-muted">
+    <p v-if="metaRows.length === 0" class="mb-2 text-[0.6875rem] text-muted">
       {{ panels.lowcodeCustomCodeMetaEmpty }}
     </p>
     <div v-for="(entry, index) in metaRows" :key="index" class="mb-2 flex flex-col gap-1">
@@ -215,7 +215,7 @@ function clearAll(): void {
           :value="entry.kind"
           :aria-label="panels.lowcodeCustomCodeMetaKind"
           data-test-id="lowcode-custom-head-meta-kind"
-          class="w-[88px] rounded border border-border bg-input px-1 py-1 text-[11px] text-surface outline-none focus:border-accent"
+          class="w-[5.5rem] rounded border border-border bg-input px-1 py-1 text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="
             updateMeta(index, {
               kind: ($event.target as HTMLSelectElement).value as LowcodeHeadMetaKind
@@ -232,14 +232,14 @@ function clearAll(): void {
           data-test-id="lowcode-custom-head-meta-key"
           placeholder="viewport"
           spellcheck="false"
-          class="min-w-0 flex-1 rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface outline-none focus:border-accent"
+          class="min-w-0 flex-1 rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="updateMeta(index, { key: ($event.target as HTMLInputElement).value })"
         />
         <button
           type="button"
           :aria-label="panels.lowcodeCustomCodeRemoveMeta"
           data-test-id="lowcode-custom-head-meta-remove"
-          class="w-7 rounded text-[11px] text-muted hover:bg-hover hover:text-surface"
+          class="w-7 rounded text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
           @click="removeMeta(index)"
         >
           x
@@ -251,36 +251,36 @@ function clearAll(): void {
         data-test-id="lowcode-custom-head-meta-content"
         placeholder="width=device-width, initial-scale=1"
         spellcheck="false"
-        class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface outline-none focus:border-accent"
+        class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
         @change="updateMeta(index, { content: ($event.target as HTMLInputElement).value })"
       />
     </div>
 
     <div class="mb-2 mt-3 flex items-center justify-between">
-      <span class="text-[10px] uppercase tracking-normal text-muted">
+      <span class="text-[0.625rem] uppercase tracking-normal text-muted">
         {{ panels.lowcodeCustomCodeLinks }}
       </span>
       <button
         type="button"
         data-test-id="lowcode-custom-head-link-add"
-        class="rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="addLink"
       >
         + {{ panels.lowcodeCustomCodeAddLink }}
       </button>
     </div>
-    <p v-if="linkRows.length === 0" class="mb-2 text-[11px] text-muted">
+    <p v-if="linkRows.length === 0" class="mb-2 text-[0.6875rem] text-muted">
       {{ panels.lowcodeCustomCodeLinkEmpty }}
     </p>
     <div v-for="(entry, index) in linkRows" :key="index" class="mb-2 flex flex-col gap-1">
-      <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_28px] gap-1">
+      <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_1.75rem] gap-1">
         <input
           :value="entry.rel"
           :aria-label="panels.lowcodeCustomCodeLinkRel"
           data-test-id="lowcode-custom-head-link-rel"
           placeholder="stylesheet"
           spellcheck="false"
-          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface outline-none focus:border-accent"
+          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="updateLink(index, { rel: ($event.target as HTMLInputElement).value })"
         />
         <input
@@ -289,14 +289,14 @@ function clearAll(): void {
           data-test-id="lowcode-custom-head-link-href"
           placeholder="https://..."
           spellcheck="false"
-          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface outline-none focus:border-accent"
+          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="updateLink(index, { href: ($event.target as HTMLInputElement).value })"
         />
         <button
           type="button"
           :aria-label="panels.lowcodeCustomCodeRemoveLink"
           data-test-id="lowcode-custom-head-link-remove"
-          class="rounded text-[11px] text-muted hover:bg-hover hover:text-surface"
+          class="rounded text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
           @click="removeLink(index)"
         >
           x
@@ -309,7 +309,7 @@ function clearAll(): void {
           data-test-id="lowcode-custom-head-link-as"
           placeholder="as"
           spellcheck="false"
-          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface outline-none focus:border-accent"
+          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="updateLink(index, { as: ($event.target as HTMLInputElement).value })"
         />
         <input
@@ -318,7 +318,7 @@ function clearAll(): void {
           data-test-id="lowcode-custom-head-link-type"
           placeholder="type"
           spellcheck="false"
-          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface outline-none focus:border-accent"
+          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="updateLink(index, { type: ($event.target as HTMLInputElement).value })"
         />
         <input
@@ -327,14 +327,14 @@ function clearAll(): void {
           data-test-id="lowcode-custom-head-link-media"
           placeholder="media"
           spellcheck="false"
-          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface outline-none focus:border-accent"
+          class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="updateLink(index, { media: ($event.target as HTMLInputElement).value })"
         />
         <select
           :value="entry.crossorigin ?? ''"
           :aria-label="panels.lowcodeCustomCodeLinkCrossorigin"
           data-test-id="lowcode-custom-head-link-crossorigin"
-          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[11px] text-surface outline-none focus:border-accent"
+          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.6875rem] text-surface outline-none focus:border-accent"
           @change="
             updateLink(index, {
               crossorigin: (($event.target as HTMLSelectElement).value || undefined) as
@@ -354,7 +354,7 @@ function clearAll(): void {
       </div>
     </div>
 
-    <label class="mb-1 mt-3 block text-[10px] uppercase tracking-normal text-muted">
+    <label class="mb-1 mt-3 block text-[0.625rem] uppercase tracking-normal text-muted">
       {{ panels.lowcodeCustomCodeHeadStyles }}
     </label>
     <textarea
@@ -363,11 +363,11 @@ function clearAll(): void {
       data-test-id="lowcode-custom-head-styles"
       spellcheck="false"
       placeholder=":root { color-scheme: light; }"
-      class="min-h-20 w-full resize-y rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface outline-none focus:border-accent"
+      class="min-h-20 w-full resize-y rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
       @change="updateStyles(($event.target as HTMLTextAreaElement).value)"
     />
 
-    <label class="mb-1 mt-3 block text-[10px] uppercase tracking-normal text-muted">
+    <label class="mb-1 mt-3 block text-[0.625rem] uppercase tracking-normal text-muted">
       {{ panels.lowcodeCustomCodeAppCss }}
     </label>
     <textarea
@@ -376,14 +376,14 @@ function clearAll(): void {
       data-test-id="lowcode-custom-css"
       spellcheck="false"
       placeholder=".app-shell { scroll-behavior: smooth; }"
-      class="min-h-24 w-full resize-y rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface outline-none focus:border-accent"
+      class="min-h-24 w-full resize-y rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
       @change="updateCustomCSS(($event.target as HTMLTextAreaElement).value)"
     />
 
     <div
       v-if="cspRisks.length > 0"
       data-test-id="lowcode-custom-code-csp-risks"
-      class="mt-2 rounded border border-border bg-hover/40 px-2 py-1.5 text-[10px] text-muted"
+      class="mt-2 rounded border border-border bg-hover/40 px-2 py-1.5 text-[0.625rem] text-muted"
     >
       <div class="mb-1 font-medium text-surface">
         {{ panels.lowcodeCustomCodeDeployCspChecks }}
@@ -396,7 +396,7 @@ function clearAll(): void {
       </ul>
     </div>
 
-    <p data-test-id="lowcode-custom-code-note" class="mt-1.5 text-[10px] text-muted">
+    <p data-test-id="lowcode-custom-code-note" class="mt-1.5 text-[0.625rem] text-muted">
       {{ panels.lowcodeCustomCodeNote }}
     </p>
   </div>

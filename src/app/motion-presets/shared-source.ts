@@ -1,3 +1,5 @@
+import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
+
 import {
   loadSharedMotionPresetManifestSource,
   type SharedMotionPresetFetchResponse,
@@ -29,7 +31,7 @@ export async function readSharedMotionPresetManifestSource(
 ): Promise<SharedMotionPresetManifest> {
   const desktop = dependencies.desktop ?? isTauri()
   const shouldLoadDesktopFs = !(dependencies.readFile && dependencies.stat) && desktop
-  const fs = shouldLoadDesktopFs ? await import('@tauri-apps/plugin-fs') : null
+  const fs = shouldLoadDesktopFs ? nativePluginFsModule : null
   const read = dependencies.readFile ?? fs?.readFile
   const inspect = dependencies.stat ?? fs?.stat
   const request =

@@ -18,11 +18,11 @@ const { owner, rows, labels, panels, select, expression, generation, begin, expr
     @pointerdown.capture="begin"
     @keydown.capture="begin"
   >
-    <legend class="mb-1 text-[11px] font-medium text-surface">
+    <legend class="mb-1 text-[0.6875rem] font-medium text-surface">
       {{ panels.lowcodePaginationBindings }}
     </legend>
     <div v-for="row in rows" :key="row.key">
-      <label class="block text-[11px] text-muted">
+      <label class="block text-[0.6875rem] text-muted">
         {{ labels[row.key] }}
         <select
           :value="row.selected"
@@ -59,6 +59,8 @@ const { owner, rows, labels, panels, select, expression, generation, begin, expr
         @commit="(value, target) => expression(row.key, value, target, row.generation)"
       />
     </div>
-    <p class="text-[10px] leading-relaxed text-muted">{{ panels.lowcodePaginationBindingHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">
+      {{ panels.lowcodePaginationBindingHint }}
+    </p>
   </fieldset>
 </template>

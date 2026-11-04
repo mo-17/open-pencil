@@ -1,3 +1,5 @@
+import { pixelLength } from '@open-pencil/scene-graph/text'
+
 import type { BusinessPageContext } from '../context'
 import { BUSINESS_CONTENT_WIDTH, BUSINESS_CONTENT_X, type BusinessRect } from '../layout'
 import type { BusinessScreen } from '../screen'
@@ -25,7 +27,7 @@ function renderLoginTitle(
       },
       {
         ...businessText(ctx.presentation, { size, weight: 600 }),
-        lineHeight: 44
+        lineHeight: pixelLength(44)
       }
     )
 }

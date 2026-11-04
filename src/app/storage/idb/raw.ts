@@ -7,7 +7,7 @@ export function openIdb(
   idbFactory?: IDBFactory
 ): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const factory = idbFactory ?? (Reflect.get(globalThis, 'indexedDB') as IDBFactory | undefined)
+    const factory = idbFactory ?? (typeof indexedDB === 'undefined' ? undefined : indexedDB)
     if (!factory) {
       reject(new Error('IndexedDB is not available'))
       return

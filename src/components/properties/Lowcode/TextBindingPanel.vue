@@ -130,7 +130,7 @@ function onDocStateChange(event: Event): void {
     @focusin="presence.onFocusIn"
     @focusout="presence.onFocusOut"
   >
-    <label class="mb-1.5 block text-[11px] text-muted">{{ panels.lowcodeTextSource }}</label>
+    <label class="mb-1.5 block text-[0.6875rem] text-muted">{{ panels.lowcodeTextSource }}</label>
     <select
       :value="selectedValue"
       data-test-id="lowcode-text-binding-select"
@@ -146,7 +146,7 @@ function onDocStateChange(event: Event): void {
     </select>
 
     <div v-if="isButton && inLiteralMode" class="mt-1.5 flex flex-col gap-0.5">
-      <label class="text-[10px] text-muted">{{ panels.lowcodeButtonText }}</label>
+      <label class="text-[0.625rem] text-muted">{{ panels.lowcodeButtonText }}</label>
       <input
         :value="buttonLiteralText"
         :aria-label="panels.lowcodeButtonText"
@@ -159,7 +159,7 @@ function onDocStateChange(event: Event): void {
     </div>
 
     <div v-if="binding?.kind === 'expr'" class="mt-1.5 flex flex-col gap-0.5">
-      <label class="text-[10px] text-muted">{{ panels.lowcodeTextSourceExprLabel }}</label>
+      <label class="text-[0.625rem] text-muted">{{ panels.lowcodeTextSourceExprLabel }}</label>
       <input
         :value="exprValue"
         :aria-label="panels.lowcodeTextSourceExprLabel"
@@ -176,14 +176,14 @@ function onDocStateChange(event: Event): void {
       <p
         v-if="exprError"
         data-test-id="lowcode-text-binding-expr-error"
-        class="pl-1 text-[10px] text-error"
+        class="pl-1 text-[0.625rem] text-error"
       >
         {{ exprError }}
       </p>
     </div>
 
     <div v-else-if="binding?.kind === 'docState'" class="mt-1.5 flex flex-col gap-0.5">
-      <label class="text-[10px] text-muted">{{ panels.lowcodeTextSourceDocState }}</label>
+      <label class="text-[0.625rem] text-muted">{{ panels.lowcodeTextSourceDocState }}</label>
       <select
         :value="docStateName"
         :aria-label="panels.lowcodeTextSourceDocState"

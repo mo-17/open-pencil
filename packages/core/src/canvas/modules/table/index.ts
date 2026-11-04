@@ -58,7 +58,7 @@ export function renderTableModulePreview(
   const visible = visibleTableRows(resolved.config, height)
   const renderedRows = visible.headerRows + visible.rows.length
   if (renderedRows === 0) return true
-  const font = renderer.labelFont
+  const font = renderer.chromeFonts.label
   const previousFontSize = font?.getSize()
 
   canvas.save()

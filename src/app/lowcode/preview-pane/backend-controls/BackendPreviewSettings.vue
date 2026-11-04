@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import * as nativePluginDialogModule from '@tauri-apps/plugin-dialog'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
@@ -117,7 +118,7 @@ async function chooseCA() {
   choosingCA.value = true
   caError.value = false
   try {
-    const { open } = await import('@tauri-apps/plugin-dialog')
+    const { open } = nativePluginDialogModule
     const selected = await open({
       title: text.value.chooseCATitle,
       multiple: false,

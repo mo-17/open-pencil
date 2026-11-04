@@ -3,11 +3,11 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { UPLOAD_LOCAL_FILES_RUNTIME } from '#compiler/adapters/upload-button/local-files'
 
 import { localUploadFixture } from '#tests/helpers/compiler/components/upload/fixtures'
+import { compilerTypecheckTool } from '#tests/helpers/compiler/typecheck'
 
 interface LocalFile {
   id: number
@@ -121,13 +121,7 @@ test.each([
         mkdirSync(dirname(destination), { recursive: true })
         writeFileSync(destination, content)
       }
-      const tool =
-        target === 'vue'
-          ? join(
-              dirname(fileURLToPath(import.meta.resolve('vue-tsc/package.json'))),
-              'bin/vue-tsc.js'
-            )
-          : join(dirname(fileURLToPath(import.meta.resolve('typescript/package.json'))), 'bin/tsc')
+      const tool = compilerTypecheckTool(target)
       expect(() =>
         execFileSync('node', [tool, '--noEmit', '-p', join(directory, 'tsconfig.json')], {
           cwd: directory,

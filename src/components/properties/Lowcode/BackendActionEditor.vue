@@ -84,11 +84,11 @@ function payloadValue(key: string): string {
 
 <template>
   <div class="flex w-full min-w-0 flex-col gap-2" data-property="backend-action">
-    <p v-if="!application" class="text-[10px] text-warning">
+    <p v-if="!application" class="text-[0.625rem] text-warning">
       {{ panels.lowcodeBackendNoResource }}
     </p>
     <template v-if="action.kind === 'backendAuth'">
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendOperation }}
         <select
           :value="action.operation"
@@ -107,7 +107,9 @@ function payloadValue(key: string): string {
           <option value="signOut">Sign out</option>
         </select>
       </label>
-      <label v-if="action.operation === 'signIn'" class="flex flex-col gap-1 text-[10px] text-muted"
+      <label
+        v-if="action.operation === 'signIn'"
+        class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendReturnPath }}
         <input
           :value="action.returnPath ?? ''"
@@ -118,7 +120,7 @@ function payloadValue(key: string): string {
       </label>
     </template>
     <template v-else>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendResource }}
         <select
           :value="action.resourceId"
@@ -131,7 +133,7 @@ function payloadValue(key: string): string {
           </option>
         </select>
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendOperation }}
         <select
           :value="action.operation"
@@ -153,7 +155,7 @@ function payloadValue(key: string): string {
       </label>
       <label
         v-if="['read', 'update', 'delete'].includes(action.operation)"
-        class="flex flex-col gap-1 text-[10px] text-muted"
+        class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendIdExpression }}
         <input
           :value="action.idExpr ?? ''"
@@ -163,7 +165,10 @@ function payloadValue(key: string): string {
           @change="patch({ idExpr: ($event.target as HTMLInputElement).value })"
         />
       </label>
-      <label v-for="field in fields" :key="field" class="flex flex-col gap-1 text-[10px] text-muted"
+      <label
+        v-for="field in fields"
+        :key="field"
+        class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ field }} · {{ panels.lowcodeBackendFieldExpression }}
         <input
           :value="payloadValue(field)"
@@ -172,7 +177,7 @@ function payloadValue(key: string): string {
           @change="setPayload(field, ($event.target as HTMLInputElement).value)"
         />
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendResultState }}
         <select
           :value="action.resultTarget ?? ''"
@@ -187,7 +192,7 @@ function payloadValue(key: string): string {
       </label>
       <template v-if="action.operation === 'list'">
         <BackendQueryBindings :query="action" :resource="resource" @update:query="patch" />
-        <label class="flex flex-col gap-1 text-[10px] text-muted"
+        <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
           >{{ panels.lowcodeBackendPageSize
           }}<input
             :value="action.limit ?? ''"
@@ -203,7 +208,7 @@ function payloadValue(key: string): string {
               })
             "
         /></label>
-        <label class="flex flex-col gap-1 text-[10px] text-muted"
+        <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
           >{{ panels.lowcodeBackendAfterExpression
           }}<input
             :value="action.afterExpr ?? ''"
@@ -211,7 +216,7 @@ function payloadValue(key: string): string {
             class="rounded border border-border bg-input p-1 text-xs text-surface"
             @change="patch({ afterExpr: ($event.target as HTMLInputElement).value || undefined })"
         /></label>
-        <label class="flex flex-col gap-1 text-[10px] text-muted"
+        <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
           >{{ panels.lowcodeBackendCursorState
           }}<select
             :value="action.cursorTarget ?? ''"
@@ -228,7 +233,7 @@ function payloadValue(key: string): string {
         >
       </template>
     </template>
-    <label class="flex flex-col gap-1 text-[10px] text-muted"
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
       >{{ panels.lowcodeBackendErrorState }}
       <select
         :value="action.errorTarget ?? ''"
@@ -241,7 +246,7 @@ function payloadValue(key: string): string {
         </option>
       </select>
     </label>
-    <ul v-if="diagnostics.length" class="space-y-1 text-[10px] text-error">
+    <ul v-if="diagnostics.length" class="space-y-1 text-[0.625rem] text-error">
       <li v-for="(entry, index) in diagnostics" :key="index">{{ entry.message }}</li>
     </ul>
   </div>

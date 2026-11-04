@@ -8,7 +8,7 @@ import { mockGoogleFonts } from '#tests/helpers/fonts/google'
 import { repoPath } from '#tests/helpers/paths'
 
 async function openTypographyForText(page: Page) {
-  await page.goto('/')
+  await page.goto('/?test')
   const canvas = new CanvasHelper(page)
   await canvas.waitForInit()
 
@@ -36,7 +36,7 @@ test('font picker selects local fonts without requiring Google metadata access',
   page
 }) => {
   const fonts = await mockGoogleFonts(page)
-  const fontBytes = Array.from(await readFile(repoPath('packages/core/assets/Inter-Regular.ttf')))
+  const fontBytes = Array.from(await readFile(repoPath('packages/core/assets/InterVariable.ttf')))
   await page.addInitScript((fontBytes) => {
     Object.defineProperty(window, 'queryLocalFonts', {
       configurable: true,

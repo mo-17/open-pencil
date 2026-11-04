@@ -209,7 +209,17 @@ describe('upload button module canvas preview', () => {
     const fontlessCanvas = { ...createMockCanvas(), drawParagraph: canvasMock('drawParagraph') }
     expect(
       renderUploadButtonModulePreview(
-        createMockRenderer({ zoom: 1, labelFont: null }),
+        createMockRenderer({
+          zoom: 1,
+          chromeFonts: {
+            text: null,
+            label: null,
+            size: null,
+            value: null,
+            sectionTitle: null,
+            componentLabel: null
+          }
+        }),
         asCanvas(fontlessCanvas),
         uploadButtonFrame()
       )

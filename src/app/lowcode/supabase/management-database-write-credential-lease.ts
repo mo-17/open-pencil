@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- The issuer, one-shot lifecycle, and credential sandwich stay together so the same-process trust boundary remains reviewable. */
+/* oxlint-disable max-lines -- The issuer, one-shot lifecycle, and credential sandwich stay together so the same-process trust boundary remains reviewable. */
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'
@@ -762,7 +762,7 @@ export async function runSupabaseManagementDatabaseWriteCredentialLeaseWithCurre
   try {
     started = await withCredentialPersistenceExclusiveGateV1<Result>(async () => {
       let prefix: CredentialWindowPrefixV1 | null = null
-      let personalAccessToken: string | null = null
+      let personalAccessToken: string | null
       try {
         prefix = await readCredentialWindowPrefix(issuer.context)
         const sharedAfter = credentialValue(
@@ -777,6 +777,7 @@ export async function runSupabaseManagementDatabaseWriteCredentialLeaseWithCurre
           return fail('supabase-management-database-write-credential-lease-request-start-failed')
         }
       } finally {
+        // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
         personalAccessToken = null
         if (prefix) prefix.personalAccessToken = null
         context.state = 'disposed'

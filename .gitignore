@@ -121,3 +121,5 @@ dist-metrics/
 
 # Locally generated CanvasKit compatibility asset
 /public/canvaskit.wasm
+# SwiftPM output of desktop Swift packages built by hand
+desktop/swift/*/.build/

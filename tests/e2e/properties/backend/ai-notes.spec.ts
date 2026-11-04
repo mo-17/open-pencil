@@ -53,30 +53,7 @@ test('built-in AI catalog creates functional notes in the live editor', async ({
   expect(result.actions).toContainEqual(
     expect.objectContaining({ kind: 'backendAuth', operation: 'signIn' })
   )
-  // Retained first paints can span many frames. Two requestAnimationFrames do not prove that
-  // anything beyond the page-color placeholder has actually reached the scene surface.
-  await page.waitForFunction(
-    () => {
-      if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-      const editor = window.openPencil?.getStore?.()
-      if (!editor) return false
-      return editor.canvasRenderers.some((renderer) => {
-        const backing = renderer.sceneBacking
-        return (
-          backing !== null &&
-          renderer.sceneBackingBuild === null &&
-          !renderer.sceneBackingNeedsCrispRender &&
-          backing.pageId === editor.state.currentPageId &&
-          backing.sceneVersion === editor.state.sceneVersion &&
-          backing.fontGeneration === renderer.fontGeneration &&
-          Math.abs(backing.zoom - editor.state.zoom) < 0.0001
-        )
-      })
-    },
-    undefined,
-    { timeout: 30_000 }
-  )
+  await canvas.waitForRender()
   const buttonClip = await page.evaluate((buttonId) => {
     if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 

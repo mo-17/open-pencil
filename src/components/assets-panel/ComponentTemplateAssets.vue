@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { tv } from 'tailwind-variants'
+
 import { usePanelMessages } from '@open-pencil/vue'
 
 import { componentTemplateAssetKey } from '@/app/assets/component-templates'
@@ -6,7 +8,8 @@ import type { useAssetWorkbench } from '@/app/assets/use'
 import type { ComponentTemplateId } from '@/app/lowcode/component-templates'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
-import { componentTemplates } from '@/theme/component-templates'
+import { componentTemplates as componentTemplatesSlots } from '@/theme/component-templates'
+const componentTemplates = tv(componentTemplatesSlots)
 
 const { items, favorites, busy } = defineProps<{
   items: ReturnType<typeof useAssetWorkbench>['filteredTemplates']['value']

@@ -1,90 +1,142 @@
 import { isTauri } from '@/app/tauri/env'
+import { tauriFetch } from '@/app/tauri/http'
 
-import { S3_RESPONSE_LIMITS, limitS3ResponseBody } from './response'
+import { limitS3ResponseBody, S3_RESPONSE_LIMITS } from './response'
 
-/** Avoid hung “Test connection” when CORS/network never resolves. */
-const STORAGE_FETCH_TIMEOUT_MS = 20_000
+/**
+ * How long a request waits for its answer, or a download for its next bytes, before it fails, so a
+ * “Test connection” whose CORS or network never answers does not hang. A slow transfer that keeps
+ * moving goes on however long it takes.
+ */
+const STORAGE_STALL_TIMEOUT_MS = 20_000
 
-function withTimeoutSignal(init?: RequestInit): {
-  signal: AbortSignal
-  timedOut: () => boolean
-  cleanup: () => void
-} {
+function timedOut(): Error {
+  return new Error(
+    'Storage request timed out. Check the endpoint URL, network, and bucket CORS settings.'
+  )
+}
+
+/** Fails a request once nothing arrives for `stallTimeoutMs`, from when it restarts. */
+function stallWatch(external: AbortSignal | null, stallTimeoutMs: number) {
   const controller = new AbortController()
-  let didTimeOut = false
-  const timer = setTimeout(() => {
-    didTimeOut = true
-    controller.abort(new DOMException('Storage request timed out', 'TimeoutError'))
-  }, STORAGE_FETCH_TIMEOUT_MS)
-  const external = init?.signal
-  const abortFromExternal = () =>
-    controller.abort(
-      external?.reason ?? new DOMException('The operation was aborted', 'AbortError')
-    )
-  if (external) {
-    if (external.aborted) abortFromExternal()
-    else external.addEventListener('abort', abortFromExternal, { once: true })
-  }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const stop = () => clearTimeout(timer)
   return {
-    signal: controller.signal,
-    timedOut: () => didTimeOut,
-    cleanup: () => {
-      clearTimeout(timer)
-      external?.removeEventListener('abort', abortFromExternal)
-    }
+    signal: external ? AbortSignal.any([external, controller.signal]) : controller.signal,
+    restart() {
+      stop()
+      timer = setTimeout(() => controller.abort(timedOut()), stallTimeoutMs)
+    },
+    stop,
+    timedOut: () => controller.signal.aborted
   }
 }
 
+type StallWatch = ReturnType<typeof stallWatch>
+
+/** The response with its body watched: each piece that arrives gives the next one more time. */
+function watchBody(response: Response, watch: StallWatch): Response {
+  if (!response.body) {
+    watch.stop()
+    return response
+  }
+  watch.restart()
+  const body = response.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      // Fails the body itself, whether or not the fetch stops its own on the abort.
+      start(controller) {
+        watch.signal.addEventListener('abort', () => controller.error(watch.signal.reason), {
+          once: true
+        })
+      },
+      transform(chunk, controller) {
+        watch.restart()
+        controller.enqueue(chunk)
+      },
+      flush: watch.stop
+    })
+  )
+  const watched = new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers
+  })
+  Object.defineProperty(watched, 'url', { value: response.url })
+  return watched
+}
+
+type FetchImplementation = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+
+/**
+ * The AWS SDK types a custom fetch as the global `fetch`, which some runtimes extend with
+ * static members (Bun adds `preconnect`). Copying the global's own members onto a replacement
+ * keeps it assignable wherever the code is compiled; in a browser there are none to copy.
+ */
+export function asFetch(implementation: FetchImplementation): typeof fetch {
+  return Object.assign(implementation, fetch)
+}
+
 /** Prefer Tauri HTTP bridge on desktop to avoid bucket CORS requirements. */
+async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit | undefined,
+  stallTimeoutMs: number,
+  maxResponseBytes: number = S3_RESPONSE_LIMITS.metadataBytes,
+  maxErrorResponseBytes: number = S3_RESPONSE_LIMITS.errorBytes
+): Promise<Response> {
+  const watch = stallWatch(
+    init?.signal ?? (input instanceof Request ? input.signal : null),
+    stallTimeoutMs
+  )
+  const { signal } = watch
+  // An upload shows no progress while its body goes out, so only cancelling it stops it.
+  const uploads = init?.body != null || (input instanceof Request && input.body !== null)
+  if (!uploads) watch.restart()
+  let response: Response
+  try {
+    if (isTauri()) {
+      response = await tauriFetch(
+        input,
+        { ...init, signal },
+        maxResponseBytes,
+        undefined,
+        undefined,
+        maxErrorResponseBytes
+      )
+    } else if (input instanceof Request) {
+      // Request bodies are owned by the Request; re-wrap so we can attach a timeout signal.
+      response = await fetch(new Request(input, { signal }))
+    } else {
+      response = await fetch(input, { ...init, signal })
+    }
+  } catch (error) {
+    watch.stop()
+    if (watch.timedOut()) throw timedOut()
+    throw error
+  }
+  return limitS3ResponseBody(
+    watchBody(response, watch),
+    response.ok ? maxResponseBytes : maxErrorResponseBytes,
+    { signal, onFinalize: watch.stop }
+  )
+}
+
+/** Storage requests that fail once nothing arrives for `stallTimeoutMs`. */
+export function createStorageFetch(stallTimeoutMs = STORAGE_STALL_TIMEOUT_MS): typeof fetch {
+  return asFetch((input, init) => fetchWithTimeout(input, init, stallTimeoutMs))
+}
+
 export async function storageFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
   maxResponseBytes: number = S3_RESPONSE_LIMITS.metadataBytes,
   maxErrorResponseBytes: number = S3_RESPONSE_LIMITS.errorBytes
 ): Promise<Response> {
-  const { signal, timedOut, cleanup } = withTimeoutSignal(init)
-  let cleanupDeferredToBody = false
-  try {
-    if (isTauri()) {
-      const { tauriFetch } = await import('@/app/tauri/http')
-      const response = await tauriFetch(
-        input,
-        { ...init, signal },
-        maxResponseBytes,
-        STORAGE_FETCH_TIMEOUT_MS,
-        undefined,
-        maxErrorResponseBytes
-      )
-      return limitS3ResponseBody(response, response.ok ? maxResponseBytes : maxErrorResponseBytes)
-    }
-    // Request bodies are owned by the Request; re-wrap so we can attach a timeout signal.
-    if (input instanceof Request) {
-      const response = await fetch(new Request(input, { signal }))
-      const bounded = limitS3ResponseBody(
-        response,
-        response.ok ? maxResponseBytes : maxErrorResponseBytes,
-        { signal, onFinalize: cleanup }
-      )
-      cleanupDeferredToBody = true
-      return bounded
-    }
-    const response = await fetch(input, { ...init, signal })
-    const bounded = limitS3ResponseBody(
-      response,
-      response.ok ? maxResponseBytes : maxErrorResponseBytes,
-      { signal, onFinalize: cleanup }
-    )
-    cleanupDeferredToBody = true
-    return bounded
-  } catch (error) {
-    if (timedOut()) {
-      throw new Error(
-        'Storage request timed out. Check the endpoint URL, network, and bucket CORS settings.'
-      )
-    }
-    if (signal.aborted) throw signal.reason ?? error
-    throw error
-  } finally {
-    if (!cleanupDeferredToBody) cleanup()
-  }
+  return fetchWithTimeout(
+    input,
+    init,
+    STORAGE_STALL_TIMEOUT_MS,
+    maxResponseBytes,
+    maxErrorResponseBytes
+  )
 }

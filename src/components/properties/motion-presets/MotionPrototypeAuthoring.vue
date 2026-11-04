@@ -97,20 +97,23 @@ function onTransition(id: string, event: Event): void {
 
 <template>
   <fieldset class="space-y-2" data-test-id="motion-prototype-authoring">
-    <legend class="mb-1.5 text-[11px] text-muted">{{ panels.motionPrototype }}</legend>
-    <p class="text-[10px] leading-4 text-muted">{{ panels.motionPrototypeHint }}</p>
+    <legend class="mb-1.5 text-[0.6875rem] text-muted">{{ panels.motionPrototype }}</legend>
+    <p class="text-[0.625rem] leading-4 text-muted">{{ panels.motionPrototypeHint }}</p>
 
-    <p v-if="!canAuthor" class="rounded border border-border px-2 py-1.5 text-[10px] text-muted">
+    <p
+      v-if="!canAuthor"
+      class="rounded border border-border px-2 py-1.5 text-[0.625rem] text-muted"
+    >
       {{ panels.motionPrototypeSelectOne }}
     </p>
 
     <template v-else>
-      <label class="block text-[10px] text-muted">
+      <label class="block text-[0.625rem] text-muted">
         {{ panels.motionTransitionKey }}
         <input
           v-model="transitionKeyDraft"
           data-test-id="motion-transition-key"
-          class="mt-1 w-full rounded border border-border bg-transparent px-2 py-1 text-[11px] text-surface"
+          class="mt-1 w-full rounded border border-border bg-transparent px-2 py-1 text-[0.6875rem] text-surface"
           maxlength="64"
           :placeholder="panels.motionTransitionKeyHint"
           @blur="commitTransitionKey"
@@ -127,12 +130,12 @@ function onTransition(id: string, event: Event): void {
         :data-connection-id="connection.id"
       >
         <div class="flex items-center justify-between gap-2">
-          <span class="truncate text-[10px] font-medium">
+          <span class="truncate text-[0.625rem] font-medium">
             {{ panels.motionPrototypeConnection }} {{ index + 1 }} · {{ connection.id }}
           </span>
           <button
             type="button"
-            class="text-[10px] text-error hover:underline"
+            class="text-[0.625rem] text-error hover:underline"
             @click="removeConnection(connection.id)"
           >
             {{ panels.motionPrototypeRemove }}
@@ -140,13 +143,13 @@ function onTransition(id: string, event: Event): void {
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <label class="text-[10px] text-muted">
+          <label class="text-[0.625rem] text-muted">
             {{ panels.motionTrigger }}
             <select
               data-slot="prototype-connection-field"
               :data-connection-id="connection.id"
               data-property="trigger"
-              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
               :value="connection.trigger.kind"
               @change="onTrigger(connection.id, $event)"
             >
@@ -154,27 +157,27 @@ function onTransition(id: string, event: Event): void {
               <option value="afterDelay">{{ panels.motionPrototypeTriggerAfterDelay }}</option>
             </select>
           </label>
-          <label v-if="connection.trigger.kind === 'afterDelay'" class="text-[10px] text-muted">
+          <label v-if="connection.trigger.kind === 'afterDelay'" class="text-[0.625rem] text-muted">
             {{ panels.motionDelay }}
             <input
               type="number"
               min="0"
               max="60000"
               step="10"
-              class="mt-1 w-full rounded border border-border bg-transparent px-1 py-1 text-[10px] text-surface"
+              class="mt-1 w-full rounded border border-border bg-transparent px-1 py-1 text-[0.625rem] text-surface"
               :value="connection.trigger.delayMs"
               @change="updateDelay(connection.id, numberValue($event))"
             />
           </label>
         </div>
 
-        <label class="block text-[10px] text-muted">
+        <label class="block text-[0.625rem] text-muted">
           {{ panels.motionPrototypeAction }}
           <select
             data-slot="prototype-connection-field"
             :data-connection-id="connection.id"
             data-property="action"
-            class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+            class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
             :value="connection.action.kind"
             @change="onAction(connection.id, $event)"
           >
@@ -187,13 +190,13 @@ function onTransition(id: string, event: Event): void {
         <template
           v-if="connection.action.kind === 'navigate' || connection.action.kind === 'openOverlay'"
         >
-          <label class="block text-[10px] text-muted">
+          <label class="block text-[0.625rem] text-muted">
             {{ panels.motionPrototypeTarget }}
             <select
               data-slot="prototype-connection-field"
               :data-connection-id="connection.id"
               data-property="target"
-              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
               :value="connection.action.targetNodeId"
               @change="updateTarget(connection.id, value($event))"
             >
@@ -205,10 +208,10 @@ function onTransition(id: string, event: Event): void {
         </template>
 
         <div v-if="connection.action.kind === 'openOverlay'" class="grid grid-cols-2 gap-2">
-          <label class="text-[10px] text-muted">
+          <label class="text-[0.625rem] text-muted">
             {{ panels.motionPrototypePlacement }}
             <select
-              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
               :value="connection.action.placement"
               @change="
                 updateOverlayPlacement(
@@ -225,7 +228,7 @@ function onTransition(id: string, event: Event): void {
               </option>
             </select>
           </label>
-          <label class="flex items-end gap-1 pb-1 text-[10px] text-muted">
+          <label class="flex items-end gap-1 pb-1 text-[0.625rem] text-muted">
             <input
               type="checkbox"
               :checked="connection.action.dismissOnOutside !== false"
@@ -235,13 +238,13 @@ function onTransition(id: string, event: Event): void {
           </label>
         </div>
 
-        <label class="block text-[10px] text-muted">
+        <label class="block text-[0.625rem] text-muted">
           {{ panels.motionPrototypeTransition }}
           <select
             data-slot="prototype-connection-field"
             :data-connection-id="connection.id"
             data-property="transition"
-            class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+            class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
             :value="connection.transition.kind"
             @change="onTransition(connection.id, $event)"
           >
@@ -252,22 +255,22 @@ function onTransition(id: string, event: Event): void {
         </label>
 
         <div v-if="connection.transition.kind !== 'instant'" class="grid grid-cols-2 gap-2">
-          <label class="text-[10px] text-muted">
+          <label class="text-[0.625rem] text-muted">
             {{ panels.motionDuration }}
             <input
               type="number"
               min="1"
               max="60000"
               step="10"
-              class="mt-1 w-full rounded border border-border bg-transparent px-1 py-1 text-[10px] text-surface"
+              class="mt-1 w-full rounded border border-border bg-transparent px-1 py-1 text-[0.625rem] text-surface"
               :value="connection.transition.durationMs"
               @change="updateDuration(connection.id, numberValue($event))"
             />
           </label>
-          <label class="text-[10px] text-muted">
+          <label class="text-[0.625rem] text-muted">
             {{ panels.motionEasing }}
             <select
-              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
               :value="connection.transition.easing"
               @change="updateEasing(connection.id, value($event) as MotionEasingName)"
             >
@@ -278,11 +281,11 @@ function onTransition(id: string, event: Event): void {
 
         <label
           v-if="connection.transition.kind === 'slide' || connection.transition.kind === 'push'"
-          class="block text-[10px] text-muted"
+          class="block text-[0.625rem] text-muted"
         >
           {{ panels.motionDirection }}
           <select
-            class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+            class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
             :value="connection.transition.direction"
             @change="updateDirection(connection.id, value($event) as PrototypeTransitionDirection)"
           >
@@ -294,11 +297,11 @@ function onTransition(id: string, event: Event): void {
 
         <label
           v-if="connection.transition.kind === 'smartMatch'"
-          class="block text-[10px] text-muted"
+          class="block text-[0.625rem] text-muted"
         >
           {{ panels.motionPrototypeFallback }}
           <select
-            class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+            class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
             :value="connection.transition.fallback"
             @change="
               updateSmartMatchFallback(
@@ -313,10 +316,10 @@ function onTransition(id: string, event: Event): void {
         </label>
 
         <div class="grid grid-cols-2 gap-2">
-          <label class="text-[10px] text-muted">
+          <label class="text-[0.625rem] text-muted">
             {{ panels.motionPrototypeInterruption }}
             <select
-              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
               :value="connection.interruption ?? 'replace'"
               @change="
                 updateInterruption(
@@ -329,10 +332,10 @@ function onTransition(id: string, event: Event): void {
               <option value="queue">{{ panels.motionPrototypeQueue }}</option>
             </select>
           </label>
-          <label class="text-[10px] text-muted">
+          <label class="text-[0.625rem] text-muted">
             {{ panels.motionPrototypePlayback }}
             <select
-              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[10px] text-surface"
+              class="mt-1 w-full rounded border border-border bg-panel px-1 py-1 text-[0.625rem] text-surface"
               :value="connection.playback ?? 'forward'"
               @change="
                 updatePlayback(
@@ -351,14 +354,14 @@ function onTransition(id: string, event: Event): void {
       <button
         type="button"
         data-test-id="motion-prototype-add"
-        class="w-full rounded border border-border px-2 py-1.5 text-[10px] hover:bg-accent"
+        class="w-full rounded border border-border px-2 py-1.5 text-[0.625rem] hover:bg-accent"
         @click="addConnection"
       >
         {{ panels.motionPrototypeAdd }}
       </button>
     </template>
 
-    <p v-if="errorMessage" role="alert" class="text-[10px] leading-4 text-error">
+    <p v-if="errorMessage" role="alert" class="text-[0.625rem] leading-4 text-error">
       {{ errorMessage }}
     </p>
   </fieldset>

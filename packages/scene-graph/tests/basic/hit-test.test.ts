@@ -4,7 +4,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import { hitTest, hitTestDeep } from '@open-pencil/scene-graph/hit-test'
 
 import { expectDefined } from '../helpers/assert'
-import { pageId, rect } from './helpers'
+import { pageId, rect, SOLID_FILL } from './helpers'
 
 describe('hitTest', () => {
   test('hits a rectangle', () => {
@@ -46,7 +46,8 @@ describe('hitTest', () => {
       })
       const options = { hasOwnContent: (candidate: typeof node) => candidate.id === node.id }
       for (const query of [hitTest, hitTestDeep]) {
-        expect(query(graph, 70, 70, page)).toBeNull()
+        if (type === 'COMPONENT') expect(query(graph, 70, 70, page)?.id).toBe(node.id)
+        else expect(query(graph, 70, 70, page)).toBeNull()
         expect(query(graph, 70, 70, page, options)?.id).toBe(node.id)
         expect(query(graph, 19, 70, page, options)).toBeNull()
         expect(query(graph, 121, 70, page, options)).toBeNull()
@@ -106,6 +107,7 @@ describe('hitTest', () => {
     }).id
     graph.createNode('RECTANGLE', groupId, {
       name: 'Child',
+      fills: [SOLID_FILL],
       x: 10,
       y: 10,
       width: 30,
@@ -130,6 +132,7 @@ describe('hitTest', () => {
     })
     const childId = graph.createNode('RECTANGLE', frame.id, {
       name: 'Overflow Child',
+      fills: [SOLID_FILL],
       x: 50,
       y: 50,
       width: 200,
@@ -141,7 +144,7 @@ describe('hitTest', () => {
     expect(graph.hitTest(150, 150, pageId(graph))).toBeNull()
   })
 
-  test('instance without fills is click-through in empty area', () => {
+  test('instance and component bodies take clicks whatever their fill', () => {
     const graph = new SceneGraph()
     const compId = graph.createNode('COMPONENT', pageId(graph), {
       name: 'Comp',
@@ -153,6 +156,7 @@ describe('hitTest', () => {
     }).id
     graph.createNode('RECTANGLE', compId, {
       name: 'Inner',
+      fills: [SOLID_FILL],
       x: 10,
       y: 10,
       width: 30,
@@ -164,8 +168,12 @@ describe('hitTest', () => {
     ).id
     // Hit on instance's child area — returns instance (opaque container)
     expect(graph.hitTest(320, 20, pageId(graph))?.id).toBe(instId)
-    // Miss on instance's empty area (no fills)
-    expect(graph.hitTest(450, 150, pageId(graph))).toBeNull()
+    // A plain click takes its empty area too, with no fill, as in Figma.
+    expect(graph.hitTest(450, 150, pageId(graph))?.id).toBe(instId)
+    // Reaching past containers, its empty area shows no paint and is passed through.
+    expect(graph.hitTestDeep(450, 150, pageId(graph))).toBeNull()
+    // A main component's empty area always counts.
+    expect(graph.hitTestDeep(150, 150, pageId(graph))?.id).toBe(compId)
   })
 
   test('hidden node is not hittable', () => {
@@ -215,5 +223,51 @@ describe('hitTest', () => {
     // Zero opacity does NOT affect hit testing (opacity is a visual property, not a structural one)
     // The fill is "visible: true" which is what hasVisibleFillOrStroke checks
     expect(graph.hitTest(50, 50, page)?.id).toBe(rectId)
+  })
+})
+
+describe('reaching past containers', () => {
+  test('a nested frame whose fill is at 0% passes the click to its parent', () => {
+    const graph = new SceneGraph()
+    const top = graph.createNode('FRAME', pageId(graph), {
+      name: 'Top',
+      width: 300,
+      height: 300,
+      fills: [SOLID_FILL]
+    })
+    const nested = graph.createNode('FRAME', top.id, {
+      name: 'Nested',
+      x: 20,
+      y: 20,
+      width: 200,
+      height: 200,
+      fills: [{ ...SOLID_FILL, opacity: 0 }]
+    })
+    expect(graph.hitTestDeep(150, 150, pageId(graph))?.id).toBe(top.id)
+    graph.updateNode(nested.id, { fills: [{ ...SOLID_FILL, opacity: 0.01 }] })
+    expect(graph.hitTestDeep(150, 150, pageId(graph))?.id).toBe(nested.id)
+  })
+})
+
+describe('hitTest on drawn shapes', () => {
+  test('a click inside an unfilled line reaches the layer under it', () => {
+    const graph = new SceneGraph()
+    const below = rect(graph, 'Below', 0, 0, 300, 100)
+    const line = graph.createNode('VECTOR', pageId(graph), {
+      name: 'Line',
+      width: 300,
+      height: 100,
+      strokes: [{ ...SOLID_FILL, weight: 2, align: 'CENTER' }],
+      vectorNetwork: {
+        vertices: [
+          { x: 0, y: 100 },
+          { x: 300, y: 0 }
+        ],
+        segments: [{ start: 0, end: 1, tangentStart: { x: 0, y: 0 }, tangentEnd: { x: 0, y: 0 } }],
+        regions: []
+      }
+    }).id
+    expect(graph.hitTestDeep(150, 50, pageId(graph), 3.5)?.id).toBe(line)
+    expect(graph.hitTestDeep(30, 30, pageId(graph), 3.5)?.id).toBe(below)
   })
 })

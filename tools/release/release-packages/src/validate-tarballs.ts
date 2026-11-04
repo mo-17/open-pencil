@@ -7,7 +7,11 @@ import {
   parseWorkspacePackageJSON
 } from '@open-pencil/package-artifacts-tools'
 
-import { PREPARED_PUBLISH_PLAN, parsePreparedPublishPlan } from './publish-dirs'
+import {
+  expectedPublishedLegalFiles,
+  PREPARED_PUBLISH_PLAN,
+  parsePreparedPublishPlan
+} from './publish-dirs'
 import { validatePackedTarballs } from './tarballs'
 
 const root = process.cwd()
@@ -30,4 +34,10 @@ const workspaceNames = await Promise.all(
   })
 )
 
-await validatePackedTarballs(tarballDirectory, plan, expectedLicense, workspaceNames)
+await validatePackedTarballs(
+  tarballDirectory,
+  plan,
+  expectedLicense,
+  workspaceNames,
+  await expectedPublishedLegalFiles(root)
+)

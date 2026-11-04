@@ -1,34 +1,47 @@
-import type { GUID } from '@open-pencil/kiwi/fig'
+import * as v from 'valibot'
+
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { guidToString } from '@open-pencil/kiwi/fig/guid'
 
 import { parentIdOf } from '../instance-overrides/source-index'
 
-interface LinkedPropertyDefinition {
-  id?: GUID
-  parentPropDefId?: GUID
-  [field: string]: unknown
-}
+const propertyGuidSchema = v.object({ sessionID: v.number(), localID: v.number() })
 
 /**
  * A record's property definitions with each that names a parent definition completed from the
  * nearest ancestor holding it. `ancestors` run outward and have their own inheritance applied.
  */
 export function inheritFromAncestors(node: NodeChange, ancestors: readonly NodeChange[]): void {
-  const definitions = node.componentPropDefs as LinkedPropertyDefinition[] | undefined
+  const definitions = node.componentPropDefs
   if (!definitions) return
   node.componentPropDefs = definitions.map((definition) => {
     if (!definition.parentPropDefId) return definition
-    const id = guidToString(definition.parentPropDefId)
+    const id = guidToString(v.parse(propertyGuidSchema, definition.parentPropDefId))
     for (const ancestor of ancestors) {
-      const matches = (
-        (ancestor.componentPropDefs as LinkedPropertyDefinition[] | undefined) ?? []
-      ).filter((candidate) => candidate.id && guidToString(candidate.id) === id)
+      const matches = (ancestor.componentPropDefs ?? []).filter(
+        (candidate) =>
+          candidate.id && guidToString(v.parse(propertyGuidSchema, candidate.id)) === id
+      )
       if (matches.length > 1) throw new Error(`Ambiguous parent property ${id}`)
       if (matches.length === 1) return { ...structuredClone(matches[0]), ...definition }
     }
     throw new Error(`Missing parent property ${id}`)
   })
+}
+
+/**
+ * A record's copies of its parent's property definitions, each by its own id to the id of the
+ * definition it copies, as a variant copies its set's boolean, text, swap, and slot properties.
+ */
+export function linkedPropertyCopies(node: NodeChange): Map<string, string> {
+  const copies = new Map<string, string>()
+  for (const definition of node.componentPropDefs ?? [])
+    if (definition.id && definition.parentPropDefId)
+      copies.set(
+        guidToString(v.parse(propertyGuidSchema, definition.id)),
+        guidToString(v.parse(propertyGuidSchema, definition.parentPropDefId))
+      )
+  return copies
 }
 
 /** Resolve definition inheritance only within the source node's ancestry. */

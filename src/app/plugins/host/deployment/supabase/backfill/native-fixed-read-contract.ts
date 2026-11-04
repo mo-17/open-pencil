@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- Request/result schemas and their fail-closed decoders form one IPC audit boundary. */
+/* oxlint-disable max-lines -- Request/result schemas and their fail-closed decoders form one IPC audit boundary. */
 
 import {
   canonicalBackendBackfillExecutionReceiptV2Bytes,

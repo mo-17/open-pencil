@@ -611,18 +611,9 @@ test('inspector sections collapse and remember state', async () => {
   await trigger.click()
   await expect(positionSection()).not.toBeVisible()
 
-  await editor.page.evaluate(async () => {
-    const store = window.openPencil?.getStore?.()
-    if (!store) throw new Error('OpenPencil store not initialized')
-    await store.persistRecoveryNow()
-  })
   editor.page.once('dialog', (dialog) => dialog.accept())
   await editor.page.reload()
   await editor.canvas.waitForInit()
-  const recovery = editor.page.getByRole('alertdialog', { name: 'Recover unsaved work' })
-  await expect(recovery).toBeVisible()
-  await recovery.getByRole('button', { name: 'Discard', exact: true }).click()
-  await expect(recovery).not.toBeVisible()
   await editor.canvas.drawRect(120, 120, 100, 80)
   await editor.canvas.waitForRender()
 

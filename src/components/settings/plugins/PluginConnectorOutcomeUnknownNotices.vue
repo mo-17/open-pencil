@@ -19,7 +19,7 @@ onBeforeUnmount(unsubscribe)
 <template>
   <section
     v-if="notices.length"
-    class="rounded border border-warning/30 bg-warning/5 px-2.5 py-2 text-[10px] text-muted"
+    class="rounded border border-warning/30 bg-warning/5 px-2.5 py-2 text-[0.625rem] text-muted"
     role="alert"
     data-test-id="connector-outcome-unknown-notices"
   >
@@ -33,7 +33,7 @@ onBeforeUnmount(unsubscribe)
       <div class="flex items-start gap-2">
         <div class="min-w-0 flex-1">
           <p>{{ copy.executionOutcomeUnknown }}</p>
-          <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 font-mono text-[9px]">
+          <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 font-mono text-[0.5625rem]">
             <dt>{{ copy.outcomeUnknownPlugin }}</dt>
             <dd class="break-all">{{ notice.pluginId }}</dd>
             <dt>{{ copy.outcomeUnknownConnector }}</dt>
@@ -44,7 +44,7 @@ onBeforeUnmount(unsubscribe)
         </div>
         <button
           type="button"
-          class="shrink-0 rounded border border-warning/30 px-2 py-1 text-[9px] text-surface hover:bg-warning/10"
+          class="shrink-0 rounded border border-warning/30 px-2 py-1 text-[0.5625rem] text-surface hover:bg-warning/10"
           v-test-id="`connector-outcome-unknown-dismiss-${notice.id}`"
           @click="appConnectorOutcomeUnknownNotices.dismiss(notice.id)"
         >

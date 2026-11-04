@@ -61,7 +61,7 @@ export function finalizePendingToolApprovals(messages: UIMessage[]): UIMessage[]
       ...message,
       parts: message.parts.map((part) =>
         isPendingToolApproval(part)
-          ? ({
+          ? {
               ...part,
               state: 'output-denied',
               approval: {
@@ -69,7 +69,7 @@ export function finalizePendingToolApprovals(messages: UIMessage[]): UIMessage[]
                 approved: false,
                 reason: SUPERSEDED_APPROVAL_REASON
               }
-            } as ToolPart)
+            }
           : part
       )
     }

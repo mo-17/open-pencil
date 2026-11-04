@@ -81,13 +81,13 @@ function setReducedMode(value: string): void {
 
 <template>
   <fieldset data-test-id="motion-generated-effect" class="rounded border border-border p-2">
-    <legend class="px-1 text-[11px] text-muted">{{ panels.motionGeneratedEffect }}</legend>
+    <legend class="px-1 text-[0.6875rem] text-muted">{{ panels.motionGeneratedEffect }}</legend>
 
     <template v-if="effect">
-      <p class="mb-2 text-[10px] leading-4 text-muted">
+      <p class="mb-2 text-[0.625rem] leading-4 text-muted">
         {{ panels.motionGeneratedEffectSafeHint }}
       </p>
-      <label class="mb-1 flex items-center gap-2 text-[10px] text-muted">
+      <label class="mb-1 flex items-center gap-2 text-[0.625rem] text-muted">
         <span class="w-20 shrink-0">{{ panels.motionGeneratedEffectPreset }}</span>
         <select
           :value="effect.params.preset"
@@ -100,7 +100,7 @@ function setReducedMode(value: string): void {
           </option>
         </select>
       </label>
-      <label class="mb-1 flex items-center gap-2 text-[10px] text-muted">
+      <label class="mb-1 flex items-center gap-2 text-[0.625rem] text-muted">
         <span class="w-20 shrink-0">{{ panels.motionGeneratedEffectSeed }}</span>
         <input
           type="number"
@@ -113,7 +113,7 @@ function setReducedMode(value: string): void {
           @change="setFinite('seed', ($event.target as HTMLInputElement).value)"
         />
       </label>
-      <label class="mb-1 flex items-center gap-2 text-[10px] text-muted">
+      <label class="mb-1 flex items-center gap-2 text-[0.625rem] text-muted">
         <span class="w-20 shrink-0">{{ panels.motionGeneratedEffectFrequency }}</span>
         <input
           type="number"
@@ -126,7 +126,7 @@ function setReducedMode(value: string): void {
           @change="setFinite('frequencyHz', ($event.target as HTMLInputElement).value)"
         />
       </label>
-      <label class="mb-1 flex items-center gap-2 text-[10px] text-muted">
+      <label class="mb-1 flex items-center gap-2 text-[0.625rem] text-muted">
         <span class="w-20 shrink-0">{{ panels.motionGeneratedEffectOpacity }}</span>
         <input
           type="number"
@@ -139,7 +139,7 @@ function setReducedMode(value: string): void {
           @change="setFinite('opacity', ($event.target as HTMLInputElement).value)"
         />
       </label>
-      <label class="mb-2 flex items-center gap-2 text-[10px] text-muted">
+      <label class="mb-2 flex items-center gap-2 text-[0.625rem] text-muted">
         <span class="w-20 shrink-0">{{ panels.motionGeneratedEffectReducedMotion }}</span>
         <select
           :value="effect.reducedMotion.mode"
@@ -154,7 +154,7 @@ function setReducedMode(value: string): void {
       <button
         type="button"
         data-test-id="motion-generated-effect-remove"
-        class="w-full rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="w-full rounded border border-border px-2 py-1 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="clear"
       >
         {{ panels.motionGeneratedEffectRemove }}
@@ -165,7 +165,7 @@ function setReducedMode(value: string): void {
       v-else
       type="button"
       data-test-id="motion-generated-effect-add"
-      class="w-full rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-hover hover:text-surface"
+      class="w-full rounded border border-border px-2 py-1 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
       :disabled="!selectedNode"
       @click="add"
     >

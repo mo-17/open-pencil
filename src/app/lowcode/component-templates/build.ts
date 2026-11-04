@@ -1,3 +1,5 @@
+import { pixelLength } from '@open-pencil/scene-graph/text'
+
 import { buildBasicTemplate } from './basics'
 import { getComponentTemplates, isComponentTemplateId } from './catalog'
 import { buildCombinationTemplate } from './combinations'
@@ -68,7 +70,7 @@ export function createComponentTemplate(
           xl: { primaryAxisSizing: 'HUG' }
         }
       })
-      ctx.text(rootId, item.name, { fontSize: 22, lineHeight: 28, fontWeight: 600 })
+      ctx.text(rootId, item.name, { fontSize: 22, lineHeight: pixelLength(28), fontWeight: 600 })
       ctx.text(rootId, item.description, {
         ...(id === 'cascader' ? { minHeight: 44 } : {}),
         fontSize: 13,

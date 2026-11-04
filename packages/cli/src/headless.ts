@@ -1,14 +1,21 @@
-import { readFile, realpath, stat, writeFile } from 'node:fs/promises'
+import { readFile, realpath, stat } from 'node:fs/promises'
 import { dirname, extname, resolve, sep } from 'node:path'
 
-import { SkiaRenderer } from '@open-pencil/core/canvas'
+import type { SkiaRenderer } from '@open-pencil/core/canvas'
 import { BUILTIN_IO_FORMATS, IORegistry, ORDINARY_FIG_ARCHIVE_LIMITS } from '@open-pencil/core/io'
 import { populateAllFigPages, populateFigPage } from '@open-pencil/core/io/formats/fig'
 import { headlessHTMLReader } from '@open-pencil/core/io/formats/html/import'
-import { initCanvasKit } from '@open-pencil/core/io/formats/raster'
-import { computeAllLayouts, installTextMeasurer } from '@open-pencil/core/layout'
+import { headlessRenderer, initCanvasKit } from '@open-pencil/core/io/formats/raster'
+import {
+  computeAllLayouts,
+  installTextMeasurer,
+  sizeAutoResizingText
+} from '@open-pencil/core/layout'
+import { writeFileAtomic } from '@open-pencil/core/node/fs'
+import { type DocumentFontStatus, prepareGraphFonts } from '@open-pencil/core/text'
 import { assertFigArchiveByteLength } from '@open-pencil/fig'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { collectSceneMutation } from '@open-pencil/scene-graph/mutation-impact'
 
 import { printError } from '#cli/format'
 
@@ -37,6 +44,9 @@ export async function loadDocument(filePath: string): Promise<SceneGraph> {
     assertFigArchiveByteLength((await stat(filePath)).size, ORDINARY_FIG_ARCHIVE_LIMITS)
   }
   const bytes = new Uint8Array(await readFile(filePath))
+  // A format laid out as it is read places its layers by their text's size, which is measured
+  // as an export draws it rather than estimated.
+  if (io.findReader(filePath)?.laysOutOnRead) await measureTextHeadlessly()
   const { graph } = await io.readDocument({
     name: filePath,
     data: bytes,
@@ -46,26 +56,38 @@ export async function loadDocument(filePath: string): Promise<SceneGraph> {
   return graph
 }
 
-let textMeasurer: Promise<void> | null = null
+let textMeasurer: Promise<SkiaRenderer> | null = null
 
 /**
  * Measure text a script or tool lays out with CanvasKit and the fonts it loads, as the app
  * does, instead of the estimate that knows neither line breaks nor wrapping. The document as
- * loaded keeps the layout its file gives it; only edits made afterwards are measured.
+ * loaded keeps the layout its file gives it; only edits made afterwards are measured. Resolves
+ * to the renderer that measures, which also measures geometry for the Figma API.
  */
-export function measureTextHeadlessly(): Promise<void> {
+export function measureTextHeadlessly(): Promise<SkiaRenderer> {
   textMeasurer ??= (async () => {
-    const ck = await initCanvasKit()
-    const surface = ck.MakeSurface(1, 1)
-    if (!surface) throw new Error('CanvasKit could not make a surface to measure text')
-    const renderer = new SkiaRenderer(ck, surface)
-    await renderer.loadFonts()
+    const renderer = await headlessRenderer()
     installTextMeasurer((node, maxWidth) => renderer.measureTextNode(node, maxWidth))
+    return renderer
   })().catch((error: unknown) => {
     textMeasurer = null
     throw error
   })
   return textMeasurer
+}
+
+/**
+ * Measures the text an edit to `graph` lays out as `measureTextHeadlessly` does, in the fonts the
+ * document uses: a weight or family the measurer does not start with is otherwise measured in a
+ * stand-in, and the edited layer comes out taller or wider than the app draws it. Returns which
+ * of those fonts could not be loaded.
+ */
+export async function measureDocumentText(graph: SceneGraph): Promise<DocumentFontStatus> {
+  await measureTextHeadlessly()
+  return prepareGraphFonts(
+    graph,
+    graph.getPages(true).map((page) => page.id)
+  )
 }
 
 /** `--write` and `--output` for commands that change a headless document. */
@@ -83,10 +105,10 @@ export const documentWriteOptions = {
   }
 } as const
 
-/** Save a headless document as `.fig`, as `eval --write` and `diff apply --write` do. */
+/** Save a headless document as `.fig`, with the thumbnail `export --format fig` renders. */
 export async function writeFigDocument(graph: SceneGraph, filePath: string): Promise<void> {
-  const result = await io.writeDocument('fig', graph)
-  await writeFile(filePath, result.data as Uint8Array)
+  const result = await io.writeDocument('fig', graph, { renderThumbnail: true })
+  await writeFileAtomic(filePath, result.data, { symlink: 'follow' })
 }
 
 export function populateDocumentPage(graph: SceneGraph, pageId: string): boolean {
@@ -136,8 +158,9 @@ export async function saveDocument(
   graph: SceneGraph,
   filePath: string
 ): Promise<void> {
+  if (format === 'fig') return writeFigDocument(graph, filePath)
   const result = await io.writeDocument(format, graph)
-  await Bun.write(filePath, result.data)
+  await writeFileAtomic(filePath, result.data, { symlink: 'follow' })
 }
 
 export function requirePage(graph: SceneGraph, pageName?: string) {
@@ -162,4 +185,19 @@ export async function writeDocumentForPath(graph: SceneGraph, filePath: string):
     io.listWritableFormats().find((candidate) => candidate.extensions.includes(extension))?.id ??
     'fig'
   await saveDocument(format, graph, filePath)
+}
+
+/**
+ * Runs `edit` on `graph`, then loads the fonts the text it touched needs and sizes that text again
+ * in them. Text is sized as it is edited, before the fonts for new characters (Japanese in a
+ * Latin-only web font, say) can load, so without this it would save the size and glyphs of a
+ * stand-in.
+ */
+export async function editDocument<T>(graph: SceneGraph, edit: () => T | Promise<T>): Promise<T> {
+  const { result, impact } = await collectSceneMutation(graph, edit)
+  const textIds = [...impact.changedNodeIds].filter((id) => graph.getNode(id)?.type === 'TEXT')
+  if (textIds.length === 0) return result
+  await prepareGraphFonts(graph, textIds)
+  for (const id of textIds) sizeAutoResizingText(graph, id)
+  return result
 }

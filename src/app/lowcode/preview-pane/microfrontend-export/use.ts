@@ -1,3 +1,5 @@
+import * as nativePathModule from '@tauri-apps/api/path'
+import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
 import { onScopeDispose, ref, type Ref } from 'vue'
 
 import { exportFigFileWithOptions } from '@open-pencil/core/io/formats/fig'
@@ -11,6 +13,7 @@ import type {
   MicrofrontendExportTarget,
   MicrofrontendExportUIKit
 } from './command'
+import { chooseOutputDirectory } from './directory'
 import {
   createMicrofrontendExportAbortError,
   isMicrofrontendExportAbortError,
@@ -57,23 +60,13 @@ interface MicrofrontendExportOperation {
   unbindSourceChanged(): void
 }
 
-async function chooseOutputDirectory(): Promise<string | null> {
-  const { open } = await import('@tauri-apps/plugin-dialog')
-  const selected = await open({
-    directory: true,
-    multiple: false,
-    title: 'Choose an empty folder for the microfrontend build'
-  })
-  return typeof selected === 'string' ? selected : null
-}
-
 async function writeCurrentDocumentSnapshot(requestStore: EditorStore): Promise<{
   path: string
   cleanup(): Promise<void>
 }> {
   const [{ join, tempDir }, { remove, writeFile }] = await Promise.all([
-    import('@tauri-apps/api/path'),
-    import('@tauri-apps/plugin-fs')
+    Promise.resolve(nativePathModule),
+    Promise.resolve(nativePluginFsModule)
   ])
   const snapshotPath = await join(
     await tempDir(),

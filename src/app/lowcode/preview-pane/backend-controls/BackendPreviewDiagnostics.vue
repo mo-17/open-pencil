@@ -46,7 +46,7 @@ const text = computed(() => diagnosticCopy(locale.value))
         <p v-if="item.status !== 'passed'" class="mt-1 leading-relaxed text-muted">
           {{ text[item.code][1] }}
         </p>
-        <code class="text-[10px] text-muted">{{ item.code }}:{{ item.status }}</code>
+        <code class="text-[0.625rem] text-muted">{{ item.code }}:{{ item.status }}</code>
       </li>
     </ol>
     <BackendPreviewCopyValue

@@ -50,7 +50,7 @@ describe('Design JSX declarative execution boundary', () => {
         />
         <Frame
           name="Variables"
-          fill={defineVars({ primary: { name: 'Primary', value: '#ffffff' } }).primary}
+          fill={defineVars('Safe Input', { primary: '#ffffff' }).primary}
           stroke={designVar('stroke', '#000000')}
         />
       </>
@@ -70,7 +70,13 @@ describe('Design JSX declarative execution boundary', () => {
     expect(effects.props.style).toEqual({ width: 200, backgroundColor: '#112233' })
     expect(effects.props.fills).toHaveLength(2)
     expect(effects.props.effects).toHaveLength(2)
-    expect(variables.props.fill).toMatchObject({ name: 'Primary', value: '#ffffff' })
-    expect(variables.props.stroke).toMatchObject({ id: 'stroke', value: '#000000' })
+    expect(variables.props.fill).toMatchObject({
+      name: 'primary',
+      collection: {
+        name: 'Safe Input',
+        modes: [{ name: 'Mode 1', values: { primary: '#ffffff' } }]
+      }
+    })
+    expect(variables.props.stroke).toMatchObject({ name: '#000000', collection: 'stroke' })
   })
 })

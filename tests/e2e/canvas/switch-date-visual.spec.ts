@@ -231,15 +231,12 @@ test('saved template FIG paints its switch and bound date without regenerating t
     if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
     const editor = window.openPencil.getStore()
-    const url = performance
-      .getEntriesByType('resource')
-      .map((entry) => entry.name)
-      .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+    const url = '/@id/@open-pencil/core/text'
     if (!url) throw new Error('Font manager module not observed')
     const { fontManager } = (await import(/* @vite-ignore */ url)) as { fontManager: FontManager }
     const response = await fetch('/tests/fixtures/fonts/NotoSansCJK-Test.otf')
     if (!response.ok) throw new Error('Licensed font fixture unavailable')
-    fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
+    await fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
     fontManager.setCJKFallbackFamily('Noto Sans CJK SC')
     await editor.openFigFile(new File([new Uint8Array(bytes)], 'all-templates.fig'))
     const roots = editor.graph

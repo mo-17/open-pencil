@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines), eslint/complexity -- Fixed catalog SQL and its strict decoder stay together for auditability. */
+/* oxlint-disable max-lines, eslint/complexity -- Fixed catalog SQL and its strict decoder stay together for auditability. */
 
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 

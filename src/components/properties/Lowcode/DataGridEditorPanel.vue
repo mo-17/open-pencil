@@ -83,8 +83,8 @@ const data = computed(() => {
         >{{ copy.rows }} · {{ draft.rows.length }}</AppButton
       >
     </div>
-    <p class="text-[10px] leading-relaxed text-muted">{{ copy.hint }}</p>
-    <p v-if="owner?.bindings?.rows" class="text-[10px] leading-relaxed text-muted">
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ copy.hint }}</p>
+    <p v-if="owner?.bindings?.rows" class="text-[0.625rem] leading-relaxed text-muted">
       {{ copy.bound }}
     </p>
     <template v-if="tab === 'columns'">
@@ -99,7 +99,7 @@ const data = computed(() => {
         "
       />
       <template v-if="column">
-        <label class="text-[10px] text-muted"
+        <label class="text-[0.625rem] text-muted"
           >{{ copy.id
           }}<AppInput
             :model-value="column.id"
@@ -107,7 +107,7 @@ const data = computed(() => {
             :maxlength="DATA_GRID_MODULE_LIMITS.id"
             @update:model-value="columnInput('id', $event)"
         /></label>
-        <label class="text-[10px] text-muted"
+        <label class="text-[0.625rem] text-muted"
           >{{ copy.label
           }}<AppInput
             :model-value="column.label"
@@ -126,7 +126,7 @@ const data = computed(() => {
           "
           @update:model-value="columnInput('type', $event)"
         />
-        <label class="text-[10px] text-muted"
+        <label class="text-[0.625rem] text-muted"
           >{{ copy.width }} · {{ DATA_GRID_MODULE_LIMITS.columnWidthMin }}–{{
             DATA_GRID_MODULE_LIMITS.columnWidthMax
           }}<AppInput
@@ -204,9 +204,9 @@ const data = computed(() => {
           }))
         "
       />
-      <p v-else class="text-[10px] text-muted">{{ copy.empty }}</p>
+      <p v-else class="text-[0.625rem] text-muted">{{ copy.empty }}</p>
       <template v-if="row">
-        <label v-for="entry in draft.columns" :key="entry.key" class="text-[10px] text-muted">
+        <label v-for="entry in draft.columns" :key="entry.key" class="text-[0.625rem] text-muted">
           {{ entry.label }}<span v-if="entry.type === 'date'"> · YYYY-MM-DD</span>
           <AppSelect
             v-if="entry.type === 'boolean'"
@@ -246,8 +246,8 @@ const data = computed(() => {
       </div>
     </template>
     <AppAlert v-if="error" tone="warning" :heading="copy.error" :description="error" />
-    <p v-if="dirty" role="status" class="text-[10px] text-muted">{{ copy.pending }}</p>
-    <p v-else-if="savedChange" role="status" class="text-[10px] text-muted">{{ copy.saved }}</p>
+    <p v-if="dirty" role="status" class="text-[0.625rem] text-muted">{{ copy.pending }}</p>
+    <p v-else-if="savedChange" role="status" class="text-[0.625rem] text-muted">{{ copy.saved }}</p>
     <div class="flex flex-wrap gap-1">
       <AppButton color="primary" size="xs" :disabled="!dirty" @click="apply">{{
         copy.apply
@@ -256,7 +256,7 @@ const data = computed(() => {
         copy.cancel
       }}</AppButton>
     </div>
-    <p v-if="dirty" class="text-[10px] text-muted">{{ copy.csv }}</p>
+    <p v-if="dirty" class="text-[0.625rem] text-muted">{{ copy.csv }}</p>
     <DataGridCsvEditor
       v-else-if="data"
       :model-value="data"

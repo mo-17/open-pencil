@@ -78,7 +78,7 @@ function chooseDefault(index: number): void {
     >
       {{ panels.lowcodeInteractiveOptionAdd }}
     </AppButton>
-    <label class="text-[10px] text-muted">{{ panels.lowcodeInteractiveDefaultSelected }}</label>
+    <label class="text-[0.625rem] text-muted">{{ panels.lowcodeInteractiveDefaultSelected }}</label>
     <AppSelect
       :model-value="selected"
       :label="panels.lowcodeInteractiveDefaultSelected"
@@ -87,7 +87,7 @@ function chooseDefault(index: number): void {
       data-test-id="lowcode-interactive-value"
       @update:model-value="chooseDefault"
     />
-    <p v-if="valueBound" class="text-[10px] text-muted" data-test-id="lowcode-radio-bound-hint">
+    <p v-if="valueBound" class="text-[0.625rem] text-muted" data-test-id="lowcode-radio-bound-hint">
       {{ panels.lowcodeInteractiveRadioBoundHint }}
     </p>
   </div>

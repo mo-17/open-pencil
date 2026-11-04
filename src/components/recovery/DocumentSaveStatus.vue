@@ -74,7 +74,7 @@ async function retrySnapshot(): Promise<void> {
 <template>
   <div
     data-test-id="document-save-status"
-    class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border bg-panel px-3 py-1 text-[10px] text-muted"
+    class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border bg-panel px-3 py-1 text-[0.625rem] text-muted"
   >
     <span data-test-id="document-file-status" :data-phase="save.phase">
       {{ saveLabel }}

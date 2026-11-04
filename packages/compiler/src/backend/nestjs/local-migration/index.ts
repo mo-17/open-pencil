@@ -126,7 +126,7 @@ function buildPlan(
   return freezeBackendValue({
     ...payload,
     planDigest: digestCanonicalBackendValue(payload, '$.localMigrationPlan')
-  }) as NestJSLocalPreviewMigrationPlan
+  })
 }
 
 /**

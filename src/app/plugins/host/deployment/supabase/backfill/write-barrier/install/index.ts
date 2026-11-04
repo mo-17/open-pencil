@@ -1,6 +1,6 @@
 import { fromUint8Array } from 'js-base64'
 
-/* oxlint-disable eslint(max-lines) -- Keep the complete lock-bound installer and its capability boundary together for auditability. */
+/* oxlint-disable max-lines -- Keep the complete lock-bound installer and its capability boundary together for auditability. */
 import {
   createSupabaseBackfillInspectionSubjectV1,
   type SupabaseBackfillInspectionSubjectV1

@@ -95,7 +95,7 @@ describe('heavy test process isolation', () => {
     )
   })
 
-  test.skipIf(process.platform === 'win32')('timeout also stops a CLI grandchild', async () => {
+  test.skipIf(process.platform === 'win32')('cancellation also stops a ready CLI grandchild', async () => {
     const marker = join(directory, 'grandchild-survived')
     const ready = join(directory, 'grandchild-ready')
     const grandchild = `
@@ -112,10 +112,16 @@ describe('heavy test process isolation', () => {
       test('wait', async () => { await Bun.sleep(10000) })
     `
     )
-    expect(await runHeavyTestFile(parent, { timeoutMs: 400, killGraceMs: 100, log: quiet })).toBe(
-      124
-    )
-    expect(await readFile(ready, 'utf8')).toBe('ready')
+    const abort = new AbortController()
+    const running = runHeavyTestFile(parent, { signal: abort.signal, killGraceMs: 100, log: quiet })
+    try {
+      const deadline = Date.now() + 2000
+      while (!(await Bun.file(ready).exists()) && Date.now() < deadline) await Bun.sleep(10)
+      expect(await readFile(ready, 'utf8')).toBe('ready')
+    } finally {
+      abort.abort()
+    }
+    expect(await running).toBe(130)
     await Bun.sleep(900)
     expect(await Bun.file(marker).exists()).toBeFalse()
   })

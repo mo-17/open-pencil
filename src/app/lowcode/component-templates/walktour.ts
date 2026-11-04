@@ -1,4 +1,5 @@
 import { createWalktourModuleFrameOverrides } from '@open-pencil/core/plugins'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { TEMPLATE_COLORS, templateSurface, type TemplateContext } from './presentation'
 
@@ -61,10 +62,10 @@ export function addWalktourTemplate(ctx: TemplateContext, parent: string): void 
       paddingBottom: 8,
       itemSpacing: 2
     })
-    ctx.text(card, titles[index], { fontSize: 15, fontWeight: 600, lineHeight: 20 })
+    ctx.text(card, titles[index], { fontSize: 15, fontWeight: 600, lineHeight: pixelLength(20) })
     ctx.text(card, ctx.copy('Editable local content', '可编辑的本地内容'), {
       fontSize: 12,
-      lineHeight: 18,
+      lineHeight: pixelLength(18),
       fills: templateSurface(TEMPLATE_COLORS.muted).fills
     })
   }

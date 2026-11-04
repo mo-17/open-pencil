@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- Storage proposal, inspected reconciliation SQL, and pure policy mirror share one policy vocabulary. */
-/* oxlint-disable typescript-eslint(no-unnecessary-condition) -- Compiler inputs remain runtime-untrusted despite their static snapshot type. */
+/* oxlint-disable typescript-eslint/no-unnecessary-condition -- Compiler inputs remain runtime-untrusted despite their static snapshot type. */
 import type {
   BackendApplicationSpecV1,
   BackendStorageBucketIR,

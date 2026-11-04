@@ -83,7 +83,7 @@ function prepareCsv(): void {
       <button
         type="button"
         data-test-id="data-grid-csv-toggle-import"
-        class="rounded border border-border px-1.5 py-1 text-[10px] text-surface hover:bg-hover"
+        class="rounded border border-border px-1.5 py-1 text-[0.625rem] text-surface hover:bg-hover"
         @click="importOpen = !importOpen"
       >
         {{ importOpen ? 'Close CSV import' : 'Paste CSV' }}
@@ -91,12 +91,12 @@ function prepareCsv(): void {
       <button
         type="button"
         data-test-id="data-grid-csv-prepare"
-        class="rounded border border-border px-1.5 py-1 text-[10px] text-surface hover:bg-hover"
+        class="rounded border border-border px-1.5 py-1 text-[0.625rem] text-surface hover:bg-hover"
         @click="prepareCsv"
       >
         Prepare CSV text
       </button>
-      <span class="ml-auto text-[9px] text-muted">
+      <span class="ml-auto text-[0.5625rem] text-muted">
         {{ modelValue.rows.length }} rows · {{ modelValue.columns.length }} columns
       </span>
     </div>
@@ -112,17 +112,17 @@ function prepareCsv(): void {
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
-        class="w-full resize-y rounded border border-border bg-input px-2 py-1.5 font-mono text-[10px] leading-relaxed text-surface outline-none focus:border-accent"
+        class="w-full resize-y rounded border border-border bg-input px-2 py-1.5 font-mono text-[0.625rem] leading-relaxed text-surface outline-none focus:border-accent"
         @input="importSource = inputValue($event)"
       />
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[9px] leading-relaxed text-muted">
+        <span class="text-[0.5625rem] leading-relaxed text-muted">
           UTF-8 CSV, comma-delimited. Import persists in the design and participates in undo.
         </span>
         <button
           type="button"
           data-test-id="data-grid-csv-import"
-          class="shrink-0 rounded bg-accent px-2 py-1 text-[10px] text-white hover:opacity-90"
+          class="shrink-0 rounded bg-accent px-2 py-1 text-[0.625rem] text-white hover:opacity-90"
           @click="importCsv"
         >
           Import
@@ -139,9 +139,9 @@ function prepareCsv(): void {
         readonly
         wrap="off"
         spellcheck="false"
-        class="w-full resize-y rounded border border-border bg-input px-2 py-1.5 font-mono text-[10px] leading-relaxed text-surface outline-none focus:border-accent"
+        class="w-full resize-y rounded border border-border bg-input px-2 py-1.5 font-mono text-[0.625rem] leading-relaxed text-surface outline-none focus:border-accent"
       />
-      <p class="text-[9px] leading-relaxed text-muted">
+      <p class="text-[0.5625rem] leading-relaxed text-muted">
         No file or clipboard permission is requested. Copy this text manually.
         <span v-if="sanitizedFormulaFieldCount > 0">
           {{ sanitizedFormulaFieldCount }} formula-like text fields were neutralized for spreadsheet
@@ -150,10 +150,10 @@ function prepareCsv(): void {
       </p>
     </div>
 
-    <p v-if="status" data-test-id="data-grid-csv-status" class="text-[10px] text-success">
+    <p v-if="status" data-test-id="data-grid-csv-status" class="text-[0.625rem] text-success">
       {{ status }}
     </p>
-    <p v-if="errorMessage" data-test-id="data-grid-csv-error" class="text-[10px] text-error">
+    <p v-if="errorMessage" data-test-id="data-grid-csv-error" class="text-[0.625rem] text-error">
       {{ errorMessage }}
     </p>
   </div>

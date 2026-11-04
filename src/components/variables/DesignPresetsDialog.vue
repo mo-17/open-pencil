@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RadioGroupItem, RadioGroupRoot } from 'reka-ui'
+import { tv } from 'tailwind-variants'
 import { computed, ref, watch } from 'vue'
 
 import type { VariableCollection, VariableValue } from '@open-pencil/scene-graph'
@@ -20,7 +21,8 @@ import {
   AppDialogRoot
 } from '@/components/ui/dialog'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
-import { designPresets } from '@/theme/design/presets'
+import { designPresets as designPresetsSlots } from '@/theme/design/presets'
+const designPresets = tv(designPresetsSlots)
 
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{

@@ -200,11 +200,11 @@ function setParamOptional(index: number, optional: boolean): void {
 
     <div class="flex flex-col gap-1 border-l border-border pl-2">
       <div class="flex items-center justify-between">
-        <label class="text-[10px] text-muted">{{ panels.lowcodeWorkflowParameters }}</label>
+        <label class="text-[0.625rem] text-muted">{{ panels.lowcodeWorkflowParameters }}</label>
         <button
           type="button"
           data-test-id="lowcode-workflow-param-add"
-          class="rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+          class="rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
           @click="addParam"
         >
           {{ panels.lowcodeWorkflowAddParameter }}
@@ -238,7 +238,7 @@ function setParamOptional(index: number, optional: boolean): void {
             class="min-w-0 flex-1 rounded border border-border bg-input px-2 py-1 font-mono text-xs text-surface outline-none focus:border-accent"
             @change="setParamDefault(i, ($event.target as HTMLInputElement).value)"
           />
-          <label class="flex shrink-0 items-center gap-1 text-[10px] text-muted">
+          <label class="flex shrink-0 items-center gap-1 text-[0.625rem] text-muted">
             <input
               type="checkbox"
               :checked="p.optional"
@@ -262,7 +262,7 @@ function setParamOptional(index: number, optional: boolean): void {
         <p
           v-if="paramErrors.has(i)"
           data-test-id="lowcode-workflow-param-error"
-          class="pl-1 text-[10px] text-error"
+          class="pl-1 text-[0.625rem] text-error"
         >
           {{ paramErrors.get(i) }}
         </p>
@@ -270,7 +270,7 @@ function setParamOptional(index: number, optional: boolean): void {
     </div>
 
     <div class="flex flex-col gap-1 border-l border-border pl-2">
-      <label class="text-[10px] text-muted">{{ panels.lowcodeWorkflowActions }}</label>
+      <label class="text-[0.625rem] text-muted">{{ panels.lowcodeWorkflowActions }}</label>
       <ActionList
         :actions="workflow.actions"
         :page-states="pageStates"

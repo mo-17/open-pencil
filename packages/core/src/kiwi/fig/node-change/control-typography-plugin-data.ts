@@ -1,7 +1,8 @@
+import * as v from 'valibot'
+
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
 import type { PluginDataEntry, SceneNode } from '@open-pencil/scene-graph'
-import { isNonnegativeFiniteNumber } from '@open-pencil/scene-graph/grid'
-import { isPlainJSONObject } from '@open-pencil/scene-graph/module'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 /** Controls use non-TEXT Figma nodes, which cannot carry native text typography. */
 export const LOWCODE_CONTROL_TYPOGRAPHY_KEY = 'lowcode/controlTypography'
@@ -16,9 +17,36 @@ const TYPOGRAPHY_FIELDS = [
   'textAlignHorizontal',
   'textAlignVertical'
 ] as const
-const PAYLOAD_KEYS = new Set<string>(['version', ...TYPOGRAPHY_FIELDS])
 
 export type ControlTypography = Pick<SceneNode, (typeof TYPOGRAPHY_FIELDS)[number]>
+
+const finiteSchema = v.pipe(v.number(), v.finite())
+const textLengthSchema = v.strictObject({
+  value: finiteSchema,
+  unit: v.picklist(['PIXELS', 'PERCENT'])
+})
+const controlTypographySchema = v.strictObject({
+  version: v.literal(1),
+  fontFamily: v.pipe(v.string(), v.minLength(1), v.maxLength(4096)),
+  fontSize: v.pipe(finiteSchema, v.minValue(0)),
+  fontWeight: v.pipe(
+    finiteSchema,
+    v.check((value) => value > 0)
+  ),
+  italic: v.boolean(),
+  lineHeight: v.nullable(
+    v.union([
+      v.pipe(finiteSchema, v.minValue(0)),
+      v.pipe(
+        textLengthSchema,
+        v.check((value) => value.value >= 0)
+      )
+    ])
+  ),
+  letterSpacing: v.union([finiteSchema, textLengthSchema]),
+  textAlignHorizontal: v.picklist(['LEFT', 'CENTER', 'RIGHT', 'JUSTIFIED']),
+  textAlignVertical: v.picklist(['TOP', 'CENTER', 'BOTTOM'])
+})
 
 export function serializeControlTypography(node: SceneNode): PluginDataEntry[] {
   if (
@@ -41,56 +69,21 @@ export function serializeControlTypography(node: SceneNode): PluginDataEntry[] {
   ]
 }
 
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
-
-function isHorizontalAlignment(value: unknown): value is SceneNode['textAlignHorizontal'] {
-  return value === 'LEFT' || value === 'CENTER' || value === 'RIGHT' || value === 'JUSTIFIED'
-}
-
-function isVerticalAlignment(value: unknown): value is SceneNode['textAlignVertical'] {
-  return value === 'TOP' || value === 'CENTER' || value === 'BOTTOM'
-}
-
-function isControlTypography(value: unknown): value is ControlTypography {
-  return (
-    isPlainJSONObject(value) &&
-    typeof value.fontFamily === 'string' &&
-    value.fontFamily.length > 0 &&
-    value.fontFamily.length <= 4096 &&
-    isNonnegativeFiniteNumber(value.fontSize) &&
-    isFiniteNumber(value.fontWeight) &&
-    value.fontWeight > 0 &&
-    typeof value.italic === 'boolean' &&
-    (value.lineHeight === null || isNonnegativeFiniteNumber(value.lineHeight)) &&
-    isFiniteNumber(value.letterSpacing) &&
-    isHorizontalAlignment(value.textAlignHorizontal) &&
-    isVerticalAlignment(value.textAlignVertical)
-  )
-}
-
-/** Unknown or malformed payloads stay inert; never spread untrusted object fields. */
+/** Unknown or malformed payloads stay inert; legacy numeric lengths are pixels. */
 export function parseControlTypography(raw: string): ControlTypography | undefined {
   if (raw.length > 16384) return undefined
-  let value: unknown
-  try {
-    value = JSON.parse(raw)
-  } catch {
-    return undefined
-  }
-  if (!isPlainJSONObject(value)) return undefined
-  const data = value
-  if (data.version !== 1 || Object.keys(data).some((key) => !PAYLOAD_KEYS.has(key)))
-    return undefined
-  if (!isControlTypography(data)) return undefined
+  const result = v.safeParse(v.pipe(v.string(), v.parseJson(), controlTypographySchema), raw)
+  if (!result.success) return undefined
+  const data = result.output
   return {
     fontFamily: data.fontFamily,
     fontSize: data.fontSize,
     fontWeight: data.fontWeight,
     italic: data.italic,
-    lineHeight: data.lineHeight,
-    letterSpacing: data.letterSpacing,
+    lineHeight:
+      typeof data.lineHeight === 'number' ? pixelLength(data.lineHeight) : data.lineHeight,
+    letterSpacing:
+      typeof data.letterSpacing === 'number' ? pixelLength(data.letterSpacing) : data.letterSpacing,
     textAlignHorizontal: data.textAlignHorizontal,
     textAlignVertical: data.textAlignVertical
   }

@@ -19,6 +19,7 @@ export { figArchiveMetaSchema, type FigArchiveMetaJSON } from './schema'
 export {
   assertFigArchiveByteLength,
   compressFigDataSync,
+  figArchiveKind,
   figArchiveMetaJSON,
   parseFigBuffer,
   REMOTE_FIG_ARCHIVE_LIMITS,
@@ -35,7 +36,9 @@ export {
 export {
   figArchiveComponentUsePages,
   figArchiveRecordInfo,
+  figArchiveRecordPages,
   figComponentUsePages,
+  figRecordPages,
   patchFigArchive,
   patchFigRecords,
   type FigArchiveRecordInfo,
@@ -48,7 +51,6 @@ export {
 } from './record-patch'
 export {
   extractFigThumbnailFromReader,
-  pngSize,
   type FigRangeReader,
   type FigThumbnailLimits
 } from './thumbnail'

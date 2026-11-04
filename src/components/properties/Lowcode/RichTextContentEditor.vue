@@ -137,11 +137,11 @@ function deleteListItem(index: number, itemIndex: number): void {
       data-test-id="rich-text-block"
     >
       <header class="mb-1.5 flex items-center gap-1">
-        <span class="w-4 shrink-0 text-center text-[9px] text-muted">{{ index + 1 }}</span>
+        <span class="w-4 shrink-0 text-center text-[0.5625rem] text-muted">{{ index + 1 }}</span>
         <select
           :value="richTextEditorBlockKind(block)"
           :aria-label="panels.lowcodeRichTextBlockType"
-          class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 text-[10px] text-surface outline-none focus:border-accent"
+          class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] text-surface outline-none focus:border-accent"
           data-test-id="rich-text-block-type"
           @change="
             changeBlockType(
@@ -194,7 +194,7 @@ function deleteListItem(index: number, itemIndex: number): void {
           v-for="alignment in ['left', 'center', 'right'] as const"
           :key="alignment"
           type="button"
-          class="rounded border px-1.5 py-0.5 text-[9px]"
+          class="rounded border px-1.5 py-0.5 text-[0.5625rem]"
           :class="
             block.align === alignment
               ? 'border-accent bg-accent/15 text-accent'
@@ -229,7 +229,7 @@ function deleteListItem(index: number, itemIndex: number): void {
           :maxlength="RICH_TEXT_MODULE_LIMITS.language"
           :placeholder="panels.lowcodeRichTextLanguage"
           :aria-label="panels.lowcodeRichTextLanguage"
-          class="rounded border border-border bg-input px-1.5 py-1 text-[10px] text-surface outline-none focus:border-accent"
+          class="rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] text-surface outline-none focus:border-accent"
           data-test-id="rich-text-code-language"
           @change="updateCodeBlock(index, { language: ($event.target as HTMLInputElement).value })"
         />
@@ -239,7 +239,7 @@ function deleteListItem(index: number, itemIndex: number): void {
           rows="4"
           spellcheck="false"
           :aria-label="panels.lowcodeRichTextCodeBlock"
-          class="resize-y rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] leading-relaxed text-surface outline-none focus:border-accent"
+          class="resize-y rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] leading-relaxed text-surface outline-none focus:border-accent"
           data-test-id="rich-text-code-text"
           @change="updateCodeBlock(index, { text: ($event.target as HTMLTextAreaElement).value })"
         />
@@ -252,7 +252,7 @@ function deleteListItem(index: number, itemIndex: number): void {
           class="flex items-start gap-1"
           data-test-id="rich-text-list-item"
         >
-          <span class="mt-2 w-4 shrink-0 text-center text-[9px] text-muted">
+          <span class="mt-2 w-4 shrink-0 text-center text-[0.5625rem] text-muted">
             {{ block.type === 'orderedList' ? `${itemIndex + 1}.` : '•' }}
           </span>
           <div class="min-w-0 flex-1">
@@ -273,7 +273,7 @@ function deleteListItem(index: number, itemIndex: number): void {
         </div>
         <button
           type="button"
-          class="rounded border border-dashed border-border px-2 py-1 text-[10px] text-muted hover:text-surface disabled:opacity-40"
+          class="rounded border border-dashed border-border px-2 py-1 text-[0.625rem] text-muted hover:text-surface disabled:opacity-40"
           :disabled="block.items.length >= RICH_TEXT_MODULE_LIMITS.listItemsPerBlock"
           data-test-id="rich-text-add-list-item"
           @click="addListItem(index)"
@@ -288,7 +288,7 @@ function deleteListItem(index: number, itemIndex: number): void {
       <select
         v-model="nextBlockKind"
         :aria-label="panels.lowcodeRichTextBlockType"
-        class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 text-[10px] text-surface outline-none focus:border-accent"
+        class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] text-surface outline-none focus:border-accent"
         data-test-id="rich-text-new-block-type"
       >
         <option v-for="kind in RICH_TEXT_EDITOR_BLOCK_KINDS" :key="kind" :value="kind">
@@ -297,7 +297,7 @@ function deleteListItem(index: number, itemIndex: number): void {
       </select>
       <button
         type="button"
-        class="rounded bg-accent px-2 py-1 text-[10px] font-medium text-white disabled:opacity-40"
+        class="rounded bg-accent px-2 py-1 text-[0.625rem] font-medium text-white disabled:opacity-40"
         :disabled="modelValue.blocks.length >= RICH_TEXT_MODULE_LIMITS.blocks"
         data-test-id="rich-text-add-block"
         @click="addBlock"

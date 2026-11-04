@@ -1,6 +1,7 @@
 import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { configureControlPaint } from '#core/canvas/control-content'
 import { moduleMultilineLabelNode } from '#core/canvas/modules/label'
@@ -62,7 +63,7 @@ function drawText(
     width: box.width,
     fontSize,
     fontWeight: box.heading ? 600 : 400,
-    lineHeight: fontSize * 1.5
+    lineHeight: pixelLength(fontSize * 1.5)
   })
   const readiness = renderer.nodeFontReadiness(label)
   if (readiness !== 'ready' && readiness !== 'substituted') return 0

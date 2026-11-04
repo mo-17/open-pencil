@@ -700,7 +700,7 @@ export function createOneDriveOAuthSession(options: CreateOneDriveOAuthSessionOp
         }
       }
     }
-    let metadata: OneDriveOAuthPublicMetadata | null = null
+    let metadata: OneDriveOAuthPublicMetadata | null
     try {
       metadata = await metadataStore.read(options.profileId)
     } catch {

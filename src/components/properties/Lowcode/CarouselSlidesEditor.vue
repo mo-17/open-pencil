@@ -50,7 +50,7 @@ const initialChoices = computed(() =>
     :aria-label="label"
     class="flex flex-col gap-2"
   >
-    <label class="text-[10px] text-muted">{{ panels.lowcodeCarouselInitial }}</label>
+    <label class="text-[0.625rem] text-muted">{{ panels.lowcodeCarouselInitial }}</label>
     <AppSelect
       :model-value="draft.initialIndex"
       :options="initialChoices"
@@ -58,7 +58,9 @@ const initialChoices = computed(() =>
       data-test-id="carousel-initial-slide"
       @update:model-value="edit({ kind: 'initial', index: $event })"
     />
-    <p class="text-[10px] leading-relaxed text-muted">{{ panels.lowcodeCarouselSelectionHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">
+      {{ panels.lowcodeCarouselSelectionHint }}
+    </p>
     <div class="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="(slide, index) in draft.slides"
@@ -66,7 +68,7 @@ const initialChoices = computed(() =>
         data-test-id="carousel-slide-row"
         class="min-w-0 rounded border border-border bg-input p-2"
       >
-        <legend class="px-1 text-[10px] font-medium text-surface">
+        <legend class="px-1 text-[0.625rem] font-medium text-surface">
           {{ panels.lowcodeCarouselSlideTitle({ index: index + 1 }) }}
         </legend>
         <div class="mb-2 flex justify-end gap-1">
@@ -98,7 +100,11 @@ const initialChoices = computed(() =>
             ><icon-lucide-x class="size-3"
           /></AppButton>
         </div>
-        <label v-for="field in fields" :key="field.key" class="mb-1.5 block text-[10px] text-muted">
+        <label
+          v-for="field in fields"
+          :key="field.key"
+          class="mb-1.5 block text-[0.625rem] text-muted"
+        >
           {{ field.label }}
           <AppTextarea
             v-if="field.key === 'description'"
@@ -135,10 +141,10 @@ const initialChoices = computed(() =>
       @click="edit({ kind: 'add', title: panels.lowcodeCarouselNewSlide })"
       >{{ panels.lowcodeCarouselAddSlide }}</AppButton
     >
-    <p class="text-[10px] leading-relaxed text-muted">
+    <p class="text-[0.625rem] leading-relaxed text-muted">
       {{ panels.lowcodeCarouselImageHint({ protocol: 'HTTPS' }) }}
     </p>
-    <p class="text-[10px] leading-relaxed text-muted">
+    <p class="text-[0.625rem] leading-relaxed text-muted">
       {{ panels.lowcodeCarouselLinkHint({ protocol: 'HTTPS' }) }}
     </p>
     <AppAlert

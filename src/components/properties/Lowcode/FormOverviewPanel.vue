@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tv } from 'tailwind-variants'
 import { computed } from 'vue'
 
 import { usePanelMessages, useSceneComputed, useSelectionState } from '@open-pencil/vue'
@@ -7,7 +8,8 @@ import { useEditorStore } from '@/app/editor/active-store'
 import { inspectFormOverview, type FormOverviewTarget } from '@/app/lowcode/form-overview'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
-import { formOverviewTheme } from '@/theme/form-overview'
+import { formOverviewTheme as formOverviewThemeSlots } from '@/theme/form-overview'
+const formOverviewTheme = tv(formOverviewThemeSlots)
 
 const emit = defineEmits<{ reveal: [target: FormOverviewTarget] }>()
 const editor = useEditorStore()

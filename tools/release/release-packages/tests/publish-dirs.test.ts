@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 
 import {
+  npmPackFileList,
   DEFAULT_PACKAGES,
   discoverPublishPackages,
   PREPARED_PUBLISH_PLAN,
@@ -37,7 +39,10 @@ async function fixturePackageFiles(sourceDir: string): Promise<string[]> {
     .map((entry) => join(entry.parentPath, entry.name).slice(sourceDir.length + 1))
 }
 
-async function fixtureRoot(): Promise<string> {
+async function fixtureRoot({
+  rootLicense = true,
+  license
+}: { rootLicense?: boolean; license?: string } = {}): Promise<string> {
   const root = join(tmpdir(), `open-pencil-release-packages-${crypto.randomUUID()}`)
   fixtureRoots.push(root)
 
@@ -45,11 +50,15 @@ async function fixtureRoot(): Promise<string> {
   const workspaces = [...publicWorkspaces, 'packages/compiler']
   await mkdir(root, { recursive: true })
   await writeJSON(join(root, 'package.json'), { version: VERSION, workspaces })
-  await writeFile(join(root, 'LICENSE'), LICENSE_BYTES)
+  if (rootLicense) await writeFile(join(root, 'LICENSE'), LICENSE_BYTES)
 
   for (const packageDir of publicWorkspaces) {
     const packageName = `@open-pencil/${basename(packageDir)}`
-    const manifest: Record<string, unknown> = { name: packageName, version: VERSION }
+    const manifest: Record<string, unknown> = {
+      name: packageName,
+      version: VERSION,
+      ...(license ? { license } : {})
+    }
     if (packageName === '@open-pencil/core') {
       Object.assign(manifest, {
         description: 'Use @open-pencil/core/motion with @open-pencil/yoga-layout.',
@@ -284,10 +293,13 @@ describe('DEFAULT_PACKAGES', () => {
   test('has an exact one-to-one mapping for every published workspace', () => {
     expect(DEFAULT_PACKAGES.map((pkg) => pkg.dir)).toEqual([
       'packages/scene-graph',
+      'packages/oxlint-plugin',
       'packages/motion',
       'packages/plugin-contracts',
       'packages/lowcode',
       'packages/pen',
+      'packages/drawio',
+      'packages/mermaid',
       'packages/kiwi',
       'packages/fig',
       'packages/emit',
@@ -297,6 +309,7 @@ describe('DEFAULT_PACKAGES', () => {
       'packages/motion-runtime',
       'packages/mcp',
       'packages/harness',
+      'packages/cloud',
       'packages/vue',
       'packages/cli'
     ])
@@ -505,4 +518,61 @@ test('fails before packing when neither the package nor repository supplies a li
       listPackageFiles: fixturePackageFiles
     })
   ).rejects.toThrow('no LICENSE in the package or the repository root')
+})
+
+describe('package license text', () => {
+  test.each(['Apache-2.0 AND MIT', '(mit AND Apache-2.0)', 'Apache-2.0 OR MIT+'])(
+    'ships the repository’s MIT text beside a package’s own license when it is MIT in part: %s',
+    async (license) => {
+      const root = await fixtureRoot({ license })
+      await writeFile(join(root, 'packages/core/LICENSE'), 'apache license\n')
+      const outRoot = join(root, '.publish')
+
+      await preparePublishDirectories({
+        coreVersion: '0.13.2',
+        outRoot,
+        packages: DEFAULT_PACKAGES,
+        listPackageFiles: fixturePackageFiles,
+        root
+      })
+
+      expect(await readFile(join(outRoot, 'core/LICENSE'), 'utf8')).toBe('apache license\n')
+      expect(await readFile(join(outRoot, 'core/LICENSE-MIT'))).toEqual(LICENSE_BYTES)
+      // Packed from the prepared directory, as releases are, both license texts ship.
+      expect(await npmPackFileList(join(outRoot, 'core'))).toEqual(
+        expect.arrayContaining(['LICENSE', 'LICENSE-MIT'])
+      )
+    },
+    30_000
+  )
+
+  test('ships no MIT text beside a license that only resembles it, such as MIT-0', async () => {
+    const root = await fixtureRoot({ license: 'MIT-0' })
+    await writeFile(join(root, 'packages/core/LICENSE'), 'mit-0 license\n')
+    const outRoot = join(root, '.publish')
+
+    await preparePublishDirectories({
+      coreVersion: '0.13.2',
+      outRoot,
+      packages: DEFAULT_PACKAGES,
+      listPackageFiles: fixturePackageFiles,
+      root
+    })
+
+    expect(existsSync(join(outRoot, 'core/LICENSE-MIT'))).toBe(false)
+  }, 30_000)
+
+  test('refuses to prepare a package without any license text before packing', async () => {
+    const root = await fixtureRoot({ rootLicense: false })
+
+    await expect(
+      preparePublishDirectories({
+        coreVersion: '0.13.2',
+        outRoot: join(root, '.publish'),
+        packages: DEFAULT_PACKAGES,
+        listPackageFiles: fixturePackageFiles,
+        root
+      })
+    ).rejects.toThrow('no LICENSE in the package or the repository root')
+  })
 })

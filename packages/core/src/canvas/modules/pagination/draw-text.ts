@@ -1,6 +1,7 @@
 import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import type { SkiaRenderer } from '#core/canvas/renderer'
@@ -33,7 +34,7 @@ export function drawPaginationText(
     ),
     textAlignHorizontal: 'CENTER' as const,
     ...(cell.kind === 'summary' ? { maxLines: 2, height: style.height } : {}),
-    lineHeight: style.fontSize * 1.5
+    lineHeight: pixelLength(style.fontSize * 1.5)
   }
   const readiness = renderer.nodeFontReadiness(label)
   if (readiness !== 'ready' && readiness !== 'substituted') return

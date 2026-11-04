@@ -99,7 +99,6 @@ export function buildNextJsReactProjectFiles(
           jsx: 'preserve',
           incremental: true,
           plugins: [{ name: 'next' }],
-          baseUrl: '.',
           paths: { '@/*': ['./src/*'] }
         },
         include: ['next-env.d.ts', '.next/types/**/*.ts', '**/*.ts', '**/*.tsx'],

@@ -255,7 +255,7 @@ export function createBackendProviderPlanV2(
   try {
     application = freezeBackendValue(
       cloneCanonicalBackendValue(applicationResult.value, '$.applicationV2')
-    ) as BackendProviderPlanV2['application']
+    )
     applicationDigest = backendSha256(canonicalBackendApplicationV2Bytes(application))
     actualCapabilities = Object.freeze([...deriveBackendApplicationCapabilitiesV2(application)])
   } catch (error) {

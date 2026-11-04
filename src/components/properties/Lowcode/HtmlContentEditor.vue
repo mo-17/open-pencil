@@ -61,13 +61,13 @@ function commitShortcut(event: KeyboardEvent): void {
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
-      class="w-full resize-y rounded border border-border bg-input px-2 py-1.5 font-mono text-[10px] leading-relaxed text-surface outline-none focus:border-accent"
+      class="w-full resize-y rounded border border-border bg-input px-2 py-1.5 font-mono text-[0.625rem] leading-relaxed text-surface outline-none focus:border-accent"
       @input="updateSource"
       @blur="commit"
       @keydown="commitShortcut"
     />
 
-    <div class="flex items-center justify-between gap-2 text-[9px] text-muted">
+    <div class="flex items-center justify-between gap-2 text-[0.5625rem] text-muted">
       <span>{{ panels.lowcodeHtmlPreview }}</span>
       <span data-test-id="html-content-length">
         {{ panels.lowcodeHtmlLength({ count: source.length, max: maximumLength }) }}
@@ -84,7 +84,7 @@ function commitShortcut(event: KeyboardEvent): void {
       class="pointer-events-none h-32 w-full rounded border border-border bg-white"
     />
 
-    <p v-if="errorMessage" data-test-id="html-content-error" class="text-[10px] text-error">
+    <p v-if="errorMessage" data-test-id="html-content-error" class="text-[0.625rem] text-error">
       {{ errorMessage }}
     </p>
   </div>

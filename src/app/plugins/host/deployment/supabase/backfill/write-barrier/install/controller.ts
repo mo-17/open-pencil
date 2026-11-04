@@ -692,7 +692,7 @@ function grantJournalPermit(
   evidence: BackendHostReleaseDispatchEvidenceRecord
 ): void {
   trustedJournalPermits.set(
-    context as object,
+    context,
     Object.freeze({
       journal,
       binding: Object.freeze({ ...binding, releaseId: claim.releaseId }),
@@ -942,7 +942,7 @@ export async function dispatchSupabaseBackfillWriteBarrierInstallV1(
       return failKnownNotDispatched(options, binding, trusted, claim)
     }
     requiredInstalledVerificationEpochs.set(
-      options.context as object,
+      options.context,
       rotateSupabaseBackfillWriteBarrierInstalledVerificationEpochV1(trusted.sourceReview)
     )
     try {
@@ -960,7 +960,7 @@ export async function dispatchSupabaseBackfillWriteBarrierInstallV1(
     return dispatchResult('outcome-unknown', binding, claim, null, UNKNOWN_CODE)
   }
   requiredInstalledVerificationEpochs.set(
-    options.context as object,
+    options.context,
     rotateSupabaseBackfillWriteBarrierInstalledVerificationEpochV1(trusted.sourceReview)
   )
   if (
@@ -1213,7 +1213,7 @@ export async function reconcileSupabaseBackfillWriteBarrierInstallV1(
   if ((await digestCanonicalManifest(progress)) !== evidence.payloadDigest) {
     return fail('supabase-backfill-write-barrier-controller-evidence-invalid')
   }
-  const requiredEpoch = requiredInstalledVerificationEpochs.get(options.context as object)
+  const requiredEpoch = requiredInstalledVerificationEpochs.get(options.context)
   if (!requiredEpoch) {
     return fail('supabase-backfill-write-barrier-controller-installed-proof-invalid')
   }

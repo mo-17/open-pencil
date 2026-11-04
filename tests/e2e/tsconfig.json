@@ -32,7 +32,10 @@
       "#cli-tests/*": ["../../packages/cli/tests/*"],
       "/src/*": ["../../src/*"],
       "/packages/*": ["../../packages/*"],
-      "/tests/*": ["../../tests/*"]
+      "/tests/*": ["../../tests/*"],
+      "/@id/@open-pencil/scene-graph/module": ["../../packages/scene-graph/src/module.ts"],
+      "/@id/@open-pencil/vue/canvas/surface": ["../../packages/vue/src/canvas/surface/index.ts"],
+      "/@id/@open-pencil/core/text": ["../../packages/core/src/text/index.ts"]
     }
   },
   "include": ["./**/*.ts", "../helpers/**/*.ts"],

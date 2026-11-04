@@ -41,17 +41,14 @@ export async function openComponentGallery(
     const api = window.openPencil
     if (!api?.getStore) throw new Error('OpenPencil test host unavailable')
 
-    const moduleURL = performance
-      .getEntriesByType('resource')
-      .map((entry) => entry.name)
-      .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+    const moduleURL = '/@id/@open-pencil/core/text'
     if (!moduleURL) throw new Error('Font manager unavailable')
     const { fontManager } = (await import(/* @vite-ignore */ moduleURL)) as {
       fontManager: FontManager
     }
     const response = await fetch('/tests/fixtures/fonts/NotoSansSC-Regular.ttf')
     if (!response.ok) throw new Error('Licensed local CJK font unavailable')
-    fontManager.markLoaded('Noto Sans SC', 'Regular', await response.arrayBuffer())
+    await fontManager.markLoaded('Noto Sans SC', 'Regular', await response.arrayBuffer())
     fontManager.setCJKFallbackFamily('Noto Sans SC')
     await api.getStore().openFigFile(new File([new Uint8Array(data)], 'all-templates.fig'))
   }, Array.from(bytes))

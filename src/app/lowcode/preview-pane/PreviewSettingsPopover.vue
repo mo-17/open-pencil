@@ -60,14 +60,14 @@ const popoverUI = usePopoverUI({
       >
         <div class="mb-3 flex items-center justify-between">
           <h2 class="text-xs font-medium text-surface">{{ messages.previewSettings }}</h2>
-          <span class="text-[10px] text-muted"
+          <span class="text-[0.625rem] text-muted"
             >Target · {{ target === 'vue' ? 'Vue 3' : 'React' }}</span
           >
         </div>
 
         <div class="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-x-3 gap-y-2.5">
           <template v-if="showTarget">
-            <label for="lowcode-preview-popover-target" class="text-[11px] text-muted">
+            <label for="lowcode-preview-popover-target" class="text-[0.6875rem] text-muted">
               Target
             </label>
             <select
@@ -81,7 +81,9 @@ const popoverUI = usePopoverUI({
             </select>
           </template>
 
-          <label for="lowcode-preview-uikit" class="text-[11px] text-muted">UI components</label>
+          <label for="lowcode-preview-uikit" class="text-[0.6875rem] text-muted"
+            >UI components</label
+          >
           <select
             id="lowcode-preview-uikit"
             v-model="uiKit"
@@ -93,7 +95,7 @@ const popoverUI = usePopoverUI({
             <option value="shadcn">shadcn/ui</option>
           </select>
 
-          <label for="lowcode-preview-theme" class="text-[11px] text-muted">Theme</label>
+          <label for="lowcode-preview-theme" class="text-[0.6875rem] text-muted">Theme</label>
           <select
             id="lowcode-preview-theme"
             v-model="theme"
@@ -104,7 +106,7 @@ const popoverUI = usePopoverUI({
             <option value="dark">Dark</option>
           </select>
 
-          <label for="lowcode-preview-refresh-policy" class="text-[11px] text-muted">
+          <label for="lowcode-preview-refresh-policy" class="text-[0.6875rem] text-muted">
             {{ messages.previewSyncMode }}
           </label>
           <SyncModeSelect
@@ -112,7 +114,7 @@ const popoverUI = usePopoverUI({
             v-model="refreshPolicy"
             :disabled="automaticRefresh"
           />
-          <p class="col-span-2 text-[11px] text-muted" data-test-id="preview-sync-description">
+          <p class="col-span-2 text-[0.6875rem] text-muted" data-test-id="preview-sync-description">
             {{
               automaticRefresh
                 ? messages.previewSyncBackendAutomatic
@@ -120,9 +122,9 @@ const popoverUI = usePopoverUI({
             }}
           </p>
 
-          <span class="text-[11px] text-muted">i18n</span>
+          <span class="text-[0.6875rem] text-muted">i18n</span>
           <label
-            class="flex h-7 items-center justify-end gap-2 text-[11px] text-muted"
+            class="flex h-7 items-center justify-end gap-2 text-[0.6875rem] text-muted"
             :class="target === 'vue' ? 'opacity-50' : ''"
           >
             <input
@@ -135,7 +137,7 @@ const popoverUI = usePopoverUI({
           </label>
         </div>
 
-        <label v-if="i18nEnabled" class="mt-3 block text-[11px] text-muted">
+        <label v-if="i18nEnabled" class="mt-3 block text-[0.6875rem] text-muted">
           Locales
           <input
             v-model="localesInput"

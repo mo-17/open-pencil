@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sf-symbols-catalogue"
+description = "Enables the sf_symbols_catalogue command without any pre-configured scope."
+commands.allow = ["sf_symbols_catalogue"]
+
+[[permission]]
+identifier = "deny-sf-symbols-catalogue"
+description = "Denies the sf_symbols_catalogue command without any pre-configured scope."
+commands.deny = ["sf_symbols_catalogue"]

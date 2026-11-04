@@ -7,6 +7,7 @@ import { exportFigFile } from '@open-pencil/core/io/formats/fig'
 import { fontManager } from '@open-pencil/core/text'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { lineHeightPixels } from '@open-pencil/scene-graph/text'
 
 import { initCanvasKit } from '#cli/headless'
 
@@ -29,7 +30,7 @@ function expectCascaderTextFits(graph: SceneGraph, rootId: string, renderer: Ski
   for (const text of [description, footer]) {
     const measured = expectDefined(renderer.measureTextNode(text, text.width), 'Canvas text size')
     expect(measured.height, text.text + ' wraps to multiple lines').toBeGreaterThan(
-      expectDefined(text.lineHeight, 'Authored line height')
+      expectDefined(lineHeightPixels(text.lineHeight, text.fontSize), 'Authored line height')
     )
     expect(text.height, text.text + ' fits its authored bounds').toBeGreaterThanOrEqual(
       measured.height
@@ -57,11 +58,11 @@ test.each(['zh-CN', 'en'])(
     try {
       fontManager.attachProvider(ck, provider)
       for (const [family, path] of [
-        ['Inter', 'packages/core/assets/Inter-Regular.ttf'],
+        ['Inter', 'packages/core/assets/InterVariable.ttf'],
         ['Noto Sans SC', 'tests/fixtures/fonts/NotoSansSC-Regular.ttf']
       ]) {
         const data = new Uint8Array(readFileSync(repoPath(path)))
-        fontManager.markLoaded(family, 'Regular', data.buffer)
+        await fontManager.markLoaded(family, 'Regular', data.buffer)
       }
       fontManager.setCJKFallbackFamily('Noto Sans SC')
       renderer.fontProvider = provider

@@ -1,10 +1,14 @@
 import * as OpenTypeSync from 'opentype.js'
 
+import { normalizeFontFamily } from '@open-pencil/scene-graph/font-style'
+
 import { assessFontLicenseBytes } from '#core/text/font/license'
 import {
   fontFamilyLicenseDisplayFromAssessments,
   type FontFamilyLicenseDisplay
 } from '#core/text/font/license/display'
+
+import { localizedFontName } from './localized-name'
 
 export const MAX_IMPORTED_FONT_BYTES = 32 * 1024 * 1024
 
@@ -20,7 +24,7 @@ export interface ImportedFontInspection {
 }
 
 interface ImportedOpenTypeFont {
-  getEnglishName(name: string): string | undefined
+  names: unknown
 }
 
 function cleanName(value: string | undefined, maxLength: number): string | undefined {
@@ -63,22 +67,24 @@ export async function inspectImportedFontBytes(
 
   let font: ImportedOpenTypeFont
   try {
-    font = OpenTypeSync.parse(bytes.slice(0)) as ImportedOpenTypeFont
+    font = OpenTypeSync.parse(bytes.slice(0))
   } catch {
     throw new Error('The selected font file is damaged or unsupported')
   }
 
-  const family = cleanName(
-    font.getEnglishName('preferredFamily') ?? font.getEnglishName('fontFamily'),
+  const familyName = cleanName(
+    localizedFontName(font.names, 'preferredFamily') ?? localizedFontName(font.names, 'fontFamily'),
     200
   )
-  if (!family) throw new Error('The selected font file has no usable family name')
+  if (!familyName) throw new Error('The selected font file has no usable family name')
+  const family = normalizeFontFamily(familyName)
   const style =
     cleanName(
-      font.getEnglishName('preferredSubfamily') ?? font.getEnglishName('fontSubfamily'),
+      localizedFontName(font.names, 'preferredSubfamily') ??
+        localizedFontName(font.names, 'fontSubfamily'),
       100
     ) ?? 'Regular'
-  const postscriptName = cleanName(font.getEnglishName('postScriptName'), 200)
+  const postscriptName = cleanName(localizedFontName(font.names, 'postScriptName'), 200)
   const assessment = await assessFontLicenseBytes(family, style, bytes)
 
   return {

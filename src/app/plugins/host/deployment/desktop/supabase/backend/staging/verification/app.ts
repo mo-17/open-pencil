@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(complexity), eslint(max-lines), typescript-eslint(no-unnecessary-boolean-literal-compare) -- Capability release wiring keeps live schema, Edge, Storage, durable progress, and the final gate receipt in one auditable Host flow. */
+/* oxlint-disable complexity, max-lines, typescript-eslint/no-unnecessary-boolean-literal-compare -- Capability release wiring keeps live schema, Edge, Storage, durable progress, and the final gate receipt in one auditable Host flow. */
 import {
   SUPABASE_ARTIFACT_PATHS,
   createSupabaseInspectedMigrationReview,

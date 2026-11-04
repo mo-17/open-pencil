@@ -1,9 +1,9 @@
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { normalizeFontFamily, weightToStyle } from '@open-pencil/scene-graph/font-style'
+import { normalizeFontFamily, standardStyleName } from '@open-pencil/scene-graph/font-style'
 
 import type { FigNodeChangeExportRuntime } from '../export/runtime'
-import { weightToFigmaStyle } from '../font/style'
+import { figmaStyleName, standardStyleNamer } from '../font/style'
 
 type FontMetaData = NonNullable<NodeChange['derivedTextData']>['fontMetaData']
 
@@ -27,7 +27,7 @@ export function buildDerivedTextFontMetaData(
   const seen = new Set<string>()
 
   const addFont = (family: string, weight: number, italic: boolean, fontSize: number) => {
-    const style = weightToStyle(weight, italic)
+    const style = standardStyleName(weight, italic)
     const normalized = normalizeFontFamily(family)
     const key = `${normalized}|${style}`
     if (seen.has(key)) return
@@ -35,7 +35,11 @@ export function buildDerivedTextFontMetaData(
     fontMeta.push({
       key: {
         family: normalized,
-        style: weightToFigmaStyle(weight, italic),
+        style: figmaStyleName(
+          node,
+          { fontFamily: family, fontWeight: weight, italic },
+          runtime.fontStyleName ?? standardStyleNamer
+        ),
         postscript: ''
       },
       fontLineHeight: naturalLineHeightRatio(runtime, normalized, style, fontSize),

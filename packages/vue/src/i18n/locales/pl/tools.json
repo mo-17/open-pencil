@@ -25,5 +25,7 @@
   "radio": "Przycisk opcji",
   "switch": "Przełącznik",
   "datepicker": "Wybór daty",
-  "map": "Mapa"
+  "map": "Mapa",
+  "eyedropper": "Zakraplacz",
+  "eyedropperSample": "Pobierz kolor z kanwy"
 }

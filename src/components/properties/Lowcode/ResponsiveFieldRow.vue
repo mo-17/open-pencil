@@ -22,7 +22,7 @@ const panels = usePanelMessages()
 <template>
   <div class="min-w-0 space-y-1" :data-source="source" :data-overridden="overridden">
     <div class="flex min-w-0 items-center gap-1">
-      <span class="min-w-0 flex-1 truncate text-[10px] text-muted">{{ label }}</span>
+      <span class="min-w-0 flex-1 truncate text-[0.625rem] text-muted">{{ label }}</span>
       <IconButton
         :label="`${panels.lowcodeResponsiveSetOverride}: ${label}`"
         :disabled="disabled || overridden"
@@ -42,7 +42,7 @@ const panels = usePanelMessages()
     </div>
     <slot />
     <span
-      class="block text-[10px] text-muted data-[overridden=true]:text-accent"
+      class="block text-[0.625rem] text-muted data-[overridden=true]:text-accent"
       :data-overridden="overridden"
       data-slot="responsive-source"
       >{{ overridden ? panels.lowcodeResponsiveOverride : panels.lowcodeResponsiveInherit }} ·

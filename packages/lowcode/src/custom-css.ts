@@ -16,11 +16,11 @@ export function unsafeLowcodeCustomCSSURLs(css: string): string[] {
 export function lowcodeCustomCSSURLs(css: string): string[] {
   const urls = new Set<string>()
   for (const match of css.matchAll(CSS_IMPORT_RE)) {
-    const value = cleanCSSURL(match[1] ?? '')
+    const value = cleanCSSURL(match.at(1) ?? '')
     if (value) urls.add(value)
   }
   for (const match of css.matchAll(CSS_URL_RE)) {
-    const value = cleanCSSURL(match[2] ?? '')
+    const value = cleanCSSURL(match.at(2) ?? '')
     if (value) urls.add(value)
   }
   return [...urls]

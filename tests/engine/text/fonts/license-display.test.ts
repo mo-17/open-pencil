@@ -124,7 +124,7 @@ describe('font family license display', () => {
   })
 
   test('maps OS/2 restricted embedding to a paid embedding-license display', async () => {
-    const source = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const source = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const bytes = fontBytesWithFsType(source, 0x0002)
     const assessment = await assessFontLicenseBytes(
       'OpenPencil Restricted Embedding Fixture',

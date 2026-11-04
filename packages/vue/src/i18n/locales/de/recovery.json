@@ -1,12 +1,9 @@
 {
   "preserveUnsavedWork": "Ungespeicherte Arbeit automatisch sichern",
   "preserveUnsavedWorkDescription": "Lokale Wiederherstellungskopien speichern, um Dokumente nach einem unerwarteten Beenden wiederherzustellen.",
-  "dialogTitle": "Nicht gespeicherte Arbeit wiederherstellen",
-  "dialogDescription": "OpenPencil hat Dokumente aus einer vorherigen Sitzung gefunden.",
   "restoreFailed": "Dieses Dokument konnte nicht wiederhergestellt werden.",
   "settingsTitle": "Wiederherstellung",
   "settingsDescription": "Lokale Wiederherstellungskopien für ungespeicherte Dokumente verwalten.",
-  "restore": "Wiederherstellen",
   "discard": "Verwerfen",
   "fileSaving": "Wird lokal gespeichert…",
   "fileFailed": "Lokales Speichern fehlgeschlagen. Erneut versuchen oder Speichern unter…",
@@ -25,5 +22,10 @@
   "snapshotSessionHelp": "Dauerhafter Speicher ist nicht verfügbar. Diese Kopie geht beim Schließen verloren; jetzt eine Datei speichern.",
   "retrySave": "Speichern wiederholen",
   "retrySnapshot": "Wiederherstellung wiederholen",
-  "remoteSyncDetails": "Status und Wiederholung der Fernsynchronisierung…"
+  "remoteSyncDetails": "Status und Wiederholung der Fernsynchronisierung…",
+  "sectionTitle": "Ungespeicherte Arbeit",
+  "sectionDescription": "Ungespeicherte Änderungen aus Dokumenten, die ohne Speichern geschlossen wurden oder beim Beenden von OpenPencil geöffnet waren. Öffne eines, um weiterzuarbeiten.",
+  "crashNote": "Nach einem Absturz behalten",
+  "discardFailed": "Diese Kopie konnte nicht verworfen werden.",
+  "restore": "Wiederherstellen"
 }

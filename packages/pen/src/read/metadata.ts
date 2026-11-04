@@ -153,7 +153,7 @@ interface SeoMetadataFields {
 
 function seoMetadataFields(value: unknown): SeoMetadataFields | null {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
-  return value as SeoMetadataFields
+  return value
 }
 
 function optionalString(value: unknown): boolean {

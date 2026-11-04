@@ -1,3 +1,5 @@
+import * as nativePluginShellModule from '@tauri-apps/plugin-shell'
+
 import { LOCAL_PROCESS_CREDENTIAL_ENV, resolvePreviewNativeCommand } from '../host/native-command'
 import type { PreviewNativeChild, PreviewNativeCommand } from '../host/native-command'
 
@@ -27,7 +29,7 @@ export const createDeployNativeCommand: CreateDeployNativeCommand = async (
 ) => {
   const resolved = resolvePreviewNativeCommand(program, args)
   if (resolved.command !== 'lowcode-deploy') throw new Error('Unreviewed deployment command.')
-  const { Command } = await import('@tauri-apps/plugin-shell')
+  const { Command } = nativePluginShellModule
   return Command.create(resolved.command, resolved.args, {
     ...options,
     env: { ...LOCAL_PROCESS_CREDENTIAL_ENV, ...options.env }

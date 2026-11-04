@@ -46,10 +46,10 @@ for (const dpr of [1, 1.25, 1.5, 2]) {
             .canvasRenderers.find((r) => r.tracksSceneSettlement)
           return {
             targetHeight: r?.surface.height(),
-            backingHeight: r?.sceneBacking?.image.height(),
-            marginY: r?.sceneBacking?.marginDeviceY,
-            anchorX: r?.sceneBacking?.anchorPanX,
-            anchorY: r?.sceneBacking?.anchorPanY,
+            covered: r?.tiledSceneCovered,
+            pending: r?.tiledScenePending,
+            zoom: r?.zoom,
+            dpr: r?.dpr,
             panX: r?.panX,
             panY: r?.panY
           }
@@ -68,9 +68,7 @@ for (const dpr of [1, 1.25, 1.5, 2]) {
             await writeFile(test.info().outputPath('retained.png'), retained)
             await writeFile(test.info().outputPath('direct.png'), direct)
           }
-          expect(direct.equals(retained), JSON.stringify({ dpr, devicePan, ...metadata })).toBe(
-            true
-          )
+          expect(direct.equals(retained), JSON.stringify({ devicePan, ...metadata })).toBe(true)
         } finally {
           await release.evaluate((stop) => stop())
           await release.dispose()

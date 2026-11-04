@@ -1,5 +1,5 @@
-import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import type { Color } from '@open-pencil/scene-graph/primitives'
+import type { SceneGraph, SceneNode, VectorNetwork } from '@open-pencil/scene-graph'
+import type { Color, Rect } from '@open-pencil/scene-graph/primitives'
 
 import type { TreeNode } from './tree'
 
@@ -38,4 +38,22 @@ export interface DesignJSXServices<Artwork> {
     props: Partial<SceneNode>
     warnings?: string[]
   }
+  /**
+   * Prepare the fonts the rendered roots' text uses, before they are laid out, so layout measures
+   * that text in its own fonts. An engine without fonts leaves it out.
+   */
+  prepareFonts?(graph: SceneGraph, rootIds: readonly string[]): Promise<unknown>
+  /** The tight bounds of a vector network, its curves included, which size a `<Vector>`. */
+  vectorBounds(network: VectorNetwork): Rect
+  /**
+   * `<Text markdown>`: Markdown as a text's characters, ranges, and paragraphs over `base`. An
+   * engine without it renders everything else and refuses only `<Text markdown>`.
+   */
+  markdown?: MarkdownService
 }
+
+/** Markdown as a text's characters, ranges, and paragraphs, relative to its own style. */
+export type MarkdownService = (
+  source: string,
+  base: Pick<SceneNode, 'fontSize' | 'fontWeight'>
+) => Pick<SceneNode, 'text' | 'styleRuns' | 'textParagraphs'>

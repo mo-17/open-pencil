@@ -169,7 +169,7 @@ function comparatorMatches(
 ): boolean {
   const match = /^(\^|~|>=|<=|>|<|=)?(.+)$/.exec(comparator)
   if (!match) return false
-  const operator = match[1] ?? '='
+  const operator = match.at(1) ?? '='
   const target = stableSemverParts(match[2], 'version', invalid)
   const compared = compareStableSemver(version, target)
   if (operator === '=') return compared === 0
@@ -194,8 +194,12 @@ export function satisfiesStableEngineRange(
   options: StableEngineRangeOptions = {}
 ): boolean {
   const invalid = options.invalid ?? defaultInvalid
+  // First-party beta builds implement their release's engine contract. Payload versions
+  // and range comparators remain stable-only; this applies only to the running engine.
+  const contractVersion =
+    typeof version === 'string' ? version.replace(/-beta\.(0|[1-9]\d*)$/, '') : version
   const parsedVersion = stableSemverParts(
-    parseStableSemver(version, 'version', invalid),
+    parseStableSemver(contractVersion, 'version', invalid),
     'version',
     invalid
   )

@@ -1,4 +1,5 @@
 import type { ResponsiveOverride, SceneNode } from '@open-pencil/scene-graph'
+import { lineHeightPixels, pixelLength } from '@open-pencil/scene-graph/text'
 
 import type { NotesTemplateEditor } from '../notes-template'
 import { markNewMobileTemplateViewport } from './page-viewport'
@@ -59,7 +60,12 @@ function mobileLayout(node: SceneNode, root: boolean): ResponsiveOverride {
       primaryAxisSizing: 'HUG',
       minHeight: 22,
       fontSize: Math.min(28, Math.max(14, node.fontSize)),
-      lineHeight: Math.min(38, Math.max(22, node.lineHeight ?? node.fontSize * 1.5))
+      lineHeight: pixelLength(
+        Math.min(
+          38,
+          Math.max(22, lineHeightPixels(node.lineHeight, node.fontSize) ?? node.fontSize * 1.5)
+        )
+      )
     }
   if (node.interactiveProps?.image || node.interactiveProps?.module)
     return { ...fill, primaryAxisSizing: 'FIXED', height: Math.min(320, node.height) }

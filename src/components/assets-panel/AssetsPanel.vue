@@ -36,6 +36,7 @@ import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppPlaceholder from '@/components/ui/feedback/AppPlaceholder.vue'
 import AppInput from '@/components/ui/input/AppInput.vue'
 import { useMenuUI } from '@/components/ui/menu/menu'
+import MenuScrollArea from '@/components/ui/menu/MenuScrollArea.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 import SegmentedControl from '@/components/ui/select/SegmentedControl.vue'
@@ -249,7 +250,8 @@ onMounted(() => {
   })
 })
 
-function openDetails(asset: LocalAsset) {
+/** Renders the preview before opening, so the dialog never shows another asset's or none. */
+async function openDetails(asset: LocalAsset) {
   selectedAssetId.value = asset.id
   detailsOpen.value = true
 }
@@ -326,7 +328,7 @@ function focusAsset(asset: LocalAsset) {
 function onAssetKeydown(event: KeyboardEvent, asset: LocalAsset) {
   if ((event.metaKey || event.ctrlKey) && event.code === 'Enter') {
     event.preventDefault()
-    openDetails(asset)
+    void openDetails(asset)
     return
   }
   if (event.code === 'Enter' || event.code === 'Space') {
@@ -378,7 +380,7 @@ const hasNoResults = computed(
         <icon-lucide-library class="size-3.5" />
         <span
           v-if="libraryUpdateCount > 0"
-          class="absolute top-0.5 right-0.5 min-w-2.5 rounded-full bg-accent px-0.5 text-center text-[8px] leading-2.5 text-white"
+          class="absolute top-0.5 right-0.5 min-w-2.5 rounded-full bg-accent px-0.5 text-center text-5xs leading-2.5 text-on-accent"
         >
           {{ libraryUpdateCount }}
         </span>
@@ -430,18 +432,18 @@ const hasNoResults = computed(
           <icon-lucide-star class="size-3.5" :fill="favoritesOnly ? 'currentColor' : 'none'" />
         </AppButton>
       </div>
-      <p v-if="favorites.persistenceFailed" role="alert" class="text-[11px] text-warning">
+      <p v-if="favorites.persistenceFailed" role="alert" class="text-[0.6875rem] text-warning">
         {{ panels.assetFavoritesStorageFailed }}
       </p>
       <AppAlert v-if="error" tone="error" :heading="error" />
-      <p v-else-if="notice" role="status" class="text-[11px] text-muted">{{ notice }}</p>
+      <p v-else-if="notice" role="status" class="text-[0.6875rem] text-muted">{{ notice }}</p>
     </div>
     <div
       ref="asset-list"
       class="scrollbar-thin flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-2"
     >
       <section v-for="group in assetGroups" :key="group.pageId" class="mb-3">
-        <h2 class="mb-1 px-1 text-[10px] font-medium tracking-wide text-muted uppercase">
+        <h2 class="mb-1 px-1 text-2xs font-semibold text-muted">
           {{ group.pageName }}
         </h2>
         <div :class="assetView === 'grid' ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-0.5'">
@@ -461,7 +463,7 @@ const hasNoResults = computed(
                     ? 'flex min-w-0 flex-col items-center gap-1 p-1.5'
                     : 'flex w-full flex-col items-stretch gap-1 px-1.5 py-1'
                 ]"
-                @click="openDetails(asset)"
+                @click="void openDetails(asset)"
                 @keydown="onAssetKeydown($event, asset)"
                 @dragstart="onDragStart($event, asset)"
               >
@@ -488,7 +490,7 @@ const hasNoResults = computed(
                       <span
                         v-if="asset.sourceLibraryKey"
                         data-test-id="asset-library-badge"
-                        class="shrink-0 rounded bg-component/15 px-1 py-px text-[9px] font-medium text-component uppercase"
+                        class="shrink-0 rounded bg-component/15 px-1 py-px text-[0.5625rem] font-medium text-component uppercase"
                       >
                         {{ panels.assetLibraryBadge }}
                       </span>
@@ -496,7 +498,7 @@ const hasNoResults = computed(
                     <span
                       v-if="assetView === 'list' && asset.variants.length > 0"
                       data-test-id="asset-variant-summary"
-                      class="mt-0.5 block truncate text-[10px] text-muted"
+                      class="mt-0.5 block truncate text-[0.625rem] text-muted"
                     >
                       {{
                         panels.assetVariantSummary({
@@ -508,14 +510,14 @@ const hasNoResults = computed(
                     <span
                       v-if="assetView === 'list' && asset.description"
                       data-test-id="asset-description"
-                      class="mt-0.5 block truncate text-[10px] text-muted"
+                      class="mt-0.5 block truncate text-[0.625rem] text-muted"
                     >
                       {{ asset.description }}
                     </span>
                     <span
                       v-if="assetView === 'list' && asset.hasConflicts"
                       data-test-id="asset-variant-conflict"
-                      class="mt-0.5 block truncate text-[10px] text-warning"
+                      class="mt-0.5 block truncate text-[0.625rem] text-warning"
                     >
                       {{ panels.duplicateVariantValues }}
                     </span>
@@ -574,21 +576,23 @@ const hasNoResults = computed(
             </ContextMenuTrigger>
             <ContextMenuPortal>
               <ContextMenuContent :class="contextMenu.content">
-                <ContextMenuItem
-                  v-if="!asset.libraryId"
-                  data-test-id="asset-context-go-to-main"
-                  :class="contextMenu.item"
-                  @select="focusAsset(asset)"
-                >
-                  {{ panels.goToMainComponent }}
-                </ContextMenuItem>
-                <ContextMenuItem
-                  data-test-id="asset-context-view-details"
-                  :class="contextMenu.item"
-                  @select="openDetails(asset)"
-                >
-                  {{ panels.viewDetails }}
-                </ContextMenuItem>
+                <MenuScrollArea>
+                  <ContextMenuItem
+                    v-if="!asset.libraryId"
+                    data-test-id="asset-context-go-to-main"
+                    :class="contextMenu.item"
+                    @select="focusAsset(asset)"
+                  >
+                    {{ panels.goToMainComponent }}
+                  </ContextMenuItem>
+                  <ContextMenuItem
+                    data-test-id="asset-context-view-details"
+                    :class="contextMenu.item"
+                    @select="void openDetails(asset)"
+                  >
+                    {{ panels.viewDetails }}
+                  </ContextMenuItem>
+                </MenuScrollArea>
               </ContextMenuContent>
             </ContextMenuPortal>
           </ContextMenuRoot>
@@ -621,7 +625,7 @@ const hasNoResults = computed(
         </template>
       </AppPlaceholder>
       <div v-if="hasNoResults" class="flex flex-col gap-2 pb-2">
-        <p class="text-center text-[11px] text-muted">
+        <p class="text-center text-[0.6875rem] text-muted">
           {{ favoritesOnly ? panels.assetFavoritesHint : panels.assetEmptyHint }}
         </p>
         <AppButton color="neutral" variant="outline" size="sm" @click="clearFilters">{{

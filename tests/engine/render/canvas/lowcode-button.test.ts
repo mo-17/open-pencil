@@ -4,12 +4,13 @@ import type { Canvas } from 'canvaskit-wasm'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { initCanvasKit } from '#cli/headless'
 import { buttonLabelTextNode } from '#core/canvas/lowcode'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { renderShapeUncached } from '#core/canvas/scene'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 
 import { expectRgbaPixels, asCanvas } from '#tests/engine/render/canvas/helpers'
 import { expectDefined } from '#tests/helpers/assert'
@@ -25,7 +26,7 @@ function button(overrides: Partial<SceneNode> = {}): SceneNode {
     fontSize: 18,
     fontWeight: 600,
     italic: true,
-    letterSpacing: 0.5,
+    letterSpacing: pixelLength(0.5),
     interactiveProps: { text: '整理行囊' },
     ...overrides
   })
@@ -52,7 +53,7 @@ describe('lowcode BUTTON canvas label', () => {
       fontSize: 18,
       fontWeight: 600,
       italic: true,
-      letterSpacing: 0.5,
+      letterSpacing: { value: 0.5, unit: 'PIXELS' },
       textAlignHorizontal: 'CENTER',
       textAlignVertical: 'CENTER',
       textAutoResize: 'NONE',
@@ -113,13 +114,13 @@ describe('lowcode BUTTON canvas label', () => {
     const fontProvider = ck.TypefaceFontProvider.Make()
     fontManager.attachProvider(ck, fontProvider)
     const interData = await Bun.file(
-      repoPath('packages/core/assets/Inter-Regular.ttf')
+      repoPath('packages/core/assets/InterVariable.ttf')
     ).arrayBuffer()
     const notoData = await Bun.file(
       repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')
     ).arrayBuffer()
-    fontManager.markLoaded('Inter', 'Regular', interData)
-    fontManager.markLoaded('Noto Sans SC', 'Regular', notoData)
+    await fontManager.markLoaded('Inter', 'Regular', interData)
+    await fontManager.markLoaded('Noto Sans SC', 'Regular', notoData)
     fontManager.setCJKFallbackFamily('Noto Sans SC')
 
     const graph = new SceneGraph()

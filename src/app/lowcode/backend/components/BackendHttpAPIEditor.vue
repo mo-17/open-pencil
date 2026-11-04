@@ -76,7 +76,7 @@ function setScopes(value: string): void {
 
 <template>
   <div v-if="application.httpApi" class="mt-2 flex flex-col gap-2" data-property="backend-http-api">
-    <p class="text-[10px] text-muted">{{ nestJSText.httpHint }}</p>
+    <p class="text-[0.625rem] text-muted">{{ nestJSText.httpHint }}</p>
     <button
       v-if="!application.httpApi.browserClient"
       type="button"
@@ -90,7 +90,7 @@ function setScopes(value: string): void {
       class="m-0 flex min-w-0 flex-col gap-2 rounded border border-border p-2"
     >
       <legend class="text-xs text-surface">{{ panels.lowcodeBackendBrowserLogin }}</legend>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendIssuer }}
         <input
           v-model="application.httpApi.browserClient.authentication.issuer"
@@ -99,7 +99,7 @@ function setScopes(value: string): void {
           class="rounded border border-border bg-input px-2 py-1 text-xs text-surface"
         />
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendClientId }}
         <input
           v-model="application.httpApi.browserClient.authentication.clientId"
@@ -107,7 +107,7 @@ function setScopes(value: string): void {
           class="rounded border border-border bg-input px-2 py-1 text-xs text-surface"
         />
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendScopes }}
         <input
           :value="application.httpApi.browserClient.authentication.scopes.join(' ')"
@@ -116,7 +116,7 @@ function setScopes(value: string): void {
           @change="setScopes(($event.target as HTMLInputElement).value)"
         />
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendResourceAudience }}
         <input
           :value="application.httpApi.browserClient.authentication.resource ?? ''"
@@ -128,7 +128,7 @@ function setScopes(value: string): void {
           "
         />
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendApiBasePath }}
         <input
           v-model="application.httpApi.browserClient.apiBasePath"
@@ -136,11 +136,11 @@ function setScopes(value: string): void {
           class="rounded border border-border bg-input px-2 py-1 text-xs text-surface"
         />
       </label>
-      <p class="break-all text-[10px] text-muted">
+      <p class="break-all text-[0.625rem] text-muted">
         {{ panels.lowcodeBackendCallback }}:
         {{ application.httpApi.browserClient.authentication.callbackPath }}
       </p>
-      <p class="text-[10px] text-muted">{{ panels.lowcodeBackendPublicLoginHint }}</p>
+      <p class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendPublicLoginHint }}</p>
     </fieldset>
     <fieldset class="m-0 min-w-0 rounded border border-border p-2">
       <legend class="text-xs text-surface">{{ panels.lowcodeBackendJWTAlgorithms }}</legend>
@@ -168,7 +168,7 @@ function setScopes(value: string): void {
       class="m-0 flex min-w-0 flex-col gap-2 rounded border border-border p-2"
     >
       <legend class="text-xs text-surface">{{ resource.id }}</legend>
-      <div class="text-[10px] text-muted" role="note" :aria-label="nestJSText.readPolicies">
+      <div class="text-[0.625rem] text-muted" role="note" :aria-label="nestJSText.readPolicies">
         <span class="font-medium">{{ nestJSText.readPolicies }}:</span>
         <p v-if="resource.readPolicyIds" class="mt-1 break-all font-mono">
           {{ resource.readPolicyIds.join(', ') }}
@@ -176,7 +176,7 @@ function setScopes(value: string): void {
         <p v-else class="mt-1">{{ nestJSText.allReadPolicies }}</p>
         <p v-if="resource.readPolicyIds" class="mt-1">{{ nestJSText.readPolicyHint }}</p>
       </div>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendResourcePath }}
         <input
           v-model="resource.path"
@@ -184,7 +184,7 @@ function setScopes(value: string): void {
           class="rounded border border-border bg-input px-2 py-1 text-xs text-surface"
         />
       </label>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ panels.lowcodeBackendPageSize }}
         <input
           v-model.number="resource.maxPageSize"
@@ -195,7 +195,7 @@ function setScopes(value: string): void {
         />
       </label>
       <div class="flex flex-wrap gap-2">
-        <label v-for="operation in operations" :key="operation" class="text-[10px] text-muted"
+        <label v-for="operation in operations" :key="operation" class="text-[0.625rem] text-muted"
           ><input
             type="checkbox"
             :checked="resource.operations.includes(operation)"
@@ -205,8 +205,8 @@ function setScopes(value: string): void {
         >
       </div>
       <div v-for="projection in projections" :key="projection" class="flex flex-wrap gap-2">
-        <span class="w-full text-[10px] text-muted">{{ projection }}</span>
-        <label v-for="field in fields(resource)" :key="field.id" class="text-[10px] text-muted"
+        <span class="w-full text-[0.625rem] text-muted">{{ projection }}</span>
+        <label v-for="field in fields(resource)" :key="field.id" class="text-[0.625rem] text-muted"
           ><input
             type="checkbox"
             :checked="resource[projection]?.includes(field.id)"
@@ -228,19 +228,19 @@ function setScopes(value: string): void {
         class="mt-2 min-w-0 space-y-3 rounded border border-border p-2"
       >
         <legend class="text-xs text-surface">{{ nestJSText.query }}</legend>
-        <p class="text-[10px] leading-relaxed text-muted">{{ nestJSText.queryHint }}</p>
+        <p class="text-[0.625rem] leading-relaxed text-muted">{{ nestJSText.queryHint }}</p>
         <fieldset
           v-for="group in HTTP_API_QUERY_GROUPS"
           :key="group"
           class="flex min-w-0 flex-wrap gap-2"
         >
-          <legend class="mb-1 text-[10px] text-surface">{{ nestJSText[group] }}</legend>
+          <legend class="mb-1 text-[0.625rem] text-surface">{{ nestJSText[group] }}</legend>
           <label
             v-for="field in fields(resource).filter((entry) =>
               resource.readFields.includes(entry.id)
             )"
             :key="field.id"
-            class="text-[10px] text-muted"
+            class="text-[0.625rem] text-muted"
           >
             <input
               type="checkbox"

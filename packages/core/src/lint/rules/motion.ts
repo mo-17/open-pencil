@@ -36,9 +36,7 @@ const DEFAULTS = Object.freeze({
 
 function options(context: RuleContext): MotionRuleOptions {
   const value = context.getConfig()
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as MotionRuleOptions)
-    : {}
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}
 }
 
 function positiveOption(

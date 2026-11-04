@@ -201,12 +201,12 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
     data-test-id="motion-structured-channels-root"
     @keydown.stop
   >
-    <header class="text-[10px] font-medium text-surface">{{ ui.title }}</header>
+    <header class="text-[0.625rem] font-medium text-surface">{{ ui.title }}</header>
     <div v-if="spec.version !== 3" class="space-y-2" data-test-id="motion-v3-upgrade">
-      <p class="text-[10px] leading-4 text-muted">{{ ui.upgradeHint }}</p>
+      <p class="text-[0.625rem] leading-4 text-muted">{{ ui.upgradeHint }}</p>
       <button
         type="button"
-        class="h-7 w-full rounded border border-border bg-input px-2 text-[10px] text-surface"
+        class="h-7 w-full rounded border border-border bg-input px-2 text-[0.625rem] text-surface"
         data-test-id="motion-v3-upgrade-button"
         @click="upgrade"
       >
@@ -217,7 +217,7 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
     <template v-else>
       <p
         v-if="errorMessage"
-        class="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[10px] text-warning"
+        class="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[0.625rem] text-warning"
         role="alert"
       >
         {{ errorMessage }}
@@ -231,7 +231,7 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
         :data-channel="channel"
         :data-capability-reason="reason(channel) || undefined"
       >
-        <label class="flex items-center gap-2 text-[10px] text-surface">
+        <label class="flex items-center gap-2 text-[0.625rem] text-surface">
           <input
             type="checkbox"
             class="size-3 accent-accent"
@@ -244,7 +244,9 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
           />
           {{ channelLabel(channel) }}
         </label>
-        <p v-if="reason(channel)" class="text-[9px] leading-3 text-muted">{{ reason(channel) }}</p>
+        <p v-if="reason(channel)" class="text-[0.5625rem] leading-3 text-muted">
+          {{ reason(channel) }}
+        </p>
 
         <template v-if="channel === 'paints' && frame?.paints">
           <div
@@ -252,7 +254,7 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
             :key="`${paint.kind}:${paint.index}`"
             class="space-y-1 rounded bg-input/40 p-1.5"
           >
-            <div class="flex items-center justify-between text-[9px] text-muted">
+            <div class="flex items-center justify-between text-[0.5625rem] text-muted">
               <span>{{ paint.kind }} {{ paint.index }}</span>
               <button type="button" @click="removeTarget('paints', index)">{{ ui.remove }}</button>
             </div>
@@ -287,7 +289,7 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
             :key="`${stop.paintIndex}:${stop.stopIndex}`"
             class="space-y-1 rounded bg-input/40 p-1.5"
           >
-            <div class="flex items-center justify-between text-[9px] text-muted">
+            <div class="flex items-center justify-between text-[0.5625rem] text-muted">
               <span>fill {{ stop.paintIndex }} · stop {{ stop.stopIndex }}</span>
               <button type="button" @click="removeTarget('gradientStops', index)">
                 {{ ui.remove }}
@@ -322,7 +324,7 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
             :key="`${effect.kind}:${effect.index}`"
             class="space-y-1 rounded bg-input/40 p-1.5"
           >
-            <div class="flex items-center justify-between text-[9px] text-muted">
+            <div class="flex items-center justify-between text-[0.5625rem] text-muted">
               <span>{{ effect.kind }} {{ effect.index }}</span>
               <button type="button" @click="removeTarget('effects', index)">{{ ui.remove }}</button>
             </div>
@@ -367,7 +369,7 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
         <button
           v-if="enabled(channel)"
           type="button"
-          class="h-6 rounded border border-border px-2 text-[9px] text-surface"
+          class="h-6 rounded border border-border px-2 text-[0.5625rem] text-surface"
           data-slot="motion-channel-add"
           :data-channel="channel"
           @click="addTarget(channel)"
@@ -384,7 +386,7 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
         :data-channel="channel"
         :data-capability-reason="reason(channel) || undefined"
       >
-        <label class="flex items-center gap-2 text-[10px] text-surface">
+        <label class="flex items-center gap-2 text-[0.625rem] text-surface">
           <input
             type="checkbox"
             class="size-3 accent-accent"
@@ -397,7 +399,9 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
           />
           {{ channelLabel(channel) }}
         </label>
-        <p v-if="reason(channel)" class="text-[9px] leading-3 text-muted">{{ reason(channel) }}</p>
+        <p v-if="reason(channel)" class="text-[0.5625rem] leading-3 text-muted">
+          {{ reason(channel) }}
+        </p>
 
         <div v-if="channel === 'cornerRadii' && frame?.cornerRadii" class="grid grid-cols-2 gap-1">
           <NumberField
@@ -436,7 +440,7 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
             />
             <button
               type="button"
-              class="text-[9px] text-muted"
+              class="text-[0.5625rem] text-muted"
               @click="removeTarget('fontAxes', index)"
             >
               {{ ui.remove }}
@@ -444,7 +448,7 @@ function updateVectorPoint(index: number, axis: 'x' | 'y', value: number): void 
           </div>
           <button
             type="button"
-            class="h-6 rounded border border-border px-2 text-[9px] text-surface"
+            class="h-6 rounded border border-border px-2 text-[0.5625rem] text-surface"
             @click="addTarget('fontAxes')"
           >
             {{ ui.addTarget }}

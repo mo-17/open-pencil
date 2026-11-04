@@ -2,9 +2,10 @@ import { expect, test } from 'bun:test'
 import { existsSync, mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import type { StateDef } from '@open-pencil/scene-graph'
+
+import { compilerTypecheckTool } from '#tests/helpers/compiler/typecheck'
 
 import { browserApplication, browserGraph, compileBrowser } from '../helpers'
 
@@ -126,13 +127,7 @@ test.each(['react', 'vue'] as const)(
         join(ambient, 'index.d.ts'),
         'declare namespace fetch { function preconnect(url: string): void }\n'
       )
-      const tool =
-        target === 'vue'
-          ? join(
-              dirname(fileURLToPath(import.meta.resolve('vue-tsc/package.json'))),
-              'bin/vue-tsc.js'
-            )
-          : join(dirname(fileURLToPath(import.meta.resolve('typescript/package.json'))), 'bin/tsc')
+      const tool = compilerTypecheckTool(target)
       const child = Bun.spawn(['node', tool, '--noEmit', '-p', join(directory, 'tsconfig.json')], {
         cwd: directory,
         stdout: 'inherit',

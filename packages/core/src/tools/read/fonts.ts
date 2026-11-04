@@ -2,18 +2,18 @@ import { uniq } from 'es-toolkit/array'
 import * as v from 'valibot'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { parseFontStyle, weightToStyle } from '@open-pencil/scene-graph/font-style'
+import { parseFontStyle, standardStyleName } from '@open-pencil/scene-graph/font-style'
 
 import { DEFAULT_FONT_FAMILY } from '#core/constants'
 import type { FigmaAPI } from '#core/figma-api'
 import { OpenPencilAPI } from '#core/openpencil-api'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 import { lowcodeTextProjection, type LowcodeTextContentKind } from '#core/text/lowcode'
 import {
   requiredNodeFontFaceUsages,
   type NodeFontFace,
   type NodeFontScope
-} from '#core/text/requirements'
+} from '#core/text/requirements/collect'
 import {
   fontFaceDemand,
   fontResolver,
@@ -82,7 +82,7 @@ function sameFamily(left: string, right: string): boolean {
 
 function canonicalStyle(style: string): string {
   const parsed = parseFontStyle(style)
-  return weightToStyle(parsed.weight, parsed.italic)
+  return standardStyleName(parsed.weight, parsed.italic)
 }
 
 function expectedFont(family?: string, style?: string): FontRenderingCheckResult['expected'] {
@@ -250,7 +250,7 @@ export function inspectNodeFontRendering(
     textPreview: node.text.length > 80 ? `${node.text.slice(0, 77)}...` : node.text,
     authored: {
       family: node.fontFamily || DEFAULT_FONT_FAMILY,
-      style: weightToStyle(node.fontWeight || 400, node.italic)
+      style: standardStyleName(node.fontWeight || 400, node.italic)
     },
     expected,
     assignment,

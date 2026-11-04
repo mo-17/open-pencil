@@ -35,9 +35,13 @@ export class CanvasHelper {
   async waitForRender() {
     await this.page.waitForFunction(() => {
       const store = window.openPencil?.getStore?.()
-      const canvases = document.querySelectorAll<HTMLCanvasElement>(
-        '[data-test-id="scene-canvas-element"], [data-test-id="canvas-element"]'
+      const scenes = document.querySelectorAll<HTMLCanvasElement>(
+        '[data-test-id="scene-canvas-element"]'
       )
+      const canvases =
+        scenes.length > 0
+          ? scenes
+          : document.querySelectorAll<HTMLCanvasElement>('[data-test-id="canvas-element"]')
       if (!store || canvases.length === 0) return false
       return Array.from(canvases).every((canvas) => {
         const state = canvas.dataset.paneId
@@ -59,7 +63,7 @@ export class CanvasHelper {
       .and(this.page.locator('[data-ready="1"]'))
       .waitFor({ timeout: 30000 })
     await this.page.getByTestId('canvas-loading').waitFor({ state: 'hidden', timeout: 30000 })
-    await this.page.locator('#boot-splash').waitFor({ state: 'detached', timeout: 30000 })
+    await this.page.locator('#boot-splash').waitFor({ state: 'hidden', timeout: 30000 })
     await this.page.waitForFunction(() => {
       const renderers = window.openPencil?.getStore?.()?.canvasRenderers
       return renderers?.length && renderers.every((renderer) => renderer.fontsLoaded)
@@ -101,6 +105,20 @@ export class CanvasHelper {
     await this.selectAll()
     await this.pressKey('Backspace')
     await this.waitForRender()
+  }
+
+  async pasteSVG(markup: string, x: number, y: number) {
+    return this.page.evaluate(
+      async ({ markup, x, y }) => {
+        const store = window.openPencil?.getStore?.()
+        if (!store) throw new Error('OpenPencil store not initialized')
+        const pasted = await store.pasteSVG(markup, x, y)
+        store.clearSelection()
+        store.requestRender()
+        return pasted
+      },
+      { markup, x, y }
+    )
   }
 
   async screenshotCanvas() {

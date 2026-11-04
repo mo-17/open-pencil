@@ -1,3 +1,5 @@
+import * as nativeCoreModule from '@tauri-apps/api/core'
+
 import { isTauri } from '@/app/tauri/env'
 
 import { parseCodePenURL, type CodePenStaticEvidence } from './contracts'
@@ -23,7 +25,7 @@ export async function loadCodePenStaticEvidenceFromTauri(
   }
   let invoke = invoker
   if (!invoke) {
-    const tauri = await import('@tauri-apps/api/core')
+    const tauri = nativeCoreModule
     invoke = (command, args) => tauri.invoke<unknown>(command, args)
   }
   const response = await invoke('fetch_codepen_sources', {

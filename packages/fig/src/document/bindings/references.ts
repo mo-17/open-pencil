@@ -1,6 +1,7 @@
 import { symbolOverridesOf, type SymbolOverride } from '#fig/instance-overrides/types'
 import { cloneRecord } from '#fig/node-change/clone'
 import { variableConsumptionEntries } from '#fig/node-change/variable/bindings'
+import { effectVariableAliases } from '#fig/node-change/variable/effects'
 import { visitVariableReferences } from '#fig/node-change/variable/expression'
 
 import type { GUID } from '@open-pencil/kiwi/fig'
@@ -9,7 +10,7 @@ import { guidToString, stringToGuid } from '@open-pencil/kiwi/fig/guid'
 
 import { normalizeComponentPropertyRecords } from '../property-records'
 import { createResourceResolver } from '../resource-reference'
-import { STYLE_REFERENCE_FIELDS } from '../style-dependencies'
+import { STYLE_REFERENCE_FIELDS, vectorStyleTable } from '../style-dependencies'
 
 export interface BindingReferenceDiagnostic {
   sourceId: string
@@ -24,10 +25,10 @@ function visitChildren(
   visit: (node: NodeChange, path: readonly GUID[]) => void
 ): void {
   for (const override of symbolOverridesOf(node)) {
-    visit(override as NodeChange, [...path, ...(override.guidPath?.guids ?? [])])
+    visit(override, [...path, ...(override.guidPath?.guids ?? [])])
   }
   for (const derived of (node.derivedSymbolData as SymbolOverride[] | undefined) ?? []) {
-    visit(derived as NodeChange, [...path, ...(derived.guidPath?.guids ?? [])])
+    visit(derived, [...path, ...(derived.guidPath?.guids ?? [])])
   }
 }
 
@@ -54,13 +55,7 @@ function createRecordNormalizer(resolve: ReturnType<typeof createResourceResolve
       }
       reference.guid = stringToGuid(id)
     }
-    const visit = (node: NodeChange, path: readonly GUID[]): void => {
-      normalizeComponentPropertyRecords(node)
-      for (const entry of variableConsumptionEntries(node)) {
-        visitVariableReferences(entry.variableData, (reference) =>
-          normalize(reference, entry.variableField ?? 'unknown', path)
-        )
-      }
+    const normalizePaints = (node: NodeChange, path: readonly GUID[]): void => {
       for (const [field, paints] of [
         ['fillPaints', node.fillPaints],
         ['strokePaints', node.strokePaints]
@@ -70,6 +65,18 @@ function createRecordNormalizer(resolve: ReturnType<typeof createResourceResolve
           for (const [index, stop] of (paint.stopsVar ?? []).entries())
             normalize(stop.colorVar?.value?.alias, `${field}/${index}/gradientStops`, path)
         }
+      }
+    }
+    const visit = (node: NodeChange, path: readonly GUID[]): void => {
+      normalizeComponentPropertyRecords(node)
+      for (const entry of variableConsumptionEntries(node)) {
+        visitVariableReferences(entry.variableData, (reference) =>
+          normalize(reference, entry.variableField ?? 'unknown', path)
+        )
+      }
+      normalizePaints(node, path)
+      for (const effect of node.effects ?? []) {
+        for (const alias of effectVariableAliases(effect)) normalize(alias, 'effects', path)
       }
       const modeMap = node.variableModeBySetMap as
         | {
@@ -83,10 +90,12 @@ function createRecordNormalizer(resolve: ReturnType<typeof createResourceResolve
         normalize(entry.variableSetID, 'variableModeBySetMap', path)
       }
       for (const field of STYLE_REFERENCE_FIELDS) {
-        normalize(node[field] as NodeChange['variableSetID'], field, path)
+        normalize(node[field], field, path)
       }
-      // A text's ranges bind variables and use styles in their own style overrides.
+      // A text's ranges and a vector's regions bind variables and use styles in their own style
+      // overrides.
       for (const override of node.textData?.styleOverrideTable ?? []) visit(override, path)
+      for (const override of vectorStyleTable(node)) visit(override, path)
       visitChildren(node, path, visit)
     }
     visit(record, [])

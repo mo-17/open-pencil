@@ -73,7 +73,7 @@ function updateDraft(event: Event): void {
       autocapitalize="off"
       spellcheck="false"
       :class="[
-        'w-full resize-y rounded border border-border bg-input px-2 py-1.5 text-[10px] leading-relaxed text-surface outline-none focus:border-accent',
+        'w-full resize-y rounded border border-border bg-input px-2 py-1.5 text-[0.625rem] leading-relaxed text-surface outline-none focus:border-accent',
         monospace ? 'font-mono' : ''
       ]"
       @input="updateDraft"
@@ -84,7 +84,7 @@ function updateDraft(event: Event): void {
       @blur="submit(renderedGeneration($event))"
     />
 
-    <div class="flex items-center justify-end gap-2 text-[9px] text-muted">
+    <div class="flex items-center justify-end gap-2 text-[0.5625rem] text-muted">
       <span data-test-id="multiline-module-text-length" aria-live="polite">
         {{ countText }}
       </span>
@@ -93,7 +93,7 @@ function updateDraft(event: Event): void {
     <p
       v-if="overLimit || error"
       data-test-id="multiline-module-text-error"
-      class="text-[10px] text-error"
+      class="text-[0.625rem] text-error"
     >
       {{ error }}
     </p>

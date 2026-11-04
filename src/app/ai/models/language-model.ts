@@ -1,11 +1,12 @@
 import type { LanguageModel } from 'ai'
 
 import { modelProviderAdapter } from '@/app/ai/providers/registry'
-import type {
-  ModelConfig,
-  ModelCredentialStore,
-  ProviderFeaturePolicy,
-  ProviderModelRuntime
+import {
+  type ModelCredentialStore,
+  type ModelConfig,
+  type ModelProviderRuntime,
+  type ProviderFeaturePolicy,
+  type ProviderModelRuntime
 } from '@/app/ai/providers/types'
 import type { FetchFunction } from '@/app/http/types'
 import { isTauri } from '@/app/tauri/env'
@@ -30,21 +31,28 @@ function desktopFetch(): FetchFunction | undefined {
   return isTauri() ? tauriFetch : undefined
 }
 
+/**
+ * `runtime.credentials` is the connection's store, for providers whose sign-in refreshes; a
+ * `runtime.fetch`, such as Cloud's AI service's, replaces the desktop fetch.
+ */
 export function createLanguageModel(
   config: ModelConfig,
-  credentials?: ModelCredentialStore
+  runtime: ModelProviderRuntime = {}
 ): LanguageModel {
-  return createProviderModelRuntime(config, undefined, credentials).model
+  return createProviderModelRuntime(config, undefined, runtime).model
 }
 
 export function createProviderModelRuntime(
   config: ModelConfig,
   policy?: ProviderFeaturePolicy,
-  credentials?: ModelCredentialStore
+  runtime: ModelProviderRuntime | ModelCredentialStore = {}
 ): ProviderModelRuntime {
   return modelProviderAdapter(config.providerID).create(
     config,
-    { fetch: desktopFetch(), credentials },
+    {
+      ...('load' in runtime ? { credentials: runtime } : runtime),
+      fetch: ('fetch' in runtime ? runtime.fetch : undefined) ?? desktopFetch()
+    },
     policy
   )
 }

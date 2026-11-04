@@ -5,8 +5,7 @@ import { REKA_ELEMENTS } from './behaviours'
 import { DESIGN_JSX_ELEMENTS } from './elements'
 import { designJSXHelpers } from './helpers'
 import * as React from './mini-react'
-import { ref as createLayerRef, type LayerRef } from './refs'
-import { designVar, defineVars } from './vars'
+import { designVar, defineVars } from './variables'
 
 type ASTNode = Node & Record<string, unknown>
 
@@ -142,7 +141,7 @@ class SafeExpressionEvaluator {
       designVar: typeof designVar
       defineVars: typeof defineVars
     },
-    private readonly layerRefs: ReadonlyMap<string, LayerRef> = new Map()
+    private readonly layerRefs: ReadonlyMap<string, unknown> = new Map()
   ) {}
 
   evaluate(node: ASTNode): unknown {
@@ -153,12 +152,30 @@ class SafeExpressionEvaluator {
         case 'Literal':
           return literalValue(node)
         case 'Identifier': {
-          const value = this.layerRefs.get(identifierName(node))
-          if (!value)
-            return unsafe(
-              'expression type Identifier is not allowed unless it names a declared layer ref'
-            )
-          return value
+          const name = identifierName(node)
+          if (name === 'undefined') return undefined
+          if (!this.layerRefs.has(name)) return unsafe('identifier must name a declared value')
+          return this.layerRefs.get(name)
+        }
+        case 'TemplateLiteral': {
+          if (
+            !Array.isArray(node.expressions) ||
+            node.expressions.length !== 0 ||
+            !Array.isArray(node.quasis) ||
+            node.quasis.length !== 1
+          ) {
+            return unsafe('template interpolation is not allowed')
+          }
+          const part = requireNode(node.quasis[0], 'template text')
+          const value = part.value
+          if (
+            !value ||
+            typeof value !== 'object' ||
+            !('cooked' in value) ||
+            typeof value.cooked !== 'string'
+          )
+            return unsafe('template text is malformed')
+          return value.cooked
         }
         case 'ArrayExpression':
           return this.#array(node)
@@ -226,7 +243,7 @@ class SafeExpressionEvaluator {
     if (callee.type !== 'Identifier') unsafe('only approved helper calls are allowed')
     if (!Array.isArray(node.arguments)) unsafe('call arguments are malformed')
     const name = identifierName(callee)
-    if (name === '__h') return this.#createElement(node.arguments)
+    if (name === '__h' || name === 'undefined') return this.#createElement(node.arguments)
 
     if (!Object.hasOwn(this.helpers, name)) {
       return unsafe(`call to ${name} is not allowed`)
@@ -288,16 +305,16 @@ class SafeExpressionEvaluator {
     if (node.optional === true) unsafe('optional member access is not allowed')
     const ownerNode = requireNode(node.object, 'member owner')
     if (
-      ownerNode.type !== 'CallExpression' ||
-      identifierName(requireNode(ownerNode.callee, 'member call target')) !== 'defineVars'
-    ) {
-      return unsafe('member access is only allowed on defineVars(...)')
-    }
+      ownerNode.type !== 'Identifier' &&
+      ownerNode.type !== 'CallExpression' &&
+      ownerNode.type !== 'MemberExpression'
+    )
+      return unsafe('member owner is not declarative')
 
     const propertyNode = requireNode(node.property, 'member property')
     const key = node.computed === true ? objectKey(propertyNode) : identifierName(propertyNode)
     if (RESERVED_OBJECT_KEYS.has(key)) unsafe(`reserved member "${key}" is not allowed`)
-    const owner = this.#call(ownerNode)
+    const owner = this.evaluate(ownerNode)
     if (owner === null || typeof owner !== 'object' || !Object.hasOwn(owner, key)) {
       return unsafe(`defineVars(...) has no own member "${key}"`)
     }
@@ -313,7 +330,7 @@ export function parseSafeDesignJSX(source: string, warnings: string[] = []): unk
     sourceType: 'script'
   })
   const helpers = { ...designJSXHelpers(warnings), designVar, defineVars }
-  const layerRefs = new Map<string, LayerRef>()
+  const layerRefs = new Map<string, unknown>()
   const returned = program.body.at(-1)
   if (returned?.type !== 'ReturnStatement') return unsafe('input must return one JSX expression')
   for (const statement of program.body.slice(0, -1)) {
@@ -324,7 +341,7 @@ export function parseSafeDesignJSX(source: string, warnings: string[] = []): unk
       !Array.isArray(declaration.declarations) ||
       declaration.declarations.length !== 1
     ) {
-      return unsafe('only const layer = ref() declarations may precede JSX')
+      return unsafe('only const declarative values may precede JSX')
     }
     if (layerRefs.size >= MAX_SAFE_LAYER_REFS) return unsafe('too many layer refs')
     const entry = requireNode(declaration.declarations[0], 'layer ref binding')
@@ -334,20 +351,12 @@ export function parseSafeDesignJSX(source: string, warnings: string[] = []): unk
       RESERVED_OBJECT_KEYS.has(name) ||
       Object.hasOwn(helpers, name) ||
       TAG_ALIASES.has(name) ||
-      name === '__h'
+      name === '__h' ||
+      name === 'undefined'
     )
       return unsafe('reserved or duplicate layer ref name')
-    const init = requireNode(entry.init, 'layer ref initializer')
-    if (
-      init.type !== 'CallExpression' ||
-      init.optional === true ||
-      identifierName(requireNode(init.callee, 'layer ref helper')) !== 'ref' ||
-      !Array.isArray(init.arguments) ||
-      init.arguments.length !== 0
-    ) {
-      return unsafe('layer refs must be initialized by ref() without arguments')
-    }
-    layerRefs.set(name, createLayerRef())
+    const init = requireNode(entry.init, 'declarative initializer')
+    layerRefs.set(name, new SafeExpressionEvaluator(helpers, layerRefs).evaluate(init))
   }
   return new SafeExpressionEvaluator(helpers, layerRefs).evaluate(
     requireNode((returned as ASTNode).argument, 'return value')

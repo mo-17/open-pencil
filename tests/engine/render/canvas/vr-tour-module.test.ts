@@ -43,7 +43,14 @@ function rendererWithFont() {
   }> = []
   return {
     renderer: createMockRenderer({
-      labelFont: font as never,
+      chromeFonts: {
+        text: null,
+        label: font as never,
+        size: null,
+        value: null,
+        sectionTitle: null,
+        componentLabel: null
+      },
       fontProvider: {} as never,
       fontsLoaded: true,
       nodeFontReadiness: mock(() => 'ready' as const),
@@ -156,7 +163,20 @@ test('VR tour empty, invalid, fontless and failed draws preserve canvas/font lif
   ).toBe(false)
   expect(canvas.save).not.toHaveBeenCalled()
   expect(
-    renderVRTourModulePreview(createMockRenderer({ labelFont: null }), asCanvas(canvas), frame())
+    renderVRTourModulePreview(
+      createMockRenderer({
+        chromeFonts: {
+          text: null,
+          label: null,
+          size: null,
+          value: null,
+          sectionTitle: null,
+          componentLabel: null
+        }
+      }),
+      asCanvas(canvas),
+      frame()
+    )
   ).toBe(true)
   expect(canvas.restore).toHaveBeenCalledTimes(1)
   const broken = {

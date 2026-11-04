@@ -1,6 +1,6 @@
 import { initCanvasKit } from '#cli/headless'
 import { SkiaRenderer } from '#core/canvas/renderer'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { repoPath } from '#tests/helpers/paths'
@@ -11,16 +11,16 @@ export async function carouselPixelHarness() {
   const renderer = new SkiaRenderer(ck, surface)
   const provider = ck.TypefaceFontProvider.Make()
   const previousFallbacks = [...fontManager.getCJKFallbackFamilies()]
-  const regular = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+  const regular = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   const semibold = await Bun.file(repoPath('packages/core/assets/Inter-SemiBold.ttf')).arrayBuffer()
   const cjk = await Bun.file(repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')).arrayBuffer()
   fontManager.attachProvider(ck, provider)
-  fontManager.markLoaded('Inter', 'Regular', regular)
-  fontManager.markLoaded('Inter', 'SemiBold', semibold)
-  fontManager.markLoaded('Noto Sans SC', 'Regular', cjk)
+  await fontManager.markLoaded('Inter', 'Regular', regular)
+  await fontManager.markLoaded('Inter', 'SemiBold', semibold)
+  await fontManager.markLoaded('Noto Sans SC', 'Regular', cjk)
   fontManager.setCJKFallbackFamily('Noto Sans SC')
   const typeface = expectDefined(ck.Typeface.MakeFreeTypeFaceFromData(regular), 'Carousel font')
-  renderer.labelFont = new ck.Font(typeface, 11)
+  renderer.chromeFonts.label = new ck.Font(typeface, 11)
   renderer.fontProvider = provider
   renderer.fontsLoaded = true
   renderer.worldViewport = { x: 0, y: 0, w: 680, h: 400 }

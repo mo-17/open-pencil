@@ -1,4 +1,6 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import { defineCommand } from 'citty'
@@ -159,14 +161,27 @@ export async function createMicrofrontendPreviewHandler(
 }
 
 async function readComposition(path: string): Promise<string> {
-  const file = Bun.file(path)
-  if (!(await file.exists())) throw new Error(`Composition manifest not found: ${path}`)
+  if (!existsSync(path)) throw new Error(`Composition manifest not found: ${path}`)
+  const file = await stat(path)
   if (file.size > OPENPENCIL_MICROFRONTEND_LIMITS.maxCompositionManifestJsonBytes) {
     throw new Error(
       `Composition manifest exceeds ${OPENPENCIL_MICROFRONTEND_LIMITS.maxCompositionManifestJsonBytes} bytes`
     )
   }
-  return file.text()
+  return readFile(path, 'utf8')
+}
+
+async function respondToPreview(
+  handler: (request: Request) => Promise<Response>,
+  origin: string,
+  incoming: IncomingMessage,
+  outgoing: ServerResponse
+): Promise<void> {
+  const response = await handler(
+    new Request(new URL(incoming.url ?? '/', origin), { method: incoming.method })
+  )
+  outgoing.writeHead(response.status, Object.fromEntries(response.headers))
+  outgoing.end(new Uint8Array(await response.arrayBuffer()))
 }
 
 export const compose = defineCommand({
@@ -280,19 +295,31 @@ export const preview = defineCommand({
       const directory = resolve(options.dir)
       const base = parseCompositionShellBase(options.base)
       const handler = await createMicrofrontendPreviewHandler({ directory, base })
-      const server = Bun.serve({
-        hostname: options.host,
-        port: parsePreviewPort(options.port),
-        fetch: handler
-      })
       const displayHost = options.host === '::1' ? '[::1]' : options.host
-      console.log(ok(`Previewing at http://${displayHost}:${server.port}${base}`))
+      const port = parsePreviewPort(options.port)
+      const origin = `http://${displayHost}:${port}`
+      const server = createServer((incoming, outgoing) => {
+        void respondToPreview(handler, origin, incoming, outgoing).catch((error: unknown) => {
+          printError(error)
+          if (!outgoing.headersSent) outgoing.writeHead(500)
+          outgoing.end()
+        })
+      })
+      await new Promise<void>((resolve, reject) => {
+        server.once('error', reject)
+        server.listen(port, options.host, () => {
+          server.off('error', reject)
+          resolve()
+        })
+      })
+      console.log(ok(`Previewing at ${origin}${base}`))
       console.log('Press Ctrl+C to stop.')
       let closing = false
       const close = (): void => {
         if (closing) return
         closing = true
-        void Promise.resolve(server.stop(true)).finally(() => process.exit(0))
+        server.closeAllConnections()
+        server.close(() => process.exit(0))
       }
       process.once('SIGINT', close)
       process.once('SIGTERM', close)

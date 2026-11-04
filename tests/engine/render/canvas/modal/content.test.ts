@@ -8,7 +8,7 @@ import {
 
 import { RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { createSelectionPresentation, isPresentedNode } from '#core/editor/selection/presentation'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 
 test('Modal content stays editable data without covering or intercepting the ordinary trigger', () => {
   const editor = createEditor()

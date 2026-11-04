@@ -1,4 +1,5 @@
-import { resolve } from 'node:path'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 
 import { defineCommand } from 'citty'
 
@@ -33,7 +34,8 @@ async function writeFiles(
   const written: string[] = []
   for (const [rel, content] of files) {
     const dest = resolve(outDir, rel)
-    await Bun.write(dest, content)
+    await mkdir(dirname(dest), { recursive: true })
+    await writeFile(dest, content)
     written.push(rel)
   }
   return written.sort()

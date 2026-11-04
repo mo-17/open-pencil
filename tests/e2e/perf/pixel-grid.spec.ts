@@ -42,8 +42,6 @@ test('the pixel grid adds no CPU time to panning frames', async ({ page }) => {
     profiler.setVisible(false)
     return { without, withGrid }
   })
-  console.log(
-    `Pan frame CPU at 400%: ${cost.without.toFixed(2)} ms without the grid, ${cost.withGrid.toFixed(2)} ms with it`
-  )
+
   expect(cost.withGrid - cost.without).toBeLessThan(1)
 })

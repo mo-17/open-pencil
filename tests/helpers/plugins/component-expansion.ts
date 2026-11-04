@@ -116,45 +116,7 @@ export async function waitForExpansionPaint(
   canvas: CanvasHelper,
   textColor?: readonly number[]
 ): Promise<void> {
-  await canvas.page.waitForFunction(
-    () => {
-      const initializedEditorBridge = window.openPencil
-      if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
-
-      const editor = initializedEditorBridge.getStore()
-      const renderers = editor.canvasRenderers.filter(
-        (renderer) =>
-          renderer.tracksSceneSettlement && renderer.pageId === editor.state.currentPageId
-      )
-      // Content isolation intentionally bypasses retained pictures/backings as a volatile scene.
-      // Still require its live renderer to finish work; the pixel poll below proves glyphs painted.
-      if (editor.state.contentEdit)
-        return (
-          renderers.length > 0 &&
-          renderers.every(
-            (renderer) =>
-              !renderer.sceneBackingBuild &&
-              !renderer.sceneBackingNeedsCrispRender &&
-              !renderer.tiledScenePending
-          )
-        )
-      return (
-        renderers.length > 0 &&
-        renderers.every(
-          (renderer) =>
-            renderer.sceneBacking?.sceneVersion === editor.state.sceneVersion &&
-            renderer.sceneBacking.fontGeneration === renderer.fontGeneration &&
-            renderer.sceneBacking.positionPreviewVersion === editor.graph.positionPreviewVersion &&
-            !renderer.sceneBackingBuild &&
-            !renderer.sceneBackingNeedsCrispRender &&
-            (!renderer.tiledSceneEnabled ||
-              (renderer.tiledSceneCovered && !renderer.tiledScenePending))
-        )
-      )
-    },
-    undefined,
-    { timeout: 15000 }
-  )
+  await canvas.waitForRender()
   await expect
     .poll(
       async () => {

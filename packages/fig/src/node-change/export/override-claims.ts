@@ -6,17 +6,23 @@ import {
 import { compact } from 'es-toolkit'
 
 import { stringToGuid } from '@open-pencil/kiwi/fig/guid'
-import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { overriddenAssignmentId } from '@open-pencil/scene-graph/components'
 import {
   forEachInstanceOverride,
+  overriddenBindingField,
   getInstanceOverride
 } from '@open-pencil/scene-graph/instances/overrides'
-import type { GUID, Vector } from '@open-pencil/scene-graph/primitives'
+import { type GUID, type Vector } from '@open-pencil/scene-graph/primitives'
 import { scaleNodeChanges } from '@open-pencil/scene-graph/scaling'
 import { ownsSlotContent } from '@open-pencil/scene-graph/slots'
+import { paintBindingTarget } from '@open-pencil/scene-graph/variables'
 
 import { instanceExportAddress } from '../instance/geometry'
 import { mergeVariableConsumptionMaps, overrideVariableBindingEntry } from '../variable/bindings'
+import { mergeVariableModeClaims } from '../variable/maps'
+import { nestedPropertyAssignments } from './assignments/nested'
+import { componentPropAssignment } from './assignments/values'
 import { serializeComponentPropertyAssignments } from './component-values'
 import {
   createFillPaints,
@@ -31,6 +37,7 @@ import {
 } from './context'
 import { fillsOwnSizingAxis } from './fill-sizing'
 import { exportedNode } from './resolved-bindings'
+import { claimedVariableModes } from './variable-modes'
 
 function unscaledRootSize(instance: SceneNode, target: SceneNode): Vector {
   const scale = instance.componentScale
@@ -55,6 +62,29 @@ function exportedSwapOverride(
         ...(target.sharedSymbolVersion ? { sharedSymbolVersion: target.sharedSymbolVersion } : {}),
         ...(target.publishedVersion ? { publishedVersion: target.publishedVersion } : {})
       }
+    : undefined
+}
+
+function assignmentOverride(
+  context: SceneNodeToKiwiContext,
+  target: SceneNode,
+  propertyId: string,
+  path: GUID[],
+  counter: { value: number }
+): KiwiSymbolOverridePayload | undefined {
+  const assigned =
+    target.type === 'INSTANCE' && Object.hasOwn(target.componentPropertyAssignments, propertyId)
+  const assignment = assigned
+    ? componentPropAssignment(
+        context,
+        target,
+        propertyId,
+        target.componentPropertyAssignments[propertyId],
+        counter
+      )
+    : null
+  return assignment
+    ? { guidPath: { guids: path }, componentPropAssignments: [assignment] }
     : undefined
 }
 
@@ -91,6 +121,7 @@ function layoutDistanceClaim(
 interface ClaimInput {
   context: SceneNodeToKiwiContext
   instance: SceneNode
+  owner: SceneNode
   target: SceneNode
   /** The recorded override value, when the override stored one. */
   value: unknown
@@ -189,7 +220,7 @@ function rawClaim(
   raw: string,
   definition: OverrideField,
   field: keyof SceneNode,
-  { context, instance, target, value, nodeFields, localIdCounter }: ClaimInput
+  { context, instance, owner, target, value, nodeFields, localIdCounter }: ClaimInput
 ): Omit<KiwiSymbolOverridePayload, 'guidPath'> | undefined {
   switch (definition.kind) {
     case 'node': {
@@ -230,6 +261,10 @@ function rawClaim(
       return layoutDistanceClaim(raw, target[field], instance)
     case 'layout-mode':
       return layoutModeClaim(raw, target[field], context.graph, target)
+    case 'variable-modes': {
+      const modes = claimedVariableModes(context, instance, owner, target)
+      return modes.entries.length > 0 ? { variableModeBySetMap: modes } : undefined
+    }
     default:
       return undefined
   }
@@ -240,19 +275,17 @@ function paintBindingOverride(
   target: SceneNode,
   bindingField: string
 ): Partial<Pick<KiwiSymbolOverridePayload, 'fillPaints' | 'strokePaints'>> | undefined {
-  if (/^fills\/\d+\/color$/.test(bindingField))
-    return { fillPaints: createFillPaints(context, target) }
-  if (/^strokes\/\d+\/color$/.test(bindingField))
-    return { strokePaints: createStrokePaints(context, target) }
+  const paint = paintBindingTarget(bindingField)
+  if (paint?.list === 'fills') return { fillPaints: createFillPaints(context, target) }
+  if (paint?.list === 'strokes') return { strokePaints: createStrokePaints(context, target) }
   return undefined
 }
 
 /** A binding override is a paint claim for paint colours and a consumption entry otherwise. */
 function bindingClaim(
   { context, instance, target }: ClaimInput,
-  field: string
+  bindingField: string
 ): Omit<KiwiSymbolOverridePayload, 'guidPath'> | undefined {
-  const bindingField = field.slice('boundVariables/'.length)
   const paints = paintBindingOverride(context, target, bindingField)
   if (paints) return paints
   const entry = overrideVariableBindingEntry(
@@ -291,9 +324,13 @@ function overrideClaim(
   }
   if (field === 'componentId')
     return exportedSwapOverride(input.context, input.target, path, counter)
-  const claim = field.startsWith('boundVariables/')
-    ? bindingClaim(input, field)
-    : registryClaim(field as keyof SceneNode, input)
+  const assignedPropertyId = overriddenAssignmentId(field)
+  if (assignedPropertyId !== undefined) {
+    return assignmentOverride(input.context, input.target, assignedPropertyId, path, counter)
+  }
+  const binding = overriddenBindingField(field)
+  const claim =
+    binding === null ? registryClaim(field as keyof SceneNode, input) : bindingClaim(input, binding)
   return claim && { guidPath: { guids: path }, ...claim }
 }
 
@@ -346,6 +383,7 @@ export function serializeRuntimePropertyOverrides(
           {
             context,
             instance,
+            owner,
             target: node,
             value: node[field],
             records,
@@ -366,6 +404,7 @@ export function serializeRuntimePropertyOverrides(
           {
             context,
             instance,
+            owner: node,
             target: resolved.target,
             value,
             records,
@@ -377,6 +416,14 @@ export function serializeRuntimePropertyOverrides(
         )
         if (claim) result.push(claim)
       })
+    if (node.type === 'INSTANCE' && node.id !== instance.id) {
+      const resolved = resolveTarget(node, node.id)
+      const assignments = resolved
+        ? nestedPropertyAssignments(context, instance, node, localIdCounter)
+        : []
+      if (resolved && assignments.length > 0)
+        result.push({ guidPath: { guids: resolved.path }, componentPropAssignments: assignments })
+    }
     // Slot content the instance owns carries its own values; it has no component address.
     if (ownsSlotContent(context.graph, node)) return
     for (const child of context.graph.getChildren(node.id))
@@ -391,6 +438,30 @@ function overridePathKey(payload: KiwiSymbolOverridePayload): string | null {
   return guids?.length
     ? guids.map(({ sessionID, localID }) => `${sessionID}:${localID}`).join('/')
     : null
+}
+
+function assignmentKey(assignment: unknown): string {
+  const defID =
+    typeof assignment === 'object' && assignment !== null && 'defID' in assignment
+      ? assignment.defID
+      : undefined
+  return JSON.stringify(defID ?? assignment)
+}
+
+function mergedAssignments(
+  earlier: KiwiSymbolOverridePayload,
+  later: KiwiSymbolOverridePayload
+): KiwiSymbolOverridePayload {
+  const before = earlier.componentPropAssignments
+  const after = later.componentPropAssignments
+  if (!Array.isArray(before) || !Array.isArray(after)) {
+    return {}
+  }
+  const byProperty = new Map<string, unknown>()
+  for (const assignment of [...before, ...after]) {
+    byProperty.set(assignmentKey(assignment), assignment)
+  }
+  return { componentPropAssignments: [...byProperty.values()] }
 }
 
 export function mergeOverrides(
@@ -413,7 +484,9 @@ export function mergeOverrides(
       symbolOverrides[existingIndex] = {
         ...symbolOverrides[existingIndex],
         ...override,
-        ...mergeVariableConsumptionMaps(symbolOverrides[existingIndex], override)
+        ...mergeVariableConsumptionMaps(symbolOverrides[existingIndex], override),
+        ...mergeVariableModeClaims(symbolOverrides[existingIndex], override),
+        ...mergedAssignments(symbolOverrides[existingIndex], override)
       }
   }
 }

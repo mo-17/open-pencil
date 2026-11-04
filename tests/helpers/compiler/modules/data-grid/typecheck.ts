@@ -2,9 +2,10 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import type { CompilerOutput } from '@open-pencil/compiler'
+
+import { compilerTypecheckTool } from '#tests/helpers/compiler/typecheck'
 
 export function typeCheckDataModules(output: CompilerOutput, target: 'react' | 'vue'): void {
   const directory = mkdtempSync(join(tmpdir(), 'openpencil-data-grid-types-'))
@@ -27,13 +28,7 @@ export function typeCheckDataModules(output: CompilerOutput, target: 'react' | '
       mkdirSync(dirname(destination), { recursive: true })
       writeFileSync(destination, content)
     }
-    const tool =
-      target === 'vue'
-        ? join(
-            dirname(fileURLToPath(import.meta.resolve('vue-tsc/package.json'))),
-            'bin/vue-tsc.js'
-          )
-        : join(dirname(fileURLToPath(import.meta.resolve('typescript/package.json'))), 'bin/tsc')
+    const tool = compilerTypecheckTool(target)
     execFileSync('node', [tool, '--noEmit', '-p', join(directory, 'tsconfig.json')], {
       cwd: directory,
       timeout: 30000,

@@ -20,7 +20,7 @@ interface FontLoadMockOptions {
 }
 
 async function installFontLoadMock(page: Page, options: FontLoadMockOptions) {
-  const fontBytes = Array.from(await readFile(repoPath('packages/core/assets/Inter-Regular.ttf')))
+  const fontBytes = Array.from(await readFile(repoPath('packages/core/assets/InterVariable.ttf')))
   await page.addInitScript(
     (options) => {
       const {

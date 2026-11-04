@@ -41,8 +41,8 @@ const phaseLabel = computed(
         >{{ phaseLabel }}</span
       >
     </summary>
-    <p class="mt-2 text-[11px] text-muted">{{ messages.flutterPreviewDescription }}</p>
-    <p v-if="!IS_TAURI" class="mt-2 text-[11px] text-muted">
+    <p class="mt-2 text-[0.6875rem] text-muted">{{ messages.flutterPreviewDescription }}</p>
+    <p v-if="!IS_TAURI" class="mt-2 text-[0.6875rem] text-muted">
       {{ messages.flutterPreviewDesktopOnly }}
     </p>
     <template v-else>
@@ -97,24 +97,24 @@ const phaseLabel = computed(
           {{ messages.flutterPreviewStop }}
         </button>
       </div>
-      <p v-if="!devices.length && !busy" class="mt-2 text-[11px] text-muted">
+      <p v-if="!devices.length && !busy" class="mt-2 text-[0.6875rem] text-muted">
         {{ messages.flutterPreviewNoDevices }}
       </p>
       <label class="mt-2 flex items-center gap-2 text-muted">
         {{ messages.previewSyncMode }}
         <SyncModeSelect v-model="policy" data-test-id="flutter-preview-sync-policy" />
       </label>
-      <p class="mt-1 text-[11px] text-muted">{{ previewSyncDescription(messages, policy) }}</p>
-      <p class="mt-1 text-[11px] text-muted">{{ messages.flutterPreviewStatePreserved }}</p>
+      <p class="mt-1 text-[0.6875rem] text-muted">{{ previewSyncDescription(messages, policy) }}</p>
+      <p class="mt-1 text-[0.6875rem] text-muted">{{ messages.flutterPreviewStatePreserved }}</p>
       <p
         v-if="state.revision !== null"
-        class="mt-1 text-[11px] text-muted"
+        class="mt-1 text-[0.6875rem] text-muted"
         data-test-id="flutter-preview-revision"
       >
         {{ messages.flutterPreviewRevision }}: {{ state.revision }}
       </p>
-      <p v-if="progress" class="mt-2 text-[11px] text-muted" role="status">{{ progress }}</p>
-      <details v-if="warnings.length" class="mt-2 text-[11px] text-warning">
+      <p v-if="progress" class="mt-2 text-[0.6875rem] text-muted" role="status">{{ progress }}</p>
+      <details v-if="warnings.length" class="mt-2 text-[0.6875rem] text-warning">
         <summary>{{ messages.flutterPreviewWarnings }} ({{ warnings.length }})</summary>
         <ul class="mt-1 space-y-1">
           <li v-for="(warning, index) in warnings" :key="index">
@@ -124,7 +124,7 @@ const phaseLabel = computed(
       </details>
       <p
         v-if="error"
-        class="mt-2 text-[11px] text-error"
+        class="mt-2 text-[0.6875rem] text-error"
         role="alert"
         data-test-id="flutter-preview-error"
       >

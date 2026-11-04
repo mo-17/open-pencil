@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- Claim, settlement, evidence validation, and matching memory/IndexedDB implementations stay together for atomic-invariant auditing. */
+/* oxlint-disable max-lines -- Claim, settlement, evidence validation, and matching memory/IndexedDB implementations stay together for atomic-invariant auditing. */
 import { containsBackendSecretLikeMaterial } from '@open-pencil/lowcode/backend'
 
 import { APP_DATABASE_NAMES, openIdb, reqToPromise, txDone } from '@/app/storage/idb'
@@ -665,7 +665,7 @@ function cloneRecord(
   return Object.freeze({
     ...value,
     remoteOperationIds: Object.freeze([...value.remoteOperationIds])
-  }) as BackendHostReleaseDispatchJournalRecord
+  })
 }
 
 function evidenceRecord(
@@ -1076,7 +1076,7 @@ export function createIdbBackendHostReleaseDispatchJournal(
         reqToPromise(tombstoneRequest),
         reqToPromise(allRequest)
       ])
-      let existingTombstone: BackendHostReleaseDispatchTombstoneV1 | null = null
+      let existingTombstone: BackendHostReleaseDispatchTombstoneV1 | null
       try {
         const records = requireStorageCountWithin(allStored, MAX_ACTIVE_RECORDS).map(
           parseBackendHostReleaseDispatchJournalRecord

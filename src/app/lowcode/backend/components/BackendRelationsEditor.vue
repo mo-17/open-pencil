@@ -205,12 +205,12 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
 
 <template>
   <div class="mt-2 flex flex-col gap-2" data-test-id="lowcode-backend-relations">
-    <p v-if="nestjs" class="text-[10px] leading-relaxed text-muted">
+    <p v-if="nestjs" class="text-[0.625rem] leading-relaxed text-muted">
       {{ nestJSText.relationHint }}
     </p>
     <div class="rounded border border-border bg-input/40 p-2">
       <div class="mb-1 flex items-center justify-between gap-2">
-        <p class="text-[10px] text-muted">
+        <p class="text-[0.625rem] text-muted">
           {{
             editingRelationId
               ? panels.lowcodeBackendRelationEditing
@@ -221,7 +221,7 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
           v-if="editingRelationId"
           type="button"
           data-test-id="lowcode-backend-cancel-relation-edit"
-          class="rounded px-1 text-[9px] text-muted hover:bg-hover"
+          class="rounded px-1 text-[0.5625rem] text-muted hover:bg-hover"
           @click="cancelEdit"
         >
           {{ panels.cancel }}
@@ -229,7 +229,7 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
       </div>
       <select
         v-model="kind"
-        class="mb-1 w-full rounded border border-border bg-input px-1.5 py-1 text-[10px] text-surface"
+        class="mb-1 w-full rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] text-surface"
       >
         <option value="one-to-one">one-to-one</option>
         <option value="one-to-many">one-to-many</option>
@@ -239,7 +239,7 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
         <select
           v-model="sourceEntityId"
           :aria-label="panels.lowcodeBackendRelationSource"
-          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
         >
           <option
             v-for="entity in application.dataModel.entities.filter(
@@ -254,7 +254,7 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
         <select
           v-model="targetEntityId"
           :aria-label="panels.lowcodeBackendRelationTarget"
-          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
         >
           <option
             v-for="entity in application.dataModel.entities.filter(
@@ -270,7 +270,7 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
           v-if="kind !== 'many-to-many'"
           v-model="sourceFieldId"
           :aria-label="panels.lowcodeBackendRelationSourceField"
-          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
         >
           <option
             v-for="field in fieldsForEntity(sourceEntityId)"
@@ -284,7 +284,7 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
           v-if="kind !== 'many-to-many'"
           v-model="targetFieldId"
           :aria-label="panels.lowcodeBackendRelationTargetField"
-          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
         >
           <option
             v-for="field in targetKeyFields(targetEntityId)"
@@ -295,7 +295,7 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
           </option>
         </select>
       </div>
-      <p class="mt-1 text-[9px] text-muted">
+      <p class="mt-1 text-[0.5625rem] text-muted">
         {{
           kind === 'many-to-many'
             ? panels.lowcodeBackendRelationManyNote
@@ -306,16 +306,16 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
         type="button"
         data-test-id="lowcode-backend-add-relation"
         :disabled="!sourceEntityId || !targetEntityId || builderAtCapacity()"
-        class="mt-1.5 rounded border border-border px-2 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+        class="mt-1.5 rounded border border-border px-2 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
         @click="createRelation"
       >
         {{
           editingRelationId ? panels.lowcodeBackendRelationSave : panels.lowcodeBackendRelationAdd
         }}
       </button>
-      <p v-if="operationError" class="mt-1 text-[10px] text-error">{{ operationError }}</p>
+      <p v-if="operationError" class="mt-1 text-[0.625rem] text-error">{{ operationError }}</p>
     </div>
-    <p v-if="application.dataModel.relations.length === 0" class="text-[10px] text-muted">
+    <p v-if="application.dataModel.relations.length === 0" class="text-[0.625rem] text-muted">
       {{ panels.lowcodeBackendNoRelations }}
     </p>
     <div
@@ -324,15 +324,15 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
       data-test-id="lowcode-backend-relation"
       class="flex items-center gap-1 rounded border border-border px-2 py-1.5"
     >
-      <span class="rounded bg-hover px-1 text-[9px] text-muted">{{ relation.kind }}</span
-      ><span class="min-w-0 flex-1 truncate text-[10px] text-surface"
+      <span class="rounded bg-hover px-1 text-[0.5625rem] text-muted">{{ relation.kind }}</span
+      ><span class="min-w-0 flex-1 truncate text-[0.625rem] text-surface"
         >{{ entityName(relation.sourceEntityId) }} → {{ entityName(relation.targetEntityId) }}</span
       ><select
         v-if="relation.kind !== 'many-to-many' && relationForeignKey(relation)"
         :value="relationForeignKey(relation)?.onDelete"
         data-test-id="lowcode-backend-relation-on-delete"
         aria-label="onDelete"
-        class="w-20 rounded border border-border bg-input px-1 py-0.5 text-[9px] text-surface"
+        class="w-20 rounded border border-border bg-input px-1 py-0.5 text-[0.5625rem] text-surface"
         @change="
           changeOnDelete(
             relation,
@@ -361,7 +361,7 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
         type="button"
         data-test-id="lowcode-backend-edit-relation"
         :aria-label="panels.lowcodeBackendRelationEdit"
-        class="rounded px-1 text-[9px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-1 text-[0.5625rem] text-muted hover:bg-hover hover:text-surface"
         @click="editRelation(relation)"
       >
         {{ panels.lowcodeBackendRelationEdit }}

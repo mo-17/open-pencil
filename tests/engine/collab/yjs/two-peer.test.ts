@@ -2,9 +2,25 @@ import { describe, expect, test } from 'bun:test'
 
 import * as Y from 'yjs'
 
+import { createYjsGraphSync, registerYjsObservers } from '@open-pencil/collab'
+import type { CollabEditor } from '@open-pencil/collab'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
-import { createYjsGraphSync, registerYjsObservers } from '@/app/collab/yjs-sync'
+function collabEditor(store: {
+  graph: CollabEditor['graph']
+  requestRender(): void
+}): CollabEditor {
+  return {
+    get graph() {
+      return store.graph
+    },
+    requestRender: () => store.requestRender(),
+    isReadOnly: () => false,
+    onEditorEvent: () => () => undefined,
+    refreshVariables: () => undefined,
+    refreshDocumentSettings: () => undefined
+  }
+}
 import type { EditorStore } from '@/app/editor/active-store'
 
 import { asDouble } from '#tests/helpers/doubles'
@@ -52,7 +68,7 @@ describe('collab two-peer lowcode sync (Phase 3 §4.1)', () => {
     const storeA = stub(graphA)
     let suppressA = false
     const syncA = createYjsGraphSync({
-      getStore: () => storeA,
+      getEditor: () => collabEditor(storeA),
       getYdoc: () => ydoc,
       getYnodes: () => ynodes,
       getYimages: () => yimages,
@@ -73,7 +89,7 @@ describe('collab two-peer lowcode sync (Phase 3 §4.1)', () => {
 
     let suppressB = false
     const syncB = createYjsGraphSync({
-      getStore: () => storeB,
+      getEditor: () => collabEditor(storeB),
       getYdoc: () => ydoc,
       getYnodes: () => ynodes,
       getYimages: () => yimages,
@@ -82,7 +98,7 @@ describe('collab two-peer lowcode sync (Phase 3 §4.1)', () => {
       }
     })
     registerYjsObservers({
-      store: storeB,
+      editor: collabEditor(storeB),
       ynodes,
       yimages,
       getSuppressYjsEvents: () => suppressB,

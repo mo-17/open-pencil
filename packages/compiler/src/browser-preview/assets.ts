@@ -180,7 +180,7 @@ function validOptionalBlock(bytes: Uint8Array, offset: number, length: number): 
 function validateImage(path: string, bytes: Uint8Array, mimeType: string): void {
   const inspected = inspectImageBytes(bytes)
   const dimensions = inspected.dimensions
-  let complete = false
+  let complete: boolean
   if (mimeType === 'image/png') complete = completePNG(bytes)
   else if (mimeType === 'image/jpeg') complete = completeJPEG(bytes)
   else complete = completeWebP(bytes)

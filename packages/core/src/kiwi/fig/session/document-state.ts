@@ -1,14 +1,16 @@
 import {
   createFigDocumentSession,
+  figCheckpointRecords,
   createFigRecordSession,
-  type FigSessionCheckpoint,
-  type FigArchiveLimits
+  type FigArchiveLimits,
+  type FigSessionCheckpoint
 } from '@open-pencil/fig'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
 import { cloneFigPayload } from '#core/kiwi/fig/copy'
-import { readerSessionOptions, type FigReaderDiagnostic } from '#core/kiwi/fig/session/options'
+import { figArchive } from '#core/kiwi/fig/session/archive/access'
+import { type FigReaderDiagnostic, readerSessionOptions } from '#core/kiwi/fig/session/options'
 
 /**
  * Per-graph reader state: the archive bytes, the live session or its checkpoint, and the
@@ -148,6 +150,23 @@ export function isReaderPagePending(graph: SceneGraph, pageId: string): boolean 
     : !checkpoint.loadedPageIds.includes(sourceId)
 }
 
+/**
+ * The page holding a layer of the file while that page has not loaded, so a layer named by its
+ * ID, as a link to it names it, is found by loading its page. A layer's ID is its record's GUID;
+ * the archive answers which page holds it, in the reader's worker when there is one.
+ */
+export async function pendingReaderPageOfNode(
+  graph: SceneGraph,
+  nodeId: string
+): Promise<string | null> {
+  const archive = figArchive(graph)
+  const checkpoint = readerCheckpoint(graph)
+  if (!archive || !checkpoint || states.get(graph)?.complete) return null
+  const [pageGuid] = await archive.recordPages([nodeId])
+  const pageId = pageGuid ? figCheckpointRecords(checkpoint).get(pageGuid) : undefined
+  return pageId && isReaderPagePending(graph, pageId) ? pageId : null
+}
+
 /** Where the reader stands: which records became which layers, and which pages it loaded. */
 export function readerCheckpoint(graph: SceneGraph): FigSessionCheckpoint | undefined {
   const state = states.get(graph)
@@ -226,7 +245,7 @@ export function populateReaderExport(source: SceneGraph, target: SceneGraph): bo
   const session = resumeReader(state, target, checkpoint)
   // Export must include internal content too, not just the dependency closure needed
   // for visible pages. Loading happens on the isolated target, never the live graph.
-  for (const page of session.pages) session.loadPage(page.id)
+  session.loadPages(session.pages.map((page) => page.id))
   return true
 }
 

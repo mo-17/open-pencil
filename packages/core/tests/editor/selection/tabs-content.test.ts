@@ -42,6 +42,7 @@ function setup(orientation: 'horizontal' | 'vertical' = 'horizontal', withRender
       height: 200
     })
     const child = editor.graph.createNode('RECTANGLE', panel.id, {
+      fills: [{ type: 'SOLID', color: { r: 1, g: 0, b: 0, a: 1 }, opacity: 1, visible: true }],
       x: 10,
       y: 10,
       width: 40,

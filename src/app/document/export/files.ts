@@ -1,6 +1,9 @@
+import { save } from '@tauri-apps/plugin-dialog'
+import { writeFile as tauriWrite } from '@tauri-apps/plugin-fs'
 import { type Zippable, zipSync } from 'fflate'
+import { extname } from 'pathe'
 
-import type { Editor, EditorState } from '@open-pencil/core'
+import { type Editor, type EditorState } from '@open-pencil/core'
 import type { FigmaExportImageOptions } from '@open-pencil/core/figma-api'
 import {
   type ExportRequest,
@@ -58,9 +61,8 @@ export function bundleExportFiles(files: ExportedFile[]): Uint8Array {
   for (const file of files) {
     let name = sanitizeZipEntryName(file.fileName)
     if (used.has(name)) {
-      const dot = name.lastIndexOf('.')
-      const stem = dot === -1 ? name : name.slice(0, dot)
-      const tail = dot === -1 ? '' : name.slice(dot)
+      const tail = extname(name)
+      const stem = name.slice(0, name.length - tail.length)
       let i = 2
       while (used.has(`${stem} (${i})${tail}`)) i++
       name = `${stem} (${i})${tail}`
@@ -114,9 +116,13 @@ export function createExportTargetActions(editor: Editor, state: EditorState, io
     pageId = state.currentPageId,
     motionOptions: Pick<
       FigmaExportImageOptions,
-      'bounds' | 'motionVisualStates' | 'generatedEffectTimeMs' | 'generatedEffectMode'
+      | 'useAbsoluteBounds'
+      | 'bounds'
+      | 'motionVisualStates'
+      | 'generatedEffectTimeMs'
+      | 'generatedEffectMode'
     > = {}
-  ): Promise<Uint8Array | null> {
+  ): Promise<Uint8Array<ArrayBuffer> | null> {
     const graph = editor.graph
     await editor.settleShaderFrames({
       nodeIds: nodeIds.length ? nodeIds : [pageId],
@@ -149,7 +155,6 @@ export function createExportTargetActions(editor: Editor, state: EditorState, io
 }
 
 export async function chooseTauriExportPath(fileName: string, format: string, ext: string) {
-  const { save } = await import('@tauri-apps/plugin-dialog')
   return save({
     defaultPath: fileName,
     filters: [{ name: format, extensions: [ext.slice(1)] }]
@@ -157,7 +162,6 @@ export async function chooseTauriExportPath(fileName: string, format: string, ex
 }
 
 export async function writeTauriExportFile(path: string, data: Uint8Array) {
-  const { writeFile: tauriWrite } = await import('@tauri-apps/plugin-fs')
   await tauriWrite(path, data)
 }
 

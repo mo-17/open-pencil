@@ -1,13 +1,17 @@
-import { SceneGraph } from '@open-pencil/scene-graph'
-import type { EnabledLibraryBinding, SceneNode } from '@open-pencil/scene-graph'
+import {
+  SceneGraph,
+  type DocumentKind,
+  type EnabledLibraryBinding,
+  type SceneNode
+} from '@open-pencil/scene-graph'
 import { cloneNodeProps } from '@open-pencil/scene-graph/copy'
 
 import { cloneFigPayload } from '#core/kiwi/fig/copy'
 import type { PortableSceneGraphData } from '#core/kiwi/fig/parse/portable-data'
 import {
-  snapshotReaderState,
+  type PortableReaderState,
   restoreReaderState,
-  type PortableReaderState
+  snapshotReaderState
 } from '#core/kiwi/fig/session/document-state'
 
 export interface SerializedSceneGraph extends PortableSceneGraphData {
@@ -16,6 +20,7 @@ export interface SerializedSceneGraph extends PortableSceneGraphData {
   figSchemaDeflated: Uint8Array | null
   figMessageObjectAnimations: unknown
   figReader?: PortableReaderState
+  documentKind: DocumentKind
   enabledLibraries?: Array<[string, EnabledLibraryBinding]>
 }
 
@@ -33,6 +38,7 @@ export function serializeSceneGraph(graph: SceneGraph): SerializedSceneGraph {
     figSchemaDeflated: graph.figSchemaDeflated,
     figMessageObjectAnimations: graph.figMessageObjectAnimations,
     documentColorSpace: graph.documentColorSpace,
+    documentKind: graph.documentKind,
     enabledLibraries: [...graph.enabledLibraries]
   }
 }
@@ -96,6 +102,7 @@ export function cloneSceneGraphForFigExport(graph: SceneGraph): SceneGraph {
   cloned.figSchemaDeflated = graph.figSchemaDeflated
   cloned.figMessageObjectAnimations = graph.figMessageObjectAnimations
   cloned.documentColorSpace = graph.documentColorSpace
+  cloned.documentKind = graph.documentKind
   cloned.enabledLibraries = new Map(graph.enabledLibraries)
 
   return cloned
@@ -128,6 +135,7 @@ export function deserializeSceneGraph(data: SerializedSceneGraph): SceneGraph {
   graph.figSchemaDeflated = data.figSchemaDeflated
   graph.figMessageObjectAnimations = data.figMessageObjectAnimations
   graph.documentColorSpace = data.documentColorSpace
+  graph.documentKind = data.documentKind
   graph.enabledLibraries = data.enabledLibraries ? new Map(data.enabledLibraries) : new Map()
 
   restoreReaderState(graph, data.figReader)

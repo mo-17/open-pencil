@@ -13,7 +13,6 @@ export {
   clearStorageLocalMirror,
   enqueueDeleteCanvas,
   enqueuePutCanvas,
-  enqueuePutThumb,
   kickSyncEngine,
   recoverStorageSyncJobs,
   resumeStorageSync

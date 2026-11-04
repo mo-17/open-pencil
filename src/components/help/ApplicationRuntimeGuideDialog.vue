@@ -97,14 +97,14 @@ function scrollToHeading(index: number): void {
         class="hidden w-60 shrink-0 overflow-y-auto border-r border-border bg-panel-secondary p-3 md:block"
         :aria-label="dialogs.applicationRuntimeGuideContents"
       >
-        <p class="mb-2 text-[10px] font-semibold tracking-wide text-muted uppercase">
+        <p class="mb-2 text-[0.625rem] font-semibold tracking-wide text-muted uppercase">
           {{ dialogs.applicationRuntimeGuideContents }}
         </p>
         <button
           v-for="(heading, index) in guideHeadings"
           :key="`${heading.depth}-${heading.title}`"
           type="button"
-          class="block w-full rounded py-1 pr-2 text-left text-[11px] leading-4 text-muted hover:bg-hover hover:text-surface"
+          class="block w-full rounded py-1 pr-2 text-left text-[0.6875rem] leading-4 text-muted hover:bg-hover hover:text-surface"
           :class="heading.depth === 3 ? 'pl-5' : 'pl-2 font-medium'"
           @click="scrollToHeading(index)"
         >

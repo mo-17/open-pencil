@@ -22,7 +22,7 @@ const toneClasses: Record<AppBadgeTone, string> = {
 
 const cls = computed(() =>
   twMerge(
-    'inline-flex shrink-0 items-center gap-1 rounded px-1 py-px text-[9px] font-medium leading-none',
+    'inline-flex shrink-0 items-center gap-1 rounded px-1 py-px text-4xs font-medium leading-none',
     toneClasses[tone],
     ui?.base
   )

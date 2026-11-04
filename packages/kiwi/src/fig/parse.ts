@@ -9,8 +9,8 @@ import {
   type KiwiRuntimeLimits,
   type RuntimeMessage
 } from '../schema-runtime'
-import type { FigmaObjectAnimationList, NodeChange } from './codec'
-import { decompressFigKiwiData } from './container'
+import { type FigmaObjectAnimationList, type NodeChange } from './codec'
+import { decompressFigKiwiData, figFileKind, type FigFileKind } from './container'
 import { extractFigPageManifest, type FigPageManifestEntry } from './page-manifest'
 import { isZstdCompressed } from './protocol'
 
@@ -47,6 +47,7 @@ interface FigKiwiPayload {
   schemaDeflated: Uint8Array
   dataRaw: Uint8Array
   version: number
+  kind: FigFileKind
 }
 
 export interface FigKiwiDecodeLimits extends KiwiRuntimeLimits {
@@ -301,8 +302,8 @@ export function parseFigKiwiContainer(
   data: Uint8Array,
   limits: FigKiwiDecodeLimits = {}
 ): FigKiwiPayload | null {
-  const header = new TextDecoder().decode(data.slice(0, 8))
-  if (header !== 'fig-kiwi') return null
+  const kind = figFileKind(data)
+  if (!kind) return null
 
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
   const version = view.getUint32(8, true)
@@ -346,7 +347,7 @@ export function parseFigKiwiContainer(
   if (maxDataBytes && dataRaw.byteLength > maxDataBytes) {
     throw new FigKiwiLimitError(`Decompressed fig-kiwi data exceeds the ${maxDataBytes} byte limit`)
   }
-  return { schemaDeflated: chunks[0], dataRaw, version }
+  return { schemaDeflated: chunks[0], dataRaw, version, kind }
 }
 
 function isRuntimeMessage(value: unknown): value is RuntimeMessage {
@@ -366,6 +367,8 @@ export interface FigKiwiDecodeResult {
   figKiwiVersion: number
   /** Deflated kiwi schema bytes from the original file (for roundtrip fidelity). */
   figSchemaDeflated: Uint8Array
+  /** A design file or a FigJam board, by the canvas's header. */
+  kind: FigFileKind
 }
 
 /** Decode one raw `fig-kiwi` canvas payload. Outer `.fig` archive handling lives in `@open-pencil/fig`. */
@@ -433,10 +436,9 @@ export function decodeFigKiwiCanvas(
   return {
     nodeChanges,
     blobs,
-    objectAnimations: isRuntimeMessage(message.objectAnimations)
-      ? (message.objectAnimations as FigmaObjectAnimationList)
-      : null,
+    objectAnimations: isRuntimeMessage(message.objectAnimations) ? message.objectAnimations : null,
     figKiwiVersion: payload.version,
-    figSchemaDeflated: payload.schemaDeflated
+    figSchemaDeflated: payload.schemaDeflated,
+    kind: payload.kind
   }
 }

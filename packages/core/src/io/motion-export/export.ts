@@ -466,7 +466,7 @@ function hasPrefix(bytes: Uint8Array, expected: readonly number[], offset = 0): 
 }
 
 function assertEncodedSignature(encoder: MotionAnimationEncoder, bytes: Uint8Array): void {
-  let valid = false
+  let valid: boolean
   if (encoder.format === 'gif') valid = hasPrefix(bytes, [0x47, 0x49, 0x46, 0x38])
   else if (encoder.format === 'webm') valid = hasPrefix(bytes, [0x1a, 0x45, 0xdf, 0xa3])
   else valid = bytes.length >= 12 && hasPrefix(bytes, [0x66, 0x74, 0x79, 0x70], 4)

@@ -14,10 +14,10 @@ describe('clipboard derived text export', () => {
     await initCodec()
 
     const font = expectDefined(
-      await fontManager.fetchBundledFont('/Inter-Regular.ttf'),
+      await fontManager.fetchBundledFont('/InterVariable.ttf'),
       'bundled Inter font'
     )
-    fontManager.markLoaded('Inter', 'Regular', font)
+    await fontManager.markLoaded('Inter', 'Regular', font)
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
@@ -81,10 +81,10 @@ describe('clipboard derived text export', () => {
     await initCodec()
 
     const font = expectDefined(
-      await fontManager.fetchBundledFont('/Inter-Bold.ttf'),
+      await fontManager.fetchBundledFont('/InterVariable.ttf'),
       'bundled Inter font'
     )
-    fontManager.markLoaded('Inter', 'Bold', font)
+    await fontManager.markLoaded('Inter', 'Bold', font)
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
@@ -151,7 +151,7 @@ describe('clipboard derived text export', () => {
     await initCodec()
 
     const font = await Bun.file('tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf').arrayBuffer()
-    fontManager.markLoaded('Clipboard Latin Only', 'Regular', font)
+    await fontManager.markLoaded('Clipboard Latin Only', 'Regular', font)
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
@@ -196,7 +196,7 @@ describe('clipboard derived text export', () => {
       await fontManager.fetchBundledFont('/Inter-SemiBold.ttf'),
       'bundled Inter font'
     )
-    fontManager.markLoaded('Inter', 'SemiBold', font)
+    await fontManager.markLoaded('Inter', 'SemiBold', font)
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]

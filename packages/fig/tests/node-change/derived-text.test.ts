@@ -164,6 +164,19 @@ describe('derived text writer', () => {
     expect(data.glyphs?.map((glyph) => glyph.advance)).toEqual([0.5, 0, 0])
   })
 
+  test('preserves the measured height of a saved single line without a raw source record', () => {
+    const node = textNode({
+      text: 'A',
+      derivedTextHeight: 18.153409524397404,
+      derivedTextGlyphs: [
+        { commandsBlob: new Uint8Array([0]), x: 0, y: 14, fontSize: 16, firstCharacter: 0 }
+      ]
+    })
+    const data = expectDefined(buildNodeDerivedTextData(node, context(null)), 'derived text')
+    expect(data.baselines?.[0].lineHeight).toBe(18.153409524397404)
+    expect(data.glyphs?.[0].position).toEqual({ x: 0, y: 14 })
+  })
+
   test('keeps list markers without characters, also for empty items', () => {
     const blob = new Uint8Array([0])
     const item = { listType: 'UNORDERED' as const, indentation: 1 }

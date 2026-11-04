@@ -119,11 +119,10 @@ describe('durable offline signer policy store', () => {
       entered = resolve
     })
 
-    const running = first.transaction(async (current) => {
+    const running = first.transaction(async () => {
       entered()
       await paused
       throw new Error('simulated signer failure')
-      return { policy: current, result: null }
     })
     await started
     await expect(

@@ -47,7 +47,7 @@ export function oneOf<const Values extends readonly string[]>(
   if (typeof value !== 'string' || !values.some((entry) => entry === value)) {
     return invalid(path, `expected one of ${values.join(', ')}`)
   }
-  return value as Values[number]
+  return value
 }
 
 export function identifier(value: unknown, path: string): string {

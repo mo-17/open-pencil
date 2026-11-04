@@ -2,6 +2,7 @@ import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import type { SkiaRenderer } from '#core/canvas/renderer'
@@ -35,7 +36,7 @@ export function drawDateRangeText(
     dateRangeNodeLanguage(host)
   )
   label.fontWeight = run.weight ?? 400
-  label.lineHeight = run.fontSize * DATE_RANGE_LAYOUT.lineHeight
+  label.lineHeight = pixelLength(run.fontSize * DATE_RANGE_LAYOUT.lineHeight)
   label.textAlignHorizontal = run.centered ? 'CENTER' : 'LEFT'
   label.maxLines = run.multiline ? null : 1
   label.textTruncation = run.multiline ? 'DISABLED' : 'ENDING'

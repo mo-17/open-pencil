@@ -63,7 +63,7 @@ watch(
   <div class="mt-2 border-t border-border pt-2">
     <button
       type="button"
-      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-left text-[10px] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
+      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-left text-[0.625rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
       data-test-id="motion-preset-json-toggle"
       :aria-expanded="open"
       @click="open = !open"
@@ -77,7 +77,7 @@ watch(
         v-model="importJSON"
         rows="4"
         :maxlength="USER_MOTION_PRESET_LIMITS.maxJsonBytes"
-        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[10px] text-surface outline-none focus:border-accent"
+        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[0.625rem] text-surface outline-none focus:border-accent"
         :placeholder="panels.motionPresetJsonPastePlaceholder"
         :aria-label="panels.motionPresetJsonLibraryAria"
         data-test-id="motion-preset-json-input"
@@ -100,7 +100,7 @@ watch(
         />
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+          class="rounded border border-border bg-input px-2 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
           data-test-id="motion-preset-import-json"
           :disabled="disabled || !importJSON.trim()"
           @click="submitImport"
@@ -109,7 +109,7 @@ watch(
         </button>
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+          class="rounded border border-border bg-input px-2 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
           data-test-id="motion-preset-export-json"
           :disabled="disabled"
           @click="emit('export')"
@@ -120,7 +120,7 @@ watch(
       <div class="grid grid-cols-2 gap-1.5">
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+          class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
           data-test-id="motion-preset-import-file"
           :disabled="disabled"
           @click="requestImportFile"
@@ -129,7 +129,7 @@ watch(
         </button>
         <button
           type="button"
-          class="rounded border border-border bg-input px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+          class="rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
           data-test-id="motion-preset-export-file"
           :disabled="disabled"
           @click="emit('export-file')"
@@ -142,7 +142,7 @@ watch(
         :value="exportJson"
         readonly
         rows="4"
-        class="w-full resize-y rounded border border-border bg-panel p-1.5 font-mono text-[10px] text-muted"
+        class="w-full resize-y rounded border border-border bg-panel p-1.5 font-mono text-[0.625rem] text-muted"
         :aria-label="panels.motionPresetExportedJsonAria"
         data-test-id="motion-preset-export-output"
       />

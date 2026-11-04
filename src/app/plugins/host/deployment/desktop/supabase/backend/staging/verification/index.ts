@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(complexity), eslint(max-lines), typescript-eslint(no-unnecessary-condition), typescript-eslint(no-unnecessary-boolean-literal-compare), typescript-eslint(prefer-optional-chain) -- This Host trust boundary intentionally revalidates runtime-shaped authority and keeps claim, evidence, settlement, replay, and transient credential cleanup together. */
+/* oxlint-disable complexity, max-lines, typescript-eslint/no-unnecessary-condition, typescript-eslint/no-unnecessary-boolean-literal-compare, typescript-eslint/prefer-optional-chain -- This Host trust boundary intentionally revalidates runtime-shaped authority and keeps claim, evidence, settlement, replay, and transient credential cleanup together. */
 import type { BackendReleaseProviderAuthorityV1 } from '@open-pencil/lowcode/backend'
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
@@ -321,7 +321,7 @@ function snapshotReview(
   }
 }
 
-// oxlint-disable-next-line eslint(complexity) -- The complete reviewed authority is deliberately checked in one predicate.
+// oxlint-disable-next-line complexity -- The complete reviewed authority is deliberately checked in one predicate.
 async function assertExpectedReview(
   reviewed: DesktopSupabaseBackendReviewResult,
   expected: Readonly<{

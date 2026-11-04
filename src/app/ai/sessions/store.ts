@@ -366,8 +366,7 @@ export function createAISessionStore(backend: AISessionStorageBackend): AISessio
         .map(parseStoredSession)
         .filter(
           (session): session is StoredACPSessionV1 =>
-            session !== null &&
-            session.documentScopeId === documentScopeId &&
+            session?.documentScopeId === documentScopeId &&
             !isExpired(session.updatedAt, currentTime)
         )
         .sort(

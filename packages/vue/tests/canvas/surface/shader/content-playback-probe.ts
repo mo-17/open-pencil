@@ -140,7 +140,7 @@ export function contentPlaybackProbe(
     observation: () => ({
       starts: stats.starts,
       supported: Boolean(contentShader(editor.graph, first.node)),
-      preview: state.play !== null,
+      preview: state.canvasView.id === 'play',
       bindings: graph.getNode(first.node.childIds[0] ?? '')?.bindings
     }),
     statuses: () => nodes.map(({ node, image }) => editor.getShaderFrameStatus(node.id, image)),

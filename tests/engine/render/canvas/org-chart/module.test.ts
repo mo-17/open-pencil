@@ -9,7 +9,10 @@ import {
   ORG_CHART_MODULE_DEFAULT_CONFIG,
   orgChartLayout
 } from '#core/plugins/org-chart'
-import { collectGraphFontRequirements, requiredNodeFontFaces } from '#core/text/requirements'
+import {
+  collectGraphFontRequirements,
+  requiredNodeFontFaces
+} from '#core/text/requirements/collect'
 
 import { expectModuleInstance } from '#tests/helpers/assert'
 

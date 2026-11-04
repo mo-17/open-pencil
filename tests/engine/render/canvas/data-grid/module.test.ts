@@ -87,7 +87,14 @@ function rendererWithFont() {
   }
   const renderer = createMockRenderer({
     zoom: 1,
-    labelFont: labelFont as never,
+    chromeFonts: {
+      text: null,
+      label: labelFont as never,
+      size: null,
+      value: null,
+      sectionTitle: null,
+      componentLabel: null
+    },
     fontsLoaded: true,
     fontProvider: {} as never,
     nodeFontReadiness: mock(() => 'ready' as const),

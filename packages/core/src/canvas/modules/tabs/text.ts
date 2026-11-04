@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import { resolveTabsModule } from '#core/plugins/tabs'
@@ -7,7 +8,7 @@ export function tabsHeaderTextNode(node: SceneNode, text: string, fontSize: numb
   return {
     ...moduleLabelTextNode(node, text, 10_000, fontSize, node.textLanguage ?? 'en'),
     fontWeight: 600,
-    lineHeight: fontSize * 1.3
+    lineHeight: pixelLength(fontSize * 1.3)
   }
 }
 
@@ -21,7 +22,7 @@ export function tabsBodyTextNode(
   return {
     ...moduleLabelTextNode(node, text, width, fontSize, node.textLanguage ?? 'en'),
     height,
-    lineHeight: fontSize * 1.6,
+    lineHeight: pixelLength(fontSize * 1.6),
     textTruncation: 'DISABLED',
     maxLines: null
   }

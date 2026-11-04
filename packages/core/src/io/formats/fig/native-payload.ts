@@ -1,6 +1,7 @@
 const NATIVE_FIG_BUILD_MAGIC = new TextEncoder().encode('OPFIGIPC')
 const NATIVE_FIG_BUILD_VERSION = 1
 const FIG_KIWI_VERSION_PRESENT = 1
+const BOARD_PRESENT = 2
 const FIXED_HEADER_BYTES = NATIVE_FIG_BUILD_MAGIC.byteLength + 8 * Uint32Array.BYTES_PER_ELEMENT
 const IMAGE_HEADER_BYTES = 2 * Uint32Array.BYTES_PER_ELEMENT
 const MAX_U32 = 0xffff_ffff
@@ -13,6 +14,7 @@ export interface NativeFigBuildPayload {
   images: readonly { name: string; data: Uint8Array }[]
   figKiwiVersion?: number
   compressionLevel?: number
+  board?: boolean
 }
 
 function assertU32(value: number, label: string): number {
@@ -84,7 +86,10 @@ export function encodeNativeFigBuildPayload(input: NativeFigBuildPayload): Uint8
   }
 
   writeU32(input.compressionLevel === undefined ? NATIVE_FIG_BUILD_VERSION : 2)
-  writeU32(input.figKiwiVersion === undefined ? 0 : FIG_KIWI_VERSION_PRESENT)
+  writeU32(
+    (input.figKiwiVersion === undefined ? 0 : FIG_KIWI_VERSION_PRESENT) |
+      (input.board ? BOARD_PRESENT : 0)
+  )
   writeU32(assertU32(input.figKiwiVersion ?? 0, 'figKiwiVersion'))
   writeU32(input.schemaDeflated.byteLength)
   writeU32(input.kiwiData.byteLength)

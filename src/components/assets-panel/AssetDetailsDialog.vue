@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
         <component :is="nodeIcon(asset.node)" class="size-4 shrink-0 text-component" />
         <div class="min-w-0">
           <DialogTitle :class="dialog.title" class="truncate">{{ asset.name }}</DialogTitle>
-          <DialogDescription class="mt-0.5 text-[11px] text-muted">
+          <DialogDescription class="mt-0.5 text-[0.6875rem] text-muted">
             {{ asset.node.type === 'COMPONENT_SET' ? panels.componentSet : panels.component }}
             <span v-if="asset.variantCount > 0"> · {{ asset.variantCount }} variants</span>
           </DialogDescription>
@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
       </DialogClose>
     </div>
 
-    <div class="grid min-h-0 grid-cols-[260px_1fr] gap-0">
+    <div class="grid min-h-0 grid-cols-[16.25rem_1fr] gap-0">
       <div class="border-r border-border p-4">
         <div
           data-test-id="asset-details-preview"
@@ -111,7 +111,7 @@ onBeforeUnmount(() => {
             data-test-id="asset-details-preview-image"
             :src="previewURL"
             :alt="`${asset.name} preview`"
-            class="max-h-[120px] max-w-[210px] object-contain"
+            class="max-h-[7.5rem] max-w-[13.125rem] object-contain"
           />
           <div v-else class="text-center">
             <icon-lucide-loader-2
@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
 
       <div class="min-w-0 p-4">
         <section v-if="asset.description" class="mb-4">
-          <h3 class="text-[11px] font-medium tracking-wider text-muted uppercase">
+          <h3 class="text-[0.6875rem] font-medium tracking-wider text-muted uppercase">
             {{ panels.description }}
           </h3>
           <p data-test-id="asset-details-description" class="mt-1 text-xs leading-5 text-surface">
@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
         </section>
 
         <section v-if="asset.sourceLibraryKey" class="mb-4">
-          <h3 class="text-[11px] font-medium tracking-wider text-muted uppercase">
+          <h3 class="text-[0.6875rem] font-medium tracking-wider text-muted uppercase">
             {{ panels.assetLibraryBadge }}
           </h3>
           <p data-test-id="asset-details-library" class="mt-1 break-all text-xs text-muted">
@@ -158,7 +158,7 @@ onBeforeUnmount(() => {
         </section>
 
         <section v-if="asset.docsURL" class="mb-4">
-          <h3 class="text-[11px] font-medium tracking-wider text-muted uppercase">
+          <h3 class="text-[0.6875rem] font-medium tracking-wider text-muted uppercase">
             {{ panels.documentation }}
           </h3>
           <AppButton
@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
         </section>
 
         <section v-if="asset.variants.length > 0">
-          <h3 class="text-[11px] font-medium tracking-wider text-muted uppercase">
+          <h3 class="text-[0.6875rem] font-medium tracking-wider text-muted uppercase">
             {{ panels.properties }}
           </h3>
           <div class="mt-2 flex flex-col gap-2">
@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
               class="rounded border border-border bg-input/40 px-2 py-1.5"
             >
               <div class="text-xs font-medium text-surface">{{ variant.name }}</div>
-              <div class="mt-1 text-[11px] text-muted">{{ variant.values.join(', ') }}</div>
+              <div class="mt-1 text-[0.6875rem] text-muted">{{ variant.values.join(', ') }}</div>
             </div>
           </div>
         </section>

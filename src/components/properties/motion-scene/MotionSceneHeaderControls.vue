@@ -11,12 +11,12 @@ const scene = useMotionSceneTimelineView()
   <div class="mb-2 flex items-center justify-between gap-2">
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
-        <span class="text-[11px] font-medium text-surface">
+        <span class="text-[0.6875rem] font-medium text-surface">
           {{ scene.panels.motionSceneTimeline }}
         </span>
-        <span class="rounded bg-input px-1 text-[9px] text-muted">{{ scene.ownerKind }}</span>
+        <span class="rounded bg-input px-1 text-[0.5625rem] text-muted">{{ scene.ownerKind }}</span>
       </div>
-      <p class="truncate text-[9px] text-muted">{{ scene.owner?.name }}</p>
+      <p class="truncate text-[0.5625rem] text-muted">{{ scene.owner?.name }}</p>
     </div>
     <div class="flex shrink-0 items-center gap-0.5">
       <IconButton
@@ -59,7 +59,7 @@ const scene = useMotionSceneTimelineView()
 
   <p
     v-if="!scene.hasAuthoredScene"
-    class="mb-2 rounded border border-border bg-input/50 px-2 py-1.5 text-[10px] leading-4 text-muted"
+    class="mb-2 rounded border border-border bg-input/50 px-2 py-1.5 text-[0.625rem] leading-4 text-muted"
   >
     {{ scene.panels.motionSceneEmptyHint }}
   </p>
@@ -73,7 +73,7 @@ const scene = useMotionSceneTimelineView()
       data-test-id="motion-scene-sequence"
       @update:model-value="scene.selectSequence"
     />
-    <span class="shrink-0 text-[9px] tabular-nums text-muted">
+    <span class="shrink-0 text-[0.5625rem] tabular-nums text-muted">
       {{ scene.currentSequence?.cues.length ?? 0 }} {{ scene.panels.motionSceneCueShort }}
     </span>
   </div>
@@ -87,7 +87,7 @@ const scene = useMotionSceneTimelineView()
       class="min-w-0 flex-1"
       data-test-id="motion-scene-available-track"
     />
-    <p v-else class="min-w-0 flex-1 truncate text-[9px] text-muted">
+    <p v-else class="min-w-0 flex-1 truncate text-[0.5625rem] text-muted">
       {{ scene.panels.motionSceneNoAvailableTracks }}
     </p>
     <IconButton

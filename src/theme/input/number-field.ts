@@ -4,14 +4,14 @@ const numberFieldTheme = {
   slots: {
     root: [
       panelFieldBase,
-      'group flex h-auto min-h-6 flex-1 flex-wrap cursor-ew-resize items-center text-[11px] tabular-nums data-[disabled]:cursor-auto data-[editing]:cursor-auto'
+      'group flex h-auto min-h-6 flex-1 flex-wrap cursor-ew-resize items-center text-2xs tabular-nums data-[disabled]:cursor-auto data-[editing]:cursor-auto'
     ],
     leading:
-      'flex shrink-0 items-center justify-center self-stretch px-[5px] text-muted select-none [&>*]:pointer-events-none',
+      'flex shrink-0 items-center justify-center self-stretch px-1.25 text-muted select-none [&>*]:pointer-events-none',
     field:
-      'min-w-0 flex-1 cursor-text border-none bg-transparent pr-1.5 font-[inherit] text-[11px] text-surface outline-none',
+      'min-w-0 flex-1 cursor-text border-none bg-transparent pr-1.5 font-[inherit] text-2xs text-surface outline-none',
     display:
-      'flex min-w-max flex-1 items-center overflow-hidden data-[bound]:min-w-0 text-[11px] select-none',
+      'flex min-w-max flex-1 items-center overflow-hidden data-[bound]:min-w-0 text-2xs select-none',
     mixed: 'flex-1 text-muted',
     value: 'min-w-max flex-1 whitespace-nowrap text-surface',
     trailing: 'ml-auto flex min-h-5 shrink-0 items-center self-stretch',

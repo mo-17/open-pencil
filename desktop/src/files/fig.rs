@@ -3,6 +3,7 @@ use std::{collections::HashSet, io::Write};
 const NATIVE_FIG_BUILD_MAGIC: &[u8; 8] = b"OPFIGIPC";
 const NATIVE_FIG_BUILD_VERSION: u32 = 1;
 const FIG_KIWI_VERSION_PRESENT: u32 = 1;
+const BOARD_PRESENT: u32 = 2;
 const DEFAULT_FIG_KIWI_VERSION: u32 = 101;
 
 struct ImageEntry<'a> {
@@ -18,6 +19,7 @@ struct FigBuildPayload<'a> {
     images: Vec<ImageEntry<'a>>,
     fig_kiwi_version: Option<u32>,
     compression_level: Option<i32>,
+    board: bool,
 }
 
 struct PayloadReader<'a> {
@@ -96,7 +98,7 @@ fn parse_build_payload(data: &[u8]) -> Result<FigBuildPayload<'_>, String> {
         ));
     }
     let flags = reader.u32("flags")?;
-    if flags & !FIG_KIWI_VERSION_PRESENT != 0 {
+    if flags & !(FIG_KIWI_VERSION_PRESENT | BOARD_PRESENT) != 0 {
         return Err(format!("Unsupported native .fig payload flags: {flags}"));
     }
     let raw_fig_kiwi_version = reader.u32("fig-kiwi version")?;
@@ -145,6 +147,7 @@ fn parse_build_payload(data: &[u8]) -> Result<FigBuildPayload<'_>, String> {
         meta_json,
         images,
         compression_level,
+        board: flags & BOARD_PRESENT != 0,
         fig_kiwi_version: (flags & FIG_KIWI_VERSION_PRESENT != 0).then_some(raw_fig_kiwi_version),
     })
 }
@@ -178,7 +181,8 @@ fn build_fig_file_bytes(payload: &[u8]) -> Result<Vec<u8>, String> {
         .and_then(|len| len.checked_add(zstd_data.len()))
         .ok_or_else(|| "Native .fig canvas size overflow".to_string())?;
     let mut fig_kiwi = Vec::with_capacity(fig_kiwi_len);
-    fig_kiwi.extend_from_slice(b"fig-kiwi");
+    // A FigJam board's `.jam` differs from a design's `.fig` only in this header.
+    fig_kiwi.extend_from_slice(if payload.board { b"fig-jam." } else { b"fig-kiwi" });
     fig_kiwi.extend_from_slice(&version.to_le_bytes());
     fig_kiwi.extend_from_slice(&schema_len.to_le_bytes());
     fig_kiwi.extend_from_slice(payload.schema_deflated);
@@ -331,10 +335,10 @@ mod tests {
         bad_magic[0] = b'X';
         assert!(parse_build_payload(&bad_magic).is_err());
         let mut bad_version = valid.clone();
-        bad_version[8..12].copy_from_slice(&2u32.to_le_bytes());
+        bad_version[8..12].copy_from_slice(&4u32.to_le_bytes());
         assert!(parse_build_payload(&bad_version).is_err());
         let mut bad_flags = valid.clone();
-        bad_flags[12..16].copy_from_slice(&2u32.to_le_bytes());
+        bad_flags[12..16].copy_from_slice(&4u32.to_le_bytes());
         assert!(parse_build_payload(&bad_flags).is_err());
         assert!(parse_build_payload(&valid[..valid.len() - 1]).is_err());
         let mut trailing = valid.clone();

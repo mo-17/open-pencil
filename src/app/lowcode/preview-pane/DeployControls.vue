@@ -355,18 +355,18 @@ onBeforeUnmount(() => {
 
         <details class="mb-2 rounded border border-border px-2 py-1.5">
           <summary class="cursor-pointer text-xs text-muted">Runtime overrides</summary>
-          <p class="mt-1 text-[10px] text-muted">
+          <p class="mt-1 text-[0.625rem] text-muted">
             Leave blank to use the design-time Supabase configuration.
           </p>
           <p
             v-if="designSupabaseConfig"
-            class="mt-1 truncate font-mono text-[10px] text-muted"
+            class="mt-1 truncate font-mono text-[0.625rem] text-muted"
             data-test-id="lowcode-deploy-runtime-fallback"
           >
             Fallback: {{ designSupabaseConfig.url }} ·
             {{ designSupabaseConfig.schema || 'public' }}
           </p>
-          <label class="mb-1 mt-2 block text-[11px] text-muted">Supabase URL</label>
+          <label class="mb-1 mt-2 block text-[0.6875rem] text-muted">Supabase URL</label>
           <input
             v-model="supabaseURL"
             type="url"
@@ -374,10 +374,10 @@ onBeforeUnmount(() => {
             placeholder="https://project.supabase.co"
             spellcheck="false"
             autocomplete="off"
-            class="mb-1.5 w-full rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface"
+            class="mb-1.5 w-full rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface"
             :disabled="status.kind === 'deploying'"
           />
-          <label class="mb-1 block text-[11px] text-muted">
+          <label class="mb-1 block text-[0.6875rem] text-muted">
             Publishable key (legacy anon accepted)
           </label>
           <input
@@ -387,10 +387,10 @@ onBeforeUnmount(() => {
             placeholder="sb_publishable_… or anon JWT"
             spellcheck="false"
             autocomplete="off"
-            class="mb-1.5 w-full rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface"
+            class="mb-1.5 w-full rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface"
             :disabled="status.kind === 'deploying'"
           />
-          <label class="mb-1 block text-[11px] text-muted">Database schema</label>
+          <label class="mb-1 block text-[0.6875rem] text-muted">Database schema</label>
           <input
             v-model="supabaseSchema"
             type="text"
@@ -398,14 +398,14 @@ onBeforeUnmount(() => {
             placeholder="public"
             spellcheck="false"
             autocomplete="off"
-            class="w-full rounded border border-border bg-input px-2 py-1 font-mono text-[11px] text-surface"
+            class="w-full rounded border border-border bg-input px-2 py-1 font-mono text-[0.6875rem] text-surface"
             :disabled="status.kind === 'deploying'"
           />
           <p
             v-if="runtimeError"
             role="alert"
             data-test-id="lowcode-deploy-runtime-error"
-            class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+            class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
           >
             {{ runtimeError }}
           </p>
@@ -475,7 +475,7 @@ onBeforeUnmount(() => {
 
         <p
           v-if="targetNotice"
-          class="mb-2 break-words text-[11px] text-muted"
+          class="mb-2 break-words text-[0.6875rem] text-muted"
           data-test-id="lowcode-deploy-target-preset"
         >
           {{ targetNotice }}
@@ -539,17 +539,17 @@ onBeforeUnmount(() => {
             (status.kind === 'done' || status.kind === 'frontend-deployed') &&
             status.result.serverDeployment
           "
-          class="mt-2 rounded border border-warning/40 bg-warning/10 px-2 py-1.5 text-[11px] text-muted"
+          class="mt-2 rounded border border-warning/40 bg-warning/10 px-2 py-1.5 text-[0.6875rem] text-muted"
           data-test-id="lowcode-deploy-server-manual"
         >
           <div class="font-medium text-surface">Manual server deployment required</div>
           <p class="mt-1 break-words">{{ status.result.serverDeployment.warning }}</p>
-          <p class="mt-1 break-all font-mono text-[10px]">
+          <p class="mt-1 break-all font-mono text-[0.625rem]">
             Artifact: {{ status.result.serverDeployment.artifactDirectory }}
           </p>
           <ol class="mt-1 list-decimal space-y-1 pl-4">
             <li v-for="command in status.result.serverDeployment.commands" :key="command">
-              <code class="select-all break-all text-[10px] text-surface">{{ command }}</code>
+              <code class="select-all break-all text-[0.625rem] text-surface">{{ command }}</code>
             </li>
           </ol>
         </div>
@@ -563,7 +563,7 @@ onBeforeUnmount(() => {
 
         <div
           v-if="runtimeAudit && runtimeAudit.issues.length > 0"
-          class="mt-2 rounded border border-border px-2 py-1 text-[11px] text-muted"
+          class="mt-2 rounded border border-border px-2 py-1 text-[0.6875rem] text-muted"
           data-test-id="lowcode-deploy-runtime-audit"
         >
           <div class="font-medium text-surface">Runtime preflight</div>
@@ -579,7 +579,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div v-if="history.length > 0" class="mt-3 border-t border-border pt-2">
-          <div class="mb-1 text-[11px] font-medium text-muted">Recent deploys</div>
+          <div class="mb-1 text-[0.6875rem] font-medium text-muted">Recent deploys</div>
           <ul
             class="flex max-h-32 flex-col gap-1 overflow-y-auto"
             data-test-id="lowcode-deploy-history"
@@ -587,7 +587,7 @@ onBeforeUnmount(() => {
             <li
               v-for="entry in history"
               :key="entry.id"
-              class="rounded border border-border px-2 py-1 text-[11px] text-muted"
+              class="rounded border border-border px-2 py-1 text-[0.6875rem] text-muted"
               data-test-id="lowcode-deploy-history-item"
             >
               <div class="flex items-center gap-1">

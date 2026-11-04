@@ -2,6 +2,7 @@ import type { Canvas } from 'canvaskit-wasm'
 
 import { DEFAULT_LOWCODE_TEXT_COLOR, normalizeLowcodeTextColor } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { lineHeightPixels } from '@open-pencil/scene-graph/text'
 
 import {
   clipControlContent,
@@ -62,7 +63,10 @@ export function renderCheckboxContent(
     }
     const textNode = checkboxTextNode(graph, node)
     if (!textNode) return
-    const rowHeight = Math.max(20, node.lineHeight ?? node.fontSize * 1.5)
+    const rowHeight = Math.max(
+      20,
+      lineHeightPixels(node.lineHeight, node.fontSize) ?? node.fontSize * 1.5
+    )
     const size = Math.min(16, box.width, rowHeight)
     const labelLeft = size + 8
     const horizontal = node.layoutMode === 'HORIZONTAL'

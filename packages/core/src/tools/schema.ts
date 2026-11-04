@@ -94,6 +94,7 @@ type ResolvedParams<P extends Record<string, ParamDef>> = {
 } & {
   [K in keyof P as P[K]['required'] extends true ? never : K]?: ResolvedType<P[K]>
 }
+import type { FigmaFontNameInput } from '#core/figma-api/fonts/names'
 
 export type ToolCapability =
   | 'document:read'
@@ -131,6 +132,12 @@ export interface ToolDef extends ToolMetadata {
   readonly changesDocument: boolean
   /** Derived from execution metadata, never declared independently by a tool. */
   readonly mutates: boolean
+  /**
+   * Loads the fonts the call's text edits need, as a Figma plugin loads them before it edits
+   * text; rejects when one cannot load. Every executor awaits it before `execute`, so a
+   * synchronous tool still edits in one step.
+   */
+  loadFonts: (figma: FigmaAPI, args: Record<string, unknown>) => Promise<void>
   execute: (figma: FigmaAPI, args: Record<string, unknown>, ctx?: ToolCtx) => unknown
 }
 
@@ -139,6 +146,10 @@ type ToolDefinitionMetadata = Omit<ToolMetadata, 'exposure' | 'capabilities' | '
 
 type NativeToolDefinition<P extends v.ObjectEntries, R> = ToolDefinitionMetadata & {
   input: v.ObjectSchema<P, undefined> | v.StrictObjectSchema<P, undefined>
+  fonts?: (
+    figma: FigmaAPI,
+    args: v.InferOutput<v.ObjectSchema<P, undefined> | v.StrictObjectSchema<P, undefined>>
+  ) => FigmaFontNameInput[]
   execution: ToolExecution & (R extends PromiseLike<unknown> ? { kind: 'async' } : unknown)
   execute: (
     figma: FigmaAPI,
@@ -147,6 +158,7 @@ type NativeToolDefinition<P extends v.ObjectEntries, R> = ToolDefinitionMetadata
   ) => R
 }
 type LegacyToolDefinition<P extends Record<string, ParamDef>> = {
+  fonts?: (figma: FigmaAPI, args: ResolvedParams<P>) => FigmaFontNameInput[]
   name: string
   description: string
   params: P
@@ -168,6 +180,9 @@ export function defineTool(
     | NativeToolDefinition<v.ObjectEntries, unknown>
     | LegacyToolDefinition<Record<string, ParamDef>>
 ): ToolDef {
+  const fonts = def.fonts as
+    | ((figma: FigmaAPI, args: Record<string, unknown>) => FigmaFontNameInput[])
+    | undefined
   const legacy = 'params' in def
   const input = legacy ? legacyToolInput(def.params) : def.input
   let mutation: ToolExecution['mutation'] = 'none'
@@ -189,6 +204,13 @@ export function defineTool(
     changesDocument,
     get mutates() {
       return execution.mutation !== 'none'
+    },
+    async loadFonts(figma, args) {
+      if (!fonts) return
+      // Wrong arguments are for `execute` to report.
+      const parsed = v.safeParse(input, args)
+      if (!parsed.success) return
+      for (const font of fonts(figma, parsed.output)) await figma.loadFontAsync(font)
     },
     execute: (figma, args, ctx) =>
       (def.execute as ToolDef['execute'])(figma, parseToolArgs(def.name, input, args), ctx)

@@ -36,9 +36,9 @@ function patch(value: Partial<BackendResourceDataSource>): void {
 
 <template>
   <div class="flex flex-col gap-1.5" data-property="backend-list-source">
-    <p class="text-[10px] text-muted">{{ panels.lowcodeBackendListFeedbackHint }}</p>
+    <p class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendListFeedbackHint }}</p>
     <BackendQueryBindings :query="source" :resource="resource" @update:query="patch" />
-    <label class="flex flex-col gap-1 text-[10px] text-muted"
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
       >{{ panels.lowcodeBackendPageSize }}
       <input
         :value="source.limit ?? ''"
@@ -55,7 +55,7 @@ function patch(value: Partial<BackendResourceDataSource>): void {
         "
       />
     </label>
-    <label class="flex flex-col gap-1 text-[10px] text-muted"
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
       >{{ panels.lowcodeBackendAfterExpression }}
       <input
         :value="source.afterExpr ?? ''"
@@ -64,7 +64,7 @@ function patch(value: Partial<BackendResourceDataSource>): void {
         @change="patch({ afterExpr: ($event.target as HTMLInputElement).value || undefined })"
       />
     </label>
-    <label class="flex flex-col gap-1 text-[10px] text-muted"
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
       >{{ panels.lowcodeBackendCursorState }}
       <select
         :value="source.nextCursorTarget ?? ''"
@@ -79,7 +79,7 @@ function patch(value: Partial<BackendResourceDataSource>): void {
         </option>
       </select>
     </label>
-    <label class="flex flex-col gap-1 text-[10px] text-muted"
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
       >{{ panels.lowcodeBackendErrorState }}
       <select
         :value="source.errorTarget ?? ''"

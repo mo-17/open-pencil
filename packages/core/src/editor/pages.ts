@@ -1,6 +1,4 @@
-import { limitAsync } from 'es-toolkit/promise'
-
-import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { instanceMainComponent } from '@open-pencil/scene-graph/instances'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
@@ -13,15 +11,20 @@ import {
   canUseFigPopulationWorker,
   createFigPopulationWorker
 } from '#core/kiwi/fig/population/client'
-import { isReaderPagePending, recoverReaderPage } from '#core/kiwi/fig/session/document-state'
+import {
+  isReaderPagePending,
+  pendingReaderPageOfNode,
+  recoverReaderPage
+} from '#core/kiwi/fig/session/document-state'
 import { computeAllLayouts, computeAllLayoutsAsync } from '#core/layout'
-import { fontManager } from '#core/text/fonts'
-import { collectGraphFontRequirements } from '#core/text/requirements'
-import { missingGraphFontScripts } from '#core/text/resolved-requirements'
+import { fontManager } from '#core/text/font/manager'
+import { prepareGraphFonts } from '#core/text/prepare'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
+import { missingGraphFontScripts } from '#core/text/requirements/resolved'
 
-import { createPageViewportStore } from './page-viewports'
 import { createPageLayouts } from './pages/layouts'
-import type { EditorContext, FontLoadProgress } from './types'
+import { createPageViewportStore } from './pages/viewports'
+import { type EditorContext, type FontLoadProgress } from './types'
 
 const PAGE_FONT_BACKGROUND_DELAY_MS = 32
 
@@ -444,62 +447,16 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     options: PreparePageOptions
   ): Promise<void> {
     const childIds = ctx.graph.getChildren(pageId).map((node) => node.id)
-    const toLoad = fontManager.collectFontKeys(ctx.graph, childIds)
-    const requirements = collectGraphFontRequirements(ctx.graph, childIds)
-    options.onProgress?.({
-      phase: 'resolving-fonts',
-      detail: pageName,
-      completed: 0,
-      total: toLoad.length
-    })
-    fontManager.blockNodesUntilFontsResolve(childIds)
     try {
-      let completedFaces = 0
-      const loadFace = limitAsync(async ([family, style]: [string, string]) => {
-        throwIfAborted(options.signal)
-        const result = await ctx.loadFont(family, style, requirements.characters, {
-          signal: options.signal
-        })
-        throwIfAborted(options.signal)
-        completedFaces++
-        options.onProgress?.({
-          phase: 'resolving-fonts',
-          detail: `${family} ${style}`,
-          completed: completedFaces,
-          total: toLoad.length
-        })
-        return result
-      }, MAX_CONCURRENT_FONT_LOADS)
-      const results = await Promise.all(toLoad.map(loadFace))
-      throwIfAborted(options.signal)
-      const requiredFallbacks = missingGraphFontScripts(requirements)
-      options.onProgress?.({
-        phase: 'resolving-fallbacks',
-        detail: pageName,
-        completed: 0,
-        total: requiredFallbacks.length
+      await prepareGraphFonts(ctx.graph, childIds, {
+        loadFont: ctx.loadFont,
+        hide: true,
+        signal: options.signal,
+        concurrency: MAX_CONCURRENT_FONT_LOADS,
+        label: pageName,
+        onProgress: options.onProgress
       })
-      const fallbacks = await fontManager.ensureFallbackPack(
-        requiredFallbacks,
-        requirements.characters,
-        { signal: options.signal }
-      )
-      throwIfAborted(options.signal)
-      options.onProgress?.({
-        phase: 'resolving-fallbacks',
-        detail: pageName,
-        completed: requiredFallbacks.length,
-        total: requiredFallbacks.length
-      })
-      const facesReady = results.every((result) => result !== null)
-      const fallbacksReady = requiredFallbacks.every(
-        (script) => (fallbacks[script]?.length ?? 0) > 0
-      )
-      if (facesReady && fallbacksReady) {
-        for (const node of requirements.nodes) if (node.type === 'TEXT') node.textPicture = null
-      }
     } finally {
-      fontManager.unblockNodes(childIds)
       for (const renderer of ctx.getRenderers()) renderer.invalidateAllPictures()
     }
   }
@@ -613,6 +570,13 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
    */
   async function loadPageNodes(pageId: string): Promise<void> {
     if (ctx.graph.getNode(pageId)?.type === 'CANVAS') await populatePage(pageId, null)
+  }
+
+  /** The page holding a layer not in the document yet because its page has not loaded. */
+  function pageHoldingNode(nodeId: string): Promise<string | null> {
+    return ctx.graph.getNode(nodeId)
+      ? Promise.resolve(null)
+      : pendingReaderPageOfNode(ctx.graph, nodeId)
   }
 
   async function prepareOffscreenPage(graph: SceneGraph, page: SceneNode): Promise<boolean> {
@@ -741,6 +705,7 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
 
   return {
     loadPageNodes,
+    pageHoldingNode,
     preparePageNodes,
     pageSwitchCount,
     preparePage,

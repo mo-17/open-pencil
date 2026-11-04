@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { tv } from 'tailwind-variants'
 import { computed } from 'vue'
 
 import { useAIMessages } from '@open-pencil/vue'
 
 import type { ACPContextUsageView } from '@/app/ai/agents/acp/context-usage'
-import { contextUsageTheme } from '@/theme/chat/context-usage'
+import { contextUsageTheme as contextUsageThemeSlots } from '@/theme/chat/context/usage'
+const contextUsageTheme = tv(contextUsageThemeSlots)
 
 const { usage } = defineProps<{ usage: ACPContextUsageView }>()
 const ai = useAIMessages()

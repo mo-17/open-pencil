@@ -1,24 +1,30 @@
 import { normalizeEndpoint, resolveS3Region } from './endpoint'
+
 export { normalizeEndpoint, resolveS3Region } from './endpoint'
 import { AwsClient } from 'aws4fetch'
 
+import {
+  CloudCORSError,
+  formatBrowserCORSHelpMessage,
+  isLikelyCORSOrNetworkError
+} from '@/app/integrations/storage/s3/cors'
 import { storageFetch } from '@/app/integrations/storage/s3/fetch'
 import {
-  S3_RANGE_CHUNK_BYTES,
   downloadS3ObjectByRange,
   parseS3ContentRange,
+  S3_RANGE_CHUNK_BYTES,
   type S3RangeRequest
 } from '@/app/integrations/storage/s3/range-download'
 import {
-  S3_RESPONSE_LIMITS,
   assertS3ListObjectsXML,
-  assertS3ListPagination
+  assertS3ListPagination,
+  S3_RESPONSE_LIMITS
 } from '@/app/integrations/storage/s3/response'
 import type { S3CompatibleConfig } from '@/app/integrations/storage/s3/types'
 import {
+  type ListedObject,
   parseListObjectsV2Page,
-  parseS3ErrorXML,
-  type ListedObject
+  parseS3ErrorXML
 } from '@/app/integrations/storage/s3/xml'
 import type { LibraryObjectWriteOptions } from '@/app/integrations/storage/types'
 
@@ -199,8 +205,6 @@ export async function s3Request(
     }
   } catch (error) {
     // Re-export as a typed error so UI can detect CORS/network blocks.
-    const { CloudCORSError, isLikelyCORSOrNetworkError, formatBrowserCORSHelpMessage } =
-      await import('@/app/integrations/storage/s3/cors')
     if (isLikelyCORSOrNetworkError(error)) {
       throw new CloudCORSError(formatBrowserCORSHelpMessage())
     }

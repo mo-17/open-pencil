@@ -14,8 +14,10 @@ export function createSupabaseCredentialWriter(
 ) {
   return async (value: string): Promise<boolean> => {
     let personalAccessToken = value
+    // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
     value = ''
     if (!personalAccessToken.trim() || (refuseWhileBusy && state.busy.value)) {
+      // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
       personalAccessToken = ''
       state.error.value = true
       return false
@@ -30,6 +32,7 @@ export function createSupabaseCredentialWriter(
       state.error.value = true
       return false
     } finally {
+      // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
       personalAccessToken = ''
       state.busy.value = false
     }

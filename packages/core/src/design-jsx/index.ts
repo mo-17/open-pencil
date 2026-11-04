@@ -79,7 +79,6 @@ export {
   designVar,
   isVariable,
   type DesignVariable,
-  type VarDef,
   createElement,
   buildComponent,
   createDesignJSXRenderer,
@@ -143,7 +142,13 @@ export {
   type ResponsiveStyleContext
 } from '@open-pencil/design-jsx'
 export { sceneNodeToJSX, selectionToJSX, type JSXFormat } from '#core/io/formats/jsx'
-export { designJSXRenderer, renderJSX, renderTree, renderTree as renderTreeNode } from './renderer'
+export {
+  designJSXRenderer,
+  renderJSX,
+  renderRoots,
+  renderTree,
+  renderTree as renderTreeNode
+} from './renderer'
 export {
   finishRenderPlacement,
   resolveRenderPlacement as resolveJSXPlacement,

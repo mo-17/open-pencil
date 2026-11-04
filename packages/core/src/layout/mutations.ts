@@ -36,7 +36,7 @@ export function createLayoutRunner(getGraph: () => SceneGraph) {
       ancestor = ancestor.parentId ? graph.getNode(ancestor.parentId) : undefined
     }
     const layoutRoot = node
-    graph.preserveSourceMetadataDuring(() => {
+    {
       computeAllLayouts(graph, layoutRoot.id)
 
       let parent = layoutRoot.parentId ? graph.getNode(layoutRoot.parentId) : undefined
@@ -50,7 +50,7 @@ export function createLayoutRunner(getGraph: () => SceneGraph) {
         }
         parent = parent.parentId ? graph.getNode(parent.parentId) : undefined
       }
-    })
+    }
   }
 
   function compactLayoutScope(impact: SceneMutationImpact): string[] {
@@ -75,7 +75,7 @@ export function createLayoutRunner(getGraph: () => SceneGraph) {
     const { result, impact } = await collectSceneMutation(graph, operation)
     await beforeLayout?.(result)
     if (!runLayoutForImpact(impact) && fallbackId) {
-      graph.preserveSourceMetadataDuring(() => computeAllLayouts(graph, fallbackId))
+      computeAllLayouts(graph, fallbackId)
     }
     return result
   }

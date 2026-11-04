@@ -47,7 +47,7 @@ const {
 
 describe('published core Worker URLs', () => {
   test('keeps Vite source URLs while rewriting published modules to emitted JavaScript', async () => {
-    expect(CORE_PUBLISHED_WORKER_URLS).toHaveLength(3)
+    expect(CORE_PUBLISHED_WORKER_URLS).toHaveLength(4)
 
     for (const target of CORE_PUBLISHED_WORKER_URLS) {
       const ownerPath = join(CORE_ROOT, target.ownerEntry)
@@ -59,7 +59,8 @@ describe('published core Worker URLs', () => {
 
       const published = rewritePublishedWorkerURL(ownerSource, ownerPath)
       expect(published).toContain(`new URL('${target.publishedSpecifier}', import.meta.url)`)
-      expect(published).not.toContain(target.sourceSpecifier)
+      if (target.sourceSpecifier !== target.publishedSpecifier)
+        expect(published).not.toContain(target.sourceSpecifier)
     }
   })
 

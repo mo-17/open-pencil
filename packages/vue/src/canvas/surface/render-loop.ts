@@ -240,7 +240,7 @@ export function createCanvasRenderLoop(
     if (!dirty && !versionChanged && !sceneChanged && !selectionChanged) return true
 
     dirty = false
-    let renderSucceeded = true
+    let renderSucceeded: boolean
     const renderStartedAt = activeFrame ? readNow() : 0
     try {
       renderSucceeded = renderNow() !== false

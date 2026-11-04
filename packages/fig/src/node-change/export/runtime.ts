@@ -6,6 +6,7 @@ import type {
 } from '@open-pencil/scene-graph'
 
 import type { ShapedText } from '../derived-text/build'
+import { standardStyleNamer, type StyleNamer } from '../font/style'
 import type { OutlineCommand } from '../path/commands'
 
 /**
@@ -65,9 +66,12 @@ export interface FigNodeChangeExportRuntime {
   getExportNodeType?(node: SceneNode, defaultType: string, graph: SceneGraph): string
   /** Supply an export-only child projection without mutating the source graph. */
   getExportChildren?(node: SceneNode, graph: SceneGraph): readonly SceneNode[]
+  /** The face name Figma uses at a weight and slant. */
+  fontStyleName?: StyleNamer
 }
 
 export const EMPTY_EXPORT_RUNTIME: FigNodeChangeExportRuntime = {
   shapeText: () => null,
-  textDecorations: () => []
+  textDecorations: () => [],
+  fontStyleName: standardStyleNamer
 }

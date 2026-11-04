@@ -1,7 +1,7 @@
 import { uniq } from 'es-toolkit'
 
 /* eslint-disable complexity, max-lines -- Source-ledger validation and emission reproduction keep one public trust boundary auditable. */
-/* oxlint-disable typescript-eslint(no-unnecessary-condition), typescript-eslint(no-unnecessary-boolean-literal-compare), typescript-eslint(no-redundant-type-constituents) -- Public compiler values and artifact maps remain runtime-untrusted despite their static contract types. */
+/* oxlint-disable typescript-eslint/no-unnecessary-condition, typescript-eslint/no-unnecessary-boolean-literal-compare, typescript-eslint/no-redundant-type-constituents -- Public compiler values and artifact maps remain runtime-untrusted despite their static contract types. */
 import {
   canonicalSourceMigrationLedgerBytes,
   containsBackendSecretLikeMaterial,
@@ -385,7 +385,7 @@ function parseSourceLedgerEntry(
   return freezeBackendValue({
     ...payload,
     entryDigest
-  }) as SupabaseInspectedSourceMigrationLedgerEntryV1
+  })
 }
 
 function parseSourceLedger(value: unknown): SupabaseInspectedSourceMigrationLedgerV1 {
@@ -453,7 +453,7 @@ function parseSourceLedger(value: unknown): SupabaseInspectedSourceMigrationLedg
     headDigest,
     createdAt,
     updatedAt
-  }) as SupabaseInspectedSourceMigrationLedgerV1
+  })
 }
 
 export function verifySupabaseInspectedSourceMigrationLedgerIntegrity(
@@ -1079,5 +1079,5 @@ export async function createSupabaseSourceMigrationBundle(
     files: [migration, sourceLedgerFile, promotionLedgerFile],
     ledger: promotionLedger,
     sourceLedger
-  }) as SupabaseSourceMigrationBundleV1
+  })
 }

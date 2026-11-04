@@ -194,7 +194,7 @@ for (const renderer of ['retained', 'tiled'] as const) {
       await stale.fill(module === 'slider' ? '35' : '4')
       const updatedValue = module === 'slider' ? 60 : 2
       await page.evaluate(async (value) => {
-        const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+        const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
 
         if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 

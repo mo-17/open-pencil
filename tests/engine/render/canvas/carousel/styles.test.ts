@@ -6,7 +6,7 @@ import {
   createCarouselModuleFrameOverrides,
   type CarouselModuleConfigV2
 } from '#core/plugins/carousel'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 
 import { asDouble } from '#tests/engine/render/canvas/helpers'
 import { expectModuleInstance, expectDefined } from '#tests/helpers/assert'

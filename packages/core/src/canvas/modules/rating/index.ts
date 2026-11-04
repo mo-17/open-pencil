@@ -1,6 +1,7 @@
 import type { Canvas, Path } from 'canvaskit-wasm'
 
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import {
@@ -45,7 +46,7 @@ function drawLabel(
   if (!renderer.fontProvider || !renderer.fontsLoaded || box.width <= 0) return
   const label = {
     ...moduleLabelTextNode(node, box.text, box.width, config.fontSize, node.textLanguage ?? 'en'),
-    lineHeight: config.fontSize * 1.4,
+    lineHeight: pixelLength(config.fontSize * 1.4),
     textAlignHorizontal: box.align ?? 'LEFT'
   }
   const readiness = renderer.nodeFontReadiness(label)

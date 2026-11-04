@@ -1,4 +1,8 @@
 import type { SceneGraph, SceneNode, Variable, VariableCollection } from '@open-pencil/scene-graph'
+import {
+  cloneInstanceOverrideState,
+  type InstanceOverrideState
+} from '@open-pencil/scene-graph/instances/overrides'
 
 import { PEN_MOTION_CONTRACT_FIELDS, type PenMotionContractField } from './metadata'
 import { isPlainPenRecord } from './record'
@@ -19,6 +23,7 @@ export interface PenSourceContext {
   documentFingerprint: string
   structureFingerprint: string
   textStyle: PenTextStyle
+  instanceOverrides: Map<string, InstanceOverrideState>
 }
 
 const PEN_SOURCE_CONTEXTS = new WeakMap<SceneGraph, PenSourceContext>()
@@ -129,6 +134,11 @@ export function registerPenSource(graph: SceneGraph, document: PenDocument, json
     childOrderByParent
   )
 
+  const instanceOverrides = new Map<string, InstanceOverrideState>()
+  for (const node of graph.getAllNodes()) {
+    instanceOverrides.set(node.id, cloneInstanceOverrideState(node.instanceOverrides))
+    node.source.editedFields = []
+  }
   PEN_SOURCE_CONTEXTS.set(graph, {
     document: structuredClone(document),
     pageId: page.id,
@@ -137,7 +147,8 @@ export function registerPenSource(graph: SceneGraph, document: PenDocument, json
     childOrderByParent,
     documentFingerprint: documentFingerprint(graph, page.id),
     structureFingerprint: structureFingerprint(graph),
-    textStyle: detectTextStyle(json)
+    textStyle: detectTextStyle(json),
+    instanceOverrides
   })
 }
 
@@ -217,20 +228,30 @@ function hasDerivedInstanceMotionOverride(node: SceneNode, mayWriteMotion: boole
   })
 }
 
-function hasDerivedInstanceMotionState(node: SceneNode, mayWriteDerivedOverride: boolean): boolean {
-  if (!mayWriteDerivedOverride || node.instanceOverrides.descendants.size > 0) return false
-  const fields = [...node.instanceOverrides.self]
-  return (
-    fields.length > 0 &&
-    fields.every(([field, value]) => {
+function hasDerivedInstanceMotionState(
+  graph: SceneGraph,
+  node: SceneNode,
+  context: PenSourceContext
+): boolean {
+  const scopes = [
+    [node.id, node.instanceOverrides.self],
+    ...node.instanceOverrides.descendants
+  ] as const
+  return scopes.every(([id, fields]) => {
+    const target = graph.getNode(id)
+    if (!target) return false
+    return [...fields].every(([field, value]) => {
+      const baseline = context.instanceOverrides.get(node.id)
+      const original = id === node.id ? baseline?.self : baseline?.descendants.get(id)
+      if (original?.has(field) && equalJSONValue(original.get(field), value)) return true
+      if (field === 'sourceComponentId') return id !== node.id && value === target.componentId
       if (!PEN_MOTION_CONTRACT_FIELDS.includes(field as PenMotionContractField)) return false
-      if (!node.source.editedFields.includes(field) || !Object.hasOwn(node.overrides, field))
+      const key = id === node.id ? field : `${id}:${field}`
+      if (!target.source.editedFields.includes(field) && !Object.hasOwn(node.overrides, key))
         return false
-      // SceneGraph's authored override state uses `true` as a presence marker. The
-      // legacy override payload above still proves that the value matches Motion.
-      return value === true || equalJSONValue(value, node[field as PenMotionContractField])
+      return value === true || equalJSONValue(value, target[field as PenMotionContractField])
     })
-  )
+  })
 }
 
 function assertSameStructure(graph: SceneGraph, context: PenSourceContext): void {
@@ -264,7 +285,7 @@ function assertOnlyMotionFieldsEdited(graph: SceneGraph, context: PenSourceConte
   for (const node of graph.getAllNodes()) {
     const mayWriteMotion = context.mappedEntityIds.has(node.id)
     const mayWriteDerivedOverride = hasDerivedInstanceMotionOverride(node, mayWriteMotion)
-    const mayWriteDerivedState = hasDerivedInstanceMotionState(node, mayWriteDerivedOverride)
+    const mayWriteDerivedState = hasDerivedInstanceMotionState(graph, node, context)
     const unsupported = node.source.editedFields.filter(
       (field) =>
         !(

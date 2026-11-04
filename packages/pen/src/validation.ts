@@ -23,6 +23,38 @@ function requirePenRecord(value: unknown, path: string): PenRecord {
   return value
 }
 
+function validatePenIdentity(
+  node: ReturnType<typeof requirePenRecord>,
+  path: string,
+  state: PenValidationState,
+  depth: number
+): void {
+  state.nodeCount += 1
+  if (state.limits && state.nodeCount > state.limits.maxNodes) {
+    throw new RangeError(
+      `Untrusted .pen document exceeds the authored nodes limit (${state.limits.maxNodes})`
+    )
+  }
+  if (state.limits && depth > state.limits.maxDepth) {
+    throw new RangeError(
+      `Untrusted .pen document exceeds the authored node depth limit (${state.limits.maxDepth})`
+    )
+  }
+  if (typeof node.id !== 'string' || node.id.length === 0) {
+    throw new TypeError(`Invalid .pen document: ${path}.id must be a non-empty string`)
+  }
+  if (node.id.includes('/')) {
+    throw new TypeError(`Invalid .pen document: ${path}.id must not contain "/"`)
+  }
+  if (state.seenIds.has(node.id)) {
+    throw new TypeError(`Invalid .pen document: duplicate node id "${node.id}"`)
+  }
+  state.seenIds.add(node.id)
+  if (typeof node.type !== 'string' || node.type.length === 0) {
+    throw new TypeError(`Invalid .pen document: ${path}.type must be a non-empty string`)
+  }
+}
+
 function validatePenNode(
   value: unknown,
   path: string,
@@ -31,32 +63,7 @@ function validatePenNode(
   depth = 1
 ): void {
   const node = requirePenRecord(value, path)
-  if (includeIdentity) {
-    state.nodeCount += 1
-    if (state.limits && state.nodeCount > state.limits.maxNodes) {
-      throw new RangeError(
-        `Untrusted .pen document exceeds the authored nodes limit (${state.limits.maxNodes})`
-      )
-    }
-    if (state.limits && depth > state.limits.maxDepth) {
-      throw new RangeError(
-        `Untrusted .pen document exceeds the authored node depth limit (${state.limits.maxDepth})`
-      )
-    }
-    if (typeof node.id !== 'string' || node.id.length === 0) {
-      throw new TypeError(`Invalid .pen document: ${path}.id must be a non-empty string`)
-    }
-    if (node.id.includes('/')) {
-      throw new TypeError(`Invalid .pen document: ${path}.id must not contain "/"`)
-    }
-    if (state.seenIds.has(node.id)) {
-      throw new TypeError(`Invalid .pen document: duplicate node id "${node.id}"`)
-    }
-    state.seenIds.add(node.id)
-    if (typeof node.type !== 'string' || node.type.length === 0) {
-      throw new TypeError(`Invalid .pen document: ${path}.type must be a non-empty string`)
-    }
-  }
+  if (includeIdentity) validatePenIdentity(node, path, state, depth)
 
   if (node.children !== undefined) {
     if (!Array.isArray(node.children)) {
@@ -77,7 +84,8 @@ function validatePenNode(
     for (const [descendantPath, override] of Object.entries(descendants)) {
       const overridePath = `${path}.descendants[${JSON.stringify(descendantPath)}]`
       const overrideRecord = requirePenRecord(override, overridePath)
-      const isReplacement = Object.hasOwn(overrideRecord, 'type')
+      const isReplacement =
+        Object.hasOwn(overrideRecord, 'type') && Object.hasOwn(overrideRecord, 'id')
       validatePenNode(overrideRecord, overridePath, state, isReplacement, depth + 1)
     }
   }

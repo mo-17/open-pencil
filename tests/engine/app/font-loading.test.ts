@@ -31,9 +31,9 @@ describe('app font loading', () => {
 
   test('ensureGraphFonts loads fallback packs when loaded primary font misses CJK glyphs', async () => {
     const interData = await Bun.file(
-      repoPath('packages/core/assets/Inter-Regular.ttf')
+      repoPath('packages/core/assets/InterVariable.ttf')
     ).arrayBuffer()
-    fontManager.markLoaded('Inter', 'Regular', interData)
+    await fontManager.markLoaded('Inter', 'Regular', interData)
 
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
@@ -79,7 +79,7 @@ describe('app font loading', () => {
     const originalLoadFont = fontManager.loadFont.bind(fontManager)
     let receivedSignal: AbortSignal | undefined
 
-    fontManager.blockNodesUntilFontsResolve([text.id])
+    fontManager.blockNodesUntilFontsResolve(graph, [text.id])
     fontManager.loadFont = async (_family, _style, _characters, options) => {
       const signal = options instanceof AbortSignal ? options : options?.signal
       receivedSignal = signal
@@ -100,16 +100,16 @@ describe('app font loading', () => {
       await Promise.resolve()
 
       expect(receivedSignal).toBe(controller.signal)
-      expect(fontManager.isNodeBlocked(frame.id)).toBe(false)
-      expect(fontManager.isNodeBlocked(text.id)).toBe(true)
+      expect(fontManager.isNodeBlocked(graph, frame.id)).toBe(false)
+      expect(fontManager.isNodeBlocked(graph, text.id)).toBe(true)
 
       controller.abort(new Error('AI drawing stopped'))
       await expect(pending).rejects.toThrow('AI drawing stopped')
-      expect(fontManager.isNodeBlocked(frame.id)).toBe(false)
-      expect(fontManager.isNodeBlocked(text.id)).toBe(true)
+      expect(fontManager.isNodeBlocked(graph, frame.id)).toBe(false)
+      expect(fontManager.isNodeBlocked(graph, text.id)).toBe(true)
     } finally {
       fontManager.loadFont = originalLoadFont
-      fontManager.unblockNodes([text.id])
+      fontManager.unblockNodes(graph, [text.id])
     }
   })
 
@@ -123,17 +123,17 @@ describe('app font loading', () => {
     })
     const originalLoadFont = fontManager.loadFont.bind(fontManager)
 
-    fontManager.blockNodesUntilFontsResolve([text.id])
+    fontManager.blockNodesUntilFontsResolve(graph, [text.id])
     fontManager.loadFont = async () => {
       throw new Error('font transport failed')
     }
 
     try {
       await expect(ensureGraphFonts(graph, [text.id])).rejects.toThrow('font transport failed')
-      expect(fontManager.isNodeBlocked(text.id)).toBe(true)
+      expect(fontManager.isNodeBlocked(graph, text.id)).toBe(true)
     } finally {
       fontManager.loadFont = originalLoadFont
-      fontManager.unblockNodes([text.id])
+      fontManager.unblockNodes(graph, [text.id])
     }
   })
 })

@@ -14,6 +14,7 @@ export interface HitTestOptions {
   /** Renderer-owned content can make an unpainted container pickable within its node bounds. */
   hasOwnContent?: (node: SceneNode) => boolean
 }
+import { hitsShape, isHitPaint, strokeReach } from './outline/hit'
 import type { SceneNode, NodeType } from './types'
 
 const CONTAINER_TYPES = new Set<NodeType>([
@@ -29,8 +30,9 @@ const CONTAINER_TYPES = new Set<NodeType>([
 ])
 const OPAQUE_CONTAINER_TYPES = new Set<NodeType>(['COMPONENT', 'INSTANCE'])
 
-function hasVisibleFillOrStroke(node: SceneNode): boolean {
-  return node.fills.some((f) => f.visible) || node.strokes.some((s) => s.visible)
+/** Whether a container's own paints show, so its empty area is drawn (see `isHitPaint`). */
+function showsPaint(node: SceneNode): boolean {
+  return node.fills.some(isHitPaint) || node.strokes.some(isHitPaint)
 }
 
 function isTopLevel(graph: SceneGraph, node: SceneNode): boolean {
@@ -149,83 +151,89 @@ function scopeIncludesPoint(
   return false
 }
 
-function selectedContainerChild(
-  container: SceneNode,
-  hit: SceneNode,
-  deep: boolean,
-  opaque: boolean
-): SceneNode {
-  if (opaque) return container
-  if (container.type === 'GROUP') return deep ? hit : container
-  return container.locked ? container : hit
+/**
+ * How a walk down the layers takes a click. `deep` reaches past containers to the deepest layer;
+ * `pad`, in canvas units, grows each leaf layer's box, as Figma takes a click a few screen pixels
+ * outside a shape; `instanceBodies` lets a deep walk take an instance's empty area whatever its
+ * fill, as a plain click does, where a ⌘-click counts only a fill that shows.
+ */
+interface HitWalk {
+  deep: boolean
+  pad: number
+  instanceBodies: boolean
+  options?: HitTestOptions
+  transformCache: Map<string, boolean>
 }
 
-function hitTestContainer(
+function walkOf(deep: boolean, pad = 0, instanceBodies = false, options?: HitTestOptions): HitWalk {
+  return { deep, pad, instanceBodies, options, transformCache: new Map() }
+}
+
+/** Whether a container's empty area under the point takes a click reaching past containers. */
+function takesEmptyArea(graph: SceneGraph, node: SceneNode, walk: HitWalk): boolean {
+  // Figma counts an empty area only where a paint shows, except a main component's, which always
+  // counts, and an instance's when the click is a plain one.
+  if (node.type === 'COMPONENT' || showsPaint(node) || ownsItsEmptyArea(graph, node)) return true
+  if (walk.options?.hasOwnContent?.(node)) return true
+  return walk.instanceBodies && node.type === 'INSTANCE'
+}
+
+function hitTestTransparentContainer(
   graph: SceneGraph,
   px: number,
   py: number,
   child: SceneNode,
-  childId: string,
-  deep: boolean,
-  transformCache: Map<string, boolean>,
-  pad: number,
-  opaque: boolean,
-  options?: HitTestOptions
+  walk: HitWalk
 ): SceneNode | null {
-  const group = !opaque && child.type === 'GROUP'
-  // Groups fit their layers, so a padded edge click may lie outside their own box.
-  if ((opaque || group) && !containsPoint(px, py, child, graph, transformCache, group ? pad : 0))
-    return null
-  const childHit = hitTestChildren(graph, px, py, childId, deep, transformCache, pad, options)
-  if (childHit) return selectedContainerChild(child, childHit, deep, opaque)
-  if (group) return containsPoint(px, py, child, graph, transformCache) ? child : null
+  if (child.type === 'GROUP') {
+    // A group fits its layers, so a padded click on one at its edge falls just outside it.
+    if (!containsPoint(px, py, child, graph, walk.transformCache, walk.pad)) return null
+    // A group has no area of its own, as in Figma: between its layers the click falls through to
+    // whatever lies under the group.
+    const childHit = hitTestChildren(graph, px, py, child.id, walk)
+    return childHit ? (walk.deep ? childHit : child) : null
+  }
+
+  const childHit = hitTestChildren(graph, px, py, child.id, walk)
+  if (childHit) {
+    if (child.locked) return child
+    return childHit
+  }
+
   if (
-    containsPoint(px, py, child, graph, transformCache) &&
-    (hasVisibleFillOrStroke(child) ||
-      (!opaque && ownsItsEmptyArea(graph, child)) ||
-      options?.hasOwnContent?.(child))
+    containsPoint(px, py, child, graph, walk.transformCache) &&
+    takesEmptyArea(graph, child, walk)
   )
     return child
   return null
 }
 
-/**
- * The topmost layer under the point among a container's children. `pad`, in canvas units, grows
- * each leaf layer's box, as Figma takes a click a few screen pixels outside a shape.
- */
+/** The topmost layer under the point among a container's children. */
 function hitTestChildren(
   graph: SceneGraph,
   px: number,
   py: number,
   parentId: string,
-  deep = false,
-  transformCache = new Map<string, boolean>(),
-  pad = 0,
-  options?: HitTestOptions
+  walk: HitWalk
 ): SceneNode | null {
   const parent = graph.nodes.get(parentId)
   if (!parent) return null
+  const { transformCache, pad, options } = walk
 
   if (!childrenContainPoint(graph, px, py, parent, transformCache, options)) return null
 
   for (let i = parent.childIds.length - 1; i >= 0; i--) {
-    const childId = parent.childIds[i]
-    const child = graph.nodes.get(childId)
+    const child = graph.nodes.get(parent.childIds[i])
     if (!child || child.internalOnly || !child.visible) continue
     if (options?.includeChild?.(parent, child) === false) continue
     if (CONTAINER_TYPES.has(child.type)) {
-      const hit = hitTestContainer(
-        graph,
-        px,
-        py,
-        child,
-        childId,
-        deep,
-        transformCache,
-        pad,
-        OPAQUE_CONTAINER_TYPES.has(child.type) && !deep,
-        options
-      )
+      if (OPAQUE_CONTAINER_TYPES.has(child.type) && !walk.deep) {
+        // A plain click takes an instance or component anywhere in its box, with a fill or
+        // without, as in Figma.
+        if (containsPoint(px, py, child, graph, transformCache)) return child
+        continue
+      }
+      const hit = hitTestTransparentContainer(graph, px, py, child, walk)
       if (hit) return hit
       continue
     }
@@ -234,7 +242,7 @@ function hitTestChildren(
       if (hitsConnectorLine(graph, child, px, py, pad)) return child
       continue
     }
-    if (containsPoint(px, py, child, graph, transformCache, pad)) return child
+    if (hitsLeaf(graph, px, py, child, transformCache, pad)) return child
   }
 
   return null
@@ -252,7 +260,25 @@ function hitTestInScope(
   const scope = scopeId ?? graph.rootId
   const transformCache = new Map<string, boolean>()
   if (options && !scopeIncludesPoint(graph, px, py, scope, transformCache, options)) return null
-  return hitTestChildren(graph, px, py, scope, deep, transformCache, pad, options)
+  return hitTestChildren(graph, px, py, scope, walkOf(deep, pad, false, options))
+}
+
+/**
+ * Whether a click lands on a leaf layer: on what its paints draw, as Figma tests shapes (see
+ * `hitsShape`), or on its box for layers without an outline to test, such as text.
+ */
+function hitsLeaf(
+  graph: SceneGraph,
+  px: number,
+  py: number,
+  node: SceneNode,
+  transformCache: Map<string, boolean>,
+  pad: number
+): boolean {
+  if (!containsPoint(px, py, node, graph, transformCache, pad + strokeReach(node))) return false
+  return (
+    hitsShape(graph, node, px, py, pad) ?? containsPoint(px, py, node, graph, transformCache, pad)
+  )
 }
 
 export function hitTest(
@@ -332,14 +358,22 @@ export function hitTestFrame(
 }
 /**
  * A container a click looks into by itself, as in Figma: a top-level frame (on the page or in a
- * section) or a section that holds layers, and a component set.
+ * section) or a section that holds layers, and a component set. On a FigJam board frames stay
+ * closed (`framesOpen` false): a click inside one selects the frame.
  */
-function opensByItself(graph: SceneGraph, node: SceneNode, options?: HitTestOptions): boolean {
+function opensByItself(
+  graph: SceneGraph,
+  node: SceneNode,
+  framesOpen = true,
+  options?: HitTestOptions
+): boolean {
   if (node.type === 'COMPONENT_SET') return true
   if (node.childIds.length === 0) return false
   if (node.type === 'SECTION') return true
   return (
-    node.type === 'FRAME' && (isTopLevel(graph, node) || options?.hasOwnContent?.(node) === true)
+    framesOpen &&
+    node.type === 'FRAME' &&
+    (isTopLevel(graph, node) || options?.hasOwnContent?.(node) === true)
   )
 }
 
@@ -353,6 +387,7 @@ function frameChildAt(
   container: SceneNode,
   px: number,
   py: number,
+  framesOpen = true,
   options?: HitTestOptions
 ): SceneNode | null {
   const transformCache = new Map<string, boolean>()
@@ -366,35 +401,48 @@ function frameChildAt(
       options?.hasOwnContent &&
       child.source.format !== 'fig' &&
       !isAutoLayoutMode(child.layoutMode) &&
-      !hasVisibleFillOrStroke(child) &&
+      !showsPaint(child) &&
       !options.hasOwnContent(child)
     )
       continue
     // A board, such as a top-level frame in a section, keeps its empty area as background.
-    if (opensByItself(graph, child, options) && !ownsItsEmptyArea(graph, child)) continue
+    if (opensByItself(graph, child, framesOpen, options) && !ownsItsEmptyArea(graph, child))
+      continue
     if (containsPoint(px, py, child, graph, transformCache)) return child
   }
   return null
 }
 
 /**
- * The containers the selection opens: every ancestor of a selected layer inside the scope, and a
- * selected container itself, so a click inside it selects the layer under the point, as in Figma.
- * A selected group or boolean stays closed: clicking inside it keeps it selected.
+ * The containers the selection opens: every ancestor of a selected layer inside the scope, so a
+ * click reaches the siblings of selected layers, and a selected container itself, so hover and a
+ * read-only click reach the layer under the point. A plain press inside a selected frame still
+ * drags the frame, as in Figma, which `pressesSelection` in the Vue input decides. A selected group
+ * or boolean stays closed: clicking inside it keeps it selected.
  */
 function openedBySelection(
   graph: SceneGraph,
   selectedIds: ReadonlySet<string>,
-  scopeId: string
+  scopeId: string,
+  framesOpen: boolean,
+  enteredId: string | null
 ): Set<string> {
   const ancestors = new Set<string>()
+  // An entered container is open whatever its kind, so a double-click into a board's frame
+  // reaches its layers; its ancestors open with it.
+  for (let id = enteredId; id && id !== scopeId && !ancestors.has(id);) {
+    ancestors.add(id)
+    id = graph.nodes.get(id)?.parentId ?? null
+  }
   for (const id of selectedIds) {
     const node = graph.nodes.get(id)
     if (
       node &&
       node.childIds.length > 0 &&
       node.type !== 'GROUP' &&
-      node.type !== 'BOOLEAN_OPERATION'
+      node.type !== 'BOOLEAN_OPERATION' &&
+      // A board's frame stays closed when selected: a click inside keeps it selected.
+      (framesOpen || node.type !== 'FRAME' || !isTopLevel(graph, node))
     )
       ancestors.add(id)
     let parentId = node?.parentId
@@ -422,21 +470,31 @@ function ownsSelectableContent(
  * by the selection is selected, so is a top-level frame with auto layout, and a plain top-level
  * frame or a section is not.
  */
+export interface SelectableHitOptions extends HitTestOptions {
+  /** Canvas units a leaf layer's box grows by, as Figma takes a click a few pixels outside. */
+  pad?: number
+  /** Whether top-level frames are looked into (a design) or selected whole (a board). */
+  framesOpen?: boolean
+  /** The container a double-click entered, open along with its ancestors. */
+  enteredId?: string | null
+}
+
 export function hitTestSelectable(
   graph: SceneGraph,
   px: number,
   py: number,
   scopeId: string,
   selectedIds: ReadonlySet<string>,
-  pad = 0,
-  options?: HitTestOptions
+  options: SelectableHitOptions = {}
 ): SceneNode | null {
-  const cache = new Map<string, boolean>()
-  if (options && !scopeIncludesPoint(graph, px, py, scopeId, cache, options)) return null
-  const deepest = hitTestChildren(graph, px, py, scopeId, true, cache, pad, options)
+  const { pad = 0, framesOpen = true, enteredId = null } = options
+  // A plain click: the walk takes an instance's empty area whatever its fill.
+  const walk = walkOf(true, pad, true, options)
+  if (!scopeIncludesPoint(graph, px, py, scopeId, walk.transformCache, options)) return null
+  const deepest = hitTestChildren(graph, px, py, scopeId, walk)
   if (!deepest) {
     const scope = graph.nodes.get(scopeId)
-    return scope ? frameChildAt(graph, scope, px, py, options) : null
+    return scope ? frameChildAt(graph, scope, px, py, framesOpen, options) : null
   }
 
   const chain: SceneNode[] = []
@@ -445,25 +503,25 @@ export function hitTestSelectable(
     node = node.parentId ? graph.nodes.get(node.parentId) : undefined
   }
 
-  const opened = openedBySelection(graph, selectedIds, scopeId)
+  const opened = openedBySelection(graph, selectedIds, scopeId, framesOpen, enteredId)
 
   for (const node of chain) {
     // A locked layer stands in for everything inside it.
     if (node.locked) return node
-    if (!opened.has(node.id) && !opensByItself(graph, node, options)) return node
+    if (!opened.has(node.id) && !opensByItself(graph, node, framesOpen, options)) return node
   }
   const last = chain.at(-1)
   if (!last) return null
-  const frame = frameChildAt(graph, last, px, py, options)
+  const frame = frameChildAt(graph, last, px, py, framesOpen, options)
   if (frame) return frame
   if (ownsSelectableContent(graph, last, options)) return last
-  return opened.has(last.id) && !opensByItself(graph, last, options) ? last : null
+  return opened.has(last.id) && !opensByItself(graph, last, framesOpen, options) ? last : null
 }
 
 /** Whether a click looks into this container rather than selecting it; see `hitTestSelectable`. */
-export function isOpenContainer(graph: SceneGraph, nodeId: string): boolean {
+export function isOpenContainer(graph: SceneGraph, nodeId: string, framesOpen = true): boolean {
   const node = graph.nodes.get(nodeId)
-  return node !== undefined && opensByItself(graph, node)
+  return node !== undefined && opensByItself(graph, node, framesOpen)
 }
 
 /**
@@ -476,7 +534,7 @@ export function hitTestOpenContainer(
   py: number,
   scopeId: string
 ): SceneNode | null {
-  const deepest = hitTestChildren(graph, px, py, scopeId, true)
+  const deepest = hitTestChildren(graph, px, py, scopeId, walkOf(true))
   for (let node: SceneNode | undefined = deepest ?? undefined; node && node.id !== scopeId;) {
     if (!opensByItself(graph, node) || ownsItsEmptyArea(graph, node)) return null
     node = node.parentId ? graph.nodes.get(node.parentId) : undefined

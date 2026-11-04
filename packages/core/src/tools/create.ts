@@ -9,6 +9,7 @@ export {
 export { fetchIconsTool, insertIcon, searchIconsTool } from './create/icons'
 export { createModule } from './create/module'
 export { render } from './create/render'
+export { importMermaid } from './create/mermaid'
 export { importSVG } from './create/svg'
 export { createVector } from './create/vector'
 export { createConnectorTool } from './create/connector'

@@ -212,11 +212,11 @@ watch(
     <div class="mb-2 flex items-start justify-between gap-3">
       <div>
         <h3 class="text-xs font-semibold text-surface">{{ dialogs.remoteMcpServers }}</h3>
-        <p class="text-[10px] text-muted">{{ dialogs.remoteMcpServersDescription }}</p>
+        <p class="text-[0.625rem] text-muted">{{ dialogs.remoteMcpServersDescription }}</p>
       </div>
       <button
         type="button"
-        class="flex shrink-0 items-center gap-1 rounded border border-border px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+        class="flex shrink-0 items-center gap-1 rounded border border-border px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
         :disabled="servers.length >= MAX_REMOTE_MCP_SERVERS || busy"
         data-test-id="settings-add-remote-mcp"
         @click="addServer"
@@ -227,7 +227,7 @@ watch(
     </div>
 
     <div
-      class="mb-3 rounded border border-warning/30 bg-warning/5 px-2.5 py-2 text-[10px] text-muted"
+      class="mb-3 rounded border border-warning/30 bg-warning/5 px-2.5 py-2 text-[0.625rem] text-muted"
     >
       <p>{{ dialogs.remoteMcpApprovalHint }}</p>
       <p class="mt-1">{{ dialogs.remoteMcpCorsHint }}</p>
@@ -241,13 +241,13 @@ watch(
       >
         <div class="flex items-center gap-2">
           <div class="min-w-0 flex-1">
-            <p class="truncate text-[11px] font-medium text-surface">{{ server.name }}</p>
-            <p class="truncate text-[9px] text-muted">{{ origin(server) }}</p>
+            <p class="truncate text-[0.6875rem] font-medium text-surface">{{ server.name }}</p>
+            <p class="truncate text-[0.5625rem] text-muted">{{ origin(server) }}</p>
           </div>
-          <span class="text-[9px] text-muted">{{ statusLabel(server) }}</span>
+          <span class="text-[0.5625rem] text-muted">{{ statusLabel(server) }}</span>
           <button
             type="button"
-            class="rounded px-1.5 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface"
+            class="rounded px-1.5 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
             :disabled="testResults[server.id]?.state === 'testing'"
             @click="testServer(server)"
           >
@@ -259,14 +259,14 @@ watch(
           </button>
           <button
             type="button"
-            class="rounded px-1.5 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface"
+            class="rounded px-1.5 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
             @click="editServer(server)"
           >
             {{ dialogs.remoteMcpEdit }}
           </button>
           <button
             type="button"
-            class="rounded px-1.5 py-1 text-[10px] text-error hover:bg-error/10"
+            class="rounded px-1.5 py-1 text-[0.625rem] text-error hover:bg-error/10"
             @click="pendingDeleteId = server.id"
           >
             {{ dialogs.remoteMcpDelete }}
@@ -274,7 +274,7 @@ watch(
         </div>
         <p
           v-if="testResults[server.id]?.message"
-          class="mt-1 text-[9px]"
+          class="mt-1 text-[0.5625rem]"
           :class="testResults[server.id]?.state === 'error' ? 'text-error' : 'text-success'"
           role="status"
         >
@@ -284,7 +284,7 @@ watch(
     </div>
     <p
       v-else
-      class="rounded border border-dashed border-border p-3 text-center text-[10px] text-muted"
+      class="rounded border border-dashed border-border p-3 text-center text-[0.625rem] text-muted"
     >
       {{ dialogs.remoteMcpEmpty }}
     </p>
@@ -320,24 +320,24 @@ watch(
         <button
           v-if="credentialSaved"
           type="button"
-          class="rounded px-2 text-[10px] text-muted hover:bg-hover hover:text-surface"
+          class="rounded px-2 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
           @click="clearToken"
         >
           {{ dialogs.clear }}
         </button>
       </div>
-      <p v-if="formError" class="text-[10px] text-error" role="alert">{{ formError }}</p>
+      <p v-if="formError" class="text-[0.625rem] text-error" role="alert">{{ formError }}</p>
       <div class="flex justify-end gap-2">
         <button
           type="button"
-          class="rounded px-2 py-1 text-[10px] text-muted hover:bg-hover"
+          class="rounded px-2 py-1 text-[0.625rem] text-muted hover:bg-hover"
           @click="closeForm"
         >
           {{ dialogs.cancel }}
         </button>
         <button
           type="submit"
-          class="rounded bg-accent px-2.5 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+          class="rounded bg-accent px-2.5 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
           :disabled="!canSave"
         >
           {{ dialogs.save }}
@@ -345,7 +345,7 @@ watch(
       </div>
     </form>
 
-    <p v-if="formError && !formOpen" class="mt-2 text-[10px] text-error" role="alert">
+    <p v-if="formError && !formOpen" class="mt-2 text-[0.625rem] text-error" role="alert">
       {{ formError }}
     </p>
   </section>

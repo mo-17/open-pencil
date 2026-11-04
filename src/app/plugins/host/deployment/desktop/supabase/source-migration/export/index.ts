@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(complexity), eslint(max-lines), typescript-eslint(no-unnecessary-condition), typescript-eslint(no-unnecessary-boolean-literal-compare) -- Runtime artifacts remain untrusted despite their static literal types; export validation and every save-boundary authority check stay fail closed. */
+/* oxlint-disable complexity, max-lines, typescript-eslint/no-unnecessary-condition, typescript-eslint/no-unnecessary-boolean-literal-compare -- Runtime artifacts remain untrusted despite their static literal types; export validation and every save-boundary authority check stay fail closed. */
 import {
   createSupabaseInspectedSourceMigrationLedger,
   verifySupabaseInspectedSourceMigrationLedgerIntegrity,
@@ -257,7 +257,7 @@ async function backendDocumentDigest(
   })
 }
 
-// oxlint-disable-next-line eslint(complexity) -- One auditable predicate binds the complete prior review to the trusted live build.
+// oxlint-disable-next-line complexity -- One auditable predicate binds the complete prior review to the trusted live build.
 async function assertExpectedReview(
   reviewed: DesktopSupabaseBackendReviewResult,
   expected: Readonly<{

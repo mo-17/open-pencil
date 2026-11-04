@@ -52,7 +52,7 @@ function onAutoRotate(event: Event): void {
 
 <template>
   <section class="mt-3 space-y-2 border-t border-border pt-3" data-test-id="motion-path-controls">
-    <label class="flex h-6 items-center gap-1.5 text-[10px] font-medium text-surface">
+    <label class="flex h-6 items-center gap-1.5 text-[0.625rem] font-medium text-surface">
       <input
         type="checkbox"
         class="size-3 accent-accent"
@@ -75,7 +75,7 @@ function onAutoRotate(event: Event): void {
           data-property="motion-v2-pathProgress"
           @commit="emit('updateProgress', $event)"
         />
-        <label class="flex h-6 items-center gap-1 text-[10px] text-muted">
+        <label class="flex h-6 items-center gap-1 text-[0.625rem] text-muted">
           <input
             type="checkbox"
             class="size-3 accent-accent"
@@ -91,11 +91,11 @@ function onAutoRotate(event: Event): void {
         <div
           v-for="(point, pointIndex) in polylinePath.points"
           :key="pointIndex"
-          class="grid grid-cols-[20px_1fr_1fr_auto] items-center gap-1"
+          class="grid grid-cols-[1.25rem_1fr_1fr_auto] items-center gap-1"
           data-slot="motion-path-point"
           :data-point-index="pointIndex"
         >
-          <span class="text-[9px] tabular-nums text-muted">{{ pointIndex + 1 }}</span>
+          <span class="text-[0.5625rem] tabular-nums text-muted">{{ pointIndex + 1 }}</span>
           <NumberField
             :model-value="point.x"
             :label="panels.motionPathPointX"
@@ -127,7 +127,7 @@ function onAutoRotate(event: Event): void {
       <button
         v-if="polylinePath"
         type="button"
-        class="h-7 w-full rounded border border-border bg-input px-2 text-[10px] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        class="h-7 w-full rounded border border-border bg-input px-2 text-[0.625rem] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="polylinePath.points.length >= MOTION_LIMITS.maxPathPoints"
         data-test-id="motion-path-add-point"
         @click="emit('addPoint')"
@@ -138,7 +138,7 @@ function onAutoRotate(event: Event): void {
       <button
         v-if="polylinePath && motionVersion !== 1"
         type="button"
-        class="h-7 w-full rounded border border-accent/50 bg-accent/10 px-2 text-[10px] text-accent hover:bg-accent/20"
+        class="h-7 w-full rounded border border-accent/50 bg-accent/10 px-2 text-[0.625rem] text-accent hover:bg-accent/20"
         data-test-id="motion-path-upgrade-cubic"
         @click="emit('upgradeCubic')"
         @keydown.stop
@@ -148,7 +148,7 @@ function onAutoRotate(event: Event): void {
       <div v-if="cubicPath" class="space-y-1.5" data-test-id="motion-path-segments">
         <button
           type="button"
-          class="h-7 w-full rounded border border-accent bg-accent/15 px-2 text-[10px] text-surface hover:bg-accent/25"
+          class="h-7 w-full rounded border border-accent bg-accent/15 px-2 text-[0.625rem] text-surface hover:bg-accent/25"
           :data-active="editorActive"
           data-test-id="motion-path-edit-canvas"
           @click="emit('toggleEditor')"
@@ -163,7 +163,7 @@ function onAutoRotate(event: Event): void {
           data-slot="motion-path-segment"
           :data-segment-index="segmentIndex"
         >
-          <span class="text-[9px] tabular-nums text-muted">
+          <span class="text-[0.5625rem] tabular-nums text-muted">
             {{ panels.motionPathSegment({ segment: segmentIndex + 1 }) }}
           </span>
           <IconButton
@@ -177,7 +177,7 @@ function onAutoRotate(event: Event): void {
         </div>
         <button
           type="button"
-          class="h-7 w-full rounded border border-border bg-input px-2 text-[10px] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+          class="h-7 w-full rounded border border-border bg-input px-2 text-[0.625rem] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="cubicPath.segments.length >= MOTION_LIMITS.maxPathSegments"
           data-test-id="motion-path-add-segment"
           @click="emit('addSegment')"

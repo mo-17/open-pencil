@@ -1,6 +1,7 @@
 import type { CloudFetch } from '#cloud/client/discovery'
 import {
   acceptedInvitationSchema,
+  aiTokenSchema,
   cloudSessionSchema,
   cloudUserProfileSchema,
   collaborationTicketSchema,
@@ -21,13 +22,14 @@ import {
   invitationPreviewSchema,
   resolvedDocumentShareSchema,
   type AcceptDocumentInvitationInput,
+  type AIToken,
   type CloudSession,
   type CloudUserProfile,
   type CollaborationTicket,
   type CreateInvitationContinuationInput,
   type InvitationContinuation,
   type CommitUploadRequest,
-  type CreateDocumentInput,
+  type CreateDocumentRequest,
   type CreateDocumentInvitationInput,
   type CreateDocumentShareInput,
   type CreateUploadInput,
@@ -135,6 +137,14 @@ export function createCloudAPIClient(baseURL: string, options: CloudRequestOptio
       if (response.status === 401) return null
       return v.parse(cloudSessionSchema, await responseBody(response, options.onDiagnostic))
     },
+    /** A short-lived token for the deployment's AI service, on the workspace's behalf. */
+    async requestAIToken(workspaceId: string): Promise<AIToken> {
+      return parseResponse(
+        client.ai.token.$post({ json: { workspaceId } }),
+        aiTokenSchema,
+        options.onDiagnostic
+      )
+    },
     async lookupUser(
       documentId: string,
       input: LookupCloudUserInput
@@ -182,12 +192,12 @@ export function createCloudAPIClient(baseURL: string, options: CloudRequestOptio
     },
     async createDocument(
       workspaceId: string,
-      input: CreateDocumentInput
+      input: CreateDocumentRequest
     ): Promise<DocumentSummary> {
       const response = await parseResponse(
         client.workspaces[':workspaceId'].documents.$post({
           param: { workspaceId },
-          json: input
+          json: { ...input, kind: input.kind ?? 'design' }
         }),
         documentResponseSchema,
         options.onDiagnostic

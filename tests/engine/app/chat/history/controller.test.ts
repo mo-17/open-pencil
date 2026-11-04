@@ -30,6 +30,7 @@ test('adopting recovery in the same editor loads its selection instead of moving
   const history = createConversationHistory(
     {
       getEditor: () => active,
+      resumingAgent: () => null,
       ensureChat: async () => null,
       profileId: () => null,
       resetChat: async () => undefined,
@@ -70,6 +71,7 @@ function fixture(initialEditor: ChatDocumentEditor = editor()) {
   const history = createConversationHistory(
     {
       getEditor: () => activeEditor,
+      resumingAgent: () => null,
       ensureChat: async () => chat,
       resetChat: async () => {
         resets++
@@ -161,6 +163,7 @@ test('a pending transport is rejected when the active document changes', async (
   const history = createConversationHistory(
     {
       getEditor: () => activeEditor,
+      resumingAgent: () => null,
       ensureChat: () => {
         started.resolve(undefined)
         return pending.promise
@@ -193,6 +196,7 @@ test('changing a saved document identity never moves the previous document trans
   const history = createConversationHistory(
     {
       getEditor: () => active,
+      resumingAgent: () => null,
       ensureChat: async () => null,
       profileId: () => null,
       resetChat: async () => undefined,
@@ -224,6 +228,7 @@ test('switching cloud account with an identical document ID keeps histories isol
   const history = createConversationHistory(
     {
       getEditor: () => active,
+      resumingAgent: () => null,
       ensureChat: async () => null,
       profileId: () => null,
       resetChat: async () => undefined,
@@ -262,6 +267,7 @@ test('suspending a live conversation serializes final save and reset before same
   const history = createConversationHistory(
     {
       getEditor: () => activeEditor,
+      resumingAgent: () => null,
       ensureChat: async () => live,
       profileId: () => null,
       backend: () => 'direct',

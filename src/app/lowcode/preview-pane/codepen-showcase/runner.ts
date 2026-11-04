@@ -1,3 +1,5 @@
+import * as nativePluginShellModule from '@tauri-apps/plugin-shell'
+
 import { asCLIOutputError } from '../cli-output'
 
 const CODEPEN_SIDECAR = 'binaries/openpencil-codepen-sidecar'
@@ -39,7 +41,7 @@ export function createCodePenSidecarCommand(factory: CodePenSidecarCommandFactor
 
 const DEFAULT_DEPENDENCIES: CodePenRunnerDependencies = Object.freeze({
   async createCommand() {
-    const { Command } = await import('@tauri-apps/plugin-shell')
+    const { Command } = nativePluginShellModule
     return createCodePenSidecarCommand(Command)
   },
   timeoutMs: DEFAULT_TIMEOUT_MS,

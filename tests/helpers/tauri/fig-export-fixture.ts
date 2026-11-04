@@ -4,6 +4,9 @@ import { installTauriMockWindow } from './mocks'
 
 installTauriMockWindow()
 
+const { installNativeFigArchives } = await import('@/app/document/io/native-fig')
+installNativeFigArchives()
+
 class PayloadReader {
   private offset = 0
   private readonly view: DataView

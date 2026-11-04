@@ -1,15 +1,16 @@
 import { promiseTimeout } from '@vueuse/core'
 import { computed, shallowRef, triggerRef } from 'vue'
 
+import { createDocumentGraph } from '@open-pencil/core'
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import {
-  findFigThumbnailPageId,
+  figThumbnailPageId,
   populateFigPage,
   readFigSource
 } from '@open-pencil/core/io/formats/fig'
-import { renderThumbnail } from '@open-pencil/core/io/formats/raster'
 import { computeAllLayouts } from '@open-pencil/core/layout'
-import type { SceneGraph } from '@open-pencil/scene-graph'
+import { prepareGraphFonts } from '@open-pencil/core/text'
+import { type DocumentKind, type SceneGraph } from '@open-pencil/scene-graph'
 
 import { setOpenPencilStore } from '@/app/browser-bridge'
 import { describeDiagnosticError, recordStorageFailure } from '@/app/diagnostics'
@@ -19,17 +20,22 @@ import { requestDocumentClose } from '@/app/document/close/prompt'
 import { documentAssetReader } from '@/app/document/io/assets'
 import { readFigDocument, showFigPageManifest } from '@/app/document/io/fig'
 import { applyImportedDocument } from '@/app/document/io/imported-document'
+import { isFigArchiveName } from '@/app/document/io/names'
 import type { DocumentSourceIdentity } from '@/app/document/io/types'
 import { getRecoveryStore, type RecoverySnapshotMeta } from '@/app/document/recovery'
+import { recoverySessionId } from '@/app/document/recovery/session'
 import { setActiveEditorStore } from '@/app/editor/active-store'
-import type {
-  EditorPreparationHandle as DocumentLoadSession,
-  EditorPreparationKind
+import { loadFont } from '@/app/editor/fonts'
+import { appIcons } from '@/app/editor/icons/provider'
+import {
+  type EditorPreparationHandle as DocumentLoadSession,
+  type EditorPreparationKind
 } from '@/app/editor/preparation/types'
 import { createEditorStore, type EditorStore } from '@/app/editor/session'
 import { notificationMessages } from '@/app/i18n/notifications'
 import {
   activeStorageProviderID,
+  createActiveStorageAdapter,
   openStorageAdapter,
   readActiveStorageProfileID,
   resolveStorageDocumentBinding,
@@ -39,16 +45,18 @@ import {
   type StorageDocumentBindingInput,
   storageDocumentKey,
   type StorageLocation,
-  createActiveStorageAdapter,
   storageProfileId,
   type StorageTransferOptions
 } from '@/app/integrations/storage'
 import {
-  cacheRecentFileThumbnail,
+  cacheRecentFileCover,
   loadCachedRecentFileThumbnail,
+  rememberDocumentView,
+  rememberedDocumentView,
   rememberRecentStorageDocument
 } from '@/app/recent-files'
 import { createDeferred } from '@/app/runtime/deferred'
+import { resolvedAppTheme } from '@/app/shell/theme'
 import { toast } from '@/app/shell/ui'
 import { assertCloudStorageDurability } from '@/app/storage/durability'
 import { getLocalCanvasStore } from '@/app/storage/local-store'
@@ -63,7 +71,11 @@ import {
 import { findTabByFileIdentity } from '@/app/tabs/open/identity'
 import { readCachedStorageDocument } from '@/app/tabs/open/storage'
 
-export type TabKind = 'home' | 'document'
+/**
+ * Home, pinned first; a New file tab, which offers what to create and the recent files, as
+ * Figma's ⌘T and + do, and becomes the document picked there; or a document.
+ */
+export type TabKind = 'home' | 'new-file' | 'document'
 
 export interface Tab {
   id: string
@@ -73,7 +85,6 @@ export interface Tab {
 
 const io = new IORegistry(BUILTIN_IO_FORMATS)
 const fileOpenCoordinator = createFileOpenCoordinator()
-const RECENT_FILE_THUMBNAIL_SIZE = 512
 const coverThumbnailListeners = new WeakMap<EditorStore, () => void>()
 const openingPreviousTabIds = new WeakMap<EditorStore, string>()
 const openingStorageBindings = new WeakMap<
@@ -93,12 +104,20 @@ const activeTabId = shallowRef('')
 
 export const activeTab = computed(() => tabsRef.value.find((t) => t.id === activeTabId.value))
 
+/** Whether the tab in front holds a document: Home and a New file tab have none to save. */
+export function showsDocument(): boolean {
+  return activeTab.value?.kind === 'document'
+}
+
 export const allTabs = computed(() =>
   tabsRef.value.map((t) => ({
     id: t.id,
     name: t.store.state.documentName,
     isHome: t.kind === 'home',
+    isNewFile: t.kind === 'new-file',
     isDirty: t.kind === 'document' && t.store.hasUnsavedChanges(),
+    // What kind of file the tab holds, for its icon, as Home marks its files.
+    fileKind: t.kind === 'document' ? t.store.state.documentKind : undefined,
     isPreparing: t.store.state.preparation !== null,
     preparationProgress: t.store.state.preparation?.progress ?? null,
     isActive: t.id === activeTabId.value
@@ -135,35 +154,64 @@ export function createTab(store?: EditorStore, initialGraph?: SceneGraph): Tab {
   return tab
 }
 
-export function createHomeTab(): Tab {
-  const tab: Tab = { id: generateTabId(), store: createEditorStore(), kind: 'home' }
+/**
+ * Opens an empty document of this kind: a design or a board. Picked in a New file tab, it takes
+ * that tab's place; otherwise it gets a tab of its own.
+ */
+export function createDocumentTab(kind: DocumentKind): Tab {
+  const picker = activeTab.value?.kind === 'new-file' ? activeTab.value : undefined
+  const tab = createTab(undefined, createDocumentGraph(kind, resolvedAppTheme.value))
+  if (picker) {
+    const rest = tabsRef.value.filter((entry) => entry !== tab)
+    tabsRef.value = rest.map((entry) => (entry === picker ? tab : entry))
+    disposeTabStore(picker.store)
+  }
+  return tab
+}
+
+/** Opens a New file tab, as Figma's + and ⌘T do. */
+export function openNewFileTab(): Tab {
+  const tab: Tab = { id: generateTabId(), store: createEditorStore(), kind: 'new-file' }
   tabsRef.value = [...tabsRef.value, tab]
   activateTab(tab)
   return tab
 }
 
-export function leaveHome(tabId: string): void {
-  const tabIndex = tabsRef.value.findIndex((candidate) => candidate.id === tabId)
-  if (tabIndex === -1) return
-  const tab = tabsRef.value[tabIndex]
-  if (tab.kind !== 'home') return
-  tabsRef.value = tabsRef.value.with(tabIndex, { ...tab, kind: 'document' })
-}
-
-export function createDocumentInCurrentTab(): Tab {
-  const current = activeTab.value
-  if (current?.kind !== 'home') return createTab()
-  leaveHome(current.id)
-  return getTabById(current.id) ?? current
+/**
+ * Shows Home, the one tab pinned first that never closes and never turns into a design, as in
+ * Figma's desktop app; it is made the first time it is asked for.
+ */
+export function createHomeTab(): Tab {
+  const existing = tabsRef.value.find((tab) => tab.kind === 'home')
+  if (existing) {
+    activateTab(existing)
+    return existing
+  }
+  const tab: Tab = { id: generateTabId(), store: createEditorStore(), kind: 'home' }
+  tabsRef.value = [tab, ...tabsRef.value]
+  activateTab(tab)
+  return tab
 }
 
 export function showNewTab(): void {
-  const homeTab = tabsRef.value.find((tab) => tab.kind === 'home')
-  if (homeTab) {
-    switchTab(homeTab.id)
-    return
-  }
   createHomeTab()
+}
+
+/** `tabs` with Home first: as they are when it is, with their Home moved there, or `home()` added. */
+export function withHomePinned(tabs: readonly Tab[], home: () => Tab): readonly Tab[] {
+  if (tabs[0]?.kind === 'home') return tabs
+  const existing = tabs.find((tab) => tab.kind === 'home')
+  return existing ? [existing, ...tabs.filter((tab) => tab !== existing)] : [home(), ...tabs]
+}
+
+/** Pins Home first when it is missing, leaving the tab in front where it is. */
+export function ensureHomeTab(): void {
+  const pinned = withHomePinned(tabsRef.value, () => ({
+    id: generateTabId(),
+    store: createEditorStore(),
+    kind: 'home'
+  }))
+  if (pinned !== tabsRef.value) tabsRef.value = [...pinned]
 }
 
 function activateTab(tab: Tab) {
@@ -186,6 +234,24 @@ export function switchTab(tabId: string): boolean {
 }
 
 /**
+ * Activates the tab `step` places from the one in front, wrapping around the ends, as Figma's
+ * ⌃Tab and ⌃⇧Tab do; Home counts, so the tab after the last is Home.
+ */
+export function switchAdjacentTab(step: 1 | -1): void {
+  const tabs = tabsRef.value
+  if (tabs.length < 2) return
+  const index = tabs.findIndex((tab) => tab.id === activeTabId.value)
+  activateTab(tabs[(index + step + tabs.length) % tabs.length])
+}
+
+function disposeTabStore(store: EditorStore): void {
+  coverThumbnailListeners.get(store)?.()
+  coverThumbnailListeners.delete(store)
+  store.preparationController.dispose()
+  store.dispose()
+}
+
+/**
  * Close a tab, asking whether to save unsaved changes. Pass `unsaved` to decide without
  * asking, as automation must: nobody may be there to answer.
  */
@@ -194,7 +260,11 @@ export async function closeTab(tabId: string, unsaved?: 'save' | 'discard'): Pro
   if (idx === -1) return
 
   const closingTab = tabsRef.value[idx]
-  if (closingTab.kind === 'home' && tabsRef.value.length === 1) return
+  if (closingTab.kind === 'new-file') {
+    removeTab(closingTab)
+    return
+  }
+  if (closingTab.kind === 'home') return
   if (closingStores.has(closingTab.store)) return
   closingStores.add(closingTab.store)
   // A clean loading tab needs no save decision. Invalidate its download before
@@ -213,6 +283,7 @@ export async function closeTab(tabId: string, unsaved?: 'save' | 'discard'): Pro
     else await closingTab.store.persistRecoveryNow()
     if (!tabsRef.value.includes(closingTab)) return
     if (choice !== 'discard' && closingTab.store.hasUnsavedChanges()) return
+    rememberDocumentView(closingTab.store)
     const previousTabId = openingPreviousTabIds.get(closingTab.store)
     openingPreviousTabIds.delete(closingTab.store)
     openingStorageBindings.delete(closingTab.store)
@@ -247,6 +318,28 @@ function isDOMImportFile(file: OpenFileSource): boolean {
   return /\.(html?|xhtml)$/i.test(file.name)
 }
 
+/** Removes one tab without a save decision; its caller owns recovery cleanup. */
+function removeTab(tab: Tab): void {
+  const index = tabsRef.value.indexOf(tab)
+  if (index === -1) return
+  const wasActive = activeTabId.value === tab.id
+  const previousId = openingPreviousTabIds.get(tab.store)
+  openingPreviousTabIds.delete(tab.store)
+  openingStorageBindings.get(tab.store)?.load.cancel('tab-closed')
+  openingStorageBindings.delete(tab.store)
+  disposeTabStore(tab.store)
+  tabsRef.value = tabsRef.value.filter((entry) => entry !== tab)
+  if (tabsRef.value.length === 0) {
+    createHomeTab()
+    return
+  }
+  if (wasActive)
+    activateTab(
+      (previousId && getTabById(previousId)) ||
+        tabsRef.value[Math.min(index, tabsRef.value.length - 1)]
+    )
+}
+
 async function readDeferredFile(source: OpenFileSource, signal?: AbortSignal): Promise<Uint8Array> {
   signal?.throwIfAborted()
   const bytes = isDeferredOpenFile(source)
@@ -271,7 +364,9 @@ async function openDOMSource(
   await store.openDOMFile(file, { handle, path, preparation: load })
 }
 
-function reusableTabStore(): { store: EditorStore; created: boolean } {
+type OpeningTab = { store: EditorStore; created: boolean; from?: Tab }
+
+function reusableTabStore(): OpeningTab {
   const current = activeTab.value
   if (
     current &&
@@ -280,42 +375,77 @@ function reusableTabStore(): { store: EditorStore; created: boolean } {
       current.store.state.preparation !== null ||
       current.store.getStorageBinding() !== null)
   ) {
-    return { store: createTab().store, created: true }
+    return { store: createTab().store, created: true, from: current }
   }
-  if (current?.kind === 'home') {
-    leaveHome(current.id)
-    return { store: current.store, created: false }
-  }
+
+  const source = current?.store.getSourceIdentity()
   const isUntouched =
-    current?.store.state.documentName === 'Untitled' && !current.store.undo.canUndo
-  if (isUntouched) {
-    leaveHome(current.id)
-    return { store: current.store, created: false }
-  }
-  return { store: createTab().store, created: true }
+    current?.kind === 'document' &&
+    current.store.state.documentName === 'Untitled' &&
+    !current.store.undo.canUndo &&
+    current.store.getStorageBinding() === null &&
+    source?.path === null &&
+    source.handle === null
+  if (current && isUntouched) return { store: current.store, created: false, from: current }
+  return { store: createTab().store, created: true, from: current }
 }
 
-function prepareFigGraphForTab(imported: SceneGraph): SceneGraph {
+/**
+ * After a document failed to open, a tab opened for it closes and the tab in front before it, such
+ * as Home, comes back; an empty design it reused stays. `keepRecovery` leaves the recovery copy,
+ * as a failed restore must: that copy is the work being restored.
+ */
+async function releaseOpeningTab(
+  opening: OpeningTab,
+  { keepRecovery = false }: { keepRecovery?: boolean } = {}
+): Promise<void> {
+  if (!opening.created) return
+  const tab = getTabForStore(opening.store)
+  if (!tab) return
+  // The tab goes even when the recovery copy stays behind, which the next start offers again;
+  // the open's own error is the one to report.
+  if (!keepRecovery) await discardFailedRecovery(tab.store)
+  const wasActive = activeTabId.value === tab.id
+  removeTab(tab)
+  if (wasActive && opening.from && tabsRef.value.includes(opening.from)) activateTab(opening.from)
+}
+
+async function discardFailedRecovery(store: EditorStore): Promise<void> {
+  await store.discardRecovery().catch((error: unknown) => {
+    console.warn(
+      '[Tabs] Failed to discard the recovery copy of a document that failed to open',
+      error
+    )
+  })
+}
+
+async function prepareFigGraphForTab(
+  imported: SceneGraph,
+  signal?: AbortSignal
+): Promise<SceneGraph> {
   const firstPageId = imported.getPages()[0]?.id
-  const layOut = (pageId: string) =>
+  // Each page is laid out once its text's fonts are prepared, never in a face it would lose.
+  const layOut = async (pageId: string) => {
+    await prepareGraphFonts(imported, [pageId], { loadFont, signal })
     imported.applyDerivedLayoutDuring(() => computeAllLayouts(imported, pageId))
-  if (firstPageId) layOut(firstPageId)
-  const coverPageId = findFigThumbnailPageId(imported.getPages())
-  if (coverPageId && coverPageId !== firstPageId) {
-    populateFigPage(imported, coverPageId)
-    layOut(coverPageId)
+  }
+  if (firstPageId) await layOut(firstPageId)
+  const thumbnailPageId = figThumbnailPageId(imported.getPages())
+  if (thumbnailPageId && thumbnailPageId !== firstPageId) {
+    populateFigPage(imported, thumbnailPageId)
+    await layOut(thumbnailPageId)
   }
   return imported
 }
 
-function prepareOwnedFigGraphForTab(
+async function prepareOwnedFigGraphForTab(
   store: EditorStore,
   imported: SceneGraph,
   signal?: AbortSignal
-): SceneGraph {
+): Promise<SceneGraph> {
   try {
     signal?.throwIfAborted()
-    return prepareFigGraphForTab(imported)
+    return await prepareFigGraphForTab(imported, signal)
   } catch (error) {
     store.releaseGraphResources(imported)
     throw error
@@ -354,51 +484,54 @@ async function showImportedGraph(
   load?.signal.throwIfAborted()
   await prepare?.()
   load?.signal.throwIfAborted()
-  const pageId = store.graph.getPages()[0]?.id ?? store.graph.rootId
+  // A document opens where it was left; a new one on its first page, fitted.
+  const remembered = rememberedDocumentView(store)
+  const firstPageId = store.graph.getPages()[0]?.id ?? store.graph.rootId
+  const pageId = remembered?.pageId ?? firstPageId
   load?.update({ phase: 'populating-page', detail: store.graph.getNode(pageId)?.name ?? null })
-  await store.switchPage(pageId, { preparation: load })
+  // The view is placed before the first frame counts as shown, so the loader gives way to the
+  // page drawn where it opens rather than one that then moves and fills in.
+  await store.switchPage(pageId, {
+    preparation: load,
+    beforePresentation: async () => {
+      if (remembered) {
+        await yieldToUI()
+        store.centerOn(remembered.center.x, remembered.center.y, remembered.zoom)
+      } else {
+        await store.fitCurrentPageToViewport()
+      }
+    }
+  })
   load?.signal.throwIfAborted()
-  load?.update({ phase: 'preparing-render', detail: store.state.documentName })
-  await store.fitCurrentPageToViewport()
 }
 
 async function cacheOpenedFigCover(path: string, store: EditorStore): Promise<void> {
   if (await loadCachedRecentFileThumbnail(path)) return
-  const coverPageId = findFigThumbnailPageId(store.graph.getPages())
-  if (!coverPageId) return
+  // A document without a page has no cover, so it never waits for a renderer.
+  if (!figThumbnailPageId(store.graph.getPages())) return
   for (let attempt = 0; attempt < 240 && !store.renderer; attempt++) {
     await promiseTimeout(250)
   }
   const renderer = store.renderer
   if (!renderer) {
-    console.warn('[Recent files] Cover thumbnail skipped because the renderer was unavailable')
+    console.warn('[Recent files] Thumbnail skipped because the renderer was unavailable')
     return
   }
-  const bytes = renderThumbnail(
-    renderer.ck,
-    renderer,
-    store.graph,
-    coverPageId,
-    RECENT_FILE_THUMBNAIL_SIZE,
-    RECENT_FILE_THUMBNAIL_SIZE
-  )
-  if (!bytes) {
-    console.warn('[Recent files] Cover thumbnail skipped because the Cover page was empty')
-    return
+  if (!(await cacheRecentFileCover(path, store.graph, renderer))) {
+    console.warn('[Recent files] Thumbnail skipped because its page was empty')
   }
-  await cacheRecentFileThumbnail(path, bytes)
 }
 
 function watchOpenedFigCover(path: string, store: EditorStore): void {
   coverThumbnailListeners.get(store)?.()
-  const coverPageId = findFigThumbnailPageId(store.graph.getPages())
-  if (!coverPageId) return
+  const thumbnailPageId = figThumbnailPageId(store.graph.getPages())
+  if (!thumbnailPageId) return
   coverThumbnailListeners.set(
     store,
     store.onEditorEvent('page:changed', (pageId) => {
-      if (pageId !== coverPageId) return
+      if (pageId !== thumbnailPageId) return
       void cacheOpenedFigCover(path, store).catch((error) => {
-        console.warn('[Recent files] Failed to cache the Cover thumbnail', error)
+        console.warn('[Recent files] Failed to cache the thumbnail', error)
       })
     })
   )
@@ -506,7 +639,7 @@ async function decideDocumentOpen(
     if (existing) {
       const previousTabId = activeTab.value?.id
       switchTab(existing.id)
-      if (identity.path?.toLowerCase().endsWith('.fig')) {
+      if (identity.path && isFigArchiveName(identity.path)) {
         watchOpenedFigCover(identity.path, existing.store)
         void cacheOpenedFigCover(identity.path, existing.store).catch((error) => {
           console.warn('[Recent files] Failed to cache the Cover thumbnail', error)
@@ -521,9 +654,10 @@ async function decideDocumentOpen(
     }
 
     const previousTabId = activeTab.value?.id
-    const { store, created } = reuseCurrentTab
+    const opening: OpeningTab = reuseCurrentTab
       ? reusableTabStore()
-      : { store: createTab().store, created: true }
+      : { store: createTab().store, created: true, from: activeTab.value }
+    const { store, created } = opening
     if (created && previousTabId) openingPreviousTabIds.set(store, previousTabId)
     store.state.documentName = documentName
     const load = store.preparationController.begin({
@@ -535,7 +669,7 @@ async function decideDocumentOpen(
     void completion.promise.catch(() => undefined)
     const pendingOpen = { completion: completion.promise, identity, store }
     fileOpenCoordinator.add(pendingOpen)
-    return { kind: 'owner' as const, completion, pendingOpen, store, created, load }
+    return { kind: 'owner' as const, completion, pendingOpen, store, opening, load }
   })
 }
 
@@ -561,7 +695,7 @@ async function completeDocumentOpen(
     return decision.store
   }
 
-  const { completion, pendingOpen, store, created, load } = decision
+  const { completion, pendingOpen, store, opening, load } = decision
   let succeeded = false
   try {
     await open(store, load)
@@ -571,10 +705,7 @@ async function completeDocumentOpen(
   } catch (error) {
     failPreparation(load, failureCode, error)
     completion.reject(error)
-    if (created) {
-      const tab = getTabForStore(store)
-      if (tab) await closeTab(tab.id)
-    }
+    await releaseOpeningTab(opening)
     throw error
   } finally {
     openingPreviousTabIds.delete(store)
@@ -733,7 +864,7 @@ export async function openStorageDocumentInNewTab(
                 onPages: (pages) => showFigPageManifest(store, pages)
               }
             )
-            const prepared = prepareOwnedFigGraphForTab(store, imported, load.signal)
+            const prepared = await prepareOwnedFigGraphForTab(store, imported, load.signal)
             await showImportedGraph(
               store,
               prepared,
@@ -799,7 +930,7 @@ export async function openFileInNewTab(
     await yieldToUI()
     load.signal.throwIfAborted()
     load.update({ phase: 'reading', detail: file.name })
-    const isFig = file.name.toLowerCase().endsWith('.fig')
+    const isFig = isFigArchiveName(file.name)
     let imported: SceneGraph
     let sourceFormat: string
     if (isFig) {
@@ -807,12 +938,15 @@ export async function openFileInNewTab(
       imported = await readFigForTab(file, store, load)
       sourceFormat = 'fig'
     } else {
-      const result = await io.readDocument({
-        name: file.name,
-        mimeType: file.type || undefined,
-        data: await readDeferredFile(file, load.signal),
-        readAsset: documentAssetReader(path)
-      })
+      const result = await io.readDocument(
+        {
+          name: file.name,
+          mimeType: file.type || undefined,
+          data: await readDeferredFile(file, load.signal),
+          readAsset: documentAssetReader(path)
+        },
+        { icons: appIcons }
+      )
       imported = result.graph
       sourceFormat = result.sourceFormat
       const firstPageId = imported.getPages()[0]?.id
@@ -830,14 +964,10 @@ export async function openFileInNewTab(
     )
     if (isFig && path) {
       void cacheOpenedFigCover(path, store).catch((error) => {
-        console.warn('[Recent files] Failed to cache the Cover thumbnail', error)
+        console.warn('[Recent files] Failed to cache the thumbnail', error)
       })
     }
   })
-}
-
-export async function listRecoverySnapshots(): Promise<RecoverySnapshotMeta[]> {
-  return getRecoveryStore().list()
 }
 
 /** Checkpoints are copies: never retarget or replace the user's current source document. */
@@ -870,6 +1000,17 @@ export async function openCheckpointInNewTab(
   }
 }
 
+export async function listRecoverySnapshots(): Promise<RecoverySnapshotMeta[]> {
+  return getRecoveryStore().list()
+}
+
+/** The recovery copies of the documents open in tabs, which belong to those tabs while open. */
+export function openRecoveryIds(): Set<string> {
+  return new Set(
+    tabsRef.value.filter((tab) => tab.kind === 'document').map((tab) => tab.store.getRecoveryId())
+  )
+}
+
 export async function discardRecoverySnapshot(id: string): Promise<void> {
   await getRecoveryStore().remove(id)
 }
@@ -878,7 +1019,8 @@ export async function restoreRecoverySnapshot(id: string): Promise<void> {
   const snapshot = await getRecoveryStore().read(id)
   if (!snapshot) throw new Error('Recovery snapshot is no longer available')
 
-  const { store, created } = reusableTabStore()
+  const opening = reusableTabStore()
+  const { store } = opening
   const load = store.preparationController.begin({
     kind: 'recovery-restore',
     subject: snapshot.documentName
@@ -899,29 +1041,32 @@ export async function restoreRecoverySnapshot(id: string): Promise<void> {
       async () => {
         store.state.documentName = snapshot.documentName
         await store.adoptRecoverySnapshot(id, undefined, snapshot.updatedAt)
+        await getRecoveryStore().claim(id, recoverySessionId)
       },
       load
     )
     succeeded = true
   } catch (error) {
     failPreparation(load, 'decode-failed', error)
-    if (created) {
-      const tab = getTabForStore(store)
-      if (tab) await closeTab(tab.id)
-    }
+    await releaseOpeningTab(opening, { keepRecovery: true })
     throw error
   } finally {
     if (succeeded) load.complete()
   }
 }
 
-export function prepareForClose(): Promise<boolean> {
-  return confirmAllDocuments(() =>
-    tabsRef.value.filter((tab) => tab.kind === 'document').map((tab) => tab.store)
-  )
+function documentStores(): EditorStore[] {
+  return tabsRef.value.filter((tab) => tab.kind === 'document').map((tab) => tab.store)
+}
+
+export async function prepareForClose(): Promise<boolean> {
+  const closing = await confirmAllDocuments(documentStores)
+  if (closing) documentStores().forEach(rememberDocumentView)
+  return closing
 }
 
 export async function prepareForReload(): Promise<void> {
+  documentStores().forEach(rememberDocumentView)
   await Promise.all(tabsRef.value.map((tab) => tab.store.persistRecoveryNow()))
 }
 
@@ -934,9 +1079,7 @@ export function useTabsStore() {
     tabs: allTabs,
     activeTabId,
     createHomeTab,
-    createDocumentInCurrentTab,
     createTab,
-    leaveHome,
     switchTab,
     closeTab,
     getActiveTabId,

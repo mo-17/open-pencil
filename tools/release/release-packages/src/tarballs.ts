@@ -9,6 +9,7 @@ import { compact } from 'es-toolkit'
 import { parsePackageManifest } from '@open-pencil/package-artifacts-tools'
 import { validateTarballImportTargets } from '@open-pencil/package-artifacts-tools/tarball'
 
+import type { PublishedLegalFiles } from './legal-files'
 import {
   PUBLISH_REPOSITORY_URL,
   type PreparedPublishPackage,
@@ -88,9 +89,9 @@ export async function validateTarballBinTargets(tarballPath: string): Promise<vo
 
 export async function validateTarballLicense(
   tarballPath: string,
-  expectedLicense: Uint8Array
+  expectedLicense: Uint8Array,
+  licenseEntry = 'package/LICENSE'
 ): Promise<void> {
-  const licenseEntry = 'package/LICENSE'
   const entries = await tarballEntries(tarballPath)
   if (!entries.has(licenseEntry)) {
     throw new Error(`${tarballPath}: ${licenseEntry} is missing from tarball`)
@@ -99,7 +100,9 @@ export async function validateTarballLicense(
   const { stdout } = await execFileAsync('tar', ['-xOf', tarballPath, licenseEntry])
   const packedLicense = Buffer.isBuffer(stdout) ? stdout : Buffer.from(stdout)
   if (!packedLicense.equals(expectedLicense)) {
-    throw new Error(`${tarballPath}: ${licenseEntry} does not match repository LICENSE`)
+    throw new Error(
+      `${tarballPath}: ${licenseEntry} does not match repository ${licenseEntry.slice('package/'.length)}`
+    )
   }
 }
 
@@ -246,7 +249,8 @@ export async function validatePackedTarballs(
   directory: string,
   plan: PreparedPublishPlan,
   expectedLicense: Uint8Array,
-  forbiddenWorkspaceNames: readonly string[] = []
+  forbiddenWorkspaceNames: readonly string[] = [],
+  legalFiles: PublishedLegalFiles = new Map()
 ): Promise<void> {
   if (plan.repository !== PUBLISH_REPOSITORY_URL) {
     throw new Error(`Release plan repository must be ${PUBLISH_REPOSITORY_URL}`)
@@ -274,7 +278,11 @@ export async function validatePackedTarballs(
     await validateTarballBinTargets(tarballPath)
     await validateTarballExportTargets(tarballPath)
     await validateTarballImportTargets(tarballPath)
-    await validateTarballLicense(tarballPath, expectedLicense)
+    for (const [name, bytes] of Object.entries(
+      legalFiles.get(expected.name) ?? { LICENSE: expectedLicense }
+    )) {
+      await validateTarballLicense(tarballPath, bytes, `package/${name}`)
+    }
     await validateTarballRequiredFiles(tarballPath, expected.requiredFiles ?? [])
     await auditTarballFiles(tarballPath, forbiddenWorkspaceNames)
   }

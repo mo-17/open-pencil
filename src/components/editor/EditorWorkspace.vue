@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useElementSize } from '@vueuse/core'
+import { clamp } from 'es-toolkit'
 import { SplitterGroup, SplitterPanel, SplitterResizeHandle } from 'reka-ui'
 import { tv } from 'tailwind-variants'
-import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
+import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 
+import { resolveEditorProfile } from '@open-pencil/core'
 import { formatShortcut } from '@open-pencil/vue/editor/commands'
 import { useViewportKind } from '@open-pencil/vue/editor/viewport-kind'
 import { useI18n } from '@open-pencil/vue/i18n'
@@ -16,6 +19,7 @@ import {
   useWebPreviewWidthRequest
 } from '@/app/lowcode/preview-pane/viewport/request'
 import { appRuntimeConfig } from '@/app/runtime/config'
+import { interfaceScaleFactor } from '@/app/shell/interface-scale'
 import {
   editorPanelDefaultSizes,
   loadEditorLayout,
@@ -23,8 +27,10 @@ import {
   saveEditorLayout
 } from '@/app/shell/layout-storage'
 import { appMenuShortcut } from '@/app/shell/menu/shortcut'
+import { remToPx } from '@/app/shell/root-font-size'
 import type { Tab } from '@/app/tabs'
 import CanvasSplitRoot from '@/components/canvas/CanvasSplitRoot.vue'
+import FloatingChat from '@/components/chat/FloatingChat.vue'
 import CollabPanel from '@/components/collab-panel/CollabPanel.vue'
 import ActiveRoomOverlay from '@/components/collab-room/ActiveRoomOverlay.vue'
 import { useRoomActions } from '@/components/collab-room/useRoomActions'
@@ -35,7 +41,7 @@ import MobileDrawer from '@/components/MobileDrawer.vue'
 import MobileHud from '@/components/MobileHud/MobileHud.vue'
 import PropertiesPanel from '@/components/PropertiesPanel.vue'
 import StatusesDialog from '@/components/statuses/StatusesDialog.vue'
-import Toolbar from '@/components/toolbar/Toolbar.vue'
+import EditorToolbar from '@/components/toolbar/EditorToolbar.vue'
 import IconButton from '@/components/ui/button/IconButton.vue'
 import VariablesDialog from '@/components/variables/VariablesDialog.vue'
 import splitterTheme from '@/theme/splitter'
@@ -70,11 +76,10 @@ const previewSize = computed(() => previewPanelDefaultSize(editorLayout.value))
 const editorPanelSizes = computed(() =>
   editorPanelDefaultSizes(editorLayout.value, showPreviewPane)
 )
-const horizontalSplitterStyles = tv(splitterTheme)({ direction: 'horizontal' })
 
 function handleEditorLayout(layout: number[]): void {
   editorLayout.value = [...layout]
-  saveEditorLayout(layout)
+  displayedLayout = [...layout]
 }
 
 function expandPreviewForAction(expand: () => void, complete: () => void): void {
@@ -82,7 +87,84 @@ function expandPreviewForAction(expand: () => void, complete: () => void): void 
   void nextTick(complete)
 }
 /** One canvas previewing takes the whole window, in the canvas-only layout; split view keeps panels. */
-const playingAlone = computed(() => store.state.play !== null && store.visiblePaneCount.value <= 1)
+const playingAlone = computed(
+  () => !resolveEditorProfile(store.state).panels && store.visiblePaneCount.value <= 1
+)
+/** Whether the AI chat floats over the canvas shown alone; the right panel holds it otherwise. */
+const floatingChat = ref(false)
+const interfaceScale = computed(interfaceScaleFactor)
+const workspace = useTemplateRef('workspace')
+const { width: workspaceWidth } = useElementSize(() => {
+  const element: unknown = workspace.value?.$el
+  return element instanceof HTMLElement ? element : null
+})
+/** The narrowest a sidebar may get at a larger interface size, in rem so it grows with it. */
+const MIN_SIDEBAR_REM = 15
+const MAX_SCALED_SIDEBAR_PERCENT = 35
+// Retain usable fields at larger scales, while leaving at least 30% for the canvas.
+const sidebarMinimum = computed(() =>
+  interfaceScale.value > 1 && workspaceWidth.value > 0
+    ? Math.min(MAX_SCALED_SIDEBAR_PERCENT, (remToPx(MIN_SIDEBAR_REM) * 100) / workspaceWidth.value)
+    : 10
+)
+const sidebarMaximum = computed(() => (interfaceScale.value > 1 ? MAX_SCALED_SIDEBAR_PERCENT : 30))
+// Constraints may temporarily widen either sidebar without changing the user's preference.
+const preferredLayout = editorLayout
+const leftSize = computed(() =>
+  clamp(editorPanelSizes.value[0], sidebarMinimum.value, sidebarMaximum.value)
+)
+const rightSize = computed(() =>
+  clamp(editorPanelSizes.value[2], sidebarMinimum.value, sidebarMaximum.value)
+)
+let displayedLayout: number[] = []
+let resizing: { sidebar: 0 | 2; startSize: number } | undefined
+/** How far apart two sizes, in percent, still count as one; the splitter rounds sizes finer. */
+const LAYOUT_TOLERANCE = 1e-6
+function beginResize(sidebar: 0 | 2) {
+  const startSize = displayedLayout[sidebar]
+  if (startSize !== undefined) resizing = { sidebar, startSize }
+}
+function finishResize() {
+  const interaction = resizing
+  resizing = undefined
+  if (!interaction) return
+  const size = displayedLayout[interaction.sidebar]
+  if (size === undefined || Math.abs(size - interaction.startSize) < LAYOUT_TOLERANCE) return
+  // The opposite sidebar may be constrained; do not save its temporary width too.
+  const layout = [...preferredLayout.value]
+  layout[interaction.sidebar] = size
+  layout[1] = 100 - layout[0] - layout[2] - (layout[3] ?? 0)
+  preferredLayout.value = layout
+  saveEditorLayout(layout)
+}
+function onDragging(sidebar: 0 | 2, dragging: boolean) {
+  if (dragging) beginResize(sidebar)
+  else finishResize()
+}
+function isResizeKey(event: KeyboardEvent) {
+  return ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)
+}
+function onResizeKeyDown(sidebar: 0 | 2, event: KeyboardEvent) {
+  if (isResizeKey(event)) beginResize(sidebar)
+}
+function onResizeKeyHandled(event: KeyboardEvent) {
+  // Reka emits layout synchronously at the handle, between capture and group bubbling.
+  if (isResizeKey(event)) finishResize()
+}
+const horizontalSplitterStyles = tv(splitterTheme)({ direction: 'horizontal' })
+/**
+ * A canvas whose view hides the panels takes the whole window when it is the only one shown, in the
+ * canvas-only layout; split view keeps the panels for the other panes.
+ */
+const canvasAlone = computed(
+  () => !resolveEditorProfile(store.state).panels && store.visiblePaneCount.value <= 1
+)
+// A board keeps its tools when its panels are away, as FigJam always shows them, while they
+// draw: a pan-only preview has none. A phone keeps its drawer, which holds the panels and chat.
+const toolsStay = computed(() => {
+  const profile = resolveEditorProfile(store.state)
+  return !profile.panelsOpen && profile.pointer === 'tools'
+})
 const { editor } = useI18n()
 // Until a room's document arrives there is nothing to edit, so its screen replaces the editor.
 const { pending: roomPending } = useRoomActions()
@@ -94,17 +176,19 @@ const { pending: roomPending } = useRoomActions()
   </div>
 
   <SplitterGroup
-    v-else-if="!isMobile && showChrome && store.state.showUI && !playingAlone"
+    v-else-if="!isMobile && showChrome && store.state.showUI && !canvasAlone"
     :key="tab.id"
+    ref="workspace"
     direction="horizontal"
     class="flex-1 overflow-hidden"
     @layout="handleEditorLayout"
+    @keydown="onResizeKeyHandled"
   >
     <SplitterPanel
       id="layers"
-      :default-size="editorPanelSizes[0]"
-      :min-size="10"
-      :max-size="30"
+      :default-size="leftSize"
+      :min-size="sidebarMinimum"
+      :max-size="sidebarMaximum"
       class="flex"
     >
       <LayersPanel />
@@ -112,24 +196,32 @@ const { pending: roomPending } = useRoomActions()
     <SplitterResizeHandle
       data-test-id="left-splitter-handle"
       :class="horizontalSplitterStyles.handle()"
+      @dragging="onDragging(0, $event)"
+      @keydown.capture="onResizeKeyDown(0, $event)"
     >
       <div :class="horizontalSplitterStyles.divider()" />
     </SplitterResizeHandle>
-    <SplitterPanel id="canvas" :default-size="editorPanelSizes[1]" :min-size="30" class="flex">
+    <!-- Let the canvas take the remainder; its cached default must not outlive sidebar changes. -->
+    <SplitterPanel id="canvas" :min-size="30" class="flex">
       <div class="relative flex min-w-0 flex-1">
         <CanvasSplitRoot />
         <ActiveRoomOverlay />
-        <Toolbar />
+        <EditorToolbar />
       </div>
     </SplitterPanel>
-    <SplitterResizeHandle :class="horizontalSplitterStyles.handle()">
+    <SplitterResizeHandle
+      data-test-id="right-splitter-handle"
+      :class="horizontalSplitterStyles.handle()"
+      @dragging="onDragging(2, $event)"
+      @keydown.capture="onResizeKeyDown(2, $event)"
+    >
       <div :class="horizontalSplitterStyles.divider()" />
     </SplitterResizeHandle>
     <SplitterPanel
       id="properties"
-      :default-size="editorPanelSizes[2]"
-      :min-size="10"
-      :max-size="30"
+      :default-size="rightSize"
+      :min-size="sidebarMinimum"
+      :max-size="sidebarMaximum"
       class="flex flex-col"
     >
       <div class="flex shrink-0 items-center gap-1 border-b border-border px-1.5 py-1.5">
@@ -188,7 +280,7 @@ const { pending: roomPending } = useRoomActions()
   </SplitterGroup>
 
   <div
-    v-else-if="isMobile && showChrome && store.state.showUI"
+    v-else-if="isMobile && showChrome"
     :key="'mobile-' + tab.id"
     class="flex flex-1 overflow-hidden"
   >
@@ -196,8 +288,8 @@ const { pending: roomPending } = useRoomActions()
       <EditorCanvas />
       <ActiveRoomOverlay />
       <MobileHud />
-      <ShaderPreviewStatus v-if="store.state.play" />
-      <Toolbar />
+      <ShaderPreviewStatus v-if="resolveEditorProfile(store.state).live" />
+      <EditorToolbar />
     </div>
     <MobileDrawer />
   </div>
@@ -207,8 +299,9 @@ const { pending: roomPending } = useRoomActions()
       <EditorCanvas />
       <ActiveRoomOverlay />
       <ShaderPreviewStatus v-if="playingAlone" />
+      <EditorToolbar v-if="toolsStay && !canvasAlone" />
       <WorkspacePill
-        v-if="!isMobile && playingAlone"
+        v-if="!isMobile && canvasAlone"
         mode="preview"
         :document-name="store.state.documentName"
         :shortcut="formatShortcut(appMenuShortcut('toggle-preview')) ?? ''"
@@ -220,7 +313,13 @@ const { pending: roomPending } = useRoomActions()
         mode="collapsed"
         :document-name="store.state.documentName"
         :shortcut="formatShortcut(appMenuShortcut('toggle-ui')) ?? ''"
+        :chat-open="floatingChat"
         @show-ui="store.state.showUI = true"
+        @toggle-chat="floatingChat = !floatingChat"
+      />
+      <FloatingChat
+        v-if="!isMobile && !canvasAlone && floatingChat"
+        @close="floatingChat = false"
       />
     </div>
   </div>

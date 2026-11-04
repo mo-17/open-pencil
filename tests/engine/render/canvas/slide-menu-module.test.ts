@@ -202,7 +202,17 @@ describe('slide menu module canvas preview', () => {
     const fontlessCanvas = { ...createMockCanvas(), drawParagraph: canvasMock('drawParagraph') }
     expect(
       renderSlideMenuModulePreview(
-        createMockRenderer({ zoom: 1, labelFont: null }),
+        createMockRenderer({
+          zoom: 1,
+          chromeFonts: {
+            text: null,
+            label: null,
+            size: null,
+            value: null,
+            sectionTitle: null,
+            componentLabel: null
+          }
+        }),
         asCanvas(fontlessCanvas),
         slideMenuFrame()
       )

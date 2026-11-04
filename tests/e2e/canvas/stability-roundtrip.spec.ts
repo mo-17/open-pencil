@@ -39,17 +39,14 @@ for (const scenario of scenarios) {
     const bootstrapMs = performance.now() - started
     if (scenario === 'mixed-fonts') {
       await page.evaluate(async () => {
-        const moduleURL = performance
-          .getEntriesByType('resource')
-          .map((entry) => entry.name)
-          .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+        const moduleURL = '/@id/@open-pencil/core/text'
         if (!moduleURL) throw new Error('Font manager module unavailable in development fixture')
         const { fontManager } = (await import(/* @vite-ignore */ moduleURL)) as {
           fontManager: FontManager
         }
         const response = await fetch('/tests/fixtures/fonts/NotoSansCJK-Test.otf')
         if (!response.ok) throw new Error('Licensed CJK font fixture unavailable')
-        fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
+        await fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
         fontManager.setCJKFallbackFamily('Noto Sans CJK SC')
       })
     }

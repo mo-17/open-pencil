@@ -5,7 +5,10 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import { renderWalktourModulePreview } from '#core/canvas/modules/walktour'
 import { walktourTextNode } from '#core/canvas/modules/walktour/text'
 import { createWalktourModuleFrameOverrides } from '#core/plugins/walktour'
-import { collectGraphFontRequirements, requiredNodeFontFaces } from '#core/text/requirements'
+import {
+  collectGraphFontRequirements,
+  requiredNodeFontFaces
+} from '#core/text/requirements/collect'
 
 import { expectModuleInstance } from '#tests/helpers/assert'
 

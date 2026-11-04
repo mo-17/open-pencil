@@ -4,11 +4,11 @@ import { chromium, type Browser, type Page } from '@playwright/test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
-import { vectorNetworkToSVGPaths } from '@open-pencil/core/io/formats/svg'
 import { motionVectorTopologyId } from '@open-pencil/motion'
 import type { VectorNetwork } from '@open-pencil/scene-graph'
 import type { MotionKeyframe, MotionSpec } from '@open-pencil/scene-graph/motion'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
+import { vectorNetworkToSVGPaths } from '@open-pencil/scene-graph/vector-network'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

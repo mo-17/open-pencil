@@ -331,9 +331,6 @@ describe('npm release workflow', () => {
     expect(packageSmoke).toContain('resolveExactReleaseTarballs')
     expect(packageSmoke).toContain('if (!usingPreparedPublishDirectories) {')
     expect(packageSmoke).toContain('publicPackagePath(packageDir)')
-    expect(packageSmoke).toMatch(
-      /bunEval\(`await import\(\$\{JSON\.stringify\(specifier\)\}\)`, tempDir\)/
-    )
     expect(packageSmoke).toContain('function buildFrameworkConsumers(cwd: string): void')
     expect(packageSmoke).toContain("import react from '@vitejs/plugin-react'")
     expect(packageSmoke).toContain("import vue from '@vitejs/plugin-vue'")

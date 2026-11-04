@@ -119,7 +119,7 @@ function deleteRow(index: number): void {
         type="button"
         data-test-id="table-add-column"
         :disabled="draft.columns.length >= TABLE_MODULE_LIMITS.columns"
-        class="rounded border border-border px-1.5 py-1 text-[10px] text-surface disabled:cursor-not-allowed disabled:opacity-40"
+        class="rounded border border-border px-1.5 py-1 text-[0.625rem] text-surface disabled:cursor-not-allowed disabled:opacity-40"
         @click="addColumn"
       >
         {{ panels.lowcodeTableAddColumn }}
@@ -128,12 +128,12 @@ function deleteRow(index: number): void {
         type="button"
         data-test-id="table-add-row"
         :disabled="draft.rows.length >= TABLE_MODULE_LIMITS.rows"
-        class="rounded border border-border px-1.5 py-1 text-[10px] text-surface disabled:cursor-not-allowed disabled:opacity-40"
+        class="rounded border border-border px-1.5 py-1 text-[0.625rem] text-surface disabled:cursor-not-allowed disabled:opacity-40"
         @click="addRow"
       >
         {{ panels.lowcodeTableAddRow }}
       </button>
-      <span class="ml-auto text-[9px] text-muted">
+      <span class="ml-auto text-[0.5625rem] text-muted">
         {{
           panels.lowcodeTableSize({
             rows: draft.rows.length,
@@ -146,7 +146,7 @@ function deleteRow(index: number): void {
     </div>
 
     <div class="max-h-80 overflow-auto rounded border border-border">
-      <table class="min-w-max border-collapse bg-input text-[10px]">
+      <table class="min-w-max border-collapse bg-input text-[0.625rem]">
         <thead>
           <tr>
             <th
@@ -160,7 +160,7 @@ function deleteRow(index: number): void {
                   :maxlength="TABLE_MODULE_LIMITS.cellText"
                   :aria-label="panels.lowcodeTableHeaderCell({ column: columnIndex + 1 })"
                   data-test-id="table-header-input"
-                  class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-0.5 text-[10px] font-medium text-surface outline-none focus:border-accent"
+                  class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-0.5 text-[0.625rem] font-medium text-surface outline-none focus:border-accent"
                   @input="updateColumn(columnIndex, $event)"
                   @blur="commit"
                   @keydown="commitShortcut"
@@ -194,7 +194,7 @@ function deleteRow(index: number): void {
                   panels.lowcodeTableBodyCell({ row: rowIndex + 1, column: columnIndex + 1 })
                 "
                 data-test-id="table-cell-input"
-                class="w-full min-w-0 rounded border border-transparent bg-transparent px-1 py-0.5 text-[10px] text-surface outline-none hover:border-border focus:border-accent focus:bg-input"
+                class="w-full min-w-0 rounded border border-transparent bg-transparent px-1 py-0.5 text-[0.625rem] text-surface outline-none hover:border-border focus:border-accent focus:bg-input"
                 @input="updateCell(rowIndex, columnIndex, $event)"
                 @blur="commit"
                 @keydown="commitShortcut"
@@ -216,10 +216,10 @@ function deleteRow(index: number): void {
       </table>
     </div>
 
-    <div class="text-right text-[9px] text-muted" data-test-id="table-text-length">
+    <div class="text-right text-[0.5625rem] text-muted" data-test-id="table-text-length">
       {{ panels.lowcodeTableTextLength({ count: textLength, max: TABLE_MODULE_LIMITS.totalText }) }}
     </div>
-    <p v-if="errorMessage" data-test-id="table-content-error" class="text-[10px] text-error">
+    <p v-if="errorMessage" data-test-id="table-content-error" class="text-[0.625rem] text-error">
       {{ errorMessage }}
     </p>
   </div>

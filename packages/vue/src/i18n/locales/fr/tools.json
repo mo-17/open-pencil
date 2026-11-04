@@ -25,5 +25,7 @@
   "radio": "Bouton radio",
   "switch": "Interrupteur",
   "datepicker": "Sélecteur de date",
-  "map": "Carte"
+  "map": "Carte",
+  "eyedropper": "Pipette",
+  "eyedropperSample": "Prélever une couleur sur le canevas"
 }

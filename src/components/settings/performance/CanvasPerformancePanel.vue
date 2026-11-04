@@ -58,7 +58,7 @@ const effectiveModeLabel = computed(() => {
   <section class="flex flex-col gap-3" data-test-id="settings-performance-panel">
     <div>
       <h3 class="text-xs font-semibold text-surface">{{ dialogs.settingsCanvasPerformance }}</h3>
-      <p class="mt-0.5 text-[10px] text-muted">
+      <p class="mt-0.5 text-[0.625rem] text-muted">
         {{ dialogs.canvasPerformanceDescription }}
       </p>
     </div>
@@ -72,7 +72,7 @@ const effectiveModeLabel = computed(() => {
     />
 
     <p
-      class="rounded border border-border bg-input/40 px-2.5 py-2 text-[10px] leading-relaxed text-muted"
+      class="rounded border border-border bg-input/40 px-2.5 py-2 text-[0.625rem] leading-relaxed text-muted"
       data-test-id="settings-canvas-performance-hint"
     >
       {{ selectedHint }}

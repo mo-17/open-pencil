@@ -95,7 +95,7 @@ export function drawModuleLabel(
   host: SceneNode,
   options: ModuleLabelOptions
 ): void {
-  const font = renderer.labelFont
+  const font = renderer.chromeFonts.label
   if (
     !font ||
     !renderer.fontProvider ||

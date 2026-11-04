@@ -3,7 +3,7 @@ import { expect, spyOn, test } from 'bun:test'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { createChipModuleFrameOverrides } from '#core/plugins/chip'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { carouselPixelHarness } from '../carousel/helpers'

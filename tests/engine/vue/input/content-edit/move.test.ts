@@ -70,7 +70,7 @@ describe('content view world-space dragging', () => {
       const geometry = createSceneGeometry(editor.graph)
       const node = nodes[0]
       const before = geometry.bounds(node)
-      const origin = geometry.toWorld(node, { x: 0, y: 0 })
+      const origin = createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 })
       const drag = createSelectionMoveDrag(origin.x, origin.y, 0, 0, editor, false)
       if (drag.type !== 'move') throw new Error('Expected movement')
       handleMoveMove(drag, origin.x + 42.35, origin.y + 21.65, 42, 22, editor)
@@ -90,22 +90,37 @@ describe('content view world-space dragging', () => {
     (transform) => {
       const { editor, nodes } = fixture(transform, false)
       try {
-        const geometry = createSceneGeometry(editor.graph)
         const node = nodes[0]
-        const original = geometry.toWorld(node, { x: 0, y: 0 })
+        const original = createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 })
         const delta = { x: 40.25, y: 17.75 }
         const drag = createSelectionMoveDrag(original.x, original.y, 0, 0, editor, false)
         if (drag.type !== 'move') throw new Error('Expected movement')
         handleMoveMove(drag, original.x + delta.x, original.y + delta.y, 40, 18, editor, {
           ctrlKey: true
         })
-        expectWorldDelta(geometry.toWorld(node, { x: 0, y: 0 }), original, delta)
+        expectWorldDelta(
+          createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 }),
+          original,
+          delta
+        )
         handleMoveUp(drag, editor)
-        expectWorldDelta(geometry.toWorld(node, { x: 0, y: 0 }), original, delta)
+        expectWorldDelta(
+          createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 }),
+          original,
+          delta
+        )
         editor.undo.undo()
-        expectWorldDelta(geometry.toWorld(node, { x: 0, y: 0 }), original, { x: 0, y: 0 })
+        expectWorldDelta(
+          createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 }),
+          original,
+          { x: 0, y: 0 }
+        )
         editor.undo.redo()
-        expectWorldDelta(geometry.toWorld(node, { x: 0, y: 0 }), original, delta)
+        expectWorldDelta(
+          createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 }),
+          original,
+          delta
+        )
       } finally {
         editor.dispose()
       }
@@ -115,21 +130,34 @@ describe('content view world-space dragging', () => {
   test('different transformed parents receive the same world displacement', () => {
     const { editor, nodes } = fixture({ rotation: 38, flipX: true }, true)
     try {
-      const geometry = createSceneGeometry(editor.graph)
-      const originals = nodes.map((node) => geometry.toWorld(node, { x: 0, y: 0 }))
+      const originals = nodes.map((node) =>
+        createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 })
+      )
       const start = originals[0]
       const delta = { x: -23.5, y: 31.25 }
       const drag = createSelectionMoveDrag(start.x, start.y, 0, 0, editor, false)
       if (drag.type !== 'move') throw new Error('Expected movement')
       handleMoveMove(drag, start.x + delta.x, start.y + delta.y, -24, 31, editor, { ctrlKey: true })
       for (const [index, node] of nodes.entries())
-        expectWorldDelta(geometry.toWorld(node, { x: 0, y: 0 }), originals[index], delta)
+        expectWorldDelta(
+          createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 }),
+          originals[index],
+          delta
+        )
       handleMoveUp(drag, editor)
       for (const [index, node] of nodes.entries())
-        expectWorldDelta(geometry.toWorld(node, { x: 0, y: 0 }), originals[index], delta)
+        expectWorldDelta(
+          createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 }),
+          originals[index],
+          delta
+        )
       editor.undo.undo()
       for (const [index, node] of nodes.entries())
-        expectWorldDelta(geometry.toWorld(node, { x: 0, y: 0 }), originals[index], { x: 0, y: 0 })
+        expectWorldDelta(
+          createSceneGeometry(editor.graph).toWorld(node, { x: 0, y: 0 }),
+          originals[index],
+          { x: 0, y: 0 }
+        )
     } finally {
       editor.dispose()
     }

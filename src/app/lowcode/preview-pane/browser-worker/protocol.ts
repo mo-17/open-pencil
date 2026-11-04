@@ -6,13 +6,7 @@ import {
   createBuiltinBackendProviderRegistry
 } from '@open-pencil/compiler/backend'
 import type { PortableSceneGraphData } from '@open-pencil/core/io/formats/fig'
-import type {
-  DocumentColorSpace,
-  SceneGraph,
-  SceneNode,
-  Variable,
-  VariableCollection
-} from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode, Variable, VariableCollection } from '@open-pencil/scene-graph'
 
 import {
   createVueCompilerGraphSnapshot,
@@ -290,7 +284,7 @@ function validateGraphSnapshot(
     variables,
     variableCollections,
     activeMode,
-    documentColorSpace: graph.documentColorSpace as DocumentColorSpace
+    documentColorSpace: graph.documentColorSpace
   }
 }
 function validatePageIds(value: unknown): string[] {

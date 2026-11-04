@@ -1,6 +1,4 @@
-import { tv } from 'tailwind-variants'
-
-export const designPresets = tv({
+export const designPresets = {
   slots: {
     options: 'grid gap-2 sm:grid-cols-3',
     option:
@@ -14,4 +12,4 @@ export const designPresets = tv({
     value: 'flex items-center gap-2 whitespace-nowrap font-mono',
     swatch: 'size-4 shrink-0 rounded border border-border'
   }
-})
+} as const

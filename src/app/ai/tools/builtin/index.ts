@@ -500,9 +500,7 @@ export function createBuiltinPluginAITools(
             requireThirdPartyGrant(authorization, ticket.match)
             options.beforeDispatch?.(input, resolved)
           },
-          executeModule
-            ? (args) => executeModule(args as BuiltinPluginAIArguments, execution)
-            : undefined
+          executeModule ? (args) => executeModule(args, execution) : undefined
         )
         return cloneBuiltinPluginJSON(result)
       }

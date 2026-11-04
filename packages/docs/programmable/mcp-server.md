@@ -323,46 +323,35 @@ Settings tools never expose credentials, AI models, MCP connections, storage, or
 
 ### Modify
 
-| Tool                         | Description                                                                  |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| `set_fill`                   | Set fill color (hex)                                                         |
-| `set_stroke`                 | Set stroke color, weight, alignment                                          |
-| `set_effects`                | Add shadow or blur effects                                                   |
-| `update_node`                | Update position, size, opacity, corner radius, text, font                    |
-| `set_layout`                 | Set auto-layout (flexbox) — direction, spacing, padding, alignment           |
-| `set_constraints`            | Set resize constraints                                                       |
-| `set_rotation`               | Set rotation angle in degrees                                                |
-| `set_opacity`                | Set opacity (0–1)                                                            |
-| `set_radius`                 | Set corner radius (uniform or per-corner)                                    |
-| `set_minmax`                 | Set min/max width and height constraints                                     |
-| `set_text`                   | Set text content of a `TEXT` node                                            |
-| `set_font`                   | Set font family and weight                                                   |
-| `set_font_range`             | Set font properties on a character range                                     |
-| `set_text_resize`            | Set text auto-resize mode (fixed/auto-width/auto-height)                     |
-| `set_visible`                | Show or hide a node                                                          |
-| `set_blend`                  | Set blend mode                                                               |
-| `set_locked`                 | Lock or unlock a node                                                        |
-| `set_stroke_align`           | Set stroke alignment (inside/center/outside)                                 |
-| `set_text_properties`        | Set text layout: alignment, auto-resize, text case, decoration, truncation   |
-| `set_layout_child`           | Configure auto-layout child: sizing, grow, alignment, absolute positioning   |
-| `node_move`                  | Move a node to a new position                                                |
-| `node_resize`                | Resize a node                                                                |
-| `node_replace_with`          | Replace a node with another node                                             |
-| `arrange`                    | Align or distribute selected nodes                                           |
+| Tool | Description |
+|------|-------------|
+| `set_fill` | Set fill color (hex) |
+| `set_stroke` | Set stroke color, weight, alignment |
+| `set_effects` | Add shadow or blur effects |
+| `update_node` | Update position, size, opacity, corner radius, text, font |
+| `set_layout` | Set auto-layout (flexbox) — direction, spacing, padding, alignment |
+| `set_constraints` | Set resize constraints |
+| `set_rotation` | Set rotation angle in degrees |
+| `set_opacity` | Set opacity (0–1) |
+| `set_radius` | Set corner radius (uniform or per-corner) |
+| `set_minmax` | Set min/max width and height constraints |
+| `set_text` | Set text content of a `TEXT` node |
+| `set_font` | Set font family and weight |
+| `set_font_range` | Set font properties on a character range |
+| `set_text_resize` | Set text auto-resize mode (fixed/auto-width/auto-height) |
+| `set_visible` | Show or hide a node |
+| `set_blend` | Set blend mode |
+| `set_locked` | Lock or unlock a node |
+| `set_stroke_align` | Set stroke alignment (inside/center/outside) |
+| `set_text_properties` | Set text layout: alignment, auto-resize, text case, decoration, truncation |
+| `set_layout_child` | Configure auto-layout child: sizing, grow, alignment, absolute positioning |
+| `node_move` | Move a node to a new position |
+| `node_resize` | Resize a node |
+| `node_replace_with` | Replace a node with another node |
+| `arrange` | Spread overlapping layers apart, pack them, place them in a grid, row, or column, or lay them out along their connectors as a flow, tree, radial map, or network |
 | `update_lowcode_nodes`       | Validate and update multiple lowcode nodes in one undoable transaction       |
 | `ensure_form_value_bindings` | Create up to 199 missing page state/value bindings outside component masters |
 | `set_server_workflows`       | Atomically validate and replace authenticated server workflow definitions    |
-
-`audit_form_controls` includes `total`, `returned`, and `truncated` so callers can detect a bounded
-response. Page/form scopes skip `COMPONENT` and `COMPONENT_SET` master subtrees; a control scope
-inside a master is rejected because component code cannot read page state. Bind reusable component
-fields to document state instead. `ensure_form_value_bindings` also rejects a scope with more than
-199 missing bindings before it builds or mutates the repair plan; narrow the scope and retry.
-
-### Motion
-
-| Tool                                  | Description                                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `read_motion`                         | Read a node's complete bounded MotionSpec and summary                                       |
 | `read_motions`                        | Read summary or complete MotionSpec data for multiple nodes                                 |
 | `list_motion_presets`                 | List categorized built-in presets, keywords, parameters, and bounds                         |
@@ -391,19 +380,6 @@ fields to document state instead. `ensure_form_value_bindings` also rejects a sc
 | `update_generated_effect`             | Set a safe built-in generated-effect preset and bounded uniforms                            |
 | `clear_generated_effect`              | Remove one generated-effect layer                                                           |
 | `get_figma_motion_adapter`            | Diagnose the official Figma Motion Beta subset and return a safe plugin plan/script         |
-
-The app's personal preset library is intentionally user-local and is not exposed as hidden MCP
-state. An agent can read an applied personal preset from a node and use `apply_motion_spec` to copy
-that complete snapshot elsewhere. This keeps live MCP behavior deterministic even when client and
-desktop processes do not share browser storage.
-
-Team library tools do not read hidden app storage or trust a manifest merely because it was supplied
-by an agent. Callers provide the signed manifest, trusted SPKI public key, and current engine version.
-An optional trusted key id asserts the initial publisher identity; registry operations anchor an
-omitted key id to the accepted snapshot's publisher, preventing identity substitution with reused
-key material. Verification/review are read-only extended tools; applying an entry is available to
-built-in AI and expands the verified preset/recipe into complete node snapshots in one undoable
-transaction.
 
 ### Structure
 

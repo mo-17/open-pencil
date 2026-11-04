@@ -18,8 +18,8 @@ const external = Object.keys({ ...packageJSON.dependencies, ...packageJSON.peerD
   .flatMap((name) => [name, new RegExp(`^${name.replaceAll('/', '\\/')}/`)])
 
 /**
- * Where an unbundled module is written: bundled packages keep their install path, and npm never
- * packs a folder named `node_modules`, so they go under `vendor/` instead.
+ * Where an unbundled module is written: bundled packages would keep their install path under
+ * `node_modules`, which installed copies of the package did not carry, so they go under `vendor/`.
  */
 function outputPath(chunk: { name: string }): string {
   // A `?raw` import is a module of its own; its query would read as a URL query to Node.
@@ -59,6 +59,7 @@ export default defineConfig({
     index: './src/index.ts',
     'canvas/index': './src/canvas/index.ts',
     'canvas/drop/index': './src/canvas/drop/index.ts',
+    'canvas/eyedropper/index': './src/canvas/eyedropper/index.ts',
     'canvas/issues/index': './src/canvas/issues/index.ts',
     'canvas/labels/index': './src/canvas/labels/index.ts',
     'canvas/overlays/index': './src/canvas/overlays/index.ts',
@@ -74,6 +75,7 @@ export default defineConfig({
     'controls/connector/index': './src/controls/connector/index.ts',
     'controls/constraints/index': './src/controls/constraints/index.ts',
     'controls/effects/index': './src/controls/effects/index.ts',
+    'controls/figjam-style/index': './src/controls/figjam-style/index.ts',
     'controls/fill/index': './src/controls/fill/index.ts',
     'controls/icon/index': './src/controls/icon/index.ts',
     'controls/layout/index': './src/controls/layout/index.ts',
@@ -138,6 +140,9 @@ export default defineConfig({
     'testing/index': './src/testing/index.ts',
     'variables/index': './src/variables/index.ts'
   },
+  // The workspace tsconfig maps Core to its source so unbuilt code runs under Bun; the build
+  // resolves Core as a consumer does, so declarations import its types instead of copying them.
+  tsconfig: 'tsconfig.build.json',
   platform: 'browser',
   format: ['esm'],
   dts: {

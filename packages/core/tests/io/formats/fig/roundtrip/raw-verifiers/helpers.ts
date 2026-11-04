@@ -211,6 +211,8 @@ export function verifyComponentPropDefs(a: unknown, b: unknown): boolean {
   const aDefs = a as JSONObject[] | undefined
   const bDefs = b as JSONObject[] | undefined
   if (!aDefs && !bDefs) return true
+  if (aDefs?.length === 0 && bDefs === undefined) return true
+  if (bDefs?.length === 0 && aDefs === undefined) return true
   if (!aDefs || !bDefs) return false
   if (aDefs.length !== bDefs.length) return false
   return aDefs.every((aDef, index) => verifySingleComponentPropDef(aDef, bDefs[index]))

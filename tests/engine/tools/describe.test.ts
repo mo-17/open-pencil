@@ -99,9 +99,11 @@ function describeTextOnBackground(
 
   const label = figma.createText()
   label.name = 'Label'
-  label.characters = 'Text'
+  graph.updateNode(label.id, { text: 'Text' })
   frame.appendChild(label)
   graph.updateNode(label.id, {
+    width: 160,
+    height: 40,
     fills: [solid(textColor, textOpacity)],
     fontSize,
     fontWeight,

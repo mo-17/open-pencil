@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test'
 
 import { initCanvasKit } from '#cli/headless'
 import { SkiaRenderer } from '#core/canvas/renderer'
-import { hasVolatileOverlay, render } from '#core/canvas/renderer/pipeline'
+import { render } from '#core/canvas/renderer/pipeline'
 import { createEditor } from '#core/editor/create'
 import { createTabsModuleFrameOverrides } from '#core/plugins/tabs'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { repoPath } from '#tests/helpers/paths'
@@ -42,12 +42,12 @@ test('temporary Tabs pixels change only in the editor and restore cached authore
   const renderer = new SkiaRenderer(ck, surface)
   const provider = ck.TypefaceFontProvider.Make()
   fontManager.attachProvider(ck, provider)
-  fontManager.markLoaded(
+  await fontManager.markLoaded(
     'Inter',
     'Regular',
-    await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+    await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   )
-  fontManager.markLoaded(
+  await fontManager.markLoaded(
     'Inter',
     'Semi Bold',
     await Bun.file(repoPath('packages/core/assets/Inter-SemiBold.ttf')).arrayBuffer()
@@ -82,13 +82,12 @@ test('temporary Tabs pixels change only in the editor and restore cached authore
   try {
     draw()
     expect(sample()).toEqual([255, 0, 0, 255])
-    const authoredPicture = renderer.scenePicture
+    const authoredPicture = renderer.wholeScene.picture
     expect(authoredPicture).not.toBeNull()
     editor.previewTabsTab(host.id, 'two')
-    expect(hasVolatileOverlay({ tabsPreview: editor.state.tabsPreview })).toBe(true)
     draw()
     expect(sample()).toEqual([0, 128, 255, 255])
-    expect(renderer.scenePicture).toBe(authoredPicture)
+    expect(renderer.wholeScene.picture).toBe(authoredPicture)
     surface.getCanvas().clear(ck.WHITE)
     renderer.renderSceneToCanvas(surface.getCanvas(), editor.graph, editor.state.currentPageId)
     expect(sample()).toEqual([255, 0, 0, 255])
@@ -97,8 +96,7 @@ test('temporary Tabs pixels change only in the editor and restore cached authore
     editor.clearTabsTabPreview()
     draw()
     expect(sample()).toEqual([255, 0, 0, 255])
-    expect(hasVolatileOverlay({ tabsPreview: editor.state.tabsPreview })).toBe(false)
-    expect(renderer.scenePicture).toBe(authoredPicture)
+    expect(renderer.wholeScene.picture).toBe(authoredPicture)
   } finally {
     renderer.destroy()
     editor.dispose()

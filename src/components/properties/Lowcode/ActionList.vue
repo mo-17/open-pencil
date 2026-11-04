@@ -93,7 +93,7 @@ function add(): void {
     <button
       type="button"
       data-command="add-action"
-      class="self-start rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+      class="self-start rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
       @click="add"
     >
       + {{ panels.lowcodeActionAdd }}

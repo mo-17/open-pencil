@@ -1,5 +1,5 @@
 import { fromUint8Array } from 'js-base64'
-/* oxlint-disable eslint(max-lines), eslint/complexity -- Keep the complete lock-bound capture and strict proof decoder together for auditability. */
+/* oxlint-disable max-lines, eslint/complexity -- Keep the complete lock-bound capture and strict proof decoder together for auditability. */
 
 import {
   createSupabaseBackfillInspectionSubjectV1,
@@ -1753,7 +1753,7 @@ export async function captureSupabaseBackfillLockedHighWaterV1(
   }
   requireConfirmation(context, options.stagingTargetBinding, options.confirmation)
 
-  let transportTrusted = false
+  let transportTrusted: boolean
   try {
     const module = await import('../management/backfill/locked-high-water-capture-transport')
     transportTrusted = module.trustedSupabaseManagementBackfillLockedHighWaterCaptureTransportV1(

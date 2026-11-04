@@ -860,7 +860,7 @@ export function reapplyInstanceOverrides(graph: SceneGraph, nodeIds?: Iterable<s
           } else {
             graph.updateNode(node.id, {
               [rootField]: value
-            } as Partial<SceneNode>)
+            })
             remapped[rootField] = structuredClone(value)
           }
         }
@@ -893,13 +893,13 @@ export function reapplyInstanceOverrides(graph: SceneGraph, nodeIds?: Iterable<s
           } else {
             graph.updateNode(child.id, {
               [prop]: localizedValue
-            } as Partial<SceneNode>)
+            })
             remapped[`${child.id}:${prop}`] = structuredClone(localizedValue)
           }
         }
         continue
       }
-      graph.updateNode(child.id, { [prop]: value } as Partial<SceneNode>)
+      graph.updateNode(child.id, { [prop]: value })
       remapped[`${child.id}:${prop}`] = value
     }
     graph.updateNode(node.id, { overrides: remapped })

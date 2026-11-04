@@ -19,8 +19,7 @@ for (const capability of ['missing', 'no-adapter'] as const) {
     await page.goto('/?test&no-chrome&no-rulers')
     await new CanvasHelper(page).waitForInit()
     const result = await page.evaluate(async () => {
-      const { createShaderRasterizer } =
-        await import('/packages/vue/src/canvas/surface/shader/rasterizer.ts')
+      const { createShaderRasterizer } = await import('/@id/@open-pencil/vue/canvas/surface')
       const rasterizer = createShaderRasterizer()
       try {
         return {

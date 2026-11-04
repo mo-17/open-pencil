@@ -85,5 +85,4 @@ test('legacy codec aliases survive an edited unique copy, mode changes and expli
   expect(target(unbound).boundVariables).toEqual({})
   expect(target(unbound).pluginData).toContainEqual(foreign)
   expect(createHash('sha256').update(readFileSync(fixture)).digest('hex')).toBe(digest)
-  console.info(JSON.stringify({ inputSha256: digest, boundPath, unboundPath }))
 })

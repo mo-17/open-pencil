@@ -66,7 +66,7 @@ import type { Color } from '@open-pencil/scene-graph/primitives'
  * builds that sync the layer tree or variables differently, or encode what they send
  * differently, never join each other's rooms; change it with either.
  */
-export const COLLAB_APP_ID = 'openpencil/6'
+export const COLLAB_APP_ID = 'openpencil/7'
 
 // 32 base36 characters provide roughly 165 bits of entropy. The room ID is a
 // bearer credential and must resist offline enumeration from public signaling topics.
@@ -121,7 +121,7 @@ export function releaseNotesURL(version: string): string {
 
 export function getShareURL(roomId: string, roomKey?: string): string {
   const base = IS_TAURI || !IS_BROWSER ? WEB_APP_ORIGIN : window.location.origin
-  const url = `${base}/share/${roomId}`
+  const url = `${base}/rooms/${roomId}`
   return roomKey ? `${url}#k=${roomKey}` : url
 }
 
@@ -199,3 +199,8 @@ export const DEFAULT_TEXT_WIDTH = 200
 export const DEFAULT_TEXT_HEIGHT = 24
 
 export const ACP_PERMISSION_TIMEOUT_MS = 60_000
+/** How long a request waits unanswered before a notification says an agent needs you. */
+export const AGENT_INPUT_NOTIFY_DELAY_MS = 6_000
+
+/** The viewport HTML is laid out in when imported: a common desktop design width. */
+export const HTML_IMPORT_VIEWPORT = { width: 1440, height: 900 } as const

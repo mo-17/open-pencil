@@ -49,7 +49,7 @@ test('page switch renders fallback content without awaiting a never-settling fon
     graph,
     loadFont: async (requestedFamily, _style, _characters, options) => {
       if (requestedFamily !== family) return null
-      receivedSignal = options?.signal
+      receivedSignal = options instanceof AbortSignal ? options : options?.signal
       fontStarted.resolve(undefined)
       return neverSettles
     },
@@ -64,7 +64,7 @@ test('page switch renders fallback content without awaiting a never-settling fon
 
   expect(editor.state.loading).toBe(false)
   expect(editor.state.currentPageId).toBe(page.id)
-  expect(fontManager.isNodeBlocked(text.id)).toBe(false)
+  expect(fontManager.isNodeBlocked(graph, text.id)).toBe(false)
   expect(renders).toBe(1)
   expect(receivedSignal?.aborted).toBe(false)
 
@@ -149,10 +149,10 @@ test('an already registered font result does not schedule a duplicate refresh', 
   const graph = new SceneGraph()
   const page = graph.getPages()[0]
   const family = pendingFontFamily('Already registered page font')
-  fontManager.markLoaded(
+  await fontManager.markLoaded(
     family,
     'Regular',
-    await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+    await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   )
   const text = textPage(graph, page.id, family)
   const loadFont = mock(async () => new ArrayBuffer(8))
@@ -246,10 +246,10 @@ test('all required fallback scripts count as one progress task', async () => {
   const graph = new SceneGraph()
   const page = graph.getPages()[0]
   const coverageFamily = pendingFontFamily('Fallback coverage page font')
-  fontManager.markLoaded(
+  await fontManager.markLoaded(
     coverageFamily,
     'Regular',
-    await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+    await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   )
   graph.createNode('TEXT', page.id, {
     text: '中文 العربية',

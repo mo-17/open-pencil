@@ -2,6 +2,7 @@ import type { Canvas } from 'canvaskit-wasm'
 
 import { DEFAULT_LOWCODE_TEXT_COLOR, normalizeLowcodeTextColor } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { lineHeightPixels } from '@open-pencil/scene-graph/text'
 
 import { parseColor } from '#core/color'
 
@@ -98,7 +99,10 @@ export function renderRadioContent(
   if (values.length === 0 || !content) return
   const { width, height } = content
 
-  const rowHeight = Math.max(20, node.lineHeight || node.fontSize * 1.5)
+  const rowHeight = Math.max(
+    20,
+    lineHeightPixels(node.lineHeight, node.fontSize) || node.fontSize * 1.5
+  )
   const appearance = radioAppearance(graph, node, rowHeight)
   const labelLeft = appearance.radius * 2 + 8
   const horizontal = node.layoutMode === 'HORIZONTAL'

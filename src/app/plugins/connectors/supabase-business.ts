@@ -517,7 +517,7 @@ function operationParameters(
       operationValue.parameters.schema,
       operationValue.parameters.maxBytes,
       'Supabase Tables parameters'
-    ) as ConnectorParameterObject
+    )
   } catch (cause) {
     throw invalidParameters('Supabase Tables parameters are invalid.', cause)
   }

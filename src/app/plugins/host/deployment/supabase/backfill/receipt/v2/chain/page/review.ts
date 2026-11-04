@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- Fixed SQL, review metadata, and process-local provenance form one auditable boundary. */
+/* oxlint-disable max-lines, complexity -- Fixed SQL, review metadata, and process-local provenance form one auditable boundary. */
 
 import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 

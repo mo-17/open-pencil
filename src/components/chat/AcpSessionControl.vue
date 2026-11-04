@@ -44,14 +44,14 @@ const resumeButton = useButtonUI({
   tone: 'ghost',
   size: 'sm',
   ui: {
-    base: 'shrink-0 border border-border px-2 text-[10px] font-medium text-surface hover:border-accent/30 disabled:pointer-events-none disabled:opacity-40'
+    base: 'shrink-0 border border-border px-2 text-[0.625rem] font-medium text-surface hover:border-accent/30 disabled:pointer-events-none disabled:opacity-40'
   }
 })
 const retryButton = useButtonUI({
   tone: 'ghost',
   size: 'sm',
   ui: {
-    base: 'border border-border px-2 text-[10px] font-medium text-surface hover:border-accent/30 disabled:pointer-events-none disabled:opacity-40'
+    base: 'border border-border px-2 text-[0.625rem] font-medium text-surface hover:border-accent/30 disabled:pointer-events-none disabled:opacity-40'
   }
 })
 
@@ -230,7 +230,7 @@ async function copySessionId(sessionId: string): Promise<void> {
       data-test-id="acp-session-control-trigger"
       :disabled="disabled"
       :aria-label="triggerAriaLabel"
-      class="flex h-7 min-w-0 max-w-full items-center gap-1.5 rounded-md border border-border bg-input/40 px-2 text-[10px] transition-colors hover:bg-hover focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+      class="flex h-7 min-w-0 max-w-full items-center gap-1.5 rounded-md border border-border bg-input/40 px-2 text-[0.625rem] transition-colors hover:bg-hover focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
     >
       <icon-lucide-loader-circle
         v-if="status.state === 'connecting'"
@@ -263,7 +263,7 @@ async function copySessionId(sessionId: string): Promise<void> {
         {{ statusLabel }}
       </span>
       <Tip v-if="status.sessionId" :label="status.sessionId">
-        <span class="max-w-24 min-w-0 truncate font-mono text-[9px] text-muted">
+        <span class="max-w-24 min-w-0 truncate font-mono text-[0.5625rem] text-muted">
           {{ shortSessionId(status.sessionId) }}
         </span>
       </Tip>
@@ -289,10 +289,13 @@ async function copySessionId(sessionId: string): Promise<void> {
               <icon-lucide-bot aria-hidden="true" class="size-4" />
             </div>
             <div class="min-w-0 flex-1">
-              <h3 class="text-[11px] font-semibold text-surface">
+              <h3 class="text-[0.6875rem] font-semibold text-surface">
                 {{ dialogs.aiSessionControl }}
               </h3>
-              <p class="mt-0.5 flex min-w-0 items-center gap-1 text-[10px]" :class="statusClass">
+              <p
+                class="mt-0.5 flex min-w-0 items-center gap-1 text-[0.625rem]"
+                :class="statusClass"
+              >
                 <icon-lucide-loader-circle
                   v-if="status.state === 'connecting'"
                   aria-hidden="true"
@@ -303,7 +306,7 @@ async function copySessionId(sessionId: string): Promise<void> {
               <p
                 v-if="status.sessionId"
                 data-test-id="acp-session-current-document"
-                class="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-success/10 px-1.5 py-0.5 text-[9px] font-medium text-success"
+                class="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-success/10 px-1.5 py-0.5 text-[0.5625rem] font-medium text-success"
               >
                 <icon-lucide-file-check-2 aria-hidden="true" class="size-3 shrink-0" />
                 <span class="truncate">
@@ -316,7 +319,7 @@ async function copySessionId(sessionId: string): Promise<void> {
           <p
             v-if="statusErrorLabel"
             role="alert"
-            class="mt-2 line-clamp-3 break-words rounded bg-error/10 px-2 py-1.5 text-[10px] leading-relaxed text-error"
+            class="mt-2 line-clamp-3 break-words rounded bg-error/10 px-2 py-1.5 text-[0.625rem] leading-relaxed text-error"
           >
             {{ statusErrorLabel }}
           </p>
@@ -324,18 +327,18 @@ async function copySessionId(sessionId: string): Promise<void> {
           <p
             v-if="persistenceErrorLabel"
             role="alert"
-            class="mt-2 line-clamp-3 break-words rounded bg-warning/10 px-2 py-1.5 text-[10px] leading-relaxed text-warning"
+            class="mt-2 line-clamp-3 break-words rounded bg-warning/10 px-2 py-1.5 text-[0.625rem] leading-relaxed text-warning"
           >
             {{ persistenceErrorLabel }}
           </p>
 
           <dl
             v-if="status.sessionId || status.requestedSessionId"
-            class="mt-2 grid gap-1 text-[10px]"
+            class="mt-2 grid gap-1 text-[0.625rem]"
           >
             <div v-if="status.sessionId" class="flex min-w-0 items-center gap-2">
               <dt class="shrink-0 text-muted">{{ dialogs.aiSessionId }}</dt>
-              <dd class="min-w-0 flex-1 truncate font-mono text-[9px] text-surface">
+              <dd class="min-w-0 flex-1 truncate font-mono text-[0.5625rem] text-surface">
                 <Tip :label="status.sessionId">
                   <span>{{ shortSessionId(status.sessionId) }}</span>
                 </Tip>
@@ -362,7 +365,7 @@ async function copySessionId(sessionId: string): Promise<void> {
               class="flex min-w-0 items-center gap-2"
             >
               <dt class="shrink-0 text-muted">{{ dialogs.aiSessionRequestedId }}</dt>
-              <dd class="min-w-0 flex-1 truncate font-mono text-[9px] text-surface">
+              <dd class="min-w-0 flex-1 truncate font-mono text-[0.5625rem] text-surface">
                 <Tip :label="status.requestedSessionId">
                   <span>{{ shortSessionId(status.requestedSessionId) }}</span>
                 </Tip>
@@ -373,8 +376,10 @@ async function copySessionId(sessionId: string): Promise<void> {
 
         <div class="min-h-0 flex-1 overflow-y-auto px-3 py-2.5">
           <div class="mb-2">
-            <h4 class="text-[10px] font-semibold text-surface">{{ dialogs.aiSessionHistory }}</h4>
-            <p class="mt-0.5 text-[10px] leading-relaxed text-muted">
+            <h4 class="text-[0.625rem] font-semibold text-surface">
+              {{ dialogs.aiSessionHistory }}
+            </h4>
+            <p class="mt-0.5 text-[0.625rem] leading-relaxed text-muted">
               {{ dialogs.aiSessionContextOnly }}
             </p>
           </div>
@@ -382,7 +387,7 @@ async function copySessionId(sessionId: string): Promise<void> {
           <div
             v-if="historyViewState === 'idle' || historyViewState === 'loading'"
             role="status"
-            class="flex items-center gap-2 rounded border border-border bg-input/30 px-2 py-3 text-[10px] text-muted"
+            class="flex items-center gap-2 rounded border border-border bg-input/30 px-2 py-3 text-[0.625rem] text-muted"
           >
             <icon-lucide-loader-circle aria-hidden="true" class="size-3.5 animate-spin" />
             {{ dialogs.aiSessionHistoryLoading }}
@@ -390,7 +395,7 @@ async function copySessionId(sessionId: string): Promise<void> {
 
           <div
             v-else-if="historyViewState === 'unsupported'"
-            class="rounded border border-border bg-input/30 px-2 py-3 text-[10px] leading-relaxed text-muted"
+            class="rounded border border-border bg-input/30 px-2 py-3 text-[0.625rem] leading-relaxed text-muted"
           >
             <div class="flex items-start gap-2">
               <icon-lucide-info aria-hidden="true" class="mt-0.5 size-3.5 shrink-0" />
@@ -401,7 +406,7 @@ async function copySessionId(sessionId: string): Promise<void> {
           <div
             v-else-if="historyViewState === 'error'"
             role="alert"
-            class="rounded border border-error/20 bg-error/10 px-2 py-2 text-[10px] leading-relaxed text-error"
+            class="rounded border border-error/20 bg-error/10 px-2 py-2 text-[0.625rem] leading-relaxed text-error"
           >
             <div class="flex items-start gap-2">
               <icon-lucide-circle-alert aria-hidden="true" class="mt-0.5 size-3.5 shrink-0" />
@@ -427,7 +432,7 @@ async function copySessionId(sessionId: string): Promise<void> {
 
           <p
             v-else-if="history.sessions.length === 0"
-            class="rounded border border-border bg-input/30 px-2 py-3 text-[10px] leading-relaxed text-muted"
+            class="rounded border border-border bg-input/30 px-2 py-3 text-[0.625rem] leading-relaxed text-muted"
           >
             {{ dialogs.aiSessionHistoryEmpty }}
           </p>
@@ -436,15 +441,15 @@ async function copySessionId(sessionId: string): Promise<void> {
             <p
               v-if="exactSessions.length === 0"
               data-test-id="acp-session-no-exact-match"
-              class="rounded border border-warning/20 bg-warning/10 px-2 py-2 text-[10px] leading-relaxed text-warning"
+              class="rounded border border-warning/20 bg-warning/10 px-2 py-2 text-[0.625rem] leading-relaxed text-warning"
             >
               {{ dialogs.aiSessionNoExactMatch({ document: documentLabel }) }}
             </p>
 
             <section v-for="group in historyGroups" :key="group.key" class="grid gap-1.5">
               <div>
-                <h5 class="text-[10px] font-semibold text-surface">{{ group.title }}</h5>
-                <p class="mt-0.5 text-[9px] leading-relaxed text-muted">
+                <h5 class="text-[0.625rem] font-semibold text-surface">{{ group.title }}</h5>
+                <p class="mt-0.5 text-[0.5625rem] leading-relaxed text-muted">
                   {{ group.description }}
                 </p>
               </div>
@@ -467,14 +472,14 @@ async function copySessionId(sessionId: string): Promise<void> {
                     <div class="min-w-0 flex-1">
                       <div class="flex min-w-0 flex-wrap items-center gap-1.5">
                         <Tip :label="item.sessionId">
-                          <p class="min-w-0 truncate text-[10px] font-medium text-surface">
+                          <p class="min-w-0 truncate text-[0.625rem] font-medium text-surface">
                             {{ sessionLabel(item) }}
                           </p>
                         </Tip>
                         <span
                           data-test-id="acp-session-match-badge"
                           :data-match="item.match"
-                          class="shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-medium"
+                          class="shrink-0 rounded-full px-1.5 py-0.5 text-[0.5625rem] font-medium"
                           :class="
                             item.match === 'exact'
                               ? 'bg-success/10 text-success'
@@ -487,17 +492,19 @@ async function copySessionId(sessionId: string): Promise<void> {
                         </span>
                         <span
                           v-if="isCurrent(item)"
-                          class="shrink-0 rounded-full bg-accent/10 px-1.5 py-0.5 text-[9px] font-medium text-accent"
+                          class="shrink-0 rounded-full bg-accent/10 px-1.5 py-0.5 text-[0.5625rem] font-medium text-accent"
                         >
                           {{ dialogs.aiSessionCurrent }}
                         </span>
                       </div>
                       <Tip v-if="item.title" :label="sessionTitle(item)">
-                        <p class="mt-0.5 truncate text-[9px] text-muted/80">
+                        <p class="mt-0.5 truncate text-[0.5625rem] text-muted/80">
                           {{ sessionTitle(item) }}
                         </p>
                       </Tip>
-                      <div class="mt-1 flex min-w-0 items-center gap-1.5 text-[9px] text-muted">
+                      <div
+                        class="mt-1 flex min-w-0 items-center gap-1.5 text-[0.5625rem] text-muted"
+                      >
                         <span v-if="formatUpdatedAt(item.updatedAt)" class="shrink-0">
                           {{ formatUpdatedAt(item.updatedAt) }}
                         </span>
@@ -538,7 +545,7 @@ async function copySessionId(sessionId: string): Promise<void> {
                     v-if="pendingResumeSessionId === item.sessionId"
                     role="alert"
                     data-test-id="acp-session-resume-confirmation"
-                    class="mt-2 rounded border border-warning/20 bg-warning/10 p-2 text-[9px] leading-relaxed text-warning"
+                    class="mt-2 rounded border border-warning/20 bg-warning/10 p-2 text-[0.5625rem] leading-relaxed text-warning"
                   >
                     <p>
                       {{
@@ -568,7 +575,7 @@ async function copySessionId(sessionId: string): Promise<void> {
 
           <p
             v-if="historyViewState === 'ready' && history.sessions.length > 0 && !canResumeHistory"
-            class="mt-2 text-[10px] leading-relaxed text-muted"
+            class="mt-2 text-[0.625rem] leading-relaxed text-muted"
           >
             {{ dialogs.aiSessionResumeUnsupported }}
           </p>

@@ -1,15 +1,15 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import {
   collaborationErrors,
   connect,
   createPeer,
-  roomStatus,
+  type Peer,
   ROOM_ID,
+  roomStatus,
   SECOND_ROOM_ID,
   share,
-  startRelay,
-  type Peer
+  startRelay
 } from '#tests/helpers/collab/room'
 
 /** Adds a named rectangle to the active tab's first page and returns its ID. */
@@ -100,7 +100,7 @@ test('a share link opens the room in its own tab, waiting until someone with it 
     await expect(screen).toHaveCount(0)
     await expect.poll(() => roomStatus(guest as Peer)).toBe('live')
     await expect.poll(() => layerName((guest as Peer).page, nodeId)).toBe('Shared card')
-    await expect(guest.page).toHaveURL(new RegExp(`/share/${ROOM_ID}\\?`))
+    await expect(guest.page).toHaveURL(new RegExp(`/rooms/${ROOM_ID}\\?`))
     expect(collaborationErrors(guest)).toEqual([])
   } finally {
     await closeAll([guest, host], relay)
@@ -133,7 +133,7 @@ test('joining from a document opens a new tab and leaves that document alone', a
     await guest.page.getByTestId('tabbar-tab').first().click()
     await expect.poll(() => layerName((guest as Peer).page, ownNode)).toBe('My own work')
     expect(await roomStatus(guest)).toBeNull()
-    await expect(guest.page).not.toHaveURL(/\/share\//)
+    await expect(guest.page).not.toHaveURL(/\/rooms\//)
     await expect
       .poll(() =>
         host?.page.evaluate(() => {
@@ -154,7 +154,7 @@ test('a pasted link that is not a room says so and joins nothing', async ({ brow
   try {
     guest = await createPeer(browser, 'Guest', relay.url)
     await guest.page.getByTestId('collab-share-button').click()
-    await guest.page.getByTestId('collab-join-input').fill('https://example.test/share/nope')
+    await guest.page.getByTestId('collab-join-input').fill('https://example.test/rooms/nope')
     await guest.page.getByTestId('collab-join-room-button').click()
     await expect(guest.page.getByTestId('collab-join-error')).toBeVisible()
     await expect(guest.page.getByTestId('tabbar-tab')).toHaveCount(1)
@@ -198,7 +198,7 @@ test('reloading a room tab rejoins it, and leaving keeps an unsaved copy', async
         return window.openPencil?.getStore?.().hasUnsavedChanges()
       })
     ).toBe(true)
-    await expect(guest.page).not.toHaveURL(/\/share\//)
+    await expect(guest.page).not.toHaveURL(/\/rooms\//)
     await expect
       .poll(() =>
         host?.page.evaluate(() => {
@@ -230,7 +230,7 @@ test('two room tabs stay live at once, each syncing with its own room', async ({
     const inRoomA = await addRectangle(guest.page, 'For A')
     await connect(guest, inviteB)
     await expect.poll(() => roomStatus(guest as Peer)).toBe('live')
-    await expect(guest.page).toHaveURL(new RegExp(`/share/${SECOND_ROOM_ID}\\?`))
+    await expect(guest.page).toHaveURL(new RegExp(`/rooms/${SECOND_ROOM_ID}\\?`))
 
     await expect.poll(() => layerName((hostA as Peer).page, inRoomA)).toBe('For A')
     expect(await layerName(hostB.page, inRoomA)).toBeUndefined()

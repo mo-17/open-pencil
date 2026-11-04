@@ -1,6 +1,7 @@
 import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import { withModulePreviewRectClip } from '#core/canvas/modules/preview'
@@ -36,7 +37,7 @@ export function codeBlockParagraph(
       codeBlockLocale(node)
     ),
     fontWeight: options.weight ?? 400,
-    lineHeight: options.lineHeight,
+    lineHeight: pixelLength(options.lineHeight),
     textAlignHorizontal: options.align ?? 'LEFT',
     textTruncation: options.wrap ? 'DISABLED' : 'ENDING',
     maxLines: options.wrap ? null : 1

@@ -80,7 +80,7 @@ export function prepareVfsRoot(
   // the preview dev server, which calls prepareVfsRoot again — an infinite
   // reload loop. Only touch the file when its content actually differs.
   const tsconfigPath = join(root.scanRoot, 'tsconfig.json')
-  let current: string | null = null
+  let current: string | null
   try {
     current = readFileSync(tsconfigPath, 'utf8')
   } catch {

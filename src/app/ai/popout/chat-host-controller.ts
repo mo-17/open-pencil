@@ -5,11 +5,12 @@ import { uniq } from 'es-toolkit/array'
 /* oxlint-disable eslint/max-lines -- The singleton chat lifecycle and its popout projection must share one race-safe owner. */
 import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 
+import { isSVGFile } from '@open-pencil/scene-graph/images'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 import { randomHex } from '@open-pencil/scene-graph/random'
 
 import { currentPermission, permissionQueue } from '@/app/ai/agents/acp/permission'
-import { isSVGFile, rasterizeSVGAttachment } from '@/app/ai/attachment/image/prepare'
+import { rasterizeSVGAttachment } from '@/app/ai/attachment/image/prepare'
 import { snapshotNode } from '@/app/ai/attachment/node/snapshot'
 import { setMessageAttachments } from '@/app/ai/attachment/presentation/store'
 import { visualAttachmentPresentation } from '@/app/ai/attachment/presentation/visual'
@@ -28,7 +29,9 @@ import {
   toFileUIPart,
   type VisualChatAttachment
 } from '@/app/ai/chat/attachments'
+import { useChatCompaction } from '@/app/ai/chat/compaction/use'
 import {
+  appendSkillContext,
   appendReferencedNodeContext,
   resolveReferencedNodes,
   type ReferencedNode
@@ -42,7 +45,17 @@ import {
 import { chatDocumentId } from '@/app/ai/chat/history/document'
 import { finalizeInterruptedToolParts } from '@/app/ai/chat/interruption'
 import { setVisibleMessageText } from '@/app/ai/chat/presentation'
+import {
+  clearQueuedMessages,
+  enqueueMessage,
+  queuedMessages,
+  removeQueuedMessage,
+  takeNextMessage
+} from '@/app/ai/chat/queue'
+import { commandsAsText, leadingCommand } from '@/app/ai/chat/references/command'
+import { mentionedNodes } from '@/app/ai/chat/references/nodes'
 import { captureSelectionVisualAttachment } from '@/app/ai/chat/selection-attachment'
+import type { ChatSubmission } from '@/app/ai/chat/submission/types'
 import { toolState, type ToolPresentationState } from '@/app/ai/chat/tool-presentation'
 import { useAIChat } from '@/app/ai/chat/use'
 import { resolveAIModelRole } from '@/app/ai/models'
@@ -64,6 +77,7 @@ import {
 import { didHitStepLimit } from '@/app/ai/reply/run'
 import { restoreTurn, revertTurn } from '@/app/ai/reply/turns'
 import { useUndoRecords } from '@/app/ai/reply/undo'
+import { invokedSkill } from '@/app/ai/skills/invoke'
 import { clearToolLogEntries } from '@/app/ai/tools'
 import type { EditorStore } from '@/app/editor/active-store'
 import { openSettingsDialog } from '@/app/settings/dialog'
@@ -89,7 +103,8 @@ const {
   refreshACPSessionHistory,
   restoreACPSession,
   resetChat,
-  forceStopChat
+  forceStopChat,
+  compactAgent
 } = useAIChat()
 
 const chat = shallowRef<Chat<UIMessage> | null>(null)
@@ -102,6 +117,18 @@ const undoRecords = useUndoRecords({
     return store
   }
 })
+const compaction = useChatCompaction({
+  chat,
+  ensureChat: async () => {
+    await refreshChat(true, false)
+    return chat.value
+  },
+  flush: history.flush,
+  compactAgent
+})
+let queueHeld = false
+let drainingQueue = false
+
 const submissionPending = useChatSubmissionPending(() => activeTab.value?.store)
 const attachments = useChatAttachments(() => activeTab.value?.store)
 const draft = useChatDraft(() => activeTab.value?.store)
@@ -421,6 +448,8 @@ function handleChatOwnerChanged(next: ChatLifecycleOwner, previous?: ChatLifecyc
   if (change.replacesDocument) documentSuspensionRequired = true
   if (!change.sameOwner) {
     contextKey = ''
+    clearQueuedMessages()
+    compaction.cancel()
     clearChatFailure()
   }
   // A page or font preparation keeps the document and live run; replacements invalidate it.
@@ -458,6 +487,8 @@ watch(
   (next, previous) => {
     if (next.slice(0, 7).some((value, index) => value !== previous[index])) {
       attachmentDraftGeneration++
+      clearQueuedMessages()
+      compaction.cancel()
     }
   },
   { flush: 'sync' }
@@ -510,13 +541,17 @@ async function sendPreparedSubmission(
   attachmentDraft: ReturnType<typeof useChatAttachments>,
   restoreSubmission: () => void,
   store: EditorStore,
-  nodes: ReferencedNode[]
+  nodes: ReferencedNode[],
+  skill: Awaited<ReturnType<typeof invokedSkill>>
 ): Promise<boolean> {
   targetChat.messages = finalizePendingToolApprovals(targetChat.messages)
   const previousMessages = [...targetChat.messages]
   attachmentDraft.value = []
-  const note = undoRecords.note(appendReferencedNodeContext(text, nodes), targetChat.messages)
-  const modelText = note.text
+  const note = undoRecords.note(
+    appendReferencedNodeContext(commandsAsText(text), nodes),
+    targetChat.messages
+  )
+  const modelText = appendSkillContext(note.text, skill)
   const messageId = crypto.randomUUID()
   const acceptance = { accepted: false }
   const stopAcceptanceWatch = watch(
@@ -604,70 +639,165 @@ function chatRequestOwnerIsCurrent(owner: ReturnType<typeof captureChatRequestOw
   )
 }
 
-async function handleSubmit(
-  text: string,
-  restoreInput: () => void = () => undefined
-): Promise<boolean> {
-  resetStopState()
-  clearChatFailure()
+function captureSubmission(text: string, restoreInput: () => void, queued?: ChatSubmission) {
   const requestedTab = activeTab.value
   const requestedAttachmentDraft = useChatAttachments(requestedTab?.store)
-  const submittedAttachments = [...requestedAttachmentDraft.value]
+  const submittedAttachments = [...(queued?.visualAttachments ?? requestedAttachmentDraft.value)]
   const requestedNodeDraft = useChatNodeIds(() => requestedTab?.store)
-  const submittedNodeIds = [...requestedNodeDraft.value]
+  const submittedNodeIds = queued
+    ? queued.nodes.map((node) => node.id)
+    : uniq([
+        ...requestedNodeDraft.value,
+        ...(requestedTab
+          ? mentionedNodes(requestedTab.store.graph, text).map((node) => node.id)
+          : [])
+      ])
   const restoreSubmission = () => {
     restoreInput()
     restoreAttachments(requestedTab?.store, submittedAttachments)
     requestedNodeDraft.value = uniq([...submittedNodeIds, ...requestedNodeDraft.value])
   }
-  const requestedSubmissionPending = useChatSubmissionPending(requestedTab?.store)
-  if (
-    !requestedTab ||
+  return {
+    requestedTab,
+    requestedAttachmentDraft,
+    submittedAttachments,
+    requestedNodeDraft,
+    submittedNodeIds,
+    restoreSubmission
+  }
+}
+
+function submissionIsBlocked(pending: boolean): boolean {
+  return (
     historyReadOnly.value ||
     attachmentBusy.value ||
-    requestedSubmissionPending.value ||
-    status.value === 'streaming' ||
-    status.value === 'submitted' ||
-    history.busy.value
-  ) {
+    pending ||
+    history.busy.value ||
+    compaction.compacting.value
+  )
+}
+
+async function ensureSubmissionChat(
+  requestedOwner: ReturnType<typeof captureChatRequestOwner>,
+  restoreSubmission: () => void
+): Promise<Chat<UIMessage> | null> {
+  let currentChat: Chat<UIMessage> | null
+  try {
+    await suspendReplacedDocument()
+    currentChat = await ensureChat()
+  } catch (error) {
+    restoreSubmission()
+    console.error('Failed to initialize chat:', error)
+    toast.error(error instanceof Error ? error.message : String(error))
+    return null
+  }
+  if (!chatRequestOwnerIsCurrent(requestedOwner)) {
+    restoreSubmission()
+    toast.error('The chat context changed before the message was sent. Please try again.')
+    return null
+  }
+  if (!currentChat) {
+    chat.value = null
+    restoreSubmission()
+    return null
+  }
+  if (currentChat.status === 'submitted' || currentChat.status === 'streaming') {
+    restoreSubmission()
+    return null
+  }
+  const published = markRaw(currentChat)
+  chat.value = published
+  publishedChatContext = {
+    chat: published,
+    generation: refreshGeneration,
+    sessionRevision: requestedOwner.sessionRevision,
+    tabId: requestedOwner.tabId,
+    providerID: requestedOwner.providerID
+  }
+  return currentChat
+}
+
+async function compactSubmission(
+  instructions: string,
+  requestedOwner: ReturnType<typeof captureChatRequestOwner>,
+  conversationId: string | undefined,
+  restoreSubmission: () => void
+): Promise<boolean> {
+  const compacted = await compaction.compact({
+    trigger: 'manual',
+    instructions: instructions || undefined
+  })
+  if (
+    !compacted &&
+    chatRequestOwnerIsCurrent(requestedOwner) &&
+    history.current.value?.id === conversationId
+  )
+    restoreSubmission()
+  return compacted
+}
+
+async function handleSubmit(
+  text: string,
+  restoreInput: () => void = () => undefined,
+  afterWork = false,
+  queued?: ChatSubmission
+): Promise<boolean> {
+  if (!queued) queueHeld = false
+  resetStopState()
+  clearChatFailure()
+  const {
+    requestedTab,
+    requestedAttachmentDraft,
+    submittedAttachments,
+    requestedNodeDraft,
+    submittedNodeIds,
+    restoreSubmission
+  } = captureSubmission(text, restoreInput, queued)
+  const requestedSubmissionPending = useChatSubmissionPending(requestedTab?.store)
+  if (!requestedTab || submissionIsBlocked(requestedSubmissionPending.value)) {
     restoreSubmission()
     return false
+  }
+  if (status.value === 'streaming' || status.value === 'submitted') {
+    enqueueMessage(
+      {
+        modelText: commandsAsText(text),
+        displayText: text,
+        images: [],
+        nodes: resolveReferencedNodes(requestedTab.store.graph, submittedNodeIds),
+        visualAttachments: submittedAttachments
+      },
+      afterWork ? 'follow-up' : 'steer'
+    )
+    requestedAttachmentDraft.value = []
+    requestedNodeDraft.value = []
+    scheduleProjectionNotification()
+    return true
   }
   requestedSubmissionPending.value = true
   const requestedOwner = captureChatRequestOwner(requestedTab)
   try {
-    let currentChat: Chat<UIMessage> | null
-    try {
-      await suspendReplacedDocument()
-      currentChat = await ensureChat()
-    } catch (error) {
-      restoreSubmission()
-      console.error('Failed to initialize chat:', error)
-      toast.error(error instanceof Error ? error.message : String(error))
-      return false
+    const currentChat = await ensureSubmissionChat(requestedOwner, restoreSubmission)
+    if (!currentChat) return false
+    const conversationId = history.current.value?.id
+    const command =
+      submittedAttachments.length === 0 && !isACPProvider.value ? leadingCommand(text) : null
+    if (command?.name === 'compact') {
+      return await compactSubmission(
+        command.rest,
+        requestedOwner,
+        conversationId,
+        restoreSubmission
+      )
     }
-    if (!chatRequestOwnerIsCurrent(requestedOwner)) {
-      restoreSubmission()
-      toast.error('The chat context changed before the message was sent. Please try again.')
-      return false
-    }
-    if (!currentChat) {
-      chat.value = null
-      restoreSubmission()
-      return false
-    }
-    if (currentChat.status === 'submitted' || currentChat.status === 'streaming') {
+    await compaction.compactIfFull(currentChat, commandsAsText(text))
+    const skill = await invokedSkill(text)
+    if (
+      !chatRequestOwnerIsCurrent(requestedOwner) ||
+      history.current.value?.id !== conversationId
+    ) {
       restoreSubmission()
       return false
-    }
-    const published = markRaw(currentChat)
-    chat.value = published
-    publishedChatContext = {
-      chat: published,
-      generation: refreshGeneration,
-      sessionRevision: requestedOwner.sessionRevision,
-      tabId: requestedOwner.tabId,
-      providerID: requestedOwner.providerID
     }
     requestedNodeDraft.value = []
     return await sendPreparedSubmission(
@@ -677,13 +807,49 @@ async function handleSubmit(
       requestedAttachmentDraft,
       restoreSubmission,
       requestedTab.store,
-      resolveReferencedNodes(requestedTab.store.graph, submittedNodeIds)
+      resolveReferencedNodes(requestedTab.store.graph, submittedNodeIds),
+      skill
     )
   } finally {
     requestedSubmissionPending.value = false
     scheduleProjectionNotification()
+    queueMicrotask(() => void sendNextQueued())
   }
 }
+
+async function sendNextQueued(): Promise<void> {
+  if (
+    queueHeld ||
+    drainingQueue ||
+    submissionPending.value ||
+    history.busy.value ||
+    status.value !== 'ready' ||
+    compaction.compacting.value
+  )
+    return
+  const next = takeNextMessage()
+  if (!next) return
+  drainingQueue = true
+  try {
+    if (
+      !(await handleSubmit(
+        next.displayText,
+        () => {
+          if (!draft.value.trim()) draft.value = next.displayText
+        },
+        false,
+        next
+      ))
+    )
+      queueHeld = true
+  } finally {
+    drainingQueue = false
+    if (!queueHeld) queueMicrotask(() => void sendNextQueued())
+  }
+}
+watch(status, (now, before) => {
+  if (now === 'ready' && before !== 'ready') queueMicrotask(() => void sendNextQueued())
+})
 
 async function prepareOwnedVisualAttachment(
   file: File,
@@ -777,18 +943,15 @@ async function handleAttachSelection(): Promise<void> {
 }
 
 function handleRemoveAttachment(id: string): void {
-  if (
-    attachmentBusy.value ||
-    submissionPending.value ||
-    status.value === 'streaming' ||
-    status.value === 'submitted'
-  ) {
+  if (attachmentBusy.value || submissionPending.value) {
     return
   }
   attachments.value = attachments.value.filter((attachment) => attachment.id !== id)
 }
 
 async function handleStop(): Promise<boolean> {
+  queueHeld = true
+  compaction.cancel()
   const current = chat.value
   if (!current) return false
   if (stopRetryAvailable.value) {
@@ -827,6 +990,8 @@ async function handleStop(): Promise<boolean> {
 }
 
 async function handleClearChat(): Promise<boolean> {
+  clearQueuedMessages()
+  compaction.cancel()
   const targetStore = activeTab.value?.store
   unpublishChat()
   resetStopState()
@@ -843,6 +1008,9 @@ async function handleClearChat(): Promise<boolean> {
 
 async function handleHistoryAction(action: () => Promise<unknown>): Promise<void> {
   if (isACPProvider.value || submissionPending.value) return
+  queueHeld = true
+  compaction.cancel()
+  const left = history.current.value?.id
   unpublishChat()
   resetStopState()
   try {
@@ -850,6 +1018,8 @@ async function handleHistoryAction(action: () => Promise<unknown>): Promise<void
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Failed to update conversation history')
   } finally {
+    if (history.current.value?.id !== left) clearQueuedMessages()
+    queueHeld = false
     await refreshChat(false, false)
   }
 }
@@ -1235,16 +1405,22 @@ async function handleEdit(messageId: string, text: string): Promise<void> {
   const later = current.messages.slice(index + 1)
   if (index === -1 || later.some((message) => message.role === 'user')) return
   for (const message of later) if (message.role === 'assistant') revertTurn(message.id)
-  const note = undoRecords.note(text.trim(), current.messages.slice(0, index))
+  const note = undoRecords.note(commandsAsText(text.trim()), current.messages.slice(0, index))
+  const skill = await invokedSkill(text.trim())
   setVisibleMessageText(messageId, text.trim())
   await undoRecords.withTurn(current, () =>
-    current.sendMessage({ messageId, text: note.text }).catch(() => undefined)
+    current
+      .sendMessage({ messageId, text: appendSkillContext(note.text, skill) })
+      .catch(() => undefined)
   )
   undoRecords.reported(current, note.reports, messageId)
   await history.flush().catch(() => undefined)
 }
 
 export const chatPanelController = {
+  compaction,
+  queuedMessages,
+  removeQueuedMessage,
   handleRegenerate,
   handleRevert,
   handleRestore,

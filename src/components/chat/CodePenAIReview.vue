@@ -199,7 +199,7 @@ async function commitDraft(): Promise<void> {
   <button
     type="button"
     data-test-id="codepen-ai-review-toggle"
-    class="flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
+    class="flex items-center gap-1 rounded px-1.5 py-0.5 text-[0.6875rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
     @click="dialogOpen = true"
   >
     <icon-lucide-panels-top-left class="size-3" />
@@ -270,7 +270,7 @@ async function commitDraft(): Promise<void> {
             class="grid gap-1 rounded bg-hover/50 p-2"
           >
             <div class="font-medium text-surface">{{ item.pen.owner }}/{{ item.pen.slug }}</div>
-            <div class="font-mono text-[10px] text-muted">{{ item.evidenceDigest }}</div>
+            <div class="font-mono text-[0.625rem] text-muted">{{ item.evidenceDigest }}</div>
             <div class="text-muted">
               {{ item.riskCounts.blockers }} blocker(s) · {{ item.riskCounts.warnings }} warning(s)
               · {{ item.resourceCounts.total }} referenced resource(s)
@@ -345,7 +345,7 @@ async function commitDraft(): Promise<void> {
                 />
                 <span>
                   I reviewed these three comparisons and approve the exact sealed digest
-                  <span class="font-mono text-[10px]">{{ selectedDraft?.draftDigest }}</span
+                  <span class="font-mono text-[0.625rem]">{{ selectedDraft?.draftDigest }}</span
                   >. I understand a non-passing result may differ visually.
                 </span>
               </label>

@@ -411,7 +411,7 @@ function contributionArguments(
     contribution.parameters.schema,
     contribution.parameters.maxBytes,
     'Plugin MCP contribution arguments'
-  ) as JSONObject
+  )
 }
 
 function isV2Contribution(

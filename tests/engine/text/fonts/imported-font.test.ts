@@ -13,7 +13,7 @@ import { initCanvasKit } from '#cli/headless'
 
 describe('imported font files', () => {
   test('reads the internal face identity and reviewed license from valid bytes', async () => {
-    const bytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
 
     const inspection = await inspectImportedFontBytes(bytes)
 
@@ -41,7 +41,7 @@ describe('imported font files', () => {
   })
 
   test('registers the inspected bytes once for CanvasKit and exposes byte-identical shards', async () => {
-    const bytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const manager = new FontManager()
     const registrations: Array<{ family: string; bytes: ArrayBuffer }> = []
     const provider = {
@@ -72,7 +72,7 @@ describe('imported font files', () => {
     const provider = ck.TypefaceFontProvider.Make()
     const manager = new FontManager()
     manager.attachProvider(ck, provider)
-    const system = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const system = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const imported = await Bun.file('tests/fixtures/fonts/NotoSansSC-Regular.ttf').arrayBuffer()
 
     try {

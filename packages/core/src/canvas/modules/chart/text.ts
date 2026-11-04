@@ -1,6 +1,7 @@
 import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import { withModulePreviewRectClip } from '#core/canvas/modules/preview'
@@ -53,7 +54,7 @@ export function drawChartText(
     ...moduleLabelTextNode(node, text, item.width, item.fontSize, chartLocale(node)),
     height: item.height,
     fontWeight: item.fontWeight,
-    lineHeight: item.height,
+    lineHeight: pixelLength(item.height),
     textAlignHorizontal: ({ left: 'LEFT', right: 'RIGHT', center: 'CENTER' } as const)[item.align]
   }
   const readiness = renderer.nodeFontReadiness(label)

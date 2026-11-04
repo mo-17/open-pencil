@@ -13,11 +13,7 @@ import { basename, isAbsolute, join, resolve } from 'node:path'
 import { compact } from 'es-toolkit/array'
 import * as v from 'valibot'
 
-import {
-  concreteImportSpecifiers,
-  parsePackageManifest,
-  type PackageManifest
-} from '@open-pencil/package-artifacts-tools'
+import { parsePackageManifest, type PackageManifest } from '@open-pencil/package-artifacts-tools'
 import { inspectTarball } from '@open-pencil/package-artifacts-tools/tarball'
 
 import {
@@ -29,6 +25,7 @@ import {
 import { resolveExactReleaseTarballs } from './release-tarballs'
 import { collectPatternExportChecks, verifyPatternExports } from './smoke/pattern-exports'
 import type { PatternExportCheck } from './smoke/pattern-exports'
+import { verifyPublicImports } from './smoke/runtime'
 
 const rootDir = repositoryRoot
 const privateDependencyDirs = usingPreparedPublishDirectories ? [] : ['packages/compiler']
@@ -42,11 +39,11 @@ function resolveReleaseTarballRoot(value: string | undefined): string | undefine
 
 const configuredReleaseTarballRoot = Bun.env.OPENPENCIL_PACKAGE_TARBALL_ROOT?.trim()
 const releaseTarballRoot = resolveReleaseTarballRoot(configuredReleaseTarballRoot)
-const tsgoBin = join(
+const tscBin = join(
   rootDir,
   'node_modules',
   '.bin',
-  process.platform === 'win32' ? 'tsgo.cmd' : 'tsgo'
+  process.platform === 'win32' ? 'tsc.cmd' : 'tsc'
 )
 
 function run(command: string[], cwd = rootDir, env: Record<string, string> = {}): string {
@@ -128,7 +125,8 @@ import { sampleMotionSpec, type MotionVisualState, type PreparedMotionSamplingPl
 import { parsePenFile, type PenDocument } from '@open-pencil-lowcode/pen'
 import { parseVersionedPluginManifestPayload, type MarketplaceSnapshotPayloadV1, type PluginManifest, type PluginRuntimeIndexPayloadV1 } from '@open-pencil-lowcode/plugin-contracts'
 import { hasExactPluginKeys } from '@open-pencil-lowcode/plugin-contracts/adapter-helpers'
-import { SceneGraph, type Color, type SceneNode, type Vector } from '@open-pencil-lowcode/scene-graph'
+import { SceneGraph, type SceneNode } from '@open-pencil-lowcode/scene-graph'
+import type { Color, Vector } from '@open-pencil-lowcode/scene-graph/primitives'
 import { testIdSelector } from '@open-pencil-lowcode/vue'
 
 const graph = new SceneGraph()
@@ -201,7 +199,7 @@ void testIdSelector
 
 function checkTypeConsumer(cwd: string): void {
   writeTypeConsumer(cwd)
-  run([tsgoBin, '--noEmit', '-p', 'tsconfig.package-smoke.json'], cwd)
+  run([tscBin, '--noEmit', '-p', 'tsconfig.package-smoke.json'], cwd)
 }
 
 function readPackageJSON(packageDir: string): PackageManifest {
@@ -246,12 +244,13 @@ function buildFrameworkConsumers(cwd: string): void {
   )
   writeFileSync(
     join(reactDir, 'vite.config.mjs'),
-    "import react from '@vitejs/plugin-react'\nimport { defineConfig } from 'vite'\n\nexport default defineConfig({ plugins: [react()] })\n",
+    "import react from '@vitejs/plugin-react'\nimport { defineConfig } from 'vite'\n\nexport default defineConfig({ plugins: [react()], build: { assetsInlineLimit: 0 } })\n",
     'utf8'
   )
   writeFileSync(
     join(reactDir, 'src/main.tsx'),
-    `import { sampleMotionSpec } from '@open-pencil-lowcode/motion'
+    `import '@open-pencil-lowcode/core/runtime-assets/install'
+import { sampleMotionSpec } from '@open-pencil-lowcode/motion'
 import { SceneGraph } from '@open-pencil-lowcode/scene-graph'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
@@ -318,6 +317,19 @@ const selector = testIdSelector('framework-smoke')
   )
 
   run([viteBin, 'build', '--config', 'vite.config.mjs'], reactDir)
+  const emittedAssets = readdirSync(join(reactDir, 'dist', 'assets'))
+  const fontFiles = readdirSync(
+    join(cwd, 'node_modules', '@open-pencil-lowcode', 'core', 'assets')
+  ).filter((name) => /\.(ttf|woff2)$/.test(name))
+  for (const name of [
+    'canvaskit',
+    'harfbuzz-subset',
+    ...fontFiles.map((file) => file.slice(0, file.lastIndexOf('.')))
+  ]) {
+    if (!emittedAssets.some((file) => file.startsWith(`${name}-`))) {
+      throw new Error(`Installed Core runtime asset was not emitted by Vite: ${name}`)
+    }
+  }
   run([viteBin, 'build', '--config', 'vite.config.mjs'], vueDir)
 }
 
@@ -478,13 +490,9 @@ try {
     packageDir,
     packageJSON: readPackageJSON(packageDir)
   }))
-  const publicImportSpecifiers = new Set<string>()
   for (const { packageJSON } of packages) {
     if (usingPreparedPublishDirectories && !packageJSON.name.startsWith(PUBLISHED_SCOPE_PREFIX)) {
       throw new Error(`Prepared package did not use the publish scope: ${packageJSON.name}`)
-    }
-    for (const specifier of concreteImportSpecifiers(packageJSON)) {
-      publicImportSpecifiers.add(specifier)
     }
   }
   const preparedTarballs =
@@ -589,16 +597,10 @@ globalThis.__OPENPENCIL_MOTION_RUNTIME__?.dispose()
   }
   bunEval(packageCode("await import('@open-pencil-lowcode/motion-runtime/kernel')"), tempDir)
 
-  // @open-pencil-lowcode/mcp/stdio is a CLI entry point that creates a WebSocket
-  // connection on import. It is verified via the openpencil-mcp --help
-  // command below, not via import eval.
-  const evalSkipSpecifiers = new Set([packageCode('@open-pencil-lowcode/mcp/stdio')])
-
-  for (const specifier of [...publicImportSpecifiers].sort()) {
-    if (evalSkipSpecifiers.has(specifier)) continue
-    nodeEval(`await import(${JSON.stringify(specifier)})`, tempDir)
-    bunEval(`await import(${JSON.stringify(specifier)})`, tempDir)
-  }
+  await verifyPublicImports(
+    packages.map(({ packageJSON }) => packageJSON),
+    tempDir
+  )
 
   checkTypeConsumer(tempDir)
 
@@ -622,7 +624,7 @@ globalThis.__OPENPENCIL_MOTION_RUNTIME__?.dispose()
   )
   nodeEval(
     packageCode(
-      "const { convertLineHeight, sceneNodeToKiwi } = await import('@open-pencil-lowcode/fig/node-change'); if (convertLineHeight({ value: 120, units: 'PERCENT' }, 20) !== 24 || typeof sceneNodeToKiwi !== 'function') throw new Error('Fig NodeChange subpath failed')"
+      "const { convertLineHeight, sceneNodeToKiwi } = await import('@open-pencil-lowcode/fig/node-change'); const height = convertLineHeight({ value: 120, units: 'PERCENT' }); if (height?.value !== 120 || height.unit !== 'PERCENT' || typeof sceneNodeToKiwi !== 'function') throw new Error('Fig NodeChange subpath failed')"
     ),
     tempDir
   )

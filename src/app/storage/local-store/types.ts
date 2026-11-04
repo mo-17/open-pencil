@@ -109,3 +109,6 @@ export type LocalCanvasConflictCopyRecord = {
   original: LocalCanvasMeta | null
   copy: LocalCanvasMeta
 }
+
+/** The state a copy must still be in for a conditional removal to go ahead. */
+export type LocalCanvasState = Pick<LocalCanvasMeta, 'revision' | 'syncStatus' | 'tombstoned'>

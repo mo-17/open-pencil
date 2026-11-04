@@ -27,7 +27,8 @@ const VUE_BASELINE = Object.freeze({
   'src/lowcode-state.ts': 'c5268bc8ef7f63a955be9c61a8d0398e12ee4f94c3535bd65e3879e893d5cfa3',
   'src/main.ts': '2ce6690b499ba97d16fdc87c615cb4724e2560610453f6589f0bc05ef865eb27',
   'src/pages/index.vue': '97209a6f0fbc30c5b129f8dc9506415b1f0a508686c2de3c2783d642da84cb23',
-  'tsconfig.json': '0452a86ab3333131df3a8297c3885b8cd0f7ab0bd5917093214ee6b58c5ca822',
+  // TypeScript 6 resolves relative paths without the removed baseUrl option.
+  'tsconfig.json': 'a9f66ea80ec92d768bc2abb512c4efddd1d6e40c392f8f38218060f3ae05c088',
   'vite.config.ts': 'ccafeeae7a09b137cb29bf0f8c1dbeedc87eb0a0bb303a87d4f1e25e551f4c58'
 })
 

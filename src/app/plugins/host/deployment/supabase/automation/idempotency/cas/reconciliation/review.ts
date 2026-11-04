@@ -10,7 +10,7 @@ import {
 
 import { SUPABASE_NO_CREATED_AUTHORITY } from '@/app/plugins/host/deployment/supabase/authority-policy'
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- Fixed SQL, immutable CAS snapshot, and authority boundary form one contract. */
+/* oxlint-disable max-lines, complexity -- Fixed SQL, immutable CAS snapshot, and authority boundary form one contract. */
 import { createSupabaseDigests } from '@/app/plugins/host/deployment/supabase/digests'
 
 import {
@@ -408,7 +408,7 @@ function expectedParameterCasts(): readonly string[] {
 function actualParameterCasts(sql: string): readonly string[] {
   const casts: string[] = []
   for (const match of sql.matchAll(/\$(\d+)::"pg_catalog"\."(text|int4|int8|bool)"(\[\])?/gu)) {
-    casts.push(String(Number(match[1])) + ':' + match[2] + (match[3] ?? ''))
+    casts.push(String(Number(match[1])) + ':' + match[2] + (match.at(3) ?? ''))
   }
   return Object.freeze(casts)
 }

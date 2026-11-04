@@ -10,8 +10,12 @@ import { createCanvasSurfaceManager, surfaceRecoveryDelayMs } from '#vue/canvas/
 import { asDouble } from '#tests/helpers/doubles'
 
 const originalWindow = globalThis.window
+const originalRequestAnimationFrame = globalThis.requestAnimationFrame
+const originalCancelAnimationFrame = globalThis.cancelAnimationFrame
 
 afterEach(() => {
+  globalThis.requestAnimationFrame = originalRequestAnimationFrame
+  globalThis.cancelAnimationFrame = originalCancelAnimationFrame
   if (originalWindow === undefined) Reflect.deleteProperty(globalThis, 'window')
   else Object.defineProperty(globalThis, 'window', { configurable: true, value: originalWindow })
 })
@@ -25,6 +29,8 @@ type FakeRenderer = SkiaRenderer & {
 }
 
 function installWindow() {
+  globalThis.requestAnimationFrame = mock(() => 1)
+  globalThis.cancelAnimationFrame = mock()
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
     value: { devicePixelRatio: 1 }
@@ -53,7 +59,8 @@ function createEditor(events: string[]) {
     hasShaderRasterizer: mock(() => true),
     setCanvasKit: mock(() => events.push('register')),
     removeCanvasRenderer: mock(() => events.push('remove')),
-    setViewportSize: mock()
+    setViewportSize: mock(),
+    reportPresented: mock()
   }
   return asDouble<Editor>(editor)
 }
@@ -61,11 +68,11 @@ function createEditor(events: string[]) {
 function createRenderer(name: string, events: string[]): FakeRenderer {
   const renderer: Partial<FakeRenderer> & { hasLastGoodFrame: boolean } = {
     hasLastGoodFrame: false,
-    imagePreviews: asDouble<SkiaRenderer['imagePreviews']>({ setDecoder: mock() }),
+    images: asDouble<SkiaRenderer['images']>({ previews: { setDecoder: mock() } }),
     performanceMode: 'balanced',
-    sceneBackingBuild: null,
-    sceneBackingNeedsCrispRender: false,
-    sceneBackingPreviewUntil: 0,
+    tiledScenePending: false,
+    tiledSceneCovered: true,
+    tiledSceneBackgroundPending: false,
     setPerformanceMode: mock((mode: CanvasPerformanceMode) => {
       if (renderer.performanceMode === mode) return false
       renderer.performanceMode = mode
@@ -280,15 +287,16 @@ test('page presentation waits for retained content and accepts the live-render f
     }
   })
   expect(manager.createSurface(canvas)).toBe(true)
-  renderer.sceneBackingBuild = { index: 1 } as SkiaRenderer['sceneBackingBuild']
-  renderer.sceneBackingNeedsCrispRender = true
+  renderer.tiledSceneCovered = false
+  renderer.tiledScenePending = true
+  renderer.tiledScenePending = true
   expect(manager.renderNow()).toBe(true)
   expect(onPresented).not.toHaveBeenCalled()
   expect(canvas.dataset.renderPending).toBe('1')
   expect(canvas.dataset.sceneVersion).toBeUndefined()
 
-  renderer.sceneBackingBuild = null
-  renderer.sceneBackingNeedsCrispRender = false
+  renderer.tiledSceneCovered = true
+  renderer.tiledScenePending = false
   expect(manager.renderNow()).toBe(true)
   expect(onPresented).toHaveBeenLastCalledWith({ renderVersion: 8, sceneVersion: 5 })
   expect(canvas.dataset.renderPending).toBe('0')
@@ -296,8 +304,8 @@ test('page presentation waits for retained content and accepts the live-render f
   expect(canvas.dataset.sceneVersion).toBe('5')
 
   onPresented.mockClear()
-  renderer.sceneBackingAllocationFailed = true
-  renderer.sceneBackingNeedsCrispRender = true
+  renderer.tiledSceneCovered = true
+  renderer.tiledScenePending = true
   expect(manager.renderNow()).toBe(true)
   expect(onPresented).toHaveBeenCalledTimes(1)
   manager.destroy()

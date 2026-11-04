@@ -1,3 +1,5 @@
+import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
+
 import { readFigFile, readFigSource } from '@open-pencil/core/io/formats/fig'
 
 import { isTauri } from '@/app/tauri/env'
@@ -12,7 +14,7 @@ export type ReloadSourceOptions = {
 export async function readReloadSource({ filePath, fileHandle, signal }: ReloadSourceOptions) {
   signal?.throwIfAborted()
   if (filePath && isTauri()) {
-    const { readFile: tauriRead, stat } = await import('@tauri-apps/plugin-fs')
+    const { readFile: tauriRead, stat } = nativePluginFsModule
     return readFigSource(
       {
         size: async () => {

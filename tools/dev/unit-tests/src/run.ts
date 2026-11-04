@@ -104,6 +104,7 @@ export function runUnitTestPlan(
       executable,
       'test',
       ...bunTestArgs,
+      ...(plan.length > 1 ? ['--pass-with-no-tests'] : []),
       ...run.files.map((file) => resolve(REPO_ROOT, file))
     ])
     if (!result.success) return result.exitCode || 1

@@ -60,8 +60,7 @@ export function isCurrentInput(graph: SceneGraph, image: string, source: Playbac
   const content = node && contentShader(graph, node)
   return Boolean(
     node &&
-    content &&
-    content.shader.image === image &&
+    content?.shader.image === image &&
     shaderPresetKey(content.shader.preset) === shaderPresetKey(source.preset) &&
     shaderContentKey(graph, node) === source.input.key
   )

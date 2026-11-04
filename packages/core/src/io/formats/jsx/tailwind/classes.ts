@@ -29,6 +29,7 @@ import {
 } from '@open-pencil/scene-graph'
 import { normalizeFontFamily } from '@open-pencil/scene-graph/font-style'
 import { layoutSizingInParent } from '@open-pencil/scene-graph/layout'
+import { formatTextLength } from '@open-pencil/scene-graph/text'
 
 import { colorToCSSCompact, colorToFill } from '#core/color'
 import { DEFAULT_FONT_FAMILY } from '#core/constants'
@@ -481,8 +482,9 @@ function applyTextStyle(style: Record<string, string>, node: SceneNode): void {
   if (fontFamily && fontFamily !== DEFAULT_FONT_FAMILY) style.fontFamily = fontFamily
   if (textNode.fontWeight !== 400) style.fontWeight = String(textNode.fontWeight)
   if (textNode.italic) style.fontStyle = 'italic'
-  if (textNode.lineHeight != null) style.lineHeight = px(textNode.lineHeight)
-  if (textNode.letterSpacing !== 0) style.letterSpacing = px(textNode.letterSpacing)
+  if (textNode.lineHeight != null) style.lineHeight = formatTextLength(textNode.lineHeight)
+  if (textNode.letterSpacing.value !== 0)
+    style.letterSpacing = formatTextLength(textNode.letterSpacing)
   if (textNode.textAlignHorizontal !== 'LEFT')
     style.textAlign = textNode.textAlignHorizontal.toLowerCase()
   // BUTTON fills describe the control background; label color is a separate

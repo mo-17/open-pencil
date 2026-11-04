@@ -38,7 +38,7 @@ const {
       class="space-y-2"
       :data-module-value-field="row.key"
     >
-      <legend class="mb-1 text-[11px] font-medium text-surface">{{ row.label }}</legend>
+      <legend class="mb-1 text-[0.6875rem] font-medium text-surface">{{ row.label }}</legend>
       <template v-if="mode === 'binding'">
         <AppSelect
           :model-value="row.selected"
@@ -47,10 +47,10 @@ const {
           :data-module-binding="row.key"
           @update:model-value="bind(row.key, $event, row.version)"
         />
-        <p v-if="row.options.length === 1" class="text-[10px] text-muted">
+        <p v-if="row.options.length === 1" class="text-[0.625rem] text-muted">
           {{ panels.lowcodeValueBindingNoStates }}
         </p>
-        <span class="block text-[10px] text-muted">{{ panels.lowcodeBackendFieldName }}</span>
+        <span class="block text-[0.625rem] text-muted">{{ panels.lowcodeBackendFieldName }}</span>
         <InteractiveTextField
           :model-value="row.fieldName"
           :owner="owner"
@@ -70,7 +70,7 @@ const {
           @click="fieldName(row.key, '', row.version)"
           >{{ panels.lowcodeResponsiveClear }}</AppButton
         >
-        <p v-if="row.fieldNameInvalid" class="text-[10px] text-error" role="alert">
+        <p v-if="row.fieldNameInvalid" class="text-[0.625rem] text-error" role="alert">
           {{ panels.lowcodeWorkflowParamInvalidIdentifier }}
         </p>
       </template>
@@ -84,7 +84,7 @@ const {
         />
         <p
           v-if="row.selected === 'uncontrolled' || row.selected === 'invalid'"
-          class="text-[10px] text-muted"
+          class="text-[0.625rem] text-muted"
         >
           {{ panels.lowcodeValidationBindingHint }}
         </p>
@@ -92,7 +92,7 @@ const {
     </fieldset>
     <div
       v-if="mode === 'binding' && readOnly !== undefined"
-      class="flex items-center justify-between gap-2 text-[11px] text-muted"
+      class="flex items-center justify-between gap-2 text-[0.6875rem] text-muted"
     >
       <span>{{ panels.lowcodeControlReadOnly }}</span>
       <AppSwitch
@@ -101,6 +101,6 @@ const {
         @update:model-value="controlReadOnly($event, version)"
       />
     </div>
-    <p class="text-[10px] leading-relaxed text-muted">{{ panels.lowcodeModuleBindingHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ panels.lowcodeModuleBindingHint }}</p>
   </div>
 </template>

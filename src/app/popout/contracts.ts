@@ -1,3 +1,5 @@
+import * as nativeCoreModule from '@tauri-apps/api/core'
+import * as nativeEventModule from '@tauri-apps/api/event'
 export type PopoutInvoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>
 
 export type PopoutListen = (
@@ -9,7 +11,7 @@ export async function invokePopoutCommand<T>(
   command: string,
   args?: Record<string, unknown>
 ): Promise<T> {
-  const { invoke } = await import('@tauri-apps/api/core')
+  const { invoke } = nativeCoreModule
   return invoke<T>(command, args)
 }
 
@@ -17,7 +19,7 @@ export async function listenToPopoutEvent(
   event: string,
   handler: (event: { payload: unknown }) => void
 ): Promise<() => void> {
-  const { listen } = await import('@tauri-apps/api/event')
+  const { listen } = nativeEventModule
   return listen(event, handler)
 }
 

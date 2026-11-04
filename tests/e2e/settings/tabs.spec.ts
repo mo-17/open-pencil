@@ -16,12 +16,15 @@ test('settings tabs associate panels and support vertical keyboard navigation', 
   await expect(general).toHaveAttribute('aria-selected', 'true')
   await expect(dialog).toHaveScreenshot('settings-tabs-general.png')
   await general.focus()
-  for (const section of ['appearance', 'performance', 'plugins', 'toolbar', 'ai']) {
-    await page.keyboard.press('ArrowDown')
-    const tab = page.getByTestId(`settings-section-${section}`)
-    await expect(tab).toBeFocused()
-    await expect(tab).toHaveAttribute('aria-selected', 'true')
-  }
+  await general.press('ArrowDown')
+  const editor = page.getByTestId('settings-section-editor')
+  await expect(editor).toBeFocused()
+  await expect(page.getByTestId('settings-editor-panel')).toBeVisible()
+  // Group headings sit between the tabs without taking a stop.
+  await editor.press('ArrowDown')
+  await page.getByTestId('settings-section-fonts').press('ArrowDown')
+  await page.getByTestId('settings-section-storage').press('ArrowDown')
+  await page.getByTestId('settings-section-cloud').press('ArrowDown')
   const ai = page.getByTestId('settings-section-ai')
   await expect(ai).toBeFocused()
   await expect(ai).toHaveAttribute('aria-selected', 'true')
@@ -32,16 +35,12 @@ test('settings tabs associate panels and support vertical keyboard navigation', 
     (await ai.getAttribute('id')) ?? ''
   )
   await ai.press('Home')
-  await expect(general).toBeFocused()
-  await expect(page.getByTestId('settings-general-panel')).toBeVisible()
-  await general.press('End')
-  await expect(page.getByTestId('settings-section-cloud')).toBeFocused()
-  await expect(dialog.getByRole('tabpanel')).toHaveAttribute(
-    'aria-labelledby',
-    (await page.getByTestId('settings-section-cloud').getAttribute('id')) ?? ''
-  )
-  await page.keyboard.press('ArrowUp')
-  await expect(page.getByTestId('settings-section-storage')).toBeFocused()
+  const first = dialog.getByRole('tab').first()
+  await expect(first).toBeFocused()
+  await expect(first).toHaveAttribute('aria-selected', 'true')
+  await expect(dialog.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', (await first.getAttribute('id')) ?? '')
+  await first.press('End')
+  await expect(dialog.getByRole('tab').last()).toBeFocused()
   await page.getByTestId('app-settings-done').click()
   await expect(dialog).not.toBeVisible()
 })

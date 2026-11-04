@@ -116,8 +116,10 @@ function previewWidth() {
     @focusin="presence.onFocusIn"
     @focusout="presence.onFocusOut"
   >
-    <label class="mb-1.5 block text-[11px] text-muted">{{ panels.lowcodeResponsive }}</label>
-    <p class="mb-2 text-[10px] leading-relaxed text-muted">{{ panels.lowcodeResponsiveHint }}</p>
+    <label class="mb-1.5 block text-[0.6875rem] text-muted">{{ panels.lowcodeResponsive }}</label>
+    <p class="mb-2 text-[0.625rem] leading-relaxed text-muted">
+      {{ panels.lowcodeResponsiveHint }}
+    </p>
     <div class="mb-2 space-y-2" @pointerdown.capture="cancelDrafts">
       <AppSelect
         v-model="breakpoint"
@@ -134,15 +136,17 @@ function previewWidth() {
           {{ RESPONSIVE_PREVIEW_WIDTHS[breakpoint] }}px</AppButton
         >
       </div>
-      <p v-if="previewStatus" role="status" class="text-[10px] text-muted">{{ previewStatus }}</p>
-      <p v-if="preview.available.value === false" class="text-[10px] text-muted">
+      <p v-if="previewStatus" role="status" class="text-[0.625rem] text-muted">
+        {{ previewStatus }}
+      </p>
+      <p v-if="preview.available.value === false" class="text-[0.625rem] text-muted">
         {{ panels.lowcodeResponsivePreviewUnavailable }}
       </p>
     </div>
-    <p class="mb-2 text-[10px] leading-relaxed text-muted">
+    <p class="mb-2 text-[0.625rem] leading-relaxed text-muted">
       {{ panels.lowcodeResponsiveCascadeHint }}
     </p>
-    <div class="mb-2 flex items-center gap-1 text-[10px] text-muted">
+    <div class="mb-2 flex items-center gap-1 text-[0.625rem] text-muted">
       <span>{{ panels.lowcodeResponsiveBranchValue }}</span
       ><span class="font-mono">{{ breakpoint }}</span>
     </div>
@@ -154,7 +158,7 @@ function previewWidth() {
       :breakpoint="breakpoint"
       :context="context"
     />
-    <p class="mt-3 text-[10px] leading-relaxed text-muted">
+    <p class="mt-3 text-[0.625rem] leading-relaxed text-muted">
       {{ panels.lowcodeResponsivePreviewHint }}
     </p>
   </div>

@@ -145,7 +145,7 @@ function updateSolidColor(
       />
 
       <ShaderSelectionDetails v-if="selectedNodeIds.length > 1" :node-ids="selectedNodeIds" />
-      <p v-if="isMixed" class="text-[11px] text-muted">{{ panels.mixedFillsHelp }}</p>
+      <p v-if="isMixed" class="text-[0.6875rem] text-muted">{{ panels.mixedFillsHelp }}</p>
 
       <div v-for="(fill, index) in items" :key="`${index}:${fill.visible ? 'visible' : 'hidden'}`">
         <PropertyItemRow

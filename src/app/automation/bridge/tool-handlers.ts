@@ -1,4 +1,4 @@
-import { type Editor, isEmptyDocumentChange } from '@open-pencil/core'
+import { type Editor, type DocumentChange, isEmptyDocumentChange } from '@open-pencil/core'
 import {
   type AppliedRenderPlacement,
   applyRenderPlacement,
@@ -200,49 +200,41 @@ export function createAutomationToolHandler(
       throw new Error(`Automation parent "${parentId}" does not belong to a page`)
     }
     const before = store.snapshotPage(parentPageId)
-    let finishChange: ReturnType<Editor['captureDocumentChange']> | undefined =
-      store.captureDocumentChange(parentPageId)
-    try {
-      const results = await renderAutomationRoots(target, tree, parentId, toolArgs, context)
-      const rootIds = results.map((node) => node.id)
-      const appliedPlacement = applyRenderPlacement(store.graph, rootIds, placement)
-      throwIfAborted(context?.signal)
-      await ensureGraphFonts(store.graph, rootIds, store.renderer, context?.signal)
-      throwIfAborted(context?.signal)
-      await yieldToHost()
-      throwIfAborted(context?.signal)
-      await computeAllLayoutsAsync(store.graph, parentPageId, context?.signal)
-      await yieldToHost()
-      throwIfAborted(context?.signal)
-      store.requestRender()
-      store.flashNodes(rootIds)
-      const change = finishChange()
-      finishChange = undefined
-      if (!isEmptyDocumentChange(change)) {
-        store.pushUndoStep({
-          label: automationUndoLabel('render'),
-          forward: () => store.restoreDocumentChange(change, 'after'),
-          inverse: () => store.restoreDocumentChange(change, 'before')
-        })
-      }
-      return {
-        ok: true,
-        result: automationRenderResult(results, appliedPlacement),
-        meta: {
-          sceneVersionBefore,
-          sceneVersionAfter: store.state.sceneVersion,
-          mutationScope: 'page',
-          targetPageId: parentPageId,
-          mutatedIds: rootIds,
-          ...(appliedPlacement.replacedId ? { deletedIds: [appliedPlacement.replacedId] } : {})
+    return store.recordEditAsync(
+      { label: automationUndoLabel('render'), pageId: parentPageId },
+      async () => {
+        try {
+          const results = await renderAutomationRoots(target, tree, parentId, toolArgs, context)
+          const rootIds = results.map((node) => node.id)
+          const appliedPlacement = applyRenderPlacement(store.graph, rootIds, placement)
+          throwIfAborted(context?.signal)
+          await ensureGraphFonts(store.graph, rootIds, store.renderer, context?.signal)
+          throwIfAborted(context?.signal)
+          await yieldToHost()
+          throwIfAborted(context?.signal)
+          await computeAllLayoutsAsync(store.graph, parentPageId, context?.signal)
+          await yieldToHost()
+          throwIfAborted(context?.signal)
+          store.requestRender()
+          store.flashNodes(rootIds)
+          return {
+            ok: true,
+            result: automationRenderResult(results, appliedPlacement),
+            meta: {
+              sceneVersionBefore,
+              sceneVersionAfter: store.state.sceneVersion,
+              mutationScope: 'page',
+              targetPageId: parentPageId,
+              mutatedIds: rootIds,
+              ...(appliedPlacement.replacedId ? { deletedIds: [appliedPlacement.replacedId] } : {})
+            }
+          }
+        } catch (error) {
+          store.restorePageFromSnapshot(before, parentPageId)
+          throw error
         }
       }
-    } catch (error) {
-      store.restorePageFromSnapshot(before, parentPageId)
-      throw error
-    } finally {
-      finishChange?.()
-    }
+    )
   }
 
   const handleTool = async function runTool(
@@ -381,25 +373,39 @@ export function createAutomationToolHandler(
           ? {
               run,
               callId,
-              undoBefore: target.store.undo.peekUndo(),
-              finish: target.store.captureDocumentChange(target.pageId)
+              undoBefore: target.store.undo.peekUndo()
             }
           : null
       review?.run.beginTool()
       let succeeded = false
+      let recorded: DocumentChange | undefined
       try {
-        const result = await handleTool(
-          target,
-          { ...source, args: toolArgs },
-          review ? { ...context, serialized: true, undoLabel: aiUndoLabel(toolName) } : context
-        )
+        const execute = () =>
+          handleTool(
+            target,
+            { ...source, args: toolArgs },
+            review ? { ...context, serialized: true, undoLabel: aiUndoLabel(toolName) } : context
+          )
+        const result = review
+          ? await target.store.recordEditAsync(
+              {
+                label: aiUndoLabel(toolName),
+                pageId: target.pageId,
+                push: false,
+                onRecorded: (change) => {
+                  recorded = change
+                }
+              },
+              execute
+            )
+          : await execute()
         succeeded = true
         return result
       } finally {
         if (review) {
           try {
-            const change = review.finish()
-            if (succeeded) {
+            const change = recorded
+            if (succeeded && change) {
               if (!isEmptyDocumentChange(change)) review.run.changedCalls.add(review.callId)
               recordRunUndoEntry(
                 target.store,
@@ -458,30 +464,40 @@ async function runWithUndoBatch<T>(
   undoLabel = automationUndoLabel(toolName)
 ): Promise<T> {
   const batching = EDITOR_UNDO_TOOLS.has(toolName)
-  let finishChange = tracksGraph ? store.captureDocumentChange(pageId) : undefined
   const historyBefore = store.undo.revision
   if (batching) store.undo.beginBatch(undoLabel)
   try {
-    const result = await fn()
-    throwIfAborted(signal)
-    const change = finishChange?.()
-    finishChange = undefined
-    if (change && !isEmptyDocumentChange(change) && store.undo.revision === historyBefore) {
-      const entry = {
-        label: undoLabel,
-        forward: () => store.restoreDocumentChange(change, 'after'),
-        inverse: () => store.restoreDocumentChange(change, 'before')
-      }
-      if (batching) store.pushUndoEntry(entry)
-      else store.pushUndoStep(entry)
+    const run = async () => {
+      const result = await fn()
+      throwIfAborted(signal)
+      return result
     }
+    const result = tracksGraph
+      ? await store.recordEditAsync(
+          {
+            label: undoLabel,
+            pageId,
+            push: false,
+            onRecorded: (change) => {
+              if (!isEmptyDocumentChange(change) && store.undo.revision === historyBefore) {
+                const entry = {
+                  label: undoLabel,
+                  forward: () => store.restoreDocumentChange(change, 'after'),
+                  inverse: () => store.restoreDocumentChange(change, 'before')
+                }
+                if (batching) store.pushUndoEntry(entry)
+                else store.pushUndoStep(entry)
+              }
+            }
+          },
+          run
+        )
+      : await run()
     if (batching) store.undo.commitBatch()
     return result
   } catch (error) {
     if (batching) store.undo.rollbackBatch()
     throw error
-  } finally {
-    finishChange?.()
   }
 }
 

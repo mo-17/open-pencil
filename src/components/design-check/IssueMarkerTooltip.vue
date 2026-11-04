@@ -17,7 +17,8 @@ import { issueDetail, ruleTitle } from '@/app/editor/design-check/format'
 import { compareIssueSeverity, type DesignIssue } from '@/app/editor/design-check/issues'
 import { sceneNodeIcon } from '@/components/icons'
 import SeverityIcon from '@/components/ui/feedback/SeverityIcon.vue'
-import { issueTooltip } from '@/theme/design/check'
+
+import { issueTooltip } from './ui'
 
 /** Issues listed before the tooltip summarizes the rest. */
 const MAX_ITEMS = 4

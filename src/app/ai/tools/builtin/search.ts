@@ -420,7 +420,7 @@ function thirdPartyMatch(
   }
   const eligibility = inspectThirdPartyPluginAIEligibility(plugin, {
     pluginId: base.pluginId,
-    kind: capability.kind as 'command' | 'connector',
+    kind: capability.kind,
     contributionId: capability.contributionId
   })
   if (!eligibility.ok) {

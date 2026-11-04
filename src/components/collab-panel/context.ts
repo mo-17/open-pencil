@@ -20,7 +20,7 @@ import { getShareURL } from '@/constants'
 function createCollabPanelContext() {
   const collab = useCollabInjected()
   const joinRoomFromInput = useJoinRoom()
-  const { copy, copied } = useClipboard({ copiedDuring: 2000 })
+  const { copy } = useClipboard({ copiedDuring: 2000 })
   const { common, collaboration, dialogs } = useI18n()
   const notifications = useNotificationMessages()
 
@@ -78,12 +78,6 @@ function createCollabPanelContext() {
     state.value.roomId ? getShareURL(state.value.roomId, state.value.roomKey ?? undefined) : ''
   )
 
-  function copyLink() {
-    if (!shareURL.value) return
-    void copy(shareURL.value)
-    toast.info(notifications.value.linkCopied)
-  }
-
   function saveName() {
     const name = nameDraft.value.trim()
     if (name && name !== state.value.localName) collab?.setLocalName(name)
@@ -135,7 +129,6 @@ function createCollabPanelContext() {
     motionConflictCount,
     clearMotionConflicts: () => collab?.clearMotionTimelineConflicts(),
     messages: collaboration,
-    copied,
     joinInput,
     joinError,
     nameDraft,
@@ -145,7 +138,6 @@ function createCollabPanelContext() {
     presenceRows,
     callRows,
     shareURL,
-    copyLink,
     saveName,
     share,
     join,

@@ -245,7 +245,7 @@ function cancelActionDrafts(event: PointerEvent) {
         :disabled="!active"
         @commit="gridColumns"
       />
-      <p class="text-[10px] text-muted">{{ panels.lowcodeResponsiveEqualColumnsHint }}</p>
+      <p class="text-[0.625rem] text-muted">{{ panels.lowcodeResponsiveEqualColumnsHint }}</p>
     </ResponsiveFieldRow>
     <ResponsiveFieldRow
       v-for="field in RESPONSIVE_NUMERIC_FIELDS"

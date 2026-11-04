@@ -5,7 +5,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import { renderTimelineModulePreview } from '#core/canvas/modules/timeline'
 import { timelineTextNode } from '#core/canvas/modules/timeline/text'
 import { createTimelineModuleFrameOverrides, TIMELINE_DEFAULT_ITEM } from '#core/plugins/timeline'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { carouselPixelHarness } from '../carousel/helpers'
@@ -94,21 +94,19 @@ test('Timeline canvas wraps large mixed text before placing the next event and c
     width: 320,
     height: 360
   })
-  const names = new Map<object, string>(),
-    positions: { text: string; x: number; y: number; height: number }[] = []
-  const build = h.renderer.buildParagraph.bind(h.renderer),
-    draw = h.canvas.drawParagraph.bind(h.canvas)
+  const positions: { text: string; x: number; y: number; height: number }[] = []
+  const build = h.renderer.buildParagraph.bind(h.renderer)
   const buildSpy = spyOn(h.renderer, 'buildParagraph').mockImplementation(
     (label, color, options) => {
       const paragraph = build(label, color, options)
-      for (const block of paragraph.blocks) names.set(block.paragraph, label.text)
+      const draw = paragraph.draw.bind(paragraph)
+      paragraph.draw = (canvas, x, y) => {
+        positions.push({ text: label.text, x, y, height: paragraph.getHeight() })
+        draw(canvas, x, y)
+      }
       return paragraph
     }
   )
-  const drawSpy = spyOn(h.canvas, 'drawParagraph').mockImplementation((paragraph, x, y) => {
-    positions.push({ text: names.get(paragraph) ?? '', x, y, height: paragraph.getHeight() })
-    draw(paragraph, x, y)
-  })
   try {
     h.canvas.clear(h.ck.WHITE)
     renderTimelineModulePreview(h.renderer, h.canvas, node)
@@ -128,7 +126,6 @@ test('Timeline canvas wraps large mixed text before placing the next event and c
     await h.save('timeline-long-text')
   } finally {
     buildSpy.mockRestore()
-    drawSpy.mockRestore()
     h.dispose()
   }
 })

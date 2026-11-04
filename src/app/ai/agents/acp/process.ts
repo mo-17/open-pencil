@@ -1,3 +1,6 @@
+import * as nativeCoreModule from '@tauri-apps/api/core'
+import * as nativePluginShellModule from '@tauri-apps/plugin-shell'
+
 import { decodeTauriStderr } from '@/app/shell/ui'
 import { resolvePlatformCommand } from '@/app/tauri/command'
 
@@ -9,6 +12,13 @@ type ACPProcessEnvironment = {
 export type TauriChild = {
   write(data: number[]): Promise<void>
   kill(): Promise<void>
+}
+
+/** A started agent: its process, and the pipes the ACP connection reads and writes. */
+export interface ACPProcess {
+  child: TauriChild
+  input: WritableStream<Uint8Array>
+  output: ReadableStream<Uint8Array>
 }
 
 type ACPProcessOptions = {
@@ -25,9 +35,9 @@ export async function spawnACPProcess({
   logId,
   destroying,
   onUnexpectedClose
-}: ACPProcessOptions) {
-  const { invoke } = await import('@tauri-apps/api/core')
-  const { Command } = await import('@tauri-apps/plugin-shell')
+}: ACPProcessOptions): Promise<ACPProcess> {
+  const { invoke } = nativeCoreModule
+  const { Command } = nativePluginShellModule
   const environment = await invoke<ACPProcessEnvironment>('acp_process_environment')
   const resolved = resolvePlatformCommand(commandName, args)
   const command = Command.create(resolved.command, resolved.args, {

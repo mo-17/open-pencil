@@ -5,7 +5,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { exportFigFileWithOptions } from '#core/io/formats/fig/export'
 import { FIGMA_CJK_PROJECTION_FONT } from '#core/io/formats/fig/projection-fonts'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 
 const LABEL = '整理行囊'
 const LATIN_ONLY_FAMILY = 'ArchiveLatinOnly'
@@ -13,7 +13,7 @@ const LATIN_ONLY_FAMILY = 'ArchiveLatinOnly'
 describe('Figma-compatible CJK derived glyphs', () => {
   beforeAll(async () => {
     const bytes = await Bun.file('tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf').arrayBuffer()
-    fontManager.markLoaded(LATIN_ONLY_FAMILY, 'Regular', bytes)
+    await fontManager.markLoaded(LATIN_ONLY_FAMILY, 'Regular', bytes)
   })
 
   test('bakes bundled Noto Sans SC outlines when the requested face lacks CJK', async () => {

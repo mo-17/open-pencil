@@ -120,8 +120,10 @@ onBeforeUnmount(stopPreview)
         @click="emit('apply', item)"
         @keydown.enter.space.prevent.stop="emit('apply', item)"
       >
-        <span class="block truncate text-[11px] font-medium text-surface">{{ displayName }}</span>
-        <span class="mt-0.5 block truncate text-[10px] text-muted">
+        <span class="block truncate text-[0.6875rem] font-medium text-surface">{{
+          displayName
+        }}</span>
+        <span class="mt-0.5 block truncate text-[0.625rem] text-muted">
           {{ triggerLabel
           }}<template v-if="item.durationMs !== undefined"> · {{ item.durationMs }}ms</template>
         </span>
@@ -156,11 +158,14 @@ onBeforeUnmount(stopPreview)
       </Tip>
     </div>
 
-    <p v-if="item.description" class="mt-1 line-clamp-2 text-[10px] leading-3.5 text-muted">
+    <p v-if="item.description" class="mt-1 line-clamp-2 text-[0.625rem] leading-3.5 text-muted">
       {{ item.description }}
     </p>
 
-    <div v-if="item.source === 'shared'" class="mt-1 space-y-0.5 text-[9px] leading-3 text-muted">
+    <div
+      v-if="item.source === 'shared'"
+      class="mt-1 space-y-0.5 text-[0.5625rem] leading-3 text-muted"
+    >
       <Tip :label="item.publisherName">
         <p class="truncate">{{ item.libraryName }} · {{ item.publisherName }}</p>
       </Tip>
@@ -181,7 +186,7 @@ onBeforeUnmount(stopPreview)
     >
       <button
         type="button"
-        class="col-span-2 rounded px-1.5 py-0.5 text-[10px] text-muted outline-none hover:bg-panel hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
+        class="col-span-2 rounded px-1.5 py-0.5 text-[0.625rem] text-muted outline-none hover:bg-panel hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
         data-slot="motion-preset-action"
         data-command="update-preset"
         :data-preset-key="item.key"
@@ -192,7 +197,7 @@ onBeforeUnmount(stopPreview)
       </button>
       <button
         type="button"
-        class="rounded px-1.5 py-0.5 text-[10px] text-muted outline-none hover:bg-panel hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
+        class="rounded px-1.5 py-0.5 text-[0.625rem] text-muted outline-none hover:bg-panel hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
         data-slot="motion-preset-action"
         data-command="rename-preset"
         :data-preset-key="item.key"
@@ -203,7 +208,7 @@ onBeforeUnmount(stopPreview)
       </button>
       <button
         type="button"
-        class="rounded px-1.5 py-0.5 text-[10px] text-muted outline-none hover:bg-error/10 hover:text-error focus-visible:ring-1 focus-visible:ring-error"
+        class="rounded px-1.5 py-0.5 text-[0.625rem] text-muted outline-none hover:bg-error/10 hover:text-error focus-visible:ring-1 focus-visible:ring-error"
         data-slot="motion-preset-action"
         data-command="delete-preset"
         :data-preset-key="item.key"

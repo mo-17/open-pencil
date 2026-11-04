@@ -1054,7 +1054,7 @@ function warnMotionActionTarget(
   }
   let validated: ReturnType<typeof validateMotionSpec>
   try {
-    validated = validateMotionSpec(target.motion as unknown)
+    validated = validateMotionSpec(target.motion)
   } catch {
     validated = { success: false, issues: [] }
   }
@@ -1149,7 +1149,7 @@ function recordWrites(handler: IREventHandler, docStateWrites: Set<string> | und
     case 'stripeCheckout':
     case 'stripeCustomerPortal':
       if (handler.errorTarget) docStateWrites.add(handler.errorTarget)
-      return
+      break
     default:
       // Non-writing handlers either read state only, write page-local state, or
       // have nested branches whose writes were recorded during resolveBranch.
@@ -1557,7 +1557,7 @@ function resolveStripeRedirect(
     ...(payloadEntries.length > 0 ? { payloadEntries } : {}),
     ...(action.includeAuthToken === true ? { includeAuthToken: true } : {}),
     errorTarget
-  } as IRStripeRedirectHandler
+  }
 }
 
 function resolveBack(

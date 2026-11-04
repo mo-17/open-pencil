@@ -1,3 +1,4 @@
+import * as nativePluginShellModule from '@tauri-apps/plugin-shell'
 /** Minimal native process contract shared by reviewed preview companions. */
 export interface PreviewNativeChild {
   write(data: string): Promise<void>
@@ -28,7 +29,7 @@ export const createPreviewNativeCommand: CreatePreviewNativeCommand = async (
   options
 ) => {
   const resolved = resolvePreviewNativeCommand(program, args)
-  const { Command } = await import('@tauri-apps/plugin-shell')
+  const { Command } = nativePluginShellModule
   return Command.create(resolved.command, resolved.args, {
     ...options,
     env: LOCAL_PROCESS_CREDENTIAL_ENV

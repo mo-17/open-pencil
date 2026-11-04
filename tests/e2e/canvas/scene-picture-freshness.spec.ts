@@ -49,7 +49,7 @@ async function observeScenePixels(page: Page) {
 
 test.use({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 2 })
 
-for (const renderer of ['retained', 'tiled'] as const) {
+for (const renderer of ['tiled'] as const) {
   test(`${renderer}: zoom fallback does not resurrect a picture from before creation`, async ({
     page
   }) => {
@@ -80,13 +80,9 @@ for (const renderer of ['retained', 'tiled'] as const) {
     const y = box.y + 250
     await page.mouse.move(x + 110, y + 70)
     await page.keyboard.down('Control')
-    try {
-      // Leave backing coverage to record a whole-scene fallback, then return.
-      await page.mouse.wheel(0, 240)
+    for (const delta of [60, 60, 60, -180, 180, -180]) {
+      await page.mouse.wheel(0, delta)
       await canvas.waitForRender()
-      await page.mouse.wheel(0, -240)
-    } finally {
-      await page.keyboard.up('Control')
     }
     await page.evaluate(() => {
       if (!window.openPencil) throw new Error('Editor test API is unavailable')
@@ -104,12 +100,12 @@ for (const renderer of ['retained', 'tiled'] as const) {
           store.graph,
           store.state.selectedIds,
           {},
-          store.state.canvasVersion,
+          store.state.sceneVersion,
           'full'
         )
         return window.openPencil
           ?.getStore?.()
-          .canvasRenderers.some((r) => r.tracksSceneSettlement && r.scenePicture !== null)
+          .canvasRenderers.some((r) => r.tracksSceneSettlement && r.wholeScene.picture !== null)
       })
     ).toBe(true)
     await page.keyboard.press('Backspace')

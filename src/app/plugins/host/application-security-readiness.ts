@@ -603,7 +603,7 @@ async function sanitizeActions(
     if (source.kind === 'condition' || source.kind === 'confirm') {
       const consequent = await sanitizeActions(source.consequent, state, signal, depth + 1)
       const alternate = await sanitizeActions(source.alternate, state, signal, depth + 1)
-      output.push({ id, kind: source.kind, consequent, alternate } as ActionDef)
+      output.push({ id, kind: source.kind, consequent, alternate })
       continue
     }
     if (source.kind === 'callWorkflow') {
@@ -611,7 +611,7 @@ async function sanitizeActions(
         typeof source.workflowId === 'string'
           ? boundedString(source.workflowId, state, 256)
           : undefined
-      output.push({ id, kind: 'callWorkflow', workflowId } as ActionDef)
+      output.push({ id, kind: 'callWorkflow', workflowId })
       continue
     }
     if (source.kind === 'apiCall') {
@@ -1020,7 +1020,7 @@ async function boundedRuntimeGraph(
 function addRuntimeFindings(state: AuditState, issues: readonly ApplicationRuntimeIssue[]): void {
   for (const issue of issues) {
     if (Object.hasOwn(FINDING_DEFINITIONS, issue.code)) {
-      addFinding(state, issue.code as ApplicationSecurityReadinessFindingCode)
+      addFinding(state, issue.code)
     } else {
       addFinding(state, 'lowcode-structure-invalid')
     }

@@ -247,7 +247,7 @@ function validatedParameters(
       operation.parameters.schema,
       operation.parameters.maxBytes,
       'Connector operation parameters'
-    ) as ConnectorParameterObject
+    )
   } catch (cause) {
     throw executionError('invalid-parameters', 'Connector operation parameters are invalid', cause)
   }
@@ -622,7 +622,7 @@ function validatedResponse(value: unknown, operation: PluginConnectorOperationV1
       operation.result.schema,
       operation.result.maxBytes,
       'Connector operation result'
-    ) as JSONValue
+    )
   } catch (cause) {
     throw executionError(
       'invalid-response',

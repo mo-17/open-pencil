@@ -4,7 +4,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { createCarouselModuleFrameOverrides } from '#core/plugins/carousel'
-import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { asDouble } from '#tests/engine/render/canvas/helpers'

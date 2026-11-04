@@ -3,7 +3,7 @@ import { expect, spyOn, test } from 'bun:test'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { createAccordionModuleFrameOverrides } from '#core/plugins/accordion'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 

@@ -15,10 +15,11 @@ import { activeTab } from '@/app/tabs'
 import AcpConfigSelect from '@/components/chat/AcpConfigSelect.vue'
 import ChatAttachmentThumbnail from '@/components/chat/ChatAttachmentThumbnail.vue'
 import ChatComposer from '@/components/chat/ChatComposer.vue'
-import ChatNodePreview from '@/components/chat/ChatNodePreview.vue'
 import ChatProfileSelect from '@/components/chat/ChatProfileSelect.vue'
 import ChatThinkingSelect from '@/components/chat/ChatThinkingSelect.vue'
-import ProviderModelSelect from '@/components/chat/ProviderModelSelect.vue'
+import { useComposerCompletions } from '@/components/chat/composer/useComposerCompletions'
+import ChatNodePreview from '@/components/chat/reference/ChatNodePreview.vue'
+import ChatReferenceChip from '@/components/chat/reference/ChatReferenceChip.vue'
 import AppDropOverlay from '@/components/ui/feedback/AppDropOverlay.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 
@@ -56,13 +57,14 @@ const {
 }>()
 
 const emit = defineEmits<{
-  submit: [text: string, restoreInput: () => void]
+  submit: [text: string, restoreInput: () => void, afterWork: boolean]
   stop: []
   'select-files': [files: File[]]
   'attach-selection': []
   'remove-attachment': [id: string]
 }>()
 
+const completions = useComposerCompletions()
 const input = useChatDraft(() => activeTab.value?.store)
 const nodeIds = useChatNodeIds(() => activeTab.value?.store)
 const editor = computed(() => activeTab.value?.store)
@@ -106,7 +108,7 @@ const selectedModelName = computed(() => {
   if (isCustomProvider.value) return 'No model'
   return providerDef.value.models.find((model) => model.id === modelID.value)?.name ?? modelID.value
 })
-const attachmentActionsDisabled = computed(() => isBusy.value || attachmentsDisabled)
+const attachmentActionsDisabled = computed(() => initializing || stopping || attachmentsDisabled)
 const attachmentTarget = computed(() => {
   const override = attachmentTargetLabel?.trim()
   if (override) return override
@@ -145,16 +147,21 @@ const selectedProfileName = computed(
   () => designModelProfile.value?.name ?? selectedModelName.value
 )
 
-function handleSubmit(submittedText: string) {
+function handleSubmit(submittedText: string, afterWork = false) {
   if (attachmentActionsDisabled.value) return
   const requestedInput = useChatDraft(activeTab.value?.store)
   const text = submittedText.trim()
   if (!text && attachments.length === 0 && contextNodes.value.length === 0) return
   const submissionText = text || dialogs.value.recreateVisualReference
   requestedInput.value = ''
-  emit('submit', submissionText, () => {
-    if (!requestedInput.value.trim()) requestedInput.value = text
-  })
+  emit(
+    'submit',
+    submissionText,
+    () => {
+      if (!requestedInput.value.trim()) requestedInput.value = text
+    },
+    afterWork
+  )
 }
 </script>
 
@@ -164,6 +171,7 @@ function handleSubmit(submittedText: string) {
     :status="status"
     :disabled="attachmentActionsDisabled"
     :stopping="stopping"
+    :completions="completions"
     :stop-retry-available="stopRetryAvailable"
     :allow-empty="attachments.length > 0 || contextNodes.length > 0"
     @submit="handleSubmit"
@@ -182,7 +190,7 @@ function handleSubmit(submittedText: string) {
       <div class="@container flex min-w-0 items-center gap-1">
         <template v-if="isAgentProvider">
           <div
-            class="flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[10px] text-muted"
+            class="flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[0.625rem] text-muted"
             data-test-id="chat-acp-agent-label"
           >
             <icon-lucide-bot class="size-3" />
@@ -200,16 +208,18 @@ function handleSubmit(submittedText: string) {
         </ChatProfileSelect>
         <template v-else-if="isCustomProvider || usesCustomModel">
           <div
-            class="flex items-center gap-1 px-1.5 py-0.5 text-[10px] text-muted"
+            class="flex items-center gap-1 px-1.5 py-0.5 text-[0.625rem] text-muted"
             data-test-id="chat-custom-model-label"
           >
             <icon-lucide-bot class="size-3" />
             {{ selectedModelName }}
           </div>
         </template>
-        <ProviderModelSelect v-else>
-          <template #value>{{ selectedModelName }}</template>
-        </ProviderModelSelect>
+        <ChatProfileSelect v-else>
+          <template #value
+            ><span class="min-w-0 truncate">{{ selectedModelName }}</span></template
+          >
+        </ChatProfileSelect>
 
         <ChatThinkingSelect v-if="!isAgentProvider" />
       </div>
@@ -240,10 +250,10 @@ function handleSubmit(submittedText: string) {
               <icon-lucide-paperclip class="size-3.5" aria-hidden="true" />
             </button>
           </Tip>
-          <Tip :label="ai.addSelectionContext">
+          <Tip :label="ai.mentionSelection">
             <button
               type="button"
-              :aria-label="ai.addSelectionContext"
+              :aria-label="ai.mentionSelection"
               :data-state="selectionActive ? 'on' : 'off'"
               class="flex size-6 shrink-0 items-center justify-center rounded text-muted hover:bg-hover hover:text-surface"
               :disabled="
@@ -280,7 +290,7 @@ function handleSubmit(submittedText: string) {
           >
             <p
               data-test-id="chat-attachment-target"
-              class="ml-auto min-w-0 truncate text-[9px] text-muted"
+              class="ml-auto min-w-0 truncate text-[0.5625rem] text-muted"
             >
               {{ dialogs.imagesSentTo({ target: attachmentTarget }) }}
             </p>
@@ -294,9 +304,11 @@ function handleSubmit(submittedText: string) {
             data-slot="chat-context-chip"
             class="flex items-center gap-1 rounded border border-border px-1 py-1"
           >
-            <ChatNodePreview :editor="editor" :node="node" /><span class="text-[10px]">{{
-              node.name
-            }}</span>
+            <ChatNodePreview :editor="editor" :node="node" />
+            <ChatReferenceChip
+              :reference="{ kind: 'node', id: node.id, label: node.name }"
+              :interactive="false"
+            />
             <button
               type="button"
               :aria-label="ai.removeImageAttachment({ name: node.name })"

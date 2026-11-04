@@ -5,7 +5,7 @@ import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 import { initCanvasKit } from '#cli/headless'
 import { drawVRTourLabel, vrTourLabelTextNode } from '#core/canvas/modules/vr-tour-label'
 import { SkiaRenderer } from '#core/canvas/renderer'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { expectDefined } from '#tests/helpers/assert'
@@ -41,21 +41,21 @@ test('VR Chinese labels shape real CJK glyphs with the existing offline Noto fal
   const ck = await initCanvasKit()
   const provider = ck.TypefaceFontProvider.Make()
   fontManager.attachProvider(ck, provider)
-  const inter = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+  const inter = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   const noto = await Bun.file(repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')).arrayBuffer()
   const previousFallbacks = [...fontManager.getCJKFallbackFamilies()]
-  fontManager.markLoaded('Inter', 'Regular', inter)
-  fontManager.markLoaded('Noto Sans SC', 'Regular', noto)
+  await fontManager.markLoaded('Inter', 'Regular', inter)
+  await fontManager.markLoaded('Noto Sans SC', 'Regular', noto)
   fontManager.setCJKFallbackFamily('Noto Sans SC')
   const surface = expectDefined(ck.MakeSurface(320, 48), 'VR label surface')
   const renderer = new SkiaRenderer(ck, surface)
   const typeface = expectDefined(ck.Typeface.MakeFreeTypeFaceFromData(inter), 'Inter typeface')
-  renderer.labelFont = new ck.Font(typeface, 20)
+  renderer.chromeFonts.label = new ck.Font(typeface, 20)
   renderer.fontProvider = provider
   renderer.fontsLoaded = true
   const canvas = surface.getCanvas()
   const text = '客厅 · 360° · 2 个场景'
-  expect(Array.from(renderer.labelFont.getGlyphIDs(text))).toContain(0)
+  expect(Array.from(renderer.chromeFonts.label.getGlyphIDs(text))).toContain(0)
   const nativeDraw = canvas.drawParagraph.bind(canvas)
   const missing: string[][] = []
   const draw = spyOn(canvas, 'drawParagraph').mockImplementation((paragraph, x, y) => {
@@ -97,8 +97,8 @@ test('VR Chinese labels shape real CJK glyphs with the existing offline Noto fal
     } finally {
       image.delete()
     }
-    expect(renderer.pendingFontNodes.size).toBe(0)
-    expect(renderer.nodePictureCache.size).toBe(0)
+    expect(renderer.textFonts.pending.size).toBe(0)
+    expect(renderer.nodePictures.size).toBe(0)
   } finally {
     draw.mockRestore()
     fontManager.getCJKFallbackFamilies().splice(0, Infinity, ...previousFallbacks)

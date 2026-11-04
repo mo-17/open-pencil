@@ -12,6 +12,7 @@
     "core:window:allow-set-focus",
     "core:window:allow-unminimize",
     "opener:default",
+    "notification:default",
     "dialog:default",
     "dialog:allow-save",
     "dialog:allow-open",
@@ -20,55 +21,6 @@
     "clipboard-manager:allow-read-text",
     "clipboard-manager:allow-write-html",
     "clipboard-manager:allow-write-text",
-    "allow-acp-process-environment",
-    "allow-aliyun-drive-oauth-authorize",
-    "allow-aliyun-drive-oauth-cancel",
-    "allow-aliyun-drive-oauth-refresh",
-    "allow-aliyun-drive-transfer",
-    "allow-baidu-netdisk-oauth-authorize",
-    "allow-baidu-netdisk-oauth-cancel",
-    "allow-baidu-netdisk-oauth-refresh",
-    "allow-baidu-netdisk-transfer",
-    "allow-build-fig-file",
-    "allow-close-ai-window",
-    "allow-credential-access-paused",
-    "allow-credential-read",
-    "allow-credential-remove",
-    "allow-credential-retry-access",
-    "allow-credential-status",
-    "allow-credential-store-availability",
-    "allow-credential-write",
-    "allow-commit-source-export-file",
-    "allow-fetch-codepen-sources",
-    "allow-google-drive-oauth-authorize",
-    "allow-google-drive-oauth-cancel",
-    "allow-google-drive-oauth-refresh",
-    "allow-google-drive-oauth-revoke",
-    "allow-google-drive-transfer",
-    "allow-onedrive-oauth-authorize",
-    "allow-onedrive-oauth-cancel",
-    "allow-onedrive-oauth-refresh",
-    "allow-onedrive-transfer",
-    "allow-mcp-lookup",
-    "allow-close-preview-window",
-    "allow-list-system-fonts",
-    "allow-load-system-font",
-    "allow-native-menu-checked",
-    "allow-open-ai-window",
-    "allow-open-codepen-prefill",
-    "allow-path-matches-suffix",
-    "allow-proxy-http-request",
-    "allow-open-preview-window",
-    "allow-set-native-menu-checked",
-    "allow-set-recent-files",
-    "allow-supabase-database-read-credential-clear-v1",
-    "allow-supabase-database-read-credential-replace-v1",
-    "allow-supabase-database-read-credential-status-v1",
-    "allow-supabase-management-inspect-pg-catalog-v1",
-    "allow-take-pending-open",
-    "allow-update-ai-window",
-    "allow-update-preview-window",
-    "allow-write-motion-export-noclobber",
     "fs:deny-default",
     {
       "identifier": "fs:scope",
@@ -170,6 +122,9 @@
       "allow": [
         {
           "path": "**"
+        },
+        {
+          "path": "$APPLOCALDATA/**"
         }
       ]
     },
@@ -239,6 +194,9 @@
       "allow": [
         {
           "path": "**"
+        },
+        {
+          "path": "$APPLOCALDATA/**"
         }
       ],
       "deny": [
@@ -281,6 +239,9 @@
       "allow": [
         {
           "path": "**"
+        },
+        {
+          "path": "$APPLOCALDATA/**"
         }
       ]
     },
@@ -289,6 +250,9 @@
       "allow": [
         {
           "path": "**"
+        },
+        {
+          "path": "$APPLOCALDATA/**"
         }
       ],
       "deny": [
@@ -343,6 +307,21 @@
           "cmd": "gemini",
           "args": [
             "--acp"
+          ]
+        },
+        {
+          "name": "cursor-agent",
+          "cmd": "cursor-agent",
+          "args": [
+            "acp"
+          ]
+        },
+        {
+          "name": "grok",
+          "cmd": "grok",
+          "args": [
+            "agent",
+            "stdio"
           ]
         },
         {
@@ -414,6 +393,25 @@
             "/c",
             "gemini",
             "--acp"
+          ]
+        },
+        {
+          "name": "cmd-cursor-agent",
+          "cmd": "cmd",
+          "args": [
+            "/c",
+            "cursor-agent",
+            "acp"
+          ]
+        },
+        {
+          "name": "cmd-grok",
+          "cmd": "cmd",
+          "args": [
+            "/c",
+            "grok",
+            "agent",
+            "stdio"
           ]
         },
         {
@@ -556,6 +554,62 @@
     },
     "shell:allow-stdin-write",
     "shell:allow-kill",
+    "allow-acp-process-environment",
+    "allow-aliyun-drive-oauth-authorize",
+    "allow-aliyun-drive-oauth-cancel",
+    "allow-aliyun-drive-oauth-refresh",
+    "allow-aliyun-drive-transfer",
+    "allow-baidu-netdisk-oauth-authorize",
+    "allow-baidu-netdisk-oauth-cancel",
+    "allow-baidu-netdisk-oauth-refresh",
+    "allow-baidu-netdisk-transfer",
+    "allow-build-fig-file",
+    "allow-close-ai-window",
+    "allow-credential-access-paused",
+    "allow-credential-read",
+    "allow-credential-remove",
+    "allow-credential-retry-access",
+    "allow-credential-status",
+    "allow-credential-store-availability",
+    "allow-credential-write",
+    "allow-commit-source-export-file",
+    "allow-fetch-codepen-sources",
+    "allow-google-drive-oauth-authorize",
+    "allow-google-drive-oauth-cancel",
+    "allow-google-drive-oauth-refresh",
+    "allow-google-drive-oauth-revoke",
+    "allow-google-drive-transfer",
+    "allow-onedrive-oauth-authorize",
+    "allow-onedrive-oauth-cancel",
+    "allow-onedrive-oauth-refresh",
+    "allow-onedrive-transfer",
+    "allow-mcp-lookup",
+    "allow-close-preview-window",
+    "allow-list-system-fonts",
+    "allow-load-system-font",
+    "allow-native-menu-checked",
+    "allow-project-skill-folders",
+    "allow-set-native-menu-disabled",
+    "allow-sf-symbols-catalogue",
+    "allow-sf-symbols-render",
+    "allow-skill-folder-file",
+    "allow-skill-folders",
+    "allow-take-last-panic",
+    "allow-open-ai-window",
+    "allow-open-codepen-prefill",
+    "allow-path-matches-suffix",
+    "allow-proxy-http-request",
+    "allow-open-preview-window",
+    "allow-set-native-menu-checked",
+    "allow-set-recent-files",
+    "allow-supabase-database-read-credential-clear-v1",
+    "allow-supabase-database-read-credential-replace-v1",
+    "allow-supabase-database-read-credential-status-v1",
+    "allow-supabase-management-inspect-pg-catalog-v1",
+    "allow-take-pending-open",
+    "allow-update-ai-window",
+    "allow-update-preview-window",
+    "allow-write-motion-export-noclobber",
     "allow-set-native-menu-features",
     "allow-agent-lookup",
     "allow-cancel-http-request",

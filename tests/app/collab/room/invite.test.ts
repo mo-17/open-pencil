@@ -13,6 +13,8 @@ const KEY = '0123456789abcdefghijklmnopqrstuvwxyz0123456789ab'
 describe('complete room invitations', () => {
   test('parses web, relative and pasted invitations without dropping a fragment key', () => {
     for (const input of [
+      `/rooms/${ROOM}#k=${KEY}`,
+      `https://app.openpencil.dev/rooms/${ROOM}?test#k=${KEY}`,
       `${ROOM}#k=${KEY}`,
       `/share/${ROOM}#k=${KEY}`,
       `https://app.openpencil.dev/share/${ROOM}/?test#k=${KEY}`,

@@ -44,7 +44,9 @@ function onChange(event: Event): void {
     @focusin="presence.onFocusIn"
     @focusout="presence.onFocusOut"
   >
-    <label class="mb-1.5 block text-[11px] text-muted">{{ panels.lowcodeRenderCondition }}</label>
+    <label class="mb-1.5 block text-[0.6875rem] text-muted">{{
+      panels.lowcodeRenderCondition
+    }}</label>
     <input
       :value="renderCondition"
       :aria-label="panels.lowcodeRenderCondition"
@@ -61,10 +63,12 @@ function onChange(event: Event): void {
     <p
       v-if="exprError"
       data-test-id="lowcode-render-condition-error"
-      class="mt-1 pl-1 text-[10px] text-error"
+      class="mt-1 pl-1 text-[0.625rem] text-error"
     >
       {{ exprError }}
     </p>
-    <p v-else class="mt-1 pl-1 text-[10px] text-muted">{{ panels.lowcodeRenderConditionHint }}</p>
+    <p v-else class="mt-1 pl-1 text-[0.625rem] text-muted">
+      {{ panels.lowcodeRenderConditionHint }}
+    </p>
   </div>
 </template>

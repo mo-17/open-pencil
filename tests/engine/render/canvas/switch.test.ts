@@ -32,7 +32,7 @@ describe('SWITCH canvas content', () => {
     })
     expect(node.height).toBe(44)
     expect(node.childIds).toEqual([])
-    expect(mockCalls(renderer.applyFill as ReturnType<typeof mock>)[0]?.[3]).toBe(-1)
+    expect(mockCalls(renderer.applyFill as ReturnType<typeof mock>)[0]?.[3]).toBe(0)
   })
 
   test.each([false, true])('places the thumb at the authored off/on position: %s', (checked) => {

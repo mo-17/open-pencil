@@ -133,6 +133,7 @@ describe('group resize reflows path text instead of squashing it', () => {
     const editor = createEditor({ graph })
 
     const origChild: ResizeSnapshot = {
+      type: 'TEXT',
       x: 0,
       y: 0,
       width: 256,

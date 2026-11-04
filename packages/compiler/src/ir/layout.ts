@@ -49,8 +49,8 @@ export interface IRLayout extends Pick<
   | 'clipsContent'
   | 'visible'
   | 'fontSize'
-  | 'lineHeight'
 > {
+  lineHeight: number | null
   sourceType: SceneNode['type']
   parentType?: SceneNode['type']
   position: 'absolute' | 'flow'

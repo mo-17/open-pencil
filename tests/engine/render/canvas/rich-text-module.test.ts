@@ -10,7 +10,7 @@ import {
   createRichTextModuleInstance,
   type RichTextModuleConfigV1
 } from '#core/plugins/rich-text'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { canvasMock, createMockCanvas } from '#tests/engine/render/canvas/effects/helpers'
@@ -149,10 +149,17 @@ test('RichText Canvas preflights and shapes authored CJK text at the configured 
     const original = structuredClone(node)
     renderRichTextModulePreview(h.renderer, h.canvas, node)
     expect(shaped.map((label) => label.text)).toContain('中文字号 Font size')
-    expect(shaped.every((label) => label.fontSize === 32 && label.lineHeight === 48)).toBe(true)
+    expect(
+      shaped.every(
+        (label) =>
+          label.fontSize === 32 &&
+          label.lineHeight?.unit === 'PIXELS' &&
+          label.lineHeight.value === 48
+      )
+    ).toBe(true)
     expect(missing).toEqual([])
     expect(node).toEqual(original)
-    expect(h.renderer.labelFont?.getSize()).toBe(11)
+    expect(h.renderer.chromeFonts.label?.getSize()).toBe(11)
   } finally {
     spy.mockRestore()
     h.dispose()

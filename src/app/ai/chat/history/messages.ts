@@ -9,6 +9,7 @@ import { finalizePendingToolApprovals } from '@/app/ai/chat/approval'
 import { archiveVisualChatMessages } from '@/app/ai/chat/attachments'
 import { finalizeInterruptedToolParts } from '@/app/ai/chat/interruption'
 import { setVisibleMessageText, visibleMessageText } from '@/app/ai/chat/presentation'
+import { withReferenceLabels } from '@/app/ai/chat/references/link'
 import { archiveAssistantFileMessages } from '@/app/ai/chat/sources'
 import { settleMessage } from '@/app/ai/reply/settle'
 import { readToolChange, setToolChange } from '@/app/ai/tools/changes/store'
@@ -86,5 +87,8 @@ export function fallbackTitle(messages: UIMessage[]): string {
     .filter((part) => part.type === 'text')
     .map((part) => part.text)
     .join(' ')
-  return visibleMessageText(first.id, text).replace(/\s+/g, ' ').trim().slice(0, 120)
+  return withReferenceLabels(visibleMessageText(first.id, text))
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120)
 }

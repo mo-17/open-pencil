@@ -214,10 +214,10 @@ describe('CodePen sidecar packaging contract', () => {
     )
     expect(workflow.match(new RegExp(`bunVersion: ${bunVersion}`, 'g'))).toHaveLength(2)
     expect(workflow).toContain(
-      'bunExecutableSha256: 15277c59ccd6c6c20f8dc9716c2b59c1776320d606b6a8658f70be8799519ca4'
+      'bunExecutableSha256: cb1d8e6564e655e49d30cead359750a1cbbd12f42651caa4b62244d7bd93c244'
     )
     expect(workflow).toContain(
-      'bunExecutableSha256: 3d7e98d3201c55c3bde6c069a5dfa0d34da9edc9145187c76594f685f8aa54c6'
+      'bunExecutableSha256: ee42e8757c6dce6d60435f079942960e56941c1783b77b7b72d3bb75c8677859'
     )
     expect(workflow).toContain('name: Verify native Windows Bun runtime')
     expect(workflow).toContain('test "$(bun -p \'process.platform\')" = "win32"')

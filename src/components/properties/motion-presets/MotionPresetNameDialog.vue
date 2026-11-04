@@ -98,7 +98,7 @@ function submit(): void {
     />
     <AppDialogBody>
       <div ref="inputContainer">
-        <label class="block text-[11px] text-muted" for="motion-preset-name-input">
+        <label class="block text-[0.6875rem] text-muted" for="motion-preset-name-input">
           {{ panels.motionPresetNameLabel }}
         </label>
         <AppInput
@@ -113,7 +113,7 @@ function submit(): void {
         />
       </div>
       <div class="mt-2">
-        <label class="block text-[11px] text-muted" for="motion-preset-description-input">
+        <label class="block text-[0.6875rem] text-muted" for="motion-preset-description-input">
           {{ panels.motionPresetDescriptionLabel }}
         </label>
         <textarea
@@ -121,7 +121,7 @@ function submit(): void {
           v-model="description"
           rows="2"
           :maxlength="USER_MOTION_PRESET_LIMITS.maxDescriptionLength"
-          class="mt-1 w-full resize-y rounded border border-border bg-input p-1.5 text-[11px] text-surface outline-none focus:border-accent"
+          class="mt-1 w-full resize-y rounded border border-border bg-input p-1.5 text-[0.6875rem] text-surface outline-none focus:border-accent"
           data-test-id="motion-preset-custom-description"
         />
       </div>
@@ -133,19 +133,19 @@ function submit(): void {
           data-test-id="motion-preset-custom-category"
         />
       </div>
-      <p v-if="error" role="alert" class="mt-1 text-[10px] text-error">{{ error }}</p>
+      <p v-if="error" role="alert" class="mt-1 text-[0.625rem] text-error">{{ error }}</p>
     </AppDialogBody>
     <AppDialogFooter>
       <button
         type="button"
-        class="rounded border border-border bg-input px-3 py-1.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded border border-border bg-input px-3 py-1.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="emit('update:open', false)"
       >
         {{ panels.motionPresetCancel }}
       </button>
       <button
         type="button"
-        class="rounded bg-accent px-3 py-1.5 text-[11px] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
+        class="rounded bg-accent px-3 py-1.5 text-[0.6875rem] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
         :disabled="!name.trim()"
         data-test-id="motion-preset-custom-submit"
         @click="submit"

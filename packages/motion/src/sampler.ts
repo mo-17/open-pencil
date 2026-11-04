@@ -780,7 +780,7 @@ export function samplePreparedMotionPlan(
   plan: PreparedMotionSamplingPlan,
   elapsedMs: number
 ): MotionSample {
-  return samplePrepared(plan, elapsedMs, false) as MotionSample
+  return samplePrepared(plan, elapsedMs, false)
 }
 
 /** Sample aggregate output and the isolated contribution of every playable track. */

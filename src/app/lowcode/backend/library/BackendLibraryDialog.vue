@@ -222,7 +222,7 @@ function preventDuringOperation(event: Event): void {
           :label="copy.category"
           :ui="{ item: styles.categoryItem() }"
         />
-        <span class="text-[10px] text-muted" role="status"
+        <span class="text-[0.625rem] text-muted" role="status"
           >{{ visibleItems.length }} / {{ items.length }}</span
         >
       </div>
@@ -311,14 +311,14 @@ function preventDuringOperation(event: Event): void {
             </ul>
           </div>
           <div>
-            <p class="mb-1 text-[10px] font-medium text-accent">{{ selected.providerId }}</p>
+            <p class="mb-1 text-[0.625rem] font-medium text-accent">{{ selected.providerId }}</p>
             <h3 class="text-lg font-semibold text-surface">{{ selected.name }}</h3>
             <p class="mt-2" :class="styles.paragraph()">{{ selected.description }}</p>
           </div>
           <details v-if="selectedProvider?.kind === 'provider' && selectedProvider.identity">
             <summary class="cursor-pointer text-xs text-muted">{{ copy.authority }}</summary>
             <p class="mt-2 text-xs font-medium text-surface">{{ selectedProvider.name }}</p>
-            <p class="mt-1 break-all font-mono text-[10px] text-muted">
+            <p class="mt-1 break-all font-mono text-[0.625rem] text-muted">
               {{ selectedProvider.identity }}
             </p>
           </details>
@@ -386,7 +386,7 @@ function preventDuringOperation(event: Event): void {
               {{ copy.localHint }}
             </p>
             <div class="space-y-1">
-              <label class="text-[11px] text-muted">{{ copy.issuer }}</label>
+              <label class="text-[0.6875rem] text-muted">{{ copy.issuer }}</label>
               <AppInput
                 v-if="authProfile === 'oidc'"
                 v-model="issuer"
@@ -395,12 +395,12 @@ function preventDuringOperation(event: Event): void {
                 placeholder="https://identity.example.com/realms/app"
                 spellcheck="false"
               />
-              <p v-else class="break-all font-mono text-[10px] text-surface">
+              <p v-else class="break-all font-mono text-[0.625rem] text-surface">
                 {{ authentication.issuer }}
               </p>
             </div>
             <div class="space-y-1">
-              <label class="text-[11px] text-muted">{{ copy.clientId }}</label>
+              <label class="text-[0.6875rem] text-muted">{{ copy.clientId }}</label>
               <AppInput
                 v-if="authProfile === 'oidc'"
                 v-model="clientId"
@@ -408,13 +408,13 @@ function preventDuringOperation(event: Event): void {
                 maxlength="256"
                 spellcheck="false"
               />
-              <p v-else class="break-all font-mono text-[10px] text-surface">
+              <p v-else class="break-all font-mono text-[0.625rem] text-surface">
                 {{ authentication.clientId }}
               </p>
             </div>
             <p :class="styles.paragraph()">{{ copy.publicAuth }}</p>
             <div v-if="operationsSelected" class="space-y-1">
-              <label class="text-[11px] text-muted">{{ copy.commission }}</label>
+              <label class="text-[0.6875rem] text-muted">{{ copy.commission }}</label>
               <AppInput
                 v-model="commission"
                 type="number"

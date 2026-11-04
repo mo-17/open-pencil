@@ -13,7 +13,7 @@ export default {
     label: 'text-muted',
     value: 'min-w-0 break-all font-mono text-surface',
     tags: 'flex flex-wrap gap-1.5',
-    tag: 'max-w-full break-all rounded border border-border px-2 py-1 font-mono text-[11px] text-surface',
+    tag: 'max-w-full break-all rounded border border-border px-2 py-1 font-mono text-[0.6875rem] text-surface',
     module: 'space-y-2 border-t border-border pt-3 first:border-t-0 first:pt-0',
     summary: 'cursor-pointer text-xs font-medium text-surface',
     steps: 'list-inside list-decimal space-y-1.5 text-xs leading-relaxed text-muted',
@@ -22,6 +22,6 @@ export default {
     pages: 'grid grid-cols-1 gap-2 sm:grid-cols-2',
     page: 'min-w-0 justify-start text-left',
     pageText: 'min-w-0 whitespace-normal break-words',
-    path: 'block break-all font-mono text-[10px] text-muted'
+    path: 'block break-all font-mono text-[0.625rem] text-muted'
   }
 } as const

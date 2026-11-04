@@ -64,10 +64,7 @@ test.describe('Unicode section label cache', () => {
         if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
         const store = window.openPencil.getStore()
-        const moduleURL = performance
-          .getEntriesByType('resource')
-          .map((entry) => entry.name)
-          .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+        const moduleURL = '/@id/@open-pencil/core/text'
         if (!moduleURL) throw new Error('Font manager module not observed')
         const { fontManager }: Pick<typeof CoreText, 'fontManager'> = await import(
           /* @vite-ignore */ moduleURL

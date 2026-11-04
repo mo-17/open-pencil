@@ -673,15 +673,15 @@ onBeforeUnmount(() => {
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
-            <p class="truncate text-[11px] font-medium text-surface">{{ statusTitle }}</p>
+            <p class="truncate text-[0.6875rem] font-medium text-surface">{{ statusTitle }}</p>
             <span
               v-if="connected"
-              class="rounded-full bg-success/15 px-1.5 py-0.5 text-[9px] font-medium text-success"
+              class="rounded-full bg-success/15 px-1.5 py-0.5 text-[0.5625rem] font-medium text-success"
             >
               {{ message('storageConnected', 'Connected') }}
             </span>
           </div>
-          <p class="mt-1 text-[10px] leading-4 text-muted">{{ statusDetail }}</p>
+          <p class="mt-1 text-[0.625rem] leading-4 text-muted">{{ statusDetail }}</p>
         </div>
       </div>
 
@@ -689,7 +689,7 @@ onBeforeUnmount(() => {
         <template v-if="connected">
           <button
             type="button"
-            class="rounded bg-hover px-3 py-1.5 text-[10px] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
+            class="rounded bg-hover px-3 py-1.5 text-[0.625rem] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
             :disabled="busy"
             data-test-id="settings-storage-onedrive-check"
             @click="checkConnection"
@@ -702,7 +702,7 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="rounded px-3 py-1.5 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+            class="rounded px-3 py-1.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
             :disabled="busy"
             data-test-id="settings-storage-onedrive-reconnect"
             @click="connect"
@@ -711,7 +711,7 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="rounded px-3 py-1.5 text-[10px] text-error hover:bg-error/10 disabled:opacity-50"
+            class="rounded px-3 py-1.5 text-[0.625rem] text-error hover:bg-error/10 disabled:opacity-50"
             :disabled="busy"
             data-test-id="settings-storage-onedrive-disconnect"
             @click="disconnect"
@@ -722,7 +722,7 @@ onBeforeUnmount(() => {
         <button
           v-else-if="connectionState.state !== 'unsupported' && buildClientId"
           type="button"
-          class="rounded bg-accent px-3 py-1.5 text-[11px] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
+          class="rounded bg-accent px-3 py-1.5 text-[0.6875rem] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
           :disabled="busy"
           data-test-id="settings-storage-onedrive-connect"
           @click="connect"
@@ -736,7 +736,7 @@ onBeforeUnmount(() => {
         <button
           v-if="connectionState.state === 'invalid'"
           type="button"
-          class="rounded px-3 py-1.5 text-[10px] text-error hover:bg-error/10 disabled:opacity-50"
+          class="rounded px-3 py-1.5 text-[0.625rem] text-error hover:bg-error/10 disabled:opacity-50"
           :disabled="busy"
           data-test-id="settings-storage-onedrive-remove-invalid"
           @click="disconnect"
@@ -746,7 +746,7 @@ onBeforeUnmount(() => {
         <button
           v-if="operation === 'connecting' || operation === 'checking'"
           type="button"
-          class="rounded px-3 py-1.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+          class="rounded px-3 py-1.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
           @click="cancelOperation"
         >
           {{ message('cancel', 'Cancel') }}
@@ -758,11 +758,11 @@ onBeforeUnmount(() => {
       <div class="flex items-start gap-2">
         <icon-lucide-shield-check class="mt-0.5 size-3.5 shrink-0 text-muted" />
         <div class="min-w-0">
-          <p class="text-[10px] font-medium text-surface">Files.ReadWrite.AppFolder</p>
-          <p class="mt-1 text-[9px] leading-4 text-muted">{{ permissionDisclosure }}</p>
+          <p class="text-[0.625rem] font-medium text-surface">Files.ReadWrite.AppFolder</p>
+          <p class="mt-1 text-[0.5625rem] leading-4 text-muted">{{ permissionDisclosure }}</p>
         </div>
       </div>
-      <p class="mt-2 text-[9px] leading-4 text-muted">
+      <p class="mt-2 text-[0.5625rem] leading-4 text-muted">
         {{
           message(
             'storageOneDriveCredentialStorage',
@@ -774,7 +774,7 @@ onBeforeUnmount(() => {
 
     <div
       v-if="staleAuthorizationWork.length > 0"
-      class="rounded border border-warning/30 bg-warning/10 p-2.5 text-[10px] leading-4 text-muted"
+      class="rounded border border-warning/30 bg-warning/10 p-2.5 text-[0.625rem] leading-4 text-muted"
       role="status"
       aria-live="polite"
     >
@@ -789,7 +789,7 @@ onBeforeUnmount(() => {
       </p>
       <button
         type="button"
-        class="mt-2 rounded bg-hover px-2.5 py-1 text-[10px] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
+        class="mt-2 rounded bg-hover px-2.5 py-1 text-[0.625rem] font-medium text-surface hover:bg-panel-selected-muted disabled:opacity-50"
         :disabled="busy"
         data-test-id="settings-storage-onedrive-repair-authorization"
         @click="repairStaleWork"
@@ -804,7 +804,7 @@ onBeforeUnmount(() => {
 
     <p
       v-if="feedback"
-      class="rounded border border-border bg-panel px-2 py-1.5 text-[10px] text-muted data-[tone=success]:text-success data-[tone=error]:text-error"
+      class="rounded border border-border bg-panel px-2 py-1.5 text-[0.625rem] text-muted data-[tone=success]:text-success data-[tone=error]:text-error"
       :data-tone="feedback.tone"
       role="status"
       aria-live="polite"

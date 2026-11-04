@@ -1059,7 +1059,7 @@ function createBundle(
         permit.attempt.state = 'invalid'
         return false
       }
-      let consumed = false
+      let consumed: boolean
       try {
         const consumedValue: unknown = await permit.genericConsumer.consume(
           permit.genericPermit,

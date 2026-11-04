@@ -135,6 +135,7 @@ async function replace(event: Event): Promise<void> {
       password
     )
   } finally {
+    // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
     password = ''
   }
 }
@@ -149,13 +150,13 @@ onMounted(() => void refresh())
 
 <template>
   <section
-    class="mt-2 rounded border border-border/70 bg-panel p-2 text-[9px] text-muted"
+    class="mt-2 rounded border border-border/70 bg-panel p-2 text-[0.5625rem] text-muted"
     data-test-id="supabase-database-read-credential-controls"
     :aria-busy="busy"
   >
     <div class="flex items-start justify-between gap-2">
       <div>
-        <h5 class="text-[10px] font-semibold text-surface">{{ copy.title }}</h5>
+        <h5 class="text-[0.625rem] font-semibold text-surface">{{ copy.title }}</h5>
         <p>{{ copy.description }}</p>
       </div>
       <AppBadge :tone="statusTone()">{{ statusLabel() }}</AppBadge>
@@ -163,7 +164,7 @@ onMounted(() => void refresh())
 
     <button
       type="button"
-      class="mt-2 rounded border border-border px-2 py-1 text-[10px] disabled:opacity-50"
+      class="mt-2 rounded border border-border px-2 py-1 text-[0.625rem] disabled:opacity-50"
       :disabled="busy"
       @click="refresh"
     >
@@ -241,7 +242,7 @@ onMounted(() => void refresh())
       <div class="col-span-2 flex gap-1">
         <button
           type="submit"
-          class="rounded bg-accent px-2 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+          class="rounded bg-accent px-2 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
           :disabled="mutationBlocked"
         >
           {{ configured ? copy.replace : copy.save }}
@@ -249,7 +250,7 @@ onMounted(() => void refresh())
         <button
           v-if="clearable"
           type="button"
-          class="rounded border border-border px-2 py-1 text-[10px] disabled:opacity-50"
+          class="rounded border border-border px-2 py-1 text-[0.625rem] disabled:opacity-50"
           :disabled="mutationBlocked"
           @click="clear"
         >

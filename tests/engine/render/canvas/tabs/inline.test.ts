@@ -2,14 +2,14 @@ import { expect, spyOn, test } from 'bun:test'
 
 import type { LineMetrics } from 'canvaskit-wasm'
 
-import { SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
 import { initCanvasKit } from '#cli/headless'
 import { renderTabsModulePreview } from '#core/canvas/modules/tabs'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { tabsPreviewGeometry } from '#core/plugins/content/tabs'
 import { createTabsModuleFrameOverrides, resolveTabsModule } from '#core/plugins/tabs'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { expectDefined } from '#tests/helpers/assert'
@@ -25,23 +25,23 @@ test('Tabs inline panels preserve multiline CJK text, wrap within their viewport
   const renderer = new SkiaRenderer(ck, surface)
   const provider = ck.TypefaceFontProvider.Make()
   const previousFallbacks = [...fontManager.getCJKFallbackFamilies()]
-  const regular = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+  const regular = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   const semibold = await Bun.file(repoPath('packages/core/assets/Inter-SemiBold.ttf')).arrayBuffer()
   const cjk = await Bun.file(repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')).arrayBuffer()
   fontManager.attachProvider(ck, provider)
-  fontManager.markLoaded('Inter', 'Regular', regular)
-  fontManager.markLoaded('Inter', 'SemiBold', semibold)
-  fontManager.markLoaded('Noto Sans SC', 'Regular', cjk)
+  await fontManager.markLoaded('Inter', 'Regular', regular)
+  await fontManager.markLoaded('Inter', 'SemiBold', semibold)
+  await fontManager.markLoaded('Noto Sans SC', 'Regular', cjk)
   fontManager.setCJKFallbackFamily('Noto Sans SC')
   const typeface = expectDefined(ck.Typeface.MakeFreeTypeFaceFromData(regular), 'Tabs inline Inter')
-  renderer.labelFont = new ck.Font(typeface, 11)
+  renderer.chromeFonts.label = new ck.Font(typeface, 11)
   renderer.fontProvider = provider
   renderer.fontsLoaded = true
   const canvas = surface.getCanvas()
   const shaped: Array<{
     text: string
     weight: number
-    lineHeight: number | null
+    lineHeight: SceneNode['lineHeight']
     lines: LineMetrics[]
     height: number
     missing: string[]
@@ -119,7 +119,7 @@ test('Tabs inline panels preserve multiline CJK text, wrap within their viewport
     )
     expect(body.weight).toBe(400)
     expect(body.lines.length).toBeGreaterThanOrEqual(4)
-    expect(body.lineHeight).toBe(config.fontSize * 1.6)
+    expect(body.lineHeight).toEqual({ unit: 'PIXELS', value: config.fontSize * 1.6 })
     expect(body.missing).toEqual([])
     expect(body.lines.filter((line) => line.isHardBreak).length).toBeGreaterThanOrEqual(2)
     const { content } = tabsPreviewGeometry(node, config)

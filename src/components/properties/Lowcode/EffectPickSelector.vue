@@ -64,14 +64,14 @@ const clickInactive = computed(() => {
     @pointerdown.capture="beginInput(ownerGeneration)"
     @keydown.capture="beginInput(ownerGeneration)"
   >
-    <label class="text-[10px] text-muted">{{ panels.effectPickSwitchEffect }}</label>
+    <label class="text-[0.625rem] text-muted">{{ panels.effectPickSwitchEffect }}</label>
     <AppSelect
       :key="ownerGeneration"
       v-model="model"
       :options="options"
       :label="panels.effectPickSwitchEffect"
     />
-    <p class="text-[10px] leading-relaxed text-muted">{{ panels.effectPickSwitchHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ panels.effectPickSwitchHint }}</p>
     <AppAlert v-if="clickInactive" tone="warning" :heading="panels.effectPickClickInactive" />
     <AppAlert v-if="failed" tone="error" :heading="panels.effectPickSwitchError" />
   </div>

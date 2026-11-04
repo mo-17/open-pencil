@@ -45,7 +45,7 @@ export function materializeFigFragment(
     afterMaterialize: options.afterMaterialize,
     afterMaterializeInstance: options.afterMaterializeInstance
   })
-  const retiredPropertyAssignments = retireUnusedFragmentAssignments(result.graph)
+  const retiredPropertyAssignments = retireUnusedFragmentAssignments(result.graph, changes)
   const rootIds: string[] = []
   const dependencyPageIds: string[] = []
   for (const page of changes) {

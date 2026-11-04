@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- Provenance validation and the complete continuation review contract form one auditable boundary. */
+/* oxlint-disable max-lines, complexity -- Provenance validation and the complete continuation review contract form one auditable boundary. */
 
 import {
   digestBackendBackfillExecutionReceiptV2,

@@ -1,6 +1,7 @@
 import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleMultilineLabelNode } from '#core/canvas/modules/label'
 import type { SkiaRenderer } from '#core/canvas/renderer'
@@ -58,7 +59,7 @@ export function renderMarkdownModulePreview(
           width: Math.max(1, innerWidth - textInset * 2),
           fontSize,
           fontWeight: block.kind === 'heading' ? 600 : 400,
-          lineHeight: fontSize * config.lineHeight
+          lineHeight: pixelLength(fontSize * config.lineHeight)
         })
         const readiness = renderer.nodeFontReadiness(label)
         if (readiness !== 'ready' && readiness !== 'substituted') break

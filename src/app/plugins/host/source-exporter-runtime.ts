@@ -1,3 +1,5 @@
+import * as nativeCoreModule from '@tauri-apps/api/core'
+import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
 import { partition } from 'es-toolkit'
 
 import {
@@ -380,7 +382,7 @@ export async function commitTauriSourceExportTemporaryFile(
   targetPath: string,
   invoker?: TauriSourceExportCommitInvoker
 ): Promise<void> {
-  const invoke = invoker ?? (await import('@tauri-apps/api/core')).invoke
+  const invoke = invoker ?? nativeCoreModule.invoke
   await invoke('commit_source_export_file', { temporaryPath, targetPath })
 }
 
@@ -392,7 +394,7 @@ export interface TauriSourceExportAtomicWriteDependencies {
 }
 
 async function defaultTauriSourceExportAtomicWriteDependencies(): Promise<TauriSourceExportAtomicWriteDependencies> {
-  const { remove } = await import('@tauri-apps/plugin-fs')
+  const { remove } = nativePluginFsModule
   return {
     randomUUID: () => crypto.randomUUID(),
     writeFile: writeTauriExportFile,

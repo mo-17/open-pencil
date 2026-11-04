@@ -24,6 +24,9 @@ export type KeyboardShortcutOptions = {
   openFileDialog: () => void
   closeActiveTab: () => void
   createTab: () => void
+  /** Opens a New file tab, as Figma's ⌘T does. */
+  openNewFileTab: () => void
+  switchAdjacentTab: (step: 1 | -1) => void
 }
 
 export type KeyboardShortcutRunOptions = KeyboardShortcutOptions & {

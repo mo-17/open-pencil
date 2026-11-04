@@ -88,11 +88,11 @@ test.each([0, 31])(
         }
       }
       expect(paint()).toEqual([255, 0, 0, 255])
-      expect(renderer.scenePicture).not.toBeNull()
+      expect(renderer.wholeScene.picture).not.toBeNull()
       editor.enterContentEdit(root.id)
       expect(paint()).toEqual([0, 255, 0, 255])
-      expect(renderer.scenePicture).toBeNull()
-      expect(renderer._culledCount).toBe(0)
+      expect(renderer.wholeScene.picture).toBeNull()
+      expect(renderer.drawCounts.culled).toBe(0)
       editor.exitContentEdit()
       expect(paint()).toEqual([255, 0, 0, 255])
     } finally {

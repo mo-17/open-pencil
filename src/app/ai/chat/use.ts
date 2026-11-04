@@ -1,8 +1,8 @@
-import { ref } from 'vue'
-
 import { IS_BROWSER } from '@open-pencil/core/constants'
 
+import { resumingAgent } from '@/app/ai/agents/acp/session'
 import { createConversationHistory } from '@/app/ai/chat/history/controller'
+import { propertiesTab } from '@/app/ai/chat/panel'
 import { createChatSessionManager } from '@/app/ai/chat/session'
 import {
   apiKeyStatus,
@@ -37,8 +37,6 @@ import {
 
 export type PropertiesTab = 'design' | 'code' | 'ai' | 'lint'
 
-const activeTab = ref<PropertiesTab>('design')
-
 function resolveACPConfigurationContext(role: NonNullable<ReturnType<typeof resolveAIModelRole>>) {
   const selected = new Set(role.profile.featurePolicy.mcpServerIds)
   return remoteMCPSettingsSnapshot()
@@ -69,24 +67,12 @@ const history = createConversationHistory({
   getEditor: getActiveEditorStore,
   ensureChat: chatSession.ensureChat,
   resetChat: () => chatSession.resetChat({ preserveACPSession: true }),
-  backend: () => (isHarnessProvider.value ? 'harness' : 'direct')
+  backend: () => {
+    if (isACPProvider.value) return 'acp'
+    return isHarnessProvider.value ? 'harness' : 'direct'
+  },
+  resumingAgent: () => resumingAgent(providerID.value)
 })
-let historySuspended = false
-async function ensureChat() {
-  if (isACPProvider.value) {
-    if (!historySuspended) {
-      historySuspended = true
-      await history.suspend()
-    }
-    return chatSession.ensureChat()
-  }
-  historySuspended = false
-  return history.ensureChat()
-}
-async function resetChat() {
-  if (isACPProvider.value) return chatSession.resetChat()
-  await history.newChat()
-}
 registerAIChatEffects(chatSession.markTransportDirty)
 
 if (IS_BROWSER) {
@@ -121,13 +107,14 @@ export function useAIChat() {
     setRememberCredentials,
     unsplashKeyStatus,
     setUnsplashKey,
-    activeTab,
+    activeTab: propertiesTab,
     isConfigured,
     history,
-    ensureChat,
+    ensureChat: history.ensureChat,
+    resetChat: history.newChat,
+    compactAgent: chatSession.compactAgent,
     respondToToolApproval: chatSession.respondToToolApproval,
     sessionRevision: chatSession.sessionRevision,
-    resetChat,
     forceStopChat: chatSession.forceStopChat,
     chatFailure: chatSession.failure,
     clearChatFailure: chatSession.clearFailure

@@ -279,7 +279,7 @@ function isDeployRuntimeConfig(value: unknown): value is DeployRuntimeConfig {
       typeof config.supabasePublishableKey === 'string') &&
     (config.supabaseAnonKey === undefined || typeof config.supabaseAnonKey === 'string') &&
     (config.supabaseSchema === undefined || typeof config.supabaseSchema === 'string')
-  return fieldsValid && validateDeployRuntimeConfig(config as DeployRuntimeConfig).ok
+  return fieldsValid && validateDeployRuntimeConfig(config).ok
 }
 
 function isDeployEnvironment(value: unknown): value is DeployEnvironment {

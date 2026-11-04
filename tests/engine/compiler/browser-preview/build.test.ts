@@ -309,7 +309,7 @@ describe('compiler browser preview bundler', () => {
     })
 
     const tooMany = compileBrowserPreviewFixture()
-    const inter = await readFile(repoPath('packages/core/assets/Inter-Regular.ttf'))
+    const inter = await readFile(repoPath('packages/core/assets/InterVariable.ttf'))
     for (let index = 0; index <= BROWSER_PREVIEW_LIMITS.maxFontAssets; index++) {
       tooMany.set(`src/assets/fonts/inter-${index}.ttf`, inter)
     }

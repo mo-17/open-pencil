@@ -115,16 +115,12 @@ test.each([false, true])(
       h.renderer.renderShape(h.canvas, node, graph)
       return h.pixels()
     }
-    h.renderer.renderingSceneBacking = raster
+    h.renderer.setPerformanceMode(raster ? 'resource-saving' : 'balanced')
     try {
       set(true)
       const on = paint()
       expect(h.rgb(on, 3, 3)).toEqual([37, 99, 235])
-      expect(
-        raster
-          ? h.renderer.effectRasterCache.has(node.id)
-          : h.renderer.nodePictureCache.has(node.id)
-      ).toBe(true)
+      expect(h.renderer.nodePictures.has(node.id)).toBe(true)
       set(false)
       h.renderer.invalidateNodePicture(graph.rootId)
       expect(h.rgb(paint(), 3, 3)).toEqual([255, 255, 255])

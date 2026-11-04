@@ -53,7 +53,7 @@ export class EffectPickDriver {
 
   async selectedConfig() {
     return this.page.evaluate(async () => {
-      const moduleURL = new URL('/packages/scene-graph/src/module.ts', window.location.origin).href
+      const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
       const { readModuleInstance }: typeof SceneGraphModule = await import(
         /* @vite-ignore */ moduleURL
       )
@@ -71,7 +71,7 @@ export class EffectPickDriver {
 
   async effectCount() {
     return this.page.evaluate(async () => {
-      const moduleURL = new URL('/packages/scene-graph/src/module.ts', window.location.origin).href
+      const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
       const { readModuleInstance }: typeof SceneGraphModule = await import(
         /* @vite-ignore */ moduleURL
       )
@@ -180,17 +180,14 @@ export class EffectPickDriver {
       if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
       const store = window.openPencil.getStore()
-      const moduleURL = performance
-        .getEntriesByType('resource')
-        .map((entry) => entry.name)
-        .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+      const moduleURL = '/@id/@open-pencil/core/text'
       if (!moduleURL) throw new Error('Font manager module not observed')
       const { fontManager } = (await import(/* @vite-ignore */ moduleURL)) as {
         fontManager: FontManager
       }
       const response = await fetch('/tests/fixtures/fonts/NotoSansSC-Regular.ttf')
       if (!response.ok) throw new Error('Local CJK fixture unavailable')
-      fontManager.markLoaded('Noto Sans SC', 'Regular', await response.arrayBuffer())
+      await fontManager.markLoaded('Noto Sans SC', 'Regular', await response.arrayBuffer())
       fontManager.setCJKFallbackFamily('Noto Sans SC')
       const root = store.graph.createNode('FRAME', store.state.currentPageId, {
         name: 'EffectPick static previews',
@@ -219,7 +216,7 @@ export class EffectPickDriver {
 
   async canvasImage(rootId: string) {
     return this.page.evaluate(async (rootId) => {
-      const moduleURL = new URL('/packages/scene-graph/src/module.ts', window.location.origin).href
+      const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
       const { readModuleInstance }: typeof SceneGraphModule = await import(
         /* @vite-ignore */ moduleURL
       )
@@ -277,7 +274,7 @@ export class EffectPickDriver {
 
   async reopen(bytes: number[]) {
     await this.page.evaluate(async (data) => {
-      const moduleURL = new URL('/packages/scene-graph/src/module.ts', window.location.origin).href
+      const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
       const { readModuleInstance }: typeof SceneGraphModule = await import(
         /* @vite-ignore */ moduleURL
       )
@@ -340,7 +337,7 @@ export class EffectPickDriver {
 
   async addBrowserStateAction(text = 'Run browser effect') {
     await this.page.evaluate(async (text) => {
-      const moduleURL = new URL('/packages/scene-graph/src/module.ts', window.location.origin).href
+      const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
       const { readModuleInstance }: typeof SceneGraphModule = await import(
         /* @vite-ignore */ moduleURL
       )

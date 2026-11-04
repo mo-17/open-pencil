@@ -7,8 +7,8 @@ import { SkiaRenderer } from '#core/canvas/renderer'
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { tabsPreviewGeometry } from '#core/plugins/content/tabs'
 import { createTabsModuleFrameOverrides, resolveTabsModule } from '#core/plugins/tabs'
-import { fontManager } from '#core/text/fonts'
-import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements'
+import { fontManager } from '#core/text/font/manager'
+import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { expectDefined } from '#tests/helpers/assert'
@@ -54,16 +54,16 @@ test('real Tabs headers use compact padded selected buttons, shaped Chinese labe
   const renderer = new SkiaRenderer(ck, surface)
   const provider = ck.TypefaceFontProvider.Make()
   const previousFallbacks = [...fontManager.getCJKFallbackFamilies()]
-  const inter = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+  const inter = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
   const semibold = await Bun.file(repoPath('packages/core/assets/Inter-SemiBold.ttf')).arrayBuffer()
   const cjk = await Bun.file(repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')).arrayBuffer()
   fontManager.attachProvider(ck, provider)
-  fontManager.markLoaded('Inter', 'Regular', inter)
-  fontManager.markLoaded('Inter', 'SemiBold', semibold)
-  fontManager.markLoaded('Noto Sans SC', 'Regular', cjk)
+  await fontManager.markLoaded('Inter', 'Regular', inter)
+  await fontManager.markLoaded('Inter', 'SemiBold', semibold)
+  await fontManager.markLoaded('Noto Sans SC', 'Regular', cjk)
   fontManager.setCJKFallbackFamily('Noto Sans SC')
   const typeface = expectDefined(ck.Typeface.MakeFreeTypeFaceFromData(inter), 'Tabs Inter')
-  renderer.labelFont = new ck.Font(typeface, 11)
+  renderer.chromeFonts.label = new ck.Font(typeface, 11)
   renderer.fontProvider = provider
   renderer.fontsLoaded = true
   renderer.worldViewport = { x: 0, y: 0, w: 360, h: 200 }

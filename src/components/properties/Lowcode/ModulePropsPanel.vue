@@ -69,9 +69,9 @@ const effectPick = computed(() => parseEffectPickConfig(config.value))
 <template>
   <div data-test-id="module-props-panel" :class="sectionCls.wrapper">
     <div v-if="definition" class="mb-2">
-      <div class="text-[11px] font-medium text-surface">{{ moduleName }}</div>
-      <p class="mt-0.5 text-[10px] leading-relaxed text-muted">{{ moduleDescription }}</p>
-      <p class="mt-0.5 text-[9px] text-muted/70">
+      <div class="text-[0.6875rem] font-medium text-surface">{{ moduleName }}</div>
+      <p class="mt-0.5 text-[0.625rem] leading-relaxed text-muted">{{ moduleDescription }}</p>
+      <p class="mt-0.5 text-[0.5625rem] text-muted/70">
         {{ definition.pluginId }}/{{ definition.moduleType }} ·
         {{ panels.lowcodeModuleConfigVersion({ version: definition.configVersion }) }}
       </p>
@@ -84,7 +84,7 @@ const effectPick = computed(() => parseEffectPickConfig(config.value))
         definition?.pluginId === 'open-pencil.date-range'
       "
       data-test-id="module-local-state-hint"
-      class="mb-2 text-[10px] leading-relaxed text-muted"
+      class="mb-2 text-[0.625rem] leading-relaxed text-muted"
     >
       {{ panels.lowcodeModuleBindingHint }}
     </p>
@@ -92,7 +92,7 @@ const effectPick = computed(() => parseEffectPickConfig(config.value))
     <p
       v-if="feedbackControlHint(definition?.pluginId, locale)"
       data-test-id="module-feedback-hint"
-      class="mb-2 text-[10px] leading-relaxed text-muted"
+      class="mb-2 text-[0.625rem] leading-relaxed text-muted"
     >
       {{ feedbackControlHint(definition?.pluginId, locale) }}
     </p>
@@ -100,7 +100,7 @@ const effectPick = computed(() => parseEffectPickConfig(config.value))
     <p
       v-if="statusMessage"
       data-test-id="module-props-status"
-      class="mb-2 rounded border border-warning/30 bg-warning/10 px-2 py-1.5 text-[10px] leading-relaxed text-warning"
+      class="mb-2 rounded border border-warning/30 bg-warning/10 px-2 py-1.5 text-[0.625rem] leading-relaxed text-warning"
     >
       {{ statusMessage }}
     </p>

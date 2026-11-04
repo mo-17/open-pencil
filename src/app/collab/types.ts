@@ -1,6 +1,5 @@
+import type { MotionTimelineConflict } from '@open-pencil/collab/motion-timeline-yjs'
 import type { Color } from '@open-pencil/scene-graph/primitives'
-
-import type { MotionTimelineConflict } from '@/app/collab/motion-timeline-yjs'
 
 /** Phase 3 §4.4 — the lowcode property panel a peer is actively editing.
  *  One per Lowcode/*.vue panel. Drives "who's editing what" presence. */

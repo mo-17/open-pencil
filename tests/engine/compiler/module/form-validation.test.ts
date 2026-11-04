@@ -3,13 +3,13 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { emitFormSubmitHandler } from '#compiler/adapters/react/emit/event'
 import { collectTree } from '#compiler/ir/collect/tree'
 import { FORM_RESET_FIELD_ATTRIBUTE, type IRElement, type IRNode } from '#compiler/ir/types'
 
 import { moduleFormFixture } from '#tests/helpers/compiler/components/form-module/fixtures'
+import { compilerTypecheckTool } from '#tests/helpers/compiler/typecheck'
 
 function elements(nodes: readonly IRNode[]): IRElement[] {
   return nodes.flatMap((node) => {
@@ -119,13 +119,7 @@ test.each(['react', 'vue', 'react-shadcn'] as const)(
         mkdirSync(dirname(destination), { recursive: true })
         writeFileSync(destination, content)
       }
-      const tool =
-        target === 'vue'
-          ? join(
-              dirname(fileURLToPath(import.meta.resolve('vue-tsc/package.json'))),
-              'bin/vue-tsc.js'
-            )
-          : join(dirname(fileURLToPath(import.meta.resolve('typescript/package.json'))), 'bin/tsc')
+      const tool = compilerTypecheckTool(target)
       expect(() =>
         execFileSync('node', [tool, '--noEmit', '-p', join(directory, 'tsconfig.json')], {
           cwd: directory,

@@ -43,7 +43,7 @@ function onToggle(event: Event): void {
       :data-property="propertyPrefix"
       :data-capability-disabled="disabled || undefined"
     >
-      <label class="flex h-6 items-center gap-1.5 text-[10px] text-surface">
+      <label class="flex h-6 items-center gap-1.5 text-[0.625rem] text-surface">
         <input
           type="checkbox"
           class="size-3 accent-accent"
@@ -56,7 +56,7 @@ function onToggle(event: Event): void {
         />
         {{ label }}
       </label>
-      <div v-if="color" class="grid grid-cols-2 gap-1.5 pl-[18px]">
+      <div v-if="color" class="grid grid-cols-2 gap-1.5 pl-[1.125rem]">
         <NumberField
           v-for="component in components"
           :key="component"

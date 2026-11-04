@@ -4,6 +4,7 @@ export { extractExportGraph, findPageId, exportTargetNodeIds } from './subgraph'
 export {
   BUILTIN_IO_FORMATS,
   type BuiltinIOFormatId,
+  DOCUMENT_EXTENSIONS,
   figFormat,
   penFormat,
   pngFormat,
@@ -58,7 +59,6 @@ export {
   prepareSVGImport,
   renderNodesToSVG,
   geometryBlobToSVGPath,
-  vectorNetworkToSVGPaths,
   type SVGImportData,
   type SVGImportOptions
 } from './formats/svg'

@@ -39,17 +39,14 @@ test('editor canvas reopens text field styles from an on-disk FIG', async ({ pag
 
     const store = window.openPencil?.getStore?.()
     if (!store) throw new Error('Editor unavailable')
-    const moduleURL = performance
-      .getEntriesByType('resource')
-      .map((entry) => entry.name)
-      .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+    const moduleURL = '/@id/@open-pencil/core/text'
     if (!moduleURL) throw new Error('Font manager module unavailable')
     const { fontManager } = (await import(/* @vite-ignore */ moduleURL)) as {
       fontManager: FontManager
     }
     const response = await fetch('/tests/fixtures/fonts/NotoSansCJK-Test.otf')
     if (!response.ok) throw new Error('Licensed local CJK font fixture unavailable')
-    fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
+    await fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
     fontManager.setCJKFallbackFamily('Noto Sans CJK SC')
     await store.openFigFile(new File([new Uint8Array(data)], 'all-templates.fig'))
     const roots = store.graph.getChildren(store.state.currentPageId)

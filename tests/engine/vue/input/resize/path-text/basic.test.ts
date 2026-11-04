@@ -97,6 +97,7 @@ describe('resize scales path-text stroke geometry and glyphs', () => {
     const editor = createEditor({ graph })
 
     const origChild: ResizeSnapshot = {
+      type: 'TEXT',
       x: text.x,
       y: text.y,
       width: text.width,
@@ -179,6 +180,7 @@ describe('resize scales path-text stroke geometry and glyphs', () => {
     const editor = createEditor({ graph })
 
     const origChild: ResizeSnapshot = {
+      type: 'TEXT',
       x: text.x,
       y: text.y,
       width: text.width,

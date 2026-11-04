@@ -45,11 +45,13 @@ const detailInvalid = computed(() => (model.dirty || model.configured) && !model
     :data-application-guard="model.kind"
   >
     <h3 :id="`${id}-title`" class="text-xs font-medium">{{ title }}</h3>
-    <p class="text-[10px] leading-relaxed text-muted">
+    <p class="text-[0.625rem] leading-relaxed text-muted">
       {{ enter ? messages.applicationEnterGuardHint : messages.applicationLeaveConfirmHint }}
     </p>
     <div class="space-y-1">
-      <label :for="`${id}-expression`" class="text-[11px] text-muted">{{ expressionLabel }}</label>
+      <label :for="`${id}-expression`" class="text-[0.6875rem] text-muted">{{
+        expressionLabel
+      }}</label>
       <AppInput
         :id="`${id}-expression`"
         :model-value="model.expression"
@@ -67,13 +69,13 @@ const detailInvalid = computed(() => (model.dirty || model.configured) && !model
         v-if="expressionInvalid"
         :id="`${id}-expression-error`"
         role="alert"
-        class="text-[10px] text-error"
+        class="text-[0.625rem] text-error"
       >
         {{ messages.applicationGuardExpressionInvalid }}
       </p>
     </div>
     <div class="space-y-1">
-      <label :for="`${id}-detail`" class="text-[11px] text-muted">{{ detailLabel }}</label>
+      <label :for="`${id}-detail`" class="text-[0.6875rem] text-muted">{{ detailLabel }}</label>
       <AppInput
         :id="`${id}-detail`"
         :model-value="model.detail"
@@ -95,14 +97,14 @@ const detailInvalid = computed(() => (model.dirty || model.configured) && !model
         v-if="detailInvalid"
         :id="`${id}-detail-error`"
         role="alert"
-        class="text-[10px] text-error"
+        class="text-[0.625rem] text-error"
       >
         {{
           enter ? messages.applicationGuardFallbackInvalid : messages.applicationGuardMessageInvalid
         }}
       </p>
     </div>
-    <p v-if="model.dirty" class="text-[10px] leading-relaxed text-muted" role="status">
+    <p v-if="model.dirty" class="text-[0.625rem] leading-relaxed text-muted" role="status">
       {{ messages.applicationGuardDraftHint }}
     </p>
     <div class="flex flex-wrap gap-1">

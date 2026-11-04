@@ -542,7 +542,7 @@ function parsedParameters(
     operation.parameters.schema,
     operation.parameters.maxBytes,
     `Reviewed REST ${operation.operationId} parameters`
-  ) as ConnectorParameterObject
+  )
 }
 
 function validatedParameters(

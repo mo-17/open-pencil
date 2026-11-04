@@ -1,5 +1,5 @@
 import { fromUint8Array } from 'js-base64'
-/* oxlint-disable eslint(max-lines), eslint(complexity), open-pencil(no-mixed-case-acronym-identifiers) -- Keep the fixed-origin CAS-ledger mutation boundary in one auditable module. */
+/* oxlint-disable max-lines, complexity, open-pencil/no-mixed-case-acronym-identifiers -- Keep the fixed-origin CAS-ledger mutation boundary in one auditable module. */
 
 import {
   consumeSupabaseManagementDatabaseWriteCredentialLeaseV1,
@@ -1239,7 +1239,7 @@ export function createSupabaseManagementBackfillDatabaseCASLedgerInstallTranspor
                       timeoutMs,
                       signal,
                       () => {
-                        let marked: unknown = false
+                        let marked: unknown
                         try {
                           marked = Reflect.apply(
                             permitConsumer.markPOSTStarted,

@@ -1,5 +1,5 @@
 import { isValid, fromUint8Array, toUint8Array } from 'js-base64'
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- Strict response decoding, canonical Receipt binding, and fail-closed page classification form one audit boundary. */
+/* oxlint-disable max-lines, complexity -- Strict response decoding, canonical Receipt binding, and fail-closed page classification form one audit boundary. */
 
 import {
   canonicalBackendBackfillExecutionReceiptV2Bytes,
@@ -615,7 +615,7 @@ function timestampNanoseconds(value: string): bigint {
     return fail('supabase-backfill-receipt-v2-chain-page-response-invalid')
   }
   const epochMilliseconds = Date.parse(`${calendar}T${time}Z`)
-  const fractionalNanoseconds = BigInt((match[3] ?? '').padEnd(9, '0'))
+  const fractionalNanoseconds = BigInt((match.at(3) ?? '').padEnd(9, '0'))
   return BigInt(epochMilliseconds / 1_000) * 1_000_000_000n + fractionalNanoseconds
 }
 

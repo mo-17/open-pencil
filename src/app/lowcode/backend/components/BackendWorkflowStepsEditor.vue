@@ -76,7 +76,7 @@ const {
       "
     >
       <div class="flex items-center justify-between">
-        <span class="font-mono text-[9px] text-muted">{{ step.kind }}</span
+        <span class="font-mono text-[0.5625rem] text-muted">{{ step.kind }}</span
         ><button
           type="button"
           :aria-label="panels.lowcodeBackendRemoveStep"
@@ -91,7 +91,7 @@ const {
         <select
           :value="step.entityId"
           :aria-label="panels.lowcodeBackendEntity"
-          class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
           @change="changeDataEntity(step, ($event.target as HTMLSelectElement).value)"
         >
           <option v-for="entity in entityOptions" :key="entity.id" :value="entity.id">
@@ -104,14 +104,14 @@ const {
             maxlength="63"
             :aria-label="panels.lowcodeBackendWorkflowResultName"
             :placeholder="panels.lowcodeBackendWorkflowResultName"
-            class="min-w-0 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface"
           />
-          <label class="flex items-center gap-1 text-[9px] text-muted">
+          <label class="flex items-center gap-1 text-[0.5625rem] text-muted">
             <input v-model="step.single" type="checkbox" />
             {{ panels.lowcodeBackendWorkflowSingle }}
           </label>
         </div>
-        <p v-if="step.fields?.length" class="text-[9px] text-muted">
+        <p v-if="step.fields?.length" class="text-[0.5625rem] text-muted">
           {{ panels.lowcodeBackendWorkflowComplexPreserved }}
         </p>
       </div>
@@ -121,7 +121,7 @@ const {
           <select
             :value="step.entityId"
             :aria-label="panels.lowcodeBackendEntity"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
             @change="changeDataEntity(step, ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="entity in mutableEntityOptions" :key="entity.id" :value="entity.id">
@@ -131,7 +131,7 @@ const {
           <select
             :value="step.operation"
             :aria-label="panels.lowcodeBackendWorkflowMutationOperation"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
             @change="
               changeMutationOperation(
                 step,
@@ -150,7 +150,7 @@ const {
           maxlength="63"
           :aria-label="panels.lowcodeBackendWorkflowResultName"
           :placeholder="panels.lowcodeBackendWorkflowOptionalResultName"
-          class="min-w-0 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface"
+          class="min-w-0 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface"
           @change="updateOptionalResultName(step, ($event.target as HTMLInputElement).value)"
         />
         <div
@@ -161,7 +161,7 @@ const {
           <select
             :value="entry.field"
             :aria-label="panels.lowcodeBackendWorkflowValueField"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
             @change="
               changeMutationValueField(step, index, ($event.target as HTMLSelectElement).value)
             "
@@ -177,7 +177,7 @@ const {
           <select
             :value="entry.value.kind"
             :aria-label="panels.lowcodeBackendWorkflowValueSource"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
             @change="
               setMutationValueKind(
                 entry,
@@ -195,14 +195,14 @@ const {
             :value="sourceText(entry.value)"
             maxlength="1024"
             :aria-label="panels.lowcodeBackendWorkflowExpression"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[0.5625rem] text-surface"
             @change="updateSourceText(entry.value, ($event.target as HTMLInputElement).value)"
           />
           <select
             v-else
             :value="entry.value.name"
             :aria-label="panels.lowcodeBackendWorkflowEnvironment"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
             @change="updateSourceText(entry.value, ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="name in environmentNames" :key="name" :value="name">{{ name }}</option>
@@ -219,7 +219,7 @@ const {
         </div>
         <button
           type="button"
-          class="self-start rounded px-1 text-[9px] text-muted hover:bg-hover"
+          class="self-start rounded px-1 text-[0.5625rem] text-muted hover:bg-hover"
           @click="addMutationValue(step)"
         >
           {{ panels.lowcodeBackendWorkflowAddValue }}
@@ -231,7 +231,7 @@ const {
           <select
             v-model="step.method"
             :aria-label="panels.lowcodeBackendWorkflowHttpMethod"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
           >
             <option value="GET">GET</option>
             <option value="POST">POST</option>
@@ -242,7 +242,7 @@ const {
           <select
             :value="step.url.kind"
             :aria-label="panels.lowcodeBackendWorkflowValueSource"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
             @change="
               setHttpURLKind(
                 step,
@@ -260,14 +260,14 @@ const {
             :value="step.url.expression"
             maxlength="1024"
             :aria-label="panels.lowcodeBackendWorkflowHttpUrl"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[0.5625rem] text-surface"
             @change="updateSourceText(step.url, ($event.target as HTMLInputElement).value)"
           />
           <select
             v-else
             :value="step.url.name"
             :aria-label="panels.lowcodeBackendWorkflowHttpUrl"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
             @change="updateSourceText(step.url, ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="name in environmentNames" :key="name" :value="name">{{ name }}</option>
@@ -278,10 +278,10 @@ const {
           maxlength="63"
           :aria-label="panels.lowcodeBackendWorkflowResultName"
           :placeholder="panels.lowcodeBackendWorkflowOptionalResultName"
-          class="min-w-0 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface"
+          class="min-w-0 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface"
           @change="updateOptionalResultName(step, ($event.target as HTMLInputElement).value)"
         />
-        <label class="flex items-center gap-1 text-[9px] text-muted">
+        <label class="flex items-center gap-1 text-[0.5625rem] text-muted">
           <input
             type="checkbox"
             :checked="Boolean(step.body)"
@@ -293,7 +293,7 @@ const {
           <select
             :value="step.body.kind"
             :aria-label="panels.lowcodeBackendWorkflowValueSource"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
             @change="
               setHttpBodyKind(
                 step,
@@ -311,20 +311,20 @@ const {
             :value="step.body.expression"
             maxlength="1024"
             :aria-label="panels.lowcodeBackendWorkflowHttpBody"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[0.5625rem] text-surface"
             @change="updateSourceText(step.body, ($event.target as HTMLInputElement).value)"
           />
           <select
             v-else
             :value="step.body.name"
             :aria-label="panels.lowcodeBackendWorkflowHttpBody"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
             @change="updateSourceText(step.body, ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="name in environmentNames" :key="name" :value="name">{{ name }}</option>
           </select>
         </div>
-        <p v-if="step.headers?.length" class="text-[9px] text-muted">
+        <p v-if="step.headers?.length" class="text-[0.5625rem] text-muted">
           {{ panels.lowcodeBackendWorkflowComplexPreserved }}
         </p>
       </div>
@@ -335,7 +335,7 @@ const {
           maxlength="1024"
           :aria-label="panels.lowcodeBackendWorkflowBranchCondition"
           :placeholder="panels.lowcodeBackendWorkflowBranchCondition"
-          class="min-w-0 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface"
+          class="min-w-0 w-full rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface"
         />
         <div v-if="depth < BACKEND_WORKFLOW_EDITOR_MAX_NESTING" class="flex min-w-0 flex-col gap-2">
           <div
@@ -346,7 +346,7 @@ const {
             class="min-w-0 border-l border-border"
             :class="depth < 2 ? 'pl-1' : ''"
           >
-            <p class="text-[9px] text-muted">
+            <p class="text-[0.5625rem] text-muted">
               {{
                 branch === 'consequent'
                   ? panels.lowcodeBackendWorkflowConsequent
@@ -361,14 +361,16 @@ const {
             />
           </div>
         </div>
-        <p v-else class="text-[9px] text-muted">{{ panels.lowcodeBackendWorkflowDepthLimit }}</p>
+        <p v-else class="text-[0.5625rem] text-muted">
+          {{ panels.lowcodeBackendWorkflowDepthLimit }}
+        </p>
       </div>
 
       <select
         v-else-if="step.kind === 'call'"
         v-model="step.workflowId"
         :aria-label="panels.lowcodeBackendWorkflowCallTarget"
-        class="mt-1 min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+        class="mt-1 min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
       >
         <option v-for="target in callTargets(workflow, step)" :key="target.id" :value="target.id">
           {{ target.name }}
@@ -382,19 +384,19 @@ const {
           min="200"
           max="599"
           :aria-label="panels.lowcodeBackendResponseStatus"
-          class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
           @change="updateResponseStatus(step, ($event.target as HTMLInputElement).value)"
         /><input
           :value="responseValue(step)"
           maxlength="1024"
           :aria-label="panels.lowcodeBackendResponseValue"
           :placeholder="panels.lowcodeBackendResponseValue"
-          class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[10px] text-surface"
+          class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[0.625rem] text-surface"
           @change="updateResponse(step, ($event.target as HTMLInputElement).value)"
         />
       </div>
 
-      <p v-else class="mt-1 text-[9px] text-muted">
+      <p v-else class="mt-1 text-[0.5625rem] text-muted">
         {{ panels.lowcodeBackendUnsupportedStep }}
       </p>
 
@@ -411,7 +413,7 @@ const {
           <select
             v-model="filter.field"
             :aria-label="panels.lowcodeBackendWorkflowValueField"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
           >
             <option
               v-for="field in fieldsForEntity(step.entityId)"
@@ -424,7 +426,7 @@ const {
           <select
             v-model="filter.operator"
             aria-label="operator"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
           >
             <option v-for="operator in filterOperators" :key="operator" :value="operator">
               {{ operator }}
@@ -433,7 +435,7 @@ const {
           <select
             :value="filter.value.kind"
             :aria-label="panels.lowcodeBackendWorkflowValueSource"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
             @change="
               setFilterValueKind(
                 filter,
@@ -451,14 +453,14 @@ const {
             :value="sourceText(filter.value)"
             maxlength="1024"
             :aria-label="panels.lowcodeBackendWorkflowExpression"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 font-mono text-[0.5625rem] text-surface"
             @change="updateSourceText(filter.value, ($event.target as HTMLInputElement).value)"
           />
           <select
             v-else
             :value="filter.value.name"
             :aria-label="panels.lowcodeBackendWorkflowEnvironment"
-            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[9px] text-surface"
+            class="min-w-0 w-full rounded border border-border bg-input px-1 py-1 text-[0.5625rem] text-surface"
             @change="updateSourceText(filter.value, ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="name in environmentNames" :key="name" :value="name">{{ name }}</option>
@@ -479,7 +481,7 @@ const {
             fieldsForEntity(step.entityId).length === 0 ||
             (step.filters?.length ?? 0) >= BACKEND_LIMITS.maxFieldsPerEntity
           "
-          class="mt-1 rounded px-1 text-[9px] text-muted hover:bg-hover disabled:opacity-40"
+          class="mt-1 rounded px-1 text-[0.5625rem] text-muted hover:bg-hover disabled:opacity-40"
           @click="addFilter(step)"
         >
           + filter
@@ -499,7 +501,7 @@ const {
         data-command="add-workflow-step"
         :data-step-kind="kind"
         :disabled="!canAddStep(workflow, kind)"
-        class="min-w-0 max-w-full rounded px-1 text-left text-[9px] break-words whitespace-normal text-muted hover:bg-hover disabled:opacity-40"
+        class="min-w-0 max-w-full rounded px-1 text-left text-[0.5625rem] break-words whitespace-normal text-muted hover:bg-hover disabled:opacity-40"
         @click="addStep(workflow, kind)"
       >
         {{ stepLabel(kind) }}
@@ -509,7 +511,7 @@ const {
       v-if="operationError"
       role="alert"
       data-test-id="lowcode-backend-workflow-operation-error"
-      class="mt-1 text-[9px] text-error"
+      class="mt-1 text-[0.5625rem] text-error"
     >
       {{ operationError }}
     </p>

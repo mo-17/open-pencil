@@ -76,9 +76,9 @@ function apply(): void {
         @click="draft.push('')"
         >{{ panels.lowcodeInputSuggestionAdd }}</AppButton
       >
-      <span class="ml-auto text-[10px] text-muted">{{ draft.length }}/100</span>
+      <span class="ml-auto text-[0.625rem] text-muted">{{ draft.length }}/100</span>
     </div>
-    <p v-if="invalid" role="alert" class="text-[10px] text-error">
+    <p v-if="invalid" role="alert" class="text-[0.625rem] text-error">
       {{ panels.lowcodeInputSuggestionsInvalid }}
     </p>
     <div class="flex gap-1">

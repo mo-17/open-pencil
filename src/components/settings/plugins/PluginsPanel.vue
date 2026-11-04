@@ -89,6 +89,7 @@ import { settingsDialogOpen } from '@/app/settings/dialog'
 import { AppAlertDialogRoot, AppDialogBody, AppDialogFooter } from '@/components/ui/dialog'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppBadge from '@/components/ui/feedback/AppBadge.vue'
+import { useHeldContent } from '@/components/ui/overlay/held'
 import SegmentedControl from '@/components/ui/select/SegmentedControl.vue'
 import AppSwitch from '@/components/ui/toggle/AppSwitch.vue'
 
@@ -1143,16 +1144,21 @@ function confirmResetLocalState(): void {
   pendingResetPluginId.value = null
   void mutate(issue.pluginId, () => resetAppPluginLocalState(issue.pluginId))
 }
+const heldPendingUninstall = useHeldContent(pendingUninstall)
+const heldPendingResetIssue = useHeldContent(pendingResetIssue)
+const heldPendingPinReplacement = useHeldContent(pendingPinReplacement)
+const heldPendingRollbackPlugin = useHeldContent(pendingRollbackPlugin)
+const heldPendingPackageReview = useHeldContent(pendingPackageReview)
 </script>
 
 <template>
   <section class="flex flex-col gap-3" data-test-id="settings-plugins-panel">
     <div>
       <h3 class="text-xs font-semibold text-surface">{{ dialogs.settingsPlugins }}</h3>
-      <p class="mt-0.5 text-[10px] text-muted">{{ dialogs.pluginsDescription }}</p>
+      <p class="mt-0.5 text-[0.625rem] text-muted">{{ dialogs.pluginsDescription }}</p>
     </div>
 
-    <div class="rounded border border-border bg-panel-field px-2.5 py-2 text-[10px] text-muted">
+    <div class="rounded border border-border bg-panel-field px-2.5 py-2 text-[0.625rem] text-muted">
       {{ dialogs.pluginBundleOnlyNotice }}
     </div>
 
@@ -1176,7 +1182,7 @@ function confirmResetLocalState(): void {
       data-test-id="plugin-remote-catalog"
     >
       <div class="flex items-center gap-2">
-        <p class="min-w-0 flex-1 text-[10px] font-medium text-surface">
+        <p class="min-w-0 flex-1 text-[0.625rem] font-medium text-surface">
           {{ dialogs.pluginRemoteCatalog }}
         </p>
         <AppBadge :tone="remoteCatalogStatusTone()" data-test-id="plugin-remote-catalog-status">
@@ -1184,7 +1190,7 @@ function confirmResetLocalState(): void {
         </AppBadge>
         <button
           type="button"
-          class="rounded border border-border px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+          class="rounded border border-border px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
           :disabled="!remoteCatalogConfigured || refreshingRemoteCatalog"
           data-test-id="plugin-remote-catalog-refresh"
           @click="refreshRemoteCatalog"
@@ -1192,12 +1198,15 @@ function confirmResetLocalState(): void {
           {{ dialogs.refresh }}
         </button>
       </div>
-      <p v-if="appPluginRemoteCatalogSnapshot?.issues.length" class="mt-1 text-[9px] text-warning">
+      <p
+        v-if="appPluginRemoteCatalogSnapshot?.issues.length"
+        class="mt-1 text-[0.5625rem] text-warning"
+      >
         {{ dialogs.pluginRemoteIssues({ count: appPluginRemoteCatalogSnapshot.issues.length }) }}
       </p>
       <p
         v-if="appPluginRemoteCatalogSnapshot?.refreshError"
-        class="mt-1 break-words text-[9px] text-error"
+        class="mt-1 break-words text-[0.5625rem] text-error"
         role="alert"
       >
         {{ appPluginRemoteCatalogSnapshot.refreshError.message }}
@@ -1213,13 +1222,13 @@ function confirmResetLocalState(): void {
       data-test-id="settings-plugins-view"
     />
 
-    <p v-if="!appPluginStoreSnapshot.ready" class="py-6 text-center text-[10px] text-muted">
+    <p v-if="!appPluginStoreSnapshot.ready" class="py-6 text-center text-[0.625rem] text-muted">
       {{ dialogs.pluginLoading }}
     </p>
 
     <div
       v-if="appPluginStoreSnapshot.ready && appPluginStoreSnapshot.error"
-      class="flex flex-col gap-2 rounded border border-warning/30 bg-warning/5 px-2.5 py-2 text-[10px] text-muted"
+      class="flex flex-col gap-2 rounded border border-warning/30 bg-warning/5 px-2.5 py-2 text-[0.625rem] text-muted"
       role="alert"
       data-test-id="settings-plugins-load-error"
     >
@@ -1227,7 +1236,7 @@ function confirmResetLocalState(): void {
         <p class="min-w-0 flex-1">{{ appPluginStoreSnapshot.error.message }}</p>
         <button
           type="button"
-          class="shrink-0 rounded border border-border px-2 py-1 text-[10px] text-surface hover:bg-hover"
+          class="shrink-0 rounded border border-border px-2 py-1 text-[0.625rem] text-surface hover:bg-hover"
           data-test-id="settings-plugins-retry"
           @click="retryLoad"
         >
@@ -1242,7 +1251,7 @@ function confirmResetLocalState(): void {
         <p class="min-w-0 flex-1">{{ recordIssueLabel(issue) }}</p>
         <button
           type="button"
-          class="shrink-0 rounded border border-error/40 px-2 py-1 text-[10px] text-error hover:bg-error/10"
+          class="shrink-0 rounded border border-error/40 px-2 py-1 text-[0.625rem] text-error hover:bg-error/10"
           v-test-id="`plugin-reset-local-state-${issue.pluginId}`"
           @click="pendingResetPluginId = issue.pluginId"
         >
@@ -1261,7 +1270,7 @@ function confirmResetLocalState(): void {
           v-model="discoverQuery"
           type="search"
           maxlength="256"
-          class="h-8 w-full rounded border border-border bg-panel-field pl-7 pr-2 text-[10px] text-surface outline-none placeholder:text-muted focus:border-accent"
+          class="h-8 w-full rounded border border-border bg-panel-field pl-7 pr-2 text-[0.625rem] text-surface outline-none placeholder:text-muted focus:border-accent"
           :placeholder="dialogs.pluginDiscoverSearchPlaceholder"
           data-test-id="plugin-discover-search"
         />
@@ -1278,7 +1287,7 @@ function confirmResetLocalState(): void {
           <div class="flex items-start gap-3">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5">
-                <h4 class="text-[11px] font-medium text-surface">
+                <h4 class="text-[0.6875rem] font-medium text-surface">
                   {{ pluginDisplayName(item.package.manifest) }}
                 </h4>
                 <AppBadge :tone="item.installed ? 'success' : 'neutral'">
@@ -1287,10 +1296,10 @@ function confirmResetLocalState(): void {
                   }}
                 </AppBadge>
               </div>
-              <p class="mt-1 text-[10px] text-muted">
+              <p class="mt-1 text-[0.625rem] text-muted">
                 {{ marketplace?.listing.summary ?? manifestDescription(item.package.manifest) }}
               </p>
-              <p class="mt-1 text-[9px] text-muted">
+              <p class="mt-1 text-[0.5625rem] text-muted">
                 {{ dialogs.pluginVersion({ version: item.package.manifest.plugin.version }) }} ·
                 {{ trustLabel(item.package.trustSource) }}
               </p>
@@ -1305,7 +1314,7 @@ function confirmResetLocalState(): void {
               />
               <div
                 v-if="marketplace"
-                class="mt-2 rounded border border-border/70 px-2 py-1.5 text-[9px] text-muted"
+                class="mt-2 rounded border border-border/70 px-2 py-1.5 text-[0.5625rem] text-muted"
                 v-test-id="`plugin-marketplace-listing-${item.package.manifest.plugin.id}`"
               >
                 <div class="flex flex-wrap items-center gap-1">
@@ -1344,7 +1353,7 @@ function confirmResetLocalState(): void {
               >
                 <p
                   v-if="!moduleCompatibility(item.package.manifest.plugin.id, contribution).ok"
-                  class="mt-1 text-[9px] text-error"
+                  class="mt-1 text-[0.5625rem] text-error"
                   v-test-id="
                     `plugin-adapter-compatibility-${item.package.manifest.plugin.id}-${contribution.moduleType}`
                   "
@@ -1370,7 +1379,7 @@ function confirmResetLocalState(): void {
                   item.package.manifest.contributions
                 )"
                 :key="`${failure.kind}:${failure.contributionId}:${failure.status}`"
-                class="mt-1 text-[9px] text-error"
+                class="mt-1 text-[0.5625rem] text-error"
                 v-test-id="
                   `plugin-host-compatibility-${item.package.manifest.plugin.id}-${failure.kind}-${failure.contributionId}`
                 "
@@ -1379,7 +1388,7 @@ function confirmResetLocalState(): void {
               </p>
               <p
                 v-if="connectorCompatibilityReason(item.package.manifest)"
-                class="mt-1 text-[9px] text-error"
+                class="mt-1 text-[0.5625rem] text-error"
                 v-test-id="`plugin-connector-compatibility-${item.package.manifest.plugin.id}`"
               >
                 {{ connectorCompatibilityReason(item.package.manifest) }}
@@ -1387,7 +1396,7 @@ function confirmResetLocalState(): void {
             </div>
             <button
               type="button"
-              class="shrink-0 rounded bg-accent px-2.5 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+              class="shrink-0 rounded bg-accent px-2.5 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
               :disabled="
                 item.installed ||
                 busyPluginId === item.package.manifest.plugin.id ||
@@ -1417,7 +1426,7 @@ function confirmResetLocalState(): void {
       </div>
       <p
         v-else
-        class="rounded border border-dashed border-border p-4 text-center text-[10px] text-muted"
+        class="rounded border border-dashed border-border p-4 text-center text-[0.625rem] text-muted"
       >
         {{ discoverQuery.trim() ? dialogs.pluginsEmptySearch : dialogs.pluginsEmptyBrowse }}
       </p>
@@ -1443,7 +1452,7 @@ function confirmResetLocalState(): void {
           <div class="flex items-start gap-3">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5">
-                <h4 class="text-[11px] font-medium text-surface">
+                <h4 class="text-[0.6875rem] font-medium text-surface">
                   {{ pluginDisplayName(plugin.package.manifest) }}
                 </h4>
                 <AppBadge :tone="plugin.enabled ? 'success' : 'neutral'">
@@ -1459,10 +1468,10 @@ function confirmResetLocalState(): void {
                   {{ dialogs.pluginBlocked }}
                 </AppBadge>
               </div>
-              <p class="mt-1 text-[10px] text-muted">
+              <p class="mt-1 text-[0.625rem] text-muted">
                 {{ manifestDescription(plugin.package.manifest) }}
               </p>
-              <div class="mt-1 text-[9px] text-muted">
+              <div class="mt-1 text-[0.5625rem] text-muted">
                 <p>
                   {{ dialogs.pluginVersion({ version: plugin.package.manifest.plugin.version }) }} ·
                   {{ trustLabel(plugin.package.trustSource) }}
@@ -1473,7 +1482,7 @@ function confirmResetLocalState(): void {
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[9px] text-muted">
+              <span class="text-[0.5625rem] text-muted">
                 {{ plugin.enabled ? dialogs.enabled : dialogs.disabled }}
               </span>
               <AppSwitch
@@ -1501,13 +1510,13 @@ function confirmResetLocalState(): void {
             scope="current"
           />
 
-          <p v-if="!plugin.enabled" class="mt-2 text-[9px] text-muted">
+          <p v-if="!plugin.enabled" class="mt-2 text-[0.5625rem] text-muted">
             {{ pluginDisabledExplanation(plugin) }}
           </p>
 
           <p
             v-if="plugin.blockedReason"
-            class="mt-2 rounded border border-error/30 bg-error/5 px-2 py-1.5 text-[9px] text-error"
+            class="mt-2 rounded border border-error/30 bg-error/5 px-2 py-1.5 text-[0.5625rem] text-error"
             role="alert"
           >
             {{ dialogs.pluginBlockedReason({ reason: plugin.blockedReason }) }}
@@ -1542,10 +1551,10 @@ function confirmResetLocalState(): void {
             v-test-id="`plugin-update-review-${pluginId(plugin)}`"
           >
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="text-[10px] font-medium text-surface">
+              <p class="text-[0.625rem] font-medium text-surface">
                 {{ dialogs.pluginUpdateAvailable }}
               </p>
-              <span class="text-[9px] text-muted">
+              <span class="text-[0.5625rem] text-muted">
                 {{ plugin.installedState.pending.diff.fromVersion ?? '—' }} →
                 {{ plugin.installedState.pending.diff.toVersion }}
               </span>
@@ -1555,7 +1564,7 @@ function confirmResetLocalState(): void {
                 plugin.installedState.accepted.verifiedKeyId !==
                 plugin.installedState.pending.candidate.verifiedKeyId
               "
-              class="mt-1 break-all text-[9px] text-muted"
+              class="mt-1 break-all text-[0.5625rem] text-muted"
             >
               {{
                 dialogs.pluginUpdateSigningKey({
@@ -1564,7 +1573,7 @@ function confirmResetLocalState(): void {
                 })
               }}
             </p>
-            <div class="mt-2 flex flex-wrap gap-1 font-mono text-[9px]">
+            <div class="mt-2 flex flex-wrap gap-1 font-mono text-[0.5625rem]">
               <span
                 v-for="moduleType in plugin.installedState.pending.diff.addedModules"
                 :key="`added:${moduleType}`"
@@ -1671,7 +1680,7 @@ function confirmResetLocalState(): void {
                 ~ storage-provider:{{ providerId }}
               </span>
             </div>
-            <p class="mt-1 break-all text-[9px] text-muted">
+            <p class="mt-1 break-all text-[0.5625rem] text-muted">
               {{
                 dialogs.pluginDigest({
                   digest: plugin.installedState.pending.candidate.verifiedDigest
@@ -1700,7 +1709,7 @@ function confirmResetLocalState(): void {
             </div>
             <div
               v-if="pendingUpdateCompatibilityFailures(plugin).length > 0"
-              class="mt-2 rounded border border-error/30 bg-error/5 px-2 py-1.5 text-[9px] text-error"
+              class="mt-2 rounded border border-error/30 bg-error/5 px-2 py-1.5 text-[0.5625rem] text-error"
               role="alert"
               v-test-id="`plugin-update-compatibility-${pluginId(plugin)}`"
             >
@@ -1714,7 +1723,7 @@ function confirmResetLocalState(): void {
             <div class="mt-2 flex flex-wrap gap-1.5">
               <button
                 type="button"
-                class="rounded bg-accent px-2 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+                class="rounded bg-accent px-2 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
                 :disabled="
                   Boolean(plugin.pinnedDigest) ||
                   busyPluginId === pluginId(plugin) ||
@@ -1729,7 +1738,7 @@ function confirmResetLocalState(): void {
               </button>
               <button
                 type="button"
-                class="rounded border border-border px-2 py-1 text-[10px] text-muted hover:bg-hover disabled:opacity-50"
+                class="rounded border border-border px-2 py-1 text-[0.625rem] text-muted hover:bg-hover disabled:opacity-50"
                 :disabled="busyPluginId === pluginId(plugin)"
                 v-test-id="`plugin-update-reject-${pluginId(plugin)}`"
                 @click="rejectUpdate(plugin)"
@@ -1746,10 +1755,10 @@ function confirmResetLocalState(): void {
           >
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
-                <p class="text-[10px] font-medium text-surface">
+                <p class="text-[0.625rem] font-medium text-surface">
                   {{ dialogs.pluginRuntime }}
                 </p>
-                <p class="mt-0.5 text-[9px] text-muted">
+                <p class="mt-0.5 text-[0.5625rem] text-muted">
                   {{ dialogs.pluginRuntimeDescription }}
                 </p>
               </div>
@@ -1777,7 +1786,7 @@ function confirmResetLocalState(): void {
               </AppBadge>
             </div>
 
-            <div v-if="runtimeReview" class="mt-2 text-[9px] text-muted">
+            <div v-if="runtimeReview" class="mt-2 text-[0.5625rem] text-muted">
               <p>
                 {{ dialogs.pluginRuntimeKind({ kind: runtimeReview.kind }) }} ·
                 {{
@@ -1829,7 +1838,7 @@ function confirmResetLocalState(): void {
             <div class="mt-2 flex flex-wrap gap-1.5">
               <button
                 type="button"
-                class="rounded border border-border px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+                class="rounded border border-border px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
                 :disabled="
                   !plugin.enabled ||
                   Boolean(plugin.blockedReason) ||
@@ -1842,7 +1851,7 @@ function confirmResetLocalState(): void {
               </button>
               <button
                 type="button"
-                class="rounded bg-accent px-2 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+                class="rounded bg-accent px-2 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
                 :disabled="
                   !runtimeReview ||
                   runtimeReview.executionStatus !== 'eligible' ||
@@ -1856,7 +1865,7 @@ function confirmResetLocalState(): void {
               </button>
               <button
                 type="button"
-                class="rounded border border-border px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+                class="rounded border border-border px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
                 :disabled="
                   !runtimePolicy?.grantedAt ||
                   Boolean(runtimePolicy.revokedAt) ||
@@ -1869,7 +1878,7 @@ function confirmResetLocalState(): void {
               </button>
               <button
                 type="button"
-                class="rounded border border-border px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+                class="rounded border border-border px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
                 :disabled="
                   !runtimeGrantActive(runtimePolicy, runtimeReview) ||
                   runtimeBusyPluginId === pluginId(plugin)
@@ -1881,17 +1890,21 @@ function confirmResetLocalState(): void {
               </button>
             </div>
 
-            <p v-if="runtimeError" class="mt-2 break-words text-[9px] text-error" role="alert">
+            <p
+              v-if="runtimeError"
+              class="mt-2 break-words text-[0.5625rem] text-error"
+              role="alert"
+            >
               {{ runtimeError }}
             </p>
-            <div v-if="runtimeOutput" class="mt-2 text-[9px]">
+            <div v-if="runtimeOutput" class="mt-2 text-[0.5625rem]">
               <p class="text-muted">{{ dialogs.pluginRuntimeOutput }}</p>
               <pre class="mt-1 overflow-auto rounded bg-input p-1.5 font-mono text-surface">{{
                 runtimeOutput
               }}</pre>
             </div>
 
-            <div class="mt-2 border-t border-border/70 pt-2 text-[9px] text-muted">
+            <div class="mt-2 border-t border-border/70 pt-2 text-[0.5625rem] text-muted">
               <p class="font-medium text-surface">{{ dialogs.pluginRuntimeAudit }}</p>
               <ol v-if="runtimePolicy?.audit.length" class="mt-1 flex flex-col gap-0.5 font-mono">
                 <li v-for="event in runtimePolicy.audit.slice(-5)" :key="event.sequence">
@@ -1911,7 +1924,7 @@ function confirmResetLocalState(): void {
             >
               <button
                 type="button"
-                class="rounded bg-accent px-2.5 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+                class="rounded bg-accent px-2.5 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
                 :disabled="
                   !plugin.enabled ||
                   Boolean(plugin.blockedReason) ||
@@ -1947,7 +1960,7 @@ function confirmResetLocalState(): void {
               />
               <span
                 v-if="!moduleCompatibility(pluginId(plugin), contribution).ok"
-                class="max-w-44 text-[9px] text-error"
+                class="max-w-44 text-[0.5625rem] text-error"
                 v-test-id="
                   `plugin-adapter-compatibility-${pluginId(plugin)}-${contribution.moduleType}`
                 "
@@ -1966,7 +1979,7 @@ function confirmResetLocalState(): void {
             >
               <button
                 type="button"
-                class="rounded bg-accent px-2.5 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+                class="rounded bg-accent px-2.5 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
                 :disabled="
                   !plugin.enabled ||
                   Boolean(plugin.blockedReason) ||
@@ -1988,7 +2001,7 @@ function confirmResetLocalState(): void {
               </button>
               <span
                 v-if="!commandCompatibility(pluginId(plugin), contribution).ok"
-                class="max-w-52 text-[9px] text-error"
+                class="max-w-52 text-[0.5625rem] text-error"
               >
                 {{ hostCompatibilityReason(commandCompatibility(pluginId(plugin), contribution)) }}
               </span>
@@ -2000,7 +2013,7 @@ function confirmResetLocalState(): void {
             >
               <button
                 type="button"
-                class="min-h-11 rounded bg-accent px-2.5 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+                class="min-h-11 rounded bg-accent px-2.5 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
                 :disabled="
                   !plugin.enabled ||
                   Boolean(plugin.blockedReason) ||
@@ -2023,7 +2036,7 @@ function confirmResetLocalState(): void {
               </button>
               <span
                 v-if="!exporterCompatibility(pluginId(plugin), contribution).ok"
-                class="max-w-52 text-[9px] text-error"
+                class="max-w-52 text-[0.5625rem] text-error"
               >
                 {{ hostCompatibilityReason(exporterCompatibility(pluginId(plugin), contribution)) }}
               </span>
@@ -2033,7 +2046,7 @@ function confirmResetLocalState(): void {
                 v-test-id="`plugin-export-progress-${pluginId(plugin)}-${contribution.exporterId}`"
               >
                 <p
-                  class="flex min-w-0 items-center gap-1.5 text-[10px] text-surface"
+                  class="flex min-w-0 items-center gap-1.5 text-[0.625rem] text-surface"
                   role="status"
                   aria-live="polite"
                 >
@@ -2047,7 +2060,7 @@ function confirmResetLocalState(): void {
                 <button
                   v-if="supportsPluginExporterCancellation(pluginId(plugin), contribution)"
                   type="button"
-                  class="min-h-11 shrink-0 rounded px-2 text-[10px] font-medium text-error hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+                  class="min-h-11 shrink-0 rounded px-2 text-[0.625rem] font-medium text-error hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
                   :disabled="appPluginExportSessionSnapshot?.stage === 'cancelling'"
                   v-test-id="`plugin-export-cancel-${pluginId(plugin)}-${contribution.exporterId}`"
                   @click="cancelAppPluginExport(pluginId(plugin))"
@@ -2058,7 +2071,7 @@ function confirmResetLocalState(): void {
             </div>
             <button
               type="button"
-              class="rounded border border-border px-2 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+              class="rounded border border-border px-2 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
               :disabled="busyPluginId === pluginId(plugin)"
               v-test-id="`plugin-pin-${pluginId(plugin)}`"
               @click="setPinned(plugin)"
@@ -2068,7 +2081,7 @@ function confirmResetLocalState(): void {
             <button
               v-if="plugin.installedState?.history.length"
               type="button"
-              class="rounded border border-border px-2 py-1 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+              class="rounded border border-border px-2 py-1 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
               :disabled="
                 Boolean(plugin.pinnedDigest) ||
                 busyPluginId === pluginId(plugin) ||
@@ -2083,7 +2096,7 @@ function confirmResetLocalState(): void {
             </button>
             <button
               type="button"
-              class="ml-auto rounded px-2 py-1 text-[10px] text-error hover:bg-error/10 disabled:opacity-50"
+              class="ml-auto rounded px-2 py-1 text-[0.625rem] text-error hover:bg-error/10 disabled:opacity-50"
               :disabled="
                 busyPluginId === pluginId(plugin) ||
                 isDeploymentPluginSessionActive(pluginId(plugin)) ||
@@ -2099,7 +2112,7 @@ function confirmResetLocalState(): void {
       </div>
       <p
         v-else
-        class="rounded border border-dashed border-border p-4 text-center text-[10px] text-muted"
+        class="rounded border border-dashed border-border p-4 text-center text-[0.625rem] text-muted"
       >
         {{ dialogs.pluginsEmptyInstalled }}
       </p>
@@ -2110,10 +2123,10 @@ function confirmResetLocalState(): void {
       >
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <h4 class="text-[11px] font-medium text-surface">
+            <h4 class="text-[0.6875rem] font-medium text-surface">
               {{ dialogs.pluginDocumentDependencies }}
             </h4>
-            <p class="mt-0.5 text-[9px] text-muted">
+            <p class="mt-0.5 text-[0.5625rem] text-muted">
               {{ dialogs.pluginDocumentDependenciesDescription }}
             </p>
           </div>
@@ -2133,7 +2146,7 @@ function confirmResetLocalState(): void {
 
         <p
           v-if="documentDependencies.lock.status === 'invalid'"
-          class="mt-2 break-words text-[9px] text-error"
+          class="mt-2 break-words text-[0.5625rem] text-error"
           role="alert"
         >
           {{ documentDependencies.lock.error.message }}
@@ -2141,7 +2154,7 @@ function confirmResetLocalState(): void {
 
         <div
           v-if="documentDependencies.invalidModuleCount > 0"
-          class="mt-2 rounded border border-error/30 bg-error/5 px-2 py-1.5 text-[9px] text-error"
+          class="mt-2 rounded border border-error/30 bg-error/5 px-2 py-1.5 text-[0.5625rem] text-error"
           role="alert"
           data-test-id="plugin-document-invalid-modules"
         >
@@ -2182,10 +2195,10 @@ function confirmResetLocalState(): void {
             v-test-id="`plugin-document-dependency-${dependency.pluginId}`"
           >
             <div class="min-w-0 flex-1">
-              <p class="truncate text-[10px] font-medium text-surface">
+              <p class="truncate text-[0.625rem] font-medium text-surface">
                 {{ dependency.pluginId }}
               </p>
-              <p class="truncate text-[9px] text-muted">
+              <p class="truncate text-[0.5625rem] text-muted">
                 {{
                   dialogs.pluginDocumentDependencyModules({
                     modules: dependencyModulesLabel(dependency)
@@ -2195,7 +2208,7 @@ function confirmResetLocalState(): void {
               <p
                 v-for="invalidConfig in dependency.invalidModuleConfigs"
                 :key="`${invalidConfig.nodeId}:${invalidConfig.moduleType}`"
-                class="break-words text-[9px] text-error"
+                class="break-words text-[0.5625rem] text-error"
               >
                 {{ invalidConfig.nodeId }}: {{ invalidConfig.reason }}
               </p>
@@ -2207,7 +2220,7 @@ function confirmResetLocalState(): void {
         </div>
         <p
           v-else-if="documentDependencies.invalidModuleCount === 0"
-          class="mt-2 text-[9px] text-muted"
+          class="mt-2 text-[0.5625rem] text-muted"
         >
           {{ dialogs.pluginDocumentDependenciesEmpty }}
         </p>
@@ -2215,14 +2228,14 @@ function confirmResetLocalState(): void {
         <div class="mt-2 flex items-center gap-2">
           <button
             type="button"
-            class="rounded border border-border px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+            class="rounded border border-border px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
             :disabled="!canWriteDocumentLock"
             data-test-id="plugin-document-write-lock"
             @click="writeDocumentLock"
           >
             {{ dialogs.pluginDocumentWriteLock }}
           </button>
-          <p v-if="documentLockMessage" class="text-[9px] text-success" role="status">
+          <p v-if="documentLockMessage" class="text-[0.5625rem] text-success" role="status">
             {{ documentLockMessage }}
           </p>
         </div>
@@ -2238,7 +2251,7 @@ function confirmResetLocalState(): void {
     >
       <p
         v-if="hostActionMessage"
-        class="text-[10px]"
+        class="text-[0.625rem]"
         :class="hostActionStatus === 'completed' ? 'text-success' : 'text-muted'"
         role="status"
       >
@@ -2247,7 +2260,7 @@ function confirmResetLocalState(): void {
       <AccessibilityAuditReport :data="hostActionData" />
       <ApplicationSecurityReadinessReport :data="hostActionData" />
       <PluginExporterResult :data="hostActionData" />
-      <p v-if="operationError" class="text-[10px] text-error" role="alert">
+      <p v-if="operationError" class="text-[0.625rem] text-error" role="alert">
         {{ operationError }}
       </p>
     </div>
@@ -2255,11 +2268,11 @@ function confirmResetLocalState(): void {
 
   <PluginPackageReviewDialog
     :open="pendingPackageReview !== null"
-    :action="pendingPackageReview?.action ?? 'install'"
-    :plugin-package="pendingPackageReview?.pluginPackage ?? null"
-    :current-authority="pendingPackageReview?.currentAuthority"
+    :action="heldPendingPackageReview?.action ?? 'install'"
+    :plugin-package="heldPendingPackageReview?.pluginPackage ?? null"
+    :current-authority="heldPendingPackageReview?.currentAuthority"
     :contracts="packageReviewContracts"
-    :busy="busyPluginId === pendingPackageReview?.pluginId"
+    :busy="busyPluginId === heldPendingPackageReview?.pluginId"
     :error="packageReviewError"
     @update:open="updatePackageReviewOpen"
     @confirm="confirmPackageReview"
@@ -2279,7 +2292,9 @@ function confirmResetLocalState(): void {
       <AlertDialogDescription class="text-xs text-muted">
         {{
           dialogs.pluginUninstallDescription({
-            name: pendingUninstall ? pluginDisplayName(pendingUninstall.package.manifest) : ''
+            name: heldPendingUninstall
+              ? pluginDisplayName(heldPendingUninstall.package.manifest)
+              : ''
           })
         }}
       </AlertDialogDescription>
@@ -2293,9 +2308,9 @@ function confirmResetLocalState(): void {
       <button
         class="rounded bg-error-fill px-3 py-1.5 text-xs text-white disabled:opacity-50"
         :disabled="
-          pendingUninstall
-            ? isDeploymentPluginSessionActive(pluginId(pendingUninstall)) ||
-              isPluginExportActive(pluginId(pendingUninstall))
+          heldPendingUninstall
+            ? isDeploymentPluginSessionActive(pluginId(heldPendingUninstall)) ||
+              isPluginExportActive(pluginId(heldPendingUninstall))
             : false
         "
         data-test-id="plugin-uninstall-confirm"
@@ -2320,7 +2335,7 @@ function confirmResetLocalState(): void {
       <AlertDialogDescription class="text-xs text-muted">
         {{
           dialogs.pluginResetLocalStateDescription({
-            pluginId: pendingResetIssue?.pluginId ?? ''
+            pluginId: heldPendingResetIssue?.pluginId ?? ''
           })
         }}
       </AlertDialogDescription>
@@ -2337,9 +2352,9 @@ function confirmResetLocalState(): void {
       <button
         class="rounded bg-error-fill px-3 py-1.5 text-xs text-white disabled:opacity-50"
         :disabled="
-          pendingResetIssue
-            ? isDeploymentPluginSessionActive(pendingResetIssue.pluginId) ||
-              isPluginExportActive(pendingResetIssue.pluginId)
+          heldPendingResetIssue
+            ? isDeploymentPluginSessionActive(heldPendingResetIssue.pluginId) ||
+              isPluginExportActive(heldPendingResetIssue.pluginId)
             : false
         "
         data-test-id="plugin-reset-local-state-confirm"
@@ -2364,18 +2379,18 @@ function confirmResetLocalState(): void {
       <AlertDialogDescription class="text-xs text-muted">
         {{ dialogs.pluginReplacePinDescription }}
       </AlertDialogDescription>
-      <div class="mt-3 flex flex-col gap-2 text-[10px] text-muted">
+      <div class="mt-3 flex flex-col gap-2 text-[0.625rem] text-muted">
         <p class="break-all" data-test-id="plugin-replace-pin-previous-digest">
           {{
             dialogs.pluginPreviousDigest({
-              digest: pendingPinReplacement?.previousDigest ?? ''
+              digest: heldPendingPinReplacement?.previousDigest ?? ''
             })
           }}
         </p>
         <p class="break-all" data-test-id="plugin-replace-pin-new-digest">
           {{
             dialogs.pluginNewDigest({
-              digest: pendingPinReplacement?.catalogDigest ?? ''
+              digest: heldPendingPinReplacement?.catalogDigest ?? ''
             })
           }}
         </p>
@@ -2411,17 +2426,17 @@ function confirmResetLocalState(): void {
       <AlertDialogDescription class="text-xs text-muted">
         {{
           dialogs.pluginRollbackDescription({
-            name: pendingRollbackPlugin
-              ? pluginDisplayName(pendingRollbackPlugin.plugin.package.manifest)
+            name: heldPendingRollbackPlugin
+              ? pluginDisplayName(heldPendingRollbackPlugin.plugin.package.manifest)
               : '',
-            version: pendingRollbackPlugin?.target.manifest.plugin.version ?? ''
+            version: heldPendingRollbackPlugin?.target.manifest.plugin.version ?? ''
           })
         }}
       </AlertDialogDescription>
-      <p class="mt-2 break-all text-[10px] text-muted">
+      <p class="mt-2 break-all text-[0.625rem] text-muted">
         {{
           dialogs.pluginDigest({
-            digest: pendingRollbackPlugin?.target.verifiedDigest ?? ''
+            digest: heldPendingRollbackPlugin?.target.verifiedDigest ?? ''
           })
         }}
       </p>
@@ -2435,9 +2450,9 @@ function confirmResetLocalState(): void {
       <button
         class="rounded bg-error-fill px-3 py-1.5 text-xs text-white disabled:opacity-50"
         :disabled="
-          pendingRollbackPlugin
-            ? isDeploymentPluginSessionActive(pluginId(pendingRollbackPlugin.plugin)) ||
-              isPluginExportActive(pluginId(pendingRollbackPlugin.plugin))
+          heldPendingRollbackPlugin
+            ? isDeploymentPluginSessionActive(pluginId(heldPendingRollbackPlugin.plugin)) ||
+              isPluginExportActive(pluginId(heldPendingRollbackPlugin.plugin))
             : false
         "
         data-test-id="plugin-rollback-confirm"

@@ -4,6 +4,7 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type ResponsiveOverrides } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 
@@ -28,7 +29,7 @@ describe('compact responsive .fig contract', () => {
         gridColumnGap: 0,
         gridRowGap: 16,
         fontSize: 18,
-        lineHeight: 28,
+        lineHeight: pixelLength(28),
         minWidth: 0,
         maxWidth: null,
         minHeight: 44,

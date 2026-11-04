@@ -149,7 +149,7 @@ export function withModulePreviewFont(
   fontSize: number,
   draw: () => void
 ): void {
-  const font = renderer.labelFont
+  const font = renderer.chromeFonts.label
   const previousFontSize = font?.getSize()
   try {
     font?.setSize(fontSize)
@@ -189,7 +189,7 @@ export function drawModulePreviewLabel(
   inset: number,
   color: string
 ): void {
-  const font = renderer.labelFont
+  const font = renderer.chromeFonts.label
   if (!font || height < inset * 2 + 18) return
   configureModulePreviewPaint(renderer, color)
   const label = ellipsizeLabelText(font, text, Math.max(0, width - inset * 2))
@@ -208,7 +208,7 @@ export function drawModulePreviewCellText(
   color: string,
   options: ModulePreviewCellTextOptions
 ): void {
-  const font = renderer.labelFont
+  const font = renderer.chromeFonts.label
   if (!font) return
   const inset = Math.min(8, Math.max(3, width * options.horizontalInsetRatio))
   const label = ellipsizeLabelText(font, value, Math.max(0, width - inset * 2))

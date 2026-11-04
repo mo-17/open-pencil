@@ -1,21 +1,22 @@
 import { uniq } from 'es-toolkit'
 
-import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { colorToHex } from '@open-pencil/scene-graph/color'
+import { GENERATED_FRAME_TYPES, generatedFrameOwner } from '@open-pencil/scene-graph/generated'
 import { cloneGeneratedEffectSpec, cloneMotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { presets } from './presets'
 import { allRules } from './rules'
-import type {
-  LinterOptions,
-  LintLimits,
-  LintMessage,
-  LintNode,
-  LintResult,
-  LintVariables,
-  Rule,
-  RuleContext,
-  Severity
+import {
+  type LinterOptions,
+  type LintLimits,
+  type LintMessage,
+  type LintNode,
+  type LintResult,
+  type LintVariables,
+  type Rule,
+  type RuleContext,
+  type Severity
 } from './types'
 import { getNodePath } from './utils'
 
@@ -29,6 +30,9 @@ function effectiveTextStyles(node: SceneNode): { fontSize: number; fontWeight: n
   const covered = node.styleRuns.reduce((total, run) => total + run.length, 0)
   return covered < node.text.length || runs.length === 0 ? [base, ...runs] : runs
 }
+
+/** Sticky notes, shapes, and connectors: FigJam's own layers, which lint leaves alone. */
+const GENERATED_TYPES: ReadonlySet<string> = GENERATED_FRAME_TYPES
 
 export class Linter {
   private rules = new Map<string, Rule>()
@@ -109,7 +113,7 @@ export class Linter {
         continue
       }
       const raw = graph.getNode(current.id)
-      if (!raw) continue
+      if (!raw || GENERATED_TYPES.has(raw.type) || generatedFrameOwner(graph, raw)) continue
       const node = this.toLintNode(graph, raw)
       node.parent = current.parent
       this.nodes.set(current.id, node)
@@ -143,6 +147,7 @@ export class Linter {
       rotation: raw.rotation,
       visible: raw.visible,
       locked: raw.locked,
+      opacity: raw.opacity,
       layoutMode: raw.layoutMode,
       layoutPositioning: raw.layoutPositioning,
       layoutGrow: raw.layoutGrow,

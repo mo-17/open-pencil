@@ -1,8 +1,7 @@
-import type { Paint, Effect as KiwiEffect } from '@open-pencil/kiwi/fig/codec'
+import type { Effect as KiwiEffect, Paint, VariableAliasValue } from '@open-pencil/kiwi/fig/codec'
 import { guidToString, stringToGuid } from '@open-pencil/kiwi/fig/guid'
 import type {
   Fill,
-  FillType,
   Stroke,
   Effect,
   BlendMode,
@@ -71,12 +70,10 @@ function convertGradientTransform(t?: Matrix): GradientTransform | undefined {
   return { m00: t.m00, m01: t.m01, m02: t.m02, m10: t.m10, m11: t.m11, m12: t.m12 }
 }
 
-type VariableAliasRef = NonNullable<NonNullable<NonNullable<Paint['colorVar']>['value']>['alias']>
-
-let variableColorResolver: ((alias: VariableAliasRef) => Color | null) | null = null
+let variableColorResolver: ((alias: VariableAliasValue) => Color | null) | null = null
 
 export function setVariableColorResolver(
-  resolver: ((alias: VariableAliasRef) => Color | null) | null
+  resolver: ((alias: VariableAliasValue) => Color | null) | null
 ): void {
   variableColorResolver = resolver
 }
@@ -99,7 +96,7 @@ function resolvedPaintColor(paint: Partial<Paint>): { color: Color; opacity: num
 function convertBaseFill(p: Partial<Paint>): Fill {
   const { color, opacity } = resolvedPaintColor(p)
   return {
-    type: (p.type ?? 'SOLID') as FillType,
+    type: p.type ?? 'SOLID',
     color,
     opacity,
     visible: p.visible ?? true,

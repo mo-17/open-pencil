@@ -171,7 +171,7 @@ function createPageStateBinding(): void {
     @focusin="presence.onFocusIn"
     @focusout="presence.onFocusOut"
   >
-    <label class="mb-1.5 block text-[11px] text-muted">{{ panels.lowcodeValueBinding }}</label>
+    <label class="mb-1.5 block text-[0.6875rem] text-muted">{{ panels.lowcodeValueBinding }}</label>
     <select
       :value="selectedValue"
       :disabled="!hasAnyCandidate && !bindingIsInvalid"
@@ -194,7 +194,7 @@ function createPageStateBinding(): void {
       v-if="canCreateBinding"
       type="button"
       data-test-id="lowcode-value-binding-create"
-      class="mt-1.5 w-full rounded bg-accent px-2 py-1 text-[10px] font-medium text-white hover:opacity-90"
+      class="mt-1.5 w-full rounded bg-accent px-2 py-1 text-[0.625rem] font-medium text-white hover:opacity-90"
       @click="createPageStateBinding"
     >
       {{ panels.lowcodeValueBindingCreate }}
@@ -202,18 +202,18 @@ function createPageStateBinding(): void {
     <p
       v-if="componentMaster"
       data-test-id="lowcode-value-binding-component-unsupported"
-      class="mt-1 text-[10px] text-muted"
+      class="mt-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeValueBindingComponentUnsupported }}
     </p>
     <p
       v-else-if="!hasAnyCandidate"
       data-test-id="lowcode-value-binding-empty"
-      class="mt-1 text-[10px] text-muted"
+      class="mt-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeValueBindingNoStates }}
     </p>
-    <p v-else class="mt-1 text-[10px] text-muted">
+    <p v-else class="mt-1 text-[0.625rem] text-muted">
       {{
         controlMode === 'array'
           ? panels.lowcodeValueBindingArrayHint

@@ -301,7 +301,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="mt-1.5 rounded border border-border/60 bg-panel p-1.5">
     <label class="font-medium text-surface" :for="inputId">{{ copy.parametersJson }}</label>
-    <p class="mt-0.5 font-mono text-[8px]">
+    <p class="mt-0.5 font-mono text-[0.5rem]">
       {{ copy.requiredFields }}:
       {{ requiredFields.length ? requiredFields.join(', ') : copy.noRequiredFields }} ·
       {{ copy.maximumBytes }}: {{ operation.contract.parameters.maxBytes }}
@@ -315,26 +315,26 @@ onBeforeUnmount(() => {
           class="rounded border border-border/50 bg-panel p-1"
         >
           <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            <code class="break-all text-[8px] text-surface">{{ field.path }}</code>
-            <span class="font-mono text-[8px]">{{ operationFieldType(field) }}</span>
-            <span v-if="field.required" class="text-[8px] text-warning">
+            <code class="break-all text-[0.5rem] text-surface">{{ field.path }}</code>
+            <span class="font-mono text-[0.5rem]">{{ operationFieldType(field) }}</span>
+            <span v-if="field.required" class="text-[0.5rem] text-warning">
               {{ copy.required }}
             </span>
           </div>
           <dt class="mt-0.5 font-medium text-surface">{{ field.label }}</dt>
           <dd>{{ field.description }}</dd>
-          <dd v-if="field.constraintTokens.length" class="mt-0.5 font-mono text-[8px]">
+          <dd v-if="field.constraintTokens.length" class="mt-0.5 font-mono text-[0.5rem]">
             {{ copy.constraints }}: {{ field.constraintTokens.join(' · ') }}
           </dd>
         </div>
       </dl>
-      <p v-if="operation.help.truncated" class="mt-1 text-[8px]">
+      <p v-if="operation.help.truncated" class="mt-1 text-[0.5rem]">
         {{ copy.guideTruncated }}
       </p>
       <div v-if="operation.help.exampleJson" class="mt-1 rounded border border-border/60 p-1">
         <p class="font-medium text-surface">{{ copy.example }}</p>
         <pre
-          class="mt-0.5 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-input p-1 font-mono text-[8px] text-surface"
+          class="mt-0.5 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-input p-1 font-mono text-[0.5rem] text-surface"
           >{{ operation.help.exampleJson }}</pre>
         <button
           type="button"
@@ -355,7 +355,7 @@ onBeforeUnmount(() => {
       spellcheck="false"
       :maxlength="operation.contract.parameters.maxBytes"
       :disabled="confirming || running"
-      class="mt-1 w-full resize-y rounded border border-border bg-input px-1.5 py-1 font-mono text-[9px] text-surface outline-none focus:border-accent disabled:opacity-60"
+      class="mt-1 w-full resize-y rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.5625rem] text-surface outline-none focus:border-accent disabled:opacity-60"
       @input="parametersChanged"
     />
 
@@ -395,7 +395,7 @@ onBeforeUnmount(() => {
     >
       <p class="font-medium">{{ copy.reviewTitle }}</p>
       <p>{{ copy.reviewWarning }}</p>
-      <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 font-mono text-[8px]">
+      <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 font-mono text-[0.5rem]">
         <dt>{{ copy.packageDigest }}</dt>
         <dd class="break-all">{{ pendingReview.packageDigest }}</dd>
         <dt>adapterId</dt>
@@ -441,7 +441,7 @@ onBeforeUnmount(() => {
     <div v-if="resultText !== null" class="mt-1">
       <p class="font-medium text-surface">{{ copy.result }}</p>
       <pre
-        class="mt-0.5 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-input p-1 font-mono text-[8px] text-surface"
+        class="mt-0.5 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-input p-1 font-mono text-[0.5rem] text-surface"
         >{{ resultText }}</pre>
     </div>
   </div>

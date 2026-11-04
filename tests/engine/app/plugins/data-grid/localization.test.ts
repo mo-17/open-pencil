@@ -48,7 +48,7 @@ describe('DataGrid inspector localization', () => {
   test('every field and enum option resolves in English and all eight supported translations', () => {
     for (const [locale, panels] of Object.entries(bundles)) {
       const labels = propertyLabels(panels)
-      expect(labels).toHaveLength(15)
+      expect(labels).toHaveLength(16)
       for (const field of labels) {
         expect(typeof field.label, `${locale}/${field.property}`).toBe('string')
         expect(String(field.label).trim().length).toBeGreaterThan(0)
@@ -106,6 +106,7 @@ describe('DataGrid inspector localization', () => {
       'fontSize'
     ])
     expect(grid.map((field) => field.path[0])).toEqual([
+      'allowRowEditing',
       'showCsvTools',
       'data',
       'initialSort',

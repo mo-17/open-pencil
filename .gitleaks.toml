@@ -121,3 +121,8 @@ regexes = ['''^eba91e4ad68cb16c6c1ef176edcdeef2a4a33a8[6]$''', '''^ab2875cc761ee
 description = "Exact public upstream FigJam clipboard fixture file identifier"
 regexTarget = "secret"
 regexes = ['''^giVwAMDgQj1rqYFvZ3wS2[b]$''']
+
+[[allowlists]]
+description = "Exact public upstream clipboard style fixture file identifiers"
+regexTarget = "secret"
+regexes = ['''^uKsMxxFvXOIAVhdsWGe3d[b]$''', '''^s54wEUkVwrylbJpaObOf3[9]$''']

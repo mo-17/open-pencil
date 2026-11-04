@@ -11,10 +11,6 @@ export function documentMetaKey(documentId: string): string {
   return `${STORAGE_DOCUMENTS_PREFIX}${documentId}.meta.json`
 }
 
-export function documentThumbnailKey(documentId: string): string {
-  return `${STORAGE_DOCUMENTS_PREFIX}${documentId}.thumb.jpg`
-}
-
 export function documentIdFromFigKey(key: string): string | null {
   if (!key.startsWith(STORAGE_DOCUMENTS_PREFIX) || !key.endsWith('.fig')) return null
   const id = key.slice(STORAGE_DOCUMENTS_PREFIX.length, -'.fig'.length)
@@ -26,3 +22,8 @@ export const NAMESPACE_MARKER_BODY = JSON.stringify({
   app: 'open-pencil',
   version: 1
 })
+
+/** Stored preview for providers that support thumbnail upload. */
+export function documentThumbnailKey(documentId: string): string {
+  return documentFigKey(documentId).replace(/\.fig$/, '.thumb.jpg')
+}

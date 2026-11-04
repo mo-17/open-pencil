@@ -157,7 +157,7 @@ async function deleteEntry(index: number): Promise<void> {
         type="button"
         data-test-id="dropdown-menu-add-item"
         :disabled="draft.length >= DROPDOWN_MENU_MODULE_LIMITS.itemsMax"
-        class="rounded border border-border px-1.5 py-1 text-[10px] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+        class="rounded border border-border px-1.5 py-1 text-[0.625rem] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
         @click="addItem"
       >
         {{ panels.lowcodeDropdownMenuAddItem }}
@@ -166,12 +166,12 @@ async function deleteEntry(index: number): Promise<void> {
         type="button"
         data-test-id="dropdown-menu-add-separator"
         :disabled="draft.length >= DROPDOWN_MENU_MODULE_LIMITS.itemsMax"
-        class="rounded border border-border px-1.5 py-1 text-[10px] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+        class="rounded border border-border px-1.5 py-1 text-[0.625rem] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
         @click="addSeparator"
       >
         {{ panels.lowcodeDropdownMenuAddSeparator }}
       </button>
-      <span class="ml-auto text-[9px] text-muted">
+      <span class="ml-auto text-[0.5625rem] text-muted">
         {{
           panels.lowcodeDropdownMenuEntryCount({
             count: draft.length,
@@ -193,7 +193,7 @@ async function deleteEntry(index: number): Promise<void> {
           <summary
             data-dropdown-entry-focus
             data-test-id="dropdown-menu-item-summary"
-            class="flex cursor-pointer list-none items-center gap-1 px-1.5 py-1.5 text-[9px] text-surface marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+            class="flex cursor-pointer list-none items-center gap-1 px-1.5 py-1.5 text-[0.5625rem] text-surface marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
           >
             <span class="shrink-0 font-medium">
               {{ panels.lowcodeDropdownMenuItemNumber({ item: index + 1 }) }}
@@ -201,13 +201,13 @@ async function deleteEntry(index: number): Promise<void> {
             <span class="min-w-0 flex-1 truncate text-muted">{{ entry.label }}</span>
             <span
               v-if="entry.disabled"
-              class="rounded border border-border px-1 py-0.5 text-[8px] text-muted"
+              class="rounded border border-border px-1 py-0.5 text-[0.5rem] text-muted"
             >
               {{ panels.lowcodeDropdownMenuItemDisabled }}
             </span>
             <span
               v-if="entry.danger"
-              class="rounded border border-error/50 px-1 py-0.5 text-[8px] text-error"
+              class="rounded border border-error/50 px-1 py-0.5 text-[0.5rem] text-error"
             >
               {{ panels.lowcodeDropdownMenuItemDanger }}
             </span>
@@ -217,7 +217,7 @@ async function deleteEntry(index: number): Promise<void> {
             <legend class="sr-only">
               {{ panels.lowcodeDropdownMenuItemNumber({ item: index + 1 }) }}
             </legend>
-            <label class="block text-[9px] text-muted">
+            <label class="block text-[0.5625rem] text-muted">
               {{ panels.lowcodeDropdownMenuItemLabel }}
               <input
                 :value="entry.label"
@@ -225,13 +225,13 @@ async function deleteEntry(index: number): Promise<void> {
                 :aria-label="panels.lowcodeDropdownMenuItemLabelNumber({ item: index + 1 })"
                 data-test-id="dropdown-menu-item-label"
                 required
-                class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 text-[10px] text-input placeholder:text-input/60 focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 text-[0.625rem] text-input placeholder:text-input/60 focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                 @input="updateText(index, 'label', $event)"
                 @blur="commit"
                 @keydown="commitShortcut"
               />
             </label>
-            <label class="block text-[9px] text-muted">
+            <label class="block text-[0.5625rem] text-muted">
               {{ panels.lowcodeDropdownMenuItemHref }}
               <input
                 :value="entry.href"
@@ -239,20 +239,20 @@ async function deleteEntry(index: number): Promise<void> {
                 :aria-label="panels.lowcodeDropdownMenuItemHrefNumber({ item: index + 1 })"
                 data-test-id="dropdown-menu-item-href"
                 spellcheck="false"
-                class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 font-mono text-[10px] text-input placeholder:text-input/60 focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 font-mono text-[0.625rem] text-input placeholder:text-input/60 focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                 @input="updateText(index, 'href', $event)"
                 @blur="commit"
                 @keydown="commitShortcut"
               />
             </label>
-            <label class="block text-[9px] text-muted">
+            <label class="block text-[0.5625rem] text-muted">
               {{ panels.lowcodeDropdownMenuItemShortcut }}
               <input
                 :value="entry.shortcut"
                 :maxlength="DROPDOWN_MENU_MODULE_LIMITS.itemShortcut"
                 :aria-label="panels.lowcodeDropdownMenuItemShortcutNumber({ item: index + 1 })"
                 data-test-id="dropdown-menu-item-shortcut"
-                class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 font-mono text-[10px] text-input placeholder:text-input/60 focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 font-mono text-[0.625rem] text-input placeholder:text-input/60 focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
                 @input="updateText(index, 'shortcut', $event)"
                 @blur="commit"
                 @keydown="commitShortcut"
@@ -260,7 +260,7 @@ async function deleteEntry(index: number): Promise<void> {
             </label>
 
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <label class="flex items-center gap-1 text-[9px] text-surface">
+              <label class="flex items-center gap-1 text-[0.5625rem] text-surface">
                 <input
                   type="checkbox"
                   :checked="entry.disabled"
@@ -270,7 +270,7 @@ async function deleteEntry(index: number): Promise<void> {
                 />
                 <span>{{ panels.lowcodeDropdownMenuItemDisabled }}</span>
               </label>
-              <label class="flex items-center gap-1 text-[9px] text-surface">
+              <label class="flex items-center gap-1 text-[0.5625rem] text-surface">
                 <input
                   type="checkbox"
                   :checked="entry.danger"
@@ -285,7 +285,7 @@ async function deleteEntry(index: number): Promise<void> {
                 data-test-id="dropdown-menu-delete-entry"
                 :disabled="!canDelete(index)"
                 :aria-label="panels.lowcodeDropdownMenuDeleteEntry({ item: index + 1 })"
-                class="ml-auto rounded border border-border px-1.5 py-1 text-[9px] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+                class="ml-auto rounded border border-border px-1.5 py-1 text-[0.5625rem] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
                 @click="deleteEntry(index)"
               >
                 {{ panels.lowcodeDropdownMenuDelete }}
@@ -303,7 +303,7 @@ async function deleteEntry(index: number): Promise<void> {
           class="flex items-center gap-1 rounded border border-border bg-input px-1.5 py-1.5"
         >
           <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
-          <span class="text-[9px] text-muted">
+          <span class="text-[0.5625rem] text-muted">
             {{ panels.lowcodeDropdownMenuSeparatorNumber({ item: index + 1 }) }}
           </span>
           <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
@@ -312,7 +312,7 @@ async function deleteEntry(index: number): Promise<void> {
             type="button"
             data-test-id="dropdown-menu-delete-entry"
             :aria-label="panels.lowcodeDropdownMenuDeleteEntry({ item: index + 1 })"
-            class="rounded border border-border px-1.5 py-1 text-[9px] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            class="rounded border border-border px-1.5 py-1 text-[0.5625rem] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             @click="deleteEntry(index)"
           >
             {{ panels.lowcodeDropdownMenuDelete }}
@@ -321,7 +321,7 @@ async function deleteEntry(index: number): Promise<void> {
       </template>
     </div>
 
-    <p class="text-[9px] leading-relaxed text-muted">
+    <p class="text-[0.5625rem] leading-relaxed text-muted">
       {{ panels.lowcodeDropdownMenuHrefHint }}
       {{ panels.lowcodeDropdownMenuMinimumItemHint }}
     </p>

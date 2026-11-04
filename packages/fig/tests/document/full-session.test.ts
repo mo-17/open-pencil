@@ -48,6 +48,8 @@ test('fresh full session includes internal pages and marks every page loaded', (
 test('lazy and full sessions retain equivalent page trees and cross-page component links', () => {
   const full = createFigRecordSession(changes, [], { initiallyPopulateAll: true })
   const lazy = createFigRecordSession(changes)
+  const batched = createFigRecordSession(changes)
+  batched.loadPages(batched.pages.map((page) => page.id))
   for (const page of lazy.pages) lazy.loadPage(page.id)
   const describe = (session: typeof full) => {
     const visit = (id: string): unknown => {
@@ -66,5 +68,44 @@ test('lazy and full sessions retain equivalent page trees and cross-page compone
     return session.graph.getPages(true).map((page) => visit(page.id))
   }
   expect(describe(full)).toEqual(describe(lazy))
+  expect(describe(batched)).toEqual(describe(lazy))
   expect(lazy.checkpoint().loadedPageIds).toEqual(full.checkpoint().loadedPageIds)
+})
+
+test('batched loading preserves prior page edits and rolls back the whole batch on failure', () => {
+  let fail = false
+  const batchChanges: NodeChange[] = [
+    ...changes,
+    { guid: guid(7), type: 'CANVAS', name: 'Another page' },
+    {
+      guid: guid(8),
+      type: 'TEXT',
+      parentIndex: { guid: guid(7), position: '!' },
+      textData: { characters: 'Third page content' }
+    }
+  ]
+  const session = createFigRecordSession(batchChanges, [], {
+    mapNodeProps(_record, props) {
+      if (fail && props.text === 'Third page content') throw new Error('unavailable resource')
+      return props
+    }
+  })
+  session.loadPage('1:1')
+  const page = session.graph.getPages()[0]
+  session.graph.updateNode(page.id, { name: 'Edited page' })
+  const before = structuredClone([...session.graph.nodes])
+  fail = true
+  expect(() => session.loadPages(['1:1', '1:2', '1:7'])).toThrow('unavailable resource')
+  expect([...session.graph.nodes]).toEqual(before)
+  expect(session.loadedPageIds).toEqual(new Set(['1:1']))
+  fail = false
+  session.loadPages(['1:1', '1:2', '1:7'])
+  expect(session.graph.getNode(page.id)?.name).toBe('Edited page')
+  expect([...session.graph.nodes.values()].some((node) => node.text === 'Private content')).toBe(
+    true
+  )
+  expect([...session.graph.nodes.values()].some((node) => node.text === 'Third page content')).toBe(
+    true
+  )
+  expect(session.loadedPageIds).toEqual(new Set(['1:1', '1:2', '1:7']))
 })

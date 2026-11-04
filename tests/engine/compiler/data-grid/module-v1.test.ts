@@ -60,7 +60,7 @@ describe('advanced data grid compiler module v1', () => {
 
     expect(lowered.ok).toBe(true)
     if (!lowered.ok) throw new Error(lowered.reason)
-    expect(lowered.payload).toEqual({ ...CONFIG, showCsvTools: false })
+    expect(lowered.payload).toEqual({ ...CONFIG, showCsvTools: false, allowRowEditing: false })
     expect(lowered.payload.data).not.toBe(instance.config.data)
 
     const invalid = DATA_GRID_COMPILER_MODULE_LOWERER.lower(

@@ -6,7 +6,6 @@ import { applyDocumentChange, type DocumentChange } from '#core/editor/history/d
 import { extractPageContext } from '#core/io/subgraph'
 
 import type { PageSnapshot } from './page'
-import { pageSnapshotPageId } from './page'
 
 function pageContext(source: SceneGraph, pageId: string, nodeIds: string[]): SceneGraph {
   const graph = extractPageContext(source, pageId, nodeIds)
@@ -24,13 +23,14 @@ export function graphFromPageSnapshot(
   source: SceneGraph,
   snapshot: PageSnapshot
 ): SceneGraph | null {
-  const pageId = pageSnapshotPageId(snapshot)
-  if (!pageId || !source.getNode(pageId)) return null
-  const graph = extractPageContext(source, pageId, [])
+  // `snapshotPage` records the page first.
+  const page = snapshot.nodes.values().next().value
+  if (!page || !source.getNode(page.id)) return null
+  const graph = pageContext(source, page.id, [])
+  graph.variables = structuredClone(snapshot.variables)
+  graph.variableCollections = structuredClone(snapshot.collections)
+  for (const node of snapshot.nodes.values()) graph.nodes.set(node.id, structuredClone(node))
   graph.images = new Map(snapshot.images ?? source.images)
-  graph.variables = structuredClone(source.variables)
-  graph.variableCollections = structuredClone(source.variableCollections)
-  for (const node of snapshot.values()) graph.nodes.set(node.id, structuredClone(node))
   graph.rebuildInstanceIndex()
   graph.clearAbsPosCache()
   return graph

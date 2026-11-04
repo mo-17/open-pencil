@@ -7,7 +7,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { useNodeFontStatus } from '#vue/shared/font-status/use'
 
-const regularFontAsset = new URL(import.meta.resolve('@open-pencil/core/assets/Inter-Regular.ttf'))
+const regularFontAsset = new URL(import.meta.resolve('@open-pencil/core/assets/InterVariable.ttf'))
 
 function textNode(family: string) {
   const graph = new SceneGraph()
@@ -34,7 +34,7 @@ describe('useNodeFontStatus', () => {
     expect(status.pendingFonts.value).toEqual([family])
     expect(status.missingFonts.value).toEqual([])
 
-    fontManager.markLoaded(family, 'Regular', fontData)
+    await fontManager.markLoaded(family, 'Regular', fontData)
     await resolution
     await nextTick()
     expect(status.pendingFonts.value).toEqual([])
@@ -73,7 +73,7 @@ describe('useNodeFontStatus', () => {
     expect(status.pendingFonts.value).toEqual([family])
     expect(status.missingFonts.value).toEqual([])
 
-    fontManager.markLoaded(family, 'Regular', fontData)
+    await fontManager.markLoaded(family, 'Regular', fontData)
     await retry
     await nextTick()
     expect(status.pendingFonts.value).toEqual([])
@@ -87,7 +87,7 @@ describe('useNodeFontStatus', () => {
     const node = textNode(family)
     const demand = fontFaceDemand(family, 'Regular', node.text)
     fontResolver.exhaust(demand)
-    fontManager.markLoaded(family, 'Regular', await Bun.file(regularFontAsset).arrayBuffer())
+    await fontManager.markLoaded(family, 'Regular', await Bun.file(regularFontAsset).arrayBuffer())
     const scope = effectScope()
     const status = scope.run(() => useNodeFontStatus(() => node))
     if (!status) throw new Error('Font status scope did not initialize')

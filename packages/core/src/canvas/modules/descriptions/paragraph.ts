@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleMultilineLabelNode } from '#core/canvas/modules/label'
 import type { SkiaRenderer } from '#core/canvas/renderer'
@@ -19,7 +20,7 @@ export function descriptionsParagraph(
     width,
     fontSize,
     fontWeight: 400,
-    lineHeight: fontSize * DESCRIPTIONS_LAYOUT.lineHeight
+    lineHeight: pixelLength(fontSize * DESCRIPTIONS_LAYOUT.lineHeight)
   })
   const readiness = renderer.nodeFontReadiness(label)
   if (readiness !== 'ready' && readiness !== 'substituted') return undefined

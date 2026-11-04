@@ -218,7 +218,7 @@ defineExpose({ openExport })
           <icon-lucide-loader-circle class="size-3.5 animate-spin" />
           <span class="min-w-0">
             Building the {{ targetLabel }} microfrontend…
-            <span class="mt-0.5 block break-all text-[11px]">{{ status.outDir }}</span>
+            <span class="mt-0.5 block break-all text-[0.6875rem]">{{ status.outDir }}</span>
           </span>
         </p>
         <p

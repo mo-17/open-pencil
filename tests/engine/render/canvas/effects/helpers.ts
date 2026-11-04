@@ -136,6 +136,7 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
         setImageFilter = mock(() => undefined)
         setAntiAlias = mock(() => undefined)
         setColor = mock(() => undefined)
+        setColorComponents = mock(() => undefined)
         setShader = mock(() => undefined)
         setStyle = mock(() => undefined)
         delete = mock(() => undefined)
@@ -147,6 +148,7 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
     },
     auxFill: {
       setColor: mock(() => undefined),
+      setColorComponents: mock(() => undefined),
       setMaskFilter: mock(() => undefined),
       setImageFilter: mock(() => undefined),
       setAlphaf: mock(() => undefined),
@@ -157,6 +159,7 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
     auxStroke: {
       setStrokeWidth: mock(() => undefined),
       setColor: mock(() => undefined),
+      setColorComponents: mock(() => undefined),
       setPathEffect: mock(() => undefined),
       setAlphaf: mock(() => undefined),
       setBlendMode: mock(() => undefined),
@@ -165,6 +168,7 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
     },
     fillPaint: {
       setColor: mock(() => undefined),
+      setColorComponents: mock(() => undefined),
       setAlphaf: mock(() => undefined),
       setShader: mock(() => undefined),
       getColor: mock(() => new Float32Array([0, 0, 0, 1])),
@@ -173,6 +177,7 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
     },
     strokePaint: {
       setColor: mock(() => undefined),
+      setColorComponents: mock(() => undefined),
       setShader: mock(() => undefined),
       setStrokeWidth: mock(() => undefined),
       setAlphaf: mock(() => undefined),
@@ -190,6 +195,7 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
     },
     effectLayerPaint: {
       setColor: mock(() => undefined),
+      setColorComponents: mock(() => undefined),
       setMaskFilter: mock(() => undefined),
       setImageFilter: mock(() => undefined),
       setColorFilter: mock(() => undefined),
@@ -225,11 +231,13 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
     drawNodeStroke: mock(() => undefined),
     drawStrokeWithAlign: mock(() => undefined),
     resolveStrokeColor: mock(() => ({ r: 0, g: 0, b: 0, a: 1 })),
-    nodePictureCache: {
-      get: mock(() => null),
-      set: mock(() => undefined)
+    nodePictures: {
+      get: mock(() => undefined),
+      set: mock(() => undefined),
+      delete: mock(() => false)
     },
     isRectangularType: mock(() => true),
+    drawCounts: { nodes: 0, culled: 0 },
     worldViewport: { x: 0, y: 0, w: 1000, h: 1000 },
     ...overrides
   })

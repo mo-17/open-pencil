@@ -54,8 +54,10 @@ function rename(previousName: string, event: Event): void {
     data-test-id="lowcode-backend-environment-references"
     class="rounded border border-border p-2"
   >
-    <p class="text-[10px] text-muted">{{ panels.lowcodeBackendEnvironmentTitle }}</p>
-    <p class="mb-1 text-[9px] text-muted">{{ panels.lowcodeBackendEnvironmentDescription }}</p>
+    <p class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendEnvironmentTitle }}</p>
+    <p class="mb-1 text-[0.5625rem] text-muted">
+      {{ panels.lowcodeBackendEnvironmentDescription }}
+    </p>
     <div v-for="reference in references" :key="reference.name" class="mb-1 flex gap-1">
       <input
         :value="reference.name"
@@ -63,7 +65,7 @@ function rename(previousName: string, event: Event): void {
         spellcheck="false"
         data-test-id="lowcode-backend-environment-name"
         :aria-label="panels.lowcodeBackendEnvironmentName"
-        class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-1 font-mono text-[10px] text-surface"
+        class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-1 font-mono text-[0.625rem] text-surface"
         @change="rename(reference.name, $event)"
       />
       <button
@@ -83,13 +85,13 @@ function rename(previousName: string, event: Event): void {
         data-test-id="lowcode-backend-environment-new-name"
         :aria-label="panels.lowcodeBackendEnvironmentName"
         :placeholder="panels.lowcodeBackendEnvironmentName"
-        class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-1 font-mono text-[10px] text-surface"
+        class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-1 font-mono text-[0.625rem] text-surface"
       />
       <button
         type="submit"
         data-test-id="lowcode-backend-environment-add"
         :disabled="!name.trim() || application.secrets.length >= BACKEND_LIMITS.maxSecretRefs"
-        class="rounded px-1 text-[9px] text-muted hover:bg-hover disabled:opacity-40"
+        class="rounded px-1 text-[0.5625rem] text-muted hover:bg-hover disabled:opacity-40"
       >
         {{ panels.lowcodeBackendEnvironmentAdd }}
       </button>
@@ -98,7 +100,7 @@ function rename(previousName: string, event: Event): void {
       v-if="operationError"
       role="alert"
       data-test-id="lowcode-backend-environment-operation-error"
-      class="mt-1 text-[9px] text-error"
+      class="mt-1 text-[0.5625rem] text-error"
     >
       {{ operationError }}
     </p>

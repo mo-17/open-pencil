@@ -124,7 +124,7 @@ function listStopClass(active: boolean) {
 
       <div class="mb-2">
         <div class="mb-1 flex items-center justify-between">
-          <span class="text-[11px] text-muted">{{ panels.stops }}</span>
+          <span class="text-2xs text-muted">{{ panels.stops }}</span>
           <IconButton
             :label="panels.addStop"
             data-test-id="fill-picker-add-stop"
@@ -171,7 +171,7 @@ function listStopClass(active: boolean) {
               @click.stop="s.actions.select"
             />
             <input
-              class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-0.5 font-mono text-[11px] text-surface"
+              class="min-w-0 flex-1 rounded border border-border bg-input px-1 py-0.5 font-mono text-[0.6875rem] text-surface"
               :value="s.hex"
               maxlength="6"
               @change="
@@ -241,6 +241,7 @@ function listStopClass(active: boolean) {
       >
         <ColorPickerPanel
           :color="binding.resolvedValue ?? root.activeColor"
+          eyedropper
           @update="
             mutateStop(binding.actions, () => root.actions.updateActiveColor($event as Color))
           "

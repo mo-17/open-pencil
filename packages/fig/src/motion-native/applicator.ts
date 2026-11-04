@@ -857,7 +857,7 @@ export function applyFigmaNativeMotionTransaction(
         target.removeAnimationStyle(style.id)
       }
       for (const name of existingNames) {
-        target.removeManualKeyframeTrack(propertyField(name) as FigmaNativeMotionOperation['field'])
+        target.removeManualKeyframeTrack(propertyField(name))
       }
     } else if (previous.status === 'ok') {
       for (const operation of previous.value.operations) {

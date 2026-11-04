@@ -7,6 +7,7 @@ const packageJSON = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8')
 ) as {
   dependencies?: Record<string, string>
+  peerDependencies?: Record<string, string>
 }
 
 interface PublishedWorkerURL {
@@ -28,6 +29,12 @@ export const CORE_PUBLISHED_WORKER_URLS = Object.freeze([
     sourceSpecifier: './worker.ts',
     publishedSpecifier: './worker.js',
     workerEntry: 'src/io/formats/fig/export/worker.ts'
+  },
+  {
+    ownerEntry: 'src/layout/arrange/elk.ts',
+    sourceSpecifier: './worker.ts',
+    publishedSpecifier: './worker.js',
+    workerEntry: 'src/layout/arrange/worker.ts'
   },
   {
     ownerEntry: 'src/kiwi/fig/session/client.ts',
@@ -71,15 +78,21 @@ function publishedWorkerURLs(): Rolldown.Plugin {
 }
 
 function fontLicenseManifest(): Rolldown.Plugin {
+  const manifestID = new URL('./src/text/font/license/resources/manifest.ts', import.meta.url).pathname
+  const licenseID = new URL('./src/text/font/license/resources/ofl.ts', import.meta.url).pathname
   return {
-    name: 'font-license-manifest',
+    name: 'font-license-resources',
+    resolveId(source) {
+      if (source === '#core-assets/font-licenses.json') return manifestID
+      if (source === '#core-assets/licenses/OFL-1.1.txt?raw') return licenseID
+    },
     load(id) {
-      if (!id.endsWith('/assets/font-licenses.json')) return
-      const manifest = JSON.parse(readFileSync(id, 'utf8')) as unknown
-      // Rolldown's unbundled JSON output currently emits dangling named exports for object keys.
-      // This manifest is intentionally consumed through its default export only.
-      return {
-        code: `export default ${JSON.stringify(manifest)}`,
+      if (id === manifestID) {
+        const manifest: unknown = JSON.parse(readFileSync(new URL('./assets/font-licenses.json', import.meta.url), 'utf8'))
+        return { code: `export default ${JSON.stringify(manifest)}`, moduleType: 'js' }
+      }
+      if (id === licenseID) return {
+        code: `export default ${JSON.stringify(readFileSync(new URL('./assets/licenses/OFL-1.1.txt', import.meta.url), 'utf8'))}`,
         moduleType: 'js'
       }
     }
@@ -115,7 +128,12 @@ export default defineConfig({
   outDir: './dist',
   deps: {
     dts: { neverBundle: ['ai', /^@ai-sdk\//] },
-    neverBundle: [...Object.keys(packageJSON.dependencies ?? {}), /^node:/],
+    neverBundle: [
+      ...Object.keys({ ...packageJSON.dependencies, ...packageJSON.peerDependencies }),
+      /^node:/,
+      // The runtime assets module's `?url` imports stay as written, for the host's Vite.
+      /\?url$/
+    ],
     onlyBundle: false
   }
 })

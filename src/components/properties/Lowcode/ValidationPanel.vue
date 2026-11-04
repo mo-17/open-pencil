@@ -236,10 +236,10 @@ function setSummaryTitle(value: string): void {
     @focusin="presence.onFocusIn"
     @focusout="presence.onFocusOut"
   >
-    <label class="mb-1.5 block text-[11px] text-muted">Validation</label>
+    <label class="mb-1.5 block text-[0.6875rem] text-muted">Validation</label>
 
     <template v-if="isForm">
-      <label class="flex items-center gap-2 text-[11px] text-surface">
+      <label class="flex items-center gap-2 text-[0.6875rem] text-surface">
         <input
           type="checkbox"
           :checked="summary.enabled === true"
@@ -267,7 +267,7 @@ function setSummaryTitle(value: string): void {
         @commit="commitControlledValidation"
       />
 
-      <label class="mt-2 flex items-center gap-2 text-[11px] text-surface">
+      <label class="mt-2 flex items-center gap-2 text-[0.6875rem] text-surface">
         <input
           type="checkbox"
           :checked="asyncEnabled"
@@ -279,7 +279,7 @@ function setSummaryTitle(value: string): void {
       </label>
 
       <div v-if="asyncEnabled" class="mt-1 flex flex-col gap-1">
-        <div class="grid grid-cols-[88px_1fr] gap-1">
+        <div class="grid grid-cols-[5.5rem_1fr] gap-1">
           <select
             :value="asyncConfig.method ?? 'POST'"
             data-test-id="lowcode-validation-async-method"
@@ -326,7 +326,7 @@ function setSummaryTitle(value: string): void {
           @change="setAsyncText('message', ($event.target as HTMLInputElement).value)"
         />
       </div>
-      <p v-if="!hasValueBinding" class="mt-1 text-[10px] text-muted">
+      <p v-if="!hasValueBinding" class="mt-1 text-[0.625rem] text-muted">
         {{ panels.lowcodeValidationBindingHint }}
       </p>
     </template>

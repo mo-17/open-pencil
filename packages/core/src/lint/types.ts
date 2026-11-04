@@ -122,6 +122,7 @@ export interface LintNode {
   // (already `LayoutMode`), so this is a no-runtime-change tightening.
   layoutMode: LayoutMode
 
+  opacity: number
   layoutPositioning: 'AUTO' | 'ABSOLUTE'
   layoutGrow: number
   layoutAlignSelf: string

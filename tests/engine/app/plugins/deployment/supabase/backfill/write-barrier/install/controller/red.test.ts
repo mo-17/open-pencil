@@ -238,7 +238,7 @@ describe('Supabase backfill write-barrier install controller security red tests'
       Date.parse(dispatched.claim?.claimedAt ?? '')
     )
 
-    let reconciliationStatus: string = 'rejected'
+    let reconciliationStatus: string
     try {
       reconciliationStatus = (
         await reconcileSupabaseBackfillWriteBarrierInstallV1({

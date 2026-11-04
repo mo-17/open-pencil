@@ -53,7 +53,7 @@ const CONTAINER_TYPES = ['FRAME', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE', 'FOR
         <LayoutFlowControl v-if="CONTAINER_TYPES.includes(ctx.node.type)">
           <LayoutWrapToggle v-if="ctx.isFlex" />
         </LayoutFlowControl>
-        <div v-if="ctx.node.type !== 'TEXT'" class="mt-2 mb-1 text-[11px] text-muted">
+        <div v-if="ctx.node.type !== 'TEXT'" class="mt-2 mb-1 text-2xs text-muted">
           {{ panels.dimensions }}
         </div>
         <TextResizingControl v-if="ctx.node.type === 'TEXT'" />

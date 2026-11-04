@@ -95,7 +95,7 @@ function hasMark(inline: RichTextInlineV1, type: RichTextSimpleMarkTypeV1): bool
           :aria-label="panels.lowcodeRichTextText"
           :maxlength="RICH_TEXT_MODULE_LIMITS.textPerInline"
           rows="2"
-          class="min-w-0 flex-1 resize-y rounded border border-border bg-input px-1.5 py-1 text-[10px] leading-relaxed text-surface outline-none focus:border-accent"
+          class="min-w-0 flex-1 resize-y rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] leading-relaxed text-surface outline-none focus:border-accent"
           data-test-id="rich-text-inline-text"
           @change="updateText(index, ($event.target as HTMLTextAreaElement).value)"
         />
@@ -115,7 +115,7 @@ function hasMark(inline: RichTextInlineV1, type: RichTextSimpleMarkTypeV1): bool
           v-for="mark in markButtons"
           :key="mark.type"
           type="button"
-          class="min-w-6 rounded border px-1 py-0.5 text-[9px]"
+          class="min-w-6 rounded border px-1 py-0.5 text-[0.5625rem]"
           :class="
             hasMark(inline, mark.type)
               ? 'border-accent bg-accent/15 text-accent'
@@ -137,7 +137,7 @@ function hasMark(inline: RichTextInlineV1, type: RichTextSimpleMarkTypeV1): bool
           inputmode="url"
           :placeholder="panels.lowcodeRichTextLinkPlaceholder"
           :aria-label="panels.lowcodeRichTextLink"
-          class="min-w-28 flex-1 rounded border border-border bg-input px-1.5 py-0.5 text-[9px] text-surface outline-none focus:border-accent"
+          class="min-w-28 flex-1 rounded border border-border bg-input px-1.5 py-0.5 text-[0.5625rem] text-surface outline-none focus:border-accent"
           data-test-id="rich-text-inline-link"
           @change="updateLink(index, ($event.target as HTMLInputElement).value)"
         />
@@ -158,7 +158,7 @@ function hasMark(inline: RichTextInlineV1, type: RichTextSimpleMarkTypeV1): bool
     <button
       v-if="modelValue.length === 0"
       type="button"
-      class="rounded border border-dashed border-border px-2 py-1 text-[10px] text-muted hover:text-surface"
+      class="rounded border border-dashed border-border px-2 py-1 text-[0.625rem] text-muted hover:text-surface"
       data-test-id="rich-text-add-first-inline"
       @click="addInline()"
     >
@@ -166,7 +166,7 @@ function hasMark(inline: RichTextInlineV1, type: RichTextSimpleMarkTypeV1): bool
       {{ panels.lowcodeRichTextAddInline }}
     </button>
 
-    <p v-if="error" class="text-[9px] text-error" data-test-id="rich-text-inline-error">
+    <p v-if="error" class="text-[0.5625rem] text-error" data-test-id="rich-text-inline-error">
       {{ error }}
     </p>
   </div>

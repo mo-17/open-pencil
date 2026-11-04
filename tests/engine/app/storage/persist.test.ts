@@ -12,6 +12,7 @@ import {
   StorageProfileMutationFrozenError,
   withStorageProfileMutationDrain
 } from '@/app/storage/mutation-drain'
+import { createMemoryOutbox, resetOutboxForTests } from '@/app/storage/sync/outbox'
 import {
   persistStorageCanvasLocally,
   seedStorageCanvasFromRemote
@@ -200,6 +201,7 @@ describe('local-first storage persistence', () => {
   test('keeps the preview of a downloaded document', async () => {
     const store = createMemoryLocalCanvasStore()
     resetLocalCanvasStoreForTests(store)
+    resetOutboxForTests(createMemoryOutbox())
     try {
       await seedStorageCanvasFromRemote({
         providerId: 'cloud',
@@ -217,6 +219,7 @@ describe('local-first storage persistence', () => {
       )
     } finally {
       resetLocalCanvasStoreForTests()
+      resetOutboxForTests()
     }
   })
 })

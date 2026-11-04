@@ -28,7 +28,7 @@ export interface ModulePreviewTriggerLayout {
   accessoryPosition: 'before' | 'after'
   accessoryScale: number
   centerY: number
-  font: SkiaRenderer['labelFont']
+  font: SkiaRenderer['chromeFonts']['label']
   label: string
   labelWidth: number
   labelLeft: number
@@ -68,12 +68,12 @@ function measureTriggerLabel(
   value: string,
   maximumWidth: number
 ): number {
-  if (maximumWidth <= 0 || !renderer.labelFont) return 0
+  if (maximumWidth <= 0 || !renderer.chromeFonts.label) return 0
   const label = moduleLabelTextNode(
     host,
     value,
     maximumWidth,
-    renderer.labelFont.getSize(),
+    renderer.chromeFonts.label.getSize(),
     host.textLanguage ?? 'en'
   )
   return Math.min(maximumWidth, renderer.measureTextNode(label, maximumWidth)?.width ?? 0)
@@ -94,7 +94,7 @@ export function layoutModulePreviewTrigger(
   const accessoryWidth = showAccessory ? options.accessoryWidth * accessoryScale : 0
   const font =
     options.showLabel && options.height >= MODULE_TRIGGER_LABEL_MIN_HEIGHT
-      ? renderer.labelFont
+      ? renderer.chromeFonts.label
       : null
   const proposedGap = showAccessory && font ? MODULE_TRIGGER_CONTENT_GAP * accessoryScale : 0
   const labelWidth = font

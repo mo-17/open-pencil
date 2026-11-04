@@ -240,7 +240,17 @@ describe('modal module canvas preview', () => {
     const fontlessCanvas = moduleCanvas()
     expect(
       renderModalModulePreview(
-        createMockRenderer({ zoom: 1, labelFont: null }),
+        createMockRenderer({
+          zoom: 1,
+          chromeFonts: {
+            text: null,
+            label: null,
+            size: null,
+            value: null,
+            sectionTitle: null,
+            componentLabel: null
+          }
+        }),
         asCanvas(fontlessCanvas),
         modalFrame()
       )

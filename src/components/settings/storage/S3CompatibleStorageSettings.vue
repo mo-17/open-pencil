@@ -530,15 +530,15 @@ onBeforeUnmount(() => {
 <template>
   <div ref="formElement" class="flex flex-col gap-3" data-test-id="settings-storage-s3">
     <div class="rounded border border-border bg-panel/40 p-3">
-      <p class="text-[11px] font-medium text-surface">{{ dialogs.storageS3AdvancedTitle }}</p>
-      <p class="mt-1 text-[10px] leading-4 text-muted">
+      <p class="text-[0.6875rem] font-medium text-surface">{{ dialogs.storageS3AdvancedTitle }}</p>
+      <p class="mt-1 text-[0.625rem] leading-4 text-muted">
         {{ dialogs.storageS3AdvancedDescription }}
       </p>
     </div>
 
     <div
       v-if="migrationInspection?.requiresConfirmation"
-      class="rounded border border-warning/50 bg-warning/10 p-3 text-[10px] leading-4 text-muted"
+      class="rounded border border-warning/50 bg-warning/10 p-3 text-[0.625rem] leading-4 text-muted"
       data-test-id="settings-storage-s3-legacy-migration"
       role="alert"
     >
@@ -625,7 +625,7 @@ onBeforeUnmount(() => {
           <button
             v-if="credentialDrafts[field]?.trim()"
             type="button"
-            class="rounded bg-hover px-2 text-[10px] text-surface hover:bg-panel-selected-muted"
+            class="rounded bg-hover px-2 text-[0.625rem] text-surface hover:bg-panel-selected-muted"
             :disabled="busy"
             @click="saveCredential(field)"
           >
@@ -634,7 +634,7 @@ onBeforeUnmount(() => {
           <button
             v-else-if="credentialStatuses[field] === 'configured'"
             type="button"
-            class="rounded px-2 text-[10px] text-muted hover:bg-hover hover:text-surface"
+            class="rounded px-2 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
             :disabled="busy"
             @click="clearCredential(field)"
           >
@@ -648,7 +648,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         data-command="save-storage-settings"
-        class="rounded bg-accent px-3 py-1.5 text-[11px] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
+        class="rounded bg-accent px-3 py-1.5 text-[0.6875rem] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
         :disabled="busy"
         @click="saveSettings"
       >
@@ -657,7 +657,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         data-command="cancel-storage-settings"
-        class="rounded px-3 py-1.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-3 py-1.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         :disabled="busy"
         @click="cancelDraft"
       >
@@ -669,7 +669,7 @@ onBeforeUnmount(() => {
     <div class="flex flex-wrap gap-2">
       <button
         type="button"
-        class="rounded bg-accent px-3 py-1.5 text-[11px] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
+        class="rounded bg-accent px-3 py-1.5 text-[0.6875rem] font-medium text-white hover:bg-accent/90 disabled:opacity-50"
         :disabled="busy"
         data-test-id="settings-storage-test"
         @click="testConnection"
@@ -679,14 +679,14 @@ onBeforeUnmount(() => {
       <button
         v-if="operation === 'test'"
         type="button"
-        class="rounded px-3 py-1.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-3 py-1.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="cancelOperation"
       >
         {{ dialogs.cancel }}
       </button>
       <button
         type="button"
-        class="rounded px-3 py-1.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-3 py-1.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="copyCORSConfiguration"
       >
         {{ copied ? dialogs.copied : dialogs.copyStorageCors }}
@@ -695,7 +695,7 @@ onBeforeUnmount(() => {
 
     <p
       v-if="result"
-      class="rounded border border-border bg-panel px-2 py-1.5 text-[10px] text-muted data-[state=success]:text-success data-[state=error]:text-error"
+      class="rounded border border-border bg-panel px-2 py-1.5 text-[0.625rem] text-muted data-[state=success]:text-success data-[state=error]:text-error"
       :data-state="result.ok ? 'success' : 'error'"
       role="status"
     >

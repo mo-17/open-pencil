@@ -307,7 +307,7 @@ function normalizedJSONValue(
     typeof value === 'boolean' ||
     (typeof value === 'number' && Number.isFinite(value))
   ) {
-    return value as JSONValue
+    return value
   }
   if (typeof value !== 'object') throw new TypeError(`${path} must contain JSON data`)
   if (state.ancestors.has(value)) throw new TypeError(`${path} must not contain cycles`)

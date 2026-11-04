@@ -24,7 +24,7 @@ const {
 
 <template>
   <form class="mb-2" novalidate @submit.prevent="loadRemoteURL">
-    <label for="lowcode-library-manifest-url" class="mb-1 block text-[11px] text-muted">
+    <label for="lowcode-library-manifest-url" class="mb-1 block text-[0.6875rem] text-muted">
       {{ panels.lowcodeLibrariesRemoteManifestUrl }}
     </label>
     <div class="flex gap-1.5">
@@ -36,7 +36,7 @@ const {
         inputmode="url"
         autocomplete="off"
         spellcheck="false"
-        class="min-w-0 flex-1 rounded border border-border bg-input px-2 py-1 text-[11px] text-surface outline-none focus:border-primary"
+        class="min-w-0 flex-1 rounded border border-border bg-input px-2 py-1 text-[0.6875rem] text-surface outline-none focus:border-primary"
         :placeholder="panels.lowcodeLibrariesRemoteManifestUrlPlaceholder"
         :aria-invalid="remoteURLInvalid || !!operationError"
         aria-describedby="lowcode-library-url-help lowcode-library-url-error"
@@ -47,7 +47,7 @@ const {
       <button
         type="submit"
         data-test-id="lowcode-library-load-remote"
-        class="shrink-0 rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
+        class="shrink-0 rounded border border-border px-2 py-1 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
         :disabled="isMutationBusy || remoteURL.trim() === ''"
       >
         {{
@@ -57,14 +57,14 @@ const {
         }}
       </button>
     </div>
-    <p id="lowcode-library-url-help" class="mt-1 text-[10px] text-muted">
+    <p id="lowcode-library-url-help" class="mt-1 text-[0.625rem] text-muted">
       {{ panels.lowcodeLibrariesRemoteManifestUrlHelp }}
     </p>
   </form>
 
   <div class="mb-2 grid grid-cols-2 gap-1.5">
     <label
-      class="cursor-pointer rounded border border-border px-2 py-1 text-center text-[11px] text-muted hover:bg-hover hover:text-surface"
+      class="cursor-pointer rounded border border-border px-2 py-1 text-center text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
       :class="isMutationBusy ? 'pointer-events-none opacity-40' : ''"
     >
       {{ panels.lowcodeLibrariesManifest }}
@@ -79,7 +79,7 @@ const {
       />
     </label>
     <label
-      class="cursor-pointer rounded border border-border px-2 py-1 text-center text-[11px] text-muted hover:bg-hover hover:text-surface"
+      class="cursor-pointer rounded border border-border px-2 py-1 text-center text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
       :class="isMutationBusy ? 'pointer-events-none opacity-40' : ''"
     >
       {{ panels.lowcodeLibrariesLibraryFile }}
@@ -95,7 +95,7 @@ const {
     </label>
   </div>
 
-  <div class="mb-2 flex flex-col gap-0.5 text-[10px] text-muted">
+  <div class="mb-2 flex flex-col gap-0.5 text-[0.625rem] text-muted">
     <p v-if="manifestName" data-test-id="lowcode-library-manifest-name" class="truncate">
       {{ panels.lowcodeLibrariesManifestLoaded({ name: manifestName }) }}
     </p>

@@ -173,13 +173,11 @@ describe('SWITCH CanvasKit pixels', () => {
         graph.updateNode(graph.rootId, {
           lowcodeDocumentState: [{ id: 'enabled', name: 'enabled', type: 'boolean', defaultValue }]
         })
-      renderer.renderingSceneBacking = raster
+      renderer.setPerformanceMode(raster ? 'resource-saving' : 'balanced')
       try {
         setValue(true)
         expect(redAt(paint(), 12, 22)).toBeLessThan(100)
-        expect(
-          raster ? renderer.effectRasterCache.has(node.id) : renderer.nodePictureCache.has(node.id)
-        ).toBe(true)
+        expect(renderer.nodePictures.has(node.id)).toBe(true)
         setValue(false)
         renderer.invalidateNodePicture(graph.rootId)
         const changed = paint()

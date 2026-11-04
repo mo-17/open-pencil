@@ -3,10 +3,11 @@ import { expect, test } from 'bun:test'
 import { SkiaRenderer } from '@open-pencil/core/canvas'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { initCanvasKit } from '#cli/headless'
 import { buildParagraph } from '#core/canvas/text'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 import { fontFaceDemand, fontResolver, missingGlyphCharacters } from '#core/text/resolver'
 
 import { expectDefined } from '#tests/helpers/assert'
@@ -18,7 +19,7 @@ function textNode(family: string, fontWeight: number, italic = false): SceneNode
     fontFamily: family,
     fontWeight,
     italic,
-    letterSpacing: 0,
+    letterSpacing: pixelLength(0),
     lineHeight: null,
     textAlignHorizontal: 'LEFT',
     textAlignVertical: 'TOP',
@@ -76,14 +77,14 @@ test('renders the resolver-selected imported synthetic face without overriding e
 
   try {
     const imported = await Bun.file('tests/fixtures/fonts/NotoSansSC-Regular.ttf').arrayBuffer()
-    const exactBold = await Bun.file('packages/core/assets/Inter-Bold.ttf').arrayBuffer()
-    const exactItalic = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const exactBold = await Bun.file('packages/core/assets/Inter-SemiBold.ttf').arrayBuffer()
+    const exactItalic = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     expect(await fontManager.registerImportedFontBytes(syntheticFamily, 'Regular', imported)).toBe(
       true
     )
     expect(await fontManager.registerImportedFontBytes(exactFamily, 'Regular', imported)).toBe(true)
-    fontManager.markLoaded(exactFamily, 'Bold', exactBold)
-    fontManager.markLoaded(exactFamily, 'Regular Italic', exactItalic)
+    await fontManager.markLoaded(exactFamily, 'Bold', exactBold)
+    await fontManager.markLoaded(exactFamily, 'Regular Italic', exactItalic)
 
     const snapshots = await Promise.all(
       demands.map((demand) => {

@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { tv } from 'tailwind-variants'
 import { useTemplateRef } from 'vue'
 
 import { useI18n } from '@open-pencil/vue'
 
-import { inspectorFilter } from '@/theme/panel/inspector'
+import { inspectorFilter as inspectorFilterSlots } from '@/theme/panel/inspector'
+const inspectorFilter = tv(inspectorFilterSlots)
 
 const { panels } = useI18n()
 const { modelValue } = defineProps<{ modelValue: string }>()

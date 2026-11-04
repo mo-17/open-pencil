@@ -6,32 +6,7 @@ import { CanvasHelper } from '#tests/helpers/canvas'
 const PLUGIN_ID = 'open-pencil.accordion'
 
 async function expectAccordionPaint(canvas: CanvasHelper, stage: 'inserted' | 'edited') {
-  await canvas.page.waitForFunction(
-    () => {
-      if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-      const editor = window.openPencil.getStore()
-      const renderers = editor.canvasRenderers.filter(
-        (renderer) =>
-          renderer.tracksSceneSettlement && renderer.pageId === editor.state.currentPageId
-      )
-      return (
-        renderers.length > 0 &&
-        renderers.every(
-          (renderer) =>
-            renderer.sceneBacking?.sceneVersion === editor.state.sceneVersion &&
-            renderer.sceneBacking.fontGeneration === renderer.fontGeneration &&
-            renderer.sceneBacking.positionPreviewVersion === editor.graph.positionPreviewVersion &&
-            !renderer.sceneBackingBuild &&
-            !renderer.sceneBackingNeedsCrispRender &&
-            (!renderer.tiledSceneEnabled ||
-              (renderer.tiledSceneCovered && !renderer.tiledScenePending))
-        )
-      )
-    },
-    undefined,
-    { timeout: 15000 }
-  )
+  await canvas.waitForRender()
   await expect
     .poll(
       async () => {
@@ -71,15 +46,15 @@ async function expectAccordionPaint(canvas: CanvasHelper, stage: 'inserted' | 'e
           version: editor.state.sceneVersion,
           node: editor.graph.getNode([...editor.state.selectedIds][0]),
           renderers: editor.canvasRenderers.map((r) => ({
-            sceneVersion: r.sceneBacking?.sceneVersion,
+            sceneVersion: r.wholeScene.version,
             fontGeneration: r.fontGeneration,
-            backingFontGeneration: r.sceneBacking?.fontGeneration,
+            backingFontGeneration: r.wholeScene.fontGeneration,
             tracksSceneSettlement: r.tracksSceneSettlement,
-            tiled: r.tiledSceneEnabled,
+            tiled: true,
             covered: r.tiledSceneCovered,
             pending: r.tiledScenePending,
             fontsLoaded: r.fontsLoaded,
-            pendingFonts: [...r.pendingFontNodes.keys()]
+            pendingFonts: [...r.textFonts.pending.keys()]
           }))
         }
       }),
@@ -111,7 +86,7 @@ async function insertAccordion(page: Page, renderer: 'retained' | 'tiled') {
 
 async function savedModule(page: Page) {
   return page.evaluate(async () => {
-    const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+    const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
 
     if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
@@ -193,7 +168,7 @@ for (const renderer of ['retained', 'tiled'] as const) {
     if (!handle) throw new Error('Accordion title unavailable')
     await title.fill('Uncommitted for previous node')
     const before = await page.evaluate(async () => {
-      const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+      const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
 
       if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 

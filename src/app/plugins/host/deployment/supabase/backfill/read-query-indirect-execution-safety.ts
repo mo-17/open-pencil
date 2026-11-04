@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- The lexer and policy stay co-located as one auditable static boundary. */
+/* oxlint-disable max-lines, complexity -- The lexer and policy stay co-located as one auditable static boundary. */
 
 import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 
@@ -731,7 +731,7 @@ function wordAt(value: string, start: number): SqlTokenV1 | null {
   const index = skipWhitespace(value, start)
   const match = /^[A-Za-z_][A-Za-z0-9_]*/u.exec(value.slice(index))
   if (!match) return null
-  const word = match[0] ?? ''
+  const word = match[0]
   return Object.freeze({ value: word, index, end: index + word.length })
 }
 
@@ -790,7 +790,7 @@ function cteDeclarations(
   for (const withMatch of syntax.matchAll(/\bWITH\b/giu)) {
     const withIndex = withMatch.index
     const scopeId = structure.scopeAt[withIndex] ?? 0
-    let cursor = withIndex + (withMatch[0]?.length ?? 0)
+    let cursor = withIndex + withMatch[0].length
     const recursiveToken = wordAt(masked, cursor)
     const recursive = recursiveToken?.value.toUpperCase() === 'RECURSIVE'
     if (recursive) cursor = recursiveToken.end
@@ -990,8 +990,8 @@ function verifyCalls(masked: string, ctes: readonly CteDeclarationV1[]): void {
   const qualifiedCall =
     /(?<!["A-Za-z0-9_])("[^"]+"|[A-Za-z_][A-Za-z0-9_]*)\s*\.\s*("[^"]+"|[A-Za-z_][A-Za-z0-9_]*)\s*\(/gu
   for (const match of masked.matchAll(qualifiedCall)) {
-    const schemaToken = match[1] ?? ''
-    const functionToken = match[2] ?? ''
+    const schemaToken = match.at(1) ?? ''
+    const functionToken = match.at(2) ?? ''
     const functionName = functionToken.startsWith('"') ? functionToken.slice(1, -1) : functionToken
     if (
       schemaToken !== '"pg_catalog"' ||
@@ -1002,10 +1002,10 @@ function verifyCalls(masked: string, ctes: readonly CteDeclarationV1[]): void {
     }
   }
   const columnListAliases = new Set(
-    [...masked.matchAll(/\bAS\s+"([^"]+)"\s*\([^)]*\)/giu)].map((match) => match[1] ?? '')
+    [...masked.matchAll(/\bAS\s+"([^"]+)"\s*\([^)]*\)/giu)].map((match) => match.at(1) ?? '')
   )
   for (const match of masked.matchAll(/(?<!\.)"([^"]+)"\s*\(/gu)) {
-    const name = match[1] ?? ''
+    const name = match.at(1) ?? ''
     const index = match.index
     const before = masked.slice(Math.max(0, index - 16), index)
     if (/\.\s*$/u.test(before)) continue
@@ -1022,7 +1022,7 @@ function verifyCalls(masked: string, ctes: readonly CteDeclarationV1[]): void {
   }
   const bare = maskQuotedIdentifiers(masked)
   for (const match of bare.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/gu)) {
-    const name = match[1] ?? ''
+    const name = match.at(1) ?? ''
     if (!PARSER_CALL_FORMS.has(name)) {
       return fail('supabase-backfill-read-query-safety-sql-unsafe')
     }
@@ -1034,7 +1034,7 @@ function verifyCalls(masked: string, ctes: readonly CteDeclarationV1[]): void {
 
 function verifyCasts(masked: string): void {
   for (const match of masked.matchAll(/::\s*"([^"]+)"\."([^"]+)"/gu)) {
-    if (match[1] !== 'pg_catalog' || !PG_CATALOG_CAST_TYPES.has(match[2] ?? '')) {
+    if (match[1] !== 'pg_catalog' || !PG_CATALOG_CAST_TYPES.has(match.at(2) ?? '')) {
       return fail('supabase-backfill-read-query-safety-sql-unsafe')
     }
   }
@@ -1061,7 +1061,7 @@ function verifyTypedLiterals(sql: string): void {
     'gu'
   )
   for (const match of literalMarkers.matchAll(barePrefixPattern)) {
-    const precedingWord = match[1] ?? ''
+    const precedingWord = match.at(1) ?? ''
     const upper = precedingWord.toUpperCase()
     if (!LITERAL_PRECEDING_KEYWORDS.has(upper) && !['B', 'E', 'X'].includes(upper)) {
       return fail('supabase-backfill-read-query-safety-sql-unsafe')
@@ -1088,13 +1088,13 @@ function verifyRelationSource(
     masked.slice(start)
   )
   if (!match) return fail('supabase-backfill-read-query-safety-sql-unsafe')
-  const sourceRemainder = masked.slice(start + (match[0]?.length ?? 0))
+  const sourceRemainder = masked.slice(start + match[0].length)
   if (/^\s*[.*]/u.test(sourceRemainder)) {
     return fail('supabase-backfill-read-query-safety-sql-unsafe')
   }
   const lateral = Boolean(match[1])
   const only = Boolean(match[2])
-  const first = match[3] ?? ''
+  const first = match.at(3) ?? ''
   const second = match[4] || null
   if (second === null) {
     if (!isCteVisible(first, start, structure, ctes) || only || lateral) {

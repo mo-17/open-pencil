@@ -86,8 +86,10 @@ function typographySignature(node: SceneNode, family: string): string {
     Number.isFinite(node.fontSize) ? node.fontSize : 'invalid',
     Number.isFinite(node.fontWeight) ? node.fontWeight : 'invalid',
     node.italic ? 'italic' : 'normal',
-    node.lineHeight ?? 'auto',
-    Number.isFinite(node.letterSpacing) ? node.letterSpacing : 'invalid'
+    node.lineHeight ? `${node.lineHeight.unit}:${node.lineHeight.value}` : 'auto',
+    Number.isFinite(node.letterSpacing.value)
+      ? `${node.letterSpacing.unit}:${node.letterSpacing.value}`
+      : 'invalid'
   ].join('|')
 }
 

@@ -7,6 +7,7 @@ import {
 import type { Fill, NodeType, SceneNode, Stroke } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 import type { Color } from '@open-pencil/scene-graph/primitives'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { parseColor } from '#core/color'
 import {
@@ -224,7 +225,7 @@ function textNode(
     text,
     fontFamily: source.fontFamily,
     fontSize: source.fontSize,
-    lineHeight: source.lineHeight ?? Math.ceil(source.fontSize * 1.2),
+    lineHeight: source.lineHeight ?? pixelLength(Math.ceil(source.fontSize * 1.2)),
     fontWeight: source.fontWeight,
     italic: source.italic,
     textAlignHorizontal: options.align ?? 'LEFT',

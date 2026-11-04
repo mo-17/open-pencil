@@ -109,7 +109,7 @@ test('plugin favorites survive reload and lead through insertion, configuration 
   await expect
     .poll(() =>
       page.evaluate(async (id) => {
-        const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+        const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
         if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
         return readModuleInstance(
           window.openPencil.getStore().graph.getNode(id)?.interactiveProps?.module
@@ -125,7 +125,7 @@ test('plugin favorites survive reload and lead through insertion, configuration 
   await expect
     .poll(() =>
       page.evaluate(async (id) => {
-        const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+        const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
         if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
         return JSON.stringify(
           readModuleInstance(

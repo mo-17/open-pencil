@@ -5,7 +5,10 @@ import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { renderTreeModulePreview } from '#core/canvas/modules/tree'
 import { treeTextNode } from '#core/canvas/modules/tree/text'
 import { createTreeModuleFrameOverrides } from '#core/plugins/tree'
-import { collectGraphFontRequirements, requiredNodeFontFaceUsages } from '#core/text/requirements'
+import {
+  collectGraphFontRequirements,
+  requiredNodeFontFaceUsages
+} from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 import { carouselPixelHarness } from '../carousel/helpers'

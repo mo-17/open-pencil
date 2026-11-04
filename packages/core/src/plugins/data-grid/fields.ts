@@ -10,7 +10,8 @@ export function dataGridModuleFields(
     {
       path: ['allowRowEditing'],
       kind: 'boolean',
-      label: 'Allow local row editing'
+      label: 'Allow local row editing',
+      i18nLabelKey: 'lowcodeModuleFieldDataGridAllowRowEditing'
     },
     {
       path: ['showCsvTools'],

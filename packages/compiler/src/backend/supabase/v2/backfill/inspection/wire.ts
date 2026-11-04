@@ -323,7 +323,7 @@ export function createSupabaseBackfillInspectionWireResponseV1(
     requestDigest,
     compilerBuildAuthority: createSupabaseBackfillCompilerBuildAuthorityV1(),
     subjectEnvelope: normalizeSubjectEnvelope(source.subjectEnvelope, request)
-  }) as SupabaseBackfillInspectionWireResponseV1
+  })
 }
 
 export function serializeSupabaseBackfillInspectionWireResponseV1(

@@ -1,0 +1,262 @@
+import { readFileSync } from 'node:fs'
+
+import { expect, test, type Page } from '@playwright/test'
+
+import { CanvasHelper } from '#tests/helpers/canvas'
+import { openAppMenu } from '#tests/helpers/menu'
+
+/** An S3 bucket held in memory that lists, stores, reads, and deletes objects. */
+async function memoryBucket(page: Page): Promise<Map<string, Buffer>> {
+  const objects = new Map<string, Buffer>()
+  await page.route('https://s3.example.com/**', async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    const key = decodeURIComponent(url.pathname.replace(/^\/designs\/?/, ''))
+    const prefix = url.searchParams.get('prefix')
+    if (url.searchParams.get('list-type') === '2' && prefix !== null) {
+      const contents = [...objects]
+        .filter(([name]) => name.startsWith(prefix))
+        .map(
+          ([name, body]) =>
+            `<Contents><Key>${name}</Key><LastModified>2026-01-02T03:04:05.000Z</LastModified><Size>${body.byteLength}</Size></Contents>`
+        )
+      await route.fulfill({
+        contentType: 'application/xml',
+        body: `<ListBucketResult><IsTruncated>false</IsTruncated>${contents.join('')}</ListBucketResult>`
+      })
+      return
+    }
+    if (request.method() === 'DELETE') {
+      objects.delete(key)
+      await route.fulfill({ status: 204 })
+      return
+    }
+    if (request.method() === 'PUT') {
+      objects.set(key, request.postDataBuffer() ?? Buffer.alloc(0))
+      await route.fulfill({ status: 200, headers: { ETag: '"etag"' } })
+      return
+    }
+    const body = objects.get(key)
+    if (!body) {
+      await route.fulfill({ status: 404 })
+      return
+    }
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Length': String(body.byteLength) },
+      body: request.method() === 'HEAD' ? undefined : body
+    })
+  })
+  return objects
+}
+
+test('configured storage lists previews through ranges before opening the document', async ({
+  page
+}) => {
+  const fixture = readFileSync('tests/fixtures/gold-preview.fig')
+  let fullDocumentGets = 0
+  let rangeGets = 0
+  await page.route('https://s3.example.com/**', async (route) => {
+    const url = new URL(route.request().url())
+    if (url.searchParams.get('list-type') === '2') {
+      await route.fulfill({
+        contentType: 'application/xml',
+        body: `<ListBucketResult>
+          <IsTruncated>false</IsTruncated>
+          <Contents>
+            <Key>open_pencil_storage/canvases/remote-1.fig</Key>
+            <LastModified>2026-01-02T03:04:05.000Z</LastModified>
+            <Size>${fixture.byteLength}</Size>
+          </Contents>
+        </ListBucketResult>`
+      })
+      return
+    }
+    if (url.pathname.endsWith('/remote-1.meta.json')) {
+      await route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({ name: 'Remote design', updatedAt: '2026-01-02T03:04:05.000Z' })
+      })
+      return
+    }
+    if (url.pathname.endsWith('/remote-1.fig') && route.request().headers().range) {
+      const range = route.request().headers().range
+      const explicit = range?.match(/^bytes=(\d+)-(\d+)$/)
+      const suffix = range?.match(/^bytes=-(\d+)$/)
+      let start: number
+      let end: number
+      if (explicit) {
+        start = Number(explicit[1])
+        end = Math.min(Number(explicit[2]), fixture.byteLength - 1)
+      } else if (suffix) {
+        const length = Math.min(Number(suffix[1]), fixture.byteLength)
+        start = fixture.byteLength - length
+        end = fixture.byteLength - 1
+      } else {
+        await route.fulfill({ status: 416 })
+        return
+      }
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start) {
+        await route.fulfill({ status: 416 })
+        return
+      }
+      await route.fulfill({
+        status: 206,
+        headers: {
+          'Content-Range': `bytes ${start}-${end}/${fixture.byteLength}`
+        },
+        contentType: 'application/octet-stream',
+        body: fixture.subarray(start, end + 1)
+      })
+      rangeGets++
+      return
+    }
+    if (url.pathname.endsWith('/remote-1.fig') && route.request().method() === 'HEAD') {
+      await route.fulfill({
+        status: 200,
+        headers: { 'Content-Length': String(fixture.byteLength) }
+      })
+      return
+    }
+    if (url.pathname.endsWith('/remote-1.fig')) {
+      fullDocumentGets++
+      await route.fulfill({ contentType: 'application/octet-stream', body: fixture })
+      return
+    }
+    await route.fulfill({ status: 404 })
+  })
+
+  await page.goto('/storage?test')
+  const canvas = new CanvasHelper(page)
+  await canvas.waitForInit()
+  await page.keyboard.press('ControlOrMeta+KeyT')
+  await page.getByRole('button', { name: 'Settings' }).last().click()
+  await page.getByTestId('settings-section-storage').click()
+  const panel = page.getByTestId('settings-storage-panel')
+  await panel.getByRole('button', { name: /S3 storage/ }).click()
+  await panel.getByLabel('Endpoint').fill('https://s3.example.com')
+  await panel.getByLabel('Bucket').fill('designs')
+  await panel.getByLabel('Access key ID').fill('access-key')
+  await panel.getByLabel('Secret access key').fill('secret-key')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+
+  await page.getByTestId('settings-storage-open-workspace').click()
+  await expect(page.getByTestId('recent-files-home')).toBeVisible()
+  const entry = page.getByRole('button', { name: /^Remote design/ })
+  await expect(entry).toBeVisible()
+  const preview = entry.locator('img')
+  await expect(preview).toBeVisible()
+  await expect(preview).toHaveAttribute('src', /^blob:/)
+  expect(rangeGets).toBe(3)
+  expect(fullDocumentGets).toBe(0)
+
+  await entry.click()
+  await expect(page).toHaveURL(/\/$/)
+  await canvas.waitForInit()
+  await expect(page.getByText('Remote design').first()).toBeVisible()
+  expect(fullDocumentGets).toBe(1)
+})
+
+test('storage workspace directs unconfigured users to Settings', async ({ page }) => {
+  await page.goto('/storage?test')
+  await new CanvasHelper(page).waitForInit()
+  await page.keyboard.press('ControlOrMeta+KeyT')
+
+  await expect(page.getByTestId('recent-files-home')).toBeVisible()
+  await expect(page.getByText('Configure storage before using this workspace.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Design', exact: true })).toBeEnabled()
+
+  await page.getByRole('button', { name: 'Settings' }).last().click()
+  await page.getByTestId('settings-section-storage').click()
+  await expect(page.getByTestId('settings-storage-panel')).toBeVisible()
+})
+
+test('Save to storage uploads the open document and lists it in the workspace', async ({
+  page
+}) => {
+  const objects = await memoryBucket(page)
+
+  await page.goto('/?test')
+  const canvas = new CanvasHelper(page)
+  await canvas.waitForInit()
+
+  // With nowhere to save yet, the command opens the settings where a place is set up.
+  let file = await openAppMenu(page, 'File')
+  await file.getByRole('menuitem', { name: 'Save to…' }).click()
+  await page.getByRole('dialog', { name: 'Settings' }).getByRole('tab', { name: 'Storage' }).click()
+  const panel = page.getByTestId('settings-storage-panel')
+  await expect(panel).toBeVisible()
+  await panel.getByRole('button', { name: /S3 storage/ }).click()
+  await panel.getByLabel('Endpoint').fill('https://s3.example.com')
+  await panel.getByLabel('Bucket').fill('designs')
+  await panel.getByLabel('Access key ID').fill('access-key')
+  await panel.getByLabel('Secret access key').fill('secret-key')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByTestId('app-settings-done').click()
+
+  file = await openAppMenu(page, 'File')
+  await file.getByRole('menuitem', { name: 'Save to…' }).click()
+  await expect
+    .poll(() => [...objects.keys()].filter((key) => key.includes('/canvases/')).sort())
+    .toEqual([
+      expect.stringMatching(/^open_pencil_storage\/canvases\/[^/]+\.fig$/),
+      expect.stringMatching(/^open_pencil_storage\/canvases\/[^/]+\.meta\.json$/)
+    ])
+  const uploaded = [...objects].find(([key]) => key.endsWith('.fig'))?.[1]
+  // An exported .fig is a zip archive holding the document and its thumbnail.
+  expect(uploaded?.subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 0x03, 0x04]))
+
+  file = await openAppMenu(page, 'File')
+  await file.getByRole('menuitem', { name: 'Open storage workspace…' }).click()
+  await expect(page.getByTestId('recent-files-home')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Untitled/ }).first()).toBeVisible()
+})
+
+test('Delete removes a stored document from the bucket, and a document deleted elsewhere drops out', async ({
+  page
+}) => {
+  const objects = await memoryBucket(page)
+  for (const [id, name] of [
+    ['poster', 'Poster'],
+    ['flyer', 'Flyer']
+  ]) {
+    objects.set(
+      `open_pencil_storage/canvases/${id}.fig`,
+      readFileSync('tests/fixtures/gold-preview.fig')
+    )
+    objects.set(
+      `open_pencil_storage/canvases/${id}.meta.json`,
+      Buffer.from(JSON.stringify({ name, updatedAt: '2026-01-02T03:04:05.000Z' }))
+    )
+  }
+
+  await page.goto('/?recent-files')
+  await expect(page.getByTestId('recent-files-home')).toBeVisible()
+  await page.getByRole('button', { name: 'Settings' }).last().click()
+  await page.getByTestId('settings-section-storage').click()
+  const panel = page.getByTestId('settings-storage-panel')
+  await panel.getByRole('button', { name: /S3 storage/ }).click()
+  await panel.getByLabel('Endpoint').fill('https://s3.example.com')
+  await panel.getByLabel('Bucket').fill('designs')
+  await panel.getByLabel('Access key ID').fill('access-key')
+  await panel.getByLabel('Secret access key').fill('secret-key')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByTestId('settings-storage-open-workspace').click()
+
+  const poster = page.getByRole('button', { name: /^Poster/ })
+  await expect(poster).toBeVisible()
+  await poster.hover()
+  await page.getByRole('button', { name: 'Actions for Poster' }).click()
+  await page.getByRole('menuitem', { name: 'Delete' }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Delete “Poster”?' })
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await expect(poster).toBeHidden()
+  await expect.poll(() => [...objects.keys()].filter((key) => key.includes('/poster.'))).toEqual([])
+
+  objects.delete('open_pencil_storage/canvases/flyer.fig')
+  objects.delete('open_pencil_storage/canvases/flyer.meta.json')
+  await page.goto('/?recent-files')
+  await page.getByRole('button', { name: /^designs/ }).click()
+  await expect(page.getByText('No stored documents yet.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Poster|^Flyer/ })).toHaveCount(0)
+})

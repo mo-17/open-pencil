@@ -1,3 +1,5 @@
+import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
+
 import type { EditorState } from '@open-pencil/core'
 
 import { describeDiagnosticError, recordDocumentFailure } from '@/app/diagnostics'
@@ -69,7 +71,7 @@ async function writeDocumentTarget(
 
   if (target.kind === 'tauri-path') {
     if (!isTauri()) throw new Error('Cannot write a Tauri path outside the Tauri runtime')
-    const { writeFile: tauriWrite } = await import('@tauri-apps/plugin-fs')
+    const { writeFile: tauriWrite } = nativePluginFsModule
     await tauriWrite(target.path, data)
     return
   }

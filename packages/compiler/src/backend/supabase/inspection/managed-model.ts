@@ -55,7 +55,7 @@ function managedFields(
         ...(enumId ? { enumId } : {}),
         nullable: column.nullable,
         ...(column.default ? { default: column.default } : {})
-      } as DataFieldIR
+      }
     })
     .sort((left, right) => left.id.localeCompare(right.id, 'en'))
 }

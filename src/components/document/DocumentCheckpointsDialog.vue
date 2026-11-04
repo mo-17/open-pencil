@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useStore } from '@nanostores/vue'
+import { tv } from 'tailwind-variants'
 import { computed, ref, watch } from 'vue'
 
 import { checkpointMessages } from '@/app/document/checkpoints/messages'
@@ -15,7 +16,9 @@ import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppPlaceholder from '@/components/ui/feedback/AppPlaceholder.vue'
 import AppInput from '@/components/ui/input/AppInput.vue'
 import AppCheckbox from '@/components/ui/toggle/AppCheckbox.vue'
-import { checkpointUI as ui } from '@/theme/document/checkpoints'
+import { checkpointUI as slots } from '@/theme/document/checkpoints'
+
+const ui = tv(slots)()
 
 const open = defineModel<boolean>('open', { default: false })
 const editor = useEditorStore()

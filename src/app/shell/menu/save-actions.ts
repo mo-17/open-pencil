@@ -19,6 +19,14 @@ import {
   StorageEditorCopyError
 } from '@/app/storage/workspace/editor-copy'
 import { saveDocumentToStorage } from '@/app/storage/workspace/save'
+import { showsDocument } from '@/app/tabs'
+
+/** Runs a save only while a document is in front: Home and a New file tab have none. */
+function onDocument(run: () => void): () => void {
+  return () => {
+    if (showsDocument()) run()
+  }
+}
 
 export function createSaveMenuActions(store: EditorStore) {
   const { dialogs } = useI18n()
@@ -68,10 +76,10 @@ export function createSaveMenuActions(store: EditorStore) {
     'save-copy-baidu-netdisk': () =>
       void saveCopyToStorage(BAIDU_NETDISK_STORAGE_PROVIDER_ID, 'Baidu Netdisk'),
     'save-to-storage': () => void saveDocumentToStorage(store),
-    save: () => void store.saveFigFile(),
-    'save-as': () => void store.saveFigFileAs(),
-    'save-to': () => void openSaveTo(store),
-    'save-version': () => openVersionDialog(store),
-    'version-history': () => openVersionHistory(store)
+    save: onDocument(() => void store.saveFigFile()),
+    'save-as': onDocument(() => void store.saveFigFileAs()),
+    'save-to': onDocument(() => void openSaveTo(store)),
+    'save-version': onDocument(() => openVersionDialog(store)),
+    'version-history': onDocument(() => openVersionHistory(store))
   }
 }

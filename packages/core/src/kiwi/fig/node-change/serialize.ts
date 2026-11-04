@@ -12,7 +12,7 @@ import {
   fontCoversTextSync,
   getFontVerticalMetricsSync,
   getGlyphOutlineMetricsSync
-} from '#core/text/opentype'
+} from '#core/text/font/glyphs'
 
 import { serializeInstanceOverrides, serializeLowcodeFields } from './lowcode-plugin-data'
 

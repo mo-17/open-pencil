@@ -13,7 +13,7 @@ import {
   type TransformZone,
   transformZoneAt
 } from '@open-pencil/core/geometry'
-import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 import moveCursorSVG from '#vue/shared/assets/cursors/move.svg?raw'
@@ -48,7 +48,12 @@ export function canvasToLocalPoint(
   return { lx: point?.x ?? cx, ly: point?.y ?? cy }
 }
 
-export function hitTestInEditorScope(
+/**
+ * The layer a press selects, or with `deep` (⌘ or Ctrl held) the deepest layer under the point.
+ * Always found from the page: the selection and the entered container open their ancestors, so
+ * an entered container never limits where a click lands, as in Figma.
+ */
+export function hitTestLayerAt(
   cx: number,
   cy: number,
   deep: boolean,

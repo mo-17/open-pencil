@@ -384,5 +384,5 @@ export async function createSupabaseInspectedMigrationReview(
     sql,
     manifest,
     manifestDigest
-  }) as SupabaseInspectedMigrationReviewV1
+  })
 }

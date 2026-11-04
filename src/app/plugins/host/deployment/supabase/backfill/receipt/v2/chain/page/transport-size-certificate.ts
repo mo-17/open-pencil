@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- One data-only size certificate, its strict wire decoder, and deterministic verifiers form one audit boundary. */
+/* oxlint-disable max-lines -- One data-only size certificate, its strict wire decoder, and deterministic verifiers form one audit boundary. */
 import {
   BACKEND_BACKFILL_EXECUTION_V2_MAX_RECEIPTS,
   isWellFormedBackendText

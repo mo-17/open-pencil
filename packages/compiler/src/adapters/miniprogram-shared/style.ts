@@ -148,7 +148,7 @@ function applyUtility(style: Record<string, string>, utility: string): boolean {
   }
   const rounded = /^rounded(?:-(.+))?$/.exec(utility)
   if (rounded) {
-    const radius = nativeBorderRadius(rounded[1] ?? 'DEFAULT')
+    const radius = nativeBorderRadius(rounded.at(1) ?? 'DEFAULT')
     if (radius === undefined) return false
     style['border-radius'] = `${radius}px`
     return true
@@ -214,7 +214,7 @@ function numericToken(token: string): string | undefined {
   if (token === 'full' || token === 'screen') return '100%'
   if (token === 'auto') return 'auto'
   const arbitrary = /^\[(-?\d+(?:\.\d+)?)(px|rpx|%)?\]$/.exec(token)
-  if (arbitrary) return `${arbitrary[1]}${arbitrary[2] ?? 'px'}`
+  if (arbitrary) return `${arbitrary[1]}${arbitrary.at(2) ?? 'px'}`
   const numeric = Number(token)
   return Number.isFinite(numeric) ? `${numeric * 4}px` : undefined
 }

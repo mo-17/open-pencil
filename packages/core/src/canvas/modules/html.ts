@@ -48,7 +48,7 @@ export function renderHTMLModulePreview(
   if (!resolved?.ok) return false
   if (frame.empty) return true
 
-  const font = renderer.labelFont
+  const font = renderer.chromeFonts.label
   if (!font) return true
   const { width, height } = frame
   const inset = Math.min(24, Math.max(8, Math.min(width, height) * 0.06))

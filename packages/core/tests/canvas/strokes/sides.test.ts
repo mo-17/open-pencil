@@ -282,3 +282,12 @@ describe('dashed rectangles, as in Figma', () => {
     expectFigmaRow(values, FIGMA.sidesRound)
   })
 })
+
+describe('dash layout along a side', () => {
+  test('draws a pattern too fine to lay out as one solid dash rather than looping', () => {
+    // A denormal period scales every dash to 0; a tiny one would need more dashes than exist.
+    expect(sideDashSpans(40, [1e-320, 1e-320])).toEqual([[0, 40]])
+    expect(sideDashSpans(40, [1e-300, 1e-300])).toEqual([[0, 40]])
+    expect(sideDashSpans(40, [4, 4]).length).toBeGreaterThan(1)
+  })
+})

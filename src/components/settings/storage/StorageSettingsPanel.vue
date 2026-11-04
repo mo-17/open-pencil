@@ -342,15 +342,17 @@ watch(
             />
             <icon-lucide-server v-else class="size-3.5" />
           </span>
-          <span class="text-[11px] font-medium text-surface">{{ providerLabel(item.id) }}</span>
+          <span class="text-[0.6875rem] font-medium text-surface">{{
+            providerLabel(item.id)
+          }}</span>
           <span
             v-if="item.id === 'google-drive'"
-            class="ml-auto rounded-full bg-accent/10 px-1.5 py-0.5 text-[8px] font-medium text-accent"
+            class="ml-auto rounded-full bg-accent/10 px-1.5 py-0.5 text-[0.5rem] font-medium text-accent"
           >
             {{ dialogs.storageRecommended }}
           </span>
         </div>
-        <p class="mt-2 text-[9px] leading-4 text-muted">
+        <p class="mt-2 text-[0.5625rem] leading-4 text-muted">
           {{ providerDescription(item.id) }}
         </p>
       </button>
@@ -358,17 +360,17 @@ watch(
 
     <div class="rounded-lg border border-border bg-panel/30 p-3" data-test-id="storage-profiles">
       <div class="flex items-center justify-between gap-2">
-        <label for="storage-profile-selector" class="text-[10px] font-medium text-surface">
+        <label for="storage-profile-selector" class="text-[0.625rem] font-medium text-surface">
           {{ dialogs.storageProfiles }}
         </label>
-        <span class="text-[9px] text-muted">
+        <span class="text-[0.5625rem] text-muted">
           {{ profiles.length }}/{{ MAX_STORAGE_PROFILES_PER_PROVIDER }}
         </span>
       </div>
       <div class="mt-2 flex gap-2">
         <select
           id="storage-profile-selector"
-          class="min-w-0 flex-1 rounded border border-border bg-panel-field px-2 py-1.5 text-[10px] text-surface outline-none focus:border-panel-focus"
+          class="min-w-0 flex-1 rounded border border-border bg-panel-field px-2 py-1.5 text-[0.625rem] text-surface outline-none focus:border-panel-focus"
           :value="activeStorageProfileID"
           :aria-label="dialogs.storageProfileSelector"
           :disabled="profileActionBusy"
@@ -380,7 +382,7 @@ watch(
         </select>
         <button
           type="button"
-          class="rounded bg-hover px-2 text-[10px] text-surface hover:bg-panel-selected-muted disabled:opacity-50"
+          class="rounded bg-hover px-2 text-[0.625rem] text-surface hover:bg-panel-selected-muted disabled:opacity-50"
           :disabled="profileActionBusy || profiles.length >= MAX_STORAGE_PROFILES_PER_PROVIDER"
           @click="beginAddProfile"
         >
@@ -388,7 +390,7 @@ watch(
         </button>
         <button
           type="button"
-          class="rounded px-2 text-[10px] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
+          class="rounded px-2 text-[0.625rem] text-muted hover:bg-hover hover:text-surface disabled:opacity-50"
           :disabled="profileActionBusy"
           @click="beginRenameProfile"
         >
@@ -396,7 +398,7 @@ watch(
         </button>
         <button
           type="button"
-          class="rounded px-2 text-[10px] text-error hover:bg-error/10 disabled:opacity-50"
+          class="rounded px-2 text-[0.625rem] text-error hover:bg-error/10 disabled:opacity-50"
           :disabled="profileActionBusy || activePluginState !== 'enabled'"
           @click="profileEditorMode = 'delete'"
         >
@@ -408,7 +410,7 @@ watch(
         v-if="profileEditorMode === 'add' || profileEditorMode === 'rename'"
         class="mt-3 flex items-end gap-2"
       >
-        <label class="min-w-0 flex-1 text-[9px] text-muted">
+        <label class="min-w-0 flex-1 text-[0.5625rem] text-muted">
           {{ dialogs.storageProfileName }}
           <AppInput
             v-model="profileNameDraft"
@@ -422,7 +424,7 @@ watch(
         </label>
         <button
           type="button"
-          class="rounded bg-accent px-2.5 py-1.5 text-[10px] font-medium text-white hover:bg-accent/90"
+          class="rounded bg-accent px-2.5 py-1.5 text-[0.625rem] font-medium text-white hover:bg-accent/90"
           @click="saveProfile"
         >
           {{
@@ -433,7 +435,7 @@ watch(
         </button>
         <button
           type="button"
-          class="rounded px-2.5 py-1.5 text-[10px] text-muted hover:bg-hover"
+          class="rounded px-2.5 py-1.5 text-[0.625rem] text-muted hover:bg-hover"
           @click="cancelProfileAction"
         >
           {{ common.cancel }}
@@ -445,20 +447,20 @@ watch(
         class="mt-3 rounded border border-warning/30 bg-warning/10 p-2.5"
         role="alert"
       >
-        <p class="text-[10px] font-medium text-surface">
+        <p class="text-[0.625rem] font-medium text-surface">
           {{
             dialogs.storageDeleteProfileConfirm({
               name: activeProfile ? profileLabel(activeProfile) : activeStorageProfileID
             })
           }}
         </p>
-        <p class="mt-1 text-[9px] leading-4 text-muted">
+        <p class="mt-1 text-[0.5625rem] leading-4 text-muted">
           {{ dialogs.storageDeleteProfileWarning }}
         </p>
         <div class="mt-2 flex gap-2">
           <button
             type="button"
-            class="rounded bg-error-fill px-2.5 py-1 text-[10px] font-medium text-white disabled:opacity-50"
+            class="rounded bg-error-fill px-2.5 py-1 text-[0.625rem] font-medium text-white disabled:opacity-50"
             :disabled="profileActionBusy"
             @click="confirmDeleteProfile"
           >
@@ -466,7 +468,7 @@ watch(
           </button>
           <button
             type="button"
-            class="rounded px-2.5 py-1 text-[10px] text-muted hover:bg-hover"
+            class="rounded px-2.5 py-1 text-[0.625rem] text-muted hover:bg-hover"
             :disabled="profileActionBusy"
             @click="cancelProfileAction"
           >
@@ -474,7 +476,7 @@ watch(
           </button>
         </div>
       </div>
-      <p v-if="profileError" class="mt-2 text-[9px] text-error" role="alert">
+      <p v-if="profileError" class="mt-2 text-[0.5625rem] text-error" role="alert">
         {{ profileError }}
       </p>
     </div>
@@ -483,7 +485,7 @@ watch(
 
     <div
       v-if="activePluginState === 'loading'"
-      class="flex items-center gap-2 rounded border border-border bg-panel/40 px-3 py-2 text-[10px] text-muted"
+      class="flex items-center gap-2 rounded border border-border bg-panel/40 px-3 py-2 text-[0.625rem] text-muted"
       role="status"
       aria-live="polite"
     >
@@ -523,7 +525,7 @@ watch(
 
     <button
       type="button"
-      class="rounded border border-border px-3 py-2 text-[11px] font-medium text-surface hover:bg-hover disabled:text-muted disabled:opacity-50"
+      class="rounded border border-border px-3 py-2 text-[0.6875rem] font-medium text-surface hover:bg-hover disabled:text-muted disabled:opacity-50"
       :disabled="!configured"
       data-test-id="settings-storage-open-workspace"
       @click="openWorkspace"

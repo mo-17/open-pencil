@@ -5,21 +5,23 @@ import { CommittedGraphEventError, type SceneNode } from '@open-pencil/scene-gra
 import { attachedConnectors } from '@open-pencil/scene-graph/connectors'
 import { getAxisAlignedBoundsInParent } from '@open-pencil/scene-graph/coordinate'
 import { cycleSafeParent } from '@open-pencil/scene-graph/instances'
-import type { Rect, Vector } from '@open-pencil/scene-graph/primitives'
+import { type Rect, type Vector } from '@open-pencil/scene-graph/primitives'
 
 import { parseOpenPencilClipboard } from '#core/clipboard'
 import { prepareClipboardImport } from '#core/clipboard/fig-import'
 import { computeAllLayouts } from '#core/layout'
 
 import { createClipboardAssetActions } from './clipboard/assets'
-import type { ClipboardSnapshot } from './clipboard/copy'
-import { createClipboardCopyActions } from './clipboard/copy'
+import { type ClipboardSnapshot, createClipboardCopyActions } from './clipboard/copy'
 import { importClipboardDependenciesWithUndo } from './clipboard/dependencies'
 import { createClipboardExportActions } from './clipboard/export'
 import { createClipboardFontActions } from './clipboard/fonts'
 import { deleteIds, recreateSnapshots, restoreDeletedEntries } from './clipboard/history'
-import type { PasteHistoryOperation } from './clipboard/paste/replace'
-import { replaceTargetsWithCreated, selectedReplacementTargets } from './clipboard/paste/replace'
+import {
+  type PasteHistoryOperation,
+  replaceTargetsWithCreated,
+  selectedReplacementTargets
+} from './clipboard/paste/replace'
 import {
   pastedComponentIds,
   requestedPasteTarget,
@@ -27,10 +29,11 @@ import {
 } from './clipboard/paste/target'
 import {
   clipboardPlacement,
-  createClipboardPlacementActions,
-  type ClipboardPlacement
+  type ClipboardPlacement,
+  createClipboardPlacementActions
 } from './clipboard/placement'
 import { validateClipboardPaintReferences } from './clipboard/snapshot'
+import { createClipboardWebActions } from './clipboard/web'
 import { acceptsChildren, prepareSlotEdits } from './components/slots'
 import { captureContentEditInsertion, contentEditInsertionParent } from './content-edit'
 import { collectSubtrees, restoreSubtree, snapshotSubtree } from './history/subtree'
@@ -57,7 +60,6 @@ export function duplicateNode(
       name: node.name,
       ...position
     })
-    if (instance) cloneIdMap?.set(node.id, instance.id)
     return instance
   }
   return ctx.graph.cloneTree(node.id, parentId, { name: node.name, ...position }, cloneIdMap)
@@ -468,6 +470,10 @@ export function createClipboardActions(ctx: EditorContext) {
   const fontActions = createClipboardFontActions(ctx)
   const assetActions = createClipboardAssetActions(ctx, pushCreatedNodesUndo)
   const placementActions = createClipboardPlacementActions(ctx)
+  const webActions = createClipboardWebActions(ctx, {
+    pushCreatedNodesUndo,
+    loadFontsForNodes: fontActions.loadFontsForNodes
+  })
 
   return {
     collectSubtrees,
@@ -483,6 +489,7 @@ export function createClipboardActions(ctx: EditorContext) {
     deleteNodes,
     deleteSelected,
     ...assetActions,
+    ...webActions,
     ...exportActions
   }
 }

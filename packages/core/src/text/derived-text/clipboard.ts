@@ -1,19 +1,21 @@
 import { prepareWithSegments, layoutWithLines } from '@chenglou/pretext'
 
 import {
+  standardStyleNamer,
   buildDerivedTextData,
   encodePathCommandsBlob,
-  weightToFigmaStyle
+  figmaStyleName
 } from '@open-pencil/fig/node-change'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { normalizeFontFamily, weightToStyle } from '@open-pencil/scene-graph/font-style'
+import { normalizeFontFamily, standardStyleName } from '@open-pencil/scene-graph/font-style'
+import { lineHeightPixels } from '@open-pencil/scene-graph/text'
 
 import {
   fontCoversTextSync,
   type GlyphOutlineMetrics,
   getGlyphOutlineMetricsSync
-} from '#core/text/opentype'
+} from '#core/text/font/glyphs'
 
 function computeWordWrapBreaks(
   text: string,
@@ -151,10 +153,11 @@ export async function buildDerivedTextDataV4(
   shaped?: ShapedClipboardText | null,
   blobs?: Uint8Array[]
 ): Promise<NodeChange['derivedTextData']> {
-  const style = weightToStyle(node.fontWeight, node.italic)
+  const style = standardStyleName(node.fontWeight, node.italic)
   const normalizedFamily = normalizeFontFamily(node.fontFamily)
   const key = `${normalizedFamily}|${style}`
-  const lineHeightFallback = node.lineHeight ?? Math.ceil(node.fontSize * 1.2)
+  const lineHeightFallback =
+    lineHeightPixels(node.lineHeight, node.fontSize) ?? Math.ceil(node.fontSize * 1.2)
   const glyphMetrics = completeGlyphMetrics(node, style, blobs)
 
   // Figma treats derivedTextData as a drawable glyph cache while the text node
@@ -239,7 +242,7 @@ export async function buildDerivedTextDataV4(
       {
         key: {
           family: normalizedFamily,
-          style: weightToFigmaStyle(node.fontWeight, node.italic),
+          style: figmaStyleName(node, {}, standardStyleNamer),
           postscript: ''
         },
         fontLineHeight: 1.2,

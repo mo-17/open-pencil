@@ -81,15 +81,11 @@ export function createComponentSyncScheduler(
           const component = graph.closest(id, isComponent)
           if (component) componentIds.add(component.id)
         }
-        graph.preserveSourceMetadataDuring(() =>
-          graph.syncInstancesTogether(componentSyncOrder(graph, componentIds))
-        )
+        graph.syncInstancesTogether(componentSyncOrder(graph, componentIds))
         if (componentIds.size > 0) {
           const pageIds = affectedPageIds(graph, ids, componentIds)
-          graph.applyDerivedLayoutDuring(() => {
-            if (pageIds.size === 0) computeLayouts(graph)
-            else for (const pageId of pageIds) computeLayouts(graph, pageId)
-          })
+          if (pageIds.size === 0) computeLayouts(graph)
+          else for (const pageId of pageIds) computeLayouts(graph, pageId)
         }
         return componentIds.size > 0
       })

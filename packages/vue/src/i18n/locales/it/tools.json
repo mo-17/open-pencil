@@ -25,5 +25,7 @@
   "radio": "Pulsante radio",
   "switch": "Interruttore",
   "datepicker": "Selettore data",
-  "map": "Mappa"
+  "map": "Mappa",
+  "eyedropper": "Contagocce",
+  "eyedropperSample": "Preleva un colore dalla tela"
 }

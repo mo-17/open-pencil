@@ -100,7 +100,7 @@ function drawLabels(
   width: number,
   height: number
 ): void {
-  const font = renderer.labelFont
+  const font = renderer.chromeFonts.label
   if (!font || width < 100 || height < 90) return
   const inset = Math.min(24, width * 0.04)
   const labelWidth = Math.max(0, width - inset * 2)

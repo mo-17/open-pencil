@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- Catalog, Edge, and Storage receipt gates stay together so one verifier owns their shared authority binding. */
+/* oxlint-disable max-lines -- Catalog, Edge, and Storage receipt gates stay together so one verifier owns their shared authority binding. */
 import {
   createSupabaseInspectedMigrationReview,
   type BackendCapabilityDecision,

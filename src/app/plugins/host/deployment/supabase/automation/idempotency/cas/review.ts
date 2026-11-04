@@ -1,5 +1,5 @@
 import { fromUint8Array } from 'js-base64'
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- The fixed CAS SQL, strict snapshot boundary, and review metadata form one audit unit. */
+/* oxlint-disable max-lines, complexity -- The fixed CAS SQL, strict snapshot boundary, and review metadata form one audit unit. */
 
 import {
   canonicalBackendAutomationIdempotencyCASProposalBytes,

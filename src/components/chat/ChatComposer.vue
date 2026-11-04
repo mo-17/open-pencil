@@ -1,85 +1,120 @@
 <script setup lang="ts">
-import { useTextareaAutosize } from '@vueuse/core'
+import type { CompletionSource } from '@codemirror/autocomplete'
 import type { ChatStatus } from 'ai'
 import { TooltipProvider } from 'reka-ui'
-import { computed, ref } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 
 import { useI18n } from '@open-pencil/vue/i18n'
 
+import { useChatEditor } from '@/components/chat/composer/useChatEditor'
 import IconButton from '@/components/ui/button/IconButton.vue'
 import InputGroup from '@/components/ui/input/InputGroup.vue'
+
 const {
   status,
   disabled = false,
   stopping = false,
   stopRetryAvailable = false,
-  allowEmpty = false
+  allowEmpty = false,
+  completions = [],
+  takeBack
 } = defineProps<{
   status: ChatStatus
   disabled?: boolean
   stopping?: boolean
   stopRetryAvailable?: boolean
   allowEmpty?: boolean
+  /** What `@` and `/` offer; read once, when the field mounts. */
+  completions?: CompletionSource[]
+  /** Messages waiting to be sent, taken back into the field by Up on its first line. */
+  takeBack?: () => string | null
 }>()
 const emit = defineEmits<{
-  submit: [text: string]
-  stop: []
+  /** `afterWork` asks, while the agent works, to wait until it has finished (Alt+Enter). */
+  submit: [text: string, afterWork: boolean]
   settings: []
+  stop: []
+  /** Escape while the agent works: stop it and send what is waiting. */
+  interrupt: []
   paste: [event: ClipboardEvent]
 }>()
 const { ai } = useI18n()
-const textarea = ref<HTMLTextAreaElement>()
+/** The agent is replying; messages written now wait for it, so the field stays open. */
+const working = computed(() => status === 'streaming' || status === 'submitted')
+const host = useTemplateRef<HTMLDivElement>('host')
+const editor = useChatEditor(host, {
+  label: () => ai.value.describeChange,
+  placeholder: () => (working.value ? ai.value.queueMessage : ai.value.describeChange),
+  editable: () => !disabled,
+  attributes: { 'data-test-id': 'chat-input' },
+  completions,
+  onSubmit: submit,
+  onCancel: () => {
+    if (!working.value) return false
+    emit('interrupt')
+    return true
+  },
+  onTakeBack: () => takeBack?.() ?? null
+})
+const { text } = editor
 const input = defineModel<string>({ default: '' })
-const { triggerResize } = useTextareaAutosize({ element: textarea, input, maxHeight: 160 })
-const isStreaming = computed(() => status === 'streaming' || status === 'submitted')
-const inputDisabled = computed(() => disabled || isStreaming.value)
-function handleInputKeydown(event: KeyboardEvent) {
-  if (event.code !== 'Enter' || event.shiftKey || event.isComposing) return
-  event.preventDefault()
-  const target = event.currentTarget
-  if (target instanceof HTMLElement) target.closest('form')?.requestSubmit()
+watch(
+  input,
+  (value) => {
+    if (value !== text.value) editor.setText(value)
+  },
+  { immediate: true, flush: 'sync' }
+)
+watch(
+  text,
+  (value) => {
+    if (input.value !== value) input.value = value
+  },
+  { flush: 'sync' }
+)
+/** Stop while the agent works; once something is typed, Send queues it instead. */
+const showStop = computed(() => disabled || (working.value && !text.value.trim()))
+
+function submit(afterWork = false) {
+  if (disabled) return
+  const message = text.value.trim()
+  if (!message && !allowEmpty) return
+  emit('submit', message, afterWork)
+  editor.setText('')
 }
+
 function handleSubmit(event: Event) {
   event.preventDefault()
-  if (inputDisabled.value) return
-  const text = input.value.trim()
-  if (!text && !allowEmpty) return
-  input.value = ''
-  emit('submit', text)
-  triggerResize()
+  submit()
 }
+
 /**
  * Puts back a message that could not be sent, unless something new was typed meanwhile.
  * Returns whether it did.
  */
-function restoreDraft(text: string): boolean {
-  if (input.value.trim()) return false
-  input.value = text
-  triggerResize()
+function restoreDraft(draft: string): boolean {
+  if (text.value.trim()) return false
+  editor.setText(draft)
   return true
 }
-defineExpose({ restoreDraft })
+defineExpose({
+  restoreDraft,
+  insert: editor.insert,
+  focus: editor.focus
+})
 </script>
 <template>
   <TooltipProvider>
-    <div class="shrink-0 border-t border-border p-2.5">
+    <!-- The message box rests on the panel as a card, its shadow parting it from the messages. -->
+    <div class="shrink-0 px-2.5 pt-1 pb-2.5">
       <form class="relative" @submit="handleSubmit" @paste.stop="emit('paste', $event)">
-        <InputGroup :disabled="inputDisabled">
+        <InputGroup
+          :disabled="disabled"
+          :ui="{ root: 'shadow-[0_1px_2px_rgb(0_0_0/0.08),0_4px_14px_rgb(0_0_0/0.12)]' }"
+        >
           <template v-if="$slots.attachment" #attachment><slot name="attachment" /></template>
 
-          <textarea
-            ref="textarea"
-            v-model="input"
-            data-test-id="chat-input"
-            :placeholder="ai.describeChange"
-            :disabled="inputDisabled"
-            rows="2"
-            :aria-label="ai.describeChange"
-            class="block min-h-12 w-full resize-none overflow-y-auto bg-transparent px-3 pt-2.5 pb-1 text-xs leading-relaxed text-surface outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-60"
-            @keydown="handleInputKeydown"
-            @copy.stop
-            @cut.stop
-          />
+          <div ref="host" class="min-w-0" @copy.stop @cut.stop />
 
           <template #leading><slot name="leading" /></template>
 
@@ -95,7 +130,7 @@ defineExpose({ restoreDraft })
               <icon-lucide-settings class="size-3.5" />
             </IconButton>
             <IconButton
-              v-if="isStreaming"
+              v-if="showStop"
               :label="
                 stopRetryAvailable ? 'Force stop' : stopping ? 'Stopping…' : ai.stopGenerating
               "
@@ -120,7 +155,7 @@ defineExpose({ restoreDraft })
               type="submit"
               data-test-id="chat-send-button"
               class="bg-accent text-on-accent hover:bg-accent/90 hover:text-on-accent"
-              :disabled="inputDisabled || (!input.trim() && !allowEmpty)"
+              :disabled="disabled || (!text.trim() && !allowEmpty)"
             >
               <icon-lucide-send class="size-3.5" />
             </IconButton>

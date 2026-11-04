@@ -13,8 +13,8 @@ import {
   EFFECT_PICK_CATALOG,
   createEffectPickModuleFrameOverrides
 } from '#core/plugins/effect-pick'
-import { fontManager } from '#core/text/fonts'
-import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements'
+import { fontManager } from '#core/text/font/manager'
+import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
 
 const EXPANSION_VERSION = '0.7.0'
@@ -100,7 +100,7 @@ describe('EffectPick static canvas content', () => {
       repoPath('packages/core/assets/Inter-SemiBold.ttf')
     ).arrayBuffer()
     fontManager.attachProvider(ck, provider)
-    fontManager.markLoaded('Inter', 'SemiBold', semibold)
+    await fontManager.markLoaded('Inter', 'SemiBold', semibold)
     renderer.fontProvider = provider
     renderer.fontsLoaded = true
     const canvas = surface.getCanvas()
@@ -272,8 +272,8 @@ describe('EffectPick static canvas content', () => {
     ).arrayBuffer()
     const previousFallbacks = [...fontManager.getCJKFallbackFamilies()]
     fontManager.attachProvider(ck, provider)
-    fontManager.markLoaded('Inter', 'SemiBold', inter)
-    fontManager.markLoaded('Noto Sans SC', 'Regular', noto)
+    await fontManager.markLoaded('Inter', 'SemiBold', inter)
+    await fontManager.markLoaded('Noto Sans SC', 'Regular', noto)
     fontManager.setCJKFallbackFamily('Noto Sans SC')
     renderer.fontProvider = provider
     renderer.fontsLoaded = true
@@ -322,7 +322,7 @@ describe('EffectPick static canvas content', () => {
           inspectPixels(pixels, 256, node.width, node.height).painted,
           entry.id
         ).toBeGreaterThan(0)
-        expect(renderer.pendingFontNodes.size, entry.id).toBe(0)
+        expect(renderer.textFonts.pending.size, entry.id).toBe(0)
         expect(draw.mock.calls.length, entry.id).toBeGreaterThan(previousDraws)
         expect([...graph.getAllNodes()]).toEqual(before)
         graph.updateNode(node.id, {

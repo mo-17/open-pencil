@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { pixelLength } from '@open-pencil/scene-graph/text'
+
 /** Authored fixtures use generated images and existing, separately licensed font fixtures. */
 export async function setupContentScenario(
   page: Page,
@@ -78,7 +80,7 @@ export async function setupContentScenario(
           fontFamily: 'Inter',
           fontSize: 20,
           textAutoResize: 'NONE',
-          letterSpacing: index % 3,
+          letterSpacing: pixelLength(index % 3),
           styleRuns: [
             {
               start: mixed ? 13 : 0,

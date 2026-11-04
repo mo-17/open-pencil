@@ -7,7 +7,7 @@ import {
   verifyBackendBackfillExecutionReceiptChainV2,
   type BackendBackfillExecutionReceiptV2
 } from '@open-pencil/lowcode/backend'
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- Receipt-zero provenance, canonical Receipt material, and fail-closed cross-binding stay in one audit boundary. */
+/* oxlint-disable max-lines, complexity -- Receipt-zero provenance, canonical Receipt material, and fail-closed cross-binding stay in one audit boundary. */
 
 import {
   trustedSupabaseBackfillDatabaseCASLedgerInstallAppliedContextV1,

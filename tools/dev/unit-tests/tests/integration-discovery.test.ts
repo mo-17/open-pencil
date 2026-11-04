@@ -11,7 +11,8 @@ test('all committed app, integration and package contract suites are assigned ex
     'tests/app/**/*.test.ts',
     'tests/integration/**/*.test.ts',
     'tests/engine/**/*.test.ts',
-    'packages/*/tests/**/*.test.ts'
+    'packages/*/tests/**/*.test.ts',
+    'packages/*/tests/**/*.test.tsx'
   ]) {
     for await (const path of new Bun.Glob(pattern).scan({ cwd: root })) {
       if (

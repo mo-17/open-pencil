@@ -727,7 +727,7 @@ export function createHostDurableMutationDispatchKernelV1(
     settledAt: string
   ): Promise<BackendHostReleaseDispatchJournalRecord | null> {
     const before = await rereadClaim(trusted)
-    let returned: BackendHostReleaseDispatchJournalRecord | null = null
+    let returned: BackendHostReleaseDispatchJournalRecord | null
     try {
       returned = await settleBackendReleaseDispatch(journal, {
         singleFlightKey: trusted.binding.singleFlightKey,

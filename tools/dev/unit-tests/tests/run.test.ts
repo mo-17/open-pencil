@@ -91,11 +91,12 @@ describe('unit test runner execution', () => {
       [
         '/test/bun',
         'test',
+        '--pass-with-no-tests',
         resolve(REPO_ROOT, 'compiler-a.test.ts'),
         resolve(REPO_ROOT, 'compiler-b.test.ts')
       ],
-      ['/test/bun', 'test', resolve(REPO_ROOT, 'browser.test.ts')],
-      ['/test/bun', 'test', resolve(REPO_ROOT, 'motion.test.ts')]
+      ['/test/bun', 'test', '--pass-with-no-tests', resolve(REPO_ROOT, 'browser.test.ts')],
+      ['/test/bun', 'test', '--pass-with-no-tests', resolve(REPO_ROOT, 'motion.test.ts')]
     ])
   })
 

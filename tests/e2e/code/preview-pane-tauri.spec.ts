@@ -248,9 +248,9 @@ async function installTauriPreviewMock(page: Page, options?: { autoUpdateAck?: b
           if (typeof args?.buffer === 'string') {
             tauriWindow.__OP_PREVIEW_STDIN__?.push(args.buffer)
             if (args.pid === 3 && codePenEventChannelId !== null) {
-              const { parseCodePenSidecarRequest } =
-                await import('/packages/codepen-sidecar/src/protocol.ts')
-              const request = parseCodePenSidecarRequest(args.buffer)
+              const { parseCodePenMockRequest } =
+                await import('/tests/helpers/tauri/codepen-request.ts')
+              const request = parseCodePenMockRequest(args.buffer)
 
               const callbackId = codePenEventChannelId
               window.setTimeout(() => {

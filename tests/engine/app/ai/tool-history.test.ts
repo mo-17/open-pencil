@@ -7,7 +7,7 @@ import { createEditorStore } from '@/app/editor/session'
 type ExecutableTool = {
   execute(
     args: Record<string, unknown>,
-    execution?: { abortSignal?: AbortSignal }
+    execution?: { abortSignal?: AbortSignal; toolCallId?: string }
   ): Promise<unknown>
 }
 
@@ -33,7 +33,7 @@ async function switchPageWithPresentation(
 ): Promise<void> {
   const stop = store.onPreparationEvent('preparation:updated', (preparation) => {
     if (preparation.phase === 'preparing-render') {
-      store.preparationController.acknowledgePresentation(store.state.sceneVersion)
+      store.preparationController.acknowledgePresentation(store.state)
     }
   })
   try {
@@ -76,36 +76,29 @@ describe('AI tool history', () => {
     expect(store.graph.getNode(store.state.currentPageId)?.childIds).toHaveLength(1)
   })
 
-  test('coalesces all mutating tools in one model turn into one page snapshot entry', async () => {
+  test('records separate reply calls as individually undoable changes', async () => {
     const store = createEditorStore()
     store.aiFlashDone = () => undefined
-    const snapshotPage = store.snapshotPage
-    let snapshotCount = 0
-    store.snapshotPage = () => {
-      snapshotCount++
-      return snapshotPage()
-    }
     resetRunSteps(store)
-    const tools = createAITools(store)
-    const render = executable(tools, 'render')
-
-    await render.execute({
-      jsx: '<Rectangle name="First AI shape" x={0} y={0} w={100} h={80} />'
-    })
-    await render.execute({
-      jsx: '<Rectangle name="Second AI shape" x={120} y={0} w={100} h={80} />'
-    })
-
-    const page = store.graph.getNode(store.state.currentPageId)
-    expect(page?.childIds).toHaveLength(2)
+    const render = executable(createAITools(store), 'render')
+    await render.execute(
+      { jsx: '<Rectangle name="First AI shape" w={100} h={80} />' },
+      { toolCallId: 'first' }
+    )
+    await render.execute(
+      { jsx: '<Rectangle name="Second AI shape" x={120} w={100} h={80} />' },
+      { toolCallId: 'second' }
+    )
+    const pageId = store.state.currentPageId
+    expect(store.graph.getChildren(pageId)).toHaveLength(2)
     expect(store.undo.undoLabel).toBe('AI: render')
-    expect(snapshotCount).toBe(3)
-
     store.undo.undo()
-    expect(store.graph.getNode(store.state.currentPageId)?.childIds).toEqual([])
-
+    expect(store.graph.getChildren(pageId).map((node) => node.name)).toEqual(['First AI shape'])
+    store.undo.undo()
+    expect(store.graph.getChildren(pageId)).toEqual([])
     store.undo.redo()
-    expect(store.graph.getNode(store.state.currentPageId)?.childIds).toHaveLength(2)
+    store.undo.redo()
+    expect(store.graph.getChildren(pageId)).toHaveLength(2)
   })
 
   test('undo restores the AI transaction page after switching pages', async () => {
@@ -147,7 +140,7 @@ describe('AI tool history', () => {
     expect(names).not.toContain('Second AI')
   })
 
-  test('does not capture a concurrent manual edit in a successful AI undo entry', async () => {
+  test('keeps a manual edit after a completed eval in its own undo entry', async () => {
     const store = createEditorStore()
     store.aiFlashDone = () => undefined
     resetRunSteps(store)
@@ -166,6 +159,9 @@ describe('AI tool history', () => {
     }, 0)
 
     await update.execute({ code: `figma.getNodeById('${target.id}').name = 'After'` })
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0)
+    })
 
     expect(store.graph.getNode(target.id)?.name).toBe('After')
     expect(store.graph.getNode(manualNodeId)?.name).toBe('Manual during AI')
@@ -175,7 +171,7 @@ describe('AI tool history', () => {
     expect(store.graph.getNode(target.id)?.name).toBe('After')
   })
 
-  test('does not roll back concurrent manual history when AI postprocessing is cancelled', async () => {
+  test('a late cancellation preserves a completed eval and the next manual edit', async () => {
     const store = createEditorStore()
     store.aiFlashDone = () => undefined
     resetRunSteps(store)
@@ -202,8 +198,11 @@ describe('AI tool history', () => {
       )
       .catch((reason: Error) => reason)
 
-    expect(error).toBeInstanceOf(Error)
-    expect((error as Error).name).toBe('AbortError')
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0)
+    })
+    expect(error).toBe('After')
+    expect(controller.signal.aborted).toBe(true)
     expect(store.graph.getNode(target.id)?.name).toBe('After')
     expect(store.graph.getNode(manualNodeId)?.name).toBe('Manual during cancel')
     expect(store.undo.undoLabel).toBe('Manual during cancel')
@@ -237,7 +236,7 @@ describe('AI tool history', () => {
     expect(store.graph.getNode(target.id)?.name).toBe('Before')
   })
 
-  test('cancels a large render without leaving partial nodes or undo history', async () => {
+  test('cancels generated nodes and keeps a concurrent manual edit undoable', async () => {
     const store = createEditorStore()
     store.aiFlashDone = () => undefined
     resetRunSteps(store)
@@ -266,7 +265,12 @@ describe('AI tool history', () => {
     expect((error as Error).name).toBe('AbortError')
     expect(store.graph.getNode(store.state.currentPageId)?.childIds).toEqual([manualNodeId])
     expect(store.graph.getNode(manualNodeId)?.name).toBe('Manual during AI')
-    expect(store.undo.canUndo).toBe(false)
+    store.undo.undo()
+    expect(store.graph.getChildren(store.state.currentPageId)).toEqual([])
+    store.undo.redo()
+    expect(store.graph.getChildren(store.state.currentPageId).map((node) => node.name)).toEqual([
+      'Manual during AI'
+    ])
   })
 
   test('undo and redo restore document-level lowcode metadata', async () => {

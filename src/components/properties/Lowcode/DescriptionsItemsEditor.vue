@@ -46,8 +46,8 @@ function rendered(event: Event): number {
     role="group"
     :aria-label="p.lowcodeModuleDescriptionsItems"
   >
-    <p class="text-[10px] leading-relaxed text-muted">{{ p.lowcodeDescriptionsEditorHint }}</p>
-    <span class="text-right text-[9px] text-muted">{{ rows.length }}/24</span>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ p.lowcodeDescriptionsEditorHint }}</p>
+    <span class="text-right text-[0.5625rem] text-muted">{{ rows.length }}/24</span>
     <div class="flex max-h-[28rem] flex-col gap-2 overflow-y-auto">
       <div
         v-for="(row, index) in renderedRows"
@@ -56,7 +56,7 @@ function rendered(event: Event): number {
         class="flex flex-col gap-1 rounded border border-border bg-input p-2"
       >
         <div class="flex items-center justify-between gap-2">
-          <label class="text-[10px] text-muted"
+          <label class="text-[0.625rem] text-muted"
             >{{ index + 1 }} · {{ p.lowcodeModuleDescriptionsItemLabel }}</label
           >
           <AppButton
@@ -75,7 +75,7 @@ function rendered(event: Event): number {
           @focus="begin(row.id, rendered($event))"
           @update:model-value="input(row.id, 'label', $event, row.generation)"
         />
-        <label class="text-[10px] text-muted">{{ p.lowcodeModuleDescriptionsItemValue }}</label>
+        <label class="text-[0.625rem] text-muted">{{ p.lowcodeModuleDescriptionsItemValue }}</label>
         <textarea
           :value="row.value"
           :aria-label="p.lowcodeModuleDescriptionsItemValue"
@@ -97,7 +97,7 @@ function rendered(event: Event): number {
       >{{ p.lowcodeDescriptionsAdd }}</AppButton
     >
     <AppAlert v-if="invalid" tone="warning" :heading="p.lowcodeDescriptionsInvalid" />
-    <p v-if="dirty" role="status" class="text-[10px] text-muted">
+    <p v-if="dirty" role="status" class="text-[0.625rem] text-muted">
       {{ p.lowcodeDescriptionsPending }}
     </p>
     <div class="flex gap-2">

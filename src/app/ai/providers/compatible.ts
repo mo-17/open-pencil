@@ -1,8 +1,10 @@
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { createOpenAI } from '@ai-sdk/openai'
+import { wrapLanguageModel } from 'ai'
 
 import { IS_TAURI } from '@open-pencil/core/constants'
 
+import { toolImagesInUserMessage } from '@/app/ai/providers/tool-images'
 import type {
   ModelConfig,
   ModelProviderAdapter,
@@ -20,10 +22,12 @@ type OpenAICompatibleOptions = {
   baseURL?: CompatibleEndpoint
   mode?: 'default' | 'chat' | 'configurable'
   openAIResponsesTools?: boolean
+  webpImages?: boolean
 }
 
 type AnthropicCompatibleOptions = {
   baseURL?: CompatibleEndpoint
+  webpImages?: boolean
 }
 
 function resolveEndpoint(endpoint: CompatibleEndpoint | undefined, config: ModelConfig) {
@@ -79,6 +83,8 @@ export function createOpenAICompatibleAdapter(
         fetch: runtime.fetch
       })
       const modelID = config.customModelID.trim() || config.modelID
+      const chat = () =>
+        wrapLanguageModel({ model: provider.chat(modelID), middleware: toolImagesInUserMessage })
       if (options.openAIResponsesTools) {
         const providerTools: ProviderModelRuntime['providerTools'] = policy?.codeExecution?.enabled
           ? { code_interpreter: provider.tools.codeInterpreter() }
@@ -89,16 +95,15 @@ export function createOpenAICompatibleAdapter(
           providerTools
         )
       }
-      if (options.mode === 'chat') return compatibleRuntime(provider.chat(modelID))
+      if (options.mode === 'chat') return compatibleRuntime(chat())
       if (options.mode === 'configurable') {
         return compatibleRuntime(
-          config.customAPIType === 'responses'
-            ? provider.responses(modelID)
-            : provider.chat(modelID)
+          config.customAPIType === 'responses' ? provider.responses(modelID) : chat()
         )
       }
       return compatibleRuntime(provider(modelID))
-    }
+    },
+    webpImages: options.webpImages
   }
 }
 
@@ -114,6 +119,7 @@ export function createAnthropicCompatibleAdapter(
         headers: IS_TAURI ? undefined : BROWSER_ACCESS_HEADERS
       })
       return compatibleRuntime(provider(config.customModelID.trim() || config.modelID))
-    }
+    },
+    webpImages: options.webpImages
   }
 }

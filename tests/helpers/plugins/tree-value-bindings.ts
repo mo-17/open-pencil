@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { CanvasHelper } from '#tests/helpers/canvas'
+
 import { readNodeModule, readSelectedModule } from './module'
 
 export type TreePresentation = 'tree' | 'select'
@@ -101,30 +103,5 @@ export async function selectPlainFrame(page: Page) {
 
 /** Disabled text intentionally changes color, so settlement cannot poll normal glyph colors. */
 export async function waitForTreeControlPaint(page: Page) {
-  await page.waitForFunction(
-    () => {
-      const initializedEditorBridge = window.openPencil
-      if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
-
-      const editor = initializedEditorBridge.getStore(),
-        renderers = editor.canvasRenderers.filter(
-          (renderer) =>
-            renderer.tracksSceneSettlement && renderer.pageId === editor.state.currentPageId
-        )
-      return (
-        renderers.length > 0 &&
-        renderers.every(
-          (renderer) =>
-            renderer.sceneBacking?.sceneVersion === editor.state.sceneVersion &&
-            renderer.sceneBacking.fontGeneration === renderer.fontGeneration &&
-            !renderer.sceneBackingBuild &&
-            !renderer.sceneBackingNeedsCrispRender &&
-            (!renderer.tiledSceneEnabled ||
-              (renderer.tiledSceneCovered && !renderer.tiledScenePending))
-        )
-      )
-    },
-    undefined,
-    { timeout: 15000 }
-  )
+  await new CanvasHelper(page).waitForRender()
 }

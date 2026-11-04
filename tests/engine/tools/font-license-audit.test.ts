@@ -81,10 +81,10 @@ describe('bundled font license manifest', () => {
 describe('audit_font_licenses', () => {
   test('passes an exact loaded bundled font digest with OFL obligations', async () => {
     const { graph, figma } = setupToolTest()
-    const bytes = await fontManager.fetchBundledFont('/Inter-Regular.ttf')
+    const bytes = await fontManager.fetchBundledFont('/InterVariable.ttf')
     expect(bytes).toBeTruthy()
     if (!bytes) return
-    fontManager.markLoaded('Inter', 'Regular', bytes)
+    await fontManager.markLoaded('Inter', 'Regular', bytes)
     const node = graph.createNode('TEXT', figma.currentPageId, {
       name: 'Licensed text',
       text: 'Verified',
@@ -121,11 +121,11 @@ describe('audit_font_licenses', () => {
 
   test('keeps self-reported OFL and unloaded style-run fonts in manual review', async () => {
     const { graph, figma } = setupToolTest()
-    const bytes = await fontManager.fetchBundledFont('/Inter-Regular.ttf')
+    const bytes = await fontManager.fetchBundledFont('/InterVariable.ttf')
     expect(bytes).toBeTruthy()
     if (!bytes) return
     const renamedFamily = 'OpenPencil Self Reported OFL'
-    fontManager.markLoaded(renamedFamily, 'Regular', bytes)
+    await fontManager.markLoaded(renamedFamily, 'Regular', bytes)
     const missingFamily = 'OpenPencil Unknown Range Font'
     const node = graph.createNode('TEXT', figma.currentPageId, {
       name: 'Mixed license evidence',

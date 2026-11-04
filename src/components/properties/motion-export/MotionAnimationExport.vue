@@ -56,13 +56,13 @@ const progressLabel = computed(() => {
 <template>
   <div class="mt-2 flex flex-col gap-1.5 border-t border-border pt-2" data-test-id="motion-export">
     <div class="flex items-center justify-between gap-2">
-      <span class="text-[11px] font-medium text-surface">{{ panels.motionExportTitle }}</span>
-      <span class="text-[10px] text-muted">{{
+      <span class="text-[0.6875rem] font-medium text-surface">{{ panels.motionExportTitle }}</span>
+      <span class="text-[0.625rem] text-muted">{{
         panels.motionExportAnimatedCount({ count: motionExport.exportTargetCount.value })
       }}</span>
     </div>
 
-    <p v-if="!motionExport.hasExportSource.value" class="text-[10px] text-muted">
+    <p v-if="!motionExport.hasExportSource.value" class="text-[0.625rem] text-muted">
       {{ panels.motionExportEmptyHint }}
     </p>
 
@@ -95,25 +95,25 @@ const progressLabel = computed(() => {
     />
 
     <div class="grid grid-cols-2 gap-1.5">
-      <label class="flex flex-col gap-0.5 text-[10px] text-muted">
+      <label class="flex flex-col gap-0.5 text-[0.625rem] text-muted">
         {{ panels.motionExportFps }}
         <input
           v-model.number="motionExport.fps.value"
           type="number"
           min="1"
           :max="motionExport.format.value === 'gif' ? 100 : 120"
-          class="h-7 rounded border border-border bg-input px-2 text-[11px] text-surface"
+          class="h-7 rounded border border-border bg-input px-2 text-[0.6875rem] text-surface"
           data-test-id="motion-export-fps"
         />
       </label>
-      <label class="flex flex-col gap-0.5 text-[10px] text-muted">
+      <label class="flex flex-col gap-0.5 text-[0.625rem] text-muted">
         {{ panels.motionExportLoops }}
         <input
           v-model.number="motionExport.loops.value"
           type="number"
           min="1"
           max="100"
-          class="h-7 rounded border border-border bg-input px-2 text-[11px] text-surface"
+          class="h-7 rounded border border-border bg-input px-2 text-[0.6875rem] text-surface"
           data-test-id="motion-export-loops"
         />
       </label>
@@ -129,12 +129,12 @@ const progressLabel = computed(() => {
 
     <p
       v-if="motionExport.capabilityLoading.value"
-      class="text-[10px] text-muted"
+      class="text-[0.625rem] text-muted"
       data-test-id="motion-export-capability"
     >
       {{ panels.motionExportDetectingCapability }}
     </p>
-    <p v-else class="text-[10px] text-muted" data-test-id="motion-export-capability">
+    <p v-else class="text-[0.625rem] text-muted" data-test-id="motion-export-capability">
       {{ motionExport.activeCapability.value?.reason }}
       <span v-if="motionExport.activeCapability.value?.alpha === 'opaque-only'">
         · {{ panels.motionExportOpaqueOnly }}
@@ -146,14 +146,14 @@ const progressLabel = computed(() => {
 
     <div v-if="motionExport.exporting.value" class="flex items-center gap-2">
       <span
-        class="min-w-0 flex-1 truncate text-[10px] text-muted"
+        class="min-w-0 flex-1 truncate text-[0.625rem] text-muted"
         data-test-id="motion-export-progress"
       >
         {{ progressLabel }}
       </span>
       <button
         type="button"
-        class="rounded border border-border px-2 py-1 text-[10px] text-surface hover:bg-hover"
+        class="rounded border border-border px-2 py-1 text-[0.625rem] text-surface hover:bg-hover"
         data-test-id="motion-export-cancel"
         @click="motionExport.cancel"
       >
@@ -163,14 +163,14 @@ const progressLabel = computed(() => {
 
     <p
       v-if="motionExport.error.value"
-      class="text-[10px] text-error"
+      class="text-[0.625rem] text-error"
       data-test-id="motion-export-error"
     >
       {{ motionExport.error.value }}
     </p>
     <p
       v-else-if="motionExport.saved.value"
-      class="text-[10px] text-success"
+      class="text-[0.625rem] text-success"
       data-test-id="motion-export-saved"
     >
       {{ panels.motionExportSaved }}

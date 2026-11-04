@@ -24,6 +24,7 @@ import IconMousePointerSquare from '~icons/lucide/mouse-pointer-square'
 import IconPalette from '~icons/lucide/palette'
 import IconPenTool from '~icons/lucide/pen-tool'
 import IconPencil from '~icons/lucide/pencil'
+import IconPipette from '~icons/lucide/pipette'
 import IconRows from '~icons/lucide/rows-3'
 import IconShapes from '~icons/lucide/shapes'
 import IconSmile from '~icons/lucide/smile'
@@ -79,7 +80,8 @@ export const toolIcons: Record<Tool, Component> = {
   DATEPICKER: IconCalendar,
   SWITCH: IconToggleLeft,
   MAP: IconMap,
-  COMMENT: IconMessageCircle
+  COMMENT: IconMessageCircle,
+  EYEDROPPER: IconPipette
 }
 
 export const NODE_ICONS: Partial<Record<string, Component>> = {

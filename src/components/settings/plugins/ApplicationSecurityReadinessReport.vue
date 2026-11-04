@@ -136,7 +136,7 @@ function statusTone(
 <template>
   <section
     v-if="report"
-    class="rounded border border-border bg-panel-field px-2.5 py-2 text-[10px]"
+    class="rounded border border-border bg-panel-field px-2.5 py-2 text-[0.625rem]"
     data-test-id="application-security-readiness-report"
     aria-live="polite"
   >

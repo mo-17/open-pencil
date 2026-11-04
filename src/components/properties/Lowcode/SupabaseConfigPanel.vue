@@ -202,12 +202,12 @@ async function testConnection(): Promise<void> {
     <p
       v-if="conflictBanner"
       data-test-id="lowcode-supabase-config-conflict"
-      class="mb-1.5 text-[10px] text-warning"
+      class="mb-1.5 text-[0.625rem] text-warning"
     >
       {{ conflictBanner }}
     </p>
     <div class="mb-1.5 flex items-center justify-between">
-      <label class="text-[11px] text-muted">{{ panels.lowcodeSupabaseConfig }}</label>
+      <label class="text-[0.6875rem] text-muted">{{ panels.lowcodeSupabaseConfig }}</label>
       <span
         v-if="testStatus !== 'idle'"
         data-test-id="lowcode-supabase-status-dot"
@@ -257,7 +257,7 @@ async function testConnection(): Promise<void> {
         type="button"
         data-test-id="lowcode-supabase-test"
         :disabled="testStatus === 'pending' || secretKeyDetected"
-        class="rounded border border-border px-2 py-1 text-[11px] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
+        class="rounded border border-border px-2 py-1 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-50"
         @click="testConnection"
       >
         {{ testStatus === 'pending' ? panels.lowcodeSupabaseTesting : panels.lowcodeSupabaseTest }}
@@ -267,29 +267,29 @@ async function testConnection(): Promise<void> {
     <p
       v-if="secretKeyDetected"
       data-test-id="lowcode-supabase-service-role-error"
-      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
     >
       {{ panels.lowcodeSupabaseServiceRoleReject }}
     </p>
     <p
       v-else-if="testStatus === 'error'"
       data-test-id="lowcode-supabase-test-error"
-      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+      class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
     >
       {{ testError }}
     </p>
     <p
       v-else-if="testStatus === 'ok'"
       data-test-id="lowcode-supabase-test-ok"
-      class="mt-1 text-[10px] text-success"
+      class="mt-1 text-[0.625rem] text-success"
     >
       {{ panels.lowcodeSupabaseTestOk }}
     </p>
 
-    <p data-test-id="lowcode-supabase-rls-note" class="mt-1.5 text-[10px] text-muted">
+    <p data-test-id="lowcode-supabase-rls-note" class="mt-1.5 text-[0.625rem] text-muted">
       {{ panels.lowcodeSupabaseRlsNote }}
     </p>
-    <p data-test-id="lowcode-supabase-current-user-note" class="mt-1 text-[10px] text-muted">
+    <p data-test-id="lowcode-supabase-current-user-note" class="mt-1 text-[0.625rem] text-muted">
       {{ panels.lowcodeSupabaseCurrentUserNote }}
     </p>
 
@@ -300,7 +300,7 @@ async function testConnection(): Promise<void> {
       data-test-id="lowcode-supabase-rls-advisor"
       class="mt-2 border-t border-border pt-2"
     >
-      <label class="text-[11px] text-muted">{{ panels.lowcodeSupabaseRlsHeading }}</label>
+      <label class="text-[0.6875rem] text-muted">{{ panels.lowcodeSupabaseRlsHeading }}</label>
       <div
         v-for="req in rlsRequirements"
         :key="requirementKey(req)"
@@ -312,24 +312,24 @@ async function testConnection(): Promise<void> {
           <span
             v-for="cmd in req.commands"
             :key="cmd"
-            class="rounded bg-hover px-1 text-[9px] uppercase text-muted"
+            class="rounded bg-hover px-1 text-[0.5625rem] uppercase text-muted"
             >{{ cmd }}</span
           >
         </div>
         <p
           v-if="req.needsWriteWarning"
-          class="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[10px] text-warning"
+          class="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[0.625rem] text-warning"
         >
           {{ panels.lowcodeSupabaseRlsWriteWarning }}
         </p>
         <pre
           data-test-id="lowcode-supabase-rls-sql"
-          class="overflow-x-auto rounded border border-border bg-input px-2 py-1 font-mono text-[10px] text-surface"
+          class="overflow-x-auto rounded border border-border bg-input px-2 py-1 font-mono text-[0.625rem] text-surface"
           >{{ buildRlsPolicySql(req) }}</pre>
         <button
           type="button"
           data-test-id="lowcode-supabase-rls-copy"
-          class="self-start rounded border border-border px-2 py-0.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+          class="self-start rounded border border-border px-2 py-0.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
           @click="copyRlsSql(req)"
         >
           {{

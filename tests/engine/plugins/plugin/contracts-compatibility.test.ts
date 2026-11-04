@@ -71,8 +71,8 @@ describe('core plugin-contract compatibility exports', () => {
 
   test('keeps representative trust classes and validators identical', () => {
     for (const key of REPRESENTATIVE_RUNTIME_EXPORTS) {
-      expect(CorePlugins[key]).toBe(PluginContracts[key])
-      expect(CoreRoot[key]).toBe(PluginContracts[key])
+      expect(Reflect.get(CorePlugins, key)).toBe(Reflect.get(PluginContracts, key))
+      expect(Reflect.get(CoreRoot, key)).toBe(Reflect.get(PluginContracts, key))
     }
   })
 

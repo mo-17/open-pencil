@@ -1,35 +1,41 @@
+import { groupBy } from 'es-toolkit'
+import { filename } from 'pathe/utils'
+
+import { isDrawIOExportFileName } from '@open-pencil/drawio'
 import {
   buildPenGraph,
   isDataURL,
   parsePenDocument,
   penAssets,
+  type PenIconRequest,
   type PenIconSource,
   serializePenFile
 } from '@open-pencil/pen'
-import type { SceneGraph } from '@open-pencil/scene-graph'
+import { type DocumentKind, type SceneGraph } from '@open-pencil/scene-graph'
 
-import { drawIcon, type IconData, iconify, type IconProvider } from '#core/icons'
+import { defaultIcons, drawIcon, type IconData, type IconProvider } from '#core/icons'
 import { layoutAuthoredNodes } from '#core/layout'
+import { prepareGraphFonts } from '#core/text/prepare'
 
+import type { DrawIOExportTarget } from './formats/drawio/export'
 import { exportFigFileWithOptions, readFigSource } from './formats/fig'
 import { sceneNodeToJSX, selectionToJSX } from './formats/jsx'
 import { readPenDocument } from './formats/pen/read'
 import type { PPTXExportOptions } from './formats/pptx'
 import { headlessRenderNodes, type RasterExportFormat, renderNodesToImage } from './formats/raster'
-import { renderNodesToSVG } from './formats/svg'
 import { extractExportGraph, findPageId } from './subgraph'
-import type {
-  ExportRequest,
-  ExportResult,
-  FigWriteOptions,
-  HTMLExportOptions,
-  IOContext,
-  IOFormatAdapter,
-  IOFormatExportOptions,
-  IOFormatSupport,
-  RasterExportOptions,
-  ReadDocumentInput,
-  SVGExportOptions
+import {
+  type ExportRequest,
+  type ExportResult,
+  type FigWriteOptions,
+  type HTMLExportOptions,
+  type IOContext,
+  type IOFormatAdapter,
+  type IOFormatExportOptions,
+  type IOFormatSupport,
+  type RasterExportOptions,
+  type ReadDocumentInput,
+  type SVGExportOptions
 } from './types'
 
 /** Formats that export a document, page, selection, or single node alike. */
@@ -166,12 +172,18 @@ function rasterFormat<F extends RasterExportFormat>(format: F): IOFormatAdapter<
   }
 }
 
+/** The file a document saves as: Figma's `.fig` for a design, FigJam's `.jam` for a board. */
+export const DOCUMENT_EXTENSIONS: Readonly<Record<DocumentKind, 'fig' | 'jam'>> = {
+  design: 'fig',
+  board: 'jam'
+}
+
 export const figFormat: IOFormatAdapter<'fig'> = {
   id: 'fig',
   label: 'OpenPencil Document',
   role: 'native-document',
   category: 'document',
-  extensions: ['fig'],
+  extensions: ['fig', 'jam'],
   mimeTypes: ['application/octet-stream'],
   support: {
     readDocument: true,
@@ -183,7 +195,8 @@ export const figFormat: IOFormatAdapter<'fig'> = {
   },
   exportOptions: FIXED_SIZE_EXPORT,
   matchesFile(fileName) {
-    return lowerExt(fileName) === 'fig'
+    const ext = lowerExt(fileName)
+    return ext === 'fig' || ext === 'jam'
   },
   async readDocument(input, _context, options) {
     const graph = await readFigSource(
@@ -234,9 +247,10 @@ async function writeFig(
     renderer: context?.renderer,
     thumbnailPageId: pageId,
     renderThumbnail: options?.renderThumbnail ?? false,
-    documentName: options?.documentName ?? fileName?.replace(/\.fig$/i, '')
+    documentName: options?.documentName ?? (fileName && filename(fileName))
   })
-  return { format: 'fig', mimeType: 'application/octet-stream', extension: 'fig', data }
+  const extension = DOCUMENT_EXTENSIONS[graph.documentKind]
+  return { format: 'fig', mimeType: 'application/octet-stream', extension, data }
 }
 
 /** The size icons are fetched at; each is scaled to the box it is drawn in. */
@@ -271,17 +285,32 @@ async function loadPenImages(
 }
 
 /** Icons from `provider`; a document whose icons cannot be fetched opens with empty icons. */
+/** A request's options as a key, so requests drawn the same way share a fetch. */
+const optionsKey = (options: Record<string, number> | undefined) => JSON.stringify(options ?? null)
+
+/**
+ * Icons from `provider`, fetched once for each way they are drawn; a document whose icons cannot
+ * be fetched opens with empty icons.
+ */
 async function loadPenIcons(
-  names: readonly string[],
+  requests: readonly PenIconRequest[],
   provider: IconProvider
 ): Promise<PenIconSource> {
-  const glyphs: Map<string, IconData> =
-    names.length > 0
-      ? await provider.icons(names, PEN_ICON_SIZE).catch(() => new Map<string, IconData>())
-      : new Map()
+  const glyphs = new Map<string, IconData>()
+  const byOptions = groupBy(requests, (request) => optionsKey(request.options))
+  await Promise.all(
+    Object.values(byOptions).map(async (group) => {
+      const names = group.map((request) => request.name)
+      const found = await provider
+        .icons(names, PEN_ICON_SIZE, group[0]?.options)
+        .catch(() => new Map<string, IconData>())
+      for (const [name, icon] of found)
+        glyphs.set(`${name}\0${optionsKey(group[0]?.options)}`, icon)
+    })
+  )
   return {
-    draw(graph, frameId, name, size, color) {
-      const icon = glyphs.get(name)
+    draw(graph, frameId, name, size, color, options) {
+      const icon = glyphs.get(`${name}\0${optionsKey(options)}`)
       if (!icon) return false
       drawIcon(graph, frameId, icon, size, color)
       return true
@@ -300,6 +329,7 @@ export const penFormat: IOFormatAdapter<'pen'> = {
     readDocument: true,
     writeDocument: true
   },
+  laysOutOnRead: true,
   matchesFile(fileName, mimeType) {
     return lowerExt(fileName) === 'pen' || mimeType === 'application/json'
   },
@@ -321,8 +351,13 @@ export const penFormat: IOFormatAdapter<'pen'> = {
       const assets = penAssets(doc)
       const [images, icons] = await Promise.all([
         loadPenImages(assets.images, input),
-        loadPenIcons(assets.icons, context?.icons ?? iconify)
+        loadPenIcons(assets.icons, context?.icons ?? defaultIcons)
       ])
+      const unlaid = buildPenGraph(doc, { images, icons })
+      await prepareGraphFonts(
+        unlaid,
+        unlaid.getPages(true).map((page) => page.id)
+      )
       graph = buildPenGraph(doc, {
         images,
         icons,
@@ -341,6 +376,12 @@ export const penFormat: IOFormatAdapter<'pen'> = {
                 )
       })
     }
+    if (guarded)
+      await prepareGraphFonts(
+        graph,
+        graph.getPages(true).map((page) => page.id),
+        { signal: options.signal }
+      )
     if (guarded && options.deriveLayout !== false) {
       graph.applyDerivedLayoutDuring(() =>
         graph.preserveSourceMetadataDuring(() =>
@@ -364,6 +405,107 @@ export const penFormat: IOFormatAdapter<'pen'> = {
   }
 }
 
+export const drawioFormat: IOFormatAdapter<'drawio'> = {
+  id: 'drawio',
+  label: 'draw.io Diagram',
+  role: 'interchange-document',
+  category: 'document',
+  extensions: ['drawio', 'dio'],
+  mimeTypes: ['application/vnd.jgraph.mxfile'],
+  support: {
+    readDocument: true,
+    writeDocument: true,
+    exportDocument: true,
+    exportPage: true,
+    exportSelection: true,
+    exportNode: true
+  },
+  exportOptions: FIXED_SIZE_EXPORT,
+  laysOutOnRead: true,
+  // A draw.io PNG or SVG export opens as its diagram when its name says it is one.
+  matchesFile(fileName, mimeType) {
+    const ext = lowerExt(fileName)
+    return (
+      ext === 'drawio' ||
+      ext === 'dio' ||
+      isDrawIOExportFileName(fileName) ||
+      mimeType === 'application/vnd.jgraph.mxfile'
+    )
+  },
+  async readDocument(input) {
+    const { readDrawIOBytes } = await import('@open-pencil/drawio')
+    const { drawioToSceneGraph } = await import('./formats/drawio')
+    const file = readDrawIOBytes(input.data)
+    if (!file) throw new Error('This file holds no draw.io diagram')
+    if (file.unreadable.length > 0) {
+      throw new Error(`Could not read the draw.io pages ${file.unreadable.join(', ')}`)
+    }
+    const graph = drawioToSceneGraph(file)
+    await prepareGraphFonts(
+      graph,
+      graph.getPages().map((page) => page.id)
+    )
+    // draw.io stores label text, not the sizes it lays out to.
+    layoutAuthoredNodes(
+      graph,
+      graph.getPages().map((page) => page.id)
+    )
+    return { graph, sourceFormat: 'drawio' }
+  },
+  async writeDocument(graph) {
+    const pageIds = graph.getPages().map((page) => page.id)
+    return writeDrawIO(graph, { pageIds })
+  },
+  // A page or a selection goes as a one-page diagram; the document, every page.
+  async exportContent(request) {
+    if (request.target.scope === 'document') {
+      const pageIds = request.graph.getPages().map((page) => page.id)
+      return writeDrawIO(request.graph, { pageIds })
+    }
+    const target = resolveExportNodes(request)
+    if (!target) throw new Error('Nothing to export')
+    return writeDrawIO(request.graph, target)
+  }
+}
+
+export const mermaidFormat: IOFormatAdapter<'mermaid'> = {
+  id: 'mermaid',
+  label: 'Mermaid Diagram',
+  role: 'interchange-document',
+  category: 'document',
+  extensions: ['mmd', 'mermaid'],
+  mimeTypes: ['text/vnd.mermaid'],
+  support: {
+    readDocument: true
+  },
+  laysOutOnRead: true,
+  matchesFile(fileName, mimeType) {
+    const ext = lowerExt(fileName)
+    return ext === 'mmd' || ext === 'mermaid' || mimeType === 'text/vnd.mermaid'
+  },
+  async readDocument(input) {
+    const { detectMermaidDiagram } = await import('@open-pencil/mermaid')
+    const text = new TextDecoder().decode(input.data)
+    if (!detectMermaidDiagram(text)) throw new Error('This file holds no Mermaid flowchart')
+    // Mermaid stores a diagram's structure, which reading lays out with its text measured.
+    const { mermaidToSceneGraph } = await import('./formats/mermaid')
+    return { graph: await mermaidToSceneGraph(text), sourceFormat: 'mermaid' }
+  }
+}
+
+/** Pages or layers as a draw.io file, loading the writer only when one is saved. */
+async function writeDrawIO(graph: SceneGraph, target: DrawIOExportTarget): Promise<ExportResult> {
+  const { writeDrawIOFile } = await import('@open-pencil/drawio')
+  const { sceneGraphToDrawIO } = await import('./formats/drawio')
+  return {
+    format: 'drawio',
+    mimeType: 'application/vnd.jgraph.mxfile',
+    extension: 'drawio',
+    data: writeDrawIOFile(sceneGraphToDrawIO(graph, target)),
+    encoding: 'utf8'
+  }
+}
+
 export const pngFormat = rasterFormat('PNG')
 export const jpgFormat = rasterFormat('JPG')
 export const webpFormat = rasterFormat('WEBP')
@@ -380,7 +522,13 @@ export const svgFormat: IOFormatAdapter<'svg'> = {
   async exportContent(request, options?: SVGExportOptions) {
     const target = resolveExportNodes(request)
     if (!target) throw new Error('Nothing to export')
-    const data = renderNodesToSVG(request.graph, target.pageId, target.nodeIds, options)
+    const { renderNodesToLaidOutSVG } = await import('./formats/svg/text/layout')
+    const data = await renderNodesToLaidOutSVG(
+      request.graph,
+      target.pageId,
+      target.nodeIds,
+      options
+    )
     if (!data) throw new Error('Nothing to export')
     return {
       format: 'svg',
@@ -404,8 +552,9 @@ export const pdfFormat: IOFormatAdapter<'pdf'> = {
   async exportContent(request) {
     const target = resolveExportNodes(request)
     if (!target) throw new Error('Nothing to export')
-    const { renderNodesToPDF } = await import('./formats/pdf')
-    const data = await renderNodesToPDF(request.graph, target.pageId, target.nodeIds)
+    // Embedded, as Figma embeds every face its PDFs draw.
+    const { exportPDFDocument } = await import('./formats/pdf/document')
+    const data = (await exportPDFDocument(request.graph, [target], { embedFonts: true }))?.data
     if (!data) throw new Error('Nothing to export')
     return {
       format: 'pdf',
@@ -551,6 +700,8 @@ export const tailwindJSXFormat: IOFormatAdapter<'tailwind-jsx'> = {
 export const BUILTIN_IO_FORMATS = [
   figFormat,
   penFormat,
+  drawioFormat,
+  mermaidFormat,
   pngFormat,
   jpgFormat,
   webpFormat,

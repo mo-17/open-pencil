@@ -25,5 +25,7 @@
   "radio": "Optionsfeld",
   "switch": "Schalter",
   "datepicker": "Datumsauswahl",
-  "map": "Karte"
+  "map": "Karte",
+  "eyedropper": "Pipette",
+  "eyedropperSample": "Farbe von der Arbeitsfläche aufnehmen"
 }

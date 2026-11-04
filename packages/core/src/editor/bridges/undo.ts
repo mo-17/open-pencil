@@ -34,7 +34,8 @@ export function createUndoBridge(
     documentSnapshotChanged: undoActions.documentSnapshotChanged,
     snapshotPage: undoActions.snapshotPage,
     restorePageFromSnapshot: undoActions.restorePageFromSnapshot,
-    captureDocumentChange: undoActions.captureDocumentChange,
+    recordEdit: undoActions.recordEdit,
+    recordEditAsync: undoActions.recordEditAsync,
     restoreDocumentChange: undoActions.restoreDocumentChange,
     pushUndoEntry: undoActions.pushUndoEntry,
     pushUndoStep: undoActions.pushUndoStep

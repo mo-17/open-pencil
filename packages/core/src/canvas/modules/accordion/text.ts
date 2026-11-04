@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode, moduleMultilineLabelNode } from '#core/canvas/modules/label'
 import { resolveAccordionModule } from '#core/plugins/accordion'
@@ -14,7 +15,7 @@ export function accordionLabelNode(
     width,
     fontSize,
     fontWeight: heading ? 600 : 400,
-    lineHeight: fontSize * (heading ? 1.4 : 1.6)
+    lineHeight: pixelLength(fontSize * (heading ? 1.4 : 1.6))
   })
 }
 

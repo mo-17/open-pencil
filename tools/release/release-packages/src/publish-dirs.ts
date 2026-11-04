@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, relative } from 'node:path'
 
 import * as v from 'valibot'
@@ -15,6 +15,7 @@ import {
   runCommand
 } from '@open-pencil/package-artifacts-tools'
 
+import { packageLegalFiles, type PublishedLegalFiles } from './legal-files'
 import { NPM_RELEASE_POLICY } from './policy'
 import { validatePackageResourceReferences } from './resource-references'
 
@@ -84,16 +85,21 @@ const TEXT_EXTENSIONS = new Set([
   '.vue'
 ])
 const LICENSE_FILE = 'LICENSE'
+/** The repository's MIT text, for a package under its own license that is MIT in part. */
+const MIT_LICENSE_FILE = 'LICENSE-MIT'
 
 export const PUBLISH_REPOSITORY_URL = 'git+https://github.com/mo-17/open-pencil.git'
 export const PREPARED_PUBLISH_PLAN = 'release-plan.json'
 
 export const PUBLIC_PACKAGE_NAME_MAP = {
   '@open-pencil/scene-graph': '@open-pencil-lowcode/scene-graph',
+  '@open-pencil/oxlint-plugin': '@open-pencil-lowcode/oxlint-plugin',
   '@open-pencil/motion': '@open-pencil-lowcode/motion',
   '@open-pencil/plugin-contracts': '@open-pencil-lowcode/plugin-contracts',
   '@open-pencil/lowcode': '@open-pencil-lowcode/lowcode',
   '@open-pencil/pen': '@open-pencil-lowcode/pen',
+  '@open-pencil/drawio': '@open-pencil-lowcode/drawio',
+  '@open-pencil/mermaid': '@open-pencil-lowcode/mermaid',
   '@open-pencil/kiwi': '@open-pencil-lowcode/kiwi',
   '@open-pencil/fig': '@open-pencil-lowcode/fig',
   '@open-pencil/emit': '@open-pencil-lowcode/emit',
@@ -103,6 +109,7 @@ export const PUBLIC_PACKAGE_NAME_MAP = {
   '@open-pencil/motion-runtime': '@open-pencil-lowcode/motion-runtime',
   '@open-pencil/mcp': '@open-pencil-lowcode/mcp',
   '@open-pencil/harness': '@open-pencil-lowcode/harness',
+  '@open-pencil/cloud': '@open-pencil-lowcode/cloud',
   '@open-pencil/vue': '@open-pencil-lowcode/vue',
   '@open-pencil/cli': '@open-pencil-lowcode/cli'
 } as const
@@ -117,10 +124,13 @@ const PUBLIC_PACKAGE_REPLACEMENTS = Object.entries(PUBLIC_PACKAGE_NAME_MAP)
 
 export const DEFAULT_PACKAGES: PackagePublishConfig[] = [
   { dir: 'packages/scene-graph', include: ['dist'], extraFiles: ['README.md'] },
+  { dir: 'packages/oxlint-plugin', include: ['dist'], extraFiles: ['README.md'] },
   { dir: 'packages/motion', include: ['dist'], extraFiles: ['README.md'] },
   { dir: 'packages/plugin-contracts', include: ['dist'], extraFiles: ['README.md'] },
   { dir: 'packages/lowcode', include: ['dist'], extraFiles: ['README.md'] },
   { dir: 'packages/pen', include: ['dist'], extraFiles: ['README.md'] },
+  { dir: 'packages/drawio', include: ['dist'], extraFiles: ['README.md'] },
+  { dir: 'packages/mermaid', include: ['dist'], extraFiles: ['README.md'] },
   { dir: 'packages/kiwi', include: ['dist'], extraFiles: ['README.md', 'NOTICE'] },
   { dir: 'packages/fig', include: ['dist'], extraFiles: ['README.md'] },
   { dir: 'packages/emit', include: ['dist', 'src'], extraFiles: ['README.md'] },
@@ -130,6 +140,7 @@ export const DEFAULT_PACKAGES: PackagePublishConfig[] = [
   { dir: 'packages/motion-runtime', include: ['dist'], extraFiles: ['README.md'] },
   { dir: 'packages/mcp', include: ['dist'], extraFiles: [] },
   { dir: 'packages/harness', include: ['dist'], extraFiles: ['README.md'] },
+  { dir: 'packages/cloud', include: ['dist'], extraFiles: ['README.md'] },
   { dir: 'packages/vue', include: ['dist'], extraFiles: ['README.md'] },
   { dir: 'packages/cli', include: ['bin', 'dist'], extraFiles: [] }
 ]
@@ -477,6 +488,23 @@ export async function npmPackFileList(sourceDir: string): Promise<string[]> {
   return parseNpmPack(listing.stdout).files
 }
 
+/** Anchor tarball legal text to the source tree, including package-specific licenses. */
+export async function expectedPublishedLegalFiles(root: string): Promise<PublishedLegalFiles> {
+  const packages = await discoverPublicPackages(root)
+  return new Map(
+    await Promise.all(
+      packages.map(async ({ directory, manifest }) => {
+        const name = PUBLIC_PACKAGE_NAME_MAP[manifest.name as keyof typeof PUBLIC_PACKAGE_NAME_MAP]
+        if (!name) throw new Error(`Public package has no publish-name mapping: ${manifest.name}`)
+        return [
+          name,
+          await packageLegalFiles(root, join(root, directory), manifest.license)
+        ] as const
+      })
+    )
+  )
+}
+
 export async function preparePublishDirectories(
   options: PreparePublishDirectoriesOptions
 ): Promise<void> {
@@ -509,26 +537,32 @@ export async function preparePublishDirectories(
       await cp(join(sourceDir, relativePath), destination, { dereference: false })
     }
 
-    if (!hasOwnLicense) await cp(rootLicense, join(destinationDir, LICENSE_FILE))
-
     const packageJSON = await readPackageManifest(join(sourceDir, 'package.json'))
+    const legalFiles = await packageLegalFiles(options.root, sourceDir, packageJSON.license)
     const publishJSON = publishPackageJSON(packageJSON, options.coreVersion)
     if (publishJSON.version !== options.coreVersion || typeof publishJSON.name !== 'string') {
       throw new Error(
         `${pkg.dir}: prepared identity must match release ${options.coreVersion} (${String(publishJSON.name)}@${String(publishJSON.version)})`
       )
     }
+    if (!hasOwnLicense) await cp(rootLicense, join(destinationDir, LICENSE_FILE))
+    else if (legalFiles[MIT_LICENSE_FILE]) {
+      await cp(rootLicense, join(destinationDir, MIT_LICENSE_FILE))
+      // npm packs LICENSE by itself but not LICENSE-MIT, so a `files` list has to name it.
+      if (publishJSON.files && !publishJSON.files.includes(MIT_LICENSE_FILE)) {
+        publishJSON.files = [...publishJSON.files, MIT_LICENSE_FILE]
+      }
+    }
+
     await writeFile(
       join(destinationDir, 'package.json'),
       `${JSON.stringify(publishJSON, null, 2)}\n`
     )
     await remapPublishTree(destinationDir)
-    // Keep the legal text byte-for-byte identical to the repository license.
-    // Copy it after text remapping so it can never be rewritten as package content.
-    await copyFile(
-      hasOwnLicense ? join(sourceDir, LICENSE_FILE) : rootLicense,
-      join(destinationDir, LICENSE_FILE)
-    )
+    // Legal text must retain its exact source bytes after namespace remapping.
+    for (const [name, bytes] of Object.entries(legalFiles)) {
+      await writeFile(join(destinationDir, name), bytes)
+    }
     await validatePackageResourceReferences(destinationDir)
     preparedPackages.push({
       dir: basename(pkg.dir),

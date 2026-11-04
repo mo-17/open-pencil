@@ -15,6 +15,7 @@ import {
   type PluginData
 } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import {
   extractImportedLowcodeProps,
@@ -76,7 +77,7 @@ function serializedControlTypography() {
   const node = graph.createNode('INPUT', graph.getPages()[0].id, {
     fontSize: 18,
     fontWeight: 600,
-    lineHeight: 27,
+    lineHeight: pixelLength(27),
     textAlignVertical: 'CENTER'
   })
   const entry = serializeLowcodeFields(node).find((item) => item.key === TYPOGRAPHY_KEY)
@@ -148,8 +149,8 @@ describe('lowcode control typography and padding in real FIG archives', () => {
         fontSize: 18,
         fontWeight: 600,
         italic: true,
-        lineHeight: 27,
-        letterSpacing: -0.5,
+        lineHeight: pixelLength(27),
+        letterSpacing: pixelLength(-0.5),
         textAlignHorizontal: 'RIGHT',
         textAlignVertical: 'BOTTOM',
         paddingTop: 9,
@@ -174,8 +175,8 @@ describe('lowcode control typography and padding in real FIG archives', () => {
       fontSize: 18,
       fontWeight: 600,
       italic: true,
-      lineHeight: 27,
-      letterSpacing: 2,
+      lineHeight: pixelLength(27),
+      letterSpacing: pixelLength(2),
       textAlignHorizontal: 'CENTER',
       paddingLeft: 12
     })
@@ -188,7 +189,7 @@ describe('lowcode control typography and padding in real FIG archives', () => {
         fontWeight: 400,
         italic: false,
         lineHeight: null,
-        letterSpacing: 0,
+        letterSpacing: pixelLength(0),
         textAlignHorizontal: 'LEFT',
         paddingLeft: 0
       })
@@ -282,7 +283,7 @@ describe('lowcode control typography and padding in real FIG archives', () => {
         for (const field of fields) {
           const multiline = field.type === 'TEXTAREA'
           expect(field.fontSize).toBe(16)
-          expect(field.lineHeight).toBe(24)
+          expect(field.lineHeight).toEqual({ unit: 'PIXELS', value: 24 })
           expect(field.height).toBe(multiline ? 128 : 44)
           expect([field.paddingLeft, field.paddingRight]).toEqual([12, 12])
           expect([field.paddingTop, field.paddingBottom]).toEqual(multiline ? [12, 12] : [9, 9])

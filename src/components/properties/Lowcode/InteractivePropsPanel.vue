@@ -243,14 +243,16 @@ function updateOption(key: string, index: number, value: string): void {
     @focusin="presence.onFocusIn"
     @focusout="presence.onFocusOut"
   >
-    <label class="mb-1.5 block text-[11px] text-muted">{{ t('lowcodeInteractiveProps') }}</label>
+    <label class="mb-1.5 block text-[0.6875rem] text-muted">{{
+      t('lowcodeInteractiveProps')
+    }}</label>
 
     <div
       v-for="field in visibleFields"
       :key="`${selectedNode?.id}:${field.key}`"
       class="mb-1.5 flex flex-col gap-0.5"
     >
-      <label class="text-[10px] text-muted">{{ t(field.labelKey) }}</label>
+      <label class="text-[0.625rem] text-muted">{{ t(field.labelKey) }}</label>
 
       <InputColorValueField
         v-if="field.kind === 'color-value'"
@@ -352,7 +354,7 @@ function updateOption(key: string, index: number, value: string): void {
         />
         <label
           v-if="field.key === 'step' && !['time', 'datetime-local'].includes(String(ip.inputType))"
-          class="flex items-center gap-1 text-[10px] text-muted"
+          class="flex items-center gap-1 text-[0.625rem] text-muted"
         >
           <AppCheckbox
             :model-value="ip.step === 'any'"
@@ -408,7 +410,7 @@ function updateOption(key: string, index: number, value: string): void {
             data-test-id="lowcode-interactive-option-input"
             spellcheck="false"
             :placeholder="panels.lowcodeInteractiveOptionPlaceholder"
-            class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-0.5 text-[11px] text-surface outline-none focus:border-accent"
+            class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-0.5 text-[0.6875rem] text-surface outline-none focus:border-accent"
             @change="updateOption(field.key, i, ($event.target as HTMLInputElement).value)"
           />
           <button
@@ -424,18 +426,18 @@ function updateOption(key: string, index: number, value: string): void {
         <button
           type="button"
           data-test-id="lowcode-interactive-option-add"
-          class="self-start rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+          class="self-start rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
           @click="addOption(field.key)"
         >
           + {{ panels.lowcodeInteractiveOptionAdd }}
         </button>
       </div>
-      <p v-if="field.hintKey" class="pl-0.5 text-[10px] text-muted">{{ t(field.hintKey) }}</p>
+      <p v-if="field.hintKey" class="pl-0.5 text-[0.625rem] text-muted">{{ t(field.hintKey) }}</p>
     </div>
 
     <p
       v-if="selectedNode?.type === 'SELECT' && ip.allowClear === true"
-      class="text-[10px] text-muted"
+      class="text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeSelectClearHint }}
     </p>

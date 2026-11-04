@@ -3,7 +3,7 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 
 import { getNodeEditCapability } from '@open-pencil/core'
 import { moduleValueFields } from '@open-pencil/core/plugins'
-import { layerResizes, layerStrokesAndEffects } from '@open-pencil/scene-graph/generated'
+import { layerResizes, isGeneratedFrame } from '@open-pencil/scene-graph/generated'
 import { readIcon } from '@open-pencil/scene-graph/icons'
 import { useComponentProperties } from '@open-pencil/vue'
 import { useEditorCommands } from '@open-pencil/vue/editor/commands'
@@ -28,6 +28,9 @@ import {
   resetDesignPanelStudioLayout,
   toggleDesignPanelStudioSection
 } from '@/app/settings/design-panel-workspace'
+import ConnectorSection from '@/components/figjam/connector/ConnectorSection.vue'
+import ShapeWithTextSection from '@/components/figjam/shape-with-text/ShapeWithTextSection.vue'
+import StickySection from '@/components/figjam/sticky/StickySection.vue'
 import { COMPONENT_TYPES, nodeIcon } from '@/components/icons'
 import IconButton from '@/components/ui/button/IconButton.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
@@ -40,7 +43,6 @@ import ComponentPropertyListSection from './properties/component-properties/Comp
 import InstanceUpdateAction from './properties/component-properties/instance-update/InstanceUpdateAction.vue'
 import SlotAuthoringSection from './properties/component-properties/slot/SlotAuthoringSection.vue'
 import VariantAuthoringSection from './properties/component-properties/variant/VariantAuthoringSection.vue'
-import ConnectorSection from './properties/connector/ConnectorSection.vue'
 import ConstraintsSection from './properties/constraints/ConstraintsSection.vue'
 import DocumentSection from './properties/DocumentSection.vue'
 import EffectsSection from './properties/EffectsSection.vue'
@@ -86,10 +88,8 @@ import PositionSection from './properties/PositionSection.vue'
 import SelectionColorsSection from './properties/selection/SelectionColorsSection.vue'
 import SelectionLayoutSection from './properties/selection/SelectionLayoutSection.vue'
 import SelectionActionsControl from './properties/SelectionActionsControl.vue'
-import ShapeWithTextSection from './properties/shape-with-text/ShapeWithTextSection.vue'
 import StatusesSection from './properties/status/StatusesSection.vue'
 import StatusSection from './properties/status/StatusSection.vue'
-import StickySection from './properties/sticky/StickySection.vue'
 import StrokeSection from './properties/stroke/StrokeSection.vue'
 import TextContentControl from './properties/text-content/TextContentControl.vue'
 import TextContentSection from './properties/text-content/TextContentSection.vue'
@@ -465,7 +465,13 @@ const emptyHasMatches = computed(
 )
 // A sticky note has no strokes or effects, so a selection holding one offers neither.
 const strokesAndEffects = useSceneComputed(() =>
-  store.getSelectedNodes().every((selected) => layerStrokesAndEffects(selected))
+  store.getSelectedNodes().every((selected) => !isGeneratedFrame(selected))
+)
+
+// Sticky notes, shapes, and connectors keep FigJam's fixed choices, which their own sections
+// offer, so a selection holding one offers no free-form appearance, type, fill, stroke, or effects.
+const freeStyle = useSceneComputed(() =>
+  store.getSelectedNodes().every((selected) => !isGeneratedFrame(selected))
 )
 </script>
 
@@ -550,12 +556,12 @@ const strokesAndEffects = useSceneComputed(() =>
         v-bind="inspectorSectionState('appearance')"
         :highlighted="sectionHighlighted('appearance', panels.appearance)"
       >
-        <AppearanceSection />
-        <TypographySection />
-        <FillSection />
-        <StrokeSection v-if="strokesAndEffects" />
-        <EffectsSection v-if="strokesAndEffects" />
-        <SelectionColorsSection />
+        <AppearanceSection v-if="freeStyle" />
+        <TypographySection v-if="freeStyle" />
+        <FillSection v-if="freeStyle" />
+        <StrokeSection v-if="freeStyle && strokesAndEffects" />
+        <EffectsSection v-if="freeStyle && strokesAndEffects" />
+        <SelectionColorsSection v-if="freeStyle" />
       </InspectorSection>
       <InspectorSection
         v-else-if="sectionId === 'motion'"
@@ -675,7 +681,7 @@ const strokesAndEffects = useSceneComputed(() =>
             <button
               type="button"
               data-test-id="design-go-to-component"
-              class="rounded bg-component/10 px-2 py-1 text-left text-[11px] text-component hover:bg-component/20"
+              class="rounded bg-component/10 px-2 py-1 text-left text-[0.6875rem] text-component hover:bg-component/20"
               @click="goToMainComponent.run()"
             >
               {{ panels.goToMainComponent }}
@@ -683,7 +689,7 @@ const strokesAndEffects = useSceneComputed(() =>
             <button
               type="button"
               data-test-id="design-detach-instance"
-              class="rounded px-2 py-1 text-left text-[11px] text-muted hover:bg-hover"
+              class="rounded px-2 py-1 text-left text-[0.6875rem] text-muted hover:bg-hover"
               @click="detachInstance.run()"
             >
               {{ detachInstance.label }}
@@ -765,12 +771,12 @@ const strokesAndEffects = useSceneComputed(() =>
           v-bind="inspectorSectionState('appearance')"
           :highlighted="sectionHighlighted('appearance', panels.appearance)"
         >
-          <AppearanceSection />
+          <AppearanceSection v-if="freeStyle" />
           <MaskSection />
           <TypographySection v-if="node.type === 'TEXT' || node.type === 'SHAPE_WITH_TEXT'" />
-          <FillSection />
-          <StrokeSection v-if="strokesAndEffects" />
-          <EffectsSection v-if="strokesAndEffects" />
+          <FillSection v-if="freeStyle" />
+          <StrokeSection v-if="freeStyle && strokesAndEffects" />
+          <EffectsSection v-if="freeStyle && strokesAndEffects" />
         </InspectorSection>
 
         <InspectorSection

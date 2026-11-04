@@ -301,7 +301,7 @@ function applyBorder(style: Record<string, ExpoStyleValue>, className: string): 
 function applyRadius(style: Record<string, ExpoStyleValue>, className: string): boolean {
   const rounded = className.match(/^rounded(?:-(.+))?$/)
   if (rounded) {
-    const token = rounded[1] ?? 'DEFAULT'
+    const token = rounded.at(1) ?? 'DEFAULT'
     const radius = nativeBorderRadius(token) ?? arbitraryNumber(token)
     if (radius === undefined) return false
     style.borderRadius = radius

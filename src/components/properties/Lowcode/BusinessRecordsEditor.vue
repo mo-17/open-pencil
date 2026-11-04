@@ -110,7 +110,7 @@ function apply(): void {
 
 <template>
   <section class="flex flex-col gap-2 rounded border border-border p-2" :aria-label="copy.select">
-    <p class="text-[10px] leading-relaxed text-muted">{{ copy.hint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ copy.hint }}</p>
     <AppSelect
       v-model="selected"
       :label="copy.select"
@@ -119,10 +119,10 @@ function apply(): void {
       "
     />
     <template v-if="row">
-      <label class="text-[10px] text-muted"
+      <label class="text-[0.625rem] text-muted"
         >{{ copy.title }}<AppInput v-model="row.title" :aria-label="copy.title" :maxlength="120"
       /></label>
-      <label class="text-[10px] text-muted"
+      <label class="text-[0.625rem] text-muted"
         >{{ copy.owner }}<AppInput v-model="row.owner" :aria-label="copy.owner" :maxlength="80"
       /></label>
       <AppSelect
@@ -135,13 +135,13 @@ function apply(): void {
           }))
         "
       />
-      <label class="text-[10px] text-muted"
+      <label class="text-[0.625rem] text-muted"
         >{{ copy.start }}<AppInput v-model="row.start" type="date" :aria-label="copy.start"
       /></label>
-      <label class="text-[10px] text-muted"
+      <label class="text-[0.625rem] text-muted"
         >{{ copy.end }}<AppInput v-model="row.end" type="date" :aria-label="copy.end"
       /></label>
-      <label class="text-[10px] text-muted"
+      <label class="text-[0.625rem] text-muted"
         >{{ copy.quantity
         }}<AppInput
           type="number"
@@ -152,7 +152,7 @@ function apply(): void {
           :aria-label="copy.quantity"
           @update:model-value="number('quantity', $event)"
       /></label>
-      <label class="text-[10px] text-muted"
+      <label class="text-[0.625rem] text-muted"
         >{{ copy.price
         }}<AppInput
           type="number"
@@ -178,6 +178,6 @@ function apply(): void {
       }}</AppButton>
       <AppButton size="xs" @click="apply">{{ copy.apply }}</AppButton>
     </div>
-    <p class="text-[10px] text-muted">{{ rows.length }} / {{ BUSINESS_BOARD_RECORD_LIMIT }}</p>
+    <p class="text-[0.625rem] text-muted">{{ rows.length }} / {{ BUSINESS_BOARD_RECORD_LIMIT }}</p>
   </section>
 </template>

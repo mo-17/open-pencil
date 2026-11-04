@@ -299,8 +299,8 @@ describe('Vue source project plugin exporter', () => {
       fontFamily: 'Inter',
       fontWeight: 400
     })
-    const bytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
-    fontManager.markLoaded('Inter', 'Regular', bytes)
+    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    await fontManager.markLoaded('Inter', 'Regular', bytes)
 
     const manifest = await resolveVueSourceFontManifestWithoutNetwork(source, [page.id])
     const inter = manifest.faces.find(

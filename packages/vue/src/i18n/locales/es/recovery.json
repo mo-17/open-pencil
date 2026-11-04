@@ -1,12 +1,9 @@
 {
   "preserveUnsavedWork": "Conservar automáticamente el trabajo no guardado",
   "preserveUnsavedWorkDescription": "Guarda copias locales para restaurar documentos después de un cierre inesperado.",
-  "dialogTitle": "Recuperar trabajo no guardado",
-  "dialogDescription": "OpenPencil encontró documentos de una sesión anterior.",
   "restoreFailed": "No se pudo restaurar este documento.",
   "settingsTitle": "Recuperación",
   "settingsDescription": "Controla las copias locales de recuperación de documentos no guardados.",
-  "restore": "Restaurar",
   "discard": "Descartar",
   "fileSaving": "Guardando localmente…",
   "fileFailed": "Error al guardar localmente. Reintenta o usa Guardar como…",
@@ -25,5 +22,10 @@
   "snapshotSessionHelp": "El almacenamiento persistente no está disponible. Esta copia se perderá al cerrar la aplicación; guarda un archivo ahora.",
   "retrySave": "Reintentar guardado",
   "retrySnapshot": "Reintentar recuperación",
-  "remoteSyncDetails": "Estado y reintento de sincronización remota…"
+  "remoteSyncDetails": "Estado y reintento de sincronización remota…",
+  "sectionTitle": "Trabajo sin guardar",
+  "sectionDescription": "Cambios sin guardar de documentos cerrados sin guardar o abiertos cuando OpenPencil se cerró. Abre uno para seguir trabajando.",
+  "crashNote": "Conservado tras un cierre inesperado",
+  "discardFailed": "No se pudo descartar esta copia.",
+  "restore": "Restaurar"
 }

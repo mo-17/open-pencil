@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(complexity) -- The stateful mock service intentionally models all Management, Auth, and Storage endpoints in one closure. */
+/* oxlint-disable complexity -- The stateful mock service intentionally models all Management, Auth, and Storage endpoints in one closure. */
 import { describe, expect, test } from 'bun:test'
 
 import * as v from 'valibot'

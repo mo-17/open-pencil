@@ -106,7 +106,7 @@ function commit(key: string, value: string | boolean, version: number, message =
     <label
       v-for="view in views"
       :key="view.generation"
-      class="flex items-center gap-2 text-[11px] text-surface"
+      class="flex items-center gap-2 text-[0.6875rem] text-surface"
     >
       <AppCheckbox
         :model-value="view.required"
@@ -117,7 +117,7 @@ function commit(key: string, value: string | boolean, version: number, message =
       {{ panels.lowcodeValidationRequired }}
     </label>
     <div v-for="field in fields" :key="field.key" class="space-y-1">
-      <span class="block text-[10px] text-muted">{{ field.label }}</span>
+      <span class="block text-[0.625rem] text-muted">{{ field.label }}</span>
       <InteractiveTextField
         :owner="owner"
         :model-value="field.value"
@@ -133,7 +133,7 @@ function commit(key: string, value: string | boolean, version: number, message =
       />
     </div>
     <div v-for="field in messages" :key="field.key" class="space-y-1">
-      <span class="block text-[10px] text-muted">{{ field.label }}</span>
+      <span class="block text-[0.625rem] text-muted">{{ field.label }}</span>
       <InteractiveTextField
         :owner="owner"
         :model-value="field.value"

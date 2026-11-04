@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
+import { tv } from 'tailwind-variants'
 import { nextTick, useTemplateRef, watch } from 'vue'
 
 import { useI18n } from '@open-pencil/vue'
 
 import Tip from '@/components/ui/overlay/Tip.vue'
-import { inspectorToolbar } from '@/theme/panel/inspector'
+import { inspectorToolbar as inspectorToolbarSlots } from '@/theme/panel/inspector'
 
 import InspectorFilter from '../InspectorFilter.vue'
+const inspectorToolbar = tv(inspectorToolbarSlots)
 
 const { modelValue, sections } = defineProps<{
   modelValue: string

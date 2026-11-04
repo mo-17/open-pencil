@@ -201,7 +201,7 @@ function snapshotExpectedReview(
   }
 }
 
-// oxlint-disable-next-line eslint(complexity) -- One auditable predicate binds every persisted review field before credentials resolve.
+// oxlint-disable-next-line complexity -- One auditable predicate binds every persisted review field before credentials resolve.
 async function assertExpectedReview(
   reviewed: DesktopSupabaseBackendReviewResult,
   expected: Readonly<{
@@ -293,7 +293,7 @@ export function createDesktopSupabaseBackendStagingReleaseService(
   let active = false
 
   return Object.freeze({
-    // oxlint-disable-next-line eslint(complexity) -- The operation intentionally keeps all authority gates in one single-flight lifecycle.
+    // oxlint-disable-next-line complexity -- The operation intentionally keeps all authority gates in one single-flight lifecycle.
     async release(
       input: DesktopSupabaseBackendStagingReleaseInput
     ): Promise<DesktopSupabaseBackendStagingReleaseResult> {

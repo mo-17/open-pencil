@@ -1,7 +1,13 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": ["desktop/target/**", "**/dist/**", "**/node_modules/**"],
-  "ignoreWorkspaces": ["packages/demos"],
+  "ignore": [
+    "desktop/target/**",
+    "**/dist/**",
+    "**/node_modules/**"
+  ],
+  "ignoreWorkspaces": [
+    "packages/demos"
+  ],
   "ignoreUnresolved": [
     "~icons/*",
     "/src/app/plugins/host/marketplace.ts",
@@ -12,5 +18,9 @@
     "python3",
     "tauri-wd",
     "tests/helpers/compiler/components/templates/compile-fig.ts"
+  ],
+  "ignoreDependencies": [
+    "cloudflare",
+    "@better-auth/core"
   ]
 }

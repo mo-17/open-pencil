@@ -44,7 +44,11 @@ const {
 </script>
 
 <template>
-  <p v-if="statusText" data-test-id="motion-status" class="mt-2 text-[11px] leading-4 text-muted">
+  <p
+    v-if="statusText"
+    data-test-id="motion-status"
+    class="mt-2 text-[0.6875rem] leading-4 text-muted"
+  >
     {{ statusText }}
   </p>
 
@@ -133,7 +137,7 @@ const {
         v-if="!previewVisible"
         type="button"
         data-test-id="motion-preview"
-        class="h-7 flex-1 rounded border border-border bg-input px-2 text-[11px] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        class="h-7 flex-1 rounded border border-border bg-input px-2 text-[0.6875rem] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="!canPreview"
         @click="previewSelection"
         @keydown.stop
@@ -144,7 +148,7 @@ const {
         v-else
         type="button"
         data-test-id="motion-stop-preview"
-        class="h-7 flex-1 rounded border border-accent bg-accent/15 px-2 text-[11px] text-surface hover:bg-accent/25"
+        class="h-7 flex-1 rounded border border-accent bg-accent/15 px-2 text-[0.6875rem] text-surface hover:bg-accent/25"
         @click="stopPreview"
         @keydown.stop
       >
@@ -153,14 +157,14 @@ const {
       <button
         type="button"
         data-test-id="motion-clear"
-        class="h-7 flex-1 rounded border border-border bg-input px-2 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="h-7 flex-1 rounded border border-border bg-input px-2 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="clearMotion"
         @keydown.stop
       >
         {{ panels.motionClear }}
       </button>
     </div>
-    <p v-if="!previewAvailable" class="text-[10px] leading-4 text-muted">
+    <p v-if="!previewAvailable" class="text-[0.625rem] leading-4 text-muted">
       {{ panels.motionPreviewUnavailable }}
     </p>
 

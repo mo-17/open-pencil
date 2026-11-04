@@ -1,5 +1,6 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { isIP } from 'node:net'
-import { extname, resolve } from 'node:path'
+import { dirname, extname, resolve } from 'node:path'
 
 import { defineCommand } from 'citty'
 import * as v from 'valibot'
@@ -83,21 +84,22 @@ const libraryManifestSchema: v.GenericSchema<unknown, LibraryManifest> = v.objec
 async function readManifest(file: string): Promise<LibraryManifest> {
   return v.parse(
     v.pipe(v.string(), v.parseJson(), libraryManifestSchema),
-    await Bun.file(file).text()
+    await readFile(file, 'utf8')
   )
 }
 
 async function readRemoteLibraryDescriptor(
   file: string
 ): Promise<RemoteComponentLibraryDescriptor> {
-  const value = JSON.parse(await Bun.file(file).text()) as unknown
+  const value = JSON.parse(await readFile(file, 'utf8')) as unknown
   return parseRemoteComponentLibraryDescriptor(value, 'manifest', {
     allowExtraKeys: true
   })
 }
 
 async function writeManifest(file: string, manifest: LibraryManifest): Promise<void> {
-  await Bun.write(file, `${JSON.stringify(manifest, null, 2)}\n`)
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, `${JSON.stringify(manifest, null, 2)}\n`)
 }
 
 function remoteArtifactFormat(file: string): RemoteLibraryArtifactFormat {
@@ -381,7 +383,8 @@ const publish = defineCommand({
   async run({ args }) {
     const file = requireFile(args.file)
     const graph = await loadDocument(file)
-    const source = parseSource(args['source-kind'], args['source-ref'] ?? file)
+    const sourceRef = v.parse(v.optional(v.string(), file), args['source-ref'])
+    const source = parseSource(args['source-kind'], sourceRef)
     const result = publishLibraryComponent(graph, {
       componentId: resolveComponentRef(graph, args.component),
       libraryId: args['library-id'],
@@ -530,7 +533,7 @@ const remotePrepare = defineCommand({
     const file = requireFile(args.file)
     const format = remoteArtifactFormat(file)
     const artifactURL = parsePublicArtifactURL(args['artifact-url'], format)
-    const bytes = new Uint8Array(await Bun.file(file).arrayBuffer())
+    const bytes = new Uint8Array(await readFile(file))
     const maximumArtifactBytes =
       format === 'pen' ? REMOTE_PEN_PARSE_LIMITS.maxBytes : MAX_REMOTE_ARTIFACT_BYTES
     if (bytes.byteLength < 1 || bytes.byteLength > maximumArtifactBytes) {
@@ -590,7 +593,8 @@ const remotePrepare = defineCommand({
       }
     }
     const output = resolve(args.output)
-    await Bun.write(output, `${JSON.stringify(remoteManifest, null, 2)}\n`)
+    await mkdir(dirname(output), { recursive: true })
+    await writeFile(output, `${JSON.stringify(remoteManifest, null, 2)}\n`)
     if (args.json) {
       printJSON({ manifest: remoteManifest, output })
       return

@@ -1,17 +1,18 @@
 import {
   storageDocumentAuthoritiesEqual,
-  storageDocumentKey,
-  type StorageDocumentBinding
+  type StorageDocumentBinding,
+  storageDocumentKey
 } from '@/app/integrations/storage/types'
 import { localCanvasBinding } from '@/app/storage/local-store/identity'
-import type {
-  LocalCanvasConflictCopyInput,
-  LocalCanvasConflictCopyRecord,
-  LocalCanvasIndexInput,
-  LocalCanvasMeta,
-  LocalCanvasWriteInput,
-  AdoptLocalCanvasAuthorityOptions,
-  UpdateLocalCanvasMetaOptions
+import {
+  type AdoptLocalCanvasAuthorityOptions,
+  type LocalCanvasConflictCopyInput,
+  type LocalCanvasConflictCopyRecord,
+  type LocalCanvasIndexInput,
+  type LocalCanvasMeta,
+  type LocalCanvasState,
+  type LocalCanvasWriteInput,
+  type UpdateLocalCanvasMetaOptions
 } from '@/app/storage/local-store/types'
 
 export function localCanvasMetaMatchesUpdateOptions(
@@ -167,4 +168,13 @@ export function buildIndexMeta(
     conflictOfDocumentId: input.conflictOfDocumentId ?? existing?.conflictOfDocumentId,
     conflictRevision: existing?.conflictRevision ?? null
   }
+}
+
+/** Whether a row is still in the state a caller read it in. */
+export function sameLocalCanvasState(row: LocalCanvasMeta, state: LocalCanvasState): boolean {
+  return (
+    row.revision === state.revision &&
+    row.syncStatus === state.syncStatus &&
+    row.tombstoned === state.tombstoned
+  )
 }

@@ -1,15 +1,15 @@
-import type { Editor, MovePlace, Tool } from '@open-pencil/core'
+import { type AttachModifiers, type Editor, type MovePlace, type Tool } from '@open-pencil/core'
 import type { HandlePosition } from '@open-pencil/core/geometry'
-import type {
-  DerivedTextGlyph,
-  GeometryPath,
-  NodeType,
-  SceneNode,
-  Stroke,
-  TextPathData,
-  VectorNetwork
+import {
+  type DerivedTextGlyph,
+  type GeometryPath,
+  type NodeType,
+  type SceneNode,
+  type Stroke,
+  type TextPathData,
+  type VectorNetwork
 } from '@open-pencil/scene-graph'
-import type { Rect, Vector } from '@open-pencil/scene-graph/primitives'
+import { type Rect, type Vector } from '@open-pencil/scene-graph/primitives'
 import type { ResizeSnapshot } from '@open-pencil/scene-graph/resize'
 
 import type { FlowDrag } from '#vue/shared/input/flow-reorder'
@@ -44,6 +44,8 @@ export interface DragConnectorDraw {
   /** Where the pointer is, in canvas coordinates. */
   x: number
   y: number
+  /** The keys held at the last move, which the release attaches by. */
+  modifiers: AttachModifiers
   commit: () => void
   cancel: () => void
 }
@@ -51,6 +53,13 @@ export interface DragConnectorDraw {
 /** An end of a selected connector dragged to another layer or point. */
 export interface DragConnectorEnd {
   type: 'connector-end'
+  commit: () => void
+  cancel: () => void
+}
+
+/** An elbow segment or the curve of a selected connector dragged into place. */
+export interface DragConnectorLine {
+  type: 'connector-line'
   commit: () => void
   cancel: () => void
 }
@@ -118,8 +127,6 @@ export interface DragMove {
   keepParents?: boolean
   /** Control is held: auto layout frames take the layers as absolute-positioned children. */
   ignoreAutoLayout?: boolean
-  /** Selected instead if the press ends as a click without dragging. */
-  selectOnClick?: string
   /** Where Control drops layers among an auto layout frame's children. */
   absoluteInsertIndex?: number
 }
@@ -174,6 +181,8 @@ export interface DragMarquee {
   startY: number
   /** The open frame or section the marquee started in, whose layers it selects. */
   containerId?: string
+  /** Whether a press without a drag selects the section it started in: only from no selection. */
+  selectsSection: boolean
 }
 
 export interface DragRotate {
@@ -293,6 +302,7 @@ export type DragState =
   | DragStickyDraw
   | DragConnectorDraw
   | DragConnectorEnd
+  | DragConnectorLine
   | DragLineEnd
   | DragGradient
   | DragMove

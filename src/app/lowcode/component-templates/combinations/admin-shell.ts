@@ -1,3 +1,5 @@
+import { pixelLength } from '@open-pencil/scene-graph/text'
+
 import { TEMPLATE_COLORS, templateSurface, type TemplateContext } from '../presentation'
 
 function addNavigation(ctx: TemplateContext, parent: string, section: string) {
@@ -26,7 +28,7 @@ function addNavigation(ctx: TemplateContext, parent: string, section: string) {
       {
         height: 48,
         fontSize: 13,
-        lineHeight: 20,
+        lineHeight: pixelLength(20),
         bindings: {
           text: {
             kind: 'expr',
@@ -56,7 +58,7 @@ function addPanel(
     itemSpacing: 10,
     renderCondition: `${section} === ${JSON.stringify(id)}`
   })
-  ctx.text(panel, label, { fontSize: 20, lineHeight: 28, fontWeight: 600 })
+  ctx.text(panel, label, { fontSize: 20, lineHeight: pixelLength(28), fontWeight: 600 })
   return panel
 }
 

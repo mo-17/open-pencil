@@ -2,7 +2,7 @@ import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { assessLoadedFontLicense, type FontLicenseAssessment } from '#core/text/font/license'
 import { lowcodeTextNode } from '#core/text/lowcode'
-import { requiredNodeFontFaceUsages, type NodeFontScope } from '#core/text/requirements'
+import { requiredNodeFontFaceUsages, type NodeFontScope } from '#core/text/requirements/collect'
 import { fontFaceDemand, fontResolver } from '#core/text/resolver'
 import { defineTool, nodeNotFound } from '#core/tools/schema'
 

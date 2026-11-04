@@ -1,6 +1,6 @@
 {
   "name": "@open-pencil/core",
-  "version": "0.16.0",
+  "version": "0.17.0-beta.2",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,12 +13,24 @@
     "assets"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/runtime-assets/install.ts",
+    "./dist/runtime-assets/install.js"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "imports": {
-    "#core-assets/*": "./assets/*",
     "#core/*": "./src/*.ts",
+    "#core/tools/describe": "./src/tools/describe/index.ts",
+    "#core/io/formats/mermaid": "./src/io/formats/mermaid/index.ts",
+    "#core/plugins/effect-pick/catalog-data/batch2": "./src/plugins/effect-pick/catalog-data/batch2/index.ts",
+    "#core/io/formats/fig": "./src/io/formats/fig/index.ts",
+    "#core/plugins/course-player": "./src/plugins/course-player/index.ts",
+    "#core/plugins/marketplace-catalog": "./src/plugins/marketplace-catalog/index.ts",
+    "#core/figma-api/variables": "./src/figma-api/variables/index.ts",
+    "#core/io/formats/design-tokens/plan": "./src/io/formats/design-tokens/plan/index.ts",
+    "#core/editor/views": "./src/editor/views/index.ts",
+    "#core/editor/read-only": "./src/editor/read-only/index.ts",
     "#core/bytes": "./src/bytes/index.ts",
     "#core/canvas": "./src/canvas/index.ts",
     "#core/canvas/overlays": "./src/canvas/overlays/index.ts",
@@ -63,7 +75,18 @@
     "#core/plugins/table": "./src/plugins/table/index.ts",
     "#core/plugins/effect-pick/catalog": "./src/plugins/effect-pick/catalog/index.ts",
     "#core/text/font/license": "./src/text/font/license/index.ts",
-    "#core/plugins/content/tabs": "./src/plugins/content/tabs/index.ts"
+    "#core/plugins/content/tabs": "./src/plugins/content/tabs/index.ts",
+    "#core-assets/*.ttf": "./assets/*.ttf",
+    "#core-assets/*.woff2": "./assets/*.woff2",
+    "#core-assets/CaveatVariable.woff2": "./assets/CaveatVariable.woff2",
+    "#core-assets/OpenPencilEmojiMetrics-Regular.ttf": "./assets/OpenPencilEmojiMetrics-Regular.ttf",
+    "#core-assets/InterVariable-Italic.ttf": "./assets/InterVariable-Italic.ttf",
+    "#core-assets/NotoSansSC-Regular.ttf": "./assets/NotoSansSC-Regular.ttf",
+    "#core-assets/InterVariable.ttf": "./assets/InterVariable.ttf",
+    "#core-assets/NotoNaskhArabic-Regular.ttf": "./assets/NotoNaskhArabic-Regular.ttf",
+    "#core-assets/Inter-SemiBold.ttf": "./assets/Inter-SemiBold.ttf",
+    "#core-assets/font-licenses.json": "./assets/font-licenses.json",
+    "#core-assets/licenses/OFL-1.1.txt": "./assets/licenses/OFL-1.1.txt"
   },
   "exports": {
     "./package.json": "./package.json",
@@ -295,6 +318,24 @@
       "bun": "./src/text/direction.ts",
       "import": "./dist/text/direction.js",
       "default": "./dist/text/direction.js"
+    },
+    "./runtime-assets/install": {
+      "bun": "./src/runtime-assets/install.ts",
+      "types": "./dist/runtime-assets/install.d.ts",
+      "import": "./dist/runtime-assets/install.js",
+      "default": "./dist/runtime-assets/install.js"
+    },
+    "./node/fs": {
+      "bun": "./src/node/fs.ts",
+      "types": "./dist/node/fs.d.ts",
+      "import": "./dist/node/fs.js",
+      "default": "./dist/node/fs.js"
+    },
+    "./node/vite": {
+      "bun": "./src/node/vite.ts",
+      "types": "./dist/node/vite.d.ts",
+      "import": "./dist/node/vite.js",
+      "default": "./dist/node/vite.js"
     }
   },
   "publishConfig": {
@@ -305,17 +346,21 @@
     "build": "bunx tsdown --config tsdown.config.ts",
     "prepublishOnly": "bun run build",
     "test": "bun test tests",
-    "typecheck": "bunx tsgo --noEmit -p tsconfig.test.json"
+    "typecheck": "tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
     "@chenglou/pretext": "^0.0.7",
+    "@figma/plugin-typings": "^1.140.0",
     "@iconify/utils": "^3.1.4",
+    "@internationalized/date": "^3.12.3",
     "@noble/hashes": "^2.4.0",
     "@open-pencil/design-jsx": "workspace:*",
     "@open-pencil/dom-css": "workspace:*",
+    "@open-pencil/drawio": "workspace:*",
     "@open-pencil/fig": "workspace:*",
     "@open-pencil/kiwi": "workspace:*",
     "@open-pencil/lowcode": "workspace:*",
+    "@open-pencil/mermaid": "workspace:*",
     "@open-pencil/motion": "workspace:*",
     "@open-pencil/pen": "workspace:*",
     "@open-pencil/plugin-contracts": "workspace:*",
@@ -328,16 +373,27 @@
     "culori": "^4.0.2",
     "destr": "^2.0.5",
     "diff": "^8.0.4",
+    "elkjs": "^0.12.0",
+    "entities": "^8.0.0",
     "es-toolkit": "^1.52.0",
     "fflate": "^0.8.3",
     "fontoxpath": "^3.34.0",
+    "happy-dom": "^20.14.6",
+    "harfbuzzjs": "1.6.4",
     "js-base64": "^3.9.3",
     "jsep": "^1.4.0",
     "jsondiffpatch": "^0.7.6",
     "jspdf": "^4.2.1",
+    "mdast-util-from-markdown": "^2.0.3",
+    "mdast-util-gfm": "^3",
+    "mdast-util-to-string": "^4.0.0",
+    "micromark-extension-gfm": "^3",
     "nanoevents": "^9.1.0",
     "ofetch": "^1.5.1",
-    "opentype.js": "^2.0.0",
+    "opencc-js": "1.4.2",
+    "opentype.js": "2.0.0",
+    "parse5": "^8.0.1",
+    "pathe": "^2.0.3",
     "pixelmatch": "^7.2.0",
     "pptxgenjs": "^4.0.1",
     "rbush": "^4.0.1",
@@ -345,28 +401,35 @@
     "svg2pdf.js": "^2.8.1",
     "svgpath": "^2.6.0",
     "twirlwind": "^0.4.1",
-    "unifont": "0.7.4",
+    "unifont": "1.0.3",
     "valibot": "^1.5.0",
+    "woff2-encoder": "2.0.0",
     "yoga-layout": "npm:@open-pencil/yoga-layout@3.3.0-grid.3"
   },
   "devDependencies": {
     "@types/bun": "^1.3.14",
     "@types/culori": "^4.0.1",
     "@types/diff": "^8.0.0",
-    "@types/opentype.js": "^1.3.10",
+    "@types/mdast": "^4.0.4",
+    "@types/opentype.js": "1.3.10",
     "@types/rbush": "^4.0.0",
-    "typescript": "~5.8.3",
-    "unplugin-raw": "^0.7.0"
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "unplugin-raw": "^0.7.0",
+    "vite": "8.1.4"
   },
   "peerDependencies": {
     "@ai-sdk/valibot": "^3.0.53",
-    "ai": "^7.0.127"
+    "ai": "^7.0.127",
+    "vite": ">=6"
   },
   "peerDependenciesMeta": {
     "@ai-sdk/valibot": {
       "optional": true
     },
     "ai": {
+      "optional": true
+    },
+    "vite": {
       "optional": true
     }
   }

@@ -444,7 +444,7 @@ function normalizedSendBody(parameters: ConnectorParameterObject): JSONObject {
       subject,
       ...(text !== undefined ? { text } : {}),
       ...(html !== undefined ? { html } : {})
-    }) as JSONObject
+    })
   } catch (cause) {
     if (cause instanceof ConnectorExecutionError) throw cause
     throw invalidParameters('Resend email parameters are invalid.', cause)

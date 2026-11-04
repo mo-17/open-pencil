@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { compact } from 'es-toolkit/array'
+import { tv } from 'tailwind-variants'
 import { computed } from 'vue'
 
 import type {
@@ -25,7 +26,7 @@ import { ANALYTICS_TRACK_EVENT_CONFIG_HINT } from '@/app/lowcode/analytics-help'
 import { commerceCopy } from '@/app/lowcode/backend/commerce/copy'
 import type { MotionActionOptions } from '@/app/lowcode/motion-action-options'
 import Tip from '@/components/ui/overlay/Tip.vue'
-import { lowcodeEventsTheme } from '@/theme/lowcode-events'
+import { lowcodeEventsTheme as lowcodeEventsThemeSlots } from '@/theme/lowcode-events'
 
 // ActionRow ↔ ActionList are mutually recursive components (a row renders nested
 // branch lists, a list renders rows) — the import cycle is intentional and
@@ -35,6 +36,7 @@ import ActionList from './ActionList.vue'
 import BackendActionEditor from './BackendActionEditor.vue'
 import BackendCommandActionEditor from './BackendCommandActionEditor.vue'
 import NavigationActionEditor from './NavigationActionEditor.vue'
+const lowcodeEventsTheme = tv(lowcodeEventsThemeSlots)
 
 /**
  * Phase 3 §10 v10 — one row of the recursive workflow editor. Renders a single
@@ -430,7 +432,7 @@ function changeServerWorkflow(id: string): void {
           <option v-if="pageStates.length === 0" value="" disabled>no state</option>
           <option v-for="s in pageStates" :key="s.id" :value="s.id">{{ s.name }}</option>
         </select>
-        <span class="text-[11px] text-muted">=</span>
+        <span class="text-[0.6875rem] text-muted">=</span>
         <input
           :value="action.valueExpr ?? ''"
           :aria-label="panels.lowcodeActionValue"
@@ -469,7 +471,7 @@ function changeServerWorkflow(id: string): void {
           </option>
           <option v-for="d in docStates" :key="d.id" :value="d.name">{{ d.name }}</option>
         </select>
-        <span class="text-[11px] text-muted">=</span>
+        <span class="text-[0.6875rem] text-muted">=</span>
         <input
           :value="action.valueExpr ?? ''"
           :aria-label="panels.lowcodeActionValue"
@@ -520,7 +522,7 @@ function changeServerWorkflow(id: string): void {
           ]"
           @change="patch({ url: ($event.target as HTMLInputElement).value })"
         />
-        <span class="text-[11px] text-muted">→</span>
+        <span class="text-[0.6875rem] text-muted">→</span>
         <select
           :value="action.targetName"
           :aria-label="panels.lowcodeActionApiTarget"
@@ -553,7 +555,7 @@ function changeServerWorkflow(id: string): void {
           ]"
           @change="patch({ table: ($event.target as HTMLInputElement).value })"
         />
-        <span class="text-[11px] text-muted">→</span>
+        <span class="text-[0.6875rem] text-muted">→</span>
         <select
           :value="action.resultTarget"
           :aria-label="panels.lowcodeActionApiTarget"
@@ -649,7 +651,7 @@ function changeServerWorkflow(id: string): void {
       </template>
 
       <template v-else-if="action.kind === 'clipboard'">
-        <span class="text-[11px] text-muted">copy</span>
+        <span class="text-[0.6875rem] text-muted">copy</span>
         <input
           :value="action.valueExpr ?? ''"
           aria-label="Clipboard value"
@@ -666,7 +668,7 @@ function changeServerWorkflow(id: string): void {
       </template>
 
       <template v-else-if="action.kind === 'trackEvent'">
-        <span class="text-[11px] text-muted">track</span>
+        <span class="text-[0.6875rem] text-muted">track</span>
         <input
           :value="action.eventNameExpr ?? ''"
           aria-label="Analytics event name"
@@ -685,7 +687,7 @@ function changeServerWorkflow(id: string): void {
       <template
         v-else-if="action.kind === 'stripeCheckout' || action.kind === 'stripeCustomerPortal'"
       >
-        <span class="text-[11px] text-muted">
+        <span class="text-[0.6875rem] text-muted">
           {{ action.kind === 'stripeCheckout' ? 'checkout' : 'portal' }}
         </span>
         <input
@@ -708,7 +710,7 @@ function changeServerWorkflow(id: string): void {
       </template>
 
       <template v-else-if="action.kind === 'delay'">
-        <span class="text-[11px] text-muted">wait</span>
+        <span class="text-[0.6875rem] text-muted">wait</span>
         <input
           :value="action.ms ?? 0"
           type="number"
@@ -722,7 +724,7 @@ function changeServerWorkflow(id: string): void {
           ]"
           @change="patch({ ms: Number(($event.target as HTMLInputElement).value) })"
         />
-        <span class="text-[11px] text-muted">ms</span>
+        <span class="text-[0.6875rem] text-muted">ms</span>
       </template>
 
       <template v-else-if="isMotionAction(action)">
@@ -809,7 +811,7 @@ function changeServerWorkflow(id: string): void {
               })
             "
           />
-          <label class="flex items-center gap-1 text-[10px] text-muted">
+          <label class="flex items-center gap-1 text-[0.625rem] text-muted">
             <input
               type="checkbox"
               class="size-3 accent-accent"
@@ -823,7 +825,7 @@ function changeServerWorkflow(id: string): void {
       </template>
 
       <template v-else-if="action.kind === 'condition'">
-        <span class="text-[11px] text-muted">if</span>
+        <span class="text-[0.6875rem] text-muted">if</span>
         <input
           :value="action.condExpr ?? ''"
           aria-label="Condition expression"
@@ -856,7 +858,7 @@ function changeServerWorkflow(id: string): void {
       </template>
 
       <template v-else-if="action.kind === 'stop'">
-        <span class="text-[11px] text-muted">stop the chain</span>
+        <span class="text-[0.6875rem] text-muted">stop the chain</span>
       </template>
 
       <template v-else-if="action.kind === 'callWorkflow'">
@@ -910,7 +912,7 @@ function changeServerWorkflow(id: string): void {
           ]"
           @change="patch({ workflowId: ($event.target as HTMLInputElement).value.trim() })"
         />
-        <span class="text-[11px] text-muted">→</span>
+        <span class="text-[0.6875rem] text-muted">→</span>
         <input
           :value="action.resultName ?? ''"
           aria-label="Server workflow result name"
@@ -990,12 +992,12 @@ function changeServerWorkflow(id: string): void {
       <Tip v-if="!analyticsConfigured" :label="panels.lowcodeAnalyticsConfigureProviderHint">
         <p
           data-test-id="lowcode-action-track-event-config-hint"
-          class="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[10px] text-warning"
+          class="rounded border border-warning/40 bg-warning/10 px-2 py-1 text-[0.625rem] text-warning"
         >
           {{ ANALYTICS_TRACK_EVENT_CONFIG_HINT }}
         </p>
       </Tip>
-      <label v-if="trackProperties.length > 0" class="text-[10px] text-muted">properties</label>
+      <label v-if="trackProperties.length > 0" class="text-[0.625rem] text-muted">properties</label>
       <div
         v-for="(entry, i) in trackProperties"
         :key="i"
@@ -1010,7 +1012,7 @@ function changeServerWorkflow(id: string): void {
           spellcheck="false"
           placeholder="plan"
           :class="[
-            'w-20 rounded border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent',
+            'w-20 rounded border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent',
             errors.properties?.get(i)?.keyError ? 'border-error' : 'border-border'
           ]"
           @change="updateTrackProperty(i, { key: ($event.target as HTMLInputElement).value })"
@@ -1023,7 +1025,7 @@ function changeServerWorkflow(id: string): void {
           spellcheck="false"
           placeholder="selectedPlan"
           :class="[
-            'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent',
+            'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent',
             errors.properties?.get(i)?.valueError ? 'border-error' : 'border-border'
           ]"
           @change="
@@ -1045,7 +1047,7 @@ function changeServerWorkflow(id: string): void {
       <button
         type="button"
         data-test-id="lowcode-action-track-event-property-add"
-        class="self-start rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="self-start rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="addTrackProperty"
       >
         + property
@@ -1057,10 +1059,10 @@ function changeServerWorkflow(id: string): void {
       data-test-id="lowcode-action-stripe-payload"
       class="flex flex-col gap-1 pl-1"
     >
-      <p class="rounded border border-border bg-panel px-2 py-1 text-[10px] text-muted">
+      <p class="rounded border border-border bg-panel px-2 py-1 text-[0.625rem] text-muted">
         {{ panels.lowcodeActionStripeServerSecretHint }}
       </p>
-      <label class="flex items-center gap-1 text-[11px] text-muted">
+      <label class="flex items-center gap-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="action.includeAuthToken ?? false"
@@ -1073,7 +1075,7 @@ function changeServerWorkflow(id: string): void {
         />
         Send Supabase bearer token
       </label>
-      <label v-if="(action.payloadEntries?.length ?? 0) > 0" class="text-[10px] text-muted">
+      <label v-if="(action.payloadEntries?.length ?? 0) > 0" class="text-[0.625rem] text-muted">
         payload
       </label>
       <div
@@ -1090,7 +1092,7 @@ function changeServerWorkflow(id: string): void {
           spellcheck="false"
           placeholder="priceId"
           :class="[
-            'w-24 rounded border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent',
+            'w-24 rounded border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent',
             errors.entries?.get(i)?.keyError ? 'border-error' : 'border-border'
           ]"
           @change="updateStripePayloadEntry(i, { key: ($event.target as HTMLInputElement).value })"
@@ -1103,7 +1105,7 @@ function changeServerWorkflow(id: string): void {
           spellcheck="false"
           placeholder="selectedPriceId"
           :class="[
-            'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent',
+            'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent',
             errors.entries?.get(i)?.valueError ? 'border-error' : 'border-border'
           ]"
           @change="
@@ -1125,7 +1127,7 @@ function changeServerWorkflow(id: string): void {
       <button
         type="button"
         data-test-id="lowcode-action-stripe-payload-add"
-        class="self-start rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="self-start rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="addStripePayloadEntry"
       >
         + payload
@@ -1134,7 +1136,7 @@ function changeServerWorkflow(id: string): void {
         :value="action.errorTarget ?? ''"
         :aria-label="panels.lowcodeActionSupabaseErrorTarget"
         data-test-id="lowcode-action-stripe-error-target"
-        class="self-start rounded border border-border bg-input px-1.5 py-0.5 text-[11px] text-surface outline-none focus:border-accent"
+        class="self-start rounded border border-border bg-input px-1.5 py-0.5 text-[0.6875rem] text-surface outline-none focus:border-accent"
         @change="patch({ errorTarget: ($event.target as HTMLSelectElement).value || undefined })"
       >
         <option value="">{{ panels.lowcodeActionSupabaseErrorTargetNone }}</option>
@@ -1152,7 +1154,7 @@ function changeServerWorkflow(id: string): void {
         class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-xs text-surface outline-none focus:border-accent"
         @change="patch({ columns: ($event.target as HTMLInputElement).value })"
       />
-      <label class="flex items-center gap-1 pl-1 text-[11px] text-muted">
+      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="action.single ?? false"
@@ -1167,7 +1169,7 @@ function changeServerWorkflow(id: string): void {
       <p
         v-if="errors.payloadSourceConflict"
         data-test-id="lowcode-action-supabase-payload-source-conflict"
-        class="pl-1 text-[10px] text-warning"
+        class="pl-1 text-[0.625rem] text-warning"
       >
         {{ panels.lowcodeActionSupabasePayloadSourceConflict }}
       </p>
@@ -1185,7 +1187,7 @@ function changeServerWorkflow(id: string): void {
         @change="patch({ payloadJson: ($event.target as HTMLInputElement).value })"
       />
       <div class="flex flex-col gap-1 pl-1">
-        <label v-if="(action.payloadEntries?.length ?? 0) > 0" class="text-[10px] text-muted">
+        <label v-if="(action.payloadEntries?.length ?? 0) > 0" class="text-[0.625rem] text-muted">
           {{ panels.lowcodeActionSupabasePayloadEntries }}
         </label>
         <div
@@ -1202,7 +1204,7 @@ function changeServerWorkflow(id: string): void {
             spellcheck="false"
             :placeholder="panels.lowcodeActionSupabasePayloadEntryKey"
             :class="[
-              'w-20 rounded border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent',
+              'w-20 rounded border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent',
               errors.entries?.get(i)?.keyError ? 'border-error' : 'border-border'
             ]"
             @change="updateEntry(i, { key: ($event.target as HTMLInputElement).value })"
@@ -1215,7 +1217,7 @@ function changeServerWorkflow(id: string): void {
             spellcheck="false"
             :placeholder="panels.lowcodeActionSupabasePayloadEntryValuePlaceholder"
             :class="[
-              'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent',
+              'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent',
               errors.entries?.get(i)?.valueError ? 'border-error' : 'border-border'
             ]"
             @change="updateEntry(i, { valueExpr: ($event.target as HTMLInputElement).value })"
@@ -1233,7 +1235,7 @@ function changeServerWorkflow(id: string): void {
         <button
           type="button"
           data-test-id="lowcode-action-supabase-payload-add-entry"
-          class="self-start rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+          class="self-start rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
           @click="addEntry"
         >
           + {{ panels.lowcodeActionSupabasePayloadAddEntry }}
@@ -1255,14 +1257,14 @@ function changeServerWorkflow(id: string): void {
             data-test-id="lowcode-action-supabase-filter-column"
             spellcheck="false"
             :placeholder="panels.lowcodeActionSupabaseFilterColumn"
-            class="w-20 rounded border border-border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent"
+            class="w-20 rounded border border-border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent"
             @change="updateFilter(i, { column: ($event.target as HTMLInputElement).value })"
           />
           <select
             :value="filter.op"
             aria-label="Filter operator"
             data-test-id="lowcode-action-supabase-filter-op"
-            class="rounded border border-border bg-input px-1 py-0.5 text-[11px] text-surface outline-none focus:border-accent"
+            class="rounded border border-border bg-input px-1 py-0.5 text-[0.6875rem] text-surface outline-none focus:border-accent"
             @change="
               updateFilter(i, {
                 op: ($event.target as HTMLSelectElement).value as SupabaseFilter['op']
@@ -1279,7 +1281,7 @@ function changeServerWorkflow(id: string): void {
             spellcheck="false"
             :placeholder="panels.lowcodeActionSupabaseFilterValuePlaceholder"
             :class="[
-              'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent',
+              'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent',
               errors.filters?.has(i) ? 'border-error' : 'border-border'
             ]"
             @change="updateFilter(i, { valueExpr: ($event.target as HTMLInputElement).value })"
@@ -1297,7 +1299,7 @@ function changeServerWorkflow(id: string): void {
         <button
           type="button"
           data-test-id="lowcode-action-supabase-filter-add"
-          class="self-start rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+          class="self-start rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
           @click="addFilter"
         >
           + {{ panels.lowcodeActionSupabaseFilterAdd }}
@@ -1307,7 +1309,7 @@ function changeServerWorkflow(id: string): void {
         :value="action.errorTarget ?? ''"
         :aria-label="panels.lowcodeActionSupabaseErrorTarget"
         data-test-id="lowcode-action-supabase-error-target"
-        class="rounded border border-border bg-input px-1.5 py-0.5 text-[11px] text-surface outline-none focus:border-accent"
+        class="rounded border border-border bg-input px-1.5 py-0.5 text-[0.6875rem] text-surface outline-none focus:border-accent"
         @change="patch({ errorTarget: ($event.target as HTMLSelectElement).value || undefined })"
       >
         <option value="">{{ panels.lowcodeActionSupabaseErrorTargetNone }}</option>
@@ -1320,7 +1322,7 @@ function changeServerWorkflow(id: string): void {
       :value="action.errorTarget ?? ''"
       :aria-label="panels.lowcodeActionSupabaseErrorTarget"
       data-test-id="lowcode-action-supabase-error-target"
-      class="self-start rounded border border-border bg-input px-1.5 py-0.5 text-[11px] text-surface outline-none focus:border-accent"
+      class="self-start rounded border border-border bg-input px-1.5 py-0.5 text-[0.6875rem] text-surface outline-none focus:border-accent"
       @change="patch({ errorTarget: ($event.target as HTMLSelectElement).value || undefined })"
     >
       <option value="">{{ panels.lowcodeActionSupabaseErrorTargetNone }}</option>
@@ -1340,7 +1342,7 @@ function changeServerWorkflow(id: string): void {
       "
       class="flex flex-col gap-1 border-l border-border pl-2"
     >
-      <label class="text-[10px] text-muted">on success</label>
+      <label class="text-[0.625rem] text-muted">on success</label>
       <ActionList
         :actions="action.onSuccess ?? []"
         :page-states="pageStates"
@@ -1353,7 +1355,7 @@ function changeServerWorkflow(id: string): void {
         data-test-id="lowcode-action-on-success-add"
         @update:actions="updateBranch('onSuccess', $event)"
       />
-      <label class="text-[10px] text-muted">on error</label>
+      <label class="text-[0.625rem] text-muted">on error</label>
       <ActionList
         :actions="action.onError ?? []"
         :page-states="pageStates"
@@ -1373,7 +1375,7 @@ function changeServerWorkflow(id: string): void {
       v-if="action.kind === 'condition' || action.kind === 'confirm'"
       class="flex flex-col gap-1 border-l border-border pl-2"
     >
-      <label class="text-[10px] text-muted">{{
+      <label class="text-[0.625rem] text-muted">{{
         action.kind === 'confirm' ? 'on confirm' : 'then'
       }}</label>
       <ActionList
@@ -1388,7 +1390,7 @@ function changeServerWorkflow(id: string): void {
         data-test-id="lowcode-action-consequent-add"
         @update:actions="updateBranch('consequent', $event)"
       />
-      <label class="text-[10px] text-muted">{{
+      <label class="text-[0.625rem] text-muted">{{
         action.kind === 'confirm' ? 'on cancel' : 'else'
       }}</label>
       <ActionList
@@ -1410,11 +1412,11 @@ function changeServerWorkflow(id: string): void {
       data-test-id="lowcode-action-server-workflow-args"
       class="flex flex-col gap-1 border-l border-border pl-2"
     >
-      <p class="text-[10px] text-muted">
+      <p class="text-[0.625rem] text-muted">
         Arguments are caller-scope expressions. Server secrets remain environment references in the
         workflow definition.
       </p>
-      <label v-if="invokeServerArgs.length > 0" class="text-[10px] text-muted">arguments</label>
+      <label v-if="invokeServerArgs.length > 0" class="text-[0.625rem] text-muted">arguments</label>
       <div
         v-for="(entry, i) in invokeServerArgs"
         :key="i"
@@ -1430,7 +1432,7 @@ function changeServerWorkflow(id: string): void {
             spellcheck="false"
             placeholder="argument"
             :class="[
-              'w-24 rounded border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent',
+              'w-24 rounded border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent',
               errors.argErrors?.has(entry.key) ? 'border-error' : 'border-border'
             ]"
             @change="updateInvokeServerArg(i, { key: ($event.target as HTMLInputElement).value })"
@@ -1443,7 +1445,7 @@ function changeServerWorkflow(id: string): void {
             spellcheck="false"
             placeholder="expression"
             :class="[
-              'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[11px] text-surface outline-none focus:border-accent',
+              'min-w-0 flex-1 rounded border bg-input px-1.5 py-0.5 font-mono text-[0.6875rem] text-surface outline-none focus:border-accent',
               errors.argErrors?.has(entry.key) ? 'border-error' : 'border-border'
             ]"
             @change="
@@ -1465,7 +1467,7 @@ function changeServerWorkflow(id: string): void {
         <p
           v-if="errors.argErrors?.has(entry.key)"
           data-test-id="lowcode-action-server-workflow-arg-error"
-          class="pl-1 text-[10px] text-error"
+          class="pl-1 text-[0.625rem] text-error"
         >
           {{ entry.key }}: {{ errors.argErrors?.get(entry.key) }}
         </p>
@@ -1473,7 +1475,7 @@ function changeServerWorkflow(id: string): void {
       <button
         type="button"
         data-test-id="lowcode-action-server-workflow-arg-add"
-        class="self-start rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="self-start rounded px-1.5 py-0.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="addInvokeServerArg"
       >
         + argument
@@ -1487,11 +1489,11 @@ function changeServerWorkflow(id: string): void {
       data-test-id="lowcode-action-workflow-args"
       class="flex flex-col gap-1 border-l border-border pl-2"
     >
-      <label class="text-[10px] text-muted">arguments</label>
+      <label class="text-[0.625rem] text-muted">arguments</label>
       <div v-for="arg in callWorkflowArgs" :key="arg.name" class="flex flex-col gap-0.5">
         <div class="flex items-center gap-1">
           <Tip :label="arg.name">
-            <label class="w-20 shrink-0 truncate text-[11px] text-muted">{{ arg.name }}</label>
+            <label class="w-20 shrink-0 truncate text-[0.6875rem] text-muted">{{ arg.name }}</label>
           </Tip>
           <input
             :value="arg.value"
@@ -1510,7 +1512,7 @@ function changeServerWorkflow(id: string): void {
         <p
           v-if="errors.argErrors?.has(arg.name)"
           data-test-id="lowcode-action-workflow-arg-error"
-          class="pl-1 text-[10px] text-error"
+          class="pl-1 text-[0.625rem] text-error"
         >
           {{ arg.name }}: {{ errors.argErrors?.get(arg.name) }}
         </p>
@@ -1520,7 +1522,7 @@ function changeServerWorkflow(id: string): void {
     <p
       v-if="errors.workflow"
       data-test-id="lowcode-action-workflow-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       workflow: {{ errors.workflow }}
     </p>
@@ -1528,7 +1530,7 @@ function changeServerWorkflow(id: string): void {
     <p
       v-if="errors.resultName"
       data-test-id="lowcode-action-server-workflow-result-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       result: {{ errors.resultName }}
     </p>
@@ -1536,7 +1538,7 @@ function changeServerWorkflow(id: string): void {
     <p
       v-if="errors.track"
       data-test-id="lowcode-action-motion-track-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       track: {{ errors.track }}
     </p>
@@ -1544,112 +1546,120 @@ function changeServerWorkflow(id: string): void {
     <p
       v-if="errors.email"
       data-test-id="lowcode-action-auth-email-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       email: {{ errors.email }}
     </p>
     <p
       v-if="errors.password"
       data-test-id="lowcode-action-auth-password-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       password: {{ errors.password }}
     </p>
     <p
       v-if="action.kind === 'supabaseAuth'"
       data-test-id="lowcode-action-auth-current-user-hint"
-      class="pl-1 text-[10px] text-muted"
+      class="pl-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionAuthCurrentUserHint }}
     </p>
     <p
       v-if="action.kind === 'supabaseAuth' && action.operation === 'signUp'"
       data-test-id="lowcode-action-auth-signup-note"
-      class="pl-1 text-[10px] text-muted"
+      class="pl-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionAuthSignUpNote }}
     </p>
     <p
       v-if="action.kind === 'supabaseAuth' && action.operation === 'resetPassword'"
       data-test-id="lowcode-action-auth-reset-note"
-      class="pl-1 text-[10px] text-muted"
+      class="pl-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionAuthResetNote }}
     </p>
     <p
       v-if="action.kind === 'supabaseAuth' && action.operation === 'updatePassword'"
       data-test-id="lowcode-action-auth-update-note"
-      class="pl-1 text-[10px] text-muted"
+      class="pl-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionAuthUpdateNote }}
     </p>
     <p
       v-if="errors.target"
       data-test-id="lowcode-action-target-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       target: {{ errors.target }}
     </p>
     <p
       v-if="errors.table"
       data-test-id="lowcode-action-table-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       table: {{ errors.table }}
     </p>
     <p
       v-if="errors.payload"
       data-test-id="lowcode-action-payload-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       payload: {{ errors.payload }}
     </p>
     <p
       v-if="errors.url"
       data-test-id="lowcode-action-url-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       url: {{ errors.url }}
     </p>
     <p
       v-if="action.kind === 'apiCall' && !errors.url"
       data-test-id="lowcode-action-api-url-hint"
-      class="pl-1 text-[10px] text-muted"
+      class="pl-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionApiUrlHint }}
     </p>
     <p
       v-if="errors.body"
       data-test-id="lowcode-action-body-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       body: {{ errors.body }}
     </p>
     <p
       v-if="errors.expr"
       data-test-id="lowcode-action-expr-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       expression: {{ errors.expr }}
     </p>
     <p
       v-if="errors.condExpr"
       data-test-id="lowcode-action-cond-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       condition: {{ errors.condExpr }}
     </p>
     <p
       v-if="errors.message"
       data-test-id="lowcode-action-message-error"
-      class="pl-1 text-[10px] text-error"
+      class="pl-1 text-[0.625rem] text-error"
     >
       message: {{ errors.message }}
     </p>
-    <p v-if="errors.ms" data-test-id="lowcode-action-ms-error" class="pl-1 text-[10px] text-error">
+    <p
+      v-if="errors.ms"
+      data-test-id="lowcode-action-ms-error"
+      class="pl-1 text-[0.625rem] text-error"
+    >
       delay: {{ errors.ms }}
     </p>
-    <p v-if="errors.to" data-test-id="lowcode-action-to-error" class="pl-1 text-[10px] text-error">
+    <p
+      v-if="errors.to"
+      data-test-id="lowcode-action-to-error"
+      class="pl-1 text-[0.625rem] text-error"
+    >
       to: {{ errors.to }}
     </p>
   </li>

@@ -53,8 +53,8 @@ const textFields = computed(
     class="flex flex-col gap-2"
     data-test-id="timeline-items-editor"
   >
-    <p class="text-[10px] leading-relaxed text-muted">{{ text.hint }}</p>
-    <span class="text-right text-[9px] text-muted">{{ copy.count(draft.length, 24) }}</span>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ text.hint }}</p>
+    <span class="text-right text-[0.5625rem] text-muted">{{ copy.count(draft.length, 24) }}</span>
     <div class="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="(item, index) in draft"
@@ -62,7 +62,7 @@ const textFields = computed(
         class="min-w-0 rounded border border-border bg-input p-2"
         data-test-id="timeline-item-row"
       >
-        <legend class="px-1 text-[10px] font-medium text-surface">
+        <legend class="px-1 text-[0.625rem] font-medium text-surface">
           {{ copy.item(index + 1) }}
         </legend>
         <div class="mb-2 flex justify-end gap-1">
@@ -93,7 +93,7 @@ const textFields = computed(
         <label
           v-for="field in textFields"
           :key="field.key"
-          class="mb-2 block text-[10px] text-muted"
+          class="mb-2 block text-[0.625rem] text-muted"
         >
           {{ field.label }}
           <AppInput
@@ -107,7 +107,7 @@ const textFields = computed(
             @keydown.esc="restore"
           />
         </label>
-        <label class="mb-2 block text-[10px] text-muted">
+        <label class="mb-2 block text-[0.625rem] text-muted">
           {{ text.description }}
           <AppTextarea
             :model-value="item.description"

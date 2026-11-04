@@ -2,16 +2,20 @@ import { createHead } from '@unhead/vue/client'
 import { createApp, nextTick } from 'vue'
 
 import { ReadOnlyDocumentError } from '@open-pencil/core'
+import { diagnosticsMessages } from '@open-pencil/vue/i18n'
 import { createRetainedScopePlugin } from '@open-pencil/vue/lifecycle/retention'
 
 import './app.css'
 import { useComments } from '@/app/comments/use'
 import { recordRuntimeError } from '@/app/diagnostics'
-import { installCanvasKitBinary } from '@/app/editor/canvas/canvaskit'
+import { installNativeFigArchives } from '@/app/document/io/native-fig'
+import { preloadCanvasKit } from '@/app/editor/canvas/canvaskit'
 import { preloadFonts } from '@/app/editor/fonts'
-import { installBundledFonts } from '@/app/editor/fonts/bundled'
+import { registerInterfaceFont } from '@/app/editor/fonts/interface'
+import { reportErrorAction } from '@/app/reports/state'
 import { observeBootErrors } from '@/app/shell/support/boot'
 import { reportBootFailure } from '@/app/shell/support/gate'
+import { toast } from '@/app/shell/ui'
 import { IS_TAURI } from '@/constants'
 
 import App from './App.vue'
@@ -23,8 +27,9 @@ import router from './router'
  * evaluates the app bundle and can still show the gate's guidance.
  */
 export async function boot(): Promise<void> {
-  installBundledFonts()
-  installCanvasKitBinary()
+  registerInterfaceFont()
+  if (IS_TAURI) installNativeFigArchives()
+  preloadCanvasKit()
   preloadFonts()
   // Global comment watchers must not capture the first canvas component's error context.
   useComments()
@@ -46,6 +51,9 @@ export async function boot(): Promise<void> {
     if (error instanceof ReadOnlyDocumentError) return
     recordRuntimeError(error, 'vue', info)
     console.error(error)
+    // Official builds offer to report it; others keep it in the console and the diagnostics log.
+    const report = reportErrorAction(error, 'vue')
+    if (report) toast.error(diagnosticsMessages.get().reportUnexpectedError, report)
   }
 
   if (!IS_TAURI) {

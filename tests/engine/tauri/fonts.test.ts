@@ -56,17 +56,37 @@ afterEach(async () => {
   Reflect.deleteProperty(globalThis, 'FontFace')
 })
 
+/** As the desktop catalog lists a family: each face by its font's name, weight, and slant. */
+const SYSTEM_UI_FACES = [
+  { style: 'Regular', weight: 400, italic: false },
+  { style: 'Bold', weight: 700, italic: false }
+]
+
 describe('Tauri font helpers', () => {
   test('lists and inspects system fonts through source-only Tauri IPC', async () => {
     const probeFamily = 'OpenPencil Local License Probe'
-    const probeBytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const probeBytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     let probeLoads = 0
     await mockTauriIPC((cmd, args) => {
       if (cmd === 'list_system_fonts') {
         return [
-          { family: 'System UI', styles: ['Regular', 'Bold'] },
-          { family: 'Inter', styles: ['Regular'] },
-          { family: probeFamily, styles: ['Bold'] }
+          { family: 'System UI', faces: SYSTEM_UI_FACES },
+          {
+            family: 'Inter',
+            faces: ['Regular'].map((style) => ({
+              style,
+              weight: style === 'Bold' ? 700 : 400,
+              italic: false
+            }))
+          },
+          {
+            family: probeFamily,
+            faces: ['Bold'].map((style) => ({
+              style,
+              weight: style === 'Bold' ? 700 : 400,
+              italic: false
+            }))
+          }
         ]
       }
       expect(cmd).toBe('load_system_font')
@@ -103,9 +123,23 @@ describe('Tauri font helpers', () => {
       }
     ])
     await expect(listFonts()).resolves.toEqual([
-      { family: 'System UI', styles: ['Regular', 'Bold'] },
-      { family: 'Inter', styles: ['Regular'] },
-      { family: probeFamily, styles: ['Bold'] }
+      { family: 'System UI', faces: SYSTEM_UI_FACES },
+      {
+        family: 'Inter',
+        faces: ['Regular'].map((style) => ({
+          style,
+          weight: style === 'Bold' ? 700 : 400,
+          italic: false
+        }))
+      },
+      {
+        family: probeFamily,
+        faces: ['Bold'].map((style) => ({
+          style,
+          weight: style === 'Bold' ? 700 : 400,
+          italic: false
+        }))
+      }
     ])
 
     expect(fontManager.isLoaded(probeFamily)).toBe(false)
@@ -213,7 +247,7 @@ describe('Tauri font helpers', () => {
     const register = vi.spyOn(fontManager, 'registerImportedFontBytes').mockResolvedValue(true)
     const { importFontBytes, importedFontRevision } = await import('@/app/editor/fonts')
     const { listImportedFontCacheFaces } = await import('@/app/editor/fonts/cache')
-    const bytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const revisionBefore = importedFontRevision.value
     const renderFamilyBefore = fontManager.renderFamily('Inter', 'Regular')
 
@@ -264,7 +298,7 @@ describe('Tauri font helpers', () => {
     vi.spyOn(fontManager, 'registerImportedFontBytes').mockResolvedValue(false)
     const { importFontBytes, importedFontRevision } = await import('@/app/editor/fonts')
     const { listImportedFontCacheFaces } = await import('@/app/editor/fonts/cache')
-    const bytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const revisionBefore = importedFontRevision.value
 
     await expect(importFontBytes(bytes)).rejects.toThrow('CanvasKit could not register')

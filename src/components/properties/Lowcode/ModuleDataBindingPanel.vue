@@ -19,7 +19,7 @@ const copy = computed(() => moduleDataBindingCopy(locale.value))
     class="mb-3 space-y-2"
     data-property="module-data-bindings"
   >
-    <legend class="mb-1 text-[11px] font-medium text-surface">
+    <legend class="mb-1 text-[0.6875rem] font-medium text-surface">
       {{ panels.lowcodeTextSourceBound }}
     </legend>
     <AppSelect
@@ -35,7 +35,7 @@ const copy = computed(() => moduleDataBindingCopy(locale.value))
       ]"
       @update:model-value="bind($event, row.version)"
     />
-    <p class="text-[10px] leading-relaxed text-muted">
+    <p class="text-[0.625rem] leading-relaxed text-muted">
       {{ row.key === 'rows' ? copy.rowsHint : copy.dataHint }}
     </p>
   </fieldset>

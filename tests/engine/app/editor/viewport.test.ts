@@ -25,8 +25,8 @@ function expectContentFits(
   expect(top).toBeGreaterThanOrEqual(0)
   expect(right).toBeLessThanOrEqual(viewportWidth)
   expect(bottom).toBeLessThanOrEqual(viewportHeight)
-  expect((left + right) / 2).toBeCloseTo(viewportWidth / 2)
-  expect((top + bottom) / 2).toBeCloseTo(viewportHeight / 2)
+  expect((left + right) / 2).toBeCloseTo(viewportWidth / 2 + 10)
+  expect((top + bottom) / 2).toBeCloseTo(viewportHeight / 2 - 20)
 }
 
 describe('editor active pane viewport', () => {

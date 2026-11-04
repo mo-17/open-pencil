@@ -145,7 +145,7 @@ describe('Tauri downloaded font cache helpers', () => {
       throw new Error(`Unexpected command: ${cmd}`)
     })
 
-    const imported = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const imported = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const inspection = await inspectImportedFontBytes(imported)
     const saved = await writeImportedFontCache(inspection, imported)
 
@@ -200,7 +200,7 @@ describe('Tauri downloaded font cache helpers', () => {
       throw new Error(`Unexpected command: ${cmd}`)
     })
 
-    const imported = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const imported = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     await writeImportedFontCache(await inspectImportedFontBytes(imported), imported)
     await expect(downloadedFontCacheSummary()).resolves.toMatchObject({ count: 1 })
 
@@ -233,8 +233,8 @@ describe('Tauri downloaded font cache helpers', () => {
       throw new Error(`Unexpected command: ${cmd}`)
     })
 
-    const olderBytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
-    const newerBytes = await Bun.file('packages/core/assets/Inter-Bold.ttf').arrayBuffer()
+    const olderBytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const newerBytes = await Bun.file('packages/core/assets/Inter-SemiBold.ttf').arrayBuffer()
     const inspection = await inspectImportedFontBytes(olderBytes)
     const older = await writeImportedFontCache(inspection, olderBytes)
     const newer = await writeImportedFontCache(inspection, newerBytes)
@@ -308,7 +308,7 @@ describe('Tauri downloaded font cache helpers', () => {
       throw new Error(`Unexpected command: ${cmd}`)
     })
 
-    const bytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const inspected = await inspectImportedFontBytes(bytes)
     const firstInspection = { ...inspected, family: 'Referenced Import A' }
     const secondInspection = { ...inspected, family: 'Referenced Import B' }
@@ -362,7 +362,7 @@ describe('Tauri downloaded font cache helpers', () => {
       throw new Error(`Unexpected command: ${cmd}`)
     })
 
-    const bytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const inspection = {
       ...(await inspectImportedFontBytes(bytes)),
       family: 'Rollback Cleanup Family'

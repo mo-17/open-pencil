@@ -23,7 +23,7 @@ import {
   webFontSubsetsForText,
   type WebFontFetch,
   type WebFontProviderId
-} from '#core/text/web-fonts'
+} from '#core/text/web-font/resolver'
 
 export interface ExportWebFontFaceAssetsOptions {
   fonts: WebFontFaceRequest[]

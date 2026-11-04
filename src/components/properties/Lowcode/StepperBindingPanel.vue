@@ -13,7 +13,7 @@ const { owner, rows, panels, bind, control } = useStepperBindings()
     class="mb-3 space-y-2"
     data-property="stepper-bindings"
   >
-    <legend class="mb-1 text-[11px] font-medium text-surface">
+    <legend class="mb-1 text-[0.6875rem] font-medium text-surface">
       {{ panels.lowcodeStepperBindings }}
     </legend>
     <AppSelect
@@ -29,7 +29,7 @@ const { owner, rows, panels, bind, control } = useStepperBindings()
       ]"
       @update:model-value="bind($event, row.version)"
     />
-    <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
+    <div class="flex items-center justify-between gap-2 text-[0.6875rem] text-muted">
       <span>{{ panels.lowcodeControlDisabled }}</span>
       <AppSwitch
         :label="panels.lowcodeControlDisabled"
@@ -37,7 +37,7 @@ const { owner, rows, panels, bind, control } = useStepperBindings()
         @update:model-value="control('disabled', $event, row.version)"
       />
     </div>
-    <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
+    <div class="flex items-center justify-between gap-2 text-[0.6875rem] text-muted">
       <span>{{ panels.lowcodeControlReadOnly }}</span>
       <AppSwitch
         :label="panels.lowcodeControlReadOnly"
@@ -45,6 +45,6 @@ const { owner, rows, panels, bind, control } = useStepperBindings()
         @update:model-value="control('readOnly', $event, row.version)"
       />
     </div>
-    <p class="text-[10px] leading-relaxed text-muted">{{ panels.lowcodeStepperBindingHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ panels.lowcodeStepperBindingHint }}</p>
   </fieldset>
 </template>

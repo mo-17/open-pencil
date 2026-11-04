@@ -44,6 +44,6 @@ const choices = computed(() => [
       tone="warning"
       :heading="copy.contentChildMissing"
     />
-    <p class="text-[10px] leading-relaxed text-muted">{{ copy.contentChildHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ copy.contentChildHint }}</p>
   </div>
 </template>

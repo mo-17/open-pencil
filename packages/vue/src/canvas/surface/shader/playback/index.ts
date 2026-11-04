@@ -1,7 +1,13 @@
 import { useRafFn, watchThrottled } from '@vueuse/core'
 import { onScopeDispose, watch } from 'vue'
 
-import type { Editor, EditorState, ShaderFrameStatus } from '@open-pencil/core'
+import {
+  type Editor,
+  type EditorProfileInputs,
+  type EditorState,
+  resolveEditorProfile,
+  type ShaderFrameStatus
+} from '@open-pencil/core'
 import type { SkiaRenderer } from '@open-pencil/core/canvas'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 import {
@@ -75,7 +81,7 @@ export function useShaderPlayback(options: {
   >
   getRenderer: () => Pick<SkiaRenderer, 'setLiveImage'> | null
   /** The view this canvas draws: its pan, zoom, page, and whether it previews. */
-  getView: () => Pick<EditorState, 'panX' | 'panY' | 'zoom' | 'currentPageId' | 'play'>
+  getView: () => Pick<EditorState, 'panX' | 'panY' | 'zoom' | 'currentPageId'> & EditorProfileInputs
   getViewport: () => { width: number; height: number }
   markDirty: () => void
   createRenderer?: (preset: ShaderPreset) => Promise<PlayerRenderer>
@@ -242,7 +248,7 @@ export function useShaderPlayback(options: {
     const current = () =>
       !player.disposed &&
       graph === editor.graph &&
-      getView().play !== null &&
+      resolveEditorProfile(getView()).live !== null &&
       isCurrentInput(editor.graph, hash, source)
     const unavailable = () => {
       if (players.get(hash) === player) {
@@ -394,7 +400,7 @@ export function useShaderPlayback(options: {
     }
     syncedVersion = editor.state.sceneVersion
     const view = getView()
-    const playing = view.play !== null && canDrawShaders()
+    const playing = resolveEditorProfile(view).live !== null && canDrawShaders()
     const wanted = playing ? shadersOnPage(editor, view.currentPageId) : new Map()
     for (const hash of reported.keys()) if (!wanted.has(hash)) clearReport(hash)
     for (const [hash, player] of players) {
@@ -450,7 +456,7 @@ export function useShaderPlayback(options: {
     const ready =
       !player.disposed &&
       graph === editor.graph &&
-      getView().play !== null &&
+      resolveEditorProfile(getView()).live !== null &&
       version === editor.state.sceneVersion &&
       version === syncedVersion
     if (ready) editor.reportShaderPlaybackReady(hash, player.preset)
@@ -505,7 +511,7 @@ export function useShaderPlayback(options: {
       if (
         player.disposed ||
         graph !== editor.graph ||
-        getView().play === null ||
+        resolveEditorProfile(getView()).live === null ||
         version !== editor.state.sceneVersion
       ) {
         frame.close()
@@ -542,9 +548,17 @@ export function useShaderPlayback(options: {
     }
   }
 
-  watch(() => [getView().play !== null, getView().currentPageId, editor.state.sceneVersion], sync, {
-    immediate: true
-  })
+  watch(
+    () => [
+      resolveEditorProfile(getView()).live !== null,
+      getView().currentPageId,
+      editor.state.sceneVersion
+    ],
+    sync,
+    {
+      immediate: true
+    }
+  )
   // The view moving or the canvas resizing, as it does when preview hides the panels, changes
   // what is on screen.
   watchThrottled(

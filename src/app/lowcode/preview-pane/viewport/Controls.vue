@@ -121,8 +121,8 @@ function commitDimension(event: Event, dimension: 'width' | 'height') {
         <span>{{ messages.previewAdaptationDiagnostics }}</span>
       </label>
     </div>
-    <p class="text-[11px] leading-relaxed">{{ messages.previewSimulationHint }}</p>
-    <p v-if="!simulationAvailable" class="text-[11px] leading-relaxed">
+    <p class="text-[0.6875rem] leading-relaxed">{{ messages.previewSimulationHint }}</p>
+    <p v-if="!simulationAvailable" class="text-[0.6875rem] leading-relaxed">
       {{ messages.previewSimulationUnavailable }}
     </p>
   </div>

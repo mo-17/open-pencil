@@ -6,7 +6,7 @@ import {
   type SupabaseBackfillReceiptV2ReviewEnvelopeV1
 } from '@/app/plugins/host/deployment/supabase/backfill/receipt/v2/review'
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'
-/* oxlint-disable eslint(max-lines) -- One review artifact keeps its contract, fixed DDL, and provenance checks co-located. */
+/* oxlint-disable max-lines -- One review artifact keeps its contract, fixed DDL, and provenance checks co-located. */
 import { createSupabaseDigests } from '@/app/plugins/host/deployment/supabase/digests'
 
 import SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_SCHEMA_SQL_SOURCE from './schema-v1.sql?raw'
@@ -658,8 +658,8 @@ export async function createSupabaseBackfillDatabaseCASLedgerReviewV1(
       mediaType: 'application/sql; charset=utf-8' as const,
       byteLength: new TextEncoder().encode(sql).byteLength,
       digest: sqlDigest,
-      statementCount: STATEMENT_COUNT as 19,
-      schemaMutationStatementCount: SCHEMA_MUTATION_STATEMENT_COUNT as 13,
+      statementCount: STATEMENT_COUNT,
+      schemaMutationStatementCount: SCHEMA_MUTATION_STATEMENT_COUNT,
       containsManagedDataRead: false as const,
       containsDml: false as const,
       performsSchemaChange: true as const,

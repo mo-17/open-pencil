@@ -225,9 +225,7 @@ test('the editor playground denies network, storage and editor bridges and ignor
     .frame()
     .locator('body')
     .evaluate(async () => {
-      let editorReachable = false,
-        storageReachable = false,
-        networkReachable = false
+      let editorReachable: boolean, storageReachable: boolean, networkReachable: boolean
       try {
         editorReachable = 'openPencil' in window.parent
       } catch {

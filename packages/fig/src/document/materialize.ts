@@ -19,6 +19,7 @@ import type {
 } from '../instance-overrides/occurrence/types'
 import {
   linkInstanceSourceChildren,
+  mapMaterializedComponentNodes,
   mapInstanceSourceChildren,
   type MaterializedComponentOccurrence,
   reconcileOccurrenceStructure
@@ -27,6 +28,7 @@ import { nodeChangeToProps } from '../node-change'
 import { generatedFrameCodec } from '../node-change/generated/codecs'
 import { readNodeChangePluginData } from '../node-change/plugin-data'
 import { figArchiveRecordInfo, type FigArchiveRecordInfo } from '../record-patch'
+import { applyDocumentEffectBindings } from './bindings/effects'
 import { applyDocumentLayoutBindings } from './bindings/layout'
 import { applyDocumentPaintBindings } from './bindings/paint'
 import type { BindingReferenceDiagnostic } from './bindings/references'
@@ -36,6 +38,7 @@ import {
   type ComponentCheckpoint,
   restoreComponentCheckpoint
 } from './component/checkpoint'
+import { foldVariantPropertyCopies, type PropertyCopies } from './component/links'
 import { linkComponentPropertyValues, resolveVariantPropertyValues } from './component/values'
 import type { SourceDependencySelector } from './dependency-closure'
 import { restoreImageAliases } from './image-aliases'
@@ -139,6 +142,8 @@ export interface AssemblyState {
   unexpandedInstanceSourceIds: Set<string>
   /** Component property types by definition id, carried across page loads. */
   definitionTypes?: Map<string, string>
+  /** A variant's copies of its set's properties, read from its record by GUID. */
+  propertyCopies: (sourceId: string) => PropertyCopies
 }
 
 export interface FigSessionCheckpoint {
@@ -199,7 +204,8 @@ function restoreAssemblyState(
     sources: new Map(checkpoint.sources),
     componentIds: new Map(checkpoint.componentIds),
     savedSizeNodes: new Set(checkpoint.savedSizeNodeIds),
-    unexpandedInstanceSourceIds: new Set(checkpoint.unexpandedInstanceSourceIds)
+    unexpandedInstanceSourceIds: new Set(checkpoint.unexpandedInstanceSourceIds),
+    propertyCopies: (sourceId) => reader.propertyCopies(sourceId)
   }
 }
 
@@ -223,6 +229,7 @@ export function createFigDocumentSession(
     archive.records,
     archive.images.map(([hash]) => hash)
   )
+  if (!resume) session.graph.documentKind = archive.kind
   session.graph.figKiwiVersion = archive.figKiwiVersion
   session.graph.figSchemaDeflated = archive.figSchemaDeflated
   session.graph.figMessageObjectAnimations = archive.objectAnimations
@@ -272,6 +279,22 @@ function createReaderSession(
       (sessionOptions.initiallyPopulateAll ? reader.pages.map((page) => page.id) : [])
   )
   const edits = watchGraphEdits(state.graph, resume !== undefined)
+  const loadPages = (ids: readonly string[], onProgress?: () => void): void => {
+    const pending = ids.filter((id) => !loaded.has(id))
+    if (pending.length === 0) return
+    const selectedReader = reader.selectPages(new Set(pending))
+    state.graph.withNodeMutationOrigin('source-hydration', () =>
+      state.graph.applyImportedStateDuring(() =>
+        loadPageTransaction(state, selectedReader.dependencyClosure, () => {
+          materializeReader(selectedReader, blobs, sessionOptions, state, {
+            edited: edits.edited,
+            onProgress
+          })
+          for (const id of pending) loaded.add(id)
+        })
+      )
+    )
+  }
   return {
     checkpoint(): FigSessionCheckpoint {
       return structuredClone({
@@ -304,20 +327,10 @@ function createReaderSession(
     },
     /** `onProgress` is called as the load advances, so a caller can tell a slow load from a stuck one. */
     loadPage(id: string, onProgress?: () => void): void {
-      if (loaded.has(id)) return
-      const selectedReader = reader.selectPages(new Set([id]))
-      state.graph.withNodeMutationOrigin('source-hydration', () =>
-        state.graph.applyImportedStateDuring(() =>
-          loadPageTransaction(state, selectedReader.dependencyClosure, () => {
-            materializeReader(selectedReader, blobs, sessionOptions, state, {
-              edited: edits.edited,
-              onProgress
-            })
-            loaded.add(id)
-          })
-        )
-      )
+      loadPages([id], onProgress)
     },
+    /** Materialize a group in one transaction, sharing component planning and reconciliation. */
+    loadPages,
     get loadedPageIds(): ReadonlySet<string> {
       return new Set(loaded)
     }
@@ -332,7 +345,8 @@ function createReaderSession(
 function watchGraphEdits(graph: SceneGraph, resumed: boolean): { readonly edited: boolean } {
   let edited = resumed
   if (edited) return { edited }
-  const isEdit = () => !graph.isApplyingImportedState && !graph.isApplyingDerivedLayout
+  const isEdit = () =>
+    !graph.isApplyingImportedState && !graph.isApplyingDerivedLayout && !graph.isApplyingPreview
   const markEdited = () => {
     if (!isEdit()) return
     edited = true
@@ -429,7 +443,8 @@ function createAssemblyState(
     components: new Map(),
     componentIds: new Map(),
     savedSizeNodes: new Set(),
-    unexpandedInstanceSourceIds: new Set()
+    unexpandedInstanceSourceIds: new Set(),
+    propertyCopies: (sourceId) => reader.propertyCopies(sourceId)
   }
   applyDocumentMetadata(graph, document, blobs)
   const root = graph.getNode(graph.rootId)
@@ -546,6 +561,17 @@ function canvasShellSize(occurrence: InstanceOccurrence) {
   }
 }
 
+function readMaterializationPlan(
+  reader: ReturnType<typeof createDocumentReader>,
+  options: DocumentAssemblyOptions,
+  components: AssemblyState['components'],
+  onProgress: PageLoad['onProgress']
+) {
+  const readOptions = onProgress ? { ...options, onProgress } : options
+  const pages = reader.pages.map((page) => reader.readPage(page.id, readOptions))
+  return { pages, plan: reader.planComponents(pages, readOptions, (id) => components.has(id)) }
+}
+
 function materializeReaderIntoState(
   reader: ReturnType<typeof createDocumentReader>,
   blobs: Uint8Array[],
@@ -556,9 +582,7 @@ function materializeReaderIntoState(
 ) {
   reportBindingDiagnostics(reader, options)
   const { edited, onProgress } = load
-  const readOptions = onProgress ? { ...options, onProgress } : options
-  const pages = reader.pages.map((page) => reader.readPage(page.id, readOptions))
-  const plan = reader.planComponents(pages, readOptions, (id) => state.components.has(id))
+  const { plan, pages } = readMaterializationPlan(reader, options, state.components, onProgress)
   const { graph, sources, components, savedSizeNodes, componentIds, unexpandedInstanceSourceIds } =
     state
   const existingNodeIds = new Set(graph.nodes.keys())
@@ -613,14 +637,20 @@ function materializeReaderIntoState(
     const parentId = sources.get(item.parentSourceId)
     if (!parentId) throw new Error(`Unmaterialized component parent ${item.parentSourceId}`)
     const existingNodes = new Map<InstanceOccurrence, SceneNode>()
+    /** Definitions an earlier step built inside this one: they keep the layers they have. */
+    const nested: Array<[InstanceOccurrence, MaterializedComponentOccurrence]> = []
     const collectExisting = (node: InstanceOccurrence): void => {
       const id = sources.get(node.sourceId)
       const existing = id ? graph.getNode(id) : undefined
       if (existing) existingNodes.set(node, existing)
-      if (node.mainComponentId === null) node.children.forEach(collectExisting)
+      // A definition deleted since it was built is built again, like any missing layer.
+      const component =
+        existing && node.properties.type === 'SYMBOL' ? components.get(node.sourceId) : undefined
+      if (component) nested.push([node, component])
+      else if (node.mainComponentId === null) node.children.forEach(collectExisting)
     }
     collectExisting(item.occurrence)
-    const materialized = materializeInstance(graph, parentId, item.occurrence, componentIds, {
+    const built = materializeInstance(graph, parentId, item.occurrence, componentIds, {
       blobs,
       resolveStyleReference: reader.resolveStyleReference,
       mapNodeProps: options.mapNodeProps,
@@ -631,7 +661,15 @@ function materializeReaderIntoState(
       existingNodes,
       recordId
     })
-    rememberDerivedSizes(materialized.nodes)
+    rememberDerivedSizes(built.nodes)
+    // Linking and checkpoints address a nested definition's layers through this tree too.
+    const nodes = new Map(built.nodes)
+    for (const [node, component] of nested) {
+      for (const [occurrence, layer] of mapMaterializedComponentNodes(node, component)) {
+        nodes.set(occurrence, layer)
+      }
+    }
+    const materialized = { root: built.root, nodes }
     linkInstanceSourceChildren(item.occurrence, materialized, components)
     components.set(item.sourceId, {
       occurrence: item.occurrence,
@@ -648,6 +686,12 @@ function materializeReaderIntoState(
    * sizes over the sizes Figma derived for instances earlier pages already placed.
    */
   const resync = new Set<string>()
+  const retainedSourceNode = (sourceId: string): SceneNode | undefined => {
+    const id = sources.get(sourceId)
+    const node = id ? graph.getNode(id) : undefined
+    if (id && !node) throw new Error(`Missing retained instance ${sourceId}`)
+    return node
+  }
   const populateInstances = (occurrence: InstanceOccurrence): void => {
     if (occurrence.properties.type === 'SYMBOL') return
     const parentId = sources.get(occurrence.sourceId)
@@ -659,9 +703,7 @@ function materializeReaderIntoState(
         child.mainComponentId !== null &&
         (!sources.has(child.sourceId) || unexpandedInstanceSourceIds.has(child.sourceId))
       ) {
-        const existingId = sources.get(child.sourceId)
-        const existing = existingId ? graph.getNode(existingId) : undefined
-        if (existingId && !existing) throw new Error(`Missing retained instance ${child.sourceId}`)
+        const existing = retainedSourceNode(child.sourceId)
         const materialized = materializeInstance(graph, parentId, child, componentIds, {
           blobs,
           resolveStyleReference: reader.resolveStyleReference,
@@ -685,15 +727,22 @@ function materializeReaderIntoState(
         populateInstances(child)
       const id = sources.get(child.sourceId)
       if (!id) throw new Error(`Missing assembled child ${child.sourceId}`)
-      // Host metadata can fold source-only projection layers out of the live graph.
-      // Keep their source identity without restoring deleted child links on a later page load.
-      if (graph.getNode(id)) ordered.push(id)
+      // A layer moved live to another parent stays there; this only orders what the parent holds.
+      if (graph.getNode(id)?.parentId === parentId) ordered.push(id)
     }
     const parent = graph.getNode(parentId)
     if (parent)
       parent.childIds = [...ordered, ...parent.childIds.filter((id) => !ordered.includes(id))]
   }
   for (const page of pages) populateInstances(page)
+  // Before instances sync, so they bind and assign the set properties their variants' copies
+  // stand for.
+  const componentSources = new Map([...componentIds].map(([source, node]) => [node, source]))
+  foldVariantPropertyCopies(
+    graph,
+    [...graph.nodes.values()].filter((node) => !existingNodeIds.has(node.id)),
+    (variant) => state.propertyCopies(componentSources.get(variant.id) ?? variant.id)
+  )
   for (const instanceId of resync) graph.syncInstance(instanceId)
   if (resync.size > 0) restoreDerivedSizes(graph, derivedSizes)
   // Records name other layers by GUID, so links wait until every layer of the pass exists,
@@ -720,6 +769,7 @@ function materializeReaderIntoState(
     resolveVariantPropertyValues(graph, materialized)
     applyDocumentLayoutBindings(graph, savedSizeNodes, materialized, layoutScales)
     applyDocumentPaintBindings(graph, materialized)
+    applyDocumentEffectBindings(graph, materialized)
     applyDocumentValueBindings(graph, materialized)
     options.afterMaterialize?.(
       graph,

@@ -59,7 +59,11 @@ export interface TextLayoutBlock {
   y: number
   /** Whether the block is shown, as truncation hides blocks past its last line. */
   visible: boolean
+  /** The paragraph's line metrics, read once when the block is laid out. */
+  metrics: LineMetrics[]
 }
+
+export type LineCapHeight = (start: number, end: number) => number
 
 export interface TextCaretBox {
   x: number
@@ -86,39 +90,42 @@ export class TextLayout {
     ck: CanvasKit,
     paragraph: Paragraph,
     length: number,
-    lines?: TextLayoutBlockLines
+    lines?: TextLayoutBlockLines,
+    capHeight?: LineCapHeight
   ): TextLayout {
-    return new TextLayout(ck, [
-      {
-        paragraph,
-        start: 0,
-        utf8Start: 0,
-        length,
-        lead: 0,
-        utf8Lead: 0,
-        leadWidth: 0,
-        empty: false,
-        inset: 0,
-        rtl: false,
-        spaceBefore: 0,
-        marker: null,
-        lines,
-        x: 0,
-        y: 0,
-        visible: true
-      }
-    ])
+    const block: TextLayoutBlock = {
+      paragraph,
+      start: 0,
+      utf8Start: 0,
+      length,
+      lead: 0,
+      utf8Lead: 0,
+      leadWidth: 0,
+      empty: false,
+      inset: 0,
+      rtl: false,
+      spaceBefore: 0,
+      marker: null,
+      lines,
+      x: 0,
+      y: 0,
+      visible: true,
+      metrics: []
+    }
+    return new TextLayout(ck, [block], undefined, capHeight)
   }
 
   constructor(
     private readonly ck: CanvasKit,
     readonly blocks: TextLayoutBlock[],
     /** Lines the text may show in all, when it is truncated across blocks. */
-    private readonly maxLines?: number
+    private readonly maxLines?: number,
+    private readonly capHeight?: LineCapHeight
   ) {}
 
   /** The line cap a block's paragraph was rebuilt with, when it differs from `maxLines`. */
   private readonly caps = new Map<TextLayoutBlock, number>()
+  private readonly capHeights = new Map<string, number>()
 
   private visibleBlocks(): TextLayoutBlock[] {
     return this.blocks.filter((block) => block.visible)
@@ -137,26 +144,40 @@ export class TextLayout {
         continue
       }
       block.paragraph.layout(Math.max(1, width - block.inset))
+      block.metrics = block.paragraph.getLineMetrics()
       // A block capped for a narrower layout gets its lines back when there is room for them.
       const cap = this.caps.get(block) ?? this.maxLines ?? Infinity
-      const overflows = block.paragraph.getLineMetrics().length > remaining
+      const overflows = block.metrics.length > remaining
       const clipped = cap < remaining && block.paragraph.didExceedMaxLines()
       if ((overflows || clipped) && block.rebuild) {
         block.paragraph.delete()
         block.paragraph = block.rebuild(remaining)
         this.caps.set(block, remaining)
+        this.capHeights.clear()
         block.paragraph.layout(Math.max(1, width - block.inset))
+        block.metrics = block.paragraph.getLineMetrics()
       }
       if (block.paragraph.didExceedMaxLines()) this.truncated = true
       if (index > 0) y += block.spaceBefore
       block.x = block.rtl ? 0 : block.inset
       block.y = y
       y += block.paragraph.getHeight()
-      lines += block.paragraph.getLineMetrics().length
+      lines += block.metrics.length
     }
     this.placeLines(width)
+    this.trimToCapHeight()
     for (const block of this.visibleBlocks()) this.placeMarker(block)
     this.collectLines()
+    this.height = this.measureHeight()
+  }
+
+  /** The laid-out height, kept from the layout so a draw asks the paragraphs nothing. */
+  private height: number | null = null
+
+  private measureHeight(): number {
+    const last = this.visibleBlocks().at(-1)
+    if (this.placedHeight !== null) return this.placedHeight
+    return last ? last.y + last.paragraph.getHeight() : 0
   }
 
   private clearPlacements(): void {
@@ -165,6 +186,7 @@ export class TextLayout {
     }
     this.placements.clear()
     this.placedHeight = null
+    this.height = null
   }
 
   /**
@@ -172,13 +194,64 @@ export class TextLayout {
    * otherwise (`placeLines`).
    */
   private placeLines(width: number): void {
-    const placed = placeLines(this.ck, this.visibleBlocks(), width)
+    const visible = this.visibleBlocks()
+    const first = visible.at(0)
+    // A trimmed box starts at the first line's cap height, so its baselines round from there.
+    const capHeight =
+      this.capHeight && first ? this.firstLineCapHeight(first, this.capHeight) : undefined
+    const placed = placeLines(this.ck, visible, width, capHeight)
     if (!placed) return
     for (const [block, { y, ...placement }] of placed.blocks) {
       block.y = y
       this.placements.set(block, placement)
     }
     this.placedHeight = placed.height
+  }
+
+  /** Trims the text from its first line's cap height to its last baseline, as Figma does. */
+  private trimToCapHeight(): void {
+    const visible = this.visibleBlocks()
+    const first = visible.at(0)
+    const last = visible.at(-1)
+    if (this.capHeight === undefined || !first || !last) {
+      return
+    }
+    const firstBaseline = this.firstBaseline(first)
+    const lastLine = last.metrics.at(-1)
+    const lastBaseline = lastLine
+      ? last.y + lastLine.baseline + this.lineOffset(last, last.metrics.length - 1)
+      : firstBaseline
+    // Figma ends the box at the last baseline and makes it the trimmed height to the nearest
+    // pixel, so the rest of the first line's cap height stands above it (Figma desktop 126).
+    const capTop = firstBaseline - this.firstLineCapHeight(first, this.capHeight)
+    const height = Math.round(lastBaseline - capTop)
+    const top = lastBaseline - height
+    for (const block of visible) {
+      block.y -= top
+    }
+    this.placedHeight = height
+  }
+
+  /** Skia lays an empty paragraph out without lines, but with a baseline. */
+  private firstBaseline(block: TextLayoutBlock): number {
+    const line = block.metrics.at(0)
+    if (!line) {
+      return block.y + block.paragraph.getAlphabeticBaseline()
+    }
+    return block.y + line.baseline + this.lineOffset(block, 0)
+  }
+
+  private firstLineCapHeight(block: TextLayoutBlock, capHeight: LineCapHeight): number {
+    const line = block.metrics.at(0)
+    const start = line ? this.toTextIndex(block, line.startIndex) : block.start
+    const end = line ? this.toTextIndex(block, line.endIndex) : block.start
+    const key = `${start}:${end}`
+    let height = this.capHeights.get(key)
+    if (height === undefined) {
+      height = capHeight(start, end)
+      this.capHeights.set(key, height)
+    }
+    return height
   }
 
   /** The block's line `index` stands this far below where its paragraph has it. */
@@ -190,7 +263,7 @@ export class TextLayout {
   private offsetAt(block: TextLayoutBlock, y: number): number {
     const placement = this.placements.get(block)
     if (!placement) return 0
-    const lines = block.paragraph.getLineMetrics()
+    const lines = block.metrics
     const index = lines.findIndex((line) => y < line.baseline + line.descent)
     return placement.offsets[index === -1 ? lines.length - 1 : index] ?? 0
   }
@@ -201,7 +274,7 @@ export class TextLayout {
 
   private placeMarker(block: TextLayoutBlock): void {
     const marker = block.marker
-    const first = block.paragraph.getLineMetrics().at(0)
+    const first = block.metrics.at(0)
     if (!marker || !first) return
     const markerLine = marker.paragraph.getLineMetrics().at(0)
     const width = marker.paragraph.getLongestLine()
@@ -232,7 +305,7 @@ export class TextLayout {
     for (const [blockIndex, block] of visible.entries()) {
       this.lineOffsets.push(this.lines.length)
       if (block.marker) block.marker.lineNumber = this.lines.length
-      const metrics = block.paragraph.getLineMetrics()
+      const metrics = block.metrics
       const boxes = this.placements.get(block)?.boxes
       const blockEnd = block.start + block.length
       for (const [lineIndex, line] of metrics.entries()) {
@@ -265,9 +338,7 @@ export class TextLayout {
   }
 
   getHeight(): number {
-    const last = this.visibleBlocks().at(-1)
-    if (this.placedHeight !== null) return this.placedHeight
-    return last ? last.y + last.paragraph.getHeight() : 0
+    return this.height ?? this.measureHeight()
   }
 
   /** Intrinsic width across text blocks, including their list indentation. */
@@ -401,6 +472,8 @@ export class TextLayout {
         bottom: top + first.height
       }
     }
+    const after = this.caretAfterLineBreak(block, local)
+    if (after) return after
     let lo = local
     let hi = local + 1
     let useRight = false
@@ -429,6 +502,21 @@ export class TextLayout {
       top: y + rect[1],
       bottom: y + rect[3]
     }
+  }
+
+  /**
+   * The caret after a line break that ends the paragraph: at the start of the empty line Skia
+   * lays out below it, where typing goes, not after the break on the line above.
+   */
+  private caretAfterLineBreak(block: TextLayoutBlock, local: number): TextCaretBox | null {
+    if (local < block.length) return null
+    const lines = block.paragraph.getLineMetrics()
+    const last = lines.at(-1)
+    const previous = lines.at(-2)
+    if (!last || !previous?.isHardBreak || last.endIndex > previous.endIncludingNewline) return null
+    const lineTop = last.baseline - last.ascent
+    const y = block.y + this.offsetAt(block, lineTop + last.height / 2)
+    return { x: block.x + last.left, top: y + lineTop, bottom: y + lineTop + last.height }
   }
 
   /**

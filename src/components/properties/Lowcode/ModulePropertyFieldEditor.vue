@@ -122,7 +122,7 @@ function textValue(): string {
     @click.capture="beginInput"
     @keydown.capture="beginInput"
   >
-    <label v-if="specializedKind" class="text-[10px] text-muted">{{ label }}</label>
+    <label v-if="specializedKind" class="text-[0.625rem] text-muted">{{ label }}</label>
     <template
       v-if="
         (definition?.pluginId === 'open-pencil.modal' ||
@@ -131,7 +131,7 @@ function textValue(): string {
         field.path[0] === 'contentChildName'
       "
     >
-      <label class="text-[10px] text-muted">{{ label }}</label>
+      <label class="text-[0.625rem] text-muted">{{ label }}</label>
       <ModuleContentChildSelect
         :model-value="textValue()"
         :options="contentChildOptions"
@@ -156,7 +156,7 @@ function textValue(): string {
           >{{ panels.lowcodeModalCreateContent }}</AppButton
         >
       </div>
-      <p class="text-[10px] leading-relaxed text-muted">{{ panels.lowcodeModalContentHint }}</p>
+      <p class="text-[0.625rem] leading-relaxed text-muted">{{ panels.lowcodeModalContentHint }}</p>
     </template>
     <BusinessRecordsEditor
       v-else-if="isBusinessBoardPluginId(definition?.pluginId) && field.path[0] === 'records'"
@@ -208,6 +208,6 @@ function textValue(): string {
       @commit-boolean="submit({ kind: 'boolean', event: $event })"
       @commit-json="submit({ kind: 'json', source: $event })"
     />
-    <p v-if="error" class="text-[10px] text-error">{{ error }}</p>
+    <p v-if="error" class="text-[0.625rem] text-error">{{ error }}</p>
   </div>
 </template>

@@ -1,5 +1,5 @@
 import { fromUint8Array } from 'js-base64'
-/* oxlint-disable eslint(max-lines) -- Keep the complete CAS-ledger install-preparation boundary together for auditability. */
+/* oxlint-disable max-lines -- Keep the complete CAS-ledger install-preparation boundary together for auditability. */
 
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 

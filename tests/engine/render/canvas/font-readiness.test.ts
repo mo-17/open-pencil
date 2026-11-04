@@ -10,13 +10,13 @@ import {
   isNodeFontLoaded,
   retryNodeFontReadiness
 } from '#core/canvas/text'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 import { fontCoverageDemand, fontResolver } from '#core/text/resolver'
 
 import { expectDefined } from '#tests/helpers/assert'
 
 describe('canvas text font readiness', () => {
-  test('requires the exact requested font weight before rendering text', () => {
+  test('requires the exact requested font weight before rendering text', async () => {
     const family = `ExactWeight_${Date.now()}`
     const node = createDefaultNode(() => 'text', 'TEXT', {
       text: 'Bold title',
@@ -26,10 +26,10 @@ describe('canvas text font readiness', () => {
       styleRuns: []
     })
 
-    fontManager.markLoaded(family, 'Regular', new ArrayBuffer(8))
+    await fontManager.markLoaded(family, 'Regular', new ArrayBuffer(8))
     expect(isNodeFontLoaded({} as Parameters<typeof isNodeFontLoaded>[0], node)).toBe(false)
 
-    fontManager.markLoaded(family, 'Bold', new ArrayBuffer(8))
+    await fontManager.markLoaded(family, 'Bold', new ArrayBuffer(8))
     expect(isNodeFontLoaded({} as Parameters<typeof isNodeFontLoaded>[0], node)).toBe(true)
   })
 })
@@ -64,8 +64,8 @@ describe('font readiness retries', () => {
     const surface = expectDefined(ck.MakeSurface(200, 50), 'CanvasKit surface')
     const fontProvider = ck.TypefaceFontProvider.Make()
     fontManager.attachProvider(ck, fontProvider)
-    const interData = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
-    fontManager.markLoaded('Inter', 'Regular', interData)
+    const interData = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    await fontManager.markLoaded('Inter', 'Regular', interData)
     const renderer = new SkiaRenderer(ck, surface)
     renderer.fontsLoaded = true
     renderer.fontProvider = fontProvider

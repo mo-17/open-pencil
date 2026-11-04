@@ -66,9 +66,7 @@ export function normalizedArtifactKinds(
   ) {
     throw new TypeError('Backend Release artifact requirements are invalid.')
   }
-  return Object.freeze(
-    ARTIFACT_KINDS.filter((kind) => values.includes(kind as BackendReleaseArtifactKind))
-  )
+  return Object.freeze(ARTIFACT_KINDS.filter((kind) => values.includes(kind)))
 }
 
 export function failedVerificationGates(): readonly BackendProductionGateResultV1[] {

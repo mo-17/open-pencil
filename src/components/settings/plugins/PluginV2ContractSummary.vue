@@ -24,7 +24,7 @@ function joined(values: readonly string[] | undefined): string {
 
 <template>
   <section
-    class="rounded border border-border/70 bg-panel px-2 py-1.5 text-[9px] text-muted"
+    class="rounded border border-border/70 bg-panel px-2 py-1.5 text-[0.5625rem] text-muted"
     data-slot="plugin-contract"
     :data-contract-scope="scope"
   >

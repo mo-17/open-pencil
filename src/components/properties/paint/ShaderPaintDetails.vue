@@ -147,7 +147,7 @@ function description(state: ShaderFrameStatus) {
     data-property="shader-details"
   >
     <template v-if="shader.input && status.phase !== 'unsupported'">
-      <p v-if="batch" class="text-[10px] text-muted">{{ copy.batch(targets.length) }}</p>
+      <p v-if="batch" class="text-[0.625rem] text-muted">{{ copy.batch(targets.length) }}</p>
       <AppAlert v-if="!compatible" tone="warning" :heading="copy.unsupported" />
       <PanelFieldGroup :label="panels.shaderContentFilter">
         <AppSelect

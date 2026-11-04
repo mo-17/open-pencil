@@ -3,12 +3,12 @@ import { describe, expect, test } from 'bun:test'
 import { getTool, setupToolTest } from '#core-tests/helpers/tools'
 
 import type { FigmaAPI } from '#core/figma-api'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 
 import { repoPath } from '#tests/helpers/paths'
 
 const registeredFontBytes = await Bun.file(
-  repoPath('packages/core/assets/Inter-Regular.ttf')
+  repoPath('packages/core/assets/InterVariable.ttf')
 ).arrayBuffer()
 
 interface FontAuditResult {
@@ -150,8 +150,8 @@ describe('audit_font_rendering', () => {
       text: 'Missing',
       fontFamily: missingFamily
     })
-    fontManager.markLoaded(readyFamily, 'Regular', registeredFontBytes.slice(0))
-    fontManager.markLoaded(missingFamily, 'Regular', registeredFontBytes.slice(0))
+    await fontManager.markLoaded(readyFamily, 'Regular', registeredFontBytes.slice(0))
+    await fontManager.markLoaded(missingFamily, 'Regular', registeredFontBytes.slice(0))
     attachReadiness(figma, (id) => (id === ready.id ? 'ready' : 'exhausted'))
 
     const result = (await getTool('audit_font_rendering').execute(figma, {
@@ -215,8 +215,8 @@ describe('audit_font_rendering', () => {
       fontFamily: syntheticFamily,
       fontWeight: 700
     })
-    fontManager.markLoaded(exactFamily, 'Regular', registeredFontBytes.slice(0))
-    fontManager.markLoaded(syntheticFamily, 'Regular', registeredFontBytes.slice(0))
+    await fontManager.markLoaded(exactFamily, 'Regular', registeredFontBytes.slice(0))
+    await fontManager.markLoaded(syntheticFamily, 'Regular', registeredFontBytes.slice(0))
     attachReadiness(figma, () => 'ready')
 
     const result = (await getTool('audit_font_rendering').execute(figma, {})) as FontAuditResult
@@ -258,7 +258,7 @@ describe('audit_font_rendering', () => {
     const { figma, graph } = setupToolTest()
     const family = 'OpenPencil Render Audit Retry'
     graph.createNode('TEXT', graph.getPages()[0].id, { text: 'Retry', fontFamily: family })
-    fontManager.markLoaded(family, 'Regular', registeredFontBytes.slice(0))
+    await fontManager.markLoaded(family, 'Regular', registeredFontBytes.slice(0))
     let readinessCalls = 0
     attachReadiness(figma, () => (++readinessCalls < 3 ? 'pending' : 'ready'))
 
@@ -276,7 +276,7 @@ describe('audit_font_rendering', () => {
     const { figma, graph } = setupToolTest()
     const family = 'OpenPencil Render Audit Timeout'
     graph.createNode('TEXT', graph.getPages()[0].id, { text: 'Pending', fontFamily: family })
-    fontManager.markLoaded(family, 'Regular', registeredFontBytes.slice(0))
+    await fontManager.markLoaded(family, 'Regular', registeredFontBytes.slice(0))
     attachReadiness(figma, () => 'pending')
 
     const result = (await getTool('audit_font_rendering').execute(figma, {

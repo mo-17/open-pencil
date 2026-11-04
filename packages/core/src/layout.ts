@@ -21,7 +21,7 @@ import {
   asFlatLeaf,
   asLaidOutIn,
   fillKeepsSizeInHuggingParent,
-  heldHugAxis,
+  heldHugAxes,
   ownAxisSizing,
   setCrossAxisSizing,
   setMainAxisSizing
@@ -34,6 +34,7 @@ import { preservesImportedInstanceLayout } from './layout/imported-instance'
 import { computeModalContentLayoutSteps } from './layout/modules/modal'
 import { computeTabsContentLayoutSteps } from './layout/modules/tabs'
 import { sizeAutoResizingText } from './layout/text-auto-resize'
+export { sizeAutoResizingText } from './layout/text-auto-resize'
 export {
   estimateTextSize,
   getTextMeasurer,
@@ -202,12 +203,18 @@ function resolveComputedLayoutDirection(
 }
 
 export function computeAllLayouts(graph: SceneGraph, scopeId?: string): void {
+  computeSubtreeLayouts(graph, scopeId ?? graph.rootId, new Set())
+}
+
+export function computeSubtreeLayouts(
+  graph: SceneGraph,
+  rootId: string,
+  relaidInstances: ReadonlySet<string>
+): void {
   runWithLayoutMutations(graph, () => {
-    const rootId = scopeId ?? graph.rootId
-    const visited = new Set<string>()
-    computeLayoutsBottomUp(graph, rootId, visited)
+    computeLayoutsBottomUp(graph, rootId, new Set(), relaidInstances)
     if (applyEffectiveGeneratedTextLayout(graph, rootId)) {
-      computeLayoutsBottomUp(graph, rootId, new Set())
+      computeLayoutsBottomUp(graph, rootId, new Set(), relaidInstances)
     }
     routeUnroutedConnectors(graph, rootId)
   })
@@ -619,7 +626,12 @@ export function layoutAuthoredNodes(graph: SceneGraph, rootIds: Iterable<string>
   }
 }
 
-function computeLayoutsBottomUp(graph: SceneGraph, nodeId: string, visited: Set<string>): void {
+function computeLayoutsBottomUp(
+  graph: SceneGraph,
+  nodeId: string,
+  visited: Set<string>,
+  relaidInstances: ReadonlySet<string>
+): void {
   const node = graph.getNode(nodeId)
   if (!node || visited.has(nodeId)) return
   visited.add(nodeId)
@@ -629,10 +641,12 @@ function computeLayoutsBottomUp(graph: SceneGraph, nodeId: string, visited: Set<
   }
 
   for (const childId of node.childIds) {
-    computeLayoutsBottomUp(graph, childId, visited)
+    computeLayoutsBottomUp(graph, childId, visited, relaidInstances)
   }
 
-  if (isAutoLayoutMode(node.layoutMode) && !preservesImportedInstanceLayout(graph, node)) {
+  const keepsSavedInstanceLayout =
+    preservesImportedInstanceLayout(graph, node) && !relaidInstances.has(nodeId)
+  if (isAutoLayoutMode(node.layoutMode) && !keepsSavedInstanceLayout) {
     computeLayout(graph, nodeId)
   }
 }
@@ -657,12 +671,14 @@ function* buildYogaTreeSteps(
       if (frame.layoutMode === 'HORIZONTAL') root.setHeight(frame.height)
       else root.setWidth(frame.width)
     }
+    // Laid out on its own, a frame its parent stretches keeps the size the parent gave it on
+    // that axis, so its content aligns within that size rather than within a hug.
     const stretchedAxis = parentStretchedAxis(graph, frame)
     if (stretchedAxis === 'width') root.setWidth(frame.width)
     if (stretchedAxis === 'height') root.setHeight(frame.height)
-    const heldAxis = heldHugAxis(graph, frame)
-    if (heldAxis === 'width') root.setWidth(frame.width)
-    if (heldAxis === 'height') root.setHeight(frame.height)
+    const heldAxes = heldHugAxes(graph, frame)
+    if (heldAxes.includes('width')) root.setWidth(frame.width)
+    if (heldAxes.includes('height')) root.setHeight(frame.height)
 
     configureFlexContainer(root, frame, direction)
 
@@ -899,9 +915,9 @@ function* configureChildAsAutoLayoutSteps(
   }
 
   configureFlexContainer(yogaChild, child, direction)
-  const heldAxis = heldHugAxis(graph, child)
-  if (heldAxis === 'width' && widthSizing === 'HUG') yogaChild.setWidth(child.width)
-  if (heldAxis === 'height' && heightSizing === 'HUG') yogaChild.setHeight(child.height)
+  const heldAxes = heldHugAxes(graph, child)
+  if (heldAxes.includes('width') && widthSizing === 'HUG') yogaChild.setWidth(child.width)
+  if (heldAxes.includes('height') && heightSizing === 'HUG') yogaChild.setHeight(child.height)
 
   const grandchildren = graph.getChildren(child.id).map((gc) => asLaidOutIn(graph, gc, child))
   for (const gc of grandchildren) {
@@ -1054,6 +1070,11 @@ function configureTextLeaf(
   const autoResize = child.textAutoResize
   const isRow = parent.layoutMode === 'HORIZONTAL'
   const growsWidth = configureGrowingText(yogaChild, child, parent, fixedDerivedMainAxis)
+  const stretchesCross =
+    child.layoutAlignSelf === 'STRETCH' ||
+    (child.layoutAlignSelf === 'AUTO' && parent.counterAxisAlign === 'STRETCH')
+  // Layout sets the width of text that grows along a row or stretches across a column.
+  const fillsWidth = (!isRow && stretchesCross) || growsWidth
 
   const cache = new Map<number, { width: number; height: number }>()
   const UNCONSTRAINED_KEY = -1
@@ -1066,8 +1087,11 @@ function configureTextLeaf(
       return
     }
 
+    // Auto-width text keeps each line whole, as Figma's does, in a parent narrower than the text;
+    // only a width that layout or a max width sets wraps it.
+    const wraps = fillsWidth || child.maxWidth != null
     yogaChild.setMeasureFunc((width, widthMode, _height, _heightMode) => {
-      const maxW = widthMode === MeasureMode.Undefined ? undefined : width
+      const maxW = wraps && widthMode !== MeasureMode.Undefined ? width : undefined
       const cacheKey = maxW === undefined ? UNCONSTRAINED_KEY : Math.round(maxW)
       const cached = cache.get(cacheKey)
       if (cached) return cached
@@ -1077,14 +1101,10 @@ function configureTextLeaf(
       return result
     })
   } else if (autoResize === 'HEIGHT') {
-    const stretchesCross =
-      child.layoutAlignSelf === 'STRETCH' ||
-      (child.layoutAlignSelf === 'AUTO' && parent.counterAxisAlign === 'STRETCH')
-    // Let Yoga stretch or grow fill-width text instead of fixing its stored width.
-    const fillsWidth = (!isRow && stretchesCross) || growsWidth
     const fixedWidth = fixedDerivedMainAxis
       ? (child.derivedLayout?.width ?? child.width)
       : child.width
+    // Let Yoga stretch or grow fill-width text instead of fixing its stored width.
     if (child.layoutGrow <= 0 && !fillsWidth) {
       yogaChild.setWidth(fixedWidth)
     }

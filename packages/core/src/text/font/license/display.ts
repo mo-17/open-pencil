@@ -7,7 +7,7 @@ import {
   type BundledFontLicense,
   type FontLicensePermission
 } from '#core/text/bundled-fonts'
-import type { WebFontProviderId } from '#core/text/web-fonts'
+import type { WebFontProviderId } from '#core/text/web-font/resolver'
 
 export type FontLicenseDisplayStatus = 'free' | 'declared_open' | 'requires_license' | 'unknown'
 

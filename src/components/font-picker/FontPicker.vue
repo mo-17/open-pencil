@@ -203,7 +203,7 @@ function updateLicenseFilter(setLicenseFilter: (filter: FontLicenseFilter) => vo
         <span class="sr-only">{{ panels.fontLicenseFilter }}</span>
         <select
           data-test-id="font-license-filter"
-          class="h-6 w-full rounded border border-border bg-input px-2 text-[10px] text-surface outline-none focus-visible:border-accent"
+          class="h-6 w-full rounded border border-border bg-input px-2 text-[0.625rem] text-surface outline-none focus-visible:border-accent"
           :aria-label="panels.fontLicenseFilter"
           :value="licenseFilter"
           @keydown.up.stop
@@ -270,7 +270,9 @@ function updateLicenseFilter(setLicenseFilter: (filter: FontLicenseFilter) => vo
             </AppBadge>
           </Tip>
           <Tip :label="source">
-            <span class="shrink-0 rounded bg-input px-1.5 py-0.5 text-[9px] uppercase text-muted">
+            <span
+              class="shrink-0 rounded bg-input px-1.5 py-0.5 text-[0.5625rem] uppercase text-muted"
+            >
               {{ source }}
             </span>
           </Tip>

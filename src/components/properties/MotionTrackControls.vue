@@ -123,7 +123,7 @@ function onRenameKeydown(event: KeyboardEvent): void {
     <div class="flex items-center gap-1">
       <input
         :value="track.id"
-        class="h-6 min-w-0 flex-1 rounded border bg-input px-1.5 font-mono text-[10px] text-surface outline-none focus:border-accent"
+        class="h-6 min-w-0 flex-1 rounded border bg-input px-1.5 font-mono text-[0.625rem] text-surface outline-none focus:border-accent"
         :class="renameError ? 'border-error' : 'border-border'"
         :aria-label="panels.motionRenameTrack"
         :aria-invalid="renameError ? 'true' : undefined"
@@ -156,13 +156,13 @@ function onRenameKeydown(event: KeyboardEvent): void {
         <icon-lucide-arrow-down class="size-3" />
       </IconButton>
     </div>
-    <p v-if="renameError" class="text-[10px] text-error" data-test-id="motion-track-name-error">
+    <p v-if="renameError" class="text-[0.625rem] text-error" data-test-id="motion-track-name-error">
       {{ renameError }}
     </p>
     <PanelFieldGroup v-if="motionVersion === 3" :label="panels.motionTrackLabel">
       <input
         :value="track.name ?? ''"
-        class="h-6 w-full rounded border border-border bg-input px-1.5 text-[10px] text-surface outline-none focus:border-accent"
+        class="h-6 w-full rounded border border-border bg-input px-1.5 text-[0.625rem] text-surface outline-none focus:border-accent"
         :aria-label="panels.motionTrackLabel"
         data-test-id="motion-track-label"
         maxlength="128"
@@ -175,10 +175,10 @@ function onRenameKeydown(event: KeyboardEvent): void {
       class="rounded border border-border bg-input/40 p-2"
       data-test-id="motion-composition-upgrade"
     >
-      <p class="text-[10px] leading-4 text-muted">{{ panels.motionCompositionUpgradeHint }}</p>
+      <p class="text-[0.625rem] leading-4 text-muted">{{ panels.motionCompositionUpgradeHint }}</p>
       <button
         type="button"
-        class="mt-1.5 h-7 w-full rounded bg-accent px-2 text-[10px] font-medium text-white hover:brightness-110"
+        class="mt-1.5 h-7 w-full rounded bg-accent px-2 text-[0.625rem] font-medium text-white hover:brightness-110"
         @click="emit('upgradeComposition')"
       >
         {{ panels.motionCompositionUpgrade }}
@@ -223,7 +223,7 @@ function onRenameKeydown(event: KeyboardEvent): void {
           />
         </PanelFieldGroup>
       </PanelGrid>
-      <p v-if="!supportsWeightedComposition" class="text-[10px] leading-4 text-muted">
+      <p v-if="!supportsWeightedComposition" class="text-[0.625rem] leading-4 text-muted">
         {{ panels.motionCompositionAdvancedConstraint }}
       </p>
     </div>
@@ -280,7 +280,7 @@ function onRenameKeydown(event: KeyboardEvent): void {
           @commit="emit('updateTiming', { iterations: $event })"
         />
       </PanelFieldGroup>
-      <label class="flex h-6 items-center gap-1 text-[10px] text-muted">
+      <label class="flex h-6 items-center gap-1 text-[0.625rem] text-muted">
         <input
           type="checkbox"
           class="size-3 accent-accent"

@@ -44,15 +44,12 @@ export async function openComponentStateCanvas(
     if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
 
     const editor = initializedEditorBridge.getStore()
-    const url = performance
-      .getEntriesByType('resource')
-      .map((entry) => entry.name)
-      .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+    const url = '/@id/@open-pencil/core/text'
     if (!url) throw new Error('Font manager module unavailable')
     const { fontManager } = (await import(/* @vite-ignore */ url)) as { fontManager: FontManager }
     const response = await fetch('/tests/fixtures/fonts/NotoSansCJK-Test.otf')
     if (!response.ok) throw new Error('Licensed CJK fallback unavailable')
-    fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
+    await fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
     fontManager.setCJKFallbackFamily('Noto Sans CJK SC')
     await editor.openFigFile(new File([new Uint8Array(data)], 'component-states.fig'))
     const root = editor.graph.getChildren(editor.state.currentPageId)[0]

@@ -75,8 +75,8 @@ function eventVersion(event: Event) {
     role="group"
     :aria-label="p.lowcodeModuleWalktourSteps"
   >
-    <p class="text-[10px] leading-relaxed text-muted">{{ p.lowcodeWalktourEditorHint }}</p>
-    <span class="text-right text-[10px] text-muted">{{ rows.length }} / 12</span>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ p.lowcodeWalktourEditorHint }}</p>
+    <span class="text-right text-[0.625rem] text-muted">{{ rows.length }} / 12</span>
     <div class="flex max-h-[28rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="(row, index) in rows"
@@ -84,8 +84,8 @@ function eventVersion(event: Event) {
         data-test-id="walktour-step-row"
         class="min-w-0 rounded border border-border bg-input p-2"
       >
-        <legend class="px-1 text-[10px] text-surface">{{ index + 1 }} · {{ row.title }}</legend>
-        <label class="mb-2 block text-[10px] text-muted"
+        <legend class="px-1 text-[0.625rem] text-surface">{{ index + 1 }} · {{ row.title }}</legend>
+        <label class="mb-2 block text-[0.625rem] text-muted"
           >{{ p.lowcodeModuleFieldModalTitle }}
           <AppInput
             :model-value="row.title"
@@ -96,7 +96,7 @@ function eventVersion(event: Event) {
             @update:model-value="input(row.id, 'title', $event, row.version)"
           />
         </label>
-        <label class="mb-2 block text-[10px] text-muted"
+        <label class="mb-2 block text-[0.625rem] text-muted"
           >{{ p.lowcodeModuleFieldModalContent }}
           <AppTextarea
             :model-value="row.content"
@@ -167,7 +167,7 @@ function eventVersion(event: Event) {
       :heading="p.lowcodeWalktourInvalid"
       data-test-id="walktour-draft-error"
     />
-    <p v-if="dirty" role="status" class="text-[10px] text-muted">
+    <p v-if="dirty" role="status" class="text-[0.625rem] text-muted">
       {{ p.lowcodeDescriptionsPending }}
     </p>
     <div class="flex gap-2">

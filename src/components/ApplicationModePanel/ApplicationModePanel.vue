@@ -63,7 +63,7 @@ function unavailableOption(value: string, options: ApplicationModeOption[]) {
       />
       <span>{{ messages.applicationModeTitle }}</span>
     </label>
-    <p class="text-[10px] leading-relaxed text-muted">{{ messages.applicationModeHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ messages.applicationModeHint }}</p>
     <AppAlert
       v-if="model.invalid"
       tone="warning"
@@ -73,7 +73,7 @@ function unavailableOption(value: string, options: ApplicationModeOption[]) {
     <div v-if="model.enabled" class="space-y-2">
       <div class="space-y-1">
         <div class="flex items-center justify-between gap-1">
-          <label :for="`${id}-role`" class="text-[11px] text-muted">{{
+          <label :for="`${id}-role`" class="text-[0.6875rem] text-muted">{{
             messages.applicationModeRole
           }}</label>
           <IconButton
@@ -99,7 +99,7 @@ function unavailableOption(value: string, options: ApplicationModeOption[]) {
       </div>
       <div class="space-y-1">
         <div class="flex items-center justify-between gap-1">
-          <label :for="`${id}-entry`" class="text-[11px] text-muted">{{
+          <label :for="`${id}-entry`" class="text-[0.6875rem] text-muted">{{
             messages.applicationModeEntry
           }}</label>
           <IconButton
@@ -124,7 +124,7 @@ function unavailableOption(value: string, options: ApplicationModeOption[]) {
         />
       </div>
       <div class="space-y-1">
-        <label :for="`${id}-route`" class="text-[11px] text-muted">{{
+        <label :for="`${id}-route`" class="text-[0.6875rem] text-muted">{{
           messages.applicationModeRoute
         }}</label>
         <RouteField
@@ -138,7 +138,7 @@ function unavailableOption(value: string, options: ApplicationModeOption[]) {
         />
       </div>
       <div v-if="model.role === 'application'" class="space-y-1">
-        <label :for="`${id}-retention`" class="text-[11px] text-muted">{{
+        <label :for="`${id}-retention`" class="text-[0.6875rem] text-muted">{{
           messages.applicationStateRetention
         }}</label>
         <AppSelect
@@ -153,13 +153,13 @@ function unavailableOption(value: string, options: ApplicationModeOption[]) {
           data-property="application-state-retention"
           @update:model-value="model.setStateRetention"
         />
-        <p :id="`${id}-retention-hint`" class="text-[10px] leading-relaxed text-muted">
+        <p :id="`${id}-retention-hint`" class="text-[0.625rem] leading-relaxed text-muted">
           {{ messages.applicationStateRetentionHint }}
         </p>
       </div>
       <div class="space-y-1">
         <div class="flex items-center justify-between gap-1">
-          <label :for="`${id}-start`" class="text-[11px] text-muted">{{
+          <label :for="`${id}-start`" class="text-[0.6875rem] text-muted">{{
             messages.applicationModeStart
           }}</label>
           <IconButton
@@ -193,7 +193,7 @@ function unavailableOption(value: string, options: ApplicationModeOption[]) {
           data-test-id="application-start-route-invalid"
         />
       </div>
-      <p class="text-[10px] leading-relaxed text-muted">
+      <p class="text-[0.625rem] leading-relaxed text-muted">
         {{ messages.applicationModeConfigureHint }}
       </p>
       <template v-if="model.role === 'application'">

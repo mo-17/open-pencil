@@ -71,7 +71,7 @@ export function renderDataGridModulePreview(
   const totalColumnWidth = config.data.columns.reduce((total, column) => total + column.width, 0)
   const scale = totalColumnWidth > 0 ? width / totalColumnWidth : 1
   const columnWidths = config.data.columns.map((column) => column.width * scale)
-  const font = renderer.labelFont
+  const font = renderer.chromeFonts.label
   const previousFontSize = font?.getSize()
 
   canvas.save()

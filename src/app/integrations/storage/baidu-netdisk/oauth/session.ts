@@ -711,7 +711,7 @@ export function createBaiduNetdiskOAuthSession(options: CreateBaiduNetdiskOAuthS
         'The encrypted credential store is unavailable'
       )
     }
-    let metadata: BaiduNetdiskOAuthPublicMetadata | null = null
+    let metadata: BaiduNetdiskOAuthPublicMetadata | null
     try {
       metadata = await metadataStore.read(options.profileId)
     } catch {

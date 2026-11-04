@@ -408,10 +408,11 @@ function stripEvents(
     for (const h of handlers) {
       const next = stripNavigateHandler(h, node.sourceId, eventName, warnings)
       if (next) kept.push(next)
-      if (next !== h) changed = true
     }
+    const sameHandlers =
+      kept.length === handlers.length && kept.every((handler, index) => handler === handlers[index])
+    changed ||= !sameHandlers
     if (kept.length > 0) out[eventName] = kept
-    else changed = true
   }
   if (!changed) return node.events
   return Object.keys(out).length > 0 ? out : undefined

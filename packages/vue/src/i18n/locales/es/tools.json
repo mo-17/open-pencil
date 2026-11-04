@@ -25,5 +25,7 @@
   "radio": "Botón de opción",
   "switch": "Interruptor",
   "datepicker": "Selector de fecha",
-  "map": "Mapa"
+  "map": "Mapa",
+  "eyedropper": "Cuentagotas",
+  "eyedropperSample": "Tomar un color del lienzo"
 }

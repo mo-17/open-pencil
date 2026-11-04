@@ -250,8 +250,8 @@ export function useSupabaseSchemaInspector(
       return
     }
 
-    let personalAccessToken: string | null = null
-    let response: SupabaseOpenAPIResponse | null = null
+    let personalAccessToken: string | null
+    let response: SupabaseOpenAPIResponse | null
     try {
       const cacheLoaded = await readCacheForRun(identity, version)
       if (!cacheLoaded || !isRunActive(version, controller)) return
@@ -279,7 +279,9 @@ export function useSupabaseSchemaInspector(
       requestState.value = 'error'
       error.value = managementErrorCode(caught)
     } finally {
+      // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
       personalAccessToken = null
+      // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
       response = null
       if (version === runVersion) activeController = null
     }

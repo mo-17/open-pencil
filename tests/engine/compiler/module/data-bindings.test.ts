@@ -15,7 +15,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { controlDesignDependencies } from '#core/canvas/control-state'
 import { readModuleDataInitial } from '#core/canvas/module-data'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 
 import { typeCheckCompilerFiles } from '#tests/helpers/compiler/typecheck'
 

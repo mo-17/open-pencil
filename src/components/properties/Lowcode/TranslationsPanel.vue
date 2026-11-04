@@ -96,7 +96,7 @@ function setTranslation(locale: string, source: string, value: string): void {
 <template>
   <div data-test-id="lowcode-translations-section" :class="sectionCls.wrapper">
     <div class="mb-1.5 flex items-center justify-between">
-      <label class="text-[11px] text-muted">{{ panels.lowcodeTranslations }}</label>
+      <label class="text-[0.6875rem] text-muted">{{ panels.lowcodeTranslations }}</label>
     </div>
 
     <div class="mb-2 flex items-center gap-1">
@@ -112,14 +112,14 @@ function setTranslation(locale: string, source: string, value: string): void {
       <button
         type="button"
         data-test-id="lowcode-translations-add-locale"
-        class="rounded px-1.5 py-1 text-[11px] text-muted hover:bg-hover hover:text-surface"
+        class="rounded px-1.5 py-1 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
         @click="addLocale"
       >
         + {{ panels.lowcodeTranslationsAdd }}
       </button>
     </div>
 
-    <p v-if="locales.length === 0" class="text-[11px] text-muted">
+    <p v-if="locales.length === 0" class="text-[0.6875rem] text-muted">
       {{ panels.lowcodeTranslationsEmpty }}
     </p>
 
@@ -150,7 +150,7 @@ function setTranslation(locale: string, source: string, value: string): void {
       <p
         v-if="sources.length === 0"
         data-test-id="lowcode-translations-empty"
-        class="text-[11px] text-muted"
+        class="text-[0.6875rem] text-muted"
       >
         {{ panels.lowcodeTranslationsNoText }}
       </p>
@@ -163,7 +163,7 @@ function setTranslation(locale: string, source: string, value: string): void {
           class="flex flex-col gap-0.5"
         >
           <Tip :label="source">
-            <span class="truncate text-[10px] text-muted">{{ source }}</span>
+            <span class="truncate text-[0.625rem] text-muted">{{ source }}</span>
           </Tip>
           <input
             :value="translations[currentLocale]?.[source] ?? ''"

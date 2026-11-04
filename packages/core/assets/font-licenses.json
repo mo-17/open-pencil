@@ -22,45 +22,9 @@
   "fonts": [
     {
       "family": "Inter",
-      "style": "Regular",
-      "assetPath": "/Inter-Regular.ttf",
-      "sha256": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50",
-      "licenseId": "OFL-1.1",
-      "copyright": "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
-      "upstreamLicenseUrl": "https://github.com/rsms/inter/blob/master/LICENSE.txt"
-    },
-    {
-      "family": "Inter",
-      "style": "Medium",
-      "assetPath": "/Inter-Medium.ttf",
-      "sha256": "8c883f63b2c4157d997319f2c8bc6995ed4357ef371940d31ca159004a4aae63",
-      "licenseId": "OFL-1.1",
-      "copyright": "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
-      "upstreamLicenseUrl": "https://github.com/rsms/inter/blob/master/LICENSE.txt"
-    },
-    {
-      "family": "Inter",
       "style": "SemiBold",
       "assetPath": "/Inter-SemiBold.ttf",
       "sha256": "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7",
-      "licenseId": "OFL-1.1",
-      "copyright": "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
-      "upstreamLicenseUrl": "https://github.com/rsms/inter/blob/master/LICENSE.txt"
-    },
-    {
-      "family": "Inter",
-      "style": "Bold",
-      "assetPath": "/Inter-Bold.ttf",
-      "sha256": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e",
-      "licenseId": "OFL-1.1",
-      "copyright": "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
-      "upstreamLicenseUrl": "https://github.com/rsms/inter/blob/master/LICENSE.txt"
-    },
-    {
-      "family": "Inter",
-      "style": "ExtraBold",
-      "assetPath": "/Inter-ExtraBold.ttf",
-      "sha256": "eec66af7f2337bd34fe6e801cf92ededcb57a20c0d7bc40a61d4eefcbe3dd40c",
       "licenseId": "OFL-1.1",
       "copyright": "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
       "upstreamLicenseUrl": "https://github.com/rsms/inter/blob/master/LICENSE.txt"
@@ -91,6 +55,24 @@
       "licenseId": "OFL-1.1",
       "copyright": "Copyright 2021 Google Inc. All Rights Reserved. Derived from Noto Color Emoji: metrics only.",
       "upstreamLicenseUrl": "https://github.com/google/fonts/blob/142c8963e7606b510c93a644c82a4c4cdeae6ef9/ofl/notocoloremoji/OFL.txt"
+    },
+    {
+      "family": "Inter",
+      "style": "Variable",
+      "assetPath": "/InterVariable.ttf",
+      "sha256": "4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf",
+      "licenseId": "OFL-1.1",
+      "copyright": "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+      "upstreamLicenseUrl": "https://github.com/rsms/inter/blob/master/LICENSE.txt"
+    },
+    {
+      "family": "Inter",
+      "style": "Variable Italic",
+      "assetPath": "/InterVariable-Italic.ttf",
+      "sha256": "d6f1f6a172d9e588438db9f986fd5cfad7b30f644374080a8a9d4d91e344586f",
+      "licenseId": "OFL-1.1",
+      "copyright": "Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+      "upstreamLicenseUrl": "https://github.com/rsms/inter/blob/master/LICENSE.txt"
     }
   ]
 }

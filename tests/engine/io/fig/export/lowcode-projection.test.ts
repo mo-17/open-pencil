@@ -21,7 +21,7 @@ import {
   type FigmaProjectionMarker
 } from '#core/kiwi/fig/node-change/figma-projection'
 import { LOWCODE_NODE_TYPE_KEY } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
-import { fontManager } from '#core/text/fonts'
+import { fontManager } from '#core/text/font/manager'
 
 import { expectDefined } from '#tests/helpers/assert'
 
@@ -518,7 +518,7 @@ describe('Figma-compatible lowcode visual projection', () => {
     const latinOnlyFont = await Bun.file(
       'tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf'
     ).arrayBuffer()
-    fontManager.markLoaded(family, 'Regular', latinOnlyFont)
+    await fontManager.markLoaded(family, 'Regular', latinOnlyFont)
 
     const graph = new SceneGraph()
     const sourceButton = graph.createNode('BUTTON', graph.getPages()[0].id, {

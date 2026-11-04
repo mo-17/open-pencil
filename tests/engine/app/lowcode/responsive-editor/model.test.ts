@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import type { ResponsiveOverrides } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import {
   RESPONSIVE_NUMBER_LIMITS,
@@ -82,7 +83,7 @@ describe('responsive editor branch inheritance', () => {
     const node = {
       itemSpacing: 0,
       visible: true,
-      lineHeight: 24,
+      lineHeight: pixelLength(24),
       maxWidth: 300,
       responsiveOverrides: {
         sm: { itemSpacing: 0, visible: false, lineHeight: null, maxWidth: null }

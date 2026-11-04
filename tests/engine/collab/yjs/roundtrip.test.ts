@@ -2,9 +2,8 @@ import { describe, expect, test } from 'bun:test'
 
 import * as Y from 'yjs'
 
+import { syncNodePropsToYMap, yNodeToProps } from '@open-pencil/collab'
 import type { SceneNode } from '@open-pencil/scene-graph'
-
-import { syncNodePropsToYMap, yNodeToProps } from '@/app/collab/yjs-sync'
 
 import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 

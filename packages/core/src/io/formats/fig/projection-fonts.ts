@@ -1,10 +1,10 @@
 import { uniq } from 'es-toolkit'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { weightToStyle } from '@open-pencil/scene-graph/font-style'
+import { standardStyleName } from '@open-pencil/scene-graph/font-style'
 
-import { fontManager } from '#core/text/fonts'
-import { fontCoversTextSync } from '#core/text/opentype'
+import { fontCoversTextSync } from '#core/text/font/glyphs'
+import { fontManager } from '#core/text/font/manager'
 
 export const FIGMA_CJK_PROJECTION_FONT = 'Noto Sans SC'
 
@@ -17,7 +17,7 @@ function isHanProjectionText(node: SceneNode): boolean {
 function needsCJKProjectionFont(node: SceneNode): boolean {
   return !fontCoversTextSync(
     node.fontFamily,
-    weightToStyle(node.fontWeight, node.italic),
+    standardStyleName(node.fontWeight, node.italic),
     node.text
   )
 }

@@ -69,29 +69,29 @@ function riskClass(risk: MigrationRiskLevel): string {
 
 <template>
   <div class="mt-2" data-test-id="lowcode-backend-migration">
-    <p v-if="planning" class="text-[10px] text-muted">
+    <p v-if="planning" class="text-[0.625rem] text-muted">
       {{ panels.lowcodeBackendMigrationPlanning }}
     </p>
-    <p v-else-if="error || !application" class="text-[10px] text-error">
+    <p v-else-if="error || !application" class="text-[0.625rem] text-error">
       {{ error || panels.lowcodeBackendMigrationInvalid }}
     </p>
     <template v-else-if="plan">
-      <div class="flex items-center gap-1 text-[10px] text-muted">
+      <div class="flex items-center gap-1 text-[0.625rem] text-muted">
         <span>{{ panels.lowcodeBackendMigrationRisk }}</span
         ><span :class="['rounded border px-1.5 py-0.5', riskClass(plan.highestRisk)]">{{
           plan.highestRisk
         }}</span>
       </div>
-      <p v-if="plan.requiresBackup" class="mt-1 text-[10px] text-warning">
+      <p v-if="plan.requiresBackup" class="mt-1 text-[0.625rem] text-warning">
         {{ panels.lowcodeBackendMigrationBackup }}
       </p>
       <p
         v-if="plan.highestRisk === 'destructive'"
-        class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+        class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
       >
         {{ panels.lowcodeBackendMigrationDestructive }}
       </p>
-      <p v-if="plan.operations.length === 0" class="mt-1.5 text-[10px] text-muted">
+      <p v-if="plan.operations.length === 0" class="mt-1.5 text-[0.625rem] text-muted">
         {{ panels.lowcodeBackendMigrationNoChanges }}
       </p>
       <ul v-else class="mt-1.5 flex flex-col gap-1">
@@ -101,18 +101,21 @@ function riskClass(risk: MigrationRiskLevel): string {
           class="rounded border border-border px-2 py-1"
         >
           <div class="flex items-center gap-1">
-            <span :class="['rounded border px-1 text-[9px]', riskClass(entry.risk)]">{{
+            <span :class="['rounded border px-1 text-[0.5625rem]', riskClass(entry.risk)]">{{
               entry.risk
             }}</span
-            ><span class="min-w-0 truncate font-mono text-[9px] text-surface">{{
+            ><span class="min-w-0 truncate font-mono text-[0.5625rem] text-surface">{{
               operationLabel(entry.operation)
             }}</span>
           </div>
-          <p class="mt-0.5 text-[9px] text-muted">{{ entry.reason }}</p>
+          <p class="mt-0.5 text-[0.5625rem] text-muted">{{ entry.reason }}</p>
         </li>
       </ul>
     </template>
-    <p v-if="application?.storage" class="mt-2 border-t border-border pt-2 text-[9px] text-muted">
+    <p
+      v-if="application?.storage"
+      class="mt-2 border-t border-border pt-2 text-[0.5625rem] text-muted"
+    >
       {{ panels.lowcodeBackendStorageExtension }}
     </p>
   </div>

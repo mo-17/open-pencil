@@ -1,7 +1,13 @@
 import {
   storageDocumentAuthoritiesEqual,
-  type StorageDocumentBinding
+  type StorageDocumentBinding,
+  sameStorageDocument,
+  storageLocationOf,
+  resolveStorageDocumentBinding,
+  type StorageDocument,
+  type StorageLocation
 } from '@/app/integrations/storage'
+import { forgetRecentStorageDocument } from '@/app/recent-files'
 import { assertCloudStorageDurability } from '@/app/storage/durability'
 import {
   getLocalCanvasStore,
@@ -10,6 +16,8 @@ import {
 } from '@/app/storage/local-store'
 import { withStorageProfileMutationLease } from '@/app/storage/mutation-drain'
 import { enqueueDeleteCanvas } from '@/app/storage/sync'
+import { emitStorageWorkspaceEvent } from '@/app/storage/workspace/events'
+import { closeTab, getTabsSnapshot } from '@/app/tabs'
 
 export type StorageDocumentDeletionResult = Readonly<{
   metadata: LocalCanvasMeta
@@ -88,4 +96,49 @@ export async function queueStorageDocumentDeletion(
       return { metadata, queueState: 'recovery-pending' }
     }
   })
+}
+
+/**
+ * Deletes a stored document for everyone, once the person has confirmed it. Home stops listing it at
+ * once and the provider deletes it when the sync engine reaches the job, so a deletion made offline
+ * or refused for now is kept until it goes through. The document's tabs in this window close last,
+ * without asking, so a deletion that could not be recorded leaves their edits as they were.
+ */
+export async function deleteStoredDocument(
+  document: StorageDocument,
+  location: StorageLocation
+): Promise<void> {
+  const binding = resolveStorageDocumentBinding({
+    ...storageLocationOf(location),
+    documentId: document.id,
+    ...(location.authority ? { authority: location.authority } : {})
+  })
+  const store = getLocalCanvasStore()
+  if (!(await store.getMeta(binding))) {
+    await store.upsertIndexMeta({
+      id: document.id,
+      ...binding,
+      name: document.name,
+      updatedAt: document.updatedAt,
+      syncStatus: 'synced',
+      lastSyncedAt: document.updatedAt,
+      lastSyncError: null,
+      remoteRevision: document.remoteRevision ?? null
+    })
+  }
+  await queueStorageDocumentDeletion(binding)
+  forgetRecentStorageDocument(binding)
+  emitStorageWorkspaceEvent({
+    ...storageLocationOf(location),
+    documentId: document.id,
+    kind: 'changed'
+  })
+  // The deletion is recorded by now, so a tab that fails to close does not undo it.
+  for (const tab of getTabsSnapshot()) {
+    const open = tab.store.getStorageBinding()
+    if (!open || !sameStorageDocument(open, binding)) continue
+    await closeTab(tab.id, 'discard').catch((error: unknown) => {
+      console.error('[Storage] Closing a deleted document’s tab failed:', error)
+    })
+  }
 }

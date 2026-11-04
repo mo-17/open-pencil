@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { FontManager, MAX_BUNDLED_FONT_WORKER_BYTES } from '#core/text/fonts'
+import { MAX_BUNDLED_FONT_WORKER_BYTES } from '#core/text/bundled-font-loader.browser'
+import { FontManager } from '#core/text/font/manager'
 
 import { expectDefined } from '#tests/helpers/assert'
 import { asDouble } from '#tests/helpers/doubles'
@@ -50,11 +51,11 @@ describe('Dedicated Worker bundled font fetch', () => {
           headers: { 'content-length': '4' }
         })
       }),
-      () => new FontManager().fetchBundledFont('/assets/Inter-Regular.ttf')
+      () => new FontManager().fetchBundledFont('/assets/InterVariable.ttf')
     )
 
     expect([...new Uint8Array(expectDefined(result, 'bundled font'))]).toEqual([0, 1, 2, 3])
-    expect(requestedURL).toBe('https://editor.openpencil.test/assets/Inter-Regular.ttf')
+    expect(requestedURL).toBe('https://editor.openpencil.test/assets/InterVariable.ttf')
     expect(requestedInit).toMatchObject({
       credentials: 'omit',
       mode: 'same-origin',
@@ -79,8 +80,8 @@ describe('Dedicated Worker bundled font fetch', () => {
           locatedFiles.push(file)
           return '/assets/Inter-Regular-reviewed.ttf'
         })
-        const first = manager.fetchBundledFont('/Inter-Regular.ttf')
-        const second = manager.fetchBundledFont('/Inter-Regular.ttf')
+        const first = manager.fetchBundledFont('/InterVariable.ttf')
+        const second = manager.fetchBundledFont('/InterVariable.ttf')
         expect(second).toBe(first)
         const [firstResult, secondResult] = await Promise.all([first, second])
         expect(secondResult).toBe(firstResult)
@@ -88,7 +89,7 @@ describe('Dedicated Worker bundled font fetch', () => {
       }
     )
 
-    expect(locatedFiles).toEqual(['Inter-Regular.ttf'])
+    expect(locatedFiles).toEqual(['InterVariable.ttf'])
     expect(requestedURLs).toEqual([
       'https://editor.openpencil.test/assets/Inter-Regular-reviewed.ttf'
     ])
@@ -110,8 +111,8 @@ describe('Dedicated Worker bundled font fetch', () => {
       }),
       async () => {
         const manager = new FontManager()
-        manager.setBundledFontLocator(() => 'https://fonts.example/Inter-Regular.ttf')
-        await expect(manager.fetchBundledFont('/Inter-Regular.ttf')).rejects.toThrow(
+        manager.setBundledFontLocator(() => 'https://fonts.example/InterVariable.ttf')
+        await expect(manager.fetchBundledFont('/InterVariable.ttf')).rejects.toThrow(
           'Dedicated Worker HTTP(S) origin'
         )
         expect(requestCount).toBe(0)
@@ -138,14 +139,14 @@ describe('Dedicated Worker bundled font fetch', () => {
       }),
       async () => {
         const crossOriginManager = new FontManager()
-        crossOriginManager.setBundledFontLocator(() => 'https://fonts.example/Inter-Regular.ttf')
-        await expect(crossOriginManager.fetchBundledFont('/Inter-Regular.ttf')).rejects.toThrow(
+        crossOriginManager.setBundledFontLocator(() => 'https://fonts.example/InterVariable.ttf')
+        await expect(crossOriginManager.fetchBundledFont('/InterVariable.ttf')).rejects.toThrow(
           'Dedicated Worker HTTP(S) origin'
         )
         expect(requestCount).toBe(0)
 
         await expect(
-          new FontManager().fetchBundledFont('/assets/Inter-Regular.ttf')
+          new FontManager().fetchBundledFont('/assets/InterVariable.ttf')
         ).rejects.toThrow('exceeds 12 MiB')
         expect(requestCount).toBe(1)
         expect(oversizedResponseCancelled).toBe(true)
@@ -188,7 +189,7 @@ describe('Node bundled font asset loading', () => {
     })
 
     const result = expectDefined(
-      await manager.fetchBundledFont('/Inter-Regular.ttf'),
+      await manager.fetchBundledFont('/InterVariable.ttf'),
       'filesystem bundled font'
     )
     expect(Array.from(new Uint8Array(result).slice(0, 4))).toEqual([0, 1, 0, 0])

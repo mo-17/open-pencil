@@ -72,8 +72,7 @@ export function buildVueTsConfig(): string {
         isolatedModules: true,
         esModuleInterop: true,
         strict: true,
-        noEmit: true,
-        baseUrl: '.'
+        noEmit: true
       },
       include: ['src/**/*.ts', 'src/**/*.vue', 'src/**/*.d.ts']
     },

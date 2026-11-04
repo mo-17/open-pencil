@@ -82,11 +82,11 @@ function formatBytes(bytes: number): string {
 
     <div class="min-w-0" :class="compact ? 'border-t border-border px-2 py-1.5' : 'flex-1'">
       <Tip :label="accessibleName" side="top">
-        <p class="truncate text-[10px] font-medium text-surface">
+        <p class="truncate text-[0.625rem] font-medium text-surface">
           {{ accessibleName }}
         </p>
       </Tip>
-      <p v-if="detail" class="truncate text-[9px] text-muted">{{ detail }}</p>
+      <p v-if="detail" class="truncate text-[0.5625rem] text-muted">{{ detail }}</p>
     </div>
 
     <button

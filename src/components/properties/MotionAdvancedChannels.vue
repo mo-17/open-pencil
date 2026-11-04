@@ -145,9 +145,11 @@ function forwardColorUpdate(
 
 <template>
   <div class="mt-3 space-y-3 border-t border-border pt-3" data-test-id="motion-v2-channels">
-    <div class="text-[10px] font-medium text-surface">{{ panels.motionAdvancedChannels }}</div>
+    <div class="text-[0.625rem] font-medium text-surface">{{ panels.motionAdvancedChannels }}</div>
     <section v-for="group in numericGroups" :key="group.label" class="space-y-1.5">
-      <div class="text-[9px] font-medium uppercase tracking-wide text-muted">{{ group.label }}</div>
+      <div class="text-[0.5625rem] font-medium uppercase tracking-wide text-muted">
+        {{ group.label }}
+      </div>
       <div class="grid grid-cols-2 gap-1.5">
         <Tip
           v-for="item in group.channels"
@@ -190,7 +192,7 @@ function forwardColorUpdate(
       </div>
     </section>
     <section class="space-y-1.5">
-      <div class="text-[9px] font-medium uppercase tracking-wide text-muted">
+      <div class="text-[0.5625rem] font-medium uppercase tracking-wide text-muted">
         {{ panels.motionAdvancedAppearance }}
       </div>
       <MotionColorChannelControls

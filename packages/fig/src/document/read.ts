@@ -1,4 +1,4 @@
-import type { NodeChange, StyleReference } from '@open-pencil/kiwi/fig/codec'
+import { type NodeChange, type StyleReference } from '@open-pencil/kiwi/fig/codec'
 import { guidToString } from '@open-pencil/kiwi/fig/guid'
 import { deduplicateNodeChangePluginData } from '@open-pencil/kiwi/fig/parse'
 import { decodeWhole } from '@open-pencil/kiwi/schema-runtime'
@@ -9,6 +9,7 @@ import type { InterpretInstanceOptions } from '../instance-overrides/occurrence/
 import {
   bySavedPosition,
   createSourceIndex,
+  type InterpreterIndex,
   parentIdOf,
   type SourceIndex
 } from '../instance-overrides/source-index'
@@ -16,14 +17,20 @@ import { symbolOverridesOf } from '../instance-overrides/types'
 import { cloneRecord } from '../node-change/clone'
 import { applyStyleRefsToFields } from '../node-change/style/refs'
 import {
+  type BindingReferenceDiagnostic,
   createBindingNormalizer,
-  resolveDocumentBindingReferences,
-  type BindingReferenceDiagnostic
+  resolveDocumentBindingReferences
 } from './bindings/references'
 import { planComponentConstruction } from './components'
 import { DecodedMap } from './decoded-map'
 import { collectSceneDependencies, type SourceDependencySelector } from './dependency-closure'
-import { inheritComponentPropertyDefinitions, inheritFromAncestors } from './property-inheritance'
+import {
+  inheritComponentPropertyDefinitions,
+  inheritFromAncestors,
+  linkedPropertyCopies
+} from './property-inheritance'
+import { vectorStyleTable } from './style-dependencies'
+import { createDocumentVariables, type DocumentVariables } from './variables'
 
 /** Indexed source document. Resources remain separate from scene occurrences. */
 export function createDocumentReader(
@@ -49,7 +56,10 @@ export const RECORD_HEADER_FIELDS = [
   'key',
   'version',
   'styleType',
-  'overrideKey'
+  'overrideKey',
+  // A variant's copies of its set's properties are read for every variant a page links, which
+  // would otherwise keep each variant's whole record decoded for the session.
+  'componentPropDefs'
 ] as const
 
 /** Parse into exclusively owned records; callers never receive the mutable source index. */
@@ -65,6 +75,7 @@ export function createArchiveDocumentReader(
   return {
     figKiwiVersion: parsed.figKiwiVersion,
     figSchemaDeflated: parsed.figSchemaDeflated,
+    kind: parsed.kind,
     objectAnimations: parsed.objectAnimations,
     reader: createScopedReader(archiveRecords(parsed.nodeChanges), pageIds, sourceDependencies),
     blobs: parsed.blobs,
@@ -92,7 +103,8 @@ interface ReaderRecords {
   /** Whole records kept for the document: components the interpreter reads, and styles. */
   shared: WholeRecord
   /** Indexes whole records, for the interpreter that reads components on demand. */
-  interpreterIndex(): SourceIndex
+  interpreterIndex(): InterpreterIndex
+  readonly variables: DocumentVariables
 }
 
 function assetIds(records: readonly NodeChange[]): Map<string, string> {
@@ -104,6 +116,21 @@ function assetIds(records: readonly NodeChange[]): Map<string, string> {
       if (typeof node.version === 'string') assets.set(`${node.key}@${node.version}`, id)
     }
   return assets
+}
+
+/**
+ * Gives a record the fields of the styles it names, as do its overrides and its vector's regions,
+ * whose style table entry may name a style without its paints.
+ */
+function resolveStyleFields(
+  styles: Parameters<typeof applyStyleRefsToFields>[0],
+  node: NodeChange,
+  assets: ReadonlyMap<string, string>,
+  isOverride = false
+): void {
+  applyStyleRefsToFields(styles, node, assets, isOverride)
+  for (const entry of vectorStyleTable(node)) applyStyleRefsToFields(styles, entry, assets)
+  for (const override of symbolOverridesOf(node)) resolveStyleFields(styles, override, assets, true)
 }
 
 function isResource(record: NodeChange): boolean {
@@ -120,19 +147,20 @@ function wholeRecords(source: readonly NodeChange[]): ReaderRecords {
   const index = createSourceIndex(records)
   inheritComponentPropertyDefinitions(records, index.sources)
   const assets = assetIds(records)
-  const resolveStyles = (node: NodeChange, isOverride = false): void => {
-    applyStyleRefsToFields(index.sources, node, assets, isOverride)
-    for (const override of symbolOverridesOf(node)) resolveStyles(override as NodeChange, true)
-  }
-  for (const node of records) resolveStyles(node)
+  for (const node of records) resolveStyleFields(index.sources, node, assets)
   const same: WholeRecord = (record) => record
+  const variables = createDocumentVariables(records)
   return {
     records,
     index,
     bindingDiagnostics,
     scope: () => same,
     shared: same,
-    interpreterIndex: () => createSourceIndex(records.filter((record) => !isResource(record)))
+    interpreterIndex: () => ({
+      ...createSourceIndex(records.filter((record) => !isResource(record))),
+      variables
+    }),
+    variables
   }
 }
 
@@ -184,11 +212,7 @@ function archiveRecords(headers: readonly NodeChange[]): ReaderRecords {
       )
         ancestors.push(whole(parent))
       inheritFromAncestors(record, ancestors)
-      const resolveStyles = (node: NodeChange, isOverride = false): void => {
-        applyStyleRefsToFields(styles, node, assets, isOverride)
-        for (const override of symbolOverridesOf(node)) resolveStyles(override as NodeChange, true)
-      }
-      resolveStyles(record)
+      resolveStyleFields(styles, record, assets)
       return record
     } finally {
       preparing.delete(header)
@@ -202,10 +226,12 @@ function archiveRecords(headers: readonly NodeChange[]): ReaderRecords {
     }
     return record
   }
-  const interpreterIndex = (): SourceIndex => {
+  const variables = createDocumentVariables(records, decodeRecord)
+  const interpreterIndex = (): InterpreterIndex => {
     const { sources, children } = createSourceIndex(records.filter((record) => !isResource(record)))
     const lists = new WeakMap<readonly NodeChange[], NodeChange[]>()
     return {
+      variables,
       sources: new DecodedMap(sources, shared),
       children: new DecodedMap(children, (list) => {
         let whole = lists.get(list)
@@ -233,7 +259,8 @@ function archiveRecords(headers: readonly NodeChange[]): ReaderRecords {
       return whole
     },
     shared,
-    interpreterIndex
+    interpreterIndex,
+    variables
   }
 }
 
@@ -282,7 +309,10 @@ function createScopedReader(
     )
     .map(whole)
   const sourceInterpreter = shared.sourceInterpreter
-  const interpreter = createIndexedOccurrenceInterpreter(createSourceIndex(sceneChanges))
+  const interpreter = createIndexedOccurrenceInterpreter({
+    ...createSourceIndex(sceneChanges),
+    variables: shared.records.variables
+  })
   const pages = changes
     .filter((change) => change.type === 'CANVAS')
     .toSorted(bySavedPosition)
@@ -350,6 +380,12 @@ function createScopedReader(
       return structuredClone(resources.map(whole))
     },
     bindingDiagnostics,
+    /** A record's copies of its set's properties, each by its own id to the set property's. */
+    propertyCopies(id: string): Map<string, string> {
+      // Headers carry the saved definitions, links included, so no whole record is decoded.
+      const header = index.sources.get(id)
+      return header ? linkedPropertyCopies(header) : new Map()
+    },
     readPage(id: string, options: InterpretInstanceOptions = {}) {
       if (!knownPageIds.has(id)) throw new Error(`Unknown page ${id}`)
       const page = interpreter.page(id, options)
@@ -366,7 +402,8 @@ function createScopedReader(
         roots,
         (id) => sourceInterpreter.component(id, options),
         index.sources,
-        isBuilt
+        isBuilt,
+        (id) => closure.contentIds.has(id)
       )
     },
     readComponent: sourceInterpreter.component

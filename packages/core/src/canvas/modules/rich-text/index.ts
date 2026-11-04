@@ -1,6 +1,7 @@
 import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import { modulePreviewFrame } from '#core/canvas/modules/preview'
@@ -50,7 +51,7 @@ export function renderRichTextModulePreview(
           resolved.config.fontSize,
           node.textLanguage ?? 'en'
         ),
-        lineHeight,
+        lineHeight: pixelLength(lineHeight),
         height: lineHeight,
         textAlignHorizontal: TEXT_ALIGNMENT[line.align]
       }

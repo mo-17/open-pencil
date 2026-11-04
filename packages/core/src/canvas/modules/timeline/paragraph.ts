@@ -1,6 +1,7 @@
 import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleMultilineLabelNode } from '#core/canvas/modules/label'
 import type { SkiaRenderer } from '#core/canvas/renderer'
@@ -32,7 +33,7 @@ export function drawTimelineText(
       width: block.width,
       fontSize: block.fontSize,
       fontWeight: block.strong ? 600 : 400,
-      lineHeight: block.fontSize * TIMELINE_LAYOUT.lineHeight
+      lineHeight: pixelLength(block.fontSize * TIMELINE_LAYOUT.lineHeight)
     }),
     textAlignHorizontal: block.endAligned ? 'RIGHT' : 'LEFT'
   }

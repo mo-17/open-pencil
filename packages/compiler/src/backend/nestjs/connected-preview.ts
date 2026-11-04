@@ -111,7 +111,7 @@ export function validateNestJSConnectedPreview(
   }
   return Object.freeze({
     ok: true,
-    application: freezeBackendValue(application) as BackendApplicationSpecV1,
+    application: freezeBackendValue(application),
     applicationDigest
   })
 }

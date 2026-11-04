@@ -6,10 +6,21 @@ import {
   validateFlutterPreviewSnapshot,
   FLUTTER_PREVIEW_SNAPSHOT_LIMITS as LIMITS
 } from '@open-pencil/compiler/flutter-preview'
+import { percentLength, pixelLength } from '@open-pencil/scene-graph/text'
 
 import { editSnapshotNode, previewFixture, snapshotFixture } from './helpers'
 
 describe('portable Flutter native preview snapshot', () => {
+  test('keeps authored text spacing units across snapshot validation and compilation', () => {
+    const { graph, page, text } = previewFixture()
+    graph.updateNode(text.id, { lineHeight: percentLength(140), letterSpacing: pixelLength(1.5) })
+    const captured = captureFlutterPreviewSnapshot(graph, [page.id])
+    const saved = captured.graph.nodes.find(([id]) => id === text.id)?.[1]
+    expect(saved?.lineHeight).toEqual(percentLength(140))
+    expect(saved?.letterSpacing).toEqual(pixelLength(1.5))
+    expect(() => validateFlutterPreviewSnapshot(captured)).not.toThrow()
+  })
+
   test('captures detached JSON with exact binary geometry, local values and image assets', () => {
     const { graph, page, text } = previewFixture()
     const bytes = new Uint8Array([0, 1, 2, 128, 255])

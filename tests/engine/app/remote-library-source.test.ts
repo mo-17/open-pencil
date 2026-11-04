@@ -390,7 +390,7 @@ describe('remote component library source', () => {
         )
       })
     ).rejects.toThrow(
-      new RegExp(`image "7037807198c22a7d2b0807371d763779a84fdfcf".*complete PNG, JPEG, or WebP`)
+      /image "7037807198c22a7d2b0807371d763779a84fdfcf".*complete PNG, JPEG, or WebP/
     )
   })
 

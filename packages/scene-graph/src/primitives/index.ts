@@ -42,3 +42,5 @@ export type JSONObject = { [key: string]: unknown }
 export type JSONArray = unknown[]
 
 export * from './schema'
+
+export { ECMASCRIPT_RESERVED_WORDS } from './javascript'

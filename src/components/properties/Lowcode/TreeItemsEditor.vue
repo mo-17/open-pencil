@@ -55,8 +55,8 @@ function version(event: Event) {
     :aria-label="label"
     class="flex min-w-0 flex-col gap-2"
   >
-    <p class="text-[10px] leading-relaxed text-muted">{{ text.hint }}</p>
-    <span class="text-right text-[10px] text-muted">{{ rows.length }} / 128</span>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ text.hint }}</p>
+    <span class="text-right text-[0.625rem] text-muted">{{ rows.length }} / 128</span>
     <div class="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="row in rows"
@@ -64,10 +64,10 @@ function version(event: Event) {
         data-test-id="tree-item-row"
         class="min-w-0 rounded border border-border bg-input p-2"
       >
-        <legend class="px-1 text-[10px] text-surface">
+        <legend class="px-1 text-[0.625rem] text-surface">
           {{ row.index + 1 }} · {{ row.item.label }}
         </legend>
-        <label class="mb-2 block text-[10px] text-muted"
+        <label class="mb-2 block text-[0.625rem] text-muted"
           >{{ text.id
           }}<AppInput
             :model-value="row.item.id"
@@ -77,7 +77,7 @@ function version(event: Event) {
             @focus="begin(row.generation)"
             @update:model-value="input(row.index, 'id', $event, row.generation)"
         /></label>
-        <label class="mb-2 block text-[10px] text-muted"
+        <label class="mb-2 block text-[0.625rem] text-muted"
           >{{ text.label
           }}<AppInput
             :model-value="row.item.label"
@@ -94,7 +94,7 @@ function version(event: Event) {
           data-test-id="tree-item-parent"
           @update:model-value="setParent(row.index, $event, row.generation)"
         />
-        <div class="my-2 flex flex-wrap gap-2 text-[10px] text-surface">
+        <div class="my-2 flex flex-wrap gap-2 text-[0.625rem] text-surface">
           <label class="flex items-center gap-1"
             ><AppCheckbox
               :model-value="row.item.disabled"

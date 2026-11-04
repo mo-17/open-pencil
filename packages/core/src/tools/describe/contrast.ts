@@ -39,12 +39,7 @@ const OPAQUE_EPSILON = 0.001
 const BOUNDS_EPSILON = 0.001
 const RECTANGULAR_UNDERLAY_TYPES = new Set<SceneNode['type']>(['FRAME', 'RECTANGLE'])
 
-interface LocalBounds {
-  left: number
-  top: number
-  right: number
-  bottom: number
-}
+type LocalBounds = Record<'left' | 'top' | 'right' | 'bottom', number>
 
 function clampUnit(value: number): number {
   return Math.min(1, Math.max(0, value))

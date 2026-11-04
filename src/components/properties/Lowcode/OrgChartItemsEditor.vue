@@ -52,8 +52,8 @@ function canMove(id: string, offset: -1 | 1) {
     role="group"
     :aria-label="p.lowcodeModuleOrgChartItems"
   >
-    <p class="text-[10px] leading-relaxed text-muted">{{ p.lowcodeOrgChartEditorHint }}</p>
-    <span class="text-right text-[10px] text-muted">{{ rows.length }} / 64</span>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ p.lowcodeOrgChartEditorHint }}</p>
+    <span class="text-right text-[0.625rem] text-muted">{{ rows.length }} / 64</span>
     <div class="flex max-h-[28rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="(row, index) in rows"
@@ -61,8 +61,8 @@ function canMove(id: string, offset: -1 | 1) {
         data-test-id="org-chart-item-row"
         class="min-w-0 rounded border border-border bg-input p-2"
       >
-        <legend class="px-1 text-[10px] text-surface">{{ index + 1 }} · {{ row.label }}</legend>
-        <label class="mb-2 block text-[10px] text-muted"
+        <legend class="px-1 text-[0.625rem] text-surface">{{ index + 1 }} · {{ row.label }}</legend>
+        <label class="mb-2 block text-[0.625rem] text-muted"
           >{{ p.lowcodeOrgChartItemLabel }}
           <AppInput
             :model-value="row.label"
@@ -73,7 +73,7 @@ function canMove(id: string, offset: -1 | 1) {
             @update:model-value="input(row.id, 'label', $event, row.generation)"
           />
         </label>
-        <label class="mb-2 block text-[10px] text-muted"
+        <label class="mb-2 block text-[0.625rem] text-muted"
           >{{ p.lowcodeOrgChartItemDescription }}
           <AppInput
             :model-value="row.description"
@@ -93,7 +93,7 @@ function canMove(id: string, offset: -1 | 1) {
         />
         <label
           v-if="draft.items.some((entry) => entry.parentId === row.id)"
-          class="my-2 flex items-center gap-1 text-[10px] text-surface"
+          class="my-2 flex items-center gap-1 text-[0.625rem] text-surface"
         >
           <AppCheckbox
             :model-value="draft.initialCollapsedIds.includes(row.id)"
@@ -160,7 +160,9 @@ function canMove(id: string, offset: -1 | 1) {
       :heading="p.lowcodeOrgChartInvalid"
       data-test-id="org-chart-draft-error"
     />
-    <p v-if="dirty" role="status" class="text-[10px] text-muted">{{ p.lowcodeOrgChartPending }}</p>
+    <p v-if="dirty" role="status" class="text-[0.625rem] text-muted">
+      {{ p.lowcodeOrgChartPending }}
+    </p>
     <div class="flex gap-2">
       <AppButton
         size="xs"

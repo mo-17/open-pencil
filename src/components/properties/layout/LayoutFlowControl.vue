@@ -32,7 +32,7 @@ const mode = computed(() => {
 <template>
   <div>
     <div class="mb-1 flex items-center justify-between gap-2">
-      <span class="text-[11px] text-muted">{{ panels.flow }}</span>
+      <span class="text-[0.6875rem] text-muted">{{ panels.flow }}</span>
       <slot />
     </div>
     <SegmentedControl

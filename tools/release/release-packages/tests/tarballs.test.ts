@@ -369,6 +369,42 @@ describe('validatePackedTarballs', () => {
     )
   })
 
+  test('preserves a package license, its MIT portion, and attribution independently', async () => {
+    const root = await fixtureRoot()
+    const plan: PreparedPublishPlan = {
+      packages: [expected],
+      repository: expectedRepository,
+      version: expected.version
+    }
+    const manifest = {
+      name: expected.name,
+      version: expected.version,
+      license: 'Apache-2.0 AND MIT',
+      repository: expectedRepository
+    }
+    const files = {
+      LICENSE: 'Package Apache license\n',
+      'LICENSE-MIT': LICENSE_BYTES.toString(),
+      NOTICE: 'Original contributor attribution\n'
+    }
+    const legalFiles = new Map([
+      [
+        expected.name,
+        Object.fromEntries(Object.entries(files).map(([name, text]) => [name, Buffer.from(text)]))
+      ]
+    ])
+    await writeTarballFixture(root, manifest, files)
+    await expect(
+      validatePackedTarballs(root, plan, LICENSE_BYTES, [], legalFiles)
+    ).resolves.toBeUndefined()
+    for (const name of Object.keys(files)) {
+      await writeTarballFixture(root, manifest, { ...files, [name]: 'changed\n' })
+      await expect(
+        validatePackedTarballs(root, plan, LICENSE_BYTES, [], legalFiles)
+      ).rejects.toThrow(`package/${name} does not match repository ${name}`)
+    }
+  })
+
   test('rejects a forbidden workspace specifier hidden outside package metadata', async () => {
     const root = await fixtureRoot()
     const plan: PreparedPublishPlan = {

@@ -23,10 +23,10 @@ function severityClass(severity: 'error' | 'warning' | 'info'): string {
     class="rounded border border-border bg-panel-secondary p-2"
     data-test-id="plugin-accessibility-report"
   >
-    <h4 class="text-[11px] font-medium text-surface">
+    <h4 class="text-[0.6875rem] font-medium text-surface">
       {{ dialogs.pluginAccessibilityReportTitle }}
     </h4>
-    <p class="mt-0.5 text-[9px] text-muted">
+    <p class="mt-0.5 text-[0.5625rem] text-muted">
       {{
         dialogs.pluginAccessibilityReportCounts({
           errors: report.errorCount,
@@ -36,11 +36,11 @@ function severityClass(severity: 'error' | 'warning' | 'info'): string {
       }}
     </p>
 
-    <p v-if="report.issueCount === 0" class="mt-2 text-[10px] text-success">
+    <p v-if="report.issueCount === 0" class="mt-2 text-[0.625rem] text-success">
       {{ dialogs.pluginAccessibilityReportNoIssues }}
     </p>
     <template v-else>
-      <p v-if="report.truncated" class="mt-2 text-[9px] text-muted">
+      <p v-if="report.truncated" class="mt-2 text-[0.5625rem] text-muted">
         {{
           dialogs.pluginAccessibilityReportShowing({
             shown: report.issues.length,
@@ -55,25 +55,25 @@ function severityClass(severity: 'error' | 'warning' | 'info'): string {
           class="rounded border border-border bg-primary p-1.5"
         >
           <div class="flex items-start justify-between gap-2">
-            <span class="min-w-0 text-[10px] text-surface">{{ issue.message }}</span>
+            <span class="min-w-0 text-[0.625rem] text-surface">{{ issue.message }}</span>
             <span
-              class="shrink-0 text-[9px] font-medium uppercase"
+              class="shrink-0 text-[0.5625rem] font-medium uppercase"
               :class="severityClass(issue.severity)"
             >
               {{ issue.severity }}
             </span>
           </div>
-          <p class="mt-0.5 truncate text-[9px] text-muted">
+          <p class="mt-0.5 truncate text-[0.5625rem] text-muted">
             {{ issue.nodeName }} · {{ issue.ruleId }}
           </p>
-          <p v-if="issue.suggestion" class="mt-1 text-[9px] text-muted">
+          <p v-if="issue.suggestion" class="mt-1 text-[0.5625rem] text-muted">
             {{ dialogs.pluginAccessibilityReportSuggestion }}: {{ issue.suggestion }}
           </p>
         </li>
       </ol>
     </template>
 
-    <details v-if="report.notEvaluated.length" class="mt-2 text-[9px] text-muted">
+    <details v-if="report.notEvaluated.length" class="mt-2 text-[0.5625rem] text-muted">
       <summary class="cursor-pointer">{{ dialogs.pluginAccessibilityReportNotEvaluated }}</summary>
       <ul class="mt-1 list-disc space-y-0.5 pl-4">
         <li v-for="item in report.notEvaluated" :key="item">{{ item }}</li>

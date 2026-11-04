@@ -3,7 +3,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { SupabaseManagementAccountAuthorityV1 } from '@/app/lowcode/supabase/management-client'
-/* oxlint-disable eslint(max-lines), typescript-eslint(no-unnecessary-condition), typescript-eslint(no-unnecessary-boolean-literal-compare) -- Host transport inputs are runtime trust-boundary data despite their literal TypeScript fields; its release flow stays together for auditability. */
+/* oxlint-disable max-lines, typescript-eslint/no-unnecessary-condition, typescript-eslint/no-unnecessary-boolean-literal-compare -- Host transport inputs are runtime trust-boundary data despite their literal TypeScript fields; its release flow stays together for auditability. */
 import {
   isPlainSupabaseDataRecord,
   readSupabaseDataProperty

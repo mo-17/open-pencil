@@ -1,57 +1,10 @@
+import { ECMASCRIPT_RESERVED_WORDS } from '@open-pencil/scene-graph/primitives'
+
 export const LOWCODE_IDENTIFIER_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
 
 const UNSAFE_OBJECT_KEYS = new Set(['__proto__', 'prototype', 'constructor'])
 
-export const ECMASCRIPT_RESERVED_IDENTIFIERS = [
-  'arguments',
-  'await',
-  'break',
-  'case',
-  'catch',
-  'class',
-  'const',
-  'continue',
-  'debugger',
-  'default',
-  'delete',
-  'do',
-  'else',
-  'enum',
-  'eval',
-  'export',
-  'extends',
-  'false',
-  'finally',
-  'for',
-  'function',
-  'if',
-  'implements',
-  'import',
-  'in',
-  'instanceof',
-  'interface',
-  'let',
-  'new',
-  'null',
-  'package',
-  'private',
-  'protected',
-  'public',
-  'return',
-  'static',
-  'super',
-  'switch',
-  'this',
-  'throw',
-  'true',
-  'try',
-  'typeof',
-  'var',
-  'void',
-  'while',
-  'with',
-  'yield'
-] as const
+export const ECMASCRIPT_RESERVED_IDENTIFIERS = ECMASCRIPT_RESERVED_WORDS
 
 /** Fixed identifiers emitted by the React and Expo low-code runtimes.
  *

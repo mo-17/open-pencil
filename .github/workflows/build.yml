@@ -142,6 +142,12 @@ jobs:
           bun run generate:icons --target desktop
           bun run generate:tauri-menu
           bun run build
+      - name: Upload source maps for error reports
+        env:
+          POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
+          POSTHOG_CLI_PROJECT_ID: "267806"
+          POSTHOG_CLI_HOST: https://eu.posthog.com
+        run: bun .pipeline/tools/release/release-packages/src/sourcemaps/publish.ts --archive
       - name: Prepare and validate npm tarballs
         run: |
           bun .pipeline/tools/release/release-packages/src/cli.ts prepare
@@ -161,6 +167,7 @@ jobs:
           path: |
             frontend.tar
             release-notes.md
+            OpenPencil_*_sourcemaps.tar.gz
           if-no-files-found: error
           compression-level: 0
       - uses: actions/upload-artifact@v7
@@ -420,6 +427,8 @@ jobs:
           path: native-artifacts
       - name: Install signature verifier
         run: sudo apt-get update && sudo apt-get install -y minisign
+      - name: Resume npm versions this tag already published
+        run: bun .pipeline/tools/release/release-packages/src/cli.ts resume
       - name: Verify all targets, digests and updater signatures
         run: bun .pipeline/tools/release/release-packages/src/native/assemble.ts
       - name: Refuse published releases or moved tags
@@ -477,10 +486,10 @@ jobs:
             nativeSmoke: true
             nativeSidecar: true
             appleSigning: false
-            bunDownloadUrl: https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-windows-x64-baseline.zip
-            bunExecutableSha256: 15277c59ccd6c6c20f8dc9716c2b59c1776320d606b6a8658f70be8799519ca4
+            bunDownloadUrl: https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-windows-x64-baseline.zip
+            bunExecutableSha256: cb1d8e6564e655e49d30cead359750a1cbbd12f42651caa4b62244d7bd93c244
             bunExpectedArch: x64
-            bunVersion: 1.4.2
+            bunVersion: 1.4.4
             manualBundleArgs: ''
           - platform: windows-11-arm
             target: aarch64-pc-windows-msvc
@@ -489,10 +498,10 @@ jobs:
             nativeSmoke: true
             nativeSidecar: true
             appleSigning: false
-            bunDownloadUrl: https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-windows-aarch64.zip
-            bunExecutableSha256: 3d7e98d3201c55c3bde6c069a5dfa0d34da9edc9145187c76594f685f8aa54c6
+            bunDownloadUrl: https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-windows-aarch64.zip
+            bunExecutableSha256: ee42e8757c6dce6d60435f079942960e56941c1783b77b7b72d3bb75c8677859
             bunExpectedArch: arm64
-            bunVersion: 1.4.2
+            bunVersion: 1.4.4
             manualBundleArgs: ''
           - platform: ubuntu-22.04
             target: x86_64-unknown-linux-gnu

@@ -7,7 +7,7 @@ const { selection, options, hint, panels } = usePageViewport()
 
 <template>
   <section class="mt-2 space-y-1.5" data-test-id="page-viewport-section">
-    <label class="text-[11px] text-muted" for="page-viewport-select">
+    <label class="text-[0.6875rem] text-muted" for="page-viewport-select">
       {{ panels.lowcodePageViewport }}
     </label>
     <AppSelect
@@ -21,7 +21,7 @@ const { selection, options, hint, panels } = usePageViewport()
       aria-describedby="page-viewport-hint"
       @update:model-value="selection.select"
     />
-    <p id="page-viewport-hint" class="text-[10px] leading-relaxed text-muted">
+    <p id="page-viewport-hint" class="text-[0.625rem] leading-relaxed text-muted">
       {{ hint }}
     </p>
   </section>

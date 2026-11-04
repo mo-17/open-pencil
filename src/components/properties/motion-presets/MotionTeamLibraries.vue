@@ -64,7 +64,7 @@ onBeforeUnmount(stopPreview)
   <div class="mt-2 border-t border-border pt-2" data-test-id="motion-team-libraries">
     <button
       type="button"
-      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-left text-[10px] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
+      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-left text-[0.625rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
       :aria-expanded="open"
       data-test-id="motion-team-toggle"
       @click="open = !open"
@@ -78,7 +78,7 @@ onBeforeUnmount(stopPreview)
         v-model="manifestJSON"
         rows="3"
         :maxlength="TEAM_MOTION_LIBRARY_LIMITS.maxJsonBytes"
-        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[10px] text-surface outline-none focus:border-accent"
+        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[0.625rem] text-surface outline-none focus:border-accent"
         :placeholder="panels.motionTeamManifestPlaceholder"
         data-test-id="motion-team-manifest"
       />
@@ -86,13 +86,13 @@ onBeforeUnmount(stopPreview)
         v-model="publicKeyPem"
         rows="2"
         :maxlength="TEAM_MOTION_LIBRARY_STORE_LIMITS.maxPublicKeyBytes"
-        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[9px] text-surface outline-none focus:border-accent"
+        class="w-full resize-y rounded border border-border bg-input p-1.5 font-mono text-[0.5625rem] text-surface outline-none focus:border-accent"
         :placeholder="panels.motionTeamPublicKeyPlaceholder"
         data-test-id="motion-team-public-key"
       />
       <button
         type="button"
-        class="w-full rounded border border-border bg-input px-2 py-1 text-[10px] text-surface hover:bg-hover disabled:opacity-50"
+        class="w-full rounded border border-border bg-input px-2 py-1 text-[0.625rem] text-surface hover:bg-hover disabled:opacity-50"
         :disabled="disabled || Boolean(busyId) || !manifestJSON.trim() || !publicKeyPem.trim()"
         data-test-id="motion-team-stage"
         @click="stageManifest"
@@ -109,15 +109,15 @@ onBeforeUnmount(stopPreview)
       >
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <p class="truncate text-[10px] font-medium text-surface">
+            <p class="truncate text-[0.625rem] font-medium text-surface">
               {{ library.registry.accepted.manifest.library.name }}
             </p>
-            <p class="truncate text-[9px] text-muted">
+            <p class="truncate text-[0.5625rem] text-muted">
               {{ library.registry.accepted.manifest.publisher.name }} ·
               {{ library.registry.accepted.manifest.version }}
             </p>
           </div>
-          <span class="shrink-0 rounded bg-panel px-1 py-0.5 text-[9px] text-muted">
+          <span class="shrink-0 rounded bg-panel px-1 py-0.5 text-[0.5625rem] text-muted">
             {{ library.registry.pending ? panels.motionTeamPending : panels.motionTeamVerified }}
           </span>
         </div>
@@ -126,7 +126,7 @@ onBeforeUnmount(stopPreview)
           <label
             v-for="token in library.registry.accepted.manifest.tokens"
             :key="token.id"
-            class="flex items-center justify-between gap-2 text-[9px] text-muted"
+            class="flex items-center justify-between gap-2 text-[0.5625rem] text-muted"
           >
             <span class="truncate">{{ token.id }}</span>
             <input
@@ -137,7 +137,7 @@ onBeforeUnmount(stopPreview)
               :min="token.min"
               :max="token.max"
               :disabled="disabled || Boolean(busyId)"
-              class="w-20 rounded border border-border bg-panel px-1 py-0.5 text-right text-[9px] text-surface"
+              class="w-20 rounded border border-border bg-panel px-1 py-0.5 text-right text-[0.5625rem] text-surface"
             />
           </label>
         </div>
@@ -148,13 +148,13 @@ onBeforeUnmount(stopPreview)
             :key="entry.kind === 'preset' ? entry.preset.id : entry.recipe.id"
             class="flex items-center justify-between gap-2 rounded bg-panel px-1.5 py-1"
           >
-            <span class="min-w-0 truncate text-[9px] text-surface">
+            <span class="min-w-0 truncate text-[0.5625rem] text-surface">
               {{ entry.kind === 'preset' ? entry.preset.name : entry.recipe.name }}
             </span>
             <span class="flex shrink-0 gap-1">
               <button
                 type="button"
-                class="rounded px-1 text-[9px] text-muted hover:text-surface"
+                class="rounded px-1 text-[0.5625rem] text-muted hover:text-surface"
                 :disabled="disabled || Boolean(busyId)"
                 @pointerenter="
                   preview(
@@ -183,7 +183,7 @@ onBeforeUnmount(stopPreview)
               </button>
               <button
                 type="button"
-                class="rounded bg-accent px-1 text-[9px] text-white"
+                class="rounded bg-accent px-1 text-[0.5625rem] text-white"
                 :disabled="disabled || Boolean(busyId)"
                 data-slot="motion-team-apply"
                 data-command="apply-library-entry"
@@ -208,7 +208,7 @@ onBeforeUnmount(stopPreview)
 
         <div
           v-if="library.registry.pending"
-          class="mt-1 space-y-0.5 rounded border border-warning/30 bg-warning/10 p-1.5 text-[9px] text-warning"
+          class="mt-1 space-y-0.5 rounded border border-warning/30 bg-warning/10 p-1.5 text-[0.5625rem] text-warning"
           data-slot="library-review"
           :data-library-id="library.registry.accepted.manifest.library.id"
         >
@@ -242,7 +242,7 @@ onBeforeUnmount(stopPreview)
         <div class="mt-1.5 flex flex-wrap justify-end gap-1">
           <button
             type="button"
-            class="rounded px-1 text-[9px] text-muted hover:text-surface disabled:opacity-50"
+            class="rounded px-1 text-[0.5625rem] text-muted hover:text-surface disabled:opacity-50"
             :disabled="disabled || Boolean(busyId)"
             @click="check(library.registry.accepted.manifest.library.id)"
           >
@@ -251,7 +251,7 @@ onBeforeUnmount(stopPreview)
           <template v-if="library.registry.pending">
             <button
               type="button"
-              class="rounded bg-accent px-1 text-[9px] text-white"
+              class="rounded bg-accent px-1 text-[0.5625rem] text-white"
               :disabled="disabled || Boolean(busyId)"
               @click="accept(library.registry.accepted.manifest.library.id)"
             >
@@ -259,7 +259,7 @@ onBeforeUnmount(stopPreview)
             </button>
             <button
               type="button"
-              class="rounded px-1 text-[9px] text-muted hover:text-error"
+              class="rounded px-1 text-[0.5625rem] text-muted hover:text-error"
               :disabled="disabled || Boolean(busyId)"
               @click="reject(library.registry.accepted.manifest.library.id)"
             >
@@ -269,7 +269,7 @@ onBeforeUnmount(stopPreview)
           <button
             v-if="library.registry.history.length"
             type="button"
-            class="rounded px-1 text-[9px] text-muted hover:text-surface"
+            class="rounded px-1 text-[0.5625rem] text-muted hover:text-surface"
             :disabled="disabled || Boolean(busyId)"
             @click="rollbackLatest(library.registry.accepted.manifest.library.id)"
           >
@@ -277,7 +277,7 @@ onBeforeUnmount(stopPreview)
           </button>
           <button
             type="button"
-            class="rounded px-1 text-[9px] text-muted hover:text-error"
+            class="rounded px-1 text-[0.5625rem] text-muted hover:text-error"
             :disabled="disabled || Boolean(busyId)"
             data-slot="library-action"
             data-command="remove-library"
@@ -289,10 +289,10 @@ onBeforeUnmount(stopPreview)
         </div>
       </div>
 
-      <p v-if="libraries.length === 0" class="text-[10px] text-muted">
+      <p v-if="libraries.length === 0" class="text-[0.625rem] text-muted">
         {{ panels.motionTeamEmpty }}
       </p>
-      <p v-if="errorMessage" role="alert" class="text-[10px] leading-4 text-error">
+      <p v-if="errorMessage" role="alert" class="text-[0.625rem] leading-4 text-error">
         {{ errorMessage }}
       </p>
     </div>

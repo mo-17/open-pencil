@@ -6,11 +6,11 @@ import { createDropdownMenuModuleFrameOverrides } from '#core/plugins/dropdown-m
 import { createSlideMenuModuleFrameOverrides } from '#core/plugins/slide-menu'
 import { createTableModuleFrameOverrides } from '#core/plugins/table'
 import { createUploadButtonModuleFrameOverrides } from '#core/plugins/upload-button'
-import { fontManager } from '#core/text/fonts'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { fontManager } from '#core/text/font/manager'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { fontResolver, missingGlyphCharacters } from '#core/text/resolver'
 
-import { expectModuleInstance } from '#tests/helpers/assert'
+import { expectDefined, expectModuleInstance } from '#tests/helpers/assert'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 
@@ -178,9 +178,9 @@ for (const [name, overrides] of cases) {
     const release = Promise.withResolvers<undefined>()
     const settled = Promise.withResolvers<undefined>()
     // Keep the real registered local face, but delay its fallback availability through the normal resolver.
-    fontManager.detachProvider(h.renderer.fontProvider)
+    fontManager.detachProvider(expectDefined(h.renderer.fontProvider, 'font provider'))
     await h.renderer.loadFonts(() => {
-      if (h.renderer.pendingFontNodes.size === 0) settled.resolve(undefined)
+      if (h.renderer.textFonts.pending.size === 0) settled.resolve(undefined)
     })
     fontManager.getCJKFallbackFamilies().splice(0)
     fontResolver.resetMatching((demand) => demand.key.startsWith('coverage:cjk-sc:'))
@@ -196,16 +196,12 @@ for (const [name, overrides] of cases) {
     }
     try {
       const pending = paint()
-      expect(h.renderer.pendingFontNodes.has(node.id)).toBe(true)
-      expect(
-        h.renderer.nodePictureCache.has(node.id) ||
-          h.renderer.effectRasterCache.get(node.id) !== undefined
-      ).toBe(true)
+      expect(h.renderer.textFonts.pending.has(node.id)).toBe(true)
+      expect(h.renderer.nodePictures.has(node.id)).toBe(true)
       release.resolve(undefined)
       await settled.promise
-      expect(h.renderer.nodePictureCache.has(node.id)).toBe(false)
-      expect(h.renderer.effectRasterCache.get(node.id)).toBeUndefined()
-      expect(h.renderer.pendingFontNodes.has(node.id)).toBe(false)
+      expect(h.renderer.nodePictures.has(node.id)).toBe(false)
+      expect(h.renderer.textFonts.pending.has(node.id)).toBe(false)
       expect(paint()).not.toEqual(pending)
     } finally {
       release.resolve(undefined)

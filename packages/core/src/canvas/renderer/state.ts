@@ -1,221 +1,78 @@
-import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import type { SkPicture } from 'canvaskit-wasm'
 
+import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+
+import { createImageFilterCache, createMaskFilterCache } from '#core/canvas/effects'
+import { clearFillShader, clearStrokeShader } from '#core/canvas/fills'
+import { createRendererImages } from '#core/canvas/images/state'
 import { NodePathCaches } from '#core/canvas/paths/cache'
 import type { SkiaRenderer } from '#core/canvas/renderer'
-import { EffectRasterCache } from '#core/canvas/renderer/effect-raster-cache'
-import { clearDecodedImageCache } from '#core/canvas/renderer/image-cache'
+import { createTextCaches } from '#core/canvas/text/caches'
 import { changesShaping } from '#core/canvas/text/paragraph/inputs'
 import { TextPreparationCache } from '#core/canvas/text/preparation/cache'
 
-export function invalidateScenePicture(r: SkiaRenderer): void {
-  r.lastLiveSceneContent = null
-  r.scenePicture?.delete()
-  r.scenePicture = null
-  r.scenePictureVersion = -1
-  r.scenePictureFontGeneration = -1
-  r.sceneBacking?.image.delete()
-  r.sceneBacking = null
-  r.sceneBackingBuild?.surface.delete()
-  r.sceneBackingBuild = null
+import { createTextFontState } from './fonts'
+
+export interface NodeFlash {
+  nodeId: string
+  startTime: number
 }
 
-/**
- * Cancels only the in-progress retained-frame build when the on-screen surface changes.
- *
- * A completed backing image is deliberately kept: it is the only safe frame we can present if
- * the first draw on the replacement surface fails. The next successful scene render will either
- * reuse it or replace it with geometry matching the new viewport.
- */
-export function prepareSurfaceReplacement(r: SkiaRenderer): void {
-  r.lastLiveSceneContent = null
-  r.tiledScene.destroy()
-  const build = r.sceneBackingBuild
-  r.sceneBackingBuild = null
-  try {
-    build?.surface.delete()
-  } catch (error) {
-    console.warn('Retained-frame build cleanup failed during surface replacement', error)
+/** Layers flashing for attention, and those the AI is working on or has just finished. */
+export interface FeedbackMarks {
+  readonly flashes: NodeFlash[]
+  readonly aiActive: Set<string>
+  readonly aiDone: NodeFlash[]
+}
+
+export function createFeedbackMarks(): FeedbackMarks {
+  return { flashes: [], aiActive: new Set(), aiDone: [] }
+}
+
+/** A node's picture of itself with its effects, good while the font generation holds. */
+export interface NodePictureEntry {
+  picture: SkPicture
+  fontGeneration: number
+  dependencies?: readonly string[]
+}
+
+/** The whole page in one picture, with what it was recorded for; stale when any of those moved. */
+export interface WholeScenePicture {
+  picture: SkPicture | null
+  version: number
+  fontGeneration: number
+  positionPreviewVersion: number
+  pageId: string | null
+}
+
+export function createWholeScenePicture(): WholeScenePicture {
+  return {
+    picture: null,
+    version: -1,
+    fontGeneration: -1,
+    positionPreviewVersion: -1,
+    pageId: null
   }
-  clearSubtreePictureCache(r)
-  r.sceneBackingNeedsCrispRender = !!r.sceneBacking
 }
 
-/** Moves ownership of the completed retained frame to a replacement renderer. */
-export function transferLastGoodFrame(source: SkiaRenderer, target: SkiaRenderer): boolean {
-  const backing = source.sceneBacking
-  if (!backing || source.ck !== target.ck) return false
-
-  target.sceneBackingBuild?.surface.delete()
-  target.sceneBackingBuild = null
-  target.sceneBacking?.image.delete()
-  target.sceneBacking = backing
-  source.sceneBacking = null
-  // A transferred recovery image is not a live frame presented on the target surface.
-  target.lastLiveSceneContent = null
-  source.lastLiveSceneContent = null
-
-  // Prime the replacement with the presentation state needed to display the transferred image
-  // before its first renderFromEditorState call. A failed first render refreshes these values from
-  // editor state before recovery, while an immediate handoff can still show the old frame now.
-  target.panX = source.panX
-  target.panY = source.panY
-  target.zoom = source.zoom
-  target.dpr = source.dpr
-  target.viewportWidth = source.viewportWidth
-  target.viewportHeight = source.viewportHeight
-  target.pageColor = source.pageColor
-  target.pageId = source.pageId
-  target.sceneBackingPreviewUntil = source.sceneBackingPreviewUntil
-  target.sceneBackingAverageRecordMs = source.sceneBackingAverageRecordMs
-  target.sceneBackingAverageViewportIntervalMs = source.sceneBackingAverageViewportIntervalMs
-  target.sceneBackingLastViewportEventAt = source.sceneBackingLastViewportEventAt
-  target.lastSceneViewport = source.lastSceneViewport ? { ...source.lastSceneViewport } : null
-  target.renderCacheGraph = source.renderCacheGraph
-  target.renderCachePageId = source.renderCachePageId
-  target.sceneBackingNeedsCrispRender = true
-  source.sceneBackingNeedsCrispRender = false
-  return true
+export function invalidateScenePicture(r: SkiaRenderer): void {
+  r.wholeScene.picture?.delete()
+  r.wholeScene.picture = null
+  r.wholeScene.version = -1
+  r.wholeScene.fontGeneration = -1
 }
 
-export function clearSubtreePictureCache(r: SkiaRenderer): void {
-  for (const entry of r.subtreePictureCache.values()) entry.picture.delete()
-  r.subtreePictureCache.clear()
-  r.subtreePictureCachePageId = null
-  r.subtreePictureCacheSceneVersion = -1
-  r.subtreePictureCachePositionPreviewVersion = -1
-  r.subtreePictureCacheFontGeneration = -1
+export function clearNodePictures(r: Pick<SkiaRenderer, 'nodePictures'>): void {
+  for (const { picture } of r.nodePictures.values()) picture.delete()
+  r.nodePictures.clear()
 }
 
 export function invalidateAllPictures(r: SkiaRenderer): void {
   r.textPreparationCache.clear()
+  r.textFonts.readiness.clear()
   invalidateScenePicture(r)
   r.tiledScene.invalidateStructure()
-  clearNodePictureCache(r)
-  r.effectRasterCache.clear()
-  clearSubtreePictureCache(r)
-}
-
-function clearNodePictureCache(r: SkiaRenderer): void {
-  for (const pic of r.nodePictureCache.values()) pic?.delete()
-  r.nodePictureCache.clear()
-  r.nodePictureCacheGenerations.clear()
-  r.nodePictureCacheDependencies.clear()
-}
-
-function clearGeometryPathCaches(r: SkiaRenderer): void {
-  r.nodePaths.clear()
-}
-
-function clearEffectFilterCaches(r: SkiaRenderer): void {
-  // A render failure can skip a paired layer cleanup. Detach shared Paint references before
-  // deleting Embind wrappers from either the document cache or an isolated export cache.
-  r.effectLayerPaint.setImageFilter(null)
-  r.auxFill.setImageFilter(null)
-  r.auxFill.setMaskFilter(null)
-  for (const filter of r.imageFilterCache.values()) filter?.delete()
-  r.imageFilterCache.clear()
-  for (const filter of r.maskFilterCache.values()) filter?.delete()
-  r.maskFilterCache.clear()
-}
-
-function clearNodeRenderCaches(r: SkiaRenderer): void {
-  r.textPreparationCache.clear()
-  clearNodePictureCache(r)
-  r.effectRasterCache.clear()
-  clearDecodedImageCache(r)
-  clearGeometryPathCaches(r)
-  clearEffectFilterCaches(r)
-  r.textPictureGenerations.clear()
-  r.pendingFontNodes.clear()
-}
-
-/** Release every native cache whose entries are scoped to a document graph or page. */
-export function clearDocumentCaches(r: SkiaRenderer): void {
-  // Pictures can retain decoded SkImages, so drop them before their decoded-image wrappers.
-  invalidateScenePicture(r)
-  r.tiledScene.invalidateStructure()
-  r.effectRasterCache.clear()
-  clearSubtreePictureCache(r)
-  clearNodeRenderCaches(r)
-  r.labelCache.invalidate()
-  r.labelParagraphCache.clear()
-  r.renderCacheGraph = null
-  r.renderCachePageId = null
-}
-
-/**
- * Render a different graph/page without evicting the interactive canvas's warm caches.
- *
- * Offscreen export reuses the renderer for fonts and paints, but its extracted graph can reuse node
- * IDs with different geometry or images. A short-lived cache set keeps that render correct and is
- * released immediately, while the visible page's native resources remain available afterward.
- */
-export function withIsolatedDocumentCaches<T>(
-  r: SkiaRenderer,
-  graph: SceneGraph,
-  pageId: string,
-  render: () => T
-): T {
-  const previous = {
-    pendingFontNodes: r.pendingFontNodes,
-    textPictureGenerations: r.textPictureGenerations,
-    imageCache: r.imageCache,
-    imageCacheByteSize: r.imageCacheByteSize,
-    imageCacheFrameDepth: r.imageCacheFrameDepth,
-    imageCacheFrameUsed: r.imageCacheFrameUsed,
-    imageFilterCache: r.imageFilterCache,
-    maskFilterCache: r.maskFilterCache,
-    renderCacheGraph: r.renderCacheGraph,
-    renderCachePageId: r.renderCachePageId,
-    nodePaths: r.nodePaths,
-    nodePictureCache: r.nodePictureCache,
-    nodePictureCacheGenerations: r.nodePictureCacheGenerations,
-    nodePictureCacheDependencies: r.nodePictureCacheDependencies,
-    textPreparationCache: r.textPreparationCache,
-    effectRasterCache: r.effectRasterCache
-  }
-
-  r.pendingFontNodes = new Map()
-  r.textPictureGenerations = new Map()
-  r.imageCache = new Map()
-  r.imageCacheByteSize = 0
-  r.imageCacheFrameDepth = 0
-  r.imageCacheFrameUsed = new Set()
-  r.imageFilterCache = new Map()
-  r.maskFilterCache = new Map()
-  r.renderCacheGraph = graph
-  r.renderCachePageId = pageId
-  r.nodePaths = new NodePathCaches()
-  r.nodePictureCache = new Map()
-  r.nodePictureCacheGenerations = new Map()
-  r.nodePictureCacheDependencies = new Map()
-  r.textPreparationCache = new TextPreparationCache()
-  r.effectRasterCache = new EffectRasterCache()
-
-  try {
-    return render()
-  } finally {
-    try {
-      clearNodeRenderCaches(r)
-    } finally {
-      r.pendingFontNodes = previous.pendingFontNodes
-      r.textPictureGenerations = previous.textPictureGenerations
-      r.imageCache = previous.imageCache
-      r.imageCacheByteSize = previous.imageCacheByteSize
-      r.imageCacheFrameDepth = previous.imageCacheFrameDepth
-      r.imageCacheFrameUsed = previous.imageCacheFrameUsed
-      r.imageFilterCache = previous.imageFilterCache
-      r.maskFilterCache = previous.maskFilterCache
-      r.renderCacheGraph = previous.renderCacheGraph
-      r.renderCachePageId = previous.renderCachePageId
-      r.nodePaths = previous.nodePaths
-      r.nodePictureCache = previous.nodePictureCache
-      r.nodePictureCacheGenerations = previous.nodePictureCacheGenerations
-      r.nodePictureCacheDependencies = previous.nodePictureCacheDependencies
-      r.textPreparationCache = previous.textPreparationCache
-      r.effectRasterCache = previous.effectRasterCache
-    }
-  }
+  clearNodePictures(r)
 }
 
 export function invalidateNodePicture(
@@ -223,54 +80,38 @@ export function invalidateNodePicture(
   nodeId: string,
   changedKeys?: readonly (keyof SceneNode)[]
 ): void {
-  r.textPreparationCache.deleteNode(nodeId, {
-    keepShaping: changedKeys !== undefined && !changesShaping(changedKeys)
-  })
   const affected = new Set([nodeId])
-  for (const id of affected) {
-    for (const [owner, dependencies] of r.nodePictureCacheDependencies) {
-      if (dependencies.includes(id)) affected.add(owner)
+  for (const changed of affected) {
+    for (const [id, entry] of r.nodePictures) {
+      if (!affected.has(id) && entry.dependencies?.includes(changed)) affected.add(id)
     }
   }
-  r.effectRasterCache.deleteWhere(
-    (entry, id) =>
-      affected.has(id) ||
-      entry.dependencyIds?.some((dependency) => affected.has(dependency)) === true
-  )
   for (const id of affected) {
-    if (id === nodeId) continue
-    r.nodePictureCache.get(id)?.delete()
-    r.nodePictureCache.delete(id)
-    r.nodePictureCacheGenerations.delete(id)
-    r.nodePictureCacheDependencies.delete(id)
-  }
-  r.nodePictureCacheDependencies.delete(nodeId)
-  const pic = r.nodePictureCache.get(nodeId)
-  if (pic) {
-    pic.delete()
-    r.nodePictureCache.delete(nodeId)
-    r.nodePictureCacheGenerations.delete(nodeId)
-  }
-  const subtree = r.subtreePictureCache.get(nodeId)
-  if (subtree) {
-    subtree.picture.delete()
-    r.subtreePictureCache.delete(nodeId)
+    r.textPreparationCache.deleteNode(id, {
+      keepShaping: id === nodeId && changedKeys !== undefined && !changesShaping(changedKeys)
+    })
+    r.textFonts.readiness.delete(id)
+    const cached = r.nodePictures.get(id)
+    if (cached) {
+      cached.picture.delete()
+      r.nodePictures.delete(id)
+    }
   }
 }
 
 export function flashNode(r: SkiaRenderer, nodeId: string): void {
-  r._flashes.push({ nodeId, startTime: performance.now() })
+  r.feedback.flashes.push({ nodeId, startTime: performance.now() })
 }
 
 export function aiMarkActive(r: SkiaRenderer, nodeIds: string[]): void {
-  for (const id of nodeIds) r._aiActiveNodes.add(id)
+  for (const id of nodeIds) r.feedback.aiActive.add(id)
 }
 
 export function aiMarkDone(r: SkiaRenderer, nodeIds: string[]): void {
   const now = performance.now()
   for (const id of nodeIds) {
-    if (r._aiActiveNodes.delete(id)) {
-      r._aiDoneFlashes.push({ nodeId: id, startTime: now })
+    if (r.feedback.aiActive.delete(id)) {
+      r.feedback.aiDone.push({ nodeId: id, startTime: now })
     }
   }
 }
@@ -278,19 +119,121 @@ export function aiMarkDone(r: SkiaRenderer, nodeIds: string[]): void {
 export function aiFlashDone(r: SkiaRenderer, nodeIds: string[]): void {
   const now = performance.now()
   for (const id of nodeIds) {
-    r._aiDoneFlashes.push({ nodeId: id, startTime: now })
+    r.feedback.aiDone.push({ nodeId: id, startTime: now })
   }
 }
 
 export function aiClearActive(r: SkiaRenderer): void {
-  r._aiActiveNodes.clear()
+  r.feedback.aiActive.clear()
 }
 
 export function aiClearAll(r: SkiaRenderer): void {
-  r._aiActiveNodes.clear()
-  r._aiDoneFlashes = []
+  r.feedback.aiActive.clear()
+  r.feedback.aiDone.length = 0
 }
 
 export function hasActiveFlashes(r: SkiaRenderer): boolean {
-  return r._flashes.length > 0 || r._aiActiveNodes.size > 0 || r._aiDoneFlashes.length > 0
+  return (
+    r.feedback.flashes.length > 0 || r.feedback.aiActive.size > 0 || r.feedback.aiDone.length > 0
+  )
+}
+
+export function clearDocumentCaches(r: SkiaRenderer): void {
+  invalidateAllPictures(r)
+  r.nodePaths.clear()
+  r.images.cache.clear()
+  r.images.fillUsers.clear()
+  r.images.decodedPreviewHashes.clear()
+  r.images.previews.release()
+  r.textFonts.pending.clear()
+  r.textFonts.pictureGenerations.clear()
+  r.effectLayerPaint.setImageFilter(null)
+  r.auxFill.setImageFilter(null)
+  r.auxFill.setMaskFilter(null)
+  r.imageFilterCache.clear()
+  r.maskFilterCache.clear()
+  r.labelCache.invalidate()
+  r.labelParagraphCache.clear()
+  r.recoveryFrame?.image.delete()
+  r.recoveryFrame = null
+  r.renderCacheGraph = null
+  r.renderCachePageId = null
+}
+
+/** Moves only an already flushed viewport image; the original renderer relinquishes ownership. */
+export function transferLastGoodFrame(source: SkiaRenderer, target: SkiaRenderer): boolean {
+  if (!source.recoveryFrame || source.ck !== target.ck) return false
+  target.recoveryFrame?.image.delete()
+  target.renderCacheGraph = source.renderCacheGraph
+  target.renderCachePageId = source.renderCachePageId
+  target.recoveryFrame = source.recoveryFrame
+  source.recoveryFrame = null
+  target.panX = source.panX
+  target.panY = source.panY
+  target.zoom = source.zoom
+  target.dpr = source.dpr
+  target.viewportWidth = source.viewportWidth
+  target.viewportHeight = source.viewportHeight
+  target.pageId = source.pageId
+  target.pageColor = source.pageColor
+  return true
+}
+
+/** Offscreen exports own their temporary graph caches and leave the visible page warm. */
+export function withIsolatedDocumentCaches<T>(
+  r: SkiaRenderer,
+  graph: SceneGraph,
+  pageId: string,
+  render: () => T
+): T {
+  r.nodePaths.releaseUncached()
+  const previous = {
+    images: r.images,
+    nodePaths: r.nodePaths,
+    nodePictures: r.nodePictures,
+    textFonts: r.textFonts,
+    textPreparationCache: r.textPreparationCache,
+    textCaches: r.textCaches,
+    imageFilterCache: r.imageFilterCache,
+    maskFilterCache: r.maskFilterCache,
+    wholeScene: r.wholeScene,
+    renderCacheGraph: r.renderCacheGraph,
+    renderCachePageId: r.renderCachePageId
+  }
+  r.images = createRendererImages()
+  r.images.cache.resize(previous.images.cache.capacity)
+  r.nodePaths = new NodePathCaches()
+  r.nodePictures = new Map()
+  r.textFonts = createTextFontState()
+  r.textPreparationCache = new TextPreparationCache()
+  r.textCaches = createTextCaches()
+  r.imageFilterCache = createImageFilterCache()
+  r.maskFilterCache = createMaskFilterCache()
+  r.wholeScene = createWholeScenePicture()
+  r.renderCacheGraph = graph
+  r.renderCachePageId = pageId
+  try {
+    return render()
+  } finally {
+    try {
+      clearFillShader(r)
+      clearStrokeShader(r)
+      r.effectLayerPaint.setImageFilter(null)
+      r.auxFill.setImageFilter(null)
+      r.auxFill.setMaskFilter(null)
+      clearNodePictures(r)
+      invalidateScenePicture(r)
+      r.nodePaths.clear()
+      r.images.previews.destroy()
+      r.images.cache.clear()
+      r.textCaches.glyphSilhouettes.clear()
+      r.textCaches.derivedGlyphPaths.clear()
+      r.textCaches.emojiImages.clear()
+      r.textPreparationCache.clear()
+      r.imageFilterCache.clear()
+      r.maskFilterCache.clear()
+    } finally {
+      Object.assign(r, previous)
+    }
+  }
 }

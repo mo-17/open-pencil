@@ -156,15 +156,15 @@ watch(
       :options="eventOptions"
       data-test-id="lowcode-event-trigger"
     />
-    <p v-else class="text-[11px] text-muted">{{ eventLabel }}</p>
+    <p v-else class="text-[0.6875rem] text-muted">{{ eventLabel }}</p>
     <p
       v-if="eventName === 'onChange' || eventName === 'onFocus' || eventName === 'onBlur'"
-      class="text-[11px] text-muted"
+      class="text-[0.6875rem] text-muted"
     >
       {{ gridSelectionHint ?? panels.lowcodeEventValueHint({ value: '$value' }) }}
     </p>
 
-    <p v-if="pageStates.length === 0 && actions.length === 0" class="text-[11px] text-muted">
+    <p v-if="pageStates.length === 0 && actions.length === 0" class="text-[0.6875rem] text-muted">
       {{ panels.lowcodeActionNoStates }}
     </p>
 

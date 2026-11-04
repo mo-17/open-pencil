@@ -9,6 +9,7 @@ export const APP_DATABASE_NAMES = {
   recovery: 'open-pencil-recovery',
   checkpoints: 'open-pencil-document-checkpoints',
   diagnostics: 'open-pencil-diagnostics',
+  skills: 'open-pencil-skills',
   /** Written and deleted once per page, to learn whether the engine stores Blobs. */
   blobProbe: 'open-pencil-blob-probe'
 } as const

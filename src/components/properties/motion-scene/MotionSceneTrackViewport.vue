@@ -23,7 +23,7 @@ const scene = useMotionSceneTimelineView()
         <span
           v-for="tick in scene.timelineTicks"
           :key="tick"
-          class="pointer-events-none absolute inset-y-0 border-l border-border/80 pl-1 text-[8px] tabular-nums text-muted"
+          class="pointer-events-none absolute inset-y-0 border-l border-border/80 pl-1 text-[0.5rem] tabular-nums text-muted"
           :style="{ left: scene.timePosition(tick) }"
         >
           {{ scene.formatTime(tick) }}
@@ -36,7 +36,7 @@ const scene = useMotionSceneTimelineView()
         class="pointer-events-none absolute inset-y-0 z-10 border-l border-dashed border-warning/70"
         :style="scene.markerStyle(marker)"
       >
-        <span class="absolute top-0 -translate-x-1/2 text-[8px] text-warning">◆</span>
+        <span class="absolute top-0 -translate-x-1/2 text-[0.5rem] text-warning">◆</span>
       </div>
       <div
         class="pointer-events-none absolute inset-y-0 z-30 w-px bg-accent"
@@ -58,7 +58,7 @@ const scene = useMotionSceneTimelineView()
         <div v-for="cue in scene.currentSequence.cues" :key="cue.id" class="relative h-6">
           <button
             type="button"
-            class="absolute inset-y-0 min-w-4 touch-none truncate rounded border px-1.5 text-left text-[9px] outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            class="absolute inset-y-0 min-w-4 touch-none truncate rounded border px-1.5 text-left text-[0.5625rem] outline-none focus-visible:ring-1 focus-visible:ring-accent"
             :class="[
               scene.selectedCueIds.has(cue.id)
                 ? 'border-accent bg-accent/25 text-surface'
@@ -88,7 +88,7 @@ const scene = useMotionSceneTimelineView()
           </button>
         </div>
       </div>
-      <p v-else class="px-2 py-7 text-center text-[10px] text-muted">
+      <p v-else class="px-2 py-7 text-center text-[0.625rem] text-muted">
         {{ scene.panels.motionSceneNoCues }}
       </p>
     </div>
@@ -107,7 +107,7 @@ const scene = useMotionSceneTimelineView()
       @input="scene.onPlayheadInput"
       @keydown.stop
     />
-    <span class="w-14 text-right text-[9px] tabular-nums text-muted">
+    <span class="w-14 text-right text-[0.5625rem] tabular-nums text-muted">
       {{ scene.formatTime(scene.visiblePlayheadMs) }}
     </span>
     <IconButton
@@ -121,7 +121,7 @@ const scene = useMotionSceneTimelineView()
   </div>
 
   <div class="mt-1.5 grid grid-cols-2 gap-1.5">
-    <label class="flex min-w-0 items-center gap-1.5 text-[9px] text-muted">
+    <label class="flex min-w-0 items-center gap-1.5 text-[0.5625rem] text-muted">
       <input
         v-model="scene.snapEnabled"
         type="checkbox"
@@ -140,7 +140,7 @@ const scene = useMotionSceneTimelineView()
       data-test-id="motion-scene-snap-grid"
       @commit="scene.setSnapGridMs($event)"
     />
-    <label class="col-span-2 flex items-center gap-2 text-[9px] text-muted">
+    <label class="col-span-2 flex items-center gap-2 text-[0.5625rem] text-muted">
       <span class="shrink-0">{{ scene.panels.motionSceneZoom }}</span>
       <input
         :value="scene.zoom"
@@ -162,7 +162,7 @@ const scene = useMotionSceneTimelineView()
     <span
       v-for="marker in scene.currentSequence.markers"
       :key="marker.id"
-      class="inline-flex max-w-full items-center rounded border border-warning/30 bg-warning/10 text-[9px] text-warning"
+      class="inline-flex max-w-full items-center rounded border border-warning/30 bg-warning/10 text-[0.5625rem] text-warning"
     >
       <button
         type="button"

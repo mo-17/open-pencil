@@ -14,7 +14,8 @@ export {
   nodeSummary,
   requireNode,
   NodeNotFoundError,
-  toolChangesDocument
+  toolChangesDocument,
+  toolFailure
 } from './schema'
 export type { ToolCtx, ToolDef, ParamDef, ParamType, ToolExecution, ToolCapability } from './schema'
 export {
@@ -31,6 +32,7 @@ export type {
   ToolDebugLog,
   AIAdapterOptions,
   AIAdapterExecutionContext,
+  ModelImage,
   StepBudget
 } from './ai-adapter'
 export {
@@ -50,7 +52,8 @@ export {
   parseOverlapSeverity
 } from './analyze/overlaps/params'
 export { setPexelsAPIKey, setUnsplashAccessKey } from './stock-photo'
-export { importSVG } from './create'
+export { importMermaid, importSVG } from './create'
+export { arrangeNodes } from './structure'
 
 export { buildDesignBrief, getDesignBrief, DESIGN_BRIEF_LIMITS } from './describe/brief'
 export type {
@@ -63,9 +66,14 @@ export type {
 
 export type { LowcodeNodeRead, LowcodeNodesRead } from './read/lowcode'
 export {
+  checkStockPhotoKey,
+  getStockPhotoProvider,
   getStockPhotoProviders,
   registerStockPhotoProvider,
   setActiveStockPhotoProvider,
+  type StockPhotoKeyCheck,
+  type StockPhotoOrientation,
   type StockPhotoProvider,
-  type StockPhotoResult
+  type StockPhotoResult,
+  type StockPhotoSearchOptions
 } from './stock-photo/providers'

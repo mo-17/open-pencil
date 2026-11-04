@@ -181,12 +181,11 @@ Serialisierbare Änderungen passen gut zu Penpots serverbasierter Zusammenarbeit
 ## 10. Stärken von Penpot
 
 1. **Serverbasierte Zusammenarbeit:** Konten, Zugriffskontrolle und zentrale Speicherung über WebSockets.
-2. **PDF export:** eigener Chromium exporter.
-3. **Plugin system:** Sandboxed execution und Plugin API.
-4. **Design tokens:** integrierte Unterstützung.
-5. **CSS Grid:** eigene Implementation; OpenPencil verwendet einen Yoga fork mit Grid.
-6. **Self-hosting:** Team platform über Docker deploybar.
-7. **Reife:** mehrjährige Verwendung in Production.
+2. **Plugin system:** Sandboxed execution und Plugin API.
+3. **Design tokens:** integrierte Unterstützung.
+4. **CSS Grid:** eigene Implementation; OpenPencil verwendet einen Yoga fork mit Grid.
+5. **Self-hosting:** Team platform über Docker deploybar.
+6. **Reife:** mehrjährige Verwendung in Production.
 
 ## 11. Scripts und Erweiterbarkeit
 

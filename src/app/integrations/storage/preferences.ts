@@ -291,7 +291,7 @@ function profilePreferences(providerID: StorageProviderID, profileID: string): S
   const migrated = Object.fromEntries(
     storageProviderRegistry
       .get(providerID)
-      .preferenceFields.map((field) => [field.id, legacy[field.id]?.trim() ?? ''])
+      .preferenceFields.map((field) => [field.id, legacy[field.id]?.trim() || ''])
   )
   storedPreferences.value = {
     ...storedPreferences.value,

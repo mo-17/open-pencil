@@ -38,16 +38,16 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
   >
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <h5 class="text-[10px] font-medium text-surface">
+        <h5 class="text-[0.625rem] font-medium text-surface">
           {{ dialogs.pluginAIPopoutControls }}
         </h5>
-        <p class="mt-0.5 text-[9px] leading-relaxed text-muted">
+        <p class="mt-0.5 text-[0.5625rem] leading-relaxed text-muted">
           {{ dialogs.pluginAIPopoutControlsDescription }}
         </p>
       </div>
       <button
         type="button"
-        class="shrink-0 rounded border border-border px-2 py-1 text-[9px] text-muted transition-colors hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
+        class="shrink-0 rounded border border-border px-2 py-1 text-[0.5625rem] text-muted transition-colors hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
         :disabled="disabled"
         data-test-id="plugin-ai-popout-controls-reset"
         @click="resetAIPopoutControls"
@@ -58,7 +58,7 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
 
     <div class="mt-2 grid gap-1.5">
       <div class="flex min-h-7 items-center justify-between gap-3 rounded px-1.5">
-        <span class="text-[10px] text-surface">
+        <span class="text-[0.625rem] text-surface">
           {{ dialogs.pluginAIPopoutToolbar }}
         </span>
         <AppSwitch
@@ -72,7 +72,7 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
       <div
         class="ml-3 flex min-h-7 items-center justify-between gap-3 rounded border-l border-border pl-2 pr-1.5"
       >
-        <span class="text-[10px] text-muted">
+        <span class="text-[0.625rem] text-muted">
           {{ dialogs.pluginAIPopoutFocusEditor }}
         </span>
         <AppSwitch
@@ -86,7 +86,7 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
       <div
         class="ml-3 flex min-h-7 items-center justify-between gap-3 rounded border-l border-border pl-2 pr-1.5"
       >
-        <span class="text-[10px] text-muted">
+        <span class="text-[0.625rem] text-muted">
           {{ dialogs.pluginAIPopoutAlwaysOnTop }}
         </span>
         <AppSwitch
@@ -100,7 +100,7 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
       <div
         class="ml-3 flex min-h-7 items-center justify-between gap-3 rounded border-l border-border pl-2 pr-1.5"
       >
-        <span class="text-[10px] text-muted">
+        <span class="text-[0.625rem] text-muted">
           {{ dialogs.pluginAIPopoutClearChat }}
         </span>
         <AppSwitch
@@ -114,7 +114,7 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
       <div
         class="ml-3 flex min-h-7 items-center justify-between gap-3 rounded border-l border-border pl-2 pr-1.5"
       >
-        <span class="text-[10px] text-muted">
+        <span class="text-[0.625rem] text-muted">
           {{ dialogs.pluginAIPopoutSettings }}
         </span>
         <AppSwitch

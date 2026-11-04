@@ -91,16 +91,18 @@ const errorMessage = computed(() => {
     class="mt-1 flex flex-col gap-1.5 rounded border border-border bg-input p-2"
   >
     <div class="flex items-center justify-between gap-2">
-      <label class="text-[11px] text-muted">{{ panels.lowcodeSupabaseSourceMigrationTitle }}</label>
-      <span class="rounded bg-accent/10 px-1.5 py-0.5 text-[9px] uppercase text-accent">
+      <label class="text-[0.6875rem] text-muted">{{
+        panels.lowcodeSupabaseSourceMigrationTitle
+      }}</label>
+      <span class="rounded bg-accent/10 px-1.5 py-0.5 text-[0.5625rem] uppercase text-accent">
         {{ panels.lowcodeSupabaseSourceMigrationSourceOnly }}
       </span>
     </div>
-    <p class="text-[10px] text-muted">
+    <p class="text-[0.625rem] text-muted">
       {{ panels.lowcodeSupabaseSourceMigrationDescription }}
     </p>
 
-    <label class="flex flex-col gap-1 text-[10px] text-muted">
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted">
       {{ panels.lowcodeSupabaseSourceMigrationNameLabel }}
       <input
         type="text"
@@ -119,7 +121,7 @@ const errorMessage = computed(() => {
 
     <div class="grid grid-cols-2 gap-1">
       <label
-        class="cursor-pointer rounded border border-border px-2 py-1 text-center text-[10px] text-muted hover:bg-hover hover:text-surface"
+        class="cursor-pointer rounded border border-border px-2 py-1 text-center text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
         :class="busy ? 'pointer-events-none opacity-50' : ''"
       >
         {{ panels.lowcodeSupabaseSourceMigrationInspectedLedger }}
@@ -134,7 +136,7 @@ const errorMessage = computed(() => {
         />
       </label>
       <label
-        class="cursor-pointer rounded border border-border px-2 py-1 text-center text-[10px] text-muted hover:bg-hover hover:text-surface"
+        class="cursor-pointer rounded border border-border px-2 py-1 text-center text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
         :class="busy ? 'pointer-events-none opacity-50' : ''"
       >
         {{ panels.lowcodeSupabaseSourceMigrationPromotionLedger }}
@@ -152,7 +154,7 @@ const errorMessage = computed(() => {
     <p
       v-if="inspectedLedgerName || promotionLedgerName"
       data-test-id="lowcode-supabase-source-ledger-files"
-      class="break-all text-[9px] text-muted"
+      class="break-all text-[0.5625rem] text-muted"
     >
       <span v-if="inspectedLedgerName">
         {{ panels.lowcodeSupabaseSourceMigrationInspectedFileLabel }}:
@@ -169,7 +171,7 @@ const errorMessage = computed(() => {
       type="button"
       data-test-id="lowcode-supabase-source-migration-export-button"
       :disabled="!canExport"
-      class="rounded border border-accent/50 px-2 py-1 text-[11px] text-accent hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-50"
+      class="rounded border border-accent/50 px-2 py-1 text-[0.6875rem] text-accent hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-50"
       @click="exportMigration"
     >
       {{
@@ -182,7 +184,7 @@ const errorMessage = computed(() => {
     <p
       v-if="errorMessage"
       data-test-id="lowcode-supabase-source-migration-error"
-      class="rounded border border-error/40 bg-error/10 px-2 py-1 text-[10px] text-error"
+      class="rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.625rem] text-error"
       role="alert"
     >
       {{ errorMessage }}
@@ -193,10 +195,10 @@ const errorMessage = computed(() => {
       data-test-id="lowcode-supabase-source-migration-result"
       class="flex flex-col gap-1 rounded border border-success/40 bg-success/5 p-2"
     >
-      <p class="text-[10px] text-success">
+      <p class="text-[0.625rem] text-success">
         {{ panels.lowcodeSupabaseSourceMigrationSaved }}
       </p>
-      <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[9px] text-muted">
+      <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-[0.5625rem] text-muted">
         <dt>{{ panels.lowcodeSupabaseSourceMigrationResultFile }}</dt>
         <dd class="min-w-0 break-all font-mono text-surface">{{ result.fileName }}</dd>
         <dt>{{ panels.lowcodeSupabaseSourceMigrationResultPath }}</dt>
@@ -214,7 +216,7 @@ const errorMessage = computed(() => {
           }}
         </dd>
       </dl>
-      <p class="text-[9px] text-warning">
+      <p class="text-[0.5625rem] text-warning">
         {{ panels.lowcodeSupabaseSourceMigrationPostSaveHint }}
       </p>
     </article>

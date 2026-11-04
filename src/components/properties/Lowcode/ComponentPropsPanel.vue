@@ -206,16 +206,18 @@ function resetFill(row: FillPropRow): void {
     @focusin="presence.onFocusIn"
     @focusout="presence.onFocusOut"
   >
-    <label class="mb-1.5 block text-[11px] text-muted">{{ panels.lowcodeComponentProps }}</label>
+    <label class="mb-1.5 block text-[0.6875rem] text-muted">{{
+      panels.lowcodeComponentProps
+    }}</label>
 
     <div v-if="hasVariants" data-test-id="variant-section" class="mb-2 flex flex-col gap-1.5">
-      <label class="text-[11px] font-medium text-component">{{ panels.variants }}</label>
+      <label class="text-[0.6875rem] font-medium text-component">{{ panels.variants }}</label>
       <div
         v-for="[propName, options] in variantOptions"
         :key="propName"
         class="flex flex-col gap-0.5"
       >
-        <label class="text-[10px] text-muted">{{ propName }}</label>
+        <label class="text-[0.625rem] text-muted">{{ propName }}</label>
         <AppSelect
           :model-value="currentVariantValues[propName] ?? ''"
           :label="propName"
@@ -227,11 +229,11 @@ function resetFill(row: FillPropRow): void {
     </div>
 
     <div v-if="textProps.length > 0" class="mb-2 flex flex-col gap-1.5">
-      <label class="text-[10px] uppercase tracking-wide text-muted">{{
+      <label class="text-[0.625rem] uppercase tracking-wide text-muted">{{
         panels.lowcodeComponentPropText
       }}</label>
       <div v-for="row in textProps" :key="row.id" class="flex min-w-0 items-center gap-1.5">
-        <label class="w-20 truncate text-[10px] text-muted">{{ row.label }}</label>
+        <label class="w-20 truncate text-[0.625rem] text-muted">{{ row.label }}</label>
         <input
           :value="row.value"
           :aria-label="row.label"
@@ -243,7 +245,7 @@ function resetFill(row: FillPropRow): void {
         />
         <button
           type="button"
-          class="rounded px-1.5 py-0.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+          class="rounded px-1.5 py-0.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
           data-slot="component-property-reset"
           data-command="reset-component-property"
           :data-node-id="row.childId"
@@ -256,11 +258,11 @@ function resetFill(row: FillPropRow): void {
     </div>
 
     <div v-if="fillProps.length > 0" class="flex flex-col gap-1.5">
-      <label class="text-[10px] uppercase tracking-wide text-muted">{{
+      <label class="text-[0.625rem] uppercase tracking-wide text-muted">{{
         panels.lowcodeComponentPropFill
       }}</label>
       <div v-for="row in fillProps" :key="row.id" class="flex min-w-0 items-center gap-1.5">
-        <label class="w-20 truncate text-[10px] text-muted">{{ row.label }}</label>
+        <label class="w-20 truncate text-[0.625rem] text-muted">{{ row.label }}</label>
         <input
           :value="`#${row.value}`"
           type="color"
@@ -274,7 +276,7 @@ function resetFill(row: FillPropRow): void {
         <span class="min-w-0 flex-1 truncate font-mono text-xs text-surface">#{{ row.value }}</span>
         <button
           type="button"
-          class="rounded px-1.5 py-0.5 text-[10px] text-muted hover:bg-hover hover:text-surface"
+          class="rounded px-1.5 py-0.5 text-[0.625rem] text-muted hover:bg-hover hover:text-surface"
           data-slot="component-property-reset"
           data-command="reset-component-property"
           :data-node-id="row.childId"

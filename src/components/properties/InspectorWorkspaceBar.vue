@@ -114,7 +114,7 @@ defineExpose({ focusStudioConfig })
         :aria-pressed="workspace === option.id"
         data-slot="inspector-workspace"
         :data-workspace="option.id"
-        class="min-w-0 truncate rounded px-1 py-1 text-[10px] font-medium text-muted outline-none transition-colors hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent aria-pressed:bg-panel aria-pressed:text-surface aria-pressed:shadow-sm"
+        class="min-w-0 truncate rounded px-1 py-1 text-[0.625rem] font-medium text-muted outline-none transition-colors hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent aria-pressed:bg-panel aria-pressed:text-surface aria-pressed:shadow-sm"
         @click="selectWorkspace(option.id)"
       >
         {{ option.label }}
@@ -125,7 +125,10 @@ defineExpose({ focusStudioConfig })
       v-if="workspace === 'focused'"
       class="flex min-w-0 items-center justify-between gap-2 px-1"
     >
-      <label class="min-w-0 truncate text-[10px] text-muted" for="design-panel-focused-show-all">
+      <label
+        class="min-w-0 truncate text-[0.625rem] text-muted"
+        for="design-panel-focused-show-all"
+      >
         {{ dialogs.designPanelWorkspaceShowAllSections }}
       </label>
       <AppSwitch
@@ -141,7 +144,7 @@ defineExpose({ focusStudioConfig })
         :ref="setStudioConfigTrigger"
         type="button"
         data-test-id="design-panel-studio-config"
-        class="flex h-6 min-w-0 items-center justify-between gap-2 rounded px-1.5 text-[10px] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent data-[state=open]:bg-hover data-[state=open]:text-surface"
+        class="flex h-6 min-w-0 items-center justify-between gap-2 rounded px-1.5 text-[0.625rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent data-[state=open]:bg-hover data-[state=open]:text-surface"
         :aria-label="configureSectionsLabel"
       >
         <span class="min-w-0 truncate">{{ configureSectionsLabel }}</span>
@@ -159,10 +162,10 @@ defineExpose({ focusStudioConfig })
           :class="popover.content"
         >
           <div class="border-b border-border px-3 py-2">
-            <h3 class="text-[11px] font-semibold text-surface">
+            <h3 class="text-[0.6875rem] font-semibold text-surface">
               {{ dialogs.designPanelWorkspaceStudioPanelTitle }}
             </h3>
-            <p class="mt-0.5 text-[10px] leading-4 text-muted">
+            <p class="mt-0.5 text-[0.625rem] leading-4 text-muted">
               {{ studioPanelDescription }}
             </p>
           </div>
@@ -193,7 +196,7 @@ defineExpose({ focusStudioConfig })
               </button>
 
               <span
-                class="min-w-0 flex-1 truncate text-[10px]"
+                class="min-w-0 flex-1 truncate text-[0.625rem]"
                 :class="section.visible ? 'text-surface' : 'text-muted line-through'"
               >
                 {{ section.label }}
@@ -230,7 +233,7 @@ defineExpose({ focusStudioConfig })
             <button
               type="button"
               data-test-id="design-panel-studio-reset"
-              class="flex h-7 w-full items-center justify-center gap-1.5 rounded bg-input px-2 text-[10px] font-medium text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
+              class="flex h-7 w-full items-center justify-center gap-1.5 rounded bg-input px-2 text-[0.625rem] font-medium text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
               @click="emit('reset')"
             >
               <icon-lucide-rotate-ccw class="size-3" aria-hidden="true" />

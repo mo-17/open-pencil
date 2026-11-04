@@ -8,7 +8,7 @@ import {
 } from '@open-pencil/lowcode/backend'
 
 import { createSupabaseDataAdmission } from '@/app/plugins/host/deployment/supabase/data-admission'
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- The fixed transaction, parameter contract, state machine, and provenance checks form one audit boundary. */
+/* oxlint-disable max-lines, complexity -- The fixed transaction, parameter contract, state machine, and provenance checks form one audit boundary. */
 import { createSupabaseDigests } from '@/app/plugins/host/deployment/supabase/digests'
 
 import {

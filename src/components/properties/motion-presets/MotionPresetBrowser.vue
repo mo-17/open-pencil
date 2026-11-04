@@ -192,7 +192,7 @@ function sharedGroups(values: readonly MotionPresetLibraryItem[]): MotionPresetG
   </div>
 
   <div class="mt-2 flex items-center justify-between gap-2">
-    <p class="text-[10px] text-muted">
+    <p class="text-[0.625rem] text-muted">
       {{
         matchingItems.length === 1
           ? panels.motionPresetCountOne({ count: String(matchingItems.length) })
@@ -201,7 +201,7 @@ function sharedGroups(values: readonly MotionPresetLibraryItem[]): MotionPresetG
     </p>
     <button
       type="button"
-      class="rounded px-1.5 py-1 text-[10px] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent disabled:opacity-50"
+      class="rounded px-1.5 py-1 text-[0.625rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent disabled:opacity-50"
       data-test-id="motion-preset-save-current"
       :disabled="disabled || authoringDisabled || !canSaveCurrent"
       @click="emit('save-current')"
@@ -218,7 +218,7 @@ function sharedGroups(values: readonly MotionPresetLibraryItem[]): MotionPresetG
       :data-group-id="group.id"
       :aria-label="group.label"
     >
-      <h3 class="mb-1 text-[10px] font-semibold tracking-wide text-muted uppercase">
+      <h3 class="mb-1 text-[0.625rem] font-semibold tracking-wide text-muted uppercase">
         {{ group.label }}
       </h3>
       <div class="grid grid-cols-2 gap-1.5">
@@ -247,7 +247,7 @@ function sharedGroups(values: readonly MotionPresetLibraryItem[]): MotionPresetG
     <div
       v-if="matchingItems.length === 0"
       data-test-id="motion-preset-empty"
-      class="rounded border border-dashed border-border px-3 py-5 text-center text-[11px] text-muted"
+      class="rounded border border-dashed border-border px-3 py-5 text-center text-[0.6875rem] text-muted"
     >
       {{ panels.motionPresetNoMatches }}
     </div>

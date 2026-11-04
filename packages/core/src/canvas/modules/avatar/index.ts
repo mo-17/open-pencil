@@ -2,6 +2,7 @@ import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
+import { applyImageFill } from '#core/canvas/fills'
 import {
   configureModulePreviewPaint,
   renderResolvedModulePreview
@@ -71,7 +72,8 @@ export function renderAvatarModulePreview(
       const bytes = fill?.imageHash ? graph?.images.get(fill.imageHash) : undefined
       if (fill && graph && bytes && avatarSupportsImageBytes(bytes)) {
         configureModulePreviewPaint(renderer, '#FFFFFF')
-        imageDrawn = renderer.applyImageFill(
+        imageDrawn = applyImageFill(
+          renderer,
           {
             ...fill,
             imageScaleMode: config.imageFit === 'contain' ? 'FIT' : 'FILL',

@@ -1,11 +1,33 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { installedMarkdownDependency } from '#compiler/markdown-dependencies'
 import * as v from 'valibot'
+
+/** Resolve the installed CLI from its manifest, including TypeScript's tsc6 alias. */
+export function compilerTypecheckTool(target: 'react' | 'vue'): string {
+  const manifestPath = fileURLToPath(
+    import.meta.resolve(target === 'vue' ? 'vue-tsc/package.json' : 'typescript/package.json')
+  )
+  const manifest = v.parse(
+    v.pipe(v.string(), v.parseJson(), v.object({ bin: v.record(v.string(), v.string()) })),
+    readFileSync(manifestPath, 'utf8')
+  )
+  const entry = target === 'vue' ? manifest.bin['vue-tsc'] : (manifest.bin.tsc ?? manifest.bin.tsc6)
+  if (!entry) throw new Error('Installed TypeScript package has no compiler CLI')
+  return resolve(dirname(manifestPath), entry)
+}
 
 /** Type-check generated source against locally installed dependencies without installing or building. */
 export function typeCheckCompilerFiles(
@@ -54,13 +76,7 @@ export function typeCheckCompilerFiles(
       mkdirSync(dirname(destination), { recursive: true })
       writeFileSync(destination, content)
     }
-    const tool =
-      target === 'vue'
-        ? join(
-            dirname(fileURLToPath(import.meta.resolve('vue-tsc/package.json'))),
-            'bin/vue-tsc.js'
-          )
-        : join(dirname(fileURLToPath(import.meta.resolve('typescript/package.json'))), 'bin/tsc')
+    const tool = compilerTypecheckTool(target)
     execFileSync(
       'node',
       [

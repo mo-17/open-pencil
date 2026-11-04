@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { collectResponsiveTailwindClasses, collectTailwindClasses } from '#core/io/formats/jsx'
 
@@ -162,7 +163,7 @@ describe('responsive desktop canvas to compact flow', () => {
       height: 40,
       text: 'A heading that wraps on mobile',
       fontSize: 32,
-      lineHeight: 40,
+      lineHeight: pixelLength(40),
       clipsContent: true,
       responsiveOverrides: {
         compact: {

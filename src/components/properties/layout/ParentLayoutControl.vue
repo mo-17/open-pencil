@@ -18,7 +18,7 @@ function selectParent() {
 </script>
 
 <template>
-  <div v-if="parent" class="mt-2 rounded bg-panel-field p-2 text-[11px]">
+  <div v-if="parent" class="mt-2 rounded bg-panel-field p-2 text-[0.6875rem]">
     <p class="text-muted">{{ panels.parentAutoLayoutHint }}</p>
     <AppButton size="xs" class="mt-1" @click="selectParent">
       <template #leading><icon-lucide-corner-left-up class="size-3.5" /></template>

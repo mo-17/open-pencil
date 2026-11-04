@@ -1,6 +1,8 @@
 import { orderBy, sortBy } from 'es-toolkit/array'
 import * as v from 'valibot'
 
+import { formatTextLength } from '@open-pencil/scene-graph/text'
+
 import { lowcodeTextNode } from '#core/text/lowcode'
 import { defineTool } from '#core/tools/schema'
 
@@ -38,7 +40,7 @@ export const analyzeTypography = defineTool({
       const textNode = lowcodeTextNode(raw) ?? raw
       if (textNode.type !== 'TEXT') return false
       totalTextNodes++
-      const lh = textNode.lineHeight === null ? 'auto' : `${textNode.lineHeight}`
+      const lh = textNode.lineHeight === null ? 'auto' : formatTextLength(textNode.lineHeight)
       const key = `${textNode.fontFamily}|${textNode.fontSize}|${textNode.fontWeight}|${lh}`
       const entry = styleMap.get(key)
       if (entry) {

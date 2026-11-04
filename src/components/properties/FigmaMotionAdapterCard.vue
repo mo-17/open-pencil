@@ -37,24 +37,24 @@ async function copyScript() {
 
 <template>
   <fieldset class="mt-3" data-test-id="figma-motion-adapter">
-    <legend class="mb-1.5 text-[11px] text-muted">{{ panels.motionFigmaNative }}</legend>
+    <legend class="mb-1.5 text-[0.6875rem] text-muted">{{ panels.motionFigmaNative }}</legend>
     <div class="space-y-1.5 rounded border border-border bg-input/40 p-2">
       <p
-        class="text-[11px] leading-4"
+        class="text-[0.6875rem] leading-4"
         :class="adapter.plan.supported ? 'text-surface' : 'text-warning'"
         data-test-id="figma-motion-status"
       >
         {{ adapter.plan.supported ? panels.motionFigmaCompatible : panels.motionFigmaUnsupported }}
       </p>
-      <p v-if="firstIssue" class="text-[10px] leading-4 text-muted">{{ firstIssue }}</p>
-      <p class="text-[10px] leading-4 text-muted">{{ panels.motionFigmaSharedHint }}</p>
-      <p v-if="copyError" class="text-[10px] leading-4 text-warning" role="alert">
+      <p v-if="firstIssue" class="text-[0.625rem] leading-4 text-muted">{{ firstIssue }}</p>
+      <p class="text-[0.625rem] leading-4 text-muted">{{ panels.motionFigmaSharedHint }}</p>
+      <p v-if="copyError" class="text-[0.625rem] leading-4 text-warning" role="alert">
         {{ copyError }}
       </p>
       <button
         type="button"
         data-test-id="figma-motion-copy-script"
-        class="h-7 w-full rounded border border-border bg-input px-2 text-[11px] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        class="h-7 w-full rounded border border-border bg-input px-2 text-[0.6875rem] text-surface hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="adapter.script === null"
         @click="copyScript"
         @keydown.stop

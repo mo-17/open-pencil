@@ -249,7 +249,7 @@ export function parseDeploymentPluginParameters(
       definition.parameters.schema,
       definition.parameters.maxBytes,
       `${definition.name} parameters`
-    ) as ParsedParameterRecord
+    )
   } catch (cause) {
     invalidParameters(
       cause instanceof Error ? cause.message : 'Deployment parameters are invalid.',

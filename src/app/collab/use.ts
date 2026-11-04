@@ -1,7 +1,8 @@
 import { tryOnScopeDispose } from '@vueuse/core'
 import { computed, watch, type WatchStopHandle } from 'vue'
 
-import type { DocStateConflictKind } from '@/app/collab/conflict'
+import type { DocStateConflictKind } from '@open-pencil/collab/conflict'
+
 import { useCollabIdentity } from '@/app/collab/identity'
 import {
   activeRoom,
@@ -125,7 +126,7 @@ export function useCollab() {
     /** Puts the active tab's document into a room and returns the room ID. */
     shareCurrentDoc: (roomId?: string): string | null => {
       const store = activeTab.value?.store
-      if (!store || activeTab.value?.kind === 'home') return null
+      if (!store || activeTab.value?.kind !== 'document') return null
       return shareDocument(store, roomId).roomId
     },
     disconnect: () => {

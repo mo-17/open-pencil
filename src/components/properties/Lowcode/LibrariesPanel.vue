@@ -13,15 +13,19 @@ const { hasLibraries, isBusy, panels, rows } = controller
 <template>
   <div data-test-id="lowcode-libraries-section" :class="sectionCls.wrapper" :aria-busy="isBusy">
     <div class="mb-1.5 flex items-center justify-between">
-      <span class="text-[11px] text-muted">{{ panels.lowcodeLibraries }}</span>
-      <span class="text-[10px] text-muted">
+      <span class="text-[0.6875rem] text-muted">{{ panels.lowcodeLibraries }}</span>
+      <span class="text-[0.625rem] text-muted">
         {{ panels.lowcodeLibrariesImportCount({ count: String(rows.length) }) }}
       </span>
     </div>
 
     <LibrariesSourceControls :controller />
     <LibrariesCandidate :controller />
-    <p v-if="!hasLibraries" data-test-id="lowcode-libraries-empty" class="text-[11px] text-muted">
+    <p
+      v-if="!hasLibraries"
+      data-test-id="lowcode-libraries-empty"
+      class="text-[0.6875rem] text-muted"
+    >
       {{ panels.lowcodeLibrariesEmpty }}
     </p>
     <LibrariesImportedList v-else :controller />

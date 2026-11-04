@@ -118,7 +118,6 @@ export function buildTsConfig(withAlias = false): string {
     useDefineForClassFields: true
   }
   if (withAlias) {
-    compilerOptions.baseUrl = '.'
     compilerOptions.paths = { '@/*': ['./src/*'] }
   }
   return JSON.stringify({ compilerOptions, include: ['src'] }, null, 2) + '\n'

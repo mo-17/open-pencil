@@ -14,13 +14,8 @@
   --green: #28735a;
   --radius: 18px;
   font-family:
-    'Market System',
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    'PingFang SC',
-    'Microsoft YaHei',
-    sans-serif;
+    'Market System', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
   color: var(--ink);
   background: var(--bg);
   font-synthesis: none;

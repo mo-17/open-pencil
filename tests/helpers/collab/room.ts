@@ -107,6 +107,10 @@ export function relayURLFor(path: string, relayURL: string): string {
   return `${url.pathname}${url.search}${url.hash}`
 }
 
+export function roomLinkPath(roomId = ROOM_ID): string {
+  return `/rooms/${roomId}`
+}
+
 /**
  * A browser with the app open at `path`: `/` by default, or a share link. A share link shows the
  * room's screen instead of a canvas until the room's document arrives, so only `/` waits for the

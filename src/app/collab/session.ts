@@ -5,51 +5,52 @@ import { IndexeddbPersistence } from 'y-indexeddb'
 import * as awarenessProtocol from 'y-protocols/awareness'
 import * as Y from 'yjs'
 
-import type { Color } from '@open-pencil/scene-graph/primitives'
-
-import { shareAgentPreviews } from '@/app/collab/agent-preview'
-import { buildRemotePeers } from '@/app/collab/awareness'
-import type { DocStateConflictKind } from '@/app/collab/conflict'
 import {
-  createCursorBroadcastQueue,
-  type CursorBroadcastScheduler
-} from '@/app/collab/cursor-broadcast'
-import { bindDocumentSync, roomDocumentData } from '@/app/collab/document/sync'
-import { useCollabIdentity } from '@/app/collab/identity'
-import { bindRoomImages, type RoomImageStore } from '@/app/collab/images'
-import { publishLocalAgents } from '@/app/collab/local-awareness'
+  bindCollabGraphEvents,
+  bindDocumentSync,
+  bindVariableSync,
+  createYjsGraphSync,
+  readRoomName,
+  readRoot,
+  registerYjsObservers,
+  roomDocumentData,
+  type RoomSaves,
+  trackRoomSaves,
+  TREE_FORMAT,
+  writeRoomName,
+  type YNodes,
+  type YRecords
+} from '@open-pencil/collab'
+import type { DocStateConflictKind } from '@open-pencil/collab/conflict'
 import {
   createMotionTimelineUndoManager,
   MOTION_TIMELINE_CRDT_LIMITS,
   MOTION_TIMELINES_DOC_KEY,
   type MotionTimelineConflict
-} from '@/app/collab/motion-timeline-yjs'
-import type { YRecords } from '@/app/collab/records'
-import { connectCollabRoom } from '@/app/collab/room/connection'
-import { type RoomSaves, trackRoomSaves } from '@/app/collab/room/saves'
-import { deriveRoomStatus, type RoomStatus } from '@/app/collab/room/status'
+} from '@open-pencil/collab/motion-timeline-yjs'
+import type { Color } from '@open-pencil/scene-graph/primitives'
+
+import { shareAgentPreviews } from '@/app/collab/agent-preview'
+import { buildRemotePeers } from '@/app/collab/awareness'
 import {
-  readRoomName,
-  readRoot,
-  TREE_FORMAT,
-  writeRoomName,
-  type YNodes
-} from '@/app/collab/shared-tree/fields'
+  createCursorBroadcastQueue,
+  type CursorBroadcastScheduler
+} from '@/app/collab/cursor-broadcast'
+import { collabEditor, followRoomPages } from '@/app/collab/editor'
+import { useCollabIdentity } from '@/app/collab/identity'
+import { bindRoomImages, type RoomImageStore } from '@/app/collab/images'
+import { publishLocalAgents } from '@/app/collab/local-awareness'
+import { connectCollabRoom } from '@/app/collab/room/connection'
+import { deriveRoomStatus, type RoomStatus } from '@/app/collab/room/status'
 import type { JoinCollabRoom } from '@/app/collab/transport'
 import type { CollabAction } from '@/app/collab/transport/types'
-import type {
-  MotionTimelinePresence,
-  PresenceEditingTarget,
-  PreviewDocStatePayload,
-  RemotePeer
-} from '@/app/collab/types'
-import { bindVariableSync } from '@/app/collab/variables'
-import { attachRoomVoice, type RoomVoice } from '@/app/collab/voice/room'
 import {
-  bindCollabGraphEvents,
-  createYjsGraphSync,
-  registerYjsObservers
-} from '@/app/collab/yjs-sync'
+  type MotionTimelinePresence,
+  type PresenceEditingTarget,
+  type PreviewDocStatePayload,
+  type RemotePeer
+} from '@/app/collab/types'
+import { attachRoomVoice, type RoomVoice } from '@/app/collab/voice/room'
 import type { EditorStore } from '@/app/editor/active-store'
 import { setPeers } from '@/app/presence/registry'
 import { ROOM_STATUS_TICK_MS, ROOM_UNREACHABLE_MS } from '@/constants'
@@ -192,6 +193,7 @@ export function openRoomSession({
   const documentData = roomDocumentData(ydoc)
   const persistence = openSavedCopy(roomId, ydoc)
   const saves = trackRoomSaves(ydoc, [
+    meta,
     ynodes,
     yimages,
     yvariables,
@@ -201,7 +203,8 @@ export function openRoomSession({
     documentData.libraries,
     documentData.settings
   ])
-  const documentSync = bindDocumentSync({ store, ydoc, data: documentData, meta })
+  const editor = collabEditor(store)
+  const documentSync = bindDocumentSync({ editor, ydoc, data: documentData, meta })
   const adopt = (apply: () => void) => (holdsDocument ? store.adoptChanges(apply) : apply())
 
   const peers = shallowRef<RemotePeer[]>([])
@@ -220,7 +223,9 @@ export function openRoomSession({
 
   const status = computed(() =>
     deriveRoomStatus({
-      hasDocument: hasDocument.value,
+      // A tab that holds the document keeps showing it while the room's copy arrives in parts:
+      // the room's root can come before its layers, and the tab follows it once they are here.
+      hasDocument: holdsDocument || hasDocument.value,
       savedCopyLoaded: savedCopyLoaded.value,
       openFor: now.value - openedAt,
       connectedFor: connectedSince.value === null ? null : now.value - connectedSince.value,
@@ -232,7 +237,7 @@ export function openRoomSession({
   )
 
   const sync = createYjsGraphSync({
-    getStore: () => store,
+    getEditor: () => editor,
     getYdoc: () => (disposed ? null : ydoc),
     getYnodes: () => (disposed ? null : ynodes),
     getYimages: () => (disposed ? null : yimages),
@@ -250,7 +255,8 @@ export function openRoomSession({
     shareImage: roomImages ? (name, bytes) => roomImages.share(name, bytes) : undefined,
     setSuppressYjsEvents: (value) => {
       suppressYjsEvents = value
-    }
+    },
+    onApplied: followRoomPages(store)
   })
 
   function refreshDocument() {
@@ -275,14 +281,11 @@ export function openRoomSession({
       awareness.setLocalStateField('hasFile', hasDocument.value)
     }
     const name = readRoomName(meta)
-    if (hasDocument.value && name && origin === 'joined') store.state.documentName = name
+    if (hasDocument.value && name) store.state.documentName = name
   }
 
   function updatePeers() {
-    const next = buildRemotePeers(
-      awareness.getStates() as Map<number, Record<string, unknown>>,
-      awareness.clientID
-    )
+    const next = buildRemotePeers(awareness.getStates(), awareness.clientID)
     peers.value = next
     setPeers(store, next)
   }
@@ -293,7 +296,7 @@ export function openRoomSession({
   }
 
   const unregisterYjsObservers = registerYjsObservers({
-    store,
+    editor,
     ynodes,
     yimages,
     hasImageRef: roomImages ? (name) => roomImages.hasRef(name) : undefined,
@@ -309,6 +312,14 @@ export function openRoomSession({
     }
   })
   meta.observe(refreshDocument)
+  // A rename reaches the room once the tab shows the room's copy; before that the room's name
+  // wins, as the room's other document data does when the tab starts following it.
+  function publishName(name: string) {
+    if (disposed || store.state.hostRestrictions.readOnly || !hasDocument.value) return
+    if (readRoot(meta) !== store.graph.rootId || name === readRoomName(meta)) return
+    writeRoomName(meta, name)
+  }
+  const stopName = store.onDocumentRenamed(publishName).off
   const onAwarenessChange = (change: { added: number[]; updated: number[]; removed: number[] }) => {
     if (
       [...change.added, ...change.updated, ...change.removed].some(
@@ -345,7 +356,7 @@ export function openRoomSession({
         v.pipe(v.string(), v.parseJson(), previewStateSchema),
         new TextDecoder('utf-8', { fatal: true }).decode(bytes)
       )
-      if (payload.success) previewDocStateHandler?.(payload.output as PreviewDocStatePayload)
+      if (payload.success) previewDocStateHandler?.(payload.output)
     } catch (error) {
       console.warn(
         '[Collab] Invalid preview state encoding',
@@ -381,9 +392,9 @@ export function openRoomSession({
   const stopAgentSync = publishLocalAgents(store, () => awareness, identity.color)
   const stopAgentPreviews = shareAgentPreviews(store, connection)
   const voice = attachRoomVoice({ awareness, peers, connection })
-  const variableSync = bindVariableSync({ store, ydoc, yvariables, ycollections })
+  const variableSync = bindVariableSync({ editor, ydoc, yvariables, ycollections })
   const unbindGraphEvents = bindCollabGraphEvents({
-    store,
+    editor,
     getYdoc: () => (disposed ? null : ydoc),
     getYnodes: () => (disposed ? null : ynodes),
     getSuppressGraphSync: () => suppressGraphSync,
@@ -463,12 +474,13 @@ export function openRoomSession({
     roomHasDocument: () => readRoot(meta) !== undefined,
     onSynced: (handler) => connection.onSynced(handler),
     onVersionsChanged: (handler) => connection.onVersionsChanged(handler),
-    presence: () => awareness.getStates() as Map<number, Record<string, unknown>>,
+    presence: () => awareness.getStates(),
     clientId: awareness.clientID,
     peerForClient: (clientId) => connection.peerForClient(clientId),
     upload: connection.upload,
     dispose() {
       if (disposed) return
+      stopName()
       // Unbinding writes an edit still waiting to be sent, so it runs while the room is open.
       cursorBroadcast.flush()
       cursorBroadcast.clear()

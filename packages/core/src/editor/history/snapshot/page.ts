@@ -1,19 +1,17 @@
-import { isEqual } from 'es-toolkit/predicate'
+import { isEqual, uniq } from 'es-toolkit'
 
 import type { SceneGraph, SceneNode, Variable, VariableCollection } from '@open-pencil/scene-graph'
 
+import { writeRecord } from '#core/editor/history/document-change'
 import type { EditorContext } from '#core/editor/types'
 import { computeAllLayouts } from '#core/layout'
-
-export type PageSnapshot = Map<string, SceneNode> & {
-  /** Shallow byte references keep image undo exact without duplicating large buffers. */
-  images?: Map<string, Uint8Array>
-}
+import { reconcileVariableLayouts } from '#core/layout/variables'
 
 export interface DocumentSnapshot {
   activeMode: Map<string, string>
   currentPageId: string
   documentColorSpace: SceneGraph['documentColorSpace']
+  documentKind: SceneGraph['documentKind']
   figKiwiVersion: number | null
   figMessageObjectAnimations: unknown
   figSchemaDeflated: Uint8Array | null
@@ -29,22 +27,39 @@ export interface DocumentSnapshot {
 const STRUCTURAL_NODE_FIELDS = new Set<keyof SceneNode>(['id', 'type', 'parentId', 'childIds'])
 
 export function pageSnapshotPageId(snapshot: PageSnapshot): string | undefined {
-  return Array.from(snapshot.values()).find((node) => node.type === 'CANVAS')?.id
+  return Array.from(snapshot.nodes.values()).find((node) => node.type === 'CANVAS')?.id
+}
+
+/**
+ * A page's layers, page first, and the document's variables, which the layers bind. Restoring
+ * puts both back as they were: the layers of that page, and every variable and collection, as
+ * undo of an edit that defined variables needs. Snapshots stay whole so coalesced undo entries,
+ * which keep the first inverse and the last forward, still restore a consistent state.
+ */
+export interface PageSnapshot {
+  nodes: Map<string, SceneNode>
+  variables: Map<string, Variable>
+  collections: Map<string, VariableCollection>
+  images?: Map<string, Uint8Array>
 }
 
 export function snapshotPage(graph: SceneGraph, pageId: string): PageSnapshot {
-  const snapshot = new Map<string, SceneNode>() as PageSnapshot
-  snapshot.images = new Map(graph.images)
+  const nodes = new Map<string, SceneNode>()
   const walk = (id: string) => {
     const node = graph.getNode(id)
     if (!node) return
-    snapshot.set(id, snapshotNode(node))
+    nodes.set(id, snapshotNode(node))
     for (const childId of node.childIds) walk(childId)
   }
-  const root = graph.getNode(graph.rootId)
-  if (root) snapshot.set(root.id, snapshotNode(root))
   walk(pageId)
-  return snapshot
+  const root = graph.getNode(graph.rootId)
+  if (root) nodes.set(root.id, snapshotNode(root))
+  return {
+    nodes,
+    images: new Map(graph.images),
+    variables: structuredClone(graph.variables),
+    collections: structuredClone(graph.variableCollections)
+  }
 }
 
 export function snapshotDocument(graph: SceneGraph, currentPageId: string): DocumentSnapshot {
@@ -52,6 +67,7 @@ export function snapshotDocument(graph: SceneGraph, currentPageId: string): Docu
     activeMode: structuredClone(graph.activeMode),
     currentPageId,
     documentColorSpace: graph.documentColorSpace,
+    documentKind: graph.documentKind,
     figKiwiVersion: graph.figKiwiVersion,
     figMessageObjectAnimations: structuredClone(graph.figMessageObjectAnimations),
     // Imported schema bytes follow the same immutable shared-reference contract as images.
@@ -78,32 +94,61 @@ export function documentSnapshotChanged(graph: SceneGraph, snapshot: DocumentSna
     graph.rootId !== snapshot.rootId ||
     graph.figKiwiVersion !== snapshot.figKiwiVersion ||
     graph.documentColorSpace !== snapshot.documentColorSpace ||
+    graph.documentKind !== snapshot.documentKind ||
     graph.positionPreviewVersion !== snapshot.positionPreviewVersion ||
     graph.figSchemaDeflated?.byteLength !== snapshot.figSchemaDeflated?.byteLength
   )
 }
 
+/**
+ * The variables restoring `snapshot` changes: those whose record differs from the saved one,
+ * and those of a collection that does, whose modes they resolve in.
+ */
+function changedVariables(graph: SceneGraph, snapshot: PageSnapshot): string[] {
+  const differs = <T>(current: Map<string, T>, saved: Map<string, T>) =>
+    uniq([...current.keys(), ...saved.keys()]).filter(
+      (id) => !isEqual(current.get(id), saved.get(id))
+    )
+  const collections = new Set(differs(graph.variableCollections, snapshot.collections))
+  const inChangedCollection = [...graph.variables.values(), ...snapshot.variables.values()]
+    .filter((variable) => collections.has(variable.collectionId))
+    .map((variable) => variable.id)
+  return [...differs(graph.variables, snapshot.variables), ...inChangedCollection]
+}
+
+/** Make `target` hold exactly the records of `saved`. */
+function restoreRecords<T extends object>(target: Map<string, T>, saved: Map<string, T>): void {
+  for (const id of target.keys()) if (!saved.has(id)) writeRecord(target, id, null)
+  for (const [id, value] of saved) writeRecord(target, id, value)
+}
+
+/** Restore the page the snapshot was taken of, whichever page is on screen, and its variables. */
 export function restorePageFromSnapshot(
   ctx: EditorContext,
   snapshot: PageSnapshot,
-  pageId: string | undefined = Array.from(snapshot.values()).find((node) => node.type === 'CANVAS')
-    ?.id
+  pageId = pageSnapshotPageId(snapshot)
 ): void {
-  if (!pageId) return
-  const page = ctx.graph.getNode(pageId)
-  const pageSnap = snapshot.get(pageId)
-  if (!page || !pageSnap) return
+  // `snapshotPage` records the page first.
+  const pageSnap = pageId ? snapshot.nodes.get(pageId) : undefined
+  if (!pageSnap) return
+  const page = ctx.graph.getNode(pageSnap.id)
+  if (!page) return
 
-  const rootSnap = snapshot.get(ctx.graph.rootId)
+  const variables = changedVariables(ctx.graph, snapshot)
+  restoreRecords(ctx.graph.variableCollections, snapshot.collections)
+  restoreRecords(ctx.graph.variables, snapshot.variables)
+  const rootSnap = snapshot.nodes.get(ctx.graph.rootId)
   if (rootSnap) restoreNodeFields(ctx.graph, ctx.graph.rootId, rootSnap)
   if (snapshot.images) replaceMapReferences(ctx.graph.images, snapshot.images)
-  restoreNodeFields(ctx.graph, pageId, pageSnap)
+  restoreNodeFields(ctx.graph, page.id, pageSnap)
   for (const childId of page.childIds.slice()) ctx.graph.deleteNode(childId)
-  restoreChildren(ctx.graph, snapshot, page.id, pageSnap.childIds)
+  restoreChildren(ctx.graph, snapshot.nodes, page.id, pageSnap.childIds)
 
   ctx.graph.clearAbsPosCache()
-  computeAllLayouts(ctx.graph, pageId)
-  if (ctx.state.currentPageId === pageId) {
+  computeAllLayouts(ctx.graph, page.id)
+  // Layers on other pages that bind a restored variable take its restored value.
+  if (variables.length > 0) reconcileVariableLayouts(ctx.graph, { variables })
+  if (page.id === ctx.state.currentPageId) {
     ctx.setSelectedIds(new Set())
     ctx.state.hoveredNodeId = null
   }
@@ -133,6 +178,7 @@ export function restoreDocumentFromSnapshot(
   ctx.graph.figSchemaDeflated = snapshot.figSchemaDeflated
   ctx.graph.figMessageObjectAnimations = structuredClone(snapshot.figMessageObjectAnimations)
   ctx.graph.documentColorSpace = snapshot.documentColorSpace
+  ctx.graph.documentKind = snapshot.documentKind
   ctx.graph.positionPreviewVersion = snapshot.positionPreviewVersion
   ctx.graph.clearAbsPosCache()
   ctx.getRenderer()?.invalidateAllPictures()
@@ -213,7 +259,7 @@ function snapshotNodes(nodes: Map<string, SceneNode>): Map<string, SceneNode> {
 
 function restoreChildren(
   graph: SceneGraph,
-  snapshot: PageSnapshot,
+  snapshot: PageSnapshot['nodes'],
   parentId: string,
   childIds: string[]
 ): void {

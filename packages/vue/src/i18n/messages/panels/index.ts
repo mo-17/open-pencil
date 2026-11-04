@@ -377,6 +377,7 @@ export const panelMessageDefaults = {
   lowcodeModuleDataGridSelectionMultiple: 'Multiple rows',
   lowcodeModuleDataGridDensityCompact: 'Compact',
   lowcodeModuleDataGridDensityComfortable: 'Comfortable',
+  lowcodeModuleFieldDataGridAllowRowEditing: 'Allow local row editing',
   lowcodeModuleFieldDataGridShowCsvTools: 'Show CSV import/export tools',
   lowcodeModalContentName: 'Dialog content',
   lowcodeModalEditContent: 'Edit content',
@@ -1878,7 +1879,7 @@ export const panelMessageDefaults = {
   lowcodeActionApiMethod: 'Method',
   lowcodeActionApiBody: 'Body (JSON)',
   lowcodeActionApiTarget: 'Write response to',
-  // oxlint-disable-next-line eslint(no-template-curly-in-string)
+  // oxlint-disable-next-line no-template-curly-in-string
   lowcodeActionApiUrlHint: 'URL supports ${expr} interpolation',
   lowcodeSupabaseConfig: 'Supabase',
   lowcodeSupabaseUrl: 'Project URL',
@@ -2243,7 +2244,31 @@ export const panelMessageDefaults = {
   brightness: 'Brightness',
   lightness: 'Lightness',
   chroma: 'Chroma',
-  alpha: 'Alpha'
+  alpha: 'Alpha',
+  effectColor: 'Color',
+  opticalSizeMode: 'Optical size mode',
+  behaviourTab: 'Tab',
+  behaviourTabDescription: 'A trigger of tabs, drawn selected or not',
+  behaviourSelected: 'Selected',
+  behaviourInvalid: 'Invalid',
+  behaviourValueField: params('{value}: {side}'),
+  behaviourStateInvalid: 'Invalid',
+  blendModeLinearBurn: 'Plus darker',
+  blendModeLinearDodge: 'Plus lighter',
+  moreAlignmentActions: 'More actions',
+  stockPhoto: 'Stock photo',
+  searchPhotos: 'Search photos...',
+  noPhotosFound: 'No photos found',
+  photoSearchHint: params('Type to search free photos on {service}'),
+  photoSearchFailed: params('{service} could not be searched. Check your connection and key.'),
+  insertPhotoFailed: 'The photo could not be inserted.',
+  photoService: 'Photo service',
+  photoCredit: params('Photo by {photographer} on {service}'),
+  photoKeyHeading: params('Connect {service}'),
+  photoKeyDescription: params(
+    '{service} photos are free to use. Add its free API key in Settings to search them here.'
+  ),
+  photoKeyAction: 'Open Settings'
 } as const
 
 export const panelMessages = i18n('panels', panelMessageDefaults)

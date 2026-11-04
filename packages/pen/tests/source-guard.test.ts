@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { createEditor } from '@open-pencil/core'
+import { computeAllLayouts } from '@open-pencil/core/layout'
 import { parsePenFile, serializePenFile } from '@open-pencil/pen'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
@@ -62,7 +63,7 @@ function autoLayoutComponentSource(): string {
 describe('.pen source-preserving write guard', () => {
   test('allows a real Editor to update Motion on an auto-layout component', async () => {
     const next = motion()
-    const graph = parsePenFile(autoLayoutComponentSource())
+    const graph = parsePenFile(autoLayoutComponentSource(), { layout: computeAllLayouts })
     const editor = createEditor({ graph })
 
     editor.updateNode('component', { motion: next })
@@ -78,7 +79,7 @@ describe('.pen source-preserving write guard', () => {
 
   test('allows the derived root-instance override authored with Motion', () => {
     const next = motion()
-    const graph = parsePenFile(autoLayoutComponentSource())
+    const graph = parsePenFile(autoLayoutComponentSource(), { layout: computeAllLayouts })
 
     graph.updateNode('instance', {
       motion: next,
@@ -90,12 +91,12 @@ describe('.pen source-preserving write guard', () => {
 
   test('allows the derived root-instance tombstone when clearing Motion', () => {
     const next = motion()
-    const initial = parsePenFile(autoLayoutComponentSource())
+    const initial = parsePenFile(autoLayoutComponentSource(), { layout: computeAllLayouts })
     initial.updateNode('instance', {
       motion: next,
       overrides: { motion: structuredClone(next) }
     })
-    const graph = parsePenFile(serializePenFile(initial))
+    const graph = parsePenFile(serializePenFile(initial), { layout: computeAllLayouts })
     const editor = createEditor({ graph })
 
     editor.updateNodeWithUndo(
@@ -113,7 +114,7 @@ describe('.pen source-preserving write guard', () => {
     const firstTrack = mismatched.tracks[0]
     if (!firstTrack) throw new Error('Expected a Motion track')
     firstTrack.timing.durationMs = 400
-    const graph = parsePenFile(autoLayoutComponentSource())
+    const graph = parsePenFile(autoLayoutComponentSource(), { layout: computeAllLayouts })
 
     graph.updateNode('instance', {
       motion: next,
@@ -124,7 +125,7 @@ describe('.pen source-preserving write guard', () => {
   })
 
   test('rejects a root-instance Motion override without a matching Motion edit', () => {
-    const graph = parsePenFile(autoLayoutComponentSource())
+    const graph = parsePenFile(autoLayoutComponentSource(), { layout: computeAllLayouts })
 
     graph.updateNode('instance', { overrides: { motion: null } })
 
@@ -132,17 +133,17 @@ describe('.pen source-preserving write guard', () => {
   })
 
   test('still rejects explicit Editor layout edits', async () => {
-    const graph = parsePenFile(autoLayoutComponentSource())
+    const graph = parsePenFile(autoLayoutComponentSource(), { layout: computeAllLayouts })
     const editor = createEditor({ graph })
 
     editor.updateNode('component', { paddingLeft: 24 })
     await Promise.resolve()
 
-    expect(() => serializePenFile(graph)).toThrow(/unsupported edits \(paddingLeft\)/)
+    expect(() => serializePenFile(graph)).toThrow(/unsupported edits \(paddingLeft(?:, [^)]+)?\)/)
   })
 
   test('rejects document color-space edits', () => {
-    const graph = parsePenFile(autoLayoutComponentSource())
+    const graph = parsePenFile(autoLayoutComponentSource(), { layout: computeAllLayouts })
     const editor = createEditor({ graph })
 
     expect(graph.documentColorSpace).toBe('srgb')

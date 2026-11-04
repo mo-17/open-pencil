@@ -388,7 +388,7 @@ async function retryFontNodes(
   }
 
   const deadline = Date.now() + options.timeoutMs
-  let nodes = initial
+  let nodes: typeof initial
   let attempts = 0
   while (attempts < options.maxRetries && Date.now() < deadline) {
     options.signal?.throwIfAborted()

@@ -85,11 +85,11 @@ const {
       <MotionSceneTimeline />
 
       <fieldset>
-        <legend class="mb-1.5 text-[11px] text-muted">{{ panels.motionPresets }}</legend>
+        <legend class="mb-1.5 text-[0.6875rem] text-muted">{{ panels.motionPresets }}</legend>
         <p
           v-if="authoringDisabledReason"
           data-test-id="motion-node-capability-warning"
-          class="mb-2 rounded border border-warning/40 bg-warning/10 px-2 py-1.5 text-[10px] leading-4 text-warning"
+          class="mb-2 rounded border border-warning/40 bg-warning/10 px-2 py-1.5 text-[0.625rem] leading-4 text-warning"
         >
           {{ authoringDisabledReason }}
         </p>

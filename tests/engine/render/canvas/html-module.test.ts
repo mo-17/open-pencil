@@ -30,7 +30,17 @@ function rendererWithFont() {
     getGlyphIDs: (value: string) => Array.from(value, (_, index) => index),
     getGlyphWidths: (glyphs: number[]) => glyphs.map(() => 6)
   }
-  return createMockRenderer({ zoom: 1, labelFont: labelFont as never })
+  return createMockRenderer({
+    zoom: 1,
+    chromeFonts: {
+      text: null,
+      label: labelFont as never,
+      size: null,
+      value: null,
+      sectionTitle: null,
+      componentLabel: null
+    }
+  })
 }
 
 describe('HTML module canvas preview', () => {

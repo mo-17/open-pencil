@@ -2,18 +2,24 @@ import type { StorageDocumentAuthority } from '@/app/integrations/storage/types'
 import { createIdbLocalCanvasStore } from '@/app/storage/local-store/idb'
 import type { LocalCanvasLocator } from '@/app/storage/local-store/identity'
 import { createMemoryLocalCanvasStore } from '@/app/storage/local-store/memory'
-import type {
-  AdoptLocalCanvasAuthorityOptions,
-  LocalCanvasConflictCopyInput,
-  LocalCanvasConflictCopyRecord,
-  LocalCanvasIndexInput,
-  LocalCanvasMeta,
-  LocalCanvasWriteInput,
-  MigrateLegacyLocalCanvasAuthorityOptions,
-  UpdateLocalCanvasMetaOptions
+import {
+  type AdoptLocalCanvasAuthorityOptions,
+  type LocalCanvasConflictCopyInput,
+  type LocalCanvasConflictCopyRecord,
+  type LocalCanvasIndexInput,
+  type LocalCanvasMeta,
+  type LocalCanvasState,
+  type LocalCanvasWriteInput,
+  type MigrateLegacyLocalCanvasAuthorityOptions,
+  type UpdateLocalCanvasMetaOptions
 } from '@/app/storage/local-store/types'
 
 export type { UpdateLocalCanvasMetaOptions } from '@/app/storage/local-store/types'
+
+export type RemoveLocalCanvasOptions = {
+  /** Remove only if the row is still in this state, checked in the same transaction. */
+  unchangedFrom?: LocalCanvasState
+}
 
 export type LocalCanvasStore = {
   listMetas(includeTombstones?: boolean): Promise<LocalCanvasMeta[]>
@@ -50,7 +56,8 @@ export type LocalCanvasStore = {
   tombstone(locator: LocalCanvasLocator): Promise<LocalCanvasMeta | null>
   /** Drop only the cached fig blob (eviction) — meta and thumb stay. */
   clearFig(locator: LocalCanvasLocator): Promise<LocalCanvasMeta | null>
-  remove(locator: LocalCanvasLocator): Promise<void>
+  /** Removes the copy, and says whether it did; a changed row stays under `unchangedFrom`. */
+  remove(locator: LocalCanvasLocator, options?: RemoveLocalCanvasOptions): Promise<boolean>
   clearAll(): Promise<void>
 }
 

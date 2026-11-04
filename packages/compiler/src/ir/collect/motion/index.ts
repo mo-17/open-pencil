@@ -10,7 +10,6 @@ import type { IRWarning } from '#compiler/ir/types'
 import { compact } from 'es-toolkit'
 
 import { DEFAULT_SHADOW_COLOR } from '@open-pencil/core/constants'
-import { vectorNetworkToSVGPaths } from '@open-pencil/core/io/formats/svg'
 import {
   inspectMotionAdvancedChannels,
   motionVectorTopologyId,
@@ -30,6 +29,7 @@ import {
   getMotionChannels,
   validateMotionSpec
 } from '@open-pencil/scene-graph/motion'
+import { vectorNetworkToSVGPaths } from '@open-pencil/scene-graph/vector-network'
 
 export type MotionLoweringCache = Map<string, IRMotion>
 
@@ -52,7 +52,7 @@ export function collectNodeMotion(
 
   let result: ReturnType<typeof validateMotionSpec>
   try {
-    result = validateMotionSpec(node.motion as unknown)
+    result = validateMotionSpec(node.motion)
   } catch (error) {
     warnings.push({
       code: 'motion-invalid',

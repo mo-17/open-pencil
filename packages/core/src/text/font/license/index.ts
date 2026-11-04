@@ -2,12 +2,14 @@ import * as OpenTypeSync from 'opentype.js'
 
 import {
   bundledFontFace,
+  bundledFontFamilyFaces,
   bundledFontLicense,
   type BundledFontFace,
   type BundledFontLicense,
   type FontLicensePermission
 } from '#core/text/bundled-fonts'
-import { fontManager } from '#core/text/fonts'
+import { localizedFontName } from '#core/text/font/localized-name'
+import { fontManager } from '#core/text/font/manager'
 
 export type FontLicenseClassification = 'verified_open' | 'restricted' | 'unknown'
 
@@ -80,7 +82,7 @@ const embeddedMetadataCache = new WeakMap<ArrayBuffer, EmbeddedFontLicenseMetada
 const digestCache = new WeakMap<ArrayBuffer, Promise<string | null>>()
 
 function licenseFont(value: unknown): LicenseFont {
-  return typeof value === 'object' && value !== null ? (value as LicenseFont) : {}
+  return typeof value === 'object' && value !== null ? value : {}
 }
 
 function cleanMetadata(value: string | undefined, maxLength: number): string | undefined {
@@ -93,19 +95,6 @@ function cleanMetadata(value: string | undefined, maxLength: number): string | u
     .join('')
   const cleaned = withoutControls.replace(/\s+/g, ' ').trim()
   return cleaned ? cleaned.slice(0, maxLength) : undefined
-}
-
-function localizedValue(
-  names: Record<string, OpenTypeNamePlatform>,
-  key: keyof OpenTypeNamePlatform
-) {
-  for (const platform of ['windows', 'unicode', 'macintosh']) {
-    const values = names[platform]?.[key]
-    if (!values) continue
-    const value = values.en ?? Object.values(values).find((item) => !!item)
-    if (value) return value
-  }
-  return undefined
 }
 
 function candidateLicenseId(
@@ -154,11 +143,11 @@ export function embeddedFontLicenseMetadata(
   try {
     const font = licenseFont(OpenTypeSync.parse(bytes))
     const names = font.names ?? {}
-    const copyright = cleanMetadata(localizedValue(names, 'copyright'), 500)
-    const trademark = cleanMetadata(localizedValue(names, 'trademark'), 300)
-    const manufacturer = cleanMetadata(localizedValue(names, 'manufacturer'), 200)
-    const licenseDescription = cleanMetadata(localizedValue(names, 'license'), 500)
-    const licenseURL = cleanMetadata(localizedValue(names, 'licenseURL'), 300)
+    const copyright = cleanMetadata(localizedFontName(names, 'copyright'), 500)
+    const trademark = cleanMetadata(localizedFontName(names, 'trademark'), 300)
+    const manufacturer = cleanMetadata(localizedFontName(names, 'manufacturer'), 200)
+    const licenseDescription = cleanMetadata(localizedFontName(names, 'license'), 500)
+    const licenseURL = cleanMetadata(localizedFontName(names, 'licenseURL'), 300)
     const reportedLicenseId = candidateLicenseId(licenseDescription, licenseURL)
     const metadata: EmbeddedFontLicenseMetadata = {
       ...(copyright ? { copyright } : {}),
@@ -313,10 +302,14 @@ async function assessFontLicenseData(
   style: string,
   bytes: ArrayBuffer | null
 ): Promise<FontLicenseAssessment> {
-  const manifestFace = bundledFontFace(family, style)
-  const manifestLicense = manifestFace ? bundledFontLicense(manifestFace) : undefined
   const embeddedMetadata = bytes ? embeddedFontLicenseMetadata(bytes) : null
   const actualSha256 = bytes ? await sha256(bytes) : null
+  // A reviewed variable file serves multiple faces. The exact bytes, rather than a face alias,
+  // select its evidence; a different file still fails the digest check below.
+  const manifestFace =
+    (actualSha256 && bundledFontFamilyFaces(family).find((face) => face.sha256 === actualSha256)) ||
+    bundledFontFace(family, style)
+  const manifestLicense = manifestFace ? bundledFontLicense(manifestFace) : undefined
   const verified = verifiedManifest(manifestFace, manifestLicense, actualSha256)
   const manifestMatched = verified !== null
   const classification = classificationFor(!!verified, embeddedMetadata)

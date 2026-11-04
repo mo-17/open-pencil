@@ -733,7 +733,7 @@ async function inspectMarketplaceSubmissionAssurance(
   submission: MarketplaceSubmissionV1,
   evaluatedAt: string
 ): Promise<MarketplaceSubmissionAssuranceInspection> {
-  let verifiedManifest: VerifiedMarketplaceSubmissionManifestArtifact | null = null
+  let verifiedManifest: VerifiedMarketplaceSubmissionManifestArtifact | null
   try {
     verifiedManifest = await verifySubmissionManifestArtifact(
       options,

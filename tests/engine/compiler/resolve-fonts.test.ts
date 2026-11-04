@@ -75,7 +75,7 @@ describe('resolveCompilerWebFonts', () => {
   })
 
   test('resolves an exact packaged font without an online provider or prior retained bytes', async () => {
-    const bytes = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const key = 'Inter|Regular'
     const loadedFamilies = Reflect.get(fontManager, 'loadedFamilies') as Map<string, ArrayBuffer>
     const supplementalFamilyData = Reflect.get(fontManager, 'supplementalFamilyData') as Map<
@@ -131,8 +131,8 @@ describe('resolveCompilerWebFonts', () => {
     )
     const regularLatin = new Uint8Array([0, 1, 0, 0, 0, 12, 0, 1]).buffer
     const regularCJK = new Uint8Array([0, 1, 0, 0, 0, 12, 0, 2]).buffer
-    fontManager.markLoaded(family, 'Regular', regularLatin)
-    fontManager.markLoaded(family, 'Regular', regularCJK)
+    await fontManager.markLoaded(family, 'Regular', regularLatin)
+    await fontManager.markLoaded(family, 'Regular', regularCJK)
     fontResolver.reset(fontFaceDemand(family, 'Bold'))
 
     try {
@@ -193,7 +193,7 @@ describe('resolveCompilerWebFonts', () => {
   test('exports each script-specific fallback face for mixed CJK text', async () => {
     const simplifiedFamily = 'OpenPencil Compiler Simplified Fixture'
     const koreanFamily = 'OpenPencil Compiler Korean Fixture'
-    const fallbackState = Reflect.get(fontManager, 'fallbackFamiliesByScript') as Map<
+    const fallbackState = Reflect.get(fontManager, 'scriptFallbackFamilies') as Map<
       FontFallbackScript,
       string[]
     >
@@ -203,12 +203,12 @@ describe('resolveCompilerWebFonts', () => {
     fallbackState.clear()
     fallbackState.set('cjk-sc', [simplifiedFamily])
     fallbackState.set('cjk-kr', [koreanFamily])
-    fontManager.markLoaded(
+    await fontManager.markLoaded(
       simplifiedFamily,
       'Regular',
       new Uint8Array([0, 1, 0, 0, 0, 12, 1, 1]).buffer
     )
-    fontManager.markLoaded(
+    await fontManager.markLoaded(
       koreanFamily,
       'Regular',
       new Uint8Array([0, 1, 0, 0, 0, 12, 2, 2]).buffer
@@ -267,7 +267,7 @@ describe('resolveCompilerWebFonts', () => {
     const style = 'Regular'
     const key = `${family}|${style}`
     const demand = fontFaceDemand(family, style)
-    const source = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
+    const source = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const restricted = fontBytesWithFsType(source, 0x0002)
     const loadedFamilies = Reflect.get(fontManager, 'loadedFamilies') as Map<string, ArrayBuffer>
     const supplementalFamilyData = Reflect.get(fontManager, 'supplementalFamilyData') as Map<
@@ -275,7 +275,7 @@ describe('resolveCompilerWebFonts', () => {
       ArrayBuffer[]
     >
     const remoteCoverage = Reflect.get(fontManager, 'remoteCoverage') as Map<string, Set<string>>
-    fontManager.markLoaded(family, style, restricted)
+    await fontManager.markLoaded(family, style, restricted)
     fontResolver.reset(demand)
 
     try {
@@ -312,8 +312,8 @@ describe('resolveCompilerWebFonts', () => {
     const style = 'Regular'
     const key = `${family}|${style}`
     const demand = fontFaceDemand(family, style)
-    const system = await Bun.file('packages/core/assets/Inter-Regular.ttf').arrayBuffer()
-    const imported = await Bun.file('packages/core/assets/Inter-Bold.ttf').arrayBuffer()
+    const system = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const imported = await Bun.file('packages/core/assets/Inter-SemiBold.ttf').arrayBuffer()
     const loadedFamilies = Reflect.get(fontManager, 'loadedFamilies') as Map<string, ArrayBuffer>
     const supplementalFamilyData = Reflect.get(fontManager, 'supplementalFamilyData') as Map<
       string,
@@ -324,7 +324,7 @@ describe('resolveCompilerWebFonts', () => {
       string,
       string
     >
-    fontManager.markLoaded(family, style, system)
+    await fontManager.markLoaded(family, style, system)
     expect(await fontManager.registerImportedFontBytes(family, style, imported)).toBe(true)
     fontResolver.reset(demand)
 

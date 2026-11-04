@@ -4,6 +4,7 @@ import {
   type SceneGraph,
   type SceneNode
 } from '@open-pencil/scene-graph'
+import { lineHeightPixels } from '@open-pencil/scene-graph/text'
 
 import type { IRLayout, IRResponsiveLayout } from '../layout'
 import { tailwindClassName, type CompilerStyleOptions } from '../style'
@@ -74,6 +75,7 @@ function layoutSnapshot(
     ...(structuredClone(
       Object.fromEntries(LAYOUT_FIELDS.map((field) => [field, node[field]]))
     ) as Pick<SceneNode, (typeof LAYOUT_FIELDS)[number]>),
+    lineHeight: lineHeightPixels(node.lineHeight, node.fontSize),
     sourceType: node.type,
     position:
       canvasFlow || (!parentFree && node.layoutPositioning !== 'ABSOLUTE') ? 'flow' : 'absolute',

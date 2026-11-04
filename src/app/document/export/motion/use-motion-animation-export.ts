@@ -1,3 +1,4 @@
+import * as nativeCoreModule from '@tauri-apps/api/core'
 import { zipSync, type Zippable } from 'fflate'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 
@@ -90,7 +91,7 @@ export async function writeTauriMotionFileNoClobber(
   bytes: Uint8Array,
   invoker?: TauriMotionExportInvoker
 ): Promise<void> {
-  const invoke = invoker ?? (await import('@tauri-apps/api/core')).invoke
+  const invoke = invoker ?? nativeCoreModule.invoke
   try {
     await invoke('write_motion_export_noclobber', {
       path,

@@ -14,7 +14,7 @@ type EmittedGraphEventName = keyof SceneGraphEvents
 /** The renderer surface graph events invalidate; tests provide a double of just this. */
 export type GraphEventRenderer = Pick<
   SkiaRenderer,
-  'invalidateVectorPath' | 'invalidateNodePicture'
+  'invalidateVectorPath' | 'invalidateNodePicture' | 'forgetNode'
 > & {
   tiledScene: Pick<SkiaRenderer['tiledScene'], 'invalidateNode' | 'invalidateStructure'>
 }
@@ -64,6 +64,39 @@ export function rendererInvalidationForChanges(
   return { geometryCache, nodePicture }
 }
 
+/** The boolean operations `id` lies in, nearest first: any change inside one changes its result. */
+function booleanAncestorIds(graph: SceneGraph, id: string | null | undefined): string[] {
+  const ids: string[] = []
+  const seen = new Set<string>()
+  let node = id ? graph.getNode(id) : undefined
+  // Bad data can hold a parent cycle; the walk ends where it has been.
+  while (node && !seen.has(node.id)) {
+    seen.add(node.id)
+    if (node.type === 'BOOLEAN_OPERATION') ids.push(node.id)
+    node = node.parentId ? graph.getNode(node.parentId) : undefined
+  }
+  return ids
+}
+
+/**
+ * Drops the cached result of every boolean operation `id` lies in, on each renderer: a change
+ * inside an operation changes what it draws and the box it takes.
+ */
+export function invalidateBooleanAncestors(
+  graph: SceneGraph,
+  renderers: Iterable<GraphEventRenderer>,
+  id: string | null | undefined
+): void {
+  const ancestorIds = booleanAncestorIds(graph, id)
+  if (ancestorIds.length === 0) return
+  for (const renderer of renderers) {
+    for (const ancestorId of ancestorIds) {
+      renderer.invalidateVectorPath(ancestorId)
+      renderer.invalidateNodePicture(ancestorId)
+    }
+  }
+}
+
 function invalidateRenderersForChange(
   graph: SceneGraph,
   renderers: Iterable<GraphEventRenderer>,
@@ -72,12 +105,14 @@ function invalidateRenderersForChange(
   invalidateNodePicture: boolean
 ) {
   const invalidation = rendererInvalidationForChanges(changes, { preview: !invalidateNodePicture })
+  // From the layer itself: a boolean operation's own change, such as its operation, counts too.
+  invalidateBooleanAncestors(graph, renderers, id)
   for (const renderer of renderers) {
     if (invalidation.geometryCache) renderer.invalidateVectorPath(id)
     if (invalidation.nodePicture)
       renderer.invalidateNodePicture(id, Object.keys(changes) as (keyof SceneNode)[])
     if (Object.keys(changes).some((key) => TILED_CHUNK_TOPOLOGY_KEYS.has(key as keyof SceneNode))) {
-      renderer.tiledScene.invalidateStructure()
+      renderer.tiledScene.invalidateStructure(id, graph.getNode(id)?.parentId ?? null)
     } else {
       renderer.tiledScene.invalidateNode(id, graph)
     }
@@ -130,11 +165,23 @@ export function createGraphEventSubscription(options: GraphEventOptions) {
     options.emitEditorEvent('node:previewUpdated', id, changes, origin)
   }
 
-  function onNodeStructureChanged(nodeId: string, origin?: NodeMutationOrigin) {
+  /** Tells the renderers a layer was added, removed, or moved under `parentId`. */
+  function invalidateStructure(nodeId: string, parentId?: string | null) {
+    const graph = options.getGraph()
+    const parent = parentId ?? graph.getNode(nodeId)?.parentId ?? null
+    invalidateBooleanAncestors(graph, options.getRenderers(), parent)
     for (const renderer of options.getRenderers()) {
       renderer.invalidateNodePicture(nodeId)
-      renderer.tiledScene.invalidateStructure()
+      renderer.tiledScene.invalidateStructure(nodeId, parent)
     }
+  }
+
+  function onNodeStructureChanged(
+    nodeId: string,
+    parentId?: string | null,
+    origin?: NodeMutationOrigin
+  ) {
+    invalidateStructure(nodeId, parentId)
     options.scheduleComponentSync(nodeId, origin)
     requestRenderFor(options.getGraph(), origin)
   }
@@ -162,27 +209,35 @@ export function createGraphEventSubscription(options: GraphEventOptions) {
       previewUpdated: onNodePreviewUpdated,
       created: (node, origin) => {
         options.emitEditorEvent('node:created', node, origin)
-        onNodeStructureChanged(node.id, origin)
+        onNodeStructureChanged(node.id, node.parentId, origin)
         flowChanged(node.parentId, origin)
       },
       // A layer that leaves a component, deleted or moved out, changes the component it left;
       // the parent it had finds that component when the sync runs.
       deleted: (id, parentId, origin) => {
         options.emitEditorEvent('node:deleted', id, parentId, origin)
-        onNodeStructureChanged(id, origin)
+        for (const renderer of options.getRenderers()) renderer.forgetNode(id)
+        onNodeStructureChanged(id, parentId, origin)
         flowChanged(parentId, origin)
         if (parentId) options.scheduleComponentSync(parentId, origin)
       },
       reparented: (nodeId, oldParentId, newParentId, origin) => {
         options.emitEditorEvent('node:reparented', nodeId, oldParentId, newParentId, origin)
-        onNodeStructureChanged(nodeId, origin)
+        // Both parents are told; the frame is asked for once.
+        invalidateStructure(nodeId, newParentId)
+        invalidateStructure(nodeId, oldParentId)
+        options.scheduleComponentSync(nodeId, origin)
+        requestRenderFor(options.getGraph(), origin)
         flowChanged(oldParentId, origin)
         flowChanged(newParentId, origin)
         if (oldParentId) options.scheduleComponentSync(oldParentId, origin)
       },
       reordered: (nodeId, parentId, index, previousParentId, origin) => {
         options.emitEditorEvent('node:reordered', nodeId, parentId, index, previousParentId, origin)
-        onNodeStructureChanged(nodeId, origin)
+        onNodeStructureChanged(nodeId, parentId, origin)
+        if (previousParentId && previousParentId !== parentId) {
+          onNodeStructureChanged(nodeId, previousParentId, origin)
+        }
         flowChanged(parentId, origin)
         flowChanged(previousParentId, origin)
         if (previousParentId && previousParentId !== parentId) {

@@ -1,5 +1,5 @@
 import type { FontFamilyLicenseDisplay } from '#core/text/font/license/display'
-import type { WebFontProviderId } from '#core/text/web-fonts'
+import type { WebFontProviderId } from '#core/text/web-font/resolver'
 
 export interface FontInfo {
   family: string
@@ -10,7 +10,8 @@ export interface FontInfo {
 
 export type LocalFontAccessState = 'unsupported' | 'prompt' | 'granted' | 'denied'
 export type FontFamilySource = 'local' | 'imported' | 'bundled' | 'fallback' | WebFontProviderId
-export type FontLoadedSource = FontFamilySource | 'cache' | 'registered'
+/** Where a loaded face came from; `stand-in` is an open font drawn in a missing family's place. */
+export type FontLoadedSource = FontFamilySource | 'cache' | 'registered' | 'stand-in'
 
 export interface FontFamilyOption {
   family: string

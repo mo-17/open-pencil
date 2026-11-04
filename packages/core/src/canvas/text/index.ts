@@ -2,8 +2,8 @@ import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { DEFAULT_FONT_FAMILY } from '#core/constants'
 import { shownCharacters, shownText } from '#core/text/case'
-import { fontManager } from '#core/text/fonts'
-import { requiredNodeFontFaces } from '#core/text/requirements'
+import { fontManager } from '#core/text/font/manager'
+import { requiredNodeFontFaces } from '#core/text/requirements/collect'
 import {
   fontCandidateCoverageText,
   fontCoverageDemand,
@@ -19,12 +19,12 @@ import { drawTextLayout } from './decorations'
 import { buildParagraph } from './layout/build'
 import { resolveParagraphLayoutWidth } from './paragraph'
 import { withPreparedText } from './preparation'
-import type { FontReadinessRenderer, TextRenderer } from './renderer'
+import { type FontReadinessRenderer, type TextRenderer } from './renderer'
 
 export { buildParagraph } from './layout/build'
 export type { TextLayout } from './layout'
 export type { ParagraphBuildOptions } from './paint'
-export { textFontFeatures, textFontVariations, textHeightBehaviorValue } from './paragraph'
+export { textFontFeatures, textFontVariations } from './paragraph'
 export { withTextParagraph } from './preparation'
 
 function demandFace(
@@ -44,7 +44,7 @@ function languageForCharacter(node: SceneNode, sourceIndex: number): string | nu
   const run = node.styleRuns.find(
     (item) => sourceIndex >= item.start && sourceIndex < item.start + item.length
   )
-  return run?.style.textLanguage ?? node.textLanguage
+  return run?.style.textLanguage !== undefined ? run.style.textLanguage : node.textLanguage
 }
 
 function transformedSourceOffsets(node: SceneNode): number[] {
@@ -58,6 +58,11 @@ function requiredFacesReadiness(r: FontReadinessRenderer, node: SceneNode): Node
   let exhausted = false
   for (const { family, style } of requiredNodeFontFaces(node)) {
     if (fontManager.isStyleLoaded(family, style)) continue
+    // A face a load found nowhere draws in another face of the family, or the substitute.
+    if (fontManager.isFaceMissing(family, style)) {
+      if (!fontManager.isLoaded(family)) exhausted = true
+      continue
+    }
     const demand = fontFaceDemand(family, style, node.text)
     const state = fontResolver.state(demand).state
     demandFace(r, node, family, style)
@@ -269,6 +274,19 @@ export function measureTextNode(
   maxWidth?: number
 ): { width: number; height: number } | null {
   if (!r.fontsLoaded || !r.fontProvider || !isNodeFontLoaded(r, node)) return null
+  return measureTextAsDrawn(r, node, maxWidth)
+}
+
+/**
+ * `node`'s size in the fonts the canvas draws it with now, ready or not: what a text being typed
+ * shows, which its edit draws from the same fonts.
+ */
+export function measureTextAsDrawn(
+  r: TextRenderer,
+  node: SceneNode,
+  maxWidth?: number
+): { width: number; height: number } | null {
+  if (!r.fontsLoaded || !r.fontProvider) return null
   if (node.type !== 'TEXT' || !node.text) return null
 
   const layoutWidth = resolveParagraphLayoutWidth(node, maxWidth)

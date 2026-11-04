@@ -15,17 +15,14 @@ export async function prepareInputFonts(page: Page) {
 
 export async function loadInputFonts(page: Page) {
   await page.evaluate(async () => {
-    const moduleURL = performance
-      .getEntriesByType('resource')
-      .map((entry) => entry.name)
-      .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+    const moduleURL = '/@id/@open-pencil/core/text'
     if (!moduleURL) throw new Error('Font manager module not observed')
     const { fontManager } = (await import(/* @vite-ignore */ moduleURL)) as {
       fontManager: FontManager
     }
     const response = await fetch('/tests/fixtures/fonts/NotoSansSC-Regular.ttf')
     if (!response.ok) throw new Error('Licensed local CJK fixture unavailable')
-    fontManager.markLoaded('Noto Sans SC', 'Regular', await response.arrayBuffer())
+    await fontManager.markLoaded('Noto Sans SC', 'Regular', await response.arrayBuffer())
     fontManager.setCJKFallbackFamily('Noto Sans SC')
   })
 }

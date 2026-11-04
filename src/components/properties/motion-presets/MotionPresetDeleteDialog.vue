@@ -34,18 +34,18 @@ const { panels } = useI18n()
       <AlertDialogTitle class="text-sm font-semibold text-surface">
         {{ panels.motionPresetDeleteDialogTitle }}
       </AlertDialogTitle>
-      <AlertDialogDescription class="mt-1 text-[11px] leading-4 text-muted">
+      <AlertDialogDescription class="mt-1 text-[0.6875rem] leading-4 text-muted">
         {{ panels.motionPresetDeleteDialogDescription({ name: presetName }) }}
       </AlertDialogDescription>
     </header>
     <AppDialogBody>
-      <p class="text-[11px] text-muted">{{ panels.motionPresetDeleteExistingNote }}</p>
+      <p class="text-[0.6875rem] text-muted">{{ panels.motionPresetDeleteExistingNote }}</p>
     </AppDialogBody>
     <AppDialogFooter>
       <AlertDialogCancel as-child>
         <button
           type="button"
-          class="rounded border border-border bg-input px-3 py-1.5 text-[11px] text-muted hover:bg-hover hover:text-surface"
+          class="rounded border border-border bg-input px-3 py-1.5 text-[0.6875rem] text-muted hover:bg-hover hover:text-surface"
           @click="emit('update:open', false)"
         >
           {{ panels.motionPresetCancel }}
@@ -54,7 +54,7 @@ const { panels } = useI18n()
       <AlertDialogAction as-child>
         <button
           type="button"
-          class="rounded bg-error-fill px-3 py-1.5 text-[11px] font-medium text-white hover:bg-error/90"
+          class="rounded bg-error-fill px-3 py-1.5 text-[0.6875rem] font-medium text-white hover:bg-error/90"
           data-test-id="motion-preset-delete-confirm"
           @click="emit('confirm')"
         >

@@ -1,8 +1,9 @@
 import * as v from 'valibot'
 
-import type { SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import type { FigmaAPI } from '#core/figma-api'
+import { prepareSlotMove } from '#core/figma-api/slots'
 import { defineTool, nodeSummary, requireNodes, type ToolCtx } from '#core/tools/schema'
 
 interface ReparentSnapshot {
@@ -183,13 +184,54 @@ function restoreReparentPlan(graph: SceneGraph, plan: ReparentPlan): void {
   }
 }
 
+type SlotClaimState = Pick<
+  SceneNode,
+  'componentId' | 'instanceOverrides' | 'componentPropertyAssignments' | 'source'
+>
+
+function prepareReparentSlots(graph: SceneGraph, plan: ReparentPlan): Map<string, SlotClaimState> {
+  const before = new Map<string, SlotClaimState>()
+  const stop = graph.observeNodeChanges({
+    created() {
+      /* Newly created nodes are captured by the resulting subtree snapshot. */
+    },
+    before(node) {
+      if (!before.has(node.id))
+        before.set(
+          node.id,
+          structuredClone({
+            componentId: node.componentId,
+            instanceOverrides: node.instanceOverrides,
+            componentPropertyAssignments: node.componentPropertyAssignments,
+            source: node.source
+          })
+        )
+    }
+  })
+  try {
+    for (const id of plan.nodeIds) prepareSlotMove(graph, plan.parentId, id, 'appendChild')
+  } finally {
+    stop()
+  }
+  return before
+}
+
 function executeReparentNodes(figma: FigmaAPI, args: ReparentNodesArgs, ctx?: ToolCtx) {
   const versionFailure = sceneVersionFailure(ctx, args.expected_scene_version)
   if (versionFailure) return versionFailure
   const plan = prepareReparentPlan(figma, args)
   if ('ok' in plan) return plan
-  const apply = (): void => applyReparentPlan(figma.graph, plan)
-  const restore = (): void => restoreReparentPlan(figma.graph, plan)
+  const slotClaims = prepareReparentSlots(figma.graph, plan)
+  const apply = (): void => {
+    for (const id of plan.nodeIds) prepareSlotMove(figma.graph, plan.parentId, id, 'appendChild')
+    applyReparentPlan(figma.graph, plan)
+  }
+  const restore = (): void => {
+    restoreReparentPlan(figma.graph, plan)
+    figma.graph.preserveSourceMetadataDuring(() => {
+      for (const [id, fields] of slotClaims) figma.graph.updateNode(id, structuredClone(fields))
+    })
+  }
   apply()
   ctx?.editor?.undo.push({ label: 'AI: reparent_nodes', forward: apply, inverse: restore })
   return {

@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines), eslint(complexity) -- The fixed read-only statement, state facts, and process-local provenance form one audit boundary. */
+/* oxlint-disable max-lines, complexity -- The fixed read-only statement, state facts, and process-local provenance form one audit boundary. */
 
 import { digestCanonicalManifest, encodeBase64URL } from '@open-pencil/scene-graph/signed-manifest'
 

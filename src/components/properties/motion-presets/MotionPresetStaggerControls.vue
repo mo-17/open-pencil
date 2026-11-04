@@ -50,7 +50,7 @@ const rhythmOptions = computed<Array<{ value: MotionPresetStaggerRhythm; label: 
 
 <template>
   <fieldset v-if="selectionCount > 1" class="mt-2 border-t border-border pt-2">
-    <label class="flex items-center gap-2 text-[11px] text-surface">
+    <label class="flex items-center gap-2 text-[0.6875rem] text-surface">
       <input
         type="checkbox"
         :checked="enabled"

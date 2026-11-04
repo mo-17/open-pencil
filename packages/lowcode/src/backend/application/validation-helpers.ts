@@ -96,7 +96,7 @@ export function literal(
     })
     return undefined
   }
-  return value as BackendLiteral
+  return value
 }
 
 export function parseAuthPrincipalIntentV2(

@@ -77,7 +77,14 @@ function rendererWithFont() {
   const dispose = mock(() => undefined)
   const renderer = createMockRenderer({
     zoom: 1,
-    labelFont: labelFont as never,
+    chromeFonts: {
+      text: null,
+      label: labelFont as never,
+      size: null,
+      value: null,
+      sectionTitle: null,
+      componentLabel: null
+    },
     fontProvider: asDouble<TypefaceFontProvider>({}),
     fontsLoaded: true,
     nodeFontReadiness: () => 'ready',
@@ -129,7 +136,17 @@ describe('carousel module canvas preview', () => {
     const fontlessCanvas = { ...createMockCanvas(), drawText: canvasMock('drawText') }
     expect(
       renderCarouselModulePreview(
-        createMockRenderer({ zoom: 1, labelFont: null }),
+        createMockRenderer({
+          zoom: 1,
+          chromeFonts: {
+            text: null,
+            label: null,
+            size: null,
+            value: null,
+            sectionTitle: null,
+            componentLabel: null
+          }
+        }),
         asCanvas(fontlessCanvas),
         carouselFrame()
       )

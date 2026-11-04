@@ -95,7 +95,7 @@ function jsonValue(): string {
 </script>
 
 <template>
-  <label v-if="!isInlineBooleanField" class="text-[10px] text-muted">{{ label }}</label>
+  <label v-if="!isInlineBooleanField" class="text-[0.625rem] text-muted">{{ label }}</label>
   <template v-if="field.kind === 'number'">
     <NumberField
       :model-value="numberValue()"
@@ -109,13 +109,13 @@ function jsonValue(): string {
       :data-module-path="field.path.map(String).join('.')"
       @commit="emit('commit', $event)"
     />
-    <p v-if="field.min !== undefined || field.max !== undefined" class="text-[10px] text-muted">
+    <p v-if="field.min !== undefined || field.max !== undefined" class="text-[0.625rem] text-muted">
       {{ field.min ?? '−∞' }}–{{ field.max ?? '∞' }}
     </p>
     <p
       v-if="uploadSingleFileMode"
       data-test-id="upload-single-file-max-hint"
-      class="text-[10px] leading-relaxed text-muted"
+      class="text-[0.625rem] leading-relaxed text-muted"
     >
       {{ panels.lowcodeUploadSingleFileMaxHint }}
     </p>
@@ -173,7 +173,7 @@ function jsonValue(): string {
     :data-module-path="field.path.map(String).join('.')"
     rows="4"
     spellcheck="false"
-    class="w-full resize-y rounded border border-border bg-input px-2 py-1 font-mono text-[10px] leading-relaxed text-surface outline-none focus:border-accent"
+    class="w-full resize-y rounded border border-border bg-input px-2 py-1 font-mono text-[0.625rem] leading-relaxed text-surface outline-none focus:border-accent"
     @change="emit('commitJson', ($event.target as HTMLTextAreaElement).value)"
   />
 
@@ -200,7 +200,11 @@ function jsonValue(): string {
     @change="emit('commit', ($event.target as HTMLInputElement).value)"
   />
 
-  <p v-if="isDataGridCsvTools" :id="csvToolsHintId" class="text-[10px] leading-relaxed text-muted">
+  <p
+    v-if="isDataGridCsvTools"
+    :id="csvToolsHintId"
+    class="text-[0.625rem] leading-relaxed text-muted"
+  >
     {{ panels.lowcodeModuleDataGridCsvToolsHint }}
   </p>
 </template>

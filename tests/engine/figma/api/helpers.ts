@@ -3,6 +3,8 @@ import type { Fill, Stroke } from '@open-pencil/scene-graph'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
+import { asDouble } from '#tests/helpers/doubles'
+
 export function createAPI(): FigmaAPI {
   return new FigmaAPI(new SceneGraph())
 }
@@ -27,7 +29,8 @@ export function asComponentNode(node: FigmaNodeProxy): FigmaNodeProxy & Componen
 export function asPageNode(
   page: FigmaNodeProxy & { selection: FigmaNodeProxy[] }
 ): FigmaNodeProxy & PageNode {
-  return page as FigmaNodeProxy & PageNode
+  if (page.type !== 'PAGE') throw new TypeError('Expected a page proxy')
+  return asDouble<FigmaNodeProxy & PageNode>(page)
 }
 
 /**

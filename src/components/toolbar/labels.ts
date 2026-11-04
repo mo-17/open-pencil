@@ -36,7 +36,8 @@ export function useToolLabels() {
     TEXTAREA: tools.value.textarea,
     DATEPICKER: tools.value.datepicker,
     SWITCH: tools.value.switch,
-    MAP: tools.value.map
+    MAP: tools.value.map,
+    EYEDROPPER: tools.value.eyedropper
   }))
 }
 

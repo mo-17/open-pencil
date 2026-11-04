@@ -229,14 +229,14 @@ onBeforeUnmount(() => {
 <template>
   <section v-if="connectors.length" class="mt-2 space-y-2" data-test-id="plugin-connector-controls">
     <div>
-      <h5 class="text-[10px] font-semibold text-surface">{{ copy.title }}</h5>
-      <p class="text-[9px] text-muted">{{ copy.description }}</p>
+      <h5 class="text-[0.625rem] font-semibold text-surface">{{ copy.title }}</h5>
+      <p class="text-[0.5625rem] text-muted">{{ copy.description }}</p>
     </div>
 
     <article
       v-for="connector in connectors"
       :key="connector.connectorId"
-      class="rounded border border-border/70 bg-panel p-2 text-[9px] text-muted"
+      class="rounded border border-border/70 bg-panel p-2 text-[0.5625rem] text-muted"
       v-test-id="`plugin-connector-${connector.connectorId}`"
     >
       <div class="flex items-start gap-2">
@@ -352,7 +352,7 @@ onBeforeUnmount(() => {
               autocapitalize="off"
               spellcheck="false"
               :placeholder="copy.credentialPlaceholder"
-              class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 text-[10px] text-surface outline-none focus:border-accent"
+              class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 text-[0.625rem] text-surface outline-none focus:border-accent"
             />
             <button
               type="submit"

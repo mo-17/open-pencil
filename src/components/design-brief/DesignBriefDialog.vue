@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tv } from 'tailwind-variants'
 import { computed, useId } from 'vue'
 
 import { useCodeMessages, useCommonMessages } from '@open-pencil/vue'
@@ -14,7 +15,8 @@ import AppDialogRoot from '@/components/ui/dialog/AppDialogRoot.vue'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppTextarea from '@/components/ui/input/AppTextarea.vue'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
-import { designBrief } from '@/theme/design/brief'
+import { designBrief as designBriefSlots } from '@/theme/design/brief'
+const designBrief = tv(designBriefSlots)
 
 const open = defineModel<boolean>('open', { default: false })
 const code = useCodeMessages()

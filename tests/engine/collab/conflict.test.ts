@@ -2,8 +2,25 @@ import { describe, expect, test } from 'bun:test'
 
 import * as Y from 'yjs'
 
-import { docStateApplyLosesLocal } from '@/app/collab/conflict'
-import { createYjsGraphSync, registerYjsObservers } from '@/app/collab/yjs-sync'
+import { createYjsGraphSync, registerYjsObservers } from '@open-pencil/collab'
+import type { CollabEditor } from '@open-pencil/collab'
+import { docStateApplyLosesLocal } from '@open-pencil/collab/conflict'
+
+function collabEditor(store: {
+  graph: CollabEditor['graph']
+  requestRender(): void
+}): CollabEditor {
+  return {
+    get graph() {
+      return store.graph
+    },
+    requestRender: () => store.requestRender(),
+    isReadOnly: () => false,
+    onEditorEvent: () => () => undefined,
+    refreshVariables: () => undefined,
+    refreshDocumentSettings: () => undefined
+  }
+}
 import type { EditorStore } from '@/app/editor/active-store'
 
 import { asDouble } from '#tests/helpers/doubles'
@@ -105,14 +122,14 @@ describe('conflict reporting through the apply path (Phase 3 §4.5)', () => {
 
     const conflictsB: string[] = []
     const syncA = createYjsGraphSync({
-      getStore: () => asDouble<EditorStore>(storeA),
+      getEditor: () => collabEditor(asDouble<EditorStore>(storeA)),
       getYdoc: () => docA,
       getYnodes: () => ynodesA,
       getYimages: () => null,
       setSuppressYjsEvents: noop
     })
     const syncB = createYjsGraphSync({
-      getStore: () => asDouble<EditorStore>(storeB),
+      getEditor: () => collabEditor(asDouble<EditorStore>(storeB)),
       getYdoc: () => docB,
       getYnodes: () => ynodesB,
       getYimages: () => null,
@@ -120,7 +137,7 @@ describe('conflict reporting through the apply path (Phase 3 §4.5)', () => {
       getConflictHandler: () => (kind: string) => conflictsB.push(kind)
     })
     registerYjsObservers({
-      store: asDouble<EditorStore>(storeB),
+      editor: collabEditor(asDouble<EditorStore>(storeB)),
       ynodes: ynodesB,
       yimages: docB.getMap('images'),
       getSuppressYjsEvents: () => false,

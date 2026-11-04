@@ -105,7 +105,7 @@ for (const renderer of ['retained', 'tiled'] as const)
       })
       expect(invalidImage.equals(docImage)).toBe(false)
       await page.evaluate(async () => {
-        const { readModuleInstance } = await import('/packages/scene-graph/src/module.ts')
+        const { readModuleInstance } = await import('/@id/@open-pencil/scene-graph/module')
 
         if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 

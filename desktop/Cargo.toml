@@ -1,6 +1,6 @@
 [package]
 name = "open_pencil"
-version = "0.16.0"
+version = "0.17.0-beta.2"
 description = "OpenPencil desktop app"
 authors = ["Danila Poyarkov"]
 edition = "2021"
@@ -26,6 +26,9 @@ serde_json = "1"
 sha2 = "0.10"
 tauri-build = { version = "2", features = [] }
 
+[target.'cfg(target_os = "macos")'.build-dependencies]
+swift-rs = { version = "=1.0.9", features = ["build"] }
+
 [dependencies]
 base64 = "0.22"
 tauri = { version = "2", features = ["devtools"] }
@@ -37,11 +40,14 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"
 tauri-plugin-dialog = "2.6.0"
 tauri-plugin-fs = { version = "2.4.5", features = ["watch"] }
 tauri-plugin-shell = { version = "=2.3.5", path = "vendor/tauri-plugin-shell" }
+tauri-plugin-notification = "2.8.0"
 zstd = "0.13"
 zip = { version = "2", default-features = false }
 which = "7.0.3"
 semver = "1"
 fontique = "0.11"
+# The same read-fonts fontique uses, to read each face's style names and named instances.
+read-fonts = "0.41"
 fix-path-env = { git = "https://github.com/tauri-apps/fix-path-env-rs", branch = "dev" }
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
@@ -64,8 +70,13 @@ libc = "0.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework = "3"
+swift-rs = "=1.0.9"
 objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFArray", "CFBase", "CFDictionary", "CFSet", "CFString", "CFURL"] }
 objc2-core-text = { version = "0.3.2", default-features = false, features = ["std", "CTFontDescriptor"] }
+
+# Tauri's own copy, to read the WebKitGTK version before the webview starts (`explicit_sync`).
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk-sys = "2"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
@@ -74,4 +85,5 @@ tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO"] }
 
 [dev-dependencies]
+write-fonts = "=0.50.0"
 regex = "1"

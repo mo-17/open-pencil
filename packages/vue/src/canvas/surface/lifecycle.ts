@@ -85,31 +85,32 @@ export function createCanvasSurfaceManager({
     ((ck, surface, gl) => {
       return new SkiaRenderer(ck, surface, gl)
     })
-  let sceneBackingRenderTimer: ReturnType<typeof setTimeout> | null = null
   let surfaceRecoveryTimer: ReturnType<typeof setTimeout> | null = null
   let surfaceRecoveryAttempts = 0
   let performanceMode = normalizeCanvasPerformanceMode(initialPerformanceMode)
 
-  // The scene of an editing canvas shows an empty sticky note's placeholder in the interface
-  // language, and draws it again when the language changes.
+  // The scene of an editing canvas shows an empty sticky note's placeholder, and every layer an
+  // empty connector label's while it is typed into, as the overlays draw the text being edited,
+  // in the interface language, and draws them again when the language changes.
   const showsStickyPlaceholder = options?.layer !== 'overlays'
   let stickyPlaceholder: string = editorMessages.get().stickyPlaceholder
-  const stopStickyPlaceholder = editorMessages.subscribe((messages) => {
-    if (messages.stickyPlaceholder === stickyPlaceholder) return
-    stickyPlaceholder = messages.stickyPlaceholder
-    if (!state.renderer || !showsStickyPlaceholder) return
-    state.renderer.stickyPlaceholder = stickyPlaceholder
+  let connectorLabelPlaceholder: string = editorMessages.get().connectorLabelPlaceholder
+  const stopPlaceholders = editorMessages.subscribe((messages) => {
+    if (
+      messages.stickyPlaceholder === stickyPlaceholder &&
+      messages.connectorLabelPlaceholder === connectorLabelPlaceholder
+    ) {
+      return
+    }
+    ;({ stickyPlaceholder, connectorLabelPlaceholder } = messages)
+    if (!state.renderer) return
+    showPlaceholders(state.renderer)
     editor.requestRender()
   })
 
-  function showStickyPlaceholder(renderer: SkiaRenderer) {
+  function showPlaceholders(renderer: SkiaRenderer) {
+    renderer.connectorLabelPlaceholder = connectorLabelPlaceholder
     if (showsStickyPlaceholder) renderer.stickyPlaceholder = stickyPlaceholder
-  }
-
-  function clearSceneBackingRenderTimer() {
-    if (sceneBackingRenderTimer === null) return
-    clearTimeout(sceneBackingRenderTimer)
-    sceneBackingRenderTimer = null
   }
 
   function clearSurfaceRecoveryTimer() {
@@ -176,12 +177,11 @@ export function createCanvasSurfaceManager({
   ): SkiaRenderer | null {
     try {
       const renderer = createRenderer(ck, surface, canvas.getContext('webgl2') ?? null)
-      renderer.onImagePreviewReady = () => renderLoop.markDirty()
-      renderer.imagePreviews.setDecoder(createImagePreviewDecoder())
+      renderer.images.onPreviewReady = () => renderLoop.markDirty()
+      renderer.images.previews.setDecoder(createImagePreviewDecoder())
       renderer.presentationColorSpace = state.presentation ?? 'srgb'
       renderer.setPerformanceMode(performanceMode)
       renderer.tracksSceneSettlement = options?.layer !== 'overlays'
-      renderer.tiledSceneEnabled = options?.sceneRenderer === 'tiled'
       return renderer
     } catch (error) {
       surface.delete()
@@ -240,6 +240,7 @@ export function createCanvasSurfaceManager({
     })
   }
 
+  /** Releases the Skia context and the WebGL context CanvasKit registered for this canvas. */
   function releaseGLContext() {
     state.glContext?.delete()
     state.glContext = null
@@ -266,7 +267,7 @@ export function createCanvasSurfaceManager({
       return false
     }
 
-    showStickyPlaceholder(renderer)
+    showPlaceholders(renderer)
     // Ownership is moved only after the replacement renderer is fully constructed and registered.
     // Present the handoff before destroying the old renderer, so even repeated first-frame
     // failures retain a visible scene rather than clearing the canvas.
@@ -309,24 +310,35 @@ export function createCanvasSurfaceManager({
     }, delay)
   }
 
-  function acknowledgePresentation(renderer: SkiaRenderer, renderState: Editor['state']): void {
-    // A retained build may have flushed only the page-color placeholder. Keep preparing the
-    // page until the complete backing is installed; the pending-build timer keeps working.
-    // A null build also allows the live-render fallback when backing allocation is unavailable.
+  /**
+   * Reports the frame as shown once the whole visible scene is on it. A scene frame with tiles
+   * still to draw is not: a loader waiting on it would give way to a canvas that then fills in.
+   * Only a canvas drawing the editor's own state reports, since the versions are the editor's:
+   * a split pane showing another view, perhaps another page, says nothing about this one.
+   */
+  function reportPresented(renderer: SkiaRenderer) {
+    const layer = options?.layer ?? 'full'
+    if (layer === 'overlays') return
+    if (layer === 'scene' && !renderer.tiledSceneCovered) {
+      if (canvasRef.value) canvasRef.value.dataset.renderPending = '1'
+      return
+    }
+    const renderedState = options?.getRenderState?.() ?? editor.state
     const canvas = canvasRef.value
-    if (options?.layer === 'scene' && canvas) {
-      canvas.dataset.renderPending = renderer.sceneBackingBuild === null ? '0' : '1'
+    if (canvas) {
+      canvas.dataset.renderPending = '0'
+      canvas.dataset.renderVersion = String(renderedState.renderVersion)
+      canvas.dataset.sceneVersion = String(renderedState.sceneVersion)
     }
-    if (options?.layer !== 'scene' || renderer.sceneBackingBuild === null) {
-      if (canvas) {
-        canvas.dataset.renderVersion = String(renderState.renderVersion)
-        canvas.dataset.sceneVersion = String(renderState.sceneVersion)
-      }
-      options?.onPresented?.({
-        renderVersion: renderState.renderVersion,
-        sceneVersion: renderState.sceneVersion
-      })
-    }
+    options?.onPresented?.({
+      renderVersion: renderedState.renderVersion,
+      sceneVersion: renderedState.sceneVersion
+    })
+    if (renderedState !== editor.state) return
+    editor.reportPresented({
+      renderVersion: renderedState.renderVersion,
+      sceneVersion: renderedState.sceneVersion
+    })
   }
 
   /** UI floating over the canvas this frame, which edge-pinned overlays avoid. */
@@ -334,14 +346,9 @@ export function createCanvasSurfaceManager({
     return options?.getOverlayObstacles?.() ?? []
   }
 
-  function scheduleSceneBackingRender(renderer: SkiaRenderer) {
-    if (options?.layer === 'scene' && renderer.tiledScenePending) {
-      renderLoop.markDirty()
-    }
-    if (options?.layer === 'scene' && renderer.sceneBackingNeedsCrispRender) {
-      const delay = Math.max(0, renderer.sceneBackingPreviewUntil - performance.now())
-      sceneBackingRenderTimer = setTimeout(() => renderLoop.markDirty(), delay)
-    }
+  /** Tiles still to render, visible or in the background: the next frame continues them. */
+  function tileWorkPending(renderer: SkiaRenderer): boolean {
+    return renderer.tiledScenePending || renderer.tiledSceneBackgroundPending
   }
 
   function renderNow(): boolean {
@@ -373,12 +380,11 @@ export function createCanvasSurfaceManager({
       )
       renderLoop.markRendered()
       options?.onFrame?.({ panX: renderState.panX, panY: renderState.panY, zoom: renderState.zoom })
-      acknowledgePresentation(renderer, renderState)
-      clearSceneBackingRenderTimer()
+      reportPresented(renderer)
       clearSurfaceRecoveryTimer()
       surfaceRecoveryAttempts = 0
       delete canvas.dataset.surfaceError
-      scheduleSceneBackingRender(renderer)
+      if (options?.layer === 'scene' && tileWorkPending(renderer)) renderLoop.markDirty()
       return true
     } catch (error) {
       console.error('CanvasKit render failed; restoring the last completed frame', error)
@@ -403,7 +409,6 @@ export function createCanvasSurfaceManager({
     const normalized = normalizeCanvasPerformanceMode(mode)
     if (normalized === performanceMode) return
     performanceMode = normalized
-    clearSceneBackingRenderTimer()
     state.renderer?.setPerformanceMode(normalized)
     renderLoop.setPerformanceMode(normalized)
   }
@@ -416,21 +421,27 @@ export function createCanvasSurfaceManager({
 
     sizeCanvas(canvas, editor, options?.onViewportResize)
 
+    const previousContext = state.glContext
+    const previousHandle = state.glHandle
     const surface = makeReplacementSurface(ck, canvas, state.renderer)
     if (!surface) {
       console.warn('Falling back to full surface recreation after resize')
       if (!createSurface(canvas, { reloadFonts: true })) scheduleSurfaceRecovery()
       return
     }
-    state.renderer.presentationColorSpace = state.presentation ?? 'srgb'
-    state.renderer.replaceSurface(surface)
+    const presentation = state.presentation ?? 'srgb'
+    const sameContext =
+      previousContext === state.glContext &&
+      previousHandle === state.glHandle &&
+      state.renderer.presentationColorSpace === presentation
+    state.renderer.presentationColorSpace = presentation
+    state.renderer.replaceSurface(surface, { sameContext })
     renderNow()
   }
 
   function handleContextLost(event: Event) {
     event.preventDefault()
     state.contextLost = true
-    clearSceneBackingRenderTimer()
     clearSurfaceRecoveryTimer()
     renderLoop.suspend()
     const canvas = canvasRef.value
@@ -472,10 +483,9 @@ export function createCanvasSurfaceManager({
   )
 
   function destroy() {
-    stopStickyPlaceholder()
+    stopPlaceholders()
     stopPresentationRefresh()
     stopColorSpaceRefresh()
-    clearSceneBackingRenderTimer()
     clearSurfaceRecoveryTimer()
     renderLoop.pause()
     if (state.renderer) editor.removeCanvasRenderer(state.renderer)
@@ -503,7 +513,8 @@ export function useCanvasSurfaceLifecycle({
   setCanvasKit,
   getCanvasKitValue,
   lifecycle,
-  onReady
+  onReady,
+  onFailed
 }: {
   canvasRef: Ref<HTMLCanvasElement | null>
   surface: ReturnType<typeof createCanvasSurfaceManager>
@@ -511,6 +522,7 @@ export function useCanvasSurfaceLifecycle({
   getCanvasKitValue: () => CanvasKit | null
   lifecycle: { destroyed: boolean }
   onReady?: () => void
+  onFailed?: (error: unknown) => void
 }) {
   useCanvasKitLoader({
     canvasRef,
@@ -519,7 +531,8 @@ export function useCanvasSurfaceLifecycle({
     createSurface: surface.createSurface,
     loadFonts: () => surface.getRenderer()?.loadFonts(surface.renderNow),
     renderNow: surface.renderNow,
-    onReady
+    onReady,
+    onFailed
   })
 
   const { cancelResize } = useCanvasResizeObserver({

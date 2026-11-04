@@ -182,5 +182,5 @@ function emitHandlerStatements(
 }
 
 export function taroStateSetter(name: string): string {
-  return `set${name[0]?.toUpperCase() ?? ''}${name.slice(1)}`
+  return `set${name.charAt(0).toUpperCase()}${name.slice(1)}`
 }

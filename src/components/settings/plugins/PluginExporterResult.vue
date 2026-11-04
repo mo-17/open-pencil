@@ -77,7 +77,7 @@ const result = computed(() => exportResult(data))
     class="rounded border border-border bg-panel-field px-2.5 py-2"
     data-test-id="plugin-export-result"
   >
-    <p class="break-all text-[10px] font-medium text-surface">
+    <p class="break-all text-[0.625rem] font-medium text-surface">
       {{
         dialogs.pluginExportResultSummary({
           fileName: result.fileName,
@@ -86,14 +86,14 @@ const result = computed(() => exportResult(data))
       }}
     </p>
     <div v-if="result.warningCount > 0" class="mt-2" data-test-id="plugin-export-warnings">
-      <p class="text-[9px] font-medium text-warning">
+      <p class="text-[0.5625rem] font-medium text-warning">
         {{ dialogs.pluginExportWarnings({ count: result.warningCount }) }}
       </p>
       <ul class="mt-1 flex flex-col gap-1">
         <li
           v-for="(warning, index) in result.warnings"
           :key="`${warning.code}:${warning.nodeId ?? ''}:${index}`"
-          class="rounded border border-warning/25 bg-warning/5 px-2 py-1 text-[9px] text-surface"
+          class="rounded border border-warning/25 bg-warning/5 px-2 py-1 text-[0.5625rem] text-surface"
         >
           <span class="font-mono font-medium text-warning">{{ warning.code }}</span>
           <span v-if="warning.nodeId" class="ml-1 break-all font-mono text-muted">
@@ -102,7 +102,7 @@ const result = computed(() => exportResult(data))
           <p class="mt-0.5 break-words text-muted">{{ warning.message }}</p>
         </li>
       </ul>
-      <p v-if="result.warningsTruncated" class="mt-1 text-[9px] text-muted">
+      <p v-if="result.warningsTruncated" class="mt-1 text-[0.5625rem] text-muted">
         {{ dialogs.pluginExportWarningsTruncated }}
       </p>
     </div>

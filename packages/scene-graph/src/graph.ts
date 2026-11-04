@@ -1,4 +1,4 @@
-import { omitBy } from 'es-toolkit/object'
+import { omitBy, pick } from 'es-toolkit/object'
 import { isUndefined } from 'es-toolkit/predicate'
 
 /* eslint-disable max-lines -- SceneGraph is the facade over the domain modules */
@@ -26,6 +26,7 @@ import {
   remapPendingInstanceOverrideReferences
 } from './copy'
 import { bindNodeEvents } from './events'
+import { TRANSFORM_FIELDS } from './fields/geometry'
 import { LAYOUT_AFFECTING_KEYS } from './fields/layout'
 import { withGeneratedFrameSize } from './generated'
 import * as HitTest from './hit-test'
@@ -36,11 +37,12 @@ import Matrix from './matrix'
 import { CONTAINER_TYPES, createDefaultNode } from './node-defaults'
 import { type NodePreviewObserver, updateNodePreview } from './preview'
 import type { Color, Rect, Vector } from './primitives'
-import { styleDetachmentChanges } from './shared-styles'
 import { markSourceFieldsEdited } from './source-metadata'
-import { invalidateTextCaches } from './text/picture'
+import { textCacheInvalidationChanges } from './text/picture'
+import { remapCopiedReferences } from './transfer/copied'
 import type {
   DocumentColorSpace,
+  DocumentKind,
   EnabledLibraryBinding,
   NodeChangeObserver,
   NodeMutationOrigin,
@@ -107,6 +109,7 @@ export class SceneGraph {
   /** Opaque Kiwi Message.objectAnimations payload retained for .fig roundtrip fidelity. */
   figMessageObjectAnimations: unknown = null
   documentColorSpace: DocumentColorSpace = 'srgb'
+  documentKind: DocumentKind = 'design'
   enabledLibraries = new Map<string, EnabledLibraryBinding>()
   readonly emitter = new BufferedSceneEmitter((publish) => {
     const origin = this.nodeMutationOrigin
@@ -655,7 +658,8 @@ export class SceneGraph {
 
   /**
    * Runs `fn` as layout. Its updates are published once the outermost layout ends, still as
-   * layout, and without values a pass changed and a later pass put back (`LayoutWrites`).
+   * layout, and without values a pass changed and a later pass put back (`LayoutWrites`). Outside
+   * derived layout, the positions and sizes it publishes count as edited, so formats save them.
    */
   withLayoutMutations(fn: () => void): void {
     const outermost = this.scopeDepths.layout === 0
@@ -676,9 +680,13 @@ export class SceneGraph {
     const writes = this.layoutWrites
     this.layoutWrites = null
     if (!writes) return
-    for (const [id, changes] of writes.updates((nodeId) => this.nodes.get(nodeId))) {
-      this.emitNodeUpdated(id, changes)
+    for (const [node, changes, edited] of writes.updates((nodeId) => this.nodes.get(nodeId))) {
+      markSourceFieldsEdited(node, edited)
+      this.emitNodeUpdated(node.id, changes)
     }
+  }
+  get isApplyingPreview(): boolean {
+    return this.scopeDepths.preview > 0
   }
   get isApplyingLayout(): boolean {
     return this.scopeDepths.layout > 0
@@ -702,6 +710,10 @@ export class SceneGraph {
     }
   }
 
+  /**
+   * Writes fields as given. Edits detach the shared styles whose fields they change before
+   * they get here (`styleDetachmentChanges`); resolving bindings or loading a file does not.
+   */
   updateNode(id: string, changes: Partial<SceneNode>): void {
     if (this.scopeDepths.preview > 0) {
       this.updateNodePreview(id, changes)
@@ -711,10 +723,7 @@ export class SceneGraph {
     const node = this.nodes.get(id)
     if (!node) return
     const defined = omitBy(changes, isUndefined)
-    const detached = this.isApplyingImportedState
-      ? defined
-      : omitBy(styleDetachmentChanges(node, defined), isUndefined)
-    this.applyNodeChanges(node, this.sizedChanges(node, detached))
+    this.applyNodeChanges(node, this.sizedChanges(node, defined))
   }
 
   /** A size set from outside layout, with what it also sets on a generated frame. */
@@ -771,9 +780,14 @@ export class SceneGraph {
     const affectsLayout = Object.keys(changes).some((k) => LAYOUT_AFFECTING_KEYS.has(k))
     if (affectsLayout) this.absPosCache.clear()
     this.updateInstanceIndex(node, changes)
-    if (node.type === 'TEXT') invalidateTextCaches(node, changes)
-    if (this.scopeDepths.sourceMetadata === 0 && !this.isApplyingLayout) {
-      markSourceFieldsEdited(node, Object.keys(changes))
+    this.markEdited(node, Object.keys(changes))
+    // Cache resets that change the node travel with the change, under the caller's own values,
+    // so a layout put-back cannot drop their event.
+    if (node.type === 'TEXT') {
+      const resets = omitBy(textCacheInvalidationChanges(node, changes), (value, key) =>
+        Object.is(node[key], value)
+      )
+      changes = { ...resets, ...changes }
     }
     if (changes.vectorNetwork) {
       changes = {
@@ -781,10 +795,15 @@ export class SceneGraph {
         vectorNetwork: normalizeVectorNetwork(changes.vectorNetwork)
       }
     }
-    this.layoutWrites?.record(node, changes)
+    this.layoutWrites?.record(
+      node,
+      changes,
+      this.scopeDepths.sourceMetadata === 0 && !this.isApplyingDerivedLayout
+    )
     Object.assign(node, changes)
     if (changes.fills) removeStaleBindings(node, 'fills', changes)
     if (changes.strokes) removeStaleBindings(node, 'strokes', changes)
+    if (changes.effects) removeStaleBindings(node, 'effects', changes)
     for (const key of absent) Reflect.deleteProperty(node, key)
     this.publishNodeUpdate(id, changes)
   }
@@ -802,6 +821,13 @@ export class SceneGraph {
     const node = this.nodes.get(id)
     if (!node || keys.length === 0) return
     this.applyNodeChanges(node, {}, keys)
+  }
+
+  /** Marks fields an edit changed, unless metadata is being restored or layout is writing them. */
+  private markEdited(node: SceneNode, keys: string[]): void {
+    if (this.scopeDepths.sourceMetadata === 0 && !this.isApplyingLayout) {
+      markSourceFieldsEdited(node, keys)
+    }
   }
 
   /** Publishes an update now, or leaves it to the running layout, which publishes once it ends. */
@@ -835,6 +861,7 @@ export class SceneGraph {
     node.parentId = newParentId
     newParent.childIds.push(nodeId)
 
+    const before = pick(node, TRANSFORM_FIELDS)
     if (isTranslationOnly(oldParentWorld) && isTranslationOnly(newParentWorld)) {
       node.x += oldParentWorld[2] - newParentWorld[2]
       node.y += oldParentWorld[5] - newParentWorld[5]
@@ -843,6 +870,11 @@ export class SceneGraph {
       const local = localTransformFromWorld(node, world, newParentWorld)
       if (local) Object.assign(node, local)
     }
+    // The node keeps its place on the canvas by new coordinates, which a save must write.
+    this.markEdited(
+      node,
+      TRANSFORM_FIELDS.filter((key) => node[key] !== before[key])
+    )
 
     this.emitNodeEvent((origin) =>
       this.emitter.emit('node:reparented', nodeId, oldParentId, newParentId, origin)
@@ -923,18 +955,20 @@ export class SceneGraph {
     py: number,
     scopeId: string,
     selectedIds: ReadonlySet<string>,
-    pad = 0,
+    padOrOptions: number | HitTest.SelectableHitOptions = 0,
     options?: HitTest.HitTestOptions
   ): SceneNode | null {
-    return HitTest.hitTestSelectable(this, px, py, scopeId, selectedIds, pad, options)
+    const hitOptions =
+      typeof padOrOptions === 'number' ? { ...options, pad: padOrOptions } : padOrOptions
+    return HitTest.hitTestSelectable(this, px, py, scopeId, selectedIds, hitOptions)
   }
 
   hitTestOpenContainer(px: number, py: number, scopeId: string): SceneNode | null {
     return HitTest.hitTestOpenContainer(this, px, py, scopeId)
   }
 
-  isOpenContainer(nodeId: string): boolean {
-    return HitTest.isOpenContainer(this, nodeId)
+  isOpenContainer(nodeId: string, framesOpen = true): boolean {
+    return HitTest.isOpenContainer(this, nodeId, framesOpen)
   }
 
   isPointInNode(nodeId: string, px: number, py: number): boolean {
@@ -957,8 +991,20 @@ export class SceneGraph {
     overrides: Partial<SceneNode> = {},
     idMap?: Map<string, string>
   ): SceneNode | null {
-    const ownsIdMap = idMap === undefined
-    const cloneIdMap = idMap ?? new Map<string, string>()
+    const ids = idMap ?? new Map<string, string>()
+    const clone = this.cloneSubtree(sourceId, parentId, overrides, ids)
+    // Copies point at one another, as a paste's do: an instance at a component cloned with it,
+    // as Figma's clone does (desktop 126), and its override records at its copies' new ids.
+    if (!idMap) this.remapClonedNodeReferences(ids)
+    return clone
+  }
+
+  private cloneSubtree(
+    sourceId: string,
+    parentId: string,
+    overrides: Partial<SceneNode>,
+    ids: Map<string, string>
+  ): SceneNode | null {
     const src = this.nodes.get(sourceId)
     if (!src) return null
 
@@ -969,13 +1015,11 @@ export class SceneGraph {
     props.status = null
     const clone = this.createNode(src.type, parentId, { ...props, ...overrides })
     if (src.status) markSourceFieldsEdited(clone, ['status'])
-    cloneIdMap.set(src.id, clone.id)
+    ids.set(src.id, clone.id)
 
     for (const childId of src.childIds) {
-      this.cloneTree(childId, clone.id, {}, cloneIdMap)
+      this.cloneSubtree(childId, clone.id, {}, ids)
     }
-
-    if (ownsIdMap) this.remapClonedNodeReferences(cloneIdMap)
 
     return clone
   }
@@ -986,6 +1030,7 @@ export class SceneGraph {
     mode: 'copy' | 'instance' = 'copy',
     options: CloneReferenceRemapOptions = {}
   ): void {
+    if (mode === 'copy') remapCopiedReferences(this, idMap)
     const resolveNodeId = (nodeId: string) => idMap.get(nodeId)
     const resolvePaintNodeId = createPaintNodeIdResolver(this.nodes, idMap)
     for (const cloneId of idMap.values()) {

@@ -55,17 +55,14 @@ for (const renderer of ['retained', 'tiled'] as const) {
       if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
       const editor = window.openPencil.getStore()
-      const fontURL = performance
-        .getEntriesByType('resource')
-        .map((entry) => entry.name)
-        .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+      const fontURL = '/@id/@open-pencil/core/text'
       if (!fontURL) throw new Error('Font module unavailable')
       const { fontManager } = (await import(/* @vite-ignore */ fontURL)) as {
         fontManager: FontManager
       }
       const font = await fetch('/tests/fixtures/fonts/NotoSansSC-Regular.ttf')
       if (!font.ok) throw new Error('Local CJK fixture unavailable')
-      fontManager.markLoaded('Noto Sans SC', 'Regular', await font.arrayBuffer())
+      await fontManager.markLoaded('Noto Sans SC', 'Regular', await font.arrayBuffer())
       fontManager.setCJKFallbackFamily('Noto Sans SC')
       const graph = editor.graph
       graph.updateNode(editor.state.currentPageId, {

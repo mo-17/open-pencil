@@ -4,7 +4,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { checkboxDesignContent } from '#core/canvas/checkbox/state'
 import { renderShapeUncached } from '#core/canvas/scene'
-import { collectGraphFontRequirements } from '#core/text/requirements'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 
 import { asCanvas } from '#tests/engine/render/canvas/helpers'
 

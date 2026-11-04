@@ -49,7 +49,7 @@ const status = computed(() =>
       v-if="status && !(enabled && !waiting && truncated)"
       role="status"
       aria-live="polite"
-      class="mt-1 text-[11px] leading-relaxed text-muted"
+      class="mt-1 text-[0.6875rem] leading-relaxed text-muted"
       data-test-id="preview-adaptation-status"
     >
       {{ status }}
@@ -84,7 +84,7 @@ const status = computed(() =>
           />
           <span class="min-w-0">
             <span class="block break-words font-medium text-surface">{{ item.nodeName }}</span>
-            <span class="block text-[11px] leading-relaxed text-muted">
+            <span class="block text-[0.6875rem] leading-relaxed text-muted">
               {{ adaptationDiagnosticMessage(messages, item.kind) }}
             </span>
           </span>

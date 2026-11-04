@@ -25,5 +25,7 @@
   "radio": "ラジオボタン",
   "switch": "スイッチ",
   "datepicker": "日付選択",
-  "map": "地図"
+  "map": "地図",
+  "eyedropper": "スポイト",
+  "eyedropperSample": "キャンバスから色を取得"
 }

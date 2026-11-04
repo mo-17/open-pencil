@@ -1,3 +1,4 @@
+import * as nativeEventModule from '@tauri-apps/api/event'
 import { tryOnScopeDispose } from '@vueuse/core'
 
 import {
@@ -15,7 +16,7 @@ export function useApplicationRuntimeGuideMenu(): void {
   let disposed = false
   let unlisten: (() => void) | undefined
 
-  void import('@tauri-apps/api/event')
+  void Promise.resolve(nativeEventModule)
     .then(({ listen }) =>
       listen<string>('menu-event', (event) => {
         if (event.payload === APPLICATION_RUNTIME_GUIDE_MENU_ID) openApplicationRuntimeGuide()

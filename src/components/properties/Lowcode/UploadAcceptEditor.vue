@@ -118,12 +118,12 @@ async function removeToken(index: number): Promise<void> {
         type="button"
         data-test-id="upload-accept-add"
         :disabled="draft.length >= UPLOAD_BUTTON_MODULE_LIMITS.acceptMax"
-        class="min-h-11 rounded border border-border bg-surface px-3 py-2 text-[11px] font-medium text-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+        class="min-h-11 rounded border border-border bg-surface px-3 py-2 text-[0.6875rem] font-medium text-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
         @click="addToken"
       >
         {{ panels.lowcodeUploadAcceptAdd }}
       </button>
-      <span class="ml-auto text-[10px] text-muted">
+      <span class="ml-auto text-[0.625rem] text-muted">
         {{
           panels.lowcodeUploadAcceptCount({
             count: draft.length,
@@ -133,7 +133,11 @@ async function removeToken(index: number): Promise<void> {
       </span>
     </div>
 
-    <p v-if="draft.length === 0" data-test-id="upload-accept-empty" class="text-[10px] text-muted">
+    <p
+      v-if="draft.length === 0"
+      data-test-id="upload-accept-empty"
+      class="text-[0.625rem] text-muted"
+    >
       {{ panels.lowcodeUploadAcceptEmpty }}
     </p>
 
@@ -146,7 +150,7 @@ async function removeToken(index: number): Promise<void> {
       >
         <label
           :for="`upload-accept-token-${index}`"
-          class="block text-[10px] font-medium text-surface"
+          class="block text-[0.625rem] font-medium text-surface"
         >
           {{ panels.lowcodeUploadAcceptTokenNumber({ item: index + 1 }) }}
         </label>
@@ -171,7 +175,7 @@ async function removeToken(index: number): Promise<void> {
             type="button"
             data-test-id="upload-accept-remove"
             :aria-label="panels.lowcodeUploadAcceptRemoveToken({ item: index + 1 })"
-            class="min-h-11 shrink-0 rounded border border-border bg-surface px-3 py-2 text-[10px] font-medium text-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            class="min-h-11 shrink-0 rounded border border-border bg-surface px-3 py-2 text-[0.625rem] font-medium text-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             @click="removeToken(index)"
           >
             {{ panels.lowcodeUploadAcceptRemove }}
@@ -182,24 +186,24 @@ async function removeToken(index: number): Promise<void> {
           :id="`upload-accept-error-${index}`"
           data-test-id="upload-accept-local-error"
           role="alert"
-          class="mt-1 text-[10px] text-error"
+          class="mt-1 text-[0.625rem] text-error"
         >
           {{ localErrors[index] }}
         </p>
       </div>
     </div>
 
-    <p class="text-[10px] leading-relaxed text-muted">{{ panels.lowcodeUploadAcceptHint }}</p>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ panels.lowcodeUploadAcceptHint }}</p>
     <p
       data-test-id="upload-accept-validation-hint"
-      class="rounded border border-border bg-input px-2 py-1.5 text-[10px] leading-relaxed text-surface"
+      class="rounded border border-border bg-input px-2 py-1.5 text-[0.625rem] leading-relaxed text-surface"
     >
       {{ panels.lowcodeUploadAcceptValidationHint }}
     </p>
     <p
       data-test-id="upload-local-only-notice"
       role="note"
-      class="rounded border border-accent/50 bg-accent/10 px-2 py-1.5 text-[10px] font-medium leading-relaxed text-surface"
+      class="rounded border border-accent/50 bg-accent/10 px-2 py-1.5 text-[0.625rem] font-medium leading-relaxed text-surface"
     >
       {{ panels.lowcodeUploadLocalOnlyNotice }}
     </p>

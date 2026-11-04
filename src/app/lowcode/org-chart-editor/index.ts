@@ -135,7 +135,7 @@ export function commitOrgChartItems(
   )
     return false
   try {
-    const module = createOrgChartModuleInstance(request.value.value as JSONObject)
+    const module = createOrgChartModuleInstance(request.value.value)
     if (!isEqual(module, request.previousModule))
       editor.updateNodeWithUndo(
         owner.id,

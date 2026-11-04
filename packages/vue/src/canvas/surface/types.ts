@@ -25,15 +25,10 @@ export interface CanvasActiveFrameSample {
 
 export interface UseCanvasOptions {
   shouldSuspendRender?: () => boolean
-  onPresented?: (versions: { renderVersion: number; sceneVersion: number }) => void
   /**
    * Selects which render layer this canvas owns.
    */
   layer?: CanvasRenderLayer
-  /**
-   * Enables the experimental tiled scene renderer for this surface.
-   */
-  sceneRenderer?: 'retained' | 'tiled'
   /**
    * Forces ruler visibility on or off for this canvas.
    *
@@ -68,6 +63,11 @@ export interface UseCanvasOptions {
    */
   onReady?: () => void
   /**
+   * Called instead of `onReady` when the surface cannot start, as when CanvasKit fails to
+   * load. Without it the failure is left unhandled.
+   */
+  onFailed?: (error: unknown) => void
+  /**
    * Reports the color space the canvas actually presents, including fallbacks, or null
    * when no surface could be configured.
    */
@@ -85,6 +85,8 @@ export interface UseCanvasOptions {
    * instead of running ahead of it while the canvas is still catching up.
    */
   onFrame?: (view: ViewportTransform) => void
+  /** Called once this surface covers the current visible scene. */
+  onPresented?: (versions: Pick<EditorState, 'renderVersion' | 'sceneVersion'>) => void
   /**
    * Receives this canvas surface's CSS viewport size after creation and resize.
    */

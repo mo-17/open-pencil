@@ -22,8 +22,8 @@ afterEach(() => {
 async function fixture() {
   const store = createEditorStore()
   stores.push(store)
-  store.onEditorEvent('render:requested', ({ sceneVersion }) => {
-    store.preparationController.acknowledgePresentation(sceneVersion)
+  store.onEditorEvent('render:requested', (versions) => {
+    store.preparationController.acknowledgePresentation(versions)
   })
   const source = store.createShape('RECTANGLE', 0, 0, 24, 24, undefined, 'Clipboard source')
   store.select([source])

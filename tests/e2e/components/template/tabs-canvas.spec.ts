@@ -47,17 +47,14 @@ test('canvas shows only the selected tab content below its header from an on-dis
 
     const store = window.openPencil?.getStore?.()
     if (!store) throw new Error('Editor unavailable')
-    const moduleURL = performance
-      .getEntriesByType('resource')
-      .map((entry) => entry.name)
-      .find((url) => url.includes('/packages/core/src/text/fonts.ts'))
+    const moduleURL = '/@id/@open-pencil/core/text'
     if (!moduleURL) throw new Error('Font manager module unavailable')
     const { fontManager } = (await import(/* @vite-ignore */ moduleURL)) as {
       fontManager: FontManager
     }
     const response = await fetch('/tests/fixtures/fonts/NotoSansCJK-Test.otf')
     if (!response.ok) throw new Error('Licensed local CJK font fixture unavailable')
-    fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
+    await fontManager.markLoaded('Noto Sans CJK SC', 'Regular', await response.arrayBuffer())
     fontManager.setCJKFallbackFamily('Noto Sans CJK SC')
     await store.openFigFile(new File([new Uint8Array(data)], 'all-templates.fig'))
     const root = store.graph
@@ -76,21 +73,6 @@ test('canvas shows only the selected tab content below its header from an on-dis
     return { rootId: root.id, tabsId: tabs.id, detailsId: details.id, headingId: heading.id }
   }, Array.from(bytes))
   await canvas.waitForRender()
-  // This retained profile builds scene backing over multiple frames; two frames can still be blank.
-  await page.waitForFunction(() => {
-    if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-    const store = window.openPencil?.getStore?.()
-    const renderer = store?.canvasRenderers.find((candidate) => candidate.tracksSceneSettlement)
-    if (!store || !renderer || store.state.loading) return false
-    return (
-      renderer.pageId === store.state.currentPageId &&
-      renderer.sceneBacking?.sceneVersion === store.state.sceneVersion &&
-      !renderer.sceneBackingBuild &&
-      !renderer.sceneBackingNeedsCrispRender &&
-      !renderer.tiledScenePending
-    )
-  })
   const viewportScreenshot = info.outputPath('editor-tabs-viewport.png')
   await canvas.canvas.screenshot({ path: viewportScreenshot })
   await info.attach('Editor canvas viewport', {

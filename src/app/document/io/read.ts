@@ -1,9 +1,12 @@
-import type { Editor, EditorState } from '@open-pencil/core'
+import { filename } from 'pathe/utils'
+
+import { type Editor, type EditorState, resolveEditorProfile } from '@open-pencil/core'
 import { populateFigPage } from '@open-pencil/core/io/formats/fig'
 import type { computeAllLayoutsAsync } from '@open-pencil/core/layout'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
 import { describeDiagnosticError, recordDocumentFailure } from '@/app/diagnostics'
+import { viewDiagnosticsAction } from '@/app/diagnostics/view'
 import { yieldToUI } from '@/app/document/io/browser'
 import { readFigDocument } from '@/app/document/io/fig'
 import { applyImportedDocument } from '@/app/document/io/imported-document'
@@ -20,6 +23,8 @@ import { toast } from '@/app/shell/ui'
 
 type OpenDocumentState = EditorState & {
   documentName: string
+  /** Whether the side panels show, which a document opens with as its kind starts it. */
+  showUI: boolean
 }
 
 type ReloadDocumentState = EditorState & { documentName: string }
@@ -69,11 +74,21 @@ export function createOpenActions({
       await yieldToUI()
       load.update({ phase: 'materializing', detail: file.name })
       await applyImportedDocument(editor, imported, load)
-      state.documentName = file.name.replace(/\.fig$/i, '')
+      // Into a reused tab too, the document opens with the panels its kind starts with.
+      state.showUI = resolveEditorProfile(editor.state).panelsOpen
+      state.documentName = filename(file.name) ?? file.name
       setDocumentSource(file.name, 'fig', handle, path)
       await fitCurrentPageToViewport()
       load.update({ phase: 'preparing-render', detail: state.documentName })
       editor.requestRender()
+      // The document is open by now: a canvas that cannot show it fails the render, not the read.
+      await preparationController
+        .waitForPresentation(load.id, editor.state)
+        .catch((error: unknown) => {
+          const message = error instanceof Error ? error.message : String(error)
+          load.fail({ code: 'render-failed', message, retryable: true })
+          toast.error(notificationMessages.get().operationFailed({ error: message }))
+        })
       succeeded = true
     } catch (e) {
       if (load.signal.aborted) return
@@ -94,7 +109,8 @@ export function createOpenActions({
         notificationMessages.get().openFileFailed({
           name: file.name,
           error: e instanceof Error ? e.message : String(e)
-        })
+        }),
+        viewDiagnosticsAction()
       )
     } finally {
       if (succeeded) load.complete()
@@ -145,7 +161,8 @@ export function createReloadActions(
       notificationMessages.get().openFileFailed({
         name: state.documentName,
         error: error instanceof Error ? error.message : String(error)
-      })
+      }),
+      viewDiagnosticsAction()
     )
   }
 

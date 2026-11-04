@@ -58,7 +58,9 @@ export async function request(): Promise<Response> {
       })
     const isolated = compile()
     expect(isolated.status, isolated.stdout + isolated.stderr).toBe(0)
-    delete config.compilerOptions.types
+    // Opting into frontend ambient types would contaminate this Node-only project.
+    config.compilerOptions.types = ['node', 'foreign-framework']
+    config.compilerOptions.typeRoots = ['../../node_modules/@types', './node_modules/@types']
     writeFileSync(join(backend, 'tsconfig.json'), JSON.stringify(config))
     const polluted = compile()
     expect(polluted.status).not.toBe(0)

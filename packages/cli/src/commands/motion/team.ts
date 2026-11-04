@@ -4,6 +4,7 @@ import { link, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, extname, resolve } from 'node:path'
 
 import { defineCommand } from 'citty'
+import * as v from 'valibot'
 
 import type { SceneGraph } from '@open-pencil/scene-graph'
 import {
@@ -439,10 +440,14 @@ const review = defineCommand({
   async run({ args }) {
     await runSafely(async () => {
       const state = await readVerifiedRegistry(args.state, args['public-key'], args['key-id'])
+      const keyId = v.parse(
+        v.optional(v.string(), state.accepted.manifest.publisher.keyId),
+        args['key-id']
+      )
       const candidate = await verifyManifest(
         await readJSON(args.manifest, 'Team Motion manifest'),
         args['public-key'],
-        args['key-id'] ?? state.accepted.manifest.publisher.keyId
+        keyId
       )
       const next = reviewTeamMotionLibraryUpdate(state, candidate)
       const output = await writeRegistryJSON(args.output, next)

@@ -61,7 +61,7 @@ export async function mockFontsource(
       await route.fulfill({
         headers,
         contentType: `font/${supplied?.format ?? 'ttf'}`,
-        body: supplied?.data ?? (await readFile(repoPath('packages/core/assets/Inter-Regular.ttf')))
+        body: supplied?.data ?? (await readFile(repoPath('packages/core/assets/InterVariable.ttf')))
       })
       return
     }

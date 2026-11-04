@@ -56,7 +56,7 @@ async function captureText(
   browser: Browser,
   baseURL: string | undefined,
   gamut: 'srgb' | 'p3',
-  backing: boolean
+  tiled: boolean
 ) {
   const context = await browser.newContext({
     baseURL,
@@ -73,13 +73,14 @@ async function captureText(
     const canvas = new CanvasHelper(page)
     await canvas.waitForInit()
     await canvas.clearCanvas()
-    const lease = await page.evaluateHandle(async (backing) => {
+    const lease = await page.evaluateHandle(async (tiled) => {
       if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 
       const store = window.openPencil?.getStore?.()
       const renderer = store?.canvasRenderers.find((candidate) => candidate.tracksSceneSettlement)
       if (!store || !renderer) throw new Error('Scene renderer unavailable')
-      const release = backing ? undefined : store.beginInteractiveEdit()
+      // An edit in progress draws the scene directly; otherwise the text lands in tiles first.
+      const release = tiled ? undefined : store.beginInteractiveEdit()
       const parent = store.state.currentPageId
       store.graph.createNode('FRAME', parent, {
         x: 64,
@@ -134,7 +135,7 @@ async function captureText(
       await store.loadFontsForNodes(store.graph.getPages().flatMap((page) => page.childIds))
       store.requestRender()
       return release
-    }, backing)
+    }, tiled)
     try {
       await canvas.waitForRender()
       await canvas.waitForRender()
@@ -183,7 +184,7 @@ async function captureText(
         } finally {
           paragraph.delete()
         }
-        const hadBacking = renderer.sceneBacking?.sceneVersion === store.state.canvasVersion
+        const hadTiles = !store.isInteractiveEditing() && renderer.tiledSceneCovered
         const copy = document.createElement('canvas')
         copy.width = source.width
         copy.height = source.height
@@ -207,7 +208,8 @@ async function captureText(
           png: copy.toDataURL(),
           glyphs,
           ink,
-          hadBacking,
+          hadTiles,
+          pixels: Array.from(data),
           viewport: {
             panX: renderer.panX,
             panY: renderer.panY,
@@ -220,7 +222,7 @@ async function captureText(
       expect(result.glyphs).toHaveLength(4)
       expect(result.glyphs.every((glyph) => glyph > 0)).toBe(true)
       expect(result.ink).toBeGreaterThan(100)
-      expect(result.hadBacking).toBe(backing)
+      expect(result.hadTiles).toBe(tiled)
       expect(result.viewport).toEqual({ panX: 0, panY: 0, zoom: 1, dpr: 2 })
       await cdp.detach()
       return {
@@ -238,7 +240,7 @@ async function captureText(
 }
 
 for (const gamut of ['srgb', 'p3'] as const) {
-  test(`solid text is independent of backing history in emulated ${gamut}`, async ({
+  test(`solid text is independent of tile history in emulated ${gamut}`, async ({
     browser,
     baseURL,
     browserName,

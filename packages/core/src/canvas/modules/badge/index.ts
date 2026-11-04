@@ -2,6 +2,7 @@ import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { configureControlPaint } from '#core/canvas/control-content'
 import { moduleLabelTextNode, moduleMultilineLabelNode } from '#core/canvas/modules/label'
@@ -139,7 +140,7 @@ function paintBadge(
     ),
     fontWeight: 600,
     textAlignHorizontal: 'CENTER' as const,
-    lineHeight: geometry.fontSize * 1.2
+    lineHeight: pixelLength(geometry.fontSize * 1.2)
   }
   drawBadgeText(renderer, canvas, label, config.textColor, textBox)
 }
@@ -158,7 +159,7 @@ export function renderBadgeModulePreview(
           width: geometry.content.width,
           fontSize: 14,
           fontWeight: 400,
-          lineHeight: 20
+          lineHeight: pixelLength(20)
         }),
         textAlignHorizontal: 'CENTER' as const
       }

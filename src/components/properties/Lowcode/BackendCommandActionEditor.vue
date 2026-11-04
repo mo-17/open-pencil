@@ -43,7 +43,7 @@ function setParameter(key: string, valueExpr: string): void {
 </script>
 <template>
   <div class="flex w-full min-w-0 flex-col gap-2" data-test-id="backend-command-action-editor">
-    <label class="flex flex-col gap-1 text-[10px] text-muted"
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
       >{{ text.command }}
       <select
         :value="action.commandId"
@@ -62,9 +62,9 @@ function setParameter(key: string, valueExpr: string): void {
         </option>
       </select>
     </label>
-    <p v-if="!commands.length" class="text-[10px] text-warning">{{ text.empty }}</p>
+    <p v-if="!commands.length" class="text-[0.625rem] text-warning">{{ text.empty }}</p>
     <template v-if="action.kind === 'backendCommand'">
-      <label class="flex items-center gap-2 text-[10px] text-muted">
+      <label class="flex items-center gap-2 text-[0.625rem] text-muted">
         <input
           type="checkbox"
           :checked="action.recovery === 'browser'"
@@ -74,13 +74,13 @@ function setParameter(key: string, valueExpr: string): void {
         />
         {{ text.recoveryEnabled }}
       </label>
-      <p v-if="action.recovery" class="text-[10px] leading-relaxed text-muted">
+      <p v-if="action.recovery" class="text-[0.625rem] leading-relaxed text-muted">
         {{ text.recoveryStorage }}
       </p>
       <label
         v-for="parameter in command?.parameters ?? []"
         :key="parameter.name"
-        class="flex flex-col gap-1 text-[10px] text-muted"
+        class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ parameter.name }} · {{ text.valueExpression }}
         <input
           :value="
@@ -93,7 +93,7 @@ function setParameter(key: string, valueExpr: string): void {
       </label>
     </template>
     <template v-else>
-      <label class="flex flex-col gap-1 text-[10px] text-muted"
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ text.recoveryOperation }}
         <select
           :value="action.operation"
@@ -115,7 +115,7 @@ function setParameter(key: string, valueExpr: string): void {
       </label>
       <label
         v-if="action.operation !== 'inspect'"
-        class="flex flex-col gap-1 text-[10px] text-muted"
+        class="flex flex-col gap-1 text-[0.625rem] text-muted"
         >{{ text.recoveryKey }}
         <input
           :value="action.attemptKeyExpr ?? ''"
@@ -124,11 +124,14 @@ function setParameter(key: string, valueExpr: string): void {
           @change="patch({ attemptKeyExpr: ($event.target as HTMLInputElement).value })"
         />
       </label>
-      <p v-if="action.operation === 'acknowledge'" class="text-[10px] leading-relaxed text-muted">
+      <p
+        v-if="action.operation === 'acknowledge'"
+        class="text-[0.625rem] leading-relaxed text-muted"
+      >
         {{ text.recoveryConfirm }}
       </p>
     </template>
-    <label class="flex flex-col gap-1 text-[10px] text-muted"
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
       >{{ text.keyState }}
       <select
         :value="action.idempotencyKeyTarget"
@@ -142,8 +145,8 @@ function setParameter(key: string, valueExpr: string): void {
         </option>
       </select>
     </label>
-    <p class="text-[10px] leading-relaxed text-muted">{{ text.keyHint }}</p>
-    <label class="flex flex-col gap-1 text-[10px] text-muted"
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ text.keyHint }}</p>
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
       >{{ text.resultState }}
       <select
         :value="action.resultTarget ?? ''"
@@ -157,7 +160,7 @@ function setParameter(key: string, valueExpr: string): void {
         </option>
       </select>
     </label>
-    <label class="flex flex-col gap-1 text-[10px] text-muted"
+    <label class="flex flex-col gap-1 text-[0.625rem] text-muted"
       >{{ text.errorState }}
       <select
         :value="action.errorTarget ?? ''"
@@ -171,7 +174,7 @@ function setParameter(key: string, valueExpr: string): void {
         </option>
       </select>
     </label>
-    <ul v-if="diagnostics.length" class="space-y-1 text-[10px] text-error">
+    <ul v-if="diagnostics.length" class="space-y-1 text-[0.625rem] text-error">
       <li v-for="(entry, index) in diagnostics" :key="index">{{ entry.message }}</li>
     </ul>
   </div>

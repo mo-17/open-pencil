@@ -89,12 +89,19 @@ test('Tabs labels use the shared paragraph fallback with the real host identity'
   let size = 11
   const dispose = mock(() => undefined)
   const renderer = createMockRenderer({
-    labelFont: {
-      getSize: () => size,
-      setSize: (value: number) => {
-        size = value
-      }
-    } as never,
+    chromeFonts: {
+      text: null,
+      label: {
+        getSize: () => size,
+        setSize: (value: number) => {
+          size = value
+        }
+      } as never,
+      size: null,
+      value: null,
+      sectionTitle: null,
+      componentLabel: null
+    },
     fontProvider: asDouble<TypefaceFontProvider>({}),
     fontsLoaded: true,
     nodeFontReadiness: () => 'ready',

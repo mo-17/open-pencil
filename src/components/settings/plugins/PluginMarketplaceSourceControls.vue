@@ -210,10 +210,10 @@ function remove(): void {
   >
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="min-w-0 flex-1">
-        <h4 class="text-[11px] font-medium text-surface">
+        <h4 class="text-[0.6875rem] font-medium text-surface">
           {{ dialogs.pluginMarketplaceSource }}
         </h4>
-        <p class="mt-0.5 text-[9px] leading-4 text-muted">
+        <p class="mt-0.5 text-[0.5625rem] leading-4 text-muted">
           {{ dialogs.pluginMarketplaceSourceDescription }}
         </p>
       </div>
@@ -228,19 +228,19 @@ function remove(): void {
       </AppBadge>
     </div>
 
-    <p v-if="!state.ready" class="mt-3 text-[10px] text-muted" role="status">
+    <p v-if="!state.ready" class="mt-3 text-[0.625rem] text-muted" role="status">
       {{ dialogs.pluginMarketplaceSourceLoading }}
     </p>
     <p
       v-else-if="state.origin === 'managed' && !state.active"
-      class="mt-3 text-[9px] leading-4 text-muted"
+      class="mt-3 text-[0.5625rem] leading-4 text-muted"
     >
       {{ dialogs.pluginMarketplaceSourceLocked }}
     </p>
 
     <div
       v-else-if="state.active"
-      class="mt-3 rounded border border-border/70 bg-panel px-2.5 py-2 text-[9px]"
+      class="mt-3 rounded border border-border/70 bg-panel px-2.5 py-2 text-[0.5625rem]"
       data-test-id="plugin-marketplace-source-active"
     >
       <dl class="grid gap-x-3 gap-y-1 sm:grid-cols-[8rem_minmax(0,1fr)]">
@@ -268,7 +268,7 @@ function remove(): void {
       <div v-else-if="!editing" class="mt-2 flex flex-wrap justify-end gap-2">
         <button
           type="button"
-          class="rounded border border-border px-2.5 py-1.5 text-[10px] text-surface hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded border border-border px-2.5 py-1.5 text-[0.625rem] text-surface hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="operationBusy || blockerVisible"
           data-test-id="plugin-marketplace-source-replace"
           @click="startReplacement"
@@ -277,7 +277,7 @@ function remove(): void {
         </button>
         <button
           type="button"
-          class="rounded border border-error/40 px-2.5 py-1.5 text-[10px] text-error hover:bg-error/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/60 disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded border border-error/40 px-2.5 py-1.5 text-[0.625rem] text-error hover:bg-error/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/60 disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="operationBusy || blockerVisible"
           data-test-id="plugin-marketplace-source-remove"
           @click="requestRemoval"
@@ -293,7 +293,7 @@ function remove(): void {
       data-test-id="plugin-marketplace-source-form"
       @submit.prevent="verify"
     >
-      <label class="grid gap-1 text-[9px] text-muted">
+      <label class="grid gap-1 text-[0.5625rem] text-muted">
         <span>{{ dialogs.pluginMarketplaceSourceUrl }}</span>
         <input
           ref="urlInput"
@@ -303,7 +303,7 @@ function remove(): void {
           inputmode="url"
           maxlength="2048"
           autocomplete="off"
-          class="min-h-8 rounded border border-border bg-input px-2 text-[10px] text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
+          class="min-h-8 rounded border border-border bg-input px-2 text-[0.625rem] text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
           :disabled="operationBusy"
           data-test-id="plugin-marketplace-source-url-input"
         />
@@ -311,7 +311,7 @@ function remove(): void {
       </label>
 
       <div class="grid gap-2 sm:grid-cols-2">
-        <label class="grid gap-1 text-[9px] text-muted">
+        <label class="grid gap-1 text-[0.5625rem] text-muted">
           <span>{{ dialogs.pluginMarketplaceSourceMarketplaceId }}</span>
           <input
             v-model.trim="form.marketplaceId"
@@ -319,12 +319,12 @@ function remove(): void {
             maxlength="128"
             autocomplete="off"
             spellcheck="false"
-            class="min-h-8 rounded border border-border bg-input px-2 font-mono text-[10px] text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
+            class="min-h-8 rounded border border-border bg-input px-2 font-mono text-[0.625rem] text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
             :disabled="operationBusy"
             data-test-id="plugin-marketplace-source-id-input"
           />
         </label>
-        <label class="grid gap-1 text-[9px] text-muted">
+        <label class="grid gap-1 text-[0.5625rem] text-muted">
           <span>{{ dialogs.pluginMarketplaceSourceRootKey }}</span>
           <input
             v-model.trim="form.keyId"
@@ -332,18 +332,18 @@ function remove(): void {
             maxlength="128"
             autocomplete="off"
             spellcheck="false"
-            class="min-h-8 rounded border border-border bg-input px-2 font-mono text-[10px] text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
+            class="min-h-8 rounded border border-border bg-input px-2 font-mono text-[0.625rem] text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
             :disabled="operationBusy"
             data-test-id="plugin-marketplace-source-key-input"
           />
         </label>
       </div>
 
-      <label class="grid gap-1 text-[9px] text-muted">
+      <label class="grid gap-1 text-[0.5625rem] text-muted">
         <span>{{ dialogs.pluginMarketplaceSourceChannel }}</span>
         <select
           v-model="form.channel"
-          class="min-h-8 rounded border border-border bg-input px-2 text-[10px] text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
+          class="min-h-8 rounded border border-border bg-input px-2 text-[0.625rem] text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
           :disabled="operationBusy"
           data-test-id="plugin-marketplace-source-channel-input"
         >
@@ -352,7 +352,7 @@ function remove(): void {
         </select>
       </label>
 
-      <label class="grid gap-1 text-[9px] text-muted">
+      <label class="grid gap-1 text-[0.5625rem] text-muted">
         <span>{{ dialogs.pluginMarketplaceSourceRootPem }}</span>
         <textarea
           v-model.trim="form.publicKeyPem"
@@ -361,7 +361,7 @@ function remove(): void {
           maxlength="8192"
           autocomplete="off"
           spellcheck="false"
-          class="resize-y rounded border border-border bg-input px-2 py-1.5 font-mono text-[9px] leading-4 text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
+          class="resize-y rounded border border-border bg-input px-2 py-1.5 font-mono text-[0.5625rem] leading-4 text-surface outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-50"
           :disabled="operationBusy"
           data-test-id="plugin-marketplace-source-pem-input"
         />
@@ -372,7 +372,7 @@ function remove(): void {
         <button
           v-if="editing"
           type="button"
-          class="rounded border border-border px-2.5 py-1.5 text-[10px] text-muted hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+          class="rounded border border-border px-2.5 py-1.5 text-[0.625rem] text-muted hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
           :disabled="operationBusy"
           data-test-id="plugin-marketplace-source-cancel-replace"
           @click="cancelReplacement"
@@ -382,7 +382,7 @@ function remove(): void {
         <button
           ref="verifyButton"
           type="submit"
-          class="rounded bg-accent px-2.5 py-1.5 text-[10px] font-medium text-white hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded bg-accent px-2.5 py-1.5 text-[0.625rem] font-medium text-white hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="operationBusy || blockerVisible"
           data-test-id="plugin-marketplace-source-verify"
         >
@@ -397,7 +397,7 @@ function remove(): void {
 
     <p
       v-if="blockerVisible"
-      class="mt-2 rounded border border-warning/30 bg-warning/5 px-2 py-1.5 text-[9px] leading-4 text-warning"
+      class="mt-2 rounded border border-warning/30 bg-warning/5 px-2 py-1.5 text-[0.5625rem] leading-4 text-warning"
       data-test-id="plugin-marketplace-source-blocker"
       role="status"
     >
@@ -405,7 +405,7 @@ function remove(): void {
     </p>
     <p
       v-if="(state.error || error) && !review && !removeOpen"
-      class="mt-2 break-words rounded border border-error/30 bg-error/5 px-2 py-1.5 text-[9px] leading-4 text-error"
+      class="mt-2 break-words rounded border border-error/30 bg-error/5 px-2 py-1.5 text-[0.5625rem] leading-4 text-error"
       data-test-id="plugin-marketplace-source-error"
       role="alert"
       aria-live="assertive"
@@ -414,7 +414,7 @@ function remove(): void {
     </p>
     <p
       v-if="successMessage"
-      class="mt-2 text-[9px] text-success"
+      class="mt-2 text-[0.5625rem] text-success"
       data-test-id="plugin-marketplace-source-success"
       role="status"
       aria-live="polite"
@@ -448,14 +448,14 @@ function remove(): void {
       </AlertDialogDescription>
       <p
         v-if="blockerVisible"
-        class="mt-2 rounded border border-warning/30 bg-warning/5 p-2 text-[9px] text-warning"
+        class="mt-2 rounded border border-warning/30 bg-warning/5 p-2 text-[0.5625rem] text-warning"
         role="status"
       >
         {{ dialogs.pluginMarketplaceSourceInstalledBlocker({ count: installedPublisherCount }) }}
       </p>
       <p
         v-if="error"
-        class="mt-2 rounded border border-error/30 bg-error/5 p-2 text-[9px] text-error"
+        class="mt-2 rounded border border-error/30 bg-error/5 p-2 text-[0.5625rem] text-error"
         role="alert"
         aria-live="assertive"
       >
@@ -466,7 +466,7 @@ function remove(): void {
       <AlertDialogCancel as-child>
         <button
           type="button"
-          class="rounded border border-border px-3 py-1.5 text-[11px] text-muted hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
+          class="rounded border border-border px-3 py-1.5 text-[0.6875rem] text-muted hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-50"
           :disabled="busy === 'remove'"
           data-test-id="plugin-marketplace-source-remove-cancel"
         >
@@ -475,7 +475,7 @@ function remove(): void {
       </AlertDialogCancel>
       <button
         type="button"
-        class="rounded bg-error-fill px-3 py-1.5 text-[11px] font-medium text-white hover:bg-error/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/60 disabled:cursor-not-allowed disabled:opacity-50"
+        class="rounded bg-error-fill px-3 py-1.5 text-[0.6875rem] font-medium text-white hover:bg-error/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/60 disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="busy === 'remove' || blockerVisible"
         data-test-id="plugin-marketplace-source-remove-confirm"
         @click="remove"

@@ -89,12 +89,12 @@ function deleteItem(index: number): void {
         type="button"
         data-test-id="slide-menu-add-item"
         :disabled="draft.length >= SLIDE_MENU_MODULE_LIMITS.items"
-        class="rounded border border-border px-1.5 py-1 text-[10px] text-surface disabled:cursor-not-allowed disabled:opacity-40"
+        class="rounded border border-border px-1.5 py-1 text-[0.625rem] text-surface disabled:cursor-not-allowed disabled:opacity-40"
         @click="addItem"
       >
         {{ panels.lowcodeSlideMenuAddItem }}
       </button>
-      <span class="ml-auto text-[9px] text-muted">
+      <span class="ml-auto text-[0.5625rem] text-muted">
         {{
           panels.lowcodeSlideMenuItemCount({
             count: draft.length,
@@ -112,7 +112,7 @@ function deleteItem(index: number): void {
         class="rounded border border-border bg-input p-1.5"
       >
         <div class="mb-1 flex items-center gap-1">
-          <span class="text-[9px] font-medium text-muted">
+          <span class="text-[0.5625rem] font-medium text-muted">
             {{ panels.lowcodeSlideMenuItemNumber({ item: index + 1 }) }}
           </span>
           <button
@@ -125,20 +125,20 @@ function deleteItem(index: number): void {
             ×
           </button>
         </div>
-        <label class="mb-1 block text-[9px] text-muted">
+        <label class="mb-1 block text-[0.5625rem] text-muted">
           {{ panels.lowcodeSlideMenuItemLabel }}
           <input
             :value="item.label"
             :maxlength="SLIDE_MENU_MODULE_LIMITS.itemLabel"
             :aria-label="panels.lowcodeSlideMenuItemLabelNumber({ item: index + 1 })"
             data-test-id="slide-menu-item-label"
-            class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 text-[10px] text-input outline-none placeholder:text-input/60 focus:border-accent"
+            class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 text-[0.625rem] text-input outline-none placeholder:text-input/60 focus:border-accent"
             @input="updateItem(index, 'label', $event)"
             @blur="commit"
             @keydown="commitShortcut"
           />
         </label>
-        <label class="block text-[9px] text-muted">
+        <label class="block text-[0.5625rem] text-muted">
           {{ panels.lowcodeSlideMenuItemHref }}
           <input
             :value="item.href"
@@ -146,7 +146,7 @@ function deleteItem(index: number): void {
             :aria-label="panels.lowcodeSlideMenuItemHrefNumber({ item: index + 1 })"
             data-test-id="slide-menu-item-href"
             spellcheck="false"
-            class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 font-mono text-[10px] text-input outline-none placeholder:text-input/60 focus:border-accent"
+            class="mt-0.5 w-full rounded border border-border bg-surface px-1.5 py-1 font-mono text-[0.625rem] text-input outline-none placeholder:text-input/60 focus:border-accent"
             @input="updateItem(index, 'href', $event)"
             @blur="commit"
             @keydown="commitShortcut"
@@ -155,7 +155,7 @@ function deleteItem(index: number): void {
       </div>
     </div>
 
-    <p class="text-[9px] leading-relaxed text-muted">
+    <p class="text-[0.5625rem] leading-relaxed text-muted">
       {{ panels.lowcodeSlideMenuHrefHint }}
     </p>
   </div>

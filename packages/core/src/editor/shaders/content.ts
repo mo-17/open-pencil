@@ -5,9 +5,9 @@ import type { SkiaRenderer } from '#core/canvas'
 import type { EditorContext } from '#core/editor/types'
 import { renderNodesToImage } from '#core/io/formats/raster'
 import { extractExportGraph } from '#core/io/subgraph'
-import { fontManager } from '#core/text/fonts'
-import { collectGraphFontRequirements } from '#core/text/requirements'
-import { missingGraphFontScripts } from '#core/text/resolved-requirements'
+import { fontManager } from '#core/text/font/manager'
+import { collectGraphFontRequirements } from '#core/text/requirements/collect'
+import { missingGraphFontScripts } from '#core/text/requirements/resolved'
 
 /** Reuse the export compositor on a private, node-local copy, never a live shader image. */
 export function renderShaderContent(

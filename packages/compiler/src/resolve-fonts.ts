@@ -3,6 +3,7 @@ import { uniq } from 'es-toolkit'
 import { DEFAULT_FONT_FAMILY } from '@open-pencil/core/constants'
 import {
   assessFontLicenseBytes,
+  bundledFontFace,
   BUNDLED_FONT_URLS,
   collectGraphFontRequirements,
   embeddedFontLicenseMetadata,
@@ -26,7 +27,7 @@ import type { SceneGraph } from '@open-pencil/scene-graph'
 import {
   normalizeFontFamily,
   parseFontStyle,
-  weightToStyle
+  standardStyleName as weightToStyle
 } from '@open-pencil/scene-graph/font-style'
 
 import { exactArrayBuffer } from './bytes'
@@ -288,11 +289,12 @@ async function locallyAvailableFaceAssets(
   const cached = await loadedFaceAssets(family, style)
   if (cached.length > 0) return cached
 
-  const bundledURL = BUNDLED_FONT_URLS[`${family}|${style}`]
+  const bundledURL =
+    bundledFontFace(family, style)?.assetPath ?? BUNDLED_FONT_URLS[`${family}|${style}`]
   if (!bundledURL) return []
   try {
     const bundled = await fontManager.fetchBundledFont(bundledURL)
-    if (bundled) fontManager.markLoaded(family, style, bundled)
+    if (bundled) await fontManager.markLoaded(family, style, bundled)
     return await loadedFaceAssets(family, style)
   } catch {
     return []

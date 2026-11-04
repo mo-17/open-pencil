@@ -1,6 +1,7 @@
 import type { Canvas } from 'canvaskit-wasm'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import type { SkiaRenderer } from '#core/canvas/renderer'
@@ -49,7 +50,7 @@ export function drawOrgChartCardText(
       ...moduleLabelTextNode(node, part.text, width, part.size, node.textLanguage ?? 'en'),
       fontWeight: part.weight,
       maxLines: part.lines,
-      lineHeight: part.lineHeight,
+      lineHeight: pixelLength(part.lineHeight),
       height: part.lineHeight * part.lines
     }
     const readiness = renderer.nodeFontReadiness(label)

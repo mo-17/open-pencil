@@ -1,6 +1,7 @@
 import type { ActionDef, DocumentStateDef, NodeType, SceneNode } from '@open-pencil/scene-graph'
 import { parseColor } from '@open-pencil/scene-graph/color'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import { lineHeightPixels, pixelLength } from '@open-pencil/scene-graph/text'
 
 import type { ComponentTemplateEditor } from './types'
 
@@ -45,7 +46,7 @@ function textFieldStyle(multiline: boolean): Partial<SceneNode> {
     strokes: border,
     height: multiline ? 128 : 44,
     fontSize: 16,
-    lineHeight: 24,
+    lineHeight: pixelLength(24),
     paddingLeft: 12,
     paddingRight: 12,
     paddingTop: multiline ? 12 : 9,
@@ -108,10 +109,10 @@ export function createTemplateContext(
       ...templateSurface(TEMPLATE_COLORS.ink),
       cornerRadius: 0,
       text: label,
-      height: props.lineHeight ?? 22,
+      height: lineHeightPixels(props.lineHeight ?? null, props.fontSize ?? 14) ?? 22,
       primaryAxisSizing: 'HUG',
       textAutoResize: 'HEIGHT',
-      lineHeight: 22,
+      lineHeight: pixelLength(22),
       responsiveOverrides: {
         compact: { primaryAxisSizing: 'HUG', counterAxisSizing: 'FILL', minWidth: 0 },
         xl: { primaryAxisSizing: 'HUG', counterAxisSizing: 'FILL', minWidth: 0 }

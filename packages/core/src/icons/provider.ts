@@ -1,11 +1,18 @@
 import { iconToHTML, iconToSVG } from '@iconify/utils'
 import { chunk } from 'es-toolkit'
 
+import type { IconOptions } from '@open-pencil/scene-graph/icons'
+
 import { throwIfAborted } from '#core/async-work'
 
 import { createIconifyAPIClient } from './api'
 import { buildIconData } from './svg'
-import type { IconCollection, IconData, IconifyIconEntry, IconSearchResult } from './types'
+import {
+  type IconCollection,
+  type IconData,
+  type IconifyIconEntry,
+  type IconSearchResult
+} from './types'
 
 export interface IconSearchOptions {
   limit?: number
@@ -20,10 +27,14 @@ export interface IconSearchOptions {
  */
 export interface IconProvider {
   search(query: string, options?: IconSearchOptions): Promise<IconSearchResult>
-  /** Each named icon at `size`, by name; names the source lacks are left out. */
+  /**
+   * Each named icon at `size`, by name; names the source lacks are left out. `options` sets how
+   * a set that has options draws them, its defaults filling in the rest; other sets ignore it.
+   */
   icons(
     names: readonly string[],
     size: number,
+    options?: IconOptions,
     signal?: AbortSignal
   ): Promise<Map<string, IconData>>
   /**
@@ -127,7 +138,7 @@ export function createIconifyProvider(client = createIconifyAPIClient()): IconPr
   return {
     search: (query, options) => client.search(query, options),
 
-    async icons(names, size, signal) {
+    async icons(names, size, _options, signal) {
       await load(names, signal)
       const found = new Map<string, IconData>()
       for (const name of names) {

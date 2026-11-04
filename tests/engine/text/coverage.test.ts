@@ -24,8 +24,8 @@ describe('font fallback coverage indexing', () => {
 
   test('includes a lowcode BUTTON label in font and fallback preflight', async () => {
     const family = `ButtonLatin_${Date.now()}`
-    const data = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
-    fontManager.markLoaded(family, 'Regular', data)
+    const data = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
+    await fontManager.markLoaded(family, 'Regular', data)
     const graph = new SceneGraph()
     const node = graph.createNode('BUTTON', pageId(graph), {
       fontFamily: family,
@@ -42,11 +42,11 @@ describe('font fallback coverage indexing', () => {
   })
 
   test('includes INPUT placeholders and TEXTAREA values in font and fallback preflight', async () => {
-    const data = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+    const data = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     const inputFamily = `InputPlaceholderLatin_${Date.now()}`
     const textareaFamily = `TextareaValueLatin_${Date.now()}`
-    fontManager.markLoaded(inputFamily, 'Regular', data)
-    fontManager.markLoaded(textareaFamily, 'Bold', data)
+    await fontManager.markLoaded(inputFamily, 'Regular', data)
+    await fontManager.markLoaded(textareaFamily, 'Bold', data)
     const graph = new SceneGraph()
     const input = graph.createNode('INPUT', pageId(graph), {
       fontFamily: inputFamily,
@@ -78,10 +78,10 @@ describe('font fallback coverage indexing', () => {
 
   test('preflights every RADIO option including CJK without adding graph children', async () => {
     const family = `RadioLatin_${Date.now()}`
-    fontManager.markLoaded(
+    await fontManager.markLoaded(
       family,
       'Regular',
-      await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
+      await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     )
     const graph = new SceneGraph()
     const radio = graph.createNode('RADIO', pageId(graph), {
@@ -121,8 +121,8 @@ describe('font fallback coverage indexing', () => {
 
   test('detects supplementary-plane Han code points', async () => {
     const family = `SupplementaryHan_${Date.now()}`
-    const data = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
-    fontManager.markLoaded(family, 'Regular', data)
+    const data = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    await fontManager.markLoaded(family, 'Regular', data)
     const graph = new SceneGraph()
     const node = graph.createNode('TEXT', pageId(graph), {
       text: 'A𠀀B',
@@ -135,8 +135,8 @@ describe('font fallback coverage indexing', () => {
 
   test('uses BCP-47 language hints for Han fallback selection', async () => {
     const family = `LanguageHint_${Date.now()}`
-    const data = await Bun.file(repoPath('packages/core/assets/Inter-Regular.ttf')).arrayBuffer()
-    fontManager.markLoaded(family, 'Regular', data)
+    const data = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    await fontManager.markLoaded(family, 'Regular', data)
     const graph = new SceneGraph()
     const node = graph.createNode('TEXT', pageId(graph), {
       text: '骨骨',
@@ -157,13 +157,11 @@ describe('font fallback coverage indexing', () => {
 
   test('uses UTF-16 style-run indices after a surrogate pair', async () => {
     const cjkData = await Bun.file('tests/fixtures/fonts/NotoSansSC-Regular.ttf').arrayBuffer()
-    const latinData = await Bun.file(
-      repoPath('packages/core/assets/Inter-Regular.ttf')
-    ).arrayBuffer()
+    const latinData = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
     const cjkFamily = `CJKRunBase_${Date.now()}`
     const latinFamily = `CJKRunOverride_${Date.now()}`
-    fontManager.markLoaded(cjkFamily, 'Regular', cjkData)
-    fontManager.markLoaded(latinFamily, 'Regular', latinData)
+    await fontManager.markLoaded(cjkFamily, 'Regular', cjkData)
+    await fontManager.markLoaded(latinFamily, 'Regular', latinData)
     const graph = new SceneGraph()
     const node = graph.createNode('TEXT', pageId(graph), {
       text: '😀你',

@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import { getEffectPickCatalogEntry, resolveEffectPickModule } from '#core/plugins/effect-pick'
@@ -21,7 +22,7 @@ export function effectPickPreviewLabel(
       host.textLanguage ?? 'en'
     ),
     fontWeight: 600,
-    lineHeight: EFFECT_PICK_PREVIEW_LINE_HEIGHT,
+    lineHeight: pixelLength(EFFECT_PICK_PREVIEW_LINE_HEIGHT),
     textAlignHorizontal: 'CENTER',
     maxLines
   }

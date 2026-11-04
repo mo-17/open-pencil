@@ -59,7 +59,7 @@ export function useSupabaseStagedMigrationPlan(onChanged: () => void) {
       return
     }
     busy.value = true
-    let text = ''
+    let text: string
     try {
       text = await file.text()
       if (currentGeneration !== generation) return
@@ -83,6 +83,7 @@ export function useSupabaseStagedMigrationPlan(onChanged: () => void) {
       plan.value = parsed.value
       fileName.value = file.name.slice(0, MAX_VISIBLE_FILE_NAME_LENGTH)
     } finally {
+      // oxlint-disable-next-line no-useless-assignment -- Release transient credential or upload references after this operation.
       text = ''
       resetInput()
       if (currentGeneration === generation) busy.value = false

@@ -277,24 +277,26 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
 
 <template>
   <div class="mt-2 flex flex-col gap-2" data-test-id="lowcode-backend-security">
-    <p v-if="nestjs" class="text-[10px] leading-relaxed text-muted">{{ nestJSText.accessHint }}</p>
+    <p v-if="nestjs" class="text-[0.625rem] leading-relaxed text-muted">
+      {{ nestJSText.accessHint }}
+    </p>
     <div data-test-id="lowcode-backend-roles">
-      <p v-if="nestjs" class="mb-2 text-[10px] leading-relaxed text-muted">
+      <p v-if="nestjs" class="mb-2 text-[0.625rem] leading-relaxed text-muted">
         {{ nestJSText.roleHint }}
       </p>
       <div class="flex items-center justify-between">
-        <span class="text-[10px] text-muted">{{ panels.lowcodeBackendRoles }}</span>
+        <span class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendRoles }}</span>
         <button
           type="button"
           data-test-id="lowcode-backend-add-role"
           :disabled="application.auth.roles.length >= 128"
-          class="rounded px-1 text-[10px] text-muted hover:bg-hover"
+          class="rounded px-1 text-[0.625rem] text-muted hover:bg-hover"
           @click="run(() => addBackendRole(application))"
         >
           {{ panels.lowcodeBackendAddRole }}
         </button>
       </div>
-      <p v-if="application.auth.roles.length === 0" class="mt-1 text-[9px] text-muted">
+      <p v-if="application.auth.roles.length === 0" class="mt-1 text-[0.5625rem] text-muted">
         {{ panels.lowcodeBackendNoRoles }}
       </p>
       <div
@@ -308,7 +310,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
           maxlength="63"
           :aria-label="panels.lowcodeBackendRoleName"
           data-test-id="lowcode-backend-role-name"
-          class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[10px] text-surface"
+          class="min-w-0 flex-1 rounded border border-border bg-input px-1.5 py-1 font-mono text-[0.625rem] text-surface"
         />
         <button
           type="button"
@@ -318,26 +320,26 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
         >
           ×
         </button>
-        <p v-if="nestjs" class="w-full select-text break-all font-mono text-[9px] text-muted">
+        <p v-if="nestjs" class="w-full select-text break-all font-mono text-[0.5625rem] text-muted">
           {{ nestJSText.roleId }}: {{ role.id }}
         </p>
       </div>
     </div>
     <div v-if="!nestjs" class="border-t border-border pt-2">
       <div class="flex items-center justify-between">
-        <span class="text-[10px] text-muted">{{ panels.lowcodeBackendOwnership }}</span
+        <span class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendOwnership }}</span
         ><button
           type="button"
           :disabled="
             !ownershipCandidate || application.auth.ownership.length >= BACKEND_LIMITS.maxPolicies
           "
-          class="rounded px-1 text-[10px] text-muted hover:bg-hover disabled:opacity-50"
+          class="rounded px-1 text-[0.625rem] text-muted hover:bg-hover disabled:opacity-50"
           @click="addOwnership"
         >
           {{ panels.lowcodeBackendAddOwnership }}
         </button>
       </div>
-      <p v-if="application.auth.ownership.length === 0" class="mt-1 text-[9px] text-muted">
+      <p v-if="application.auth.ownership.length === 0" class="mt-1 text-[0.5625rem] text-muted">
         {{ panels.lowcodeBackendNoOwnership }}
       </p>
       <div
@@ -348,7 +350,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
         <select
           :value="rule.entityId"
           :aria-label="panels.lowcodeBackendEntity"
-          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
           @change="changeOwnershipEntity(rule, ($event.target as HTMLSelectElement).value)"
         >
           <option v-for="entity in entityOptions" :key="entity.id" :value="entity.id">
@@ -357,7 +359,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
         ><select
           :value="rule.identityFieldId"
           :aria-label="panels.lowcodeBackendIdentityField"
-          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
           @change="changeOwnershipField(rule, ($event.target as HTMLSelectElement).value)"
         >
           <option v-for="field in fieldsForEntity(rule.entityId)" :key="field.id" :value="field.id">
@@ -375,22 +377,22 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
     </div>
     <div class="border-t border-border pt-2">
       <div class="flex items-center justify-between">
-        <span class="text-[10px] text-muted">{{ panels.lowcodeBackendTenant }}</span
+        <span class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendTenant }}</span
         ><button
           type="button"
           :disabled="
             !tenantCandidate || application.auth.tenants.length >= BACKEND_LIMITS.maxPolicies
           "
-          class="rounded px-1 text-[10px] text-muted hover:bg-hover disabled:opacity-50"
+          class="rounded px-1 text-[0.625rem] text-muted hover:bg-hover disabled:opacity-50"
           @click="addTenant"
         >
           {{ panels.lowcodeBackendAddTenant }}
         </button>
       </div>
-      <p v-if="nestjs" class="mt-1 text-[9px] leading-relaxed text-muted">
+      <p v-if="nestjs" class="mt-1 text-[0.5625rem] leading-relaxed text-muted">
         {{ nestJSText.tenantHint }}
       </p>
-      <p v-if="application.auth.tenants.length === 0" class="mt-1 text-[9px] text-muted">
+      <p v-if="application.auth.tenants.length === 0" class="mt-1 text-[0.5625rem] text-muted">
         {{ panels.lowcodeBackendNoTenant }}
       </p>
       <div
@@ -404,7 +406,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
             :value="rule.entityId"
             :aria-label="panels.lowcodeBackendEntity"
             data-test-id="lowcode-backend-tenant-entity"
-            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
             @change="changeTenantEntity(rule, ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="entity in entityOptions" :key="entity.id" :value="entity.id">
@@ -414,7 +416,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
             :value="rule.tenantFieldId"
             :aria-label="panels.lowcodeBackendTenantField"
             data-test-id="lowcode-backend-tenant-field"
-            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
             @change="changeTenantField(rule, ($event.target as HTMLSelectElement).value)"
           >
             <option
@@ -434,12 +436,12 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
           </button>
         </div>
         <div class="mt-1.5 border-t border-border/70 pt-1.5">
-          <label class="block text-[9px] text-muted">
+          <label class="block text-[0.5625rem] text-muted">
             <span class="mb-0.5 block">{{ panels.lowcodeBackendMembershipEntity }}</span>
             <select
               :value="rule.membershipEntityId ?? ''"
               data-test-id="lowcode-backend-membership-entity"
-              class="w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+              class="w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
               @change="changeMembershipEntity(rule, ($event.target as HTMLSelectElement).value)"
             >
               <option value="">{{ panels.lowcodeBackendNoMembership }}</option>
@@ -449,12 +451,12 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
             </select>
           </label>
           <div v-if="rule.membershipEntityId" class="mt-1 grid grid-cols-2 gap-1">
-            <label class="min-w-0 text-[9px] text-muted">
+            <label class="min-w-0 text-[0.5625rem] text-muted">
               <span class="mb-0.5 block">{{ panels.lowcodeBackendMembershipIdentityField }}</span>
               <select
                 :value="rule.membershipIdentityFieldId"
                 data-test-id="lowcode-backend-membership-identity-field"
-                class="w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+                class="w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
                 @change="
                   changeMembershipField(
                     rule,
@@ -468,12 +470,12 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
                 </option>
               </select>
             </label>
-            <label class="min-w-0 text-[9px] text-muted">
+            <label class="min-w-0 text-[0.5625rem] text-muted">
               <span class="mb-0.5 block">{{ panels.lowcodeBackendMembershipTenantField }}</span>
               <select
                 :value="rule.membershipTenantFieldId"
                 data-test-id="lowcode-backend-membership-tenant-field"
-                class="w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+                class="w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
                 @change="
                   changeMembershipField(rule, 'tenant', ($event.target as HTMLSelectElement).value)
                 "
@@ -484,7 +486,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
               </select>
             </label>
           </div>
-          <p class="mt-1 text-[9px] leading-relaxed text-muted">
+          <p class="mt-1 text-[0.5625rem] leading-relaxed text-muted">
             {{ panels.lowcodeBackendMembershipHint }}
           </p>
         </div>
@@ -493,27 +495,27 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
         v-if="operationError"
         role="alert"
         data-test-id="lowcode-backend-security-operation-error"
-        class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[9px] text-error"
+        class="mt-1 rounded border border-error/40 bg-error/10 px-2 py-1 text-[0.5625rem] text-error"
       >
         {{ operationError }}
       </p>
     </div>
     <div class="border-t border-border pt-2">
       <div class="flex items-center justify-between">
-        <span class="text-[10px] text-muted">{{ panels.lowcodeBackendRls }}</span
+        <span class="text-[0.625rem] text-muted">{{ panels.lowcodeBackendRls }}</span
         ><button
           type="button"
           :disabled="
             entityOptions.length === 0 ||
             application.auth.rowAccess.length >= BACKEND_LIMITS.maxPolicies
           "
-          class="rounded px-1 text-[10px] text-muted hover:bg-hover disabled:opacity-50"
+          class="rounded px-1 text-[0.625rem] text-muted hover:bg-hover disabled:opacity-50"
           @click="addRowAccess"
         >
           {{ panels.lowcodeBackendAddRls }}
         </button>
       </div>
-      <p v-if="application.auth.rowAccess.length === 0" class="mt-1 text-[9px] text-muted">
+      <p v-if="application.auth.rowAccess.length === 0" class="mt-1 text-[0.5625rem] text-muted">
         {{ panels.lowcodeBackendNoRls }}
       </p>
       <div
@@ -522,10 +524,10 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
         data-test-id="lowcode-backend-rls-intent"
         class="mt-1.5 rounded border border-border p-1.5"
       >
-        <p v-if="compoundPolicy(intent)" class="mb-1 text-[10px] leading-relaxed text-muted">
+        <p v-if="compoundPolicy(intent)" class="mb-1 text-[0.625rem] leading-relaxed text-muted">
           {{ nestJSText.compoundPolicyHint }}
         </p>
-        <ul v-if="policyDetails(intent).length" class="mb-1 break-words text-[10px] text-muted">
+        <ul v-if="policyDetails(intent).length" class="mb-1 break-words text-[0.625rem] text-muted">
           <li v-for="detail in policyDetails(intent)" :key="detail">{{ detail }}</li>
         </ul>
         <div class="grid grid-cols-3 gap-1">
@@ -533,7 +535,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
             :disabled="compoundPolicy(intent)"
             :value="intent.entityId"
             :aria-label="panels.lowcodeBackendEntity"
-            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
             @change="changeRowAccessEntity(intent, ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="entity in entityOptions" :key="entity.id" :value="entity.id">
@@ -543,7 +545,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
             v-model="intent.effect"
             :disabled="compoundPolicy(intent)"
             :aria-label="panels.lowcodeBackendEffect"
-            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
           >
             <option value="allow">{{ panels.lowcodeBackendAllow }}</option>
             <option v-if="!nestjs || intent.effect === 'deny'" value="deny" :disabled="nestjs">
@@ -553,7 +555,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
             :value="intent.principal.kind"
             :disabled="compoundPolicy(intent)"
             :aria-label="panels.lowcodeBackendPrincipal"
-            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+            class="min-w-0 rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
             @change="
               setPrincipalKind(
                 intent,
@@ -594,7 +596,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
           :value="principalReference(intent)"
           :disabled="compoundPolicy(intent)"
           :aria-label="nestJSText.accessReference"
-          class="mt-1 w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+          class="mt-1 w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
           @change="setPrincipalReference(intent, ($event.target as HTMLSelectElement).value)"
         >
           <option
@@ -607,14 +609,14 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
         </select>
         <label
           v-if="intent.principal.kind === 'tenant-member'"
-          class="mt-1 block text-[9px] text-muted"
+          class="mt-1 block text-[0.5625rem] text-muted"
         >
           {{ nestJSText.tenantRole }}
           <select
             :value="intent.principal.roleId ?? ''"
             :disabled="compoundPolicy(intent)"
             :aria-label="nestJSText.tenantRole"
-            class="mt-0.5 w-full rounded border border-border bg-input px-1 py-1 text-[10px] text-surface"
+            class="mt-0.5 w-full rounded border border-border bg-input px-1 py-1 text-[0.625rem] text-surface"
             @change="setTenantRole(intent, ($event.target as HTMLSelectElement).value)"
           >
             <option value="">{{ nestJSText.membershipOnly }}</option>
@@ -623,7 +625,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
             </option>
           </select>
         </label>
-        <div class="mt-1 flex flex-wrap items-center gap-2 text-[9px] text-muted">
+        <div class="mt-1 flex flex-wrap items-center gap-2 text-[0.5625rem] text-muted">
           <label v-for="operation in operations" :key="operation" class="flex items-center gap-1"
             ><input
               type="checkbox"
@@ -642,7 +644,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
         </div>
       </div>
     </div>
-    <p v-if="operationError" role="alert" class="text-[10px] text-error">
+    <p v-if="operationError" role="alert" class="text-[0.625rem] text-error">
       {{ operationError }}
     </p>
   </div>

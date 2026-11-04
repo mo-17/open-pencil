@@ -103,7 +103,7 @@ export function releaseTimestampInstantNanoseconds(value: string, path: string):
     throw new TypeError(`${path} must be a UTC RFC 3339 timestamp`)
   }
   const epochMilliseconds = Date.parse(`${match[1]}T${match[2]}Z`)
-  const fractionalNanoseconds = BigInt((match[3] ?? '').padEnd(9, '0'))
+  const fractionalNanoseconds = BigInt((match.at(3) ?? '').padEnd(9, '0'))
   return BigInt(epochMilliseconds / 1_000) * 1_000_000_000n + fractionalNanoseconds
 }
 

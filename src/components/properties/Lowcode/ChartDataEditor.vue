@@ -43,8 +43,8 @@ function renderedGeneration(event: Event): number {
     :aria-label="copy.heading"
     class="flex flex-col gap-2"
   >
-    <p class="text-[10px] leading-relaxed text-muted">{{ copy.hint }}</p>
-    <span class="text-right text-[9px] text-muted">{{ rows.length }}/64</span>
+    <p class="text-[0.625rem] leading-relaxed text-muted">{{ copy.hint }}</p>
+    <span class="text-right text-[0.5625rem] text-muted">{{ rows.length }}/64</span>
     <div class="flex max-h-[28rem] flex-col gap-2 overflow-y-auto">
       <div
         v-for="(row, index) in rows"
@@ -52,7 +52,7 @@ function renderedGeneration(event: Event): number {
         data-test-id="chart-data-row"
         class="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-1 rounded border border-border bg-input p-2"
       >
-        <label class="min-w-0 text-[10px] text-muted"
+        <label class="min-w-0 text-[0.625rem] text-muted"
           >{{ index + 1 }} · {{ copy.label }}
           <AppInput
             :model-value="row.label"
@@ -62,7 +62,7 @@ function renderedGeneration(event: Event): number {
             @update:model-value="input(row.key, 'label', $event)"
           />
         </label>
-        <label class="min-w-0 text-[10px] text-muted"
+        <label class="min-w-0 text-[0.625rem] text-muted"
           >{{ copy.value }}
           <AppInput
             :model-value="row.value"
@@ -98,7 +98,7 @@ function renderedGeneration(event: Event): number {
       :heading="copy.errors[error]"
       data-test-id="chart-data-error"
     />
-    <p v-if="dirty" class="text-[10px] text-muted" role="status">{{ copy.pending }}</p>
+    <p v-if="dirty" class="text-[0.625rem] text-muted" role="status">{{ copy.pending }}</p>
     <div class="flex gap-2">
       <AppButton
         color="primary"

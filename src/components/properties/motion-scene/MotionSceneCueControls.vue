@@ -17,7 +17,7 @@ const scene = useMotionSceneTimelineView()
     <div class="flex items-center justify-between border-b border-border px-1.5 py-1">
       <button
         type="button"
-        class="text-[9px] text-muted hover:text-surface focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+        class="text-[0.5625rem] text-muted hover:text-surface focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
         data-test-id="motion-scene-select-all"
         @click="scene.selectAllCues"
       >
@@ -27,7 +27,7 @@ const scene = useMotionSceneTimelineView()
             : scene.panels.motionSceneSelectAllCues
         }}
       </button>
-      <span class="text-[9px] tabular-nums text-muted">
+      <span class="text-[0.5625rem] tabular-nums text-muted">
         {{ scene.panels.motionSceneSelectedCount({ count: String(scene.selectedCues.length) }) }}
       </span>
     </div>
@@ -44,26 +44,26 @@ const scene = useMotionSceneTimelineView()
         @change="scene.selectCue(cue.id, true)"
         @keydown.stop
       />
-      <span class="min-w-0 flex-1 truncate text-[9px] text-surface">
+      <span class="min-w-0 flex-1 truncate text-[0.5625rem] text-surface">
         {{ scene.cueTargetName(cue) }} · {{ scene.cueTrackName(cue) }}
       </span>
-      <span v-if="cue.enabled === false" class="shrink-0 text-[8px] text-muted">
+      <span v-if="cue.enabled === false" class="shrink-0 text-[0.5rem] text-muted">
         {{ scene.panels.motionSceneDisabled }}
       </span>
       <span v-if="scene.cueHasIssue(cue.id)" class="shrink-0 text-warning" aria-hidden="true">
         !
       </span>
-      <span class="shrink-0 text-[8px] tabular-nums text-muted">
+      <span class="shrink-0 text-[0.5rem] tabular-nums text-muted">
         {{ scene.formatTime(cue.startMs) }}
       </span>
     </label>
   </div>
 
   <fieldset v-if="scene.selectedCues.length" class="mt-2 border-t border-border pt-2">
-    <legend class="mb-1.5 text-[10px] font-medium text-surface">
+    <legend class="mb-1.5 text-[0.625rem] font-medium text-surface">
       {{ scene.panels.motionSceneCueEditor }}
     </legend>
-    <label class="mb-1.5 flex items-center gap-1.5 text-[9px] text-muted">
+    <label class="mb-1.5 flex items-center gap-1.5 text-[0.5625rem] text-muted">
       <input
         type="checkbox"
         class="size-3 accent-accent"
@@ -120,7 +120,7 @@ const scene = useMotionSceneTimelineView()
         @commit="scene.setSelectedTimeScale($event)"
       />
       <label
-        class="flex items-center justify-between rounded bg-input px-2 py-1 text-[9px] text-muted"
+        class="flex items-center justify-between rounded bg-input px-2 py-1 text-[0.5625rem] text-muted"
       >
         {{ scene.panels.motionSceneEnabled }}
         <AppSwitch
@@ -132,7 +132,7 @@ const scene = useMotionSceneTimelineView()
       </label>
       <button
         type="button"
-        class="rounded bg-input px-2 py-1 text-[9px] text-muted outline-none hover:bg-error/10 hover:text-error focus-visible:ring-1 focus-visible:ring-error"
+        class="rounded bg-input px-2 py-1 text-[0.5625rem] text-muted outline-none hover:bg-error/10 hover:text-error focus-visible:ring-1 focus-visible:ring-error"
         :disabled="!scene.canRemoveCues"
         data-test-id="motion-scene-delete-cues"
         @click="scene.deleteSelectedCues"

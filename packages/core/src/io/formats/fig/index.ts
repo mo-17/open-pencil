@@ -20,7 +20,8 @@ export {
 } from './write'
 export type { PortableSceneGraphData } from '#core/kiwi/fig/parse/portable-data'
 export type { FigFileExtrasOptions } from './export'
-export { findFigThumbnailPageId } from './thumbnail-page'
+export { setFigArchiveAssembler, type FigArchiveAssembler, type FigArchiveParts } from './write'
+export { figThumbnailPageId } from './thumbnail-page'
 export {
   isReaderPagePending as isFigPagePending,
   populateFigPage,
@@ -28,3 +29,5 @@ export {
   readerDiagnostics
 } from '#core/kiwi/fig/session/document-state'
 export { buildFontDigestMap } from '#core/kiwi/fig/node-change/font/digests'
+
+export { encodeNativeFigBuildPayload, type NativeFigBuildPayload } from './native-payload'

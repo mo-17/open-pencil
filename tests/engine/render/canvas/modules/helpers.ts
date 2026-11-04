@@ -41,7 +41,14 @@ export function paragraphText(value: unknown): string {
 export function moduleTextRenderer(overrides: Partial<SkiaRenderer> = {}) {
   return createMockRenderer({
     zoom: 1,
-    labelFont: { getSize: () => 11 } as SkiaRenderer['labelFont'],
+    chromeFonts: {
+      text: null,
+      label: { getSize: () => 11 } as SkiaRenderer['chromeFonts']['label'],
+      size: null,
+      value: null,
+      sectionTitle: null,
+      componentLabel: null
+    },
     fontProvider: {} as SkiaRenderer['fontProvider'],
     fontsLoaded: true,
     nodeFontReadiness: mock(() => 'ready' as const),

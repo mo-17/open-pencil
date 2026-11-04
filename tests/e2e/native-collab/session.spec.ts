@@ -242,7 +242,7 @@ async function renameVisibleLayer(
   await row.waitForDisplayed()
   await row.doubleClick()
 
-  let webdriverDoubleClickOpenedEditor = false
+  let webdriverDoubleClickOpenedEditor: boolean
   try {
     await peer.waitUntil(
       async () =>

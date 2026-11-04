@@ -37,7 +37,7 @@ const { draft, invalid, restore, beginInput, input, commit, edit } = useAccordio
     :aria-label="label"
     class="flex flex-col gap-2"
   >
-    <label class="flex items-center gap-2 text-[10px] text-surface">
+    <label class="flex items-center gap-2 text-[0.625rem] text-surface">
       <AppCheckbox
         :model-value="draft.allowMultiple"
         :ariaLabel="panels.lowcodeAccordionAllowMultiple"
@@ -46,8 +46,10 @@ const { draft, invalid, restore, beginInput, input, commit, edit } = useAccordio
       />
       {{ panels.lowcodeAccordionAllowMultiple }}
     </label>
-    <p class="text-[10px] leading-relaxed text-muted">{{ panels.lowcodeAccordionInitialHint }}</p>
-    <span data-test-id="accordion-item-count" class="text-right text-[9px] text-muted">
+    <p class="text-[0.625rem] leading-relaxed text-muted">
+      {{ panels.lowcodeAccordionInitialHint }}
+    </p>
+    <span data-test-id="accordion-item-count" class="text-right text-[0.5625rem] text-muted">
       {{ copy.count(draft.items.length, ACCORDION_MODULE_LIMITS.itemsMax) }}
     </span>
     <div class="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
@@ -57,11 +59,11 @@ const { draft, invalid, restore, beginInput, input, commit, edit } = useAccordio
         data-test-id="accordion-item-row"
         class="min-w-0 rounded border border-border bg-input p-2"
       >
-        <legend class="px-1 text-[10px] font-medium text-surface">
+        <legend class="px-1 text-[0.625rem] font-medium text-surface">
           {{ copy.item(index + 1) }}
         </legend>
         <div class="mb-2 flex items-center gap-1">
-          <label class="mr-auto flex items-center gap-2 text-[10px] text-surface">
+          <label class="mr-auto flex items-center gap-2 text-[0.625rem] text-surface">
             <AppCheckbox
               :model-value="draft.initialOpenIndexes.includes(index)"
               :ariaLabel="panels.lowcodeAccordionInitialOpen"
@@ -101,7 +103,7 @@ const { draft, invalid, restore, beginInput, input, commit, edit } = useAccordio
         <label
           v-for="field in ['id', 'title', 'content'] as const"
           :key="field"
-          class="mb-1.5 block text-[10px] text-muted"
+          class="mb-1.5 block text-[0.625rem] text-muted"
         >
           {{ field === 'id' ? copy.identifier : field === 'title' ? copy.title : copy.content }}
           <AppTextarea

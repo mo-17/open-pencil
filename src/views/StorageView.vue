@@ -75,6 +75,7 @@ import { isTauri } from '@/app/tauri/env'
 import StorageDeleteDocumentDialog from '@/components/storage/StorageDeleteDocumentDialog.vue'
 import StorageWorkspaceDocumentCard from '@/components/storage/StorageWorkspaceDocumentCard.vue'
 import AppPlaceholder from '@/components/ui/feedback/AppPlaceholder.vue'
+import { useHeldContent } from '@/components/ui/overlay/held'
 
 const GOOGLE_DRIVE_PROVIDER_ID = 'google-drive'
 const CHANGE_POLL_INTERVAL_MS = 60_000
@@ -1072,6 +1073,7 @@ onBeforeUnmount(() => {
   createController?.abort()
   uploadController?.abort()
 })
+const heldDeleteCandidate = useHeldContent(deleteCandidate)
 </script>
 
 <template>
@@ -1082,7 +1084,7 @@ onBeforeUnmount(() => {
           <h1 class="text-sm font-semibold">{{ dialogs.storageWorkspace }}</h1>
           <span
             v-if="syncSummary"
-            class="inline-flex items-center gap-1 rounded-full bg-hover px-1.5 py-0.5 text-[9px] text-muted"
+            class="inline-flex items-center gap-1 rounded-full bg-hover px-1.5 py-0.5 text-[0.5625rem] text-muted"
             :data-state="syncUIState"
             role="status"
             aria-live="polite"
@@ -1093,7 +1095,7 @@ onBeforeUnmount(() => {
             {{ syncSummary }}
           </span>
         </div>
-        <p class="mt-0.5 text-[10px] text-muted">
+        <p class="mt-0.5 text-[0.625rem] text-muted">
           {{ provider.label }} · {{ activeStorageProfileID }}
         </p>
       </div>
@@ -1143,13 +1145,13 @@ onBeforeUnmount(() => {
           <p v-else-if="operationNotice" class="text-xs text-success" role="status">
             {{ operationNotice }}
           </p>
-          <p v-else-if="conflictCount" class="text-[10px] text-warning" role="status">
+          <p v-else-if="conflictCount" class="text-[0.625rem] text-warning" role="status">
             {{ dialogs.storageConflictCount({ count: conflictCount }) }}
           </p>
-          <p v-else-if="durabilityAvailable === false" class="text-[10px] text-error">
+          <p v-else-if="durabilityAvailable === false" class="text-[0.625rem] text-error">
             {{ dialogs.storageDurabilityUnavailable }}
           </p>
-          <p v-else class="text-[10px] text-muted">
+          <p v-else class="text-[0.625rem] text-muted">
             {{ dialogs.storageLocalFirstHint }}
           </p>
         </div>
@@ -1167,7 +1169,7 @@ onBeforeUnmount(() => {
 
       <div
         v-if="documents.length"
-        class="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4"
+        class="grid grid-cols-[repeat(auto-fill,minmax(11.875rem,1fr))] gap-4"
       >
         <StorageWorkspaceDocumentCard
           v-for="document in documents"
@@ -1187,7 +1189,7 @@ onBeforeUnmount(() => {
 
       <div
         v-else-if="loading"
-        class="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4"
+        class="grid grid-cols-[repeat(auto-fill,minmax(11.875rem,1fr))] gap-4"
         :aria-label="dialogs.loadingDocuments"
         aria-busy="true"
         role="status"
@@ -1258,7 +1260,7 @@ onBeforeUnmount(() => {
 
   <StorageDeleteDocumentDialog
     :open="deleteCandidate !== null"
-    :document-name="deleteCandidate?.document.name ?? ''"
+    :document-name="heldDeleteCandidate?.document.name ?? ''"
     :provider-label="provider.label"
     :moves-to-trash="provider.deletionMode === 'trash'"
     :busy="deletingDocumentId !== null"

@@ -43,11 +43,11 @@ function setSort(sortField: string): void {
     v-if="resource?.query || hasBindings"
     class="min-w-0 space-y-2 rounded border border-border p-2"
   >
-    <legend class="text-[10px] text-surface">{{ text.bindings }}</legend>
+    <legend class="text-[0.625rem] text-surface">{{ text.bindings }}</legend>
     <label
       v-for="key in resource?.query?.filterFields ?? []"
       :key="key"
-      class="flex flex-col gap-1 text-[10px] text-muted"
+      class="flex flex-col gap-1 text-[0.625rem] text-muted"
     >
       {{ key }} · {{ text.filterExpression }}
       <input
@@ -59,7 +59,7 @@ function setSort(sortField: string): void {
     </label>
     <label
       v-if="resource?.query?.searchFields.length"
-      class="flex flex-col gap-1 text-[10px] text-muted"
+      class="flex flex-col gap-1 text-[0.625rem] text-muted"
     >
       {{ text.searchExpression }}
       <input
@@ -74,7 +74,7 @@ function setSort(sortField: string): void {
       />
     </label>
     <template v-if="resource?.query?.sortFields.length">
-      <label class="flex flex-col gap-1 text-[10px] text-muted">
+      <label class="flex flex-col gap-1 text-[0.625rem] text-muted">
         {{ text.sortField }}
         <select
           :value="query.sortField ?? ''"
@@ -87,7 +87,7 @@ function setSort(sortField: string): void {
           </option>
         </select>
       </label>
-      <label v-if="query.sortField" class="flex flex-col gap-1 text-[10px] text-muted">
+      <label v-if="query.sortField" class="flex flex-col gap-1 text-[0.625rem] text-muted">
         {{ text.sortDirection }}
         <select
           :value="query.sortDirection ?? 'asc'"
@@ -106,7 +106,7 @@ function setSort(sortField: string): void {
     <button
       v-if="hasBindings"
       type="button"
-      class="rounded border border-border px-2 py-1 text-[10px] text-muted hover:bg-hover"
+      class="rounded border border-border px-2 py-1 text-[0.625rem] text-muted hover:bg-hover"
       @click="
         emit('update:query', {
           filterEntries: undefined,

@@ -181,12 +181,11 @@ Los cambios serializables encajan con la colaboración basada en servidor, pero 
 ## 10. Ventajas de Penpot
 
 1. **Colaboración mediante servidor:** cuentas, control de acceso y almacenamiento central a través de WebSockets.
-2. **Exportación PDF:** exportador independiente basado en Chromium.
-3. **Sistema de plugins:** ejecución aislada y API de plugins.
-4. **Variables de diseño:** compatibilidad integrada.
-5. **CSS Grid:** implementación propia; OpenPencil usa una variante de Yoga con Grid.
-6. **Alojamiento propio:** despliegue de una plataforma de equipo mediante Docker.
-7. **Madurez:** varios años de uso en producción.
+2. **Sistema de plugins:** ejecución aislada y API de plugins.
+3. **Variables de diseño:** compatibilidad integrada.
+4. **CSS Grid:** implementación propia; OpenPencil usa una variante de Yoga con Grid.
+5. **Alojamiento propio:** despliegue de una plataforma de equipo mediante Docker.
+6. **Madurez:** varios años de uso en producción.
 
 ## 11. Scripts y extensibilidad
 

@@ -70,7 +70,7 @@ async function installFontsourceRoutes(page: Page): Promise<string[]> {
     assetRequests.push(route.request().url())
     return route.fulfill({
       contentType: 'font/ttf',
-      path: repoPath('packages/core/assets/Inter-Regular.ttf')
+      path: repoPath('packages/core/assets/InterVariable.ttf')
     })
   })
   return assetRequests
