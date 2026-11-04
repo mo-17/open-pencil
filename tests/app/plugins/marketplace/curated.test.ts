@@ -17,6 +17,8 @@ import {
   inspectPluginCommandCompatibility,
   inspectPluginExporterCompatibility,
   inspectPluginHostContributionsCompatibility,
+  inspectPluginModuleCompatibility,
+  isInstalledPluginModuleAutomationCallable,
   resolveTrustedPluginExporterExecutor,
   runInstalledPluginCommand,
   runInstalledPluginExporter,
@@ -136,6 +138,37 @@ async function installedFixture() {
 }
 
 describe('curated marketplace plugin identities', () => {
+  for (const [pluginId, bundledId, moduleType] of [
+    ['marketplace.business-board', 'open-pencil.business-board', 'business-board'],
+    ['marketplace.course-player', 'open-pencil.course-player', 'course-player'],
+    ['marketplace.plugin-catalog', 'open-pencil.marketplace-catalog', 'marketplace-catalog']
+  ])
+    test(`restores signed ${moduleType} authority and rejects adapter substitution`, async () => {
+      const { options } = await installedFixture()
+      const reloaded = createAppPluginStore(options)
+      await reloaded.load()
+      const module = reloaded.module(pluginId, moduleType)
+      if (!module) throw new Error('Expected restored workspace module')
+      expect(module.plugin.package.trustSource).toBe('publisher-signature')
+      expect(module.plugin.enabled).toBe(true)
+      expect(isInstalledPluginModuleAutomationCallable(module)).toBe(false)
+      const compatibility = inspectPluginModuleCompatibility(pluginId, module.contribution)
+      expect(compatibility.ok).toBe(true)
+      if (!compatibility.ok) throw new Error(compatibility.reason)
+      expect(
+        compatibility.definition.createInstance(module.contribution.defaultConfig).pluginId
+      ).toBe(pluginId)
+      for (const pluginId of [bundledId, 'another.publisher'])
+        expect(inspectPluginModuleCompatibility(pluginId, module.contribution).ok).toBe(false)
+      for (const contribution of [
+        { ...module.contribution, adapterId: bundledId },
+        { ...module.contribution, moduleType: 'another-module' },
+        { ...module.contribution, configVersion: 2 },
+        { ...module.contribution, defaultConfig: { records: 'invalid' } }
+      ])
+        expect(inspectPluginModuleCompatibility(pluginId, contribution).ok).toBe(false)
+    })
+
   test('keeps worst-case Unicode and escaped warning output inside the signed result contract', () => {
     const data = createPluginExportResultData({
       fileName: '\u0000'.repeat(512),
@@ -164,11 +197,13 @@ describe('curated marketplace plugin identities', () => {
     expect(data.warnings.length).toBeLessThan(100)
   })
 
-  test('derives eight independently installable manifests without changing bundled contracts', () => {
+  test('derives independently installable manifests without changing bundled contracts', () => {
     const before = createBundledPluginCatalog()
     const manifests = createMarketplacePluginManifests()
-    expect(manifests).toHaveLength(8)
-    expect(new Set(manifests.map((manifest) => manifest.plugin.id)).size).toBe(8)
+    expect(manifests.some((manifest) => manifest.plugin.id === 'marketplace.business-board')).toBe(
+      true
+    )
+    expect(new Set(manifests.map((manifest) => manifest.plugin.id)).size).toBe(manifests.length)
     for (const alias of MARKETPLACE_HOST_PLUGIN_ALIASES) {
       const original = required(
         before.find((entry) => entry.manifest.plugin.id === alias.originalPluginId),

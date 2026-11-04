@@ -47,6 +47,46 @@ const plugin = (
  */
 const ZH_CN_BUNDLED_PLUGIN_TEXT: Readonly<Partial<Record<string, AppPluginLocalizedText>>> =
   Object.freeze({
+    'open-pencil.marketplace-catalog': plugin(
+      'OpenPencil 插件目录',
+      '公开插件目录、搜索分类、分页和详情；安装由编辑器完成。',
+      {
+        'marketplace-catalog': contribution(
+          '插件目录',
+          '读取明确配置的公开目录并提供搜索、分类与详情，不自动安装或执行插件。'
+        )
+      }
+    ),
+    'open-pencil.course-player': plugin(
+      'OpenPencil 课程播放器',
+      '课程视频、可视化章节、进度恢复与练习附件。',
+      {
+        'course-player': contribution(
+          '课程播放器',
+          '播放公开 HTTPS 视频，按章节学习；学习进度仅保存在当前浏览器。'
+        )
+      }
+    ),
+    'marketplace.business-board': plugin(
+      'OpenPencil 业务工作区（市场版）',
+      '明细行编辑与看板、四周日历、甘特视图。',
+      {
+        'business-board': contribution(
+          '业务工作区',
+          '编辑记录、数量和整数分单价；运行时修改仅保留在当前页面，业务提交请使用业务表单。'
+        )
+      }
+    ),
+    'open-pencil.business-board': plugin(
+      'OpenPencil 业务工作区',
+      '明细行编辑与看板、四周日历、甘特视图。',
+      {
+        'business-board': contribution(
+          '业务工作区',
+          '编辑记录、数量和整数分单价；运行时修改仅保留在当前页面，业务提交请使用业务表单。'
+        )
+      }
+    ),
     'open-pencil.walktour': plugin(
       'OpenPencil 操作引导',
       '为可编辑子图层配置分步说明和目标高亮。',
@@ -1012,6 +1052,20 @@ const ZH_CN_BUNDLED_MODULE_PROPERTY_TEXT: Readonly<Partial<Record<string, string
     'lowcodeModuleFieldBadgeSize:small': '小',
     'lowcodeModuleFieldBadgeSize:medium': '中',
     'lowcodeModuleFieldBadgeSize:large': '大',
+    businessBoardName: '业务工作区',
+    businessBoardDescription:
+      '明细表、看板、四周排期日历和甘特图。运行时修改只影响当前本地工作区。',
+    businessBoardLabel: '工作区标题',
+    businessBoardView: '默认视图',
+    'businessBoardView:table': '明细表',
+    'businessBoardView:kanban': '看板',
+    'businessBoardView:calendar': '四周排期日历',
+    'businessBoardView:gantt': '甘特图',
+    businessBoardStart: '排期起始日期（YYYY-MM-DD）',
+    businessBoardCurrency: '币种',
+    businessBoardEditable: '允许运行时本地编辑',
+    businessBoardAccent: '主题色',
+    businessBoardRecords: '业务记录',
     lowcodeModuleFieldTimelineItemId: '标识符',
     lowcodeModuleFieldTimelineItemTitle: '标题',
     lowcodeModuleFieldTimelineItemDescription: '说明',

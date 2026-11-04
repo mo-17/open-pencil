@@ -159,7 +159,7 @@ describe('compile — canvas-direct absolute positioning (Phase 1 §1)', () => {
     const app = out.files.get('src/App.tsx') as string
     const css = out.files.get('src/index.css') as string
     // Sanity: the conditional `&&` made it through to App.tsx.
-    expect(app).toContain('{(flag) && (')
+    expect(app).toContain('{!!(flag) && (')
     // The inner element's positioning classes have to be safelisted.
     expect(css).toMatch(/@source inline\("[^"]*\babsolute\b/)
     expect(css).toMatch(/@source inline\("[^"]*\bleft-\[123px\]/)

@@ -33,6 +33,7 @@ export const DATA_GRID_COMPILER_MODULE_LOWERER: CompilerModuleLowerer = Object.f
         density: config.density,
         showHeader: config.showHeader,
         showCsvTools: config.showCsvTools,
+        allowRowEditing: config.allowRowEditing === true,
         stickyHeader: config.stickyHeader,
         striped: config.striped,
         borderColor: config.borderColor,

@@ -1,5 +1,6 @@
 import { withDefaults } from '@open-pencil/compiler'
 import { createEditor } from '@open-pencil/core'
+import type { DataFieldIR, DataModelIR } from '@open-pencil/lowcode/backend'
 
 import { createCommerceApplication } from '@/app/lowcode/backend/commerce/application'
 import { createMerchantCommerceApplication } from '@/app/lowcode/backend/commerce/merchant/application'
@@ -39,10 +40,16 @@ export type StarterPresentationKind =
   | 'single-merchant-commerce'
   | 'multi-merchant-commerce'
 
+export interface NotesFixtureFields {
+  fields: DataFieldIR[]
+  enums?: DataModelIR['enums']
+}
+
 export async function starterPresentationFixture(
   kind: StarterPresentationKind,
   target: 'react' | 'vue',
-  locale = 'en'
+  locale = 'en',
+  notesFields?: NotesFixtureFields
 ) {
   const store = createAppPluginStore({
     catalog: createBundledPluginCatalog().filter(
@@ -74,6 +81,15 @@ export async function starterPresentationFixture(
     return createCommerceApplication('shop-presentation', authentication)
   })()
   if (!application.httpApi?.browserClient) throw new Error('Missing browser client')
+  if (kind === 'notes' && notesFields) {
+    application.dataModel.enums.push(...(notesFields.enums ?? []))
+    application.dataModel.entities[0].fields.push(...notesFields.fields)
+    for (const field of notesFields.fields) {
+      application.httpApi.resources[0].readFields.push(field.id)
+      application.httpApi.resources[0].createFields?.push(field.id)
+      application.httpApi.resources[0].updateFields?.push(field.id)
+    }
+  }
   application.httpApi.browserClient.authentication = authentication
   const editor = createEditor()
   let pageIds: string[]

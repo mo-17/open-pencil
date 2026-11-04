@@ -277,6 +277,61 @@ response is parsed and cryptographically reverified at the current time. An expi
 snapshot/catalog/runtime index never activates cached packages. Individual invalid declarative
 packages are excluded with diagnostics; valid siblings may still load.
 
+### Curated business workspace package
+
+Generate only the business workspace marketplace payload and listing into a new directory:
+
+```sh
+bun run marketplace:build:curated --plugin-id marketplace.business-board \
+  --output scratch/workspace-release/packages
+```
+
+The generator accepts repeated `--plugin-id` options and rejects unknown identities before writing.
+Sign the generated payload with the registered publisher key, then use the ownership, submission,
+review and offline publication workflow below. Package signing alone does not list a plugin remotely.
+The separate `marketplace.business-board` identity is explicitly registered in the host module,
+canvas, inspector and React/Vue compiler adapters. Older hosts without that adapter reject activation.
+The built-in identity remains `open-pencil.business-board`; neither edition grants generic automation
+authority to publisher packages. Both use the same bounded local records and runtime limitations.
+
+### Local visual publication workbench
+
+Repository operators can publish a new signed declarative plugin through a local browser interface:
+
+```sh
+install -m 600 tools/release/package-artifacts/src/marketplace-publish/profile.example.json \
+  /absolute/operator/publish-profile.json
+# Fill the profile's absolute paths and the existing marketplace/publisher authority.
+bun run marketplace:publish:ui --profile /absolute/operator/publish-profile.json --port 1477
+```
+
+Open `http://127.0.0.1:1477/`. Select a publisher-signed `.manifest.json`, import its listing JSON or
+edit the display fields, and choose **检查并生成发布计划**. The interface verifies the live Root
+snapshot, registered publisher key and package signature before showing the exact plugin, version,
+destination, preserved plugin count and immutable approval digest. **确认发布** runs ownership,
+submission, review, publication request, local signer, import and public package verification through
+the existing Marketplace CLI and service transactions. The progress view and recent operations
+survive a page refresh; an interrupted operation resumes the same request and artifacts. Its public
+operation receipt is downloadable from the interface.
+
+This is an opt-in local operator tool for macOS/Linux with Bun, Python 3 and OpenSSH. It is separate
+from the private Developer Portal and does not expose Marketplace Admin HTTP or hold keys in browser
+code. The owner-only profile names existing local key files, signer policy, renewal locks and SSH
+authority; it contains no key bytes. `operatorCliPath` points to a reviewed bundled Marketplace CLI;
+it can be built with `bun build packages/marketplace/src/cli/index.ts --target bun --outfile
+/absolute/operator/cli.js`. Point `verifierPath` and `artifactReviewPath` to this tool's `verify.ts`
+and `artifact-digests.ts`. The remote layout uses `current/bun`, `current/cli.js`, `data/state.sqlite`,
+`data/artifacts` and `config/root-public.pem` under the configured base directory.
+
+The operator must already have an active publisher/key, a bootstrapped Root signer policy and the
+existing shared renewal lock/state files. The local signer CLI reads its key only after the exact
+reviewed plan passes verification; private keys are never uploaded. Host/Origin checks, an HttpOnly
+SameSite session cookie and bounded JSON writes restrict the workbench to its loopback origin. It
+currently handles a single new stable declarative plugin and rejects existing listings/ownerships;
+version upgrades, runtime-index changes and new publisher enrollment retain their separate workflows.
+Keep interrupted evidence and signer state: this interface does not cancel reservations or reset
+signer policy automatically.
+
 ## Self-hosted marketplace control plane
 
 `@open-pencil/marketplace` is a private Bun service package, not a dependency of the browser
@@ -330,7 +385,7 @@ openpencil-marketplace submission import \
   --id example-plugin-1-0-0 --publisher example-publisher --channel stable \
   --manifest plugin.json --listing listing.json --runtime runtime.json
 openpencil-marketplace review example-plugin-1-0-0 --status approved
-openpencil-marketplace review example-plugin-1-0-0 --status published
+openpencil-marketplace submission publish example-plugin-1-0-0
 
 # Online: freeze the exact state/review and persist a mutation-quiescing reservation.
 openpencil-marketplace publication request \

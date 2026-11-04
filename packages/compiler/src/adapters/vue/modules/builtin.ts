@@ -4,6 +4,10 @@ import * as audioPlayerLowerer from '#compiler/modules/audio-player'
 import * as avatarLowerer from '#compiler/modules/avatar'
 import * as badgeLowerer from '#compiler/modules/badge'
 import * as breadcrumbLowerer from '#compiler/modules/breadcrumb'
+import {
+  BUSINESS_BOARD_COMPILER_MODULE_LOWERER,
+  MARKETPLACE_BUSINESS_BOARD_COMPILER_MODULE_LOWERER
+} from '#compiler/modules/business-board'
 import { CAROUSEL_COMPILER_MODULE_LOWERER } from '#compiler/modules/carousel'
 import { CASCADER_COMPILER_MODULE_LOWERER } from '#compiler/modules/cascader'
 import { CHART_COMPILER_MODULE_LOWERER } from '#compiler/modules/chart'
@@ -20,6 +24,12 @@ import * as lottieLowerer from '#compiler/modules/lottie'
 import * as mapLowerer from '#compiler/modules/map'
 import { MARKDOWN_COMPILER_MODULE_LOWERER } from '#compiler/modules/markdown'
 import { MODAL_COMPILER_MODULE_LOWERER } from '#compiler/modules/modal'
+import {
+  MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER,
+  COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+  REMOTE_COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+  REMOTE_MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER
+} from '#compiler/modules/online-platform'
 import { ORG_CHART_COMPILER_MODULE_LOWERER } from '#compiler/modules/org-chart'
 import { PAGINATION_COMPILER_MODULE_LOWERER } from '#compiler/modules/pagination'
 import * as pdfViewerLowerer from '#compiler/modules/pdf-viewer'
@@ -49,6 +59,10 @@ import { AUDIO_PLAYER_VUE_MODULE_ADAPTER } from './audio-player'
 import { AVATAR_VUE_MODULE_ADAPTER } from './avatar'
 import { BADGE_VUE_MODULE_ADAPTER } from './badge'
 import { BREADCRUMB_VUE_MODULE_ADAPTER } from './breadcrumb'
+import {
+  BUSINESS_BOARD_VUE_MODULE_ADAPTER,
+  MARKETPLACE_BUSINESS_BOARD_VUE_MODULE_ADAPTER
+} from './business-board'
 import { CAROUSEL_VUE_MODULE_ADAPTER } from './carousel'
 import { CASCADER_VUE_MODULE_ADAPTER } from './cascader'
 import { CHART_VUE_MODULE_ADAPTER } from './chart'
@@ -65,6 +79,12 @@ import { LOTTIE_VUE_MODULE_ADAPTER } from './lottie'
 import { MAP_VUE_MODULE_ADAPTER } from './map'
 import { MARKDOWN_VUE_MODULE_ADAPTER } from './markdown'
 import { MODAL_VUE_MODULE_ADAPTER } from './modal'
+import {
+  MARKETPLACE_CATALOG_VUE_MODULE_ADAPTER,
+  COURSE_PLAYER_VUE_MODULE_ADAPTER,
+  REMOTE_COURSE_PLAYER_VUE_MODULE_ADAPTER,
+  REMOTE_MARKETPLACE_CATALOG_VUE_MODULE_ADAPTER
+} from './online-platform'
 import { ORG_CHART_VUE_MODULE_ADAPTER } from './org-chart'
 import { PAGINATION_VUE_MODULE_ADAPTER } from './pagination'
 import { PDF_VIEWER_VUE_MODULE_ADAPTER } from './pdf-viewer'
@@ -90,6 +110,22 @@ import { WALKTOUR_VUE_MODULE_ADAPTER } from './walktour'
 /** Vue v1 intentionally registers only fully implemented module runtimes.
  * Every other trusted module remains a static shell with an explicit warning. */
 export const BUILTIN_VUE_MODULE_REGISTRY = new CompilerModuleRegistry()
+  .register({
+    lowerer: MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER,
+    targets: { vue: MARKETPLACE_CATALOG_VUE_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: REMOTE_MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER,
+    targets: { vue: REMOTE_MARKETPLACE_CATALOG_VUE_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+    targets: { vue: COURSE_PLAYER_VUE_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: REMOTE_COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+    targets: { vue: REMOTE_COURSE_PLAYER_VUE_MODULE_ADAPTER }
+  })
   .register({
     lowerer: ACCORDION_COMPILER_MODULE_LOWERER,
     targets: { vue: ACCORDION_VUE_MODULE_ADAPTER }
@@ -246,5 +282,13 @@ export const BUILTIN_VUE_MODULE_REGISTRY = new CompilerModuleRegistry()
   .register({
     lowerer: EFFECT_PICK_COMPILER_MODULE_LOWERER,
     targets: { vue: EFFECT_PICK_VUE_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: BUSINESS_BOARD_COMPILER_MODULE_LOWERER,
+    targets: { vue: BUSINESS_BOARD_VUE_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: MARKETPLACE_BUSINESS_BOARD_COMPILER_MODULE_LOWERER,
+    targets: { vue: MARKETPLACE_BUSINESS_BOARD_VUE_MODULE_ADAPTER }
   })
   .freeze()

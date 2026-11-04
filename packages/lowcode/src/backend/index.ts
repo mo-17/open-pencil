@@ -1,4 +1,4 @@
-export { BACKEND_LIMITS } from './limits'
+export { BACKEND_LIMITS, BACKEND_INTEGER_RANGE } from './limits'
 export { isBackendId } from './validation-helpers'
 export * from './types'
 export * from './commands/types'

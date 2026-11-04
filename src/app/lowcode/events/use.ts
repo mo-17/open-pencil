@@ -25,7 +25,9 @@ export function useLowcodeEventEditor(
     },
     { flush: 'sync' }
   )
-  const availableEvents = computed(() => editableNodeEvents(node.value?.type))
+  const availableEvents = computed(() =>
+    editableNodeEvents(node.value?.type, node.value?.interactiveProps?.module)
+  )
   watch(
     () => peekLowcodeActionFocus(editor.graph, node.value?.id),
     (pending) => {
@@ -74,7 +76,11 @@ export function useLowcodeEventEditor(
         )
           return
         const current = graph.getNode(id)
-        if (!current || !editableNodeEvents(current.type).includes(name)) return
+        if (
+          !current ||
+          !editableNodeEvents(current.type, current.interactiveProps?.module).includes(name)
+        )
+          return
         preferredEvent.value = name
         const events = { ...current.events }
         if (next.length) events[name] = next

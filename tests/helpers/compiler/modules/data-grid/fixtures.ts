@@ -11,6 +11,7 @@ import { addDataGridCompactHarness } from './compact'
 import { addDataGridToolbarHarness } from './toolbar'
 
 export interface DataModulesFixtureOptions {
+  allowRowEditing?: boolean
   showCsvTools?: boolean
   toolbarLifecycle?: boolean
   compactLayout?: boolean
@@ -75,6 +76,7 @@ export function dataModulesFixture(
           : [],
         pageSize: 10,
         showCsvTools: options.showCsvTools ?? false,
+        allowRowEditing: options.allowRowEditing ?? false,
         selectionMode,
         showHeader: index !== 1
       }),

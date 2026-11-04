@@ -1,4 +1,14 @@
 import {
+  MARKETPLACE_CATALOG_PLUGIN_ID,
+  REMOTE_MARKETPLACE_CATALOG_PLUGIN_ID,
+  MARKETPLACE_CATALOG_MODULE_TYPE,
+  COURSE_PLAYER_PLUGIN_ID,
+  REMOTE_COURSE_PLAYER_PLUGIN_ID,
+  COURSE_PLAYER_MODULE_TYPE,
+  BUSINESS_BOARD_PLUGIN_ID,
+  MARKETPLACE_BUSINESS_BOARD_PLUGIN_ID,
+  isBusinessBoardPluginId,
+  BUSINESS_BOARD_MODULE_TYPE,
   EFFECT_PICK_MODULE_TYPE,
   EFFECT_PICK_PLUGIN_ID,
   CASCADER_PLUGIN_ID,
@@ -96,6 +106,30 @@ import type { EditorStore } from '@/app/editor/active-store'
 import type { InstalledPluginModule } from './types'
 
 const TRUSTED_MODULE_ADAPTERS = new Map([
+  [
+    'open-pencil.marketplace-catalog',
+    { pluginId: MARKETPLACE_CATALOG_PLUGIN_ID, moduleType: MARKETPLACE_CATALOG_MODULE_TYPE }
+  ],
+  [
+    'marketplace.plugin-catalog',
+    { pluginId: REMOTE_MARKETPLACE_CATALOG_PLUGIN_ID, moduleType: MARKETPLACE_CATALOG_MODULE_TYPE }
+  ],
+  [
+    'open-pencil.course-player',
+    { pluginId: COURSE_PLAYER_PLUGIN_ID, moduleType: COURSE_PLAYER_MODULE_TYPE }
+  ],
+  [
+    'marketplace.course-player',
+    { pluginId: REMOTE_COURSE_PLAYER_PLUGIN_ID, moduleType: COURSE_PLAYER_MODULE_TYPE }
+  ],
+  [
+    'marketplace.business-board',
+    { pluginId: MARKETPLACE_BUSINESS_BOARD_PLUGIN_ID, moduleType: BUSINESS_BOARD_MODULE_TYPE }
+  ],
+  [
+    'open-pencil.business-board',
+    { pluginId: BUSINESS_BOARD_PLUGIN_ID, moduleType: BUSINESS_BOARD_MODULE_TYPE }
+  ],
   [
     'open-pencil.effect-pick',
     { pluginId: EFFECT_PICK_PLUGIN_ID, moduleType: EFFECT_PICK_MODULE_TYPE }
@@ -339,6 +373,8 @@ export function addInstalledPluginModuleToCanvas(
     isBundledTour ? createLocalizedVRTourConfig(locale) : module.contribution.defaultConfig
   )
   const initialOverrides = { ...overrides }
+  if (isBusinessBoardPluginId(definition.pluginId))
+    initialOverrides.interactiveProps = { ...overrides.interactiveProps, lang: locale }
   delete initialOverrides.x
   delete initialOverrides.y
   delete initialOverrides.width

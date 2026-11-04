@@ -20,6 +20,11 @@ import { BackendDraftOperationError } from './draft'
 import { backendTemplateListProps } from './notes-template-style'
 import { createNotesFeedback } from './notes-template/feedback'
 import {
+  notesFieldControlType,
+  notesFieldProps,
+  notesFieldStateType
+} from './notes-template/fields'
+import {
   createNotesPresentation,
   notesSecondaryButton,
   notesSurface,
@@ -75,17 +80,6 @@ function fieldDisplayExpression(field: DataFieldIR): string {
   const value =
     field.type === 'boolean' ? `(item.${field.id} ? "true" : "false")` : `item.${field.id}`
   return field.nullable ? `item.${field.id} === noteNullValue.value ? "(empty)" : ${value}` : value
-}
-
-function fieldStateType(field: DataFieldIR): StateDef['type'] {
-  if (field.type === 'boolean') return 'boolean'
-  if (field.type === 'integer' || field.type === 'number') return 'number'
-  return 'string'
-}
-function fieldControlType(field: DataFieldIR): SceneNode['type'] {
-  if (field.type === 'boolean') return 'CHECKBOX'
-  if (field.id === 'content' && field.type === 'string') return 'TEXTAREA'
-  return 'INPUT'
 }
 
 function resourceFields(
@@ -162,7 +156,7 @@ export function createPersonalNotesPages(
   const fieldStates = fields.map((field): StateDef => ({
     id: crypto.randomUUID(),
     name: `note_${field.id}`,
-    type: fieldStateType(field),
+    type: notesFieldStateType(field),
     defaultValue: initialValue(field)
   }))
   const nullValueState: StateDef = {
@@ -391,7 +385,7 @@ export function createPersonalNotesPages(
     let controlsHeight = 0
     for (const field of fields) {
       fieldOffsets.push(controlsHeight)
-      controlsHeight += fieldControlType(field) === 'TEXTAREA' ? 168 : 84
+      controlsHeight += notesFieldControlType(field) === 'TEXTAREA' ? 168 : 84
     }
     const formHeight = controlsHeight + 64
     shape(
@@ -431,7 +425,7 @@ export function createPersonalNotesPages(
     })
     fields.forEach((field, index) => {
       text(form, field.name, 0, fieldOffsets[index], 300, { fontSize: 14, fontWeight: 600 })
-      const type = fieldControlType(field)
+      const type = notesFieldControlType(field)
       const nullState = nullableStates.find((state) => state.name === `nullable_${field.id}`)
       if (nullState)
         shape('BUTTON', `${field.name}: Empty value`, form, 310, fieldOffsets[index], 170, 28, {
@@ -461,7 +455,10 @@ export function createPersonalNotesPages(
         {
           bindings: { value: { kind: 'ref', stateId: fieldStates[index].id } },
           ...(nullState ? { renderCondition: `!${nullState.name}` } : {}),
-          interactiveProps: { placeholder: field.name }
+          interactiveProps: {
+            placeholder: field.name,
+            ...notesFieldProps(field, application.dataModel)
+          }
         }
       )
     })
@@ -478,7 +475,7 @@ export function createPersonalNotesPages(
     let cardContentHeight = 0
     for (const field of fields) {
       cardOffsets.push(cardContentHeight)
-      cardContentHeight += fieldControlType(field) === 'TEXTAREA' ? 132 : 40
+      cardContentHeight += notesFieldControlType(field) === 'TEXTAREA' ? 132 : 40
     }
     const cardHeight = Math.max(180, cardContentHeight + 80)
     shape(
@@ -512,7 +509,7 @@ export function createPersonalNotesPages(
         bindings: { text: { kind: 'expr', expr: fieldDisplayExpression(field) } },
         fontSize: index === 0 ? 20 : 15,
         fontWeight: index === 0 ? 600 : 400,
-        height: fieldControlType(field) === 'TEXTAREA' ? 116 : 32,
+        height: notesFieldControlType(field) === 'TEXTAREA' ? 116 : 32,
         interactiveProps: { layout: { overflowY: 'auto', whiteSpace: 'pre-wrap' } }
       })
     )

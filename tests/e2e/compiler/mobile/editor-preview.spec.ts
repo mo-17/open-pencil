@@ -4,6 +4,31 @@ import { CanvasHelper } from '#tests/helpers/canvas'
 
 test.use({ viewport: { width: 2200, height: 1000 }, deviceScaleFactor: 1 })
 
+test('editor reports a blocked preview module and recovers after retry', async ({ page }) => {
+  test.setTimeout(120_000)
+  let releaseModules: (() => void) | undefined
+  const moduleGate = new Promise<void>((resolve) => {
+    releaseModules = resolve
+  })
+  await page.route('https://esm.sh/**', async (route) => {
+    await moduleGate
+    await route.abort()
+  })
+  await page.goto('/?test')
+  await new CanvasHelper(page).waitForInit()
+  const pane = page.getByTestId('lowcode-preview-pane')
+  await expect(pane).toHaveAttribute('data-preview-host', 'browser-worker', { timeout: 60_000 })
+  await expect(pane.locator('iframe[aria-label="lowcode preview"]')).toBeAttached({
+    timeout: 60_000
+  })
+  releaseModules?.()
+  await expect(pane).toHaveAttribute('data-preview-status', 'error', { timeout: 5_000 })
+  await page.unroute('https://esm.sh/**')
+  await pane.getByRole('button', { name: '↻', exact: true }).click()
+  await expect(pane).toHaveAttribute('data-preview-status', 'ready', { timeout: 60_000 })
+  await expect(pane.locator('iframe[aria-label="lowcode preview"]')).toBeVisible()
+})
+
 test('editor preview changes real iframe dimensions without losing an unsaved input', async ({
   page
 }, info) => {
@@ -35,8 +60,9 @@ test('editor preview changes real iframe dimensions without losing an unsaved in
   await expect(field).toBeVisible({ timeout: 60_000 })
   await field.fill('Keep this unsaved draft across preview sizes')
   const element = await iframe.elementHandle()
-  const frame = await element?.contentFrame()
-  if (!element || !frame) throw new Error('The generated preview iframe must be attached')
+  if (!element) throw new Error('The generated preview iframe must be attached')
+  const frame = await element.contentFrame()
+  if (!frame) throw new Error('The generated preview iframe must contain a document')
   await frame.evaluate(() => {
     document.documentElement.dataset.viewportContinuity = 'same-preview-document'
   })

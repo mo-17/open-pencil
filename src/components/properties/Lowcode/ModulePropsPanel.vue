@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 
 import {
+  DATA_GRID_MODULE_TYPE,
+  DATA_GRID_PLUGIN_ID,
   EFFECT_PICK_PLUGIN_ID,
   parseEffectPickConfig,
   VR_TOUR_MODULE_TYPE,
@@ -12,6 +14,7 @@ import { useI18n } from '@open-pencil/vue'
 import { feedbackControlHint } from '@/app/lowcode/feedback-controls/properties'
 import { useSectionUI } from '@/components/ui/section'
 
+import DataGridEditorPanel from './DataGridEditorPanel.vue'
 import EffectPickPreview from './EffectPickPreview.vue'
 import EffectPickSelector from './EffectPickSelector.vue'
 import { useModulePropsPanelController } from './module-props-panel-controller'
@@ -120,6 +123,15 @@ const effectPick = computed(() => parseEffectPickConfig(config.value))
     />
 
     <ModuleDataBindingPanel v-if="!statusMessage" />
+    <DataGridEditorPanel
+      v-if="
+        definition?.pluginId === DATA_GRID_PLUGIN_ID &&
+        definition.moduleType === DATA_GRID_MODULE_TYPE &&
+        !statusMessage
+      "
+      :owner="tabsOwner"
+      :config="config"
+    />
 
     <EffectPickSelector
       v-if="

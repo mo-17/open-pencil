@@ -154,7 +154,8 @@ no remote marketplace protocol and does not install or enable a provider when a 
 The same panels can bind other declared resources: select a LIST's **Backend resource**, or add
 **Backend request** / **Backend authentication** actions to a button or form. Request fields refer
 to model field IDs and expressions. Results use writable, non-persistent document state; response
-arrays, rows and cursor/error strings have distinct types. Mutations refresh resource lists.
+arrays, rows and cursor/error strings have distinct types. Successful mutations refresh lists for
+all declared resources backed by the same entity, including owner-filtered views such as My store.
 Unsupported providers, missing operations and fields outside the write projection fail validation.
 
 ### Recover an unavailable provider after an update
@@ -493,6 +494,17 @@ clear account data, and a previous session's late response cannot replace the cu
 This initial client has local application logout and requires a new login after reload or token
 expiry. It does not implement refresh tokens, silent renewal or identity-provider session logout.
 The provider may still have its own SSO session. Existing Supabase widgets are not transformed.
+
+New personal-notes pages render writable enum fields as choices and integer fields with the API's
+32-bit range and whole-number validation. A nullable field can still use its explicit empty-value
+toggle. Form validation failures allow immediate correction and resubmission; an actual request
+retains the existing in-flight and duplicate-click protection. Saved records are queried again after
+reopening and signing in; an unsaved browser draft is not a durable backup.
+
+New business-template numeric fields also enforce whole numbers and the command's declared bounds
+before confirmation. Selected record values must match the destination state type before populating
+React/Vue forms. React visibility conditions use Boolean truthiness, including Backend identity
+fields and conditional list rows.
 
 ## Verification boundary
 

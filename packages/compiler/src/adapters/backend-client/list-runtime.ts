@@ -37,7 +37,7 @@ export function watchBackendResource<K extends keyof BackendResourceRows>(
   const signature = listSignature(input)
   const clear = () => { cache.ready = false; cache.rows = []; cache.cursor = '' }
   const refresh: Listener = (resource) => {
-    if (!active || (resource !== undefined && resource !== input.resourceId)) return
+    if (!active || (resource !== undefined && resourceEntities[resource] !== resourceEntities[input.resourceId])) return
     const current = ++epoch
     request?.abort()
     const session = getSession()

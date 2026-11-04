@@ -47,7 +47,7 @@ describe('emitElement — IRConditional (Phase 2 §9)', () => {
       conditional('ident', element({ tag: 'div', children: [{ kind: 'text', value: 'shown' }] })),
       0
     )
-    expect(out).toBe('{(flag) && (\n  <div>shown</div>\n)}')
+    expect(out).toBe('{!!(flag) && (\n  <div>shown</div>\n)}')
   })
 
   test('binary condition emits the parsed expression verbatim', () => {
@@ -55,7 +55,7 @@ describe('emitElement — IRConditional (Phase 2 §9)', () => {
       conditional('binaryGt', element({ tag: 'p', children: [{ kind: 'text', value: 'big' }] })),
       0
     )
-    expect(out).toContain('{(count > 0) && (')
+    expect(out).toContain('{!!(count > 0) && (')
     expect(out).toContain('<p>big</p>')
   })
 
@@ -67,9 +67,9 @@ describe('emitElement — IRConditional (Phase 2 §9)', () => {
     const outer = conditional('binaryGt', element({ tag: 'div', children: [inner] }))
     const out = emitElement(outer, 0)
     // Outer `&&` shell present.
-    expect(out).toContain('{(count > 0) && (')
+    expect(out).toContain('{!!(count > 0) && (')
     // Inner `&&` shell nested inside the outer's consequent.
-    expect(out).toContain('{(flag) && (')
+    expect(out).toContain('{!!(flag) && (')
     // Inner element survives.
     expect(out).toContain('<span>inner</span>')
   })
@@ -79,6 +79,6 @@ describe('emitElement — IRConditional (Phase 2 §9)', () => {
       conditional('ident', element({ tag: 'div', children: [{ kind: 'text', value: 'shown' }] })),
       2
     )
-    expect(out.startsWith('    {(flag) && (')).toBe(true)
+    expect(out.startsWith('    {!!(flag) && (')).toBe(true)
   })
 })

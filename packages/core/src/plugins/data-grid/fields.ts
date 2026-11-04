@@ -8,6 +8,11 @@ export function dataGridModuleFields(
 ): readonly ModulePropertyField[] {
   return Object.freeze([
     {
+      path: ['allowRowEditing'],
+      kind: 'boolean',
+      label: 'Allow local row editing'
+    },
+    {
       path: ['showCsvTools'],
       kind: 'boolean',
       label: 'Show CSV import/export tools',

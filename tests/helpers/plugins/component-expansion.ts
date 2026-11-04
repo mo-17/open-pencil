@@ -7,6 +7,11 @@ import { CanvasHelper } from '#tests/helpers/canvas'
 import { readSelectedModule } from './module'
 
 export type ExpansionModule =
+  | 'marketplace-catalog'
+  | 'course-player'
+  | 'business-board'
+  | 'data-grid'
+  | 'modal'
   | 'cascader'
   | 'walktour'
   | 'org-chart'
@@ -31,6 +36,11 @@ export type ExpansionModule =
 export type ExpansionRenderer = 'retained' | 'tiled'
 
 const NAMES: Record<ExpansionModule, string> = {
+  'marketplace-catalog': 'Marketplace catalog',
+  'course-player': 'Course player',
+  'business-board': 'Business workspace',
+  'data-grid': 'Advanced Data Grid',
+  modal: 'Modal',
   cascader: 'Cascader',
   'org-chart': 'Organization chart',
   walktour: 'Guided Tour',

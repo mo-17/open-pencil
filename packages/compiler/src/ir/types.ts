@@ -805,6 +805,8 @@ export interface IRSetStateHandler {
   kind: 'setState'
   /** Variable name of the state being updated (already resolved from stateId). */
   stateName: string
+  /** Destination boundary for expressions whose result cannot be statically typed. */
+  validatedType?: IRStateDecl['type']
   /** Pre-parsed AST for the new-value expression. In functional mode,
    *  `$prev` has already been rewritten to the chosen parameter name
    *  (`prev`) so adapters can splice the AST verbatim. */

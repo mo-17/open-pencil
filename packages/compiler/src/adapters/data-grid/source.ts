@@ -39,6 +39,7 @@ export interface OpenPencilDataGridConfig {
   density: 'compact' | 'comfortable'
   showHeader: boolean
   showCsvTools?: boolean
+  allowRowEditing?: boolean
   stickyHeader: boolean
   striped: boolean
   borderColor: string
@@ -81,6 +82,30 @@ function matchesFilter(
 
 `
 
+/** Typed row forms share the same bounded row reader as bound data. */
+export const DATA_GRID_EDIT_RUNTIME = `function editedDataGridRows(
+  rows: readonly OpenPencilDataGridRow[],
+  columns: readonly OpenPencilDataGridColumn[],
+  id: string,
+  draft: Readonly<Record<string, string>>
+): readonly OpenPencilDataGridRow[] | null {
+  const previous = rows.find(row => row.id === id)
+  if (!previous) return null
+  const cells = columns.map((column, index) => {
+    const value = draft[column.id] ?? ''
+    if (value === '' && previous.cells[index] === null) return null
+    if (column.type === 'text') return value
+    if (!value.trim()) return null
+    if (column.type === 'date') return value
+    if (column.type === 'boolean') return value === 'true' ? true : value === 'false' ? false : value
+    return /^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(value.trim()) ? Number(value) : value
+  })
+  const next = resolveBoundDataGridRows(rows.map(row => row.id === id ? { id, cells } : row), columns)
+  return next.ok ? next.rows : null
+}
+
+`
+
 export const DATA_GRID_LAYOUT_RUNTIME = `function observeDataGridStickyHeader(
   viewport: HTMLElement,
   header: HTMLTableSectionElement,
@@ -103,4 +128,20 @@ export const DATA_GRID_LAYOUT_RUNTIME = `function observeDataGridStickyHeader(
   return () => observer.disconnect()
 }
 
+`
+
+/** Selection payload is a detached snapshot; column IDs live in values, separate from row identity. */
+export const DATA_GRID_SELECTION_RUNTIME = `export interface OpenPencilDataGridSelection {
+  id: string | null
+  values: Record<string, OpenPencilDataGridCell>
+}
+function installDataGridSelectionEvents(host: HTMLElement, notify: (event: CustomEvent<{ row: OpenPencilDataGridSelection }>) => void): () => void {
+  const listener = (event: Event) => { if (event instanceof CustomEvent) notify(event) }
+  host.addEventListener('openpencil:grid-selection', listener)
+  return () => host.removeEventListener('openpencil:grid-selection', listener)
+}
+function dataGridSelection(rows: readonly OpenPencilDataGridRow[], columns: readonly OpenPencilDataGridColumn[], ids: ReadonlySet<string>, preferred?: string): OpenPencilDataGridSelection {
+  const row = rows.find(row => row.id === preferred && ids.has(row.id)) ?? rows.find(row => ids.has(row.id))
+  return row ? { id: row.id, values: Object.fromEntries(columns.map((column, index) => [column.id, row.cells[index] ?? null])) } : { id: null, values: {} }
+}
 `

@@ -10,6 +10,7 @@ import {
   previewDebugStep,
   type PreviewDebugEvent
 } from '#compiler/adapters/preview-debug/instrument'
+import { stateValueTypeGuard } from '#compiler/ir/state-values'
 import type {
   IRAPICallHandler,
   IRConfirmHandler,
@@ -242,22 +243,24 @@ export function emitFormSubmitHandler(
   debug?: PreviewDebugEvent
 ): string {
   const arrow = 'async (e) =>'
+  const gated = requestKey !== undefined && handlersUseRequestGate(handlers)
+  const rejected = gated ? 'return false;' : 'return;'
   const ids = validationKeys.map((k) => JSON.stringify(k)).join(', ')
   const capture =
     `const __opSubmitForm = e.currentTarget; ` +
     (mountedOnly ? `${emitMountedValidationCapture('e', `[${ids}]`).join('; ')}; ` : '')
-  const nativeGuard = mountedOnly ? 'if (!__opSubmitForm.checkValidity()) return;' : ''
+  const nativeGuard = mountedOnly ? `if (!__opSubmitForm.checkValidity()) ${rejected}` : ''
   const validationGuard =
     nativeGuard +
     (validationKeys.length > 0
-      ? `if (!(await __validateFields(${mountedOnly ? '__opValidationKeys' : `[${ids}]`}, __opSubmitForm))) return;`
+      ? `if (!(await __validateFields(${mountedOnly ? '__opValidationKeys' : `[${ids}]`}, __opSubmitForm))) ${rejected}`
       : '')
   const motionScope = handlersContainMotion(handlers) ? '__opMotionScope' : undefined
   const scopeCapture = motionScope ? 'const __opMotionScope = e.currentTarget; ' : ''
   const body = `${previewDebugBegin(debug)}${scopeCapture}${validationGuard}${mountedOnly ? MOUNTED_VALIDATION_COMPLETION_GUARD : ''}${
     handlers.length > 0 ? ` ${emitStatementList(handlers, motionScope, debug !== undefined)}` : ''
   }`
-  if (requestKey !== undefined && handlersUseRequestGate(handlers)) {
+  if (gated) {
     return `${arrow} { e.preventDefault(); ${capture}await __opRunRequest(${JSON.stringify(requestKey)}, async () => { ${body} }); }`
   }
   return `${arrow} { e.preventDefault(); ${capture}${body} }`
@@ -493,7 +496,14 @@ function isImmediateHandler(h: IREventHandler): h is IRImmediateHandler {
 function emitImmediateHandler(h: IRImmediateHandler, trace = false): string {
   switch (h.kind) {
     case 'setState': {
-      const inner = previewDebugExpression(emitExpression(h.ast), trace)
+      let inner = previewDebugExpression(emitExpression(h.ast), trace)
+      if (h.validatedType) {
+        const value = '__opNextState'
+        const valid = stateValueTypeGuard(h.validatedType, value)
+        const narrowed =
+          h.validatedType === 'object' ? `${value} as Record<string, unknown>` : value
+        inner = `(() => { const ${value}: unknown = ${inner}; if (!(${valid})) throw new TypeError('State value does not match its declared type.'); return ${narrowed} })()`
+      }
       return h.mode === 'functional'
         ? `${setterName(h.stateName)}((prev) => ${inner})`
         : `${setterName(h.stateName)}(${inner})`

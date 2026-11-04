@@ -49,6 +49,7 @@ describe('emitted Backend action continuation', () => {
       const fixture = await runtimeFixture()
       try {
         fixture.auth.transition('user-a')
+        fixture.values.set('error', 'Earlier request failed')
         const action: IRBackendRequestHandler = {
           kind: 'backendRequest',
           resourceId: 'notes-api',
@@ -71,7 +72,7 @@ describe('emitted Backend action continuation', () => {
         await older
         expect(fixture.values.get('result')).toEqual([{ title: 'Newest' }])
         expect(fixture.values.get('cursor')).toBe('new-cursor')
-        expect(fixture.values.has('error')).toBe(false)
+        expect(fixture.values.get('error')).toBe('')
       } finally {
         fixture.dispose()
       }

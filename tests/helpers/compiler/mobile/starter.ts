@@ -7,7 +7,10 @@ import * as v from 'valibot'
 
 import type { PreviewServer } from '@open-pencil/compiler/dev-server'
 
-import type { StarterPresentationKind } from '#tests/helpers/compiler/starter/fixtures'
+import type {
+  NotesFixtureFields,
+  StarterPresentationKind
+} from '#tests/helpers/compiler/starter/fixtures'
 
 export const mobileStarterKinds = [
   'notes',
@@ -33,7 +36,8 @@ export async function withMobileStarter(
     paths: Record<string, string>
     open: (key: string) => Promise<void>
   }) => Promise<void>,
-  locale = 'en'
+  locale = 'en',
+  notesFields?: NotesFixtureFields
 ): Promise<void> {
   const fixture = v.parse(
     v.pipe(
@@ -49,7 +53,7 @@ export async function withMobileStarter(
       'bun',
       [
         '-e',
-        `import {starterPresentationFixture} from './tests/helpers/compiler/starter/fixtures'; process.stdout.write(JSON.stringify(await starterPresentationFixture(${JSON.stringify(kind)},${JSON.stringify(target)},${JSON.stringify(locale)})))`
+        `import {starterPresentationFixture} from './tests/helpers/compiler/starter/fixtures'; process.stdout.write(JSON.stringify(await starterPresentationFixture(${JSON.stringify(kind)},${JSON.stringify(target)},${JSON.stringify(locale)},${JSON.stringify(notesFields)})))`
       ],
       { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
     )

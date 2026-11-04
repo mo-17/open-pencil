@@ -1,4 +1,8 @@
-import type { DataFieldIR, DataModelIR } from '@open-pencil/lowcode/backend'
+import {
+  BACKEND_INTEGER_RANGE,
+  type DataFieldIR,
+  type DataModelIR
+} from '@open-pencil/lowcode/backend'
 
 import { nestJSArtifact } from './artifact'
 import type { NestJSResource } from './model'
@@ -37,7 +41,7 @@ function validators(field: DataFieldIR, model: DataModelIR): string[] {
     case 'uuid':
       return ['IsUUID()']
     case 'integer':
-      return ['IsInt()', 'Min(-2147483648)', 'Max(2147483647)']
+      return ['IsInt()', `Min(${BACKEND_INTEGER_RANGE.min})`, `Max(${BACKEND_INTEGER_RANGE.max})`]
     case 'number':
       return ['IsNumber({ allowNaN: false, allowInfinity: false })']
     case 'boolean':

@@ -81,7 +81,7 @@ export function emitElement(
     // Phase 2 §9: `{(<expr>) && (<consequent>)}`. Trailing parens around the
     // consequent let it span multiple lines without confusing the `&&`.
     const inner = emitElement(node.consequent, indent + 1, devMode, uiKit)
-    return `${pad}{(${emitExpression(node.ast)}) && (\n${inner}\n${pad})}`
+    return `${pad}{!!(${emitExpression(node.ast)}) && (\n${inner}\n${pad})}`
   }
 
   if (node.kind === 'componentRef') {
@@ -132,7 +132,7 @@ function emitListTemplate(
   if (node.kind === 'conditional') {
     const pad = '  '.repeat(indent)
     const inner = emitListTemplate(node.consequent, indexName, indent + 1, devMode, uiKit)
-    return `${pad}(${emitExpression(node.ast)}) && (\n${inner}\n${pad})`
+    return `${pad}!!(${emitExpression(node.ast)}) && (\n${inner}\n${pad})`
   }
   return injectKey(emitElement(node, indent, devMode, uiKit), indexName)
 }
@@ -298,22 +298,12 @@ function emitModuleElement(
   uiKit: UIKitAdapter | null
 ): string {
   const pad = '  '.repeat(indent)
-  const stepper = adapter.pluginId === 'open-pencil.stepper' && adapter.moduleType === 'stepper'
-  const hostNode = stepper ? { ...node, events: { ...node.events } } : node
-  if (stepper && hostNode.events) delete hostNode.events.onChange
+  const change = moduleChangeEvent(adapter)
+  const hostNode = change ? { ...node, events: { ...node.events } } : node
+  if (change && hostNode.events) delete hostNode.events.onChange
   const { attrsStr } = tagOpenParts(hostNode, devMode, null)
   const attrs = attrsStr === '' ? '' : ` ${attrsStr}`
-  const stepperChange =
-    stepper && node.events?.onChange?.length
-      ? ` onStepsChange={${emitEventHandler(node.events.onChange, {
-          ...eventHandlerOptions(
-            'onChange',
-            eventRequestTiming(node.sourceId, 'onChange', node.events.onChange)
-          ),
-          eventLocals: false,
-          prelude: ['const $event = e', 'const $value = e.detail.currentIndex']
-        })}}`
-      : ''
+  const changeProp = moduleChangeProp(node, change)
   const panorama =
     node.module?.panoramaUrlExpr && adapter.pluginId === 'open-pencil.vr-tour'
       ? ` panoramaBound panoramaUrl={(() => { try { return ${emitExpression(node.module.panoramaUrlExpr)} } catch { return undefined } })()}`
@@ -329,13 +319,36 @@ function emitModuleElement(
     source: `<>${slot.nodes.map((child) => emitElement(child, indent + 2, devMode, uiKit)).join('\n')}</>`
   }))
   const slotProps = moduleContentProps(content, adapter.moduleType, adapter.pluginId)
-  const opening = `${pad}<${adapter.componentName} config={${JSON.stringify(node.module?.payload)}}${panorama}${video}${uploadDisabled}${reactModuleDataBinding(node.module)}${reactPaginationBindings(node.module)}${reactStepperBindings(node.module)}${reactModuleValueBindings(node.module)}${attrs}${stepperChange}${slotProps}`
+  const opening = `${pad}<${adapter.componentName} config={${JSON.stringify(node.module?.payload)}}${panorama}${video}${uploadDisabled}${reactModuleDataBinding(node.module)}${reactPaginationBindings(node.module)}${reactStepperBindings(node.module)}${reactModuleValueBindings(node.module)}${attrs}${changeProp}${slotProps}`
   if (slots || node.children.length === 0) return `${opening} />`
   return [
     `${opening}>`,
     ...node.children.map((child) => emitElement(child, indent + 1, devMode, uiKit)),
     `${pad}</${adapter.componentName}>`
   ].join('\n')
+}
+
+function moduleChangeEvent(
+  adapter: ReactModuleAdapter
+): { prop: string; value: string } | undefined {
+  if (adapter.pluginId === 'open-pencil.stepper' && adapter.moduleType === 'stepper')
+    return { prop: 'onStepsChange', value: 'currentIndex' }
+  if (adapter.pluginId === 'open-pencil.data-grid' && adapter.moduleType === 'data-grid')
+    return { prop: 'onRowSelect', value: 'row' }
+  return undefined
+}
+function moduleChangeProp(node: IRElement, change: ReturnType<typeof moduleChangeEvent>): string {
+  if (!change || !node.events?.onChange?.length) return ''
+  return ` ${change.prop}={${emitEventHandler(node.events.onChange, {
+    ...eventHandlerOptions(
+      'onChange',
+      change.value === 'row'
+        ? undefined
+        : eventRequestTiming(node.sourceId, 'onChange', node.events.onChange)
+    ),
+    eventLocals: false,
+    prelude: ['const $event = e', 'const $value = e.detail.' + change.value]
+  })}}`
 }
 
 function moduleContentProps(

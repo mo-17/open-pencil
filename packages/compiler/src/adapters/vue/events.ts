@@ -189,7 +189,7 @@ export function emitEventAttributes(
   locals: readonly VueLocalBinding[],
   skip?: string | ReadonlySet<string>,
   targetTag?: IRElement['tag'],
-  changeEvent?: 'stepschange'
+  changeEvent?: 'stepschange' | 'rowselect'
 ): string[] {
   const attrs: string[] = []
   for (const [eventName, rawHandlers] of Object.entries(events ?? {}) as [
@@ -209,7 +209,8 @@ export function emitEventAttributes(
       eventName,
       requestKey: vueRequestKey(sourceId, eventName),
       targetTag,
-      stepperChange: directive === 'stepschange'
+      stepperChange: directive === 'stepschange',
+      gridChange: directive === 'rowselect'
     })
     const args = ['$event', ...locals.map((local) => local.alias)].join(', ')
     const modifier = eventName === 'onSubmit' ? '.prevent' : ''
@@ -278,6 +279,13 @@ export function emitValidatedSubmitAttribute(
   const functionName = eventFunctionName(context, node.sourceId, 'submit')
   const keySource = keys.map((key) => scriptJSON(key)).join(', ')
   const mountedOnly = node.formValidationMountedOnly === true
+  const gated =
+    handlersHaveVueExecutableRequest(handlers, {
+      backend: context.backendAvailable,
+      supabase: context.supabaseAvailable,
+      serverWorkflow: context.serverWorkflowAvailable
+    }) && eventUsesRequestGate('onSubmit', handlers)
+  const rejected = gated ? 'return false' : 'return'
   registerEventFunction(
     context,
     functionName,
@@ -286,12 +294,12 @@ export function emitValidatedSubmitAttribute(
     [
       ...(mountedOnly
         ? [
-            'if (!(__opSubmitForm instanceof HTMLFormElement) || !__opSubmitForm.checkValidity()) return'
+            `if (!(__opSubmitForm instanceof HTMLFormElement) || !__opSubmitForm.checkValidity()) ${rejected}`
           ]
         : []),
       ...(keys.length > 0
         ? [
-            `if (!__validateFields(${mountedOnly ? '__opValidationKeys' : `[${keySource}]`}, __opSubmitForm)) return`
+            `if (!__validateFields(${mountedOnly ? '__opValidationKeys' : `[${keySource}]`}, __opSubmitForm)) ${rejected}`
           ]
         : []),
       ...(mountedOnly ? [MOUNTED_VALIDATION_COMPLETION_GUARD] : [])
@@ -314,6 +322,24 @@ interface VueEventRequestOptions {
   requestKey: string
   targetTag?: IRElement['tag']
   stepperChange?: boolean
+  gridChange?: boolean
+}
+
+function moduleEventLocals(request: VueEventRequestOptions | undefined): string[] {
+  if (request?.gridChange)
+    return [
+      'const $event = __opEvent as CustomEvent<{row:{id:string|null;values:Record<string,string|number|boolean|null>}}>',
+      'const $value = $event.detail.row'
+    ]
+  if (request?.stepperChange)
+    return [
+      'const $event = __opEvent as CustomEvent<{currentIndex:number;previousIndex:number}>',
+      'const $value = $event.detail.currentIndex'
+    ]
+  return [
+    ...vueFieldEventLocals(request?.targetTag),
+    `const $value = (__opEvent.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null)?.value ?? ''`
+  ]
 }
 
 function registerEventFunction(
@@ -344,15 +370,7 @@ function registerEventFunction(
     ...(context.applicationGuards
       ? ['const __opNavigationOrigin = __opRouter.currentRoute.value.fullPath']
       : []),
-    ...(request?.stepperChange
-      ? [
-          'const $event = __opEvent as CustomEvent<{currentIndex:number;previousIndex:number}>',
-          'const $value = $event.detail.currentIndex'
-        ]
-      : [
-          ...vueFieldEventLocals(request?.targetTag),
-          `const $value = (__opEvent.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null)?.value ?? ''`
-        ]),
+    ...moduleEventLocals(request),
     ...capture
   ]
   let body = [...eventLocals, ...prelude, ...statements]
@@ -361,7 +379,12 @@ function registerEventFunction(
     supabase: context.supabaseAvailable,
     serverWorkflow: context.serverWorkflowAvailable
   })
-  if (request && executableRequest && eventUsesRequestDebounce(request.eventName, handlers)) {
+  if (
+    request &&
+    !request.gridChange &&
+    executableRequest &&
+    eventUsesRequestDebounce(request.eventName, handlers)
+  ) {
     body = [
       ...eventLocals,
       ...prelude,

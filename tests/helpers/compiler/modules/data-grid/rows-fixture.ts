@@ -67,6 +67,7 @@ export function dataGridRowsFixture(target: 'react' | 'vue', document = false) {
   })
   graph.createNode('FRAME', pageId, {
     ...createDataGridModuleFrameOverrides({
+      allowRowEditing: true,
       data: {
         columns: [
           {

@@ -47,7 +47,19 @@ plugin ID, and publisher metadata; it does not trust an unsigned search-service 
 
 **Walktour** is opt-in. Enable it and insert the `walktour` template, then edit steps and direct-child targets in the design panel. It starts manually and shows highlights with previous/next navigation without clicking targets or submitting data. See [component template usage](./lowcode-apps.md#insert-a-basic-component-or-common-composition).
 
-The current **Unreleased** source line contains 92 reviewed plugins with 97 contributions: 41
+**Marketplace catalog** and **Course player** are opt-in modules for manually composing public
+websites. Install and enable them in Settings → Plugins, then insert them from the module menu.
+The catalog reads an explicitly configured public HTTPS listing, with search, categories,
+pagination and details. It displays public metadata; package installation and signature verification
+remain in the editor. Cross-origin hosting also requires the API to allow that origin.
+The course module plays public HTTPS media, edits up to 48 ordered chapters through the visual
+inspector, restores progress in the current browser, and links to a practice attachment. It does
+not create learner accounts or save progress to a server. Both modules export to React and Vue.
+In browser builds, File → **Download .fig Copy** downloads the current design without choosing a
+native save location. **Download Plugin Exports Directly** opts the current session into browser
+downloads for plugin output archives; the native picker remains the default.
+
+The current **Unreleased** source line contains 96 reviewed plugins with 101 contributions: 46
 modules, 13 commands, 13 exporters, 22 connectors, four storage providers, and three Backend Providers. A definition,
 renderer, contract, or exporter source file alone does not make a plugin available; the contribution
 must also have its reviewed central host registration. Map, Google Drive Storage, OneDrive Storage,
@@ -479,6 +491,10 @@ provide keyboard-operable controls, pause/resume, a current-slide announcement, 
 handling. Remote image files are not embedded in the `.fig` document; their availability depends on
 the published URL. Native targets retain their documented static fallback.
 
+Install **Business workspace** to author up to 64 local records using the visual record editor in **Design → Module**. Choose a line-items table, Kanban, rolling four-week calendar or Gantt view. Calendar days are independent of time zones; schedules clip to the authored start date and the following 27 days. Quantities and unit prices use bounded integers, with prices and totals in cents. Apply record changes to save them in the FIG document; undo restores the previous design data. React and Vue exports support local quantity, price, title, owner and status edits, add/remove, view switching and reset. Runtime edits last for the mounted page and do not write to a backend or become a multi-line purchase or reimbursement transaction. Use the business template forms for server submissions.
+
+The independently signed marketplace edition uses `marketplace.business-board`; the built-in edition uses `open-pencil.business-board`. Both keep their own document identity and can coexist. The marketplace edition requires an OpenPencil build containing its trusted adapter; older hosts reject activation. Installation and enabling require the usual verified package review.
+
 After installing **Advanced Data Grid**, edit its typed `Grid data`, optional initial sort/filters,
 page size, selection mode, density, headers, stripes, and colors under **Design → Module**. Row and
 column IDs are stable bounded identifiers; every cell must match its declared text, number, date, or
@@ -486,6 +502,32 @@ boolean column. The generated Web/React table supports accessible sorting, filte
 and row selection over local data. Choose **Row data** in the module inspector to read an array state of `{ id, cells }` rows against the configured columns. State updates replace the data and reset local view state; equivalent data preserves it. Empty and unavailable data are explicit. Bound grids disable CSV import and export the current filtered/sorted data. Sorting, filtering, paging and selection stay local to the preview; the module does not implement remote database pagination or record writes.
 Property labels and selection/density choices follow the editor language; changing language does
 not change their saved values. Initial sort and filter rules still use bounded JSON configuration.
+
+Use **Columns and rows** to add, rename, reorder and remove columns, choose their type, width,
+alignment, sorting and filtering, and edit or add individual rows. **Apply grid data** saves the
+whole draft as one undoable change; **Cancel changes** restores the saved data. Invalid values stay
+in the draft. Reordering retains matching cells, renamed field IDs update configured sorting and
+filters, and removed or retyped columns clear incompatible filters. Apply or cancel before importing
+CSV against the resulting columns.
+
+**Allow local row editing** (`allowRowEditing`, off by default) adds an **Edit row** action and a
+typed row form to React and Vue previews and exports. Save validates and updates that row; cancel
+and Escape discard the draft. These edits last for the current running session and do not update
+the design or a backend. Grids using bound row data remain read-only, including when this option
+is enabled. The inspector's row editor still edits the document's fallback data.
+
+Bound row arrays also accept backend records with a unique string `id`, including UUIDs. Each
+configured column ID reads the matching record field; missing or incorrectly typed fields make
+the data unavailable. Load a declared Backend resource into array document state with a **list**
+request, then bind **Row data** to that state.
+
+Use **Events → On change** on the grid to populate an external form. `$value.id` identifies the
+active selected row and `$value.values.columnId` contains its displayed cells. Selection changes
+run immediately; clearing selection or replacing the data emits an empty selection with a null ID.
+For multiple selection, the last checked row is active; removing it falls back to the first selected
+row in source order. A **read** request can load fields absent from the grid. Submit the form with a
+declared Backend **update** request, retain its draft on error, and refresh the array state on success.
+The grid does not save records automatically or provide remote database pagination.
 
 **Show CSV import/export tools** is off by default, including for existing version-1 grids.
 Turn it on under **Design → Module** only when end users need to paste or copy CSV data. This

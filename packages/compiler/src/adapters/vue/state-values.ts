@@ -1,4 +1,5 @@
 import { previewDebugExpression } from '#compiler/adapters/preview-debug/instrument'
+import { inferStateExpressionType, stateValueTypeGuard } from '#compiler/ir/state-values'
 import type { IREventHandler, IRStateDecl } from '#compiler/ir/types'
 
 import type { ExprAst } from '@open-pencil/lowcode'
@@ -13,41 +14,11 @@ function expressionType(
   aliases: ReadonlyMap<string, string>,
   previousType: StateType | undefined
 ): StateType | undefined {
-  const type = (value: ExprAst) => expressionType(value, context, aliases, previousType)
-  if (ast.kind === 'number' || ast.kind === 'string') return ast.kind
-  if (ast.kind === 'template') return 'string'
-  if (ast.kind === 'ident') {
-    if (['true', 'false'].includes(ast.name)) return 'boolean'
-    if (ast.name === 'prev' && aliases.get(ast.name) === '__opPrevious') return previousType
-    if (aliases.get(ast.name) !== context.identAliases.get(ast.name)) return undefined
-    return context.stateTypes.get(ast.name) ?? context.docStateTypes.get(ast.name)
-  }
-  if (ast.kind === 'member') {
-    const parent = type(ast.object)
-    return ast.property === 'length' && (parent === 'string' || parent === 'array')
-      ? 'number'
-      : undefined
-  }
-  if (ast.kind === 'unary') {
-    if (ast.op === '!') return 'boolean'
-    return type(ast.arg) === 'number' ? 'number' : undefined
-  }
-  if (ast.kind === 'ternary') {
-    const consequent = type(ast.consequent)
-    return consequent === type(ast.alternate) ? consequent : undefined
-  }
-  return binaryType(ast, type(ast.left), type(ast.right))
-}
-
-function binaryType(
-  ast: Extract<ExprAst, { kind: 'binary' }>,
-  left: StateType | undefined,
-  right: StateType | undefined
-): StateType | undefined {
-  if (ast.op === '&&' || ast.op === '||') return left === right ? left : undefined
-  if (['===', '!==', '==', '!=', '<', '>', '<=', '>='].includes(ast.op)) return 'boolean'
-  if (ast.op === '+' && (left === 'string' || right === 'string')) return 'string'
-  return left === 'number' && right === 'number' ? 'number' : undefined
+  return inferStateExpressionType(ast, (name) => {
+    if (name === 'prev' && aliases.get(name) === '__opPrevious') return previousType
+    if (aliases.get(name) !== context.identAliases.get(name)) return undefined
+    return context.stateTypes.get(name) ?? context.docStateTypes.get(name)
+  })
 }
 
 /** Unknown document/API/list values must match the declared destination before changing state. */
@@ -63,16 +34,9 @@ export function emitVueStateAssignment(
   if (expressionType(ast, context, aliases, functional ? target : undefined) === target)
     return `${stateName}.value = ${expression}`
   const value = '__opNextState'
-  const valid = stateTypeGuard(target, value)
+  const valid = stateValueTypeGuard(target, value)
   const narrowed = target === 'object' ? `${value} as Record<string, unknown>` : value
   return `{ const ${value}: unknown = ${expression}; if (!(${valid})) throw new TypeError('State value does not match its declared type.'); ${stateName}.value = ${narrowed} }`
-}
-
-function stateTypeGuard(target: StateType, value: string): string {
-  if (target === 'array') return `Array.isArray(${value})`
-  if (target === 'object')
-    return `${value} !== null && typeof ${value} === 'object' && !Array.isArray(${value}) && [Object.prototype, null].includes(Object.getPrototypeOf(${value}))`
-  return `typeof ${value} === '${target}'`
 }
 
 export function emitVueStateHandler(

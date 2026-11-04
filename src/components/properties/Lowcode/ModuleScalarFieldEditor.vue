@@ -109,6 +109,9 @@ function jsonValue(): string {
       :data-module-path="field.path.map(String).join('.')"
       @commit="emit('commit', $event)"
     />
+    <p v-if="field.min !== undefined || field.max !== undefined" class="text-[10px] text-muted">
+      {{ field.min ?? '−∞' }}–{{ field.max ?? '∞' }}
+    </p>
     <p
       v-if="uploadSingleFileMode"
       data-test-id="upload-single-file-max-hint"

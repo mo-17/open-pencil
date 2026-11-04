@@ -22,6 +22,34 @@ function tw(graph: SceneGraph, nodeId: string) {
   return sceneNodeToJSX(nodeId, graph, 'tailwind')
 }
 
+test.each(['VERTICAL', 'HORIZONTAL'] as const)(
+  'exports child fill across a %s parent without a conflicting fixed size',
+  (layoutMode) => {
+    const graph = makeGraph()
+    const parent = graph.createNode('FRAME', pageId(graph), { layoutMode })
+    const child = graph.createNode('FRAME', parent.id, {
+      width: 1184,
+      height: 650,
+      layoutAlignSelf: 'STRETCH'
+    })
+    const classes = collectTailwindClasses(child, graph)
+    expect(classes).toContain('self-stretch')
+    expect(classes).not.toContain(layoutMode === 'VERTICAL' ? 'w-296' : 'h-[650px]')
+    const label = graph.createNode('TEXT', parent.id, {
+      width: 1184,
+      height: 61,
+      text: 'A heading that can wrap on smaller screens',
+      textAutoResize: 'HEIGHT',
+      layoutAlignSelf: 'STRETCH'
+    })
+    expect(collectTailwindClasses(label, graph)).not.toContain('h-[61px]')
+    child.layoutPositioning = 'ABSOLUTE'
+    expect(collectTailwindClasses(child, graph)).toContain(
+      layoutMode === 'VERTICAL' ? 'w-296' : 'h-[650px]'
+    )
+  }
+)
+
 describe.each(['INPUT', 'TEXTAREA', 'SELECT', 'DATEPICKER', 'SWITCH'] as const)(
   '%s native field padding',
   (type) => {

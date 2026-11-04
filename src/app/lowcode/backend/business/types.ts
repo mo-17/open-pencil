@@ -31,7 +31,8 @@ export interface BusinessRelation {
   readonly filters?: Readonly<Record<string, BusinessParameterSource>>
 }
 
-/** Reviewed local metadata describes controls, never client code or permission grants. */
+/** Reviewed local metadata describes controls, never client code or permission grants.
+ * Numeric inputs author the Backend command contract's integer parameters. */
 export interface BusinessInput {
   readonly key: string
   readonly label: BusinessText

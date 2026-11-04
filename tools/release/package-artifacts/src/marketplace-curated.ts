@@ -7,6 +7,27 @@ import { createMarketplacePluginManifests } from '@/app/plugins/host/marketplace
 import { resolveWorkspaceRoot } from './workspace/root'
 
 const listings = {
+  'marketplace.plugin-catalog': {
+    displayName: '插件目录',
+    summary: '用低代码控件搭建公开插件平台，支持搜索、分类、分页和详情。',
+    description:
+      '读取配置的公开 HTTPS 插件列表，显示有界目录与市场详情链接。支持画布预览、可视化属性与 React/Vue 导出。安装和签名校验仍在编辑器完成；不收集账户或发布密钥。需要包含插件目录市场适配器的新版 OpenPencil。',
+    categories: ['components', 'developer-tools']
+  },
+  'marketplace.course-player': {
+    displayName: '课程播放器',
+    summary: '用低代码控件搭建在线课堂，支持课程章节、续播和练习下载。',
+    description:
+      '播放公开 HTTPS 视频，配置有序章节并在当前浏览器恢复学习进度，链接练习附件。支持可视化章节编辑、画布预览与 React/Vue 导出。无学习者账户，不同步服务器学习记录。需要包含课程播放器市场适配器的新版 OpenPencil。',
+    categories: ['components', 'productivity']
+  },
+  'marketplace.business-board': {
+    displayName: '业务工作区',
+    summary: '可视化编辑业务明细，切换看板、四周排期日历和甘特图。',
+    description:
+      '最多 64 条本地记录，支持整数分金额试算、可视化属性编辑、画布预览与 React/Vue 导出。设计数据随文档保存；运行时编辑仅保留在当前页面，不自动提交后端，不包含多行原子事务、甘特拖拽或任务依赖。需要包含业务工作区市场适配器的新版本 OpenPencil。',
+    categories: ['components', 'productivity']
+  },
   'marketplace.accessibility-audit': {
     displayName: '无障碍检查',
     summary: '检查设计文档中的无障碍问题，生成有界的静态检查报告。',
@@ -69,6 +90,7 @@ const root = await resolveWorkspaceRoot(process.cwd())
 const { values } = parseArgs({
   options: {
     output: { type: 'string', default: 'scratch/marketplace-curated/packages' },
+    'plugin-id': { type: 'string', multiple: true },
     'publisher-id': { type: 'string', default: 'openpencil-examples' },
     'publisher-name': { type: 'string', default: 'OpenPencil Examples' },
     'publisher-key-id': { type: 'string', default: 'openpencil-examples-20261023' }
@@ -77,10 +99,16 @@ const { values } = parseArgs({
   allowPositionals: false
 })
 const output = resolve(root, values.output)
+const manifests = createMarketplacePluginManifests()
+const selected = values['plugin-id'] ?? manifests.map((manifest) => manifest.plugin.id)
+for (const pluginId of selected)
+  if (!manifests.some((manifest) => manifest.plugin.id === pluginId))
+    throw new Error(`Unknown curated plugin: ${pluginId}`)
 // A fresh directory keeps an existing reviewed or signed publication batch immutable.
 await mkdir(output, { recursive: false, mode: 0o700 })
 const report = []
-for (const source of createMarketplacePluginManifests()) {
+for (const source of manifests) {
+  if (!selected.includes(source.plugin.id)) continue
   if (!Object.hasOwn(listings, source.plugin.id)) {
     throw new Error(`No reviewed listing for ${source.plugin.id}`)
   }

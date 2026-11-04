@@ -3833,15 +3833,17 @@ function isValidRegex(src: string): boolean {
   }
 }
 
-/** Forms own validation separately; module content additionally follows DOM mount/portal scope. */
+/** Conditional fields and module content validate only while mounted in their owning form. */
 function applyFormValidation(node: SceneNode, element: IRElement, ctx: WalkCtx): void {
   if (node.type !== 'FORM') return
   const resetFields = collectFormResetFields(element.children, ctx)
   if (resetFields.length > 0) element.formResetFields = resetFields
   const keys = collectValidationKeys(element.children)
-  if (keys.length === 0 && !containsModuleContent(element.children)) return
+  const mountedOnly =
+    containsModuleContent(element.children) || containsConditionalValidation(element.children)
+  if (keys.length === 0 && !mountedOnly) return
   element.formValidationKeys = keys
-  if (containsModuleContent(element.children)) {
+  if (mountedOnly) {
     element.formValidationMountedOnly = true
     markModuleFormValidationScope(element.children)
   }
@@ -3930,10 +3932,20 @@ function formResetDefault(
     : undefined
 }
 
-/** §19: collect the validation keys of every validated field in an IR subtree,
- *  for a `<form>`'s submit-time validation. Descends element children,
- *  conditional consequents, and list templates. ComponentRefs remain leaves
- *  because referenced component bodies validate inside their own module. */
+/** A conditional field cannot block submission while its control is unmounted. */
+function containsConditionalValidation(nodes: readonly IRNode[]): boolean {
+  return nodes.some((node) => {
+    if (node.kind === 'conditional') return collectValidationKeys([node.consequent]).length > 0
+    if (node.kind === 'list') return containsConditionalValidation([node.template])
+    return (
+      node.kind === 'element' &&
+      node.tag !== 'form' &&
+      containsConditionalValidation(formOwnedChildren(node))
+    )
+  })
+}
+
+/** Collect validated fields owned by this form, including conditional and list templates. */
 function collectValidationKeys(nodes: readonly IRNode[]): string[] {
   const keys: string[] = []
   for (const n of nodes) {

@@ -75,7 +75,8 @@ export const MARKETPLACE_EXPORTERS = [
 export const EXPORT_DOCUMENT_TEXT = '新增插件导出验证 Marketplace export'
 
 export async function routeSignedMarketplaceExportFixture(
-  page: Page
+  page: Page,
+  pluginIds: readonly string[] = MARKETPLACE_EXPORTERS.map((entry) => entry.pluginId)
 ): Promise<() => Promise<void>> {
   let publishResponses: ((responses: Map<string, unknown>) => void) | undefined
   const responsesReady = new Promise<Map<string, unknown>>((resolve) => {
@@ -109,9 +110,7 @@ export async function routeSignedMarketplaceExportFixture(
     const publisher = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])
     const manifests = await Promise.all(
       sourceManifests
-        .filter((manifest) =>
-          MARKETPLACE_EXPORTERS.some(({ pluginId }) => pluginId === manifest.plugin.id)
-        )
+        .filter((manifest) => pluginIds.includes(manifest.plugin.id))
         .sort((left, right) => left.plugin.id.localeCompare(right.plugin.id))
         .map((manifest) =>
           signVersionedPluginManifest(
@@ -188,8 +187,8 @@ export async function routeSignedMarketplaceExportFixture(
         pluginId: manifest.plugin.id,
         publisherId: PUBLISHER_ID,
         name: manifest.plugin.name,
-        summary: 'Signed marketplace exporter acceptance fixture.',
-        categories: ['exporters'],
+        summary: 'Signed marketplace acceptance fixture.',
+        categories: manifest.contributions.modules?.length ? ['components'] : ['exporters'],
         keywords: [],
         releases: [
           { channel: 'stable', version: manifest.plugin.version, digest: manifest.integrity.digest }

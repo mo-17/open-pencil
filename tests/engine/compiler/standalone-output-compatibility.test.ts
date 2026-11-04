@@ -10,7 +10,8 @@ const REACT_BASELINE = Object.freeze({
   'src/App.tsx': 'cfec14ad8b5b11809e1ca808b3e0462c206040d69711a112a0499ab7a3979380',
   'src/index.css': '5747e00d61cb0134710510f24964e0f06d79d083b1ca5578a7c51c26108ec0c0',
   'src/main.tsx': '810fe0e7fde0f123112227f6287a15229c8170ce9f0efe7ee9ee0fbe9a55ea06',
-  'tsconfig.json': 'ad928493689902b8de11929bdf3bd35bfde8666957b0da51e49d274395ff42f9',
+  // Browser globals stay isolated from enclosing Bun/Node workspace types.
+  'tsconfig.json': '15e7219b1d5ef91863bb88fd80271b37fd01b85be5c0faf535be0d5bee2e9350',
   'vite.config.ts': '5a0e9556a2530fba6cd30a15a071ba7d69432165dd188a768f355bebf10ab92d'
 })
 
@@ -26,7 +27,7 @@ const VUE_BASELINE = Object.freeze({
   'src/lowcode-state.ts': 'c5268bc8ef7f63a955be9c61a8d0398e12ee4f94c3535bd65e3879e893d5cfa3',
   'src/main.ts': '2ce6690b499ba97d16fdc87c615cb4724e2560610453f6589f0bc05ef865eb27',
   'src/pages/index.vue': '97209a6f0fbc30c5b129f8dc9506415b1f0a508686c2de3c2783d642da84cb23',
-  'tsconfig.json': '519a0c93ca719d9fb30d516795fc494c35e6672df97aa7486cafbe79bed03671',
+  'tsconfig.json': '0452a86ab3333131df3a8297c3885b8cd0f7ab0bd5917093214ee6b58c5ca822',
   'vite.config.ts': 'ccafeeae7a09b137cb29bf0f8c1dbeedc87eb0a0bb303a87d4f1e25e551f4c58'
 })
 

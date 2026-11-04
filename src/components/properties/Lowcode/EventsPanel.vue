@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
+import { resolveDataGridModule } from '@open-pencil/core/plugins'
 import type { WorkflowDef } from '@open-pencil/scene-graph'
-import { usePanelMessages, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { usePanelMessages, useSceneComputed, useSelectionState, useI18n } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { usePresenceTarget } from '@/app/editor/presence/use-presence-target'
@@ -27,6 +28,14 @@ import ActionList from './ActionList.vue'
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
 const panels = usePanelMessages()
+const { locale } = useI18n()
+const gridSelectionHint = computed(() => {
+  if (!resolveDataGridModule(selectedNode.value?.interactiveProps?.module)?.ok) return undefined
+  return locale.value.startsWith('zh')
+    ? '选中行通过 $value.id 和 $value.values.字段标识提供。取消全部选择时 id 为 null；用状态赋值填充表单，再由表单提交后端请求。'
+    : 'Selection provides $value.id and $value.values.columnId. Clearing selection sets id to null. Assign form state here and submit a backend request from the form.'
+})
+
 const { selectedNode } = useSelectionState()
 const presence = usePresenceTarget('events', () => selectedNode.value?.id)
 const rootEl = ref<HTMLElement | null>(null)
@@ -152,7 +161,7 @@ watch(
       v-if="eventName === 'onChange' || eventName === 'onFocus' || eventName === 'onBlur'"
       class="text-[11px] text-muted"
     >
-      {{ panels.lowcodeEventValueHint({ value: '$value' }) }}
+      {{ gridSelectionHint ?? panels.lowcodeEventValueHint({ value: '$value' }) }}
     </p>
 
     <p v-if="pageStates.length === 0 && actions.length === 0" class="text-[11px] text-muted">

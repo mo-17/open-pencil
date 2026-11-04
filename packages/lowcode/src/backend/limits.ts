@@ -26,3 +26,6 @@ export const BACKEND_LIMITS = Object.freeze({
   maxSecretRefs: 128,
   maxMigrationOperations: 2_048
 })
+
+/** PostgreSQL integer columns and their HTTP request validators share this range. */
+export const BACKEND_INTEGER_RANGE = Object.freeze({ min: -2_147_483_648, max: 2_147_483_647 })

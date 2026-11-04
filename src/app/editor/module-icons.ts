@@ -41,6 +41,8 @@ import IconVideo from '~icons/lucide/video'
 import IconView from '~icons/lucide/view'
 
 const MODULE_ICONS = new Map<string, Component>([
+  ['marketplace-catalog', IconGallery],
+  ['course-player', IconVideo],
   ['date-range', IconDateRange],
   ['descriptions', IconDescriptions],
   ['pagination', IconPagination],

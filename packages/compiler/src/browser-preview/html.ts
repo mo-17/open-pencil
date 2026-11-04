@@ -84,9 +84,10 @@ const __opClearFrameBootContext = () => {
   window.name = ''
 }
 let __opRuntimeComplete = false
+let __opRuntimeFailed = false
 window.addEventListener('pagehide', __opClearFrameBootContext, { once: true })
 window.addEventListener('load', () => {
-  if (!__opRuntimeComplete) return
+  if (!__opRuntimeComplete || __opRuntimeFailed) return
   if (__opMessageChannel) {
     __opPostWindow('ready', {}, [__opMessageChannel.port2])
     __opPortTransferred = true
@@ -95,18 +96,27 @@ window.addEventListener('load', () => {
   }
 }, { once: true })
 window.addEventListener('error', (event) => {
+  if (!(event instanceof ErrorEvent) && !(event.target instanceof HTMLScriptElement)) return
+  __opRuntimeFailed = true
+  __opClearFrameBootContext()
   __opPost('runtimeError', {
-    message: String(event.message || 'Preview runtime error').slice(0, 500)
+    message: event instanceof ErrorEvent
+      ? String(event.message || 'Preview runtime error').slice(0, 500)
+      : 'Preview module dependencies could not be loaded. Check access to https://esm.sh and retry.'
   })
-})
+}, true)
 window.addEventListener('unhandledrejection', (event) => {
+  __opRuntimeFailed = true
+  __opClearFrameBootContext()
   const reason = event.reason
   __opPost('runtimeError', {
     message: String(reason instanceof Error ? reason.message : reason).slice(0, 500)
   })
 })
 `
-  const javascript = `${bootstrap}\n${input.javascript}\n__opRuntimeComplete = true\n__opClearFrameBootContext()\n`
+  // A module's imports and syntax must succeed before any of its body runs.
+  // Install the bridge in a classic script first so those failures reach the host.
+  const javascript = `${input.javascript}\n__opRuntimeComplete = true\n__opClearFrameBootContext()\n`
   const csp = [
     "default-src 'none'",
     "base-uri 'none'",
@@ -130,6 +140,7 @@ window.addEventListener('unhandledrejection', (event) => {
     <meta name="referrer" content="no-referrer">
     <meta http-equiv="Content-Security-Policy" content="${csp}">
     <title>OpenPencil browser preview</title>
+    <script>${scriptText(bootstrap)}</script>
     <script type="importmap">${importMap}</script>
     <style>${styleText(input.css)}</style>
   </head>

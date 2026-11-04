@@ -85,7 +85,7 @@ describe('emitElement — IRList (Phase 2 §9)', () => {
     }
     const out = emitElement(wrapped, 0)
     // Outer && wrapper.
-    expect(out).toContain('{(flag) && (')
+    expect(out).toContain('{!!(flag) && (')
     // Inner .map.
     expect(out).toContain('(users).map((item, index) => (')
     // Key still on the template element.

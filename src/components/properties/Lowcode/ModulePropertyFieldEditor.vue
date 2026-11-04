@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import {
+  isBusinessBoardPluginId,
   type ModuleDefinition,
   type ModulePropertyField,
   type TabsItemV1
@@ -21,6 +22,8 @@ import type { TreeEditorCommit } from '@/app/lowcode/tree-editor'
 import type { AppPluginModuleEditorText } from '@/app/plugins/localization'
 import AppButton from '@/components/ui/button/AppButton.vue'
 
+import BusinessRecordsEditor from './BusinessRecordsEditor.vue'
+import CourseChaptersEditor from './CourseChaptersEditor.vue'
 import { specializedModuleFieldKind } from './module-property-field'
 import { valueAtPath } from './module-props-panel-controller'
 import ModuleContentChildSelect from './ModuleContentChildSelect.vue'
@@ -91,6 +94,13 @@ const {
 )
 
 function beginInput(event: Event): void {
+  // Native controls focus after the previous input commits on blur. Capturing
+  // their pointerdown first would expire and remount the newly clicked field.
+  if (
+    event.type === 'pointerdown' &&
+    !(event.target instanceof Element && event.target.closest('[role="spinbutton"]'))
+  )
+    return
   const generation = (event.currentTarget as HTMLElement).dataset.scalarGeneration
   if (generation !== undefined) beginScalarInput(Number(generation))
 }
@@ -109,6 +119,7 @@ function textValue(): string {
     class="mb-2 flex flex-col gap-1"
     @focusin="beginInput"
     @pointerdown.capture="beginInput"
+    @click.capture="beginInput"
     @keydown.capture="beginInput"
   >
     <label v-if="specializedKind" class="text-[10px] text-muted">{{ label }}</label>
@@ -147,6 +158,18 @@ function textValue(): string {
       </div>
       <p class="text-[10px] leading-relaxed text-muted">{{ panels.lowcodeModalContentHint }}</p>
     </template>
+    <BusinessRecordsEditor
+      v-else-if="isBusinessBoardPluginId(definition?.pluginId) && field.path[0] === 'records'"
+      :key="ownerGeneration"
+      :config="config"
+      @commit="submit({ kind: 'value', value: $event })"
+    />
+    <CourseChaptersEditor
+      v-else-if="definition?.moduleType === 'course-player' && field.path[0] === 'chapters'"
+      :key="ownerGeneration"
+      :config="config"
+      @commit="submit({ kind: 'value', value: $event })"
+    />
     <ModuleSpecializedFieldEditor
       v-else-if="specializedKind"
       :field="field"

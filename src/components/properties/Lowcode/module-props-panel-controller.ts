@@ -4,6 +4,7 @@ import {
   ACCORDION_PLUGIN_ID,
   BUILTIN_PLUGIN_REGISTRY,
   CAROUSEL_PLUGIN_ID,
+  DATA_GRID_PLUGIN_ID,
   EFFECT_PICK_PLUGIN_ID,
   getEffectPickCatalogEntry,
   UPLOAD_BUTTON_MODULE_TYPE,
@@ -32,6 +33,7 @@ import {
 } from '@/app/lowcode/carousel-editor'
 import { commitChartData, type ChartDataCommit } from '@/app/lowcode/chart-editor'
 import { chartEditorCopy } from '@/app/lowcode/chart-editor/copy'
+import { dataGridEditorCopy } from '@/app/lowcode/data-grid-editor/copy'
 import { feedbackPropertyVisible } from '@/app/lowcode/feedback-controls/properties'
 import {
   canEditModalContent,
@@ -184,6 +186,8 @@ export function useModulePropsPanelController() {
           definition.value?.pluginId !== 'open-pencil.stepper' || fieldKey(field) !== 'currentIndex'
       )
       .filter((field) => {
+        if (definition.value?.pluginId === DATA_GRID_PLUGIN_ID && fieldKey(field) === 'data')
+          return false
         if (definition.value?.pluginId !== EFFECT_PICK_PLUGIN_ID) return true
         const effectId = config.value.effectId
         const effect =
@@ -249,6 +253,8 @@ export function useModulePropsPanelController() {
   const moduleEditorText = computed(() => appPluginModuleEditorText(locale.value))
 
   function fieldLabel(field: ModulePropertyField): string {
+    if (definition.value?.pluginId === DATA_GRID_PLUGIN_ID && fieldKey(field) === 'allowRowEditing')
+      return dataGridEditorCopy(locale.value).allowEdit
     if (definition.value?.pluginId === 'open-pencil.chart' && fieldKey(field) === 'values')
       return chartEditorCopy(locale.value).heading
     if (definition.value?.pluginId === CAROUSEL_PLUGIN_ID) {

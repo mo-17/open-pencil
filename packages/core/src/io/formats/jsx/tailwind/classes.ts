@@ -28,6 +28,7 @@ import {
   type Stroke
 } from '@open-pencil/scene-graph'
 import { normalizeFontFamily } from '@open-pencil/scene-graph/font-style'
+import { layoutSizingInParent } from '@open-pencil/scene-graph/layout'
 
 import { colorToCSSCompact, colorToFill } from '#core/color'
 import { DEFAULT_FONT_FAMILY } from '#core/constants'
@@ -215,11 +216,27 @@ function applyLayoutStyle(
   }
 
   if (ctx.parentIsAutoLayout && node.layoutGrow > 0) style.flexGrow = '1'
+  if (ctx.parentIsAutoLayout) applyChildFillStyle(style, node, graph)
   if (ctx.isAutoLayout || NATIVE_FIELD_PADDING_TYPES.has(node.type))
     applyPadding(style, node, options)
 
   applyPositionStyle(style, node, graph, ctx.parentIsFreeLayout, responsive)
   if (responsive) applyResponsiveSizing(style, node, responsive)
+}
+
+function applyChildFillStyle(
+  style: Record<string, string>,
+  node: SceneNode,
+  graph: JSXStyleGraph
+): void {
+  const parent = node.parentId ? graph.getNode(node.parentId) : undefined
+  if (!parent || node.layoutPositioning === 'ABSOLUTE') return
+  if (node.type === 'TEXT' && node.textAutoResize !== 'NONE') delete style.height
+  const vertical = parent.layoutMode === 'VERTICAL'
+  if (layoutSizingInParent(parent, node, vertical ? 'HORIZONTAL' : 'VERTICAL') !== 'FILL') return
+  if (vertical) delete style.width
+  else delete style.height
+  style.alignSelf = 'stretch'
 }
 
 function applyAppearanceStyle(style: Record<string, string>, node: SceneNode): void {

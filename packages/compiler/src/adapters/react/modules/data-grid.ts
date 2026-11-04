@@ -3,6 +3,8 @@ import { DATA_GRID_FEEDBACK_RUNTIME } from '#compiler/adapters/data-grid/feedbac
 import { DATA_GRID_ROWS_RUNTIME } from '#compiler/adapters/data-grid/rows'
 import {
   DATA_GRID_TYPES,
+  DATA_GRID_SELECTION_RUNTIME,
+  DATA_GRID_EDIT_RUNTIME,
   DATA_GRID_CELL_RUNTIME,
   DATA_GRID_LAYOUT_RUNTIME
 } from '#compiler/adapters/data-grid/source'
@@ -19,17 +21,21 @@ export interface OpenPencilDataGridProps extends HTMLAttributes<HTMLDivElement> 
   config: OpenPencilDataGridConfig
   rowsBound?: boolean
   rows?: unknown
+  onRowSelect?: (event: CustomEvent<{ row: OpenPencilDataGridSelection }>) => void
 }
 
 ${DATA_GRID_CSV_RUNTIME}
 ${DATA_GRID_CELL_RUNTIME}
 ${DATA_GRID_ROWS_RUNTIME}
+${DATA_GRID_EDIT_RUNTIME}
+${DATA_GRID_SELECTION_RUNTIME}
 ${DATA_GRID_FEEDBACK_RUNTIME}
 ${DATA_GRID_LAYOUT_RUNTIME}
 export default function OpenPencilDataGrid({
   config,
   rowsBound = false,
   rows: boundSource,
+  onRowSelect,
   children,
   className,
   style,
@@ -54,9 +60,26 @@ export default function OpenPencilDataGrid({
   const [importedCount, setImportedCount] = useState(0)
   const [csvError, setCsvError] = useState('')
   const [sanitizedCount, setSanitizedCount] = useState(0)
+  const [editingRow, setEditingRow] = useState<{ id: string; cells: Record<string, string>; version: string } | null>(null)
+  const [editError, setEditError] = useState(false)
+  const canEdit = config.allowRowEditing === true && !rowsBound
+  const rowSelectRef = useRef(onRowSelect)
+  rowSelectRef.current = onRowSelect
+  const selectedRef = useRef(selectedIds)
+  selectedRef.current = selectedIds
+  const activeSelection = useRef<string | undefined>(undefined)
+  const notifySelection = (ids: ReadonlySet<string>, preferred?: string) => {
+    const row = dataGridSelection(rows, config.data.columns, ids, preferred && ids.has(preferred) ? preferred : activeSelection.current)
+    activeSelection.current = row.id ?? undefined
+    scrollAreaRef.current?.dispatchEvent(new CustomEvent('openpencil:grid-selection', { detail: { row } }))
+  }
   const selectionName = 'openpencil-data-grid-selection-' + useId()
   const selectAllRef = useRef<HTMLInputElement>(null)
   const scrollAreaRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const host = scrollAreaRef.current
+    if (host) return installDataGridSelectionEvents(host, event => rowSelectRef.current?.(event))
+  }, [])
   const tableHeaderRef = useRef<HTMLTableSectionElement>(null)
   const [stickyHeaderFits, setStickyHeaderFits] = useState(false)
   useEffect(() => {
@@ -74,12 +97,13 @@ export default function OpenPencilDataGrid({
         data: { columns: config.data.columns, rows: rowsBound ? boundRows.rows : config.data.rows },
         rowsBound,
         rowsUnavailable,
+        allowRowEditing: config.allowRowEditing,
         filters: config.filters,
         initialSort: config.initialSort,
         pageSize: config.pageSize,
         selectionMode: config.selectionMode
       }),
-    [config.data, config.filters, config.initialSort, config.pageSize, config.selectionMode, rowsBound, rowsUnavailable, boundFingerprint]
+    [config.data, config.filters, config.initialSort, config.pageSize, config.selectionMode, config.allowRowEditing, rowsBound, rowsUnavailable, boundFingerprint]
   )
 
   useEffect(() => {
@@ -87,13 +111,34 @@ export default function OpenPencilDataGrid({
     setSort(config.initialSort)
     setQueries({})
     setPage(0)
+    if (selectedRef.current.size) scrollAreaRef.current?.dispatchEvent(new CustomEvent('openpencil:grid-selection', { detail: { row: { id: null, values: {} } } }))
+    selectedRef.current = new Set()
+    activeSelection.current = undefined
     setSelectedIds(new Set())
     setCsvSource('')
     setCsvOutput('')
     setCsvStatus('')
     setCsvError('')
     setSanitizedCount(0)
+    setEditingRow(null)
+    setEditError(false)
   }, [resetFingerprint])
+
+  const editRow = (row: OpenPencilDataGridRow) => {
+    if (!canEdit) return
+    setEditingRow({ id: row.id, cells: Object.fromEntries(config.data.columns.map((column, index) => [column.id, row.cells[index] === null ? '' : String(row.cells[index])])), version: resetFingerprint })
+    setEditError(false)
+  }
+  const cancelEdit = () => { setEditingRow(null); setEditError(false); scrollAreaRef.current?.focus() }
+  const saveRow = () => {
+    if (!canEdit || !editingRow || editingRow.version !== resetFingerprint) return
+    const next = editedDataGridRows(rows, config.data.columns, editingRow.id, editingRow.cells)
+    if (!next) { setEditError(true); return }
+    setRows(next)
+    setCsvOutput('')
+    setCsvStatus('')
+    cancelEdit()
+  }
 
   const columnIndexes = useMemo(
     () => new Map(config.data.columns.map((column, index) => [column.id, index])),
@@ -130,10 +175,14 @@ export default function OpenPencilDataGrid({
     try {
       const importedRows = importCsvRows(csvSource, config.data.columns)
       setRows(importedRows)
+      setEditingRow(null)
+      setEditError(false)
       setSort(config.initialSort)
       setQueries({})
       setPage(0)
+      selectedRef.current = new Set()
       setSelectedIds(new Set())
+      notifySelection(new Set())
       setCsvOutput('')
       setSanitizedCount(0)
       setCsvError('')
@@ -195,7 +244,9 @@ export default function OpenPencilDataGrid({
   }
   const clearSelection = () => {
     ;(scrollAreaRef.current?.querySelector<HTMLInputElement>('input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled)') ?? scrollAreaRef.current)?.focus()
+    selectedRef.current = new Set()
     setSelectedIds(new Set())
+    notifySelection(new Set())
   }
 
   const toggleSort = (column: OpenPencilDataGridColumn) => {
@@ -214,15 +265,12 @@ export default function OpenPencilDataGrid({
 
   const toggleRow = (rowId: string) => {
     if (config.selectionMode === 'none') return
-    setSelectedIds((current) => {
-      if (config.selectionMode === 'single') {
-        return current.has(rowId) ? new Set() : new Set([rowId])
-      }
-      const next = new Set(current)
-      if (next.has(rowId)) next.delete(rowId)
-      else next.add(rowId)
-      return next
-    })
+    const next = config.selectionMode === 'single' ? new Set<string>() : new Set(selectedRef.current)
+    if (!selectedRef.current.has(rowId)) next.add(rowId)
+    else next.delete(rowId)
+    selectedRef.current = next
+    setSelectedIds(next)
+    notifySelection(next, rowId)
   }
 
   const allPageRowsSelected =
@@ -237,12 +285,12 @@ export default function OpenPencilDataGrid({
 
   const togglePageRows = () => {
     if (config.selectionMode !== 'multiple') return
-    setSelectedIds((current) => {
-      const next = new Set(current)
-      if (allPageRowsSelected) pageRows.forEach((row) => next.delete(row.id))
-      else pageRows.forEach((row) => next.add(row.id))
-      return next
-    })
+    const next = new Set(selectedRef.current)
+    if (allPageRowsSelected) pageRows.forEach(row => next.delete(row.id))
+    else pageRows.forEach(row => next.add(row.id))
+    selectedRef.current = next
+    setSelectedIds(next)
+    notifySelection(next)
   }
 
   const positionedByClass = className
@@ -360,6 +408,15 @@ export default function OpenPencilDataGrid({
           {config.filters.length ? <p style={{ margin: '4px 0 0' }}>{copy.configuredFilters}</p> : null}
         </div>
       ) : null}
+      {editingRow && canEdit ? <div role="region" aria-label={copy.edit + ' ' + editingRow.id} style={{ flexShrink: 0, maxHeight: '60%', overflow: 'auto', padding: 12, borderBottom: '1px solid ' + config.borderColor }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelEdit() } }}>
+        <p>{copy.editHint}</p>
+        {config.data.columns.map(column => <label key={column.id} style={{ display: 'block', marginBottom: 8 }}>{column.label}
+          {column.type === 'boolean' ? <select aria-label={column.label} style={inputStyle} value={editingRow.cells[column.id] ?? ''} onChange={event => setEditingRow({ ...editingRow, cells: { ...editingRow.cells, [column.id]: event.target.value } })}><option value="">{copy.emptyCell}</option><option value="true">{copy.yes}</option><option value="false">{copy.no}</option></select>
+          : <input aria-label={column.label} style={inputStyle} type={column.type === 'date' ? 'date' : 'text'} inputMode={column.type === 'number' ? 'decimal' : undefined} value={editingRow.cells[column.id] ?? ''} onChange={event => { setEditError(false); setEditingRow({ ...editingRow, cells: { ...editingRow.cells, [column.id]: event.target.value } }) }} />}
+        </label>)}
+        {editError ? <p role="alert">{copy.invalidRow}</p> : null}
+        <button type="button" style={buttonStyle} onClick={saveRow}>{copy.save}</button>{' '}<button type="button" style={buttonStyle} onClick={cancelEdit}>{copy.cancelEdit}</button>
+      </div> : null}
       <div
         aria-label={copy.scroll}
         data-openpencil-data-grid-scroll=""
@@ -480,6 +537,7 @@ export default function OpenPencilDataGrid({
                   {config.data.columns.map((column, columnIndex) => (
                     <td key={column.id} style={cellStyle(column)}>
                       {cellText(row.cells[columnIndex] ?? null)}
+                      {columnIndex === 0 && canEdit ? <button type="button" aria-label={copy.edit + ' ' + row.id} style={{ ...buttonStyle, marginInlineStart: 8 }} onClick={() => editRow(row)}>{copy.edit}</button> : null}
                     </td>
                   ))}
                 </tr>

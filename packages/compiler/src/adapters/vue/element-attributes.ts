@@ -179,12 +179,18 @@ export function emitVueElementAttributes(
       locals,
       skippedEvents,
       node.tag,
-      node.module?.pluginId === 'open-pencil.stepper' && node.module.moduleType === 'stepper'
-        ? 'stepschange'
-        : undefined
+      moduleChangeEvent(node)
     )
   )
   return attrs
+}
+
+function moduleChangeEvent(node: IRElement): 'stepschange' | 'rowselect' | undefined {
+  if (node.module?.pluginId === 'open-pencil.stepper' && node.module.moduleType === 'stepper')
+    return 'stepschange'
+  if (node.module?.pluginId === 'open-pencil.data-grid' && node.module.moduleType === 'data-grid')
+    return 'rowselect'
+  return undefined
 }
 
 export function emitVueStyleExpression(style: IRStyleAttr, context: VueEmitContext): string {

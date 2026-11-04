@@ -72,6 +72,7 @@ class BackendRequestFailure extends Error {
 export type BackendData<I extends BackendRequestInput> = I['operation'] extends 'list' ? BackendResourceRows[I['resourceId']][] : I['operation'] extends 'delete' ? { deleted: true } : BackendResourceRows[I['resourceId']]
 export type BackendResult<T> = { current: false } | { current: true; data: T; cursor: string }
 const publicResources: readonly string[] = ${JSON.stringify(publicResources)}
+const resourceEntities: Readonly<Record<string, string>> = ${JSON.stringify(Object.fromEntries((application.httpApi?.resources ?? []).map((resource) => [resource.id, resource.entityId])))}
 function isPublicRead(input: BackendRequestInput): boolean {
   return (input.operation === 'list' || input.operation === 'read') && publicResources.includes(input.resourceId)
 }

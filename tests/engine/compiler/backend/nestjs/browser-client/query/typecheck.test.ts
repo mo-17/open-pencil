@@ -29,7 +29,7 @@ test.each(['react', 'vue'] as const)(
         }
       }
     })
-    if (target === 'vue') {
+    {
       const states: StateDef[] = [
         { id: 'text', name: 'text', type: 'string', defaultValue: '' },
         { id: 'count', name: 'count', type: 'number', defaultValue: 0 },
@@ -73,7 +73,9 @@ test.each(['react', 'vue'] as const)(
       }
     })
     fixture.graph.reparentNode(fixture.list.id, outer.id)
-    fixture.graph.updateNode(fixture.list.id, { renderCondition: 'title !== "hidden"' })
+    fixture.graph.updateNode(fixture.list.id, {
+      renderCondition: 'title !== "hidden" && result.visible'
+    })
     const output = compileBrowser(target, fixture, application)
     const pages = [...output.files]
       .filter(([path]) => path.startsWith('src/pages/'))
@@ -116,6 +118,14 @@ test.each(['react', 'vue'] as const)(
         mkdirSync(dirname(destination), { recursive: true })
         writeFileSync(destination, content)
       }
+      // An exported browser app can live inside a Bun/Node monorepo. Unrelated
+      // ambient packages must not merge server-only properties into DOM fetch.
+      const ambient = join(directory, 'node_modules/@types/host-fixture')
+      mkdirSync(ambient, { recursive: true })
+      writeFileSync(
+        join(ambient, 'index.d.ts'),
+        'declare namespace fetch { function preconnect(url: string): void }\n'
+      )
       const tool =
         target === 'vue'
           ? join(

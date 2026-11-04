@@ -272,7 +272,7 @@ export function useCompileOnChange(settings?: PreviewCompileSettings): UseCompil
       failBrowserRuntime(
         frame.channelId,
         'browser-preview-runtime-timeout',
-        `Browser preview did not become ready within ${BROWSER_PREVIEW_RUNTIME_READY_TIMEOUT_MS}ms`
+        `Browser preview did not become ready within ${BROWSER_PREVIEW_RUNTIME_READY_TIMEOUT_MS}ms. The sandbox document or its pinned modules could not finish loading. Retry and check browser restrictions and access to https://esm.sh; desktop preview or an exported app can also be used.`
       )
     }, BROWSER_PREVIEW_RUNTIME_READY_TIMEOUT_MS)
   }

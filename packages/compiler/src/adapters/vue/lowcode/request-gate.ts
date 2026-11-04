@@ -211,17 +211,18 @@ export function buildVueRequestGateRuntime(debounce: boolean): string[] {
   else next.delete(key)
   __opPendingRequests.value = next
 }`,
-    `async function __opRunRequest(key: string, operation: () => Promise<void>): Promise<void> {
+    `async function __opRunRequest(key: string, operation: () => Promise<void | false>): Promise<void> {
   const now = Date.now()
   if (__opRequestsInFlight.has(key) || now < (__opRequestThrottleUntil.get(key) ?? 0)) return
   __opRequestsInFlight.add(key)
   __opRequestThrottleUntil.set(key, now + ${VUE_REQUEST_THROTTLE_MS})
   __opSetRequestPending(key, true)
+  let admitted = true
   try {
-    await operation()
+    admitted = (await operation()) !== false
   } finally {
     __opRequestsInFlight.delete(key)
-    if (Date.now() >= (__opRequestThrottleUntil.get(key) ?? 0)) {
+    if (!admitted || Date.now() >= (__opRequestThrottleUntil.get(key) ?? 0)) {
       __opRequestThrottleUntil.delete(key)
     }
     __opSetRequestPending(key, false)

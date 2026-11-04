@@ -4,6 +4,10 @@ import { AUDIO_PLAYER_COMPILER_MODULE_LOWERER } from '#compiler/modules/audio-pl
 import { AVATAR_COMPILER_MODULE_LOWERER } from '#compiler/modules/avatar'
 import { BADGE_COMPILER_MODULE_LOWERER } from '#compiler/modules/badge'
 import { BREADCRUMB_COMPILER_MODULE_LOWERER } from '#compiler/modules/breadcrumb'
+import {
+  BUSINESS_BOARD_COMPILER_MODULE_LOWERER,
+  MARKETPLACE_BUSINESS_BOARD_COMPILER_MODULE_LOWERER
+} from '#compiler/modules/business-board'
 import { CAROUSEL_COMPILER_MODULE_LOWERER } from '#compiler/modules/carousel'
 import { CASCADER_COMPILER_MODULE_LOWERER } from '#compiler/modules/cascader'
 import { CHART_COMPILER_MODULE_LOWERER } from '#compiler/modules/chart'
@@ -20,6 +24,12 @@ import { LOTTIE_COMPILER_MODULE_LOWERER } from '#compiler/modules/lottie'
 import { MAP_COMPILER_MODULE_LOWERER } from '#compiler/modules/map'
 import { MARKDOWN_COMPILER_MODULE_LOWERER } from '#compiler/modules/markdown'
 import { MODAL_COMPILER_MODULE_LOWERER } from '#compiler/modules/modal'
+import {
+  MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER,
+  COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+  REMOTE_COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+  REMOTE_MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER
+} from '#compiler/modules/online-platform'
 import { ORG_CHART_COMPILER_MODULE_LOWERER } from '#compiler/modules/org-chart'
 import { PAGINATION_COMPILER_MODULE_LOWERER } from '#compiler/modules/pagination'
 import { PDF_VIEWER_COMPILER_MODULE_LOWERER } from '#compiler/modules/pdf-viewer'
@@ -49,6 +59,10 @@ import { AUDIO_PLAYER_REACT_MODULE_ADAPTER } from './audio-player'
 import { AVATAR_REACT_MODULE_ADAPTER } from './avatar'
 import { BADGE_REACT_MODULE_ADAPTER } from './badge'
 import { BREADCRUMB_REACT_MODULE_ADAPTER } from './breadcrumb'
+import {
+  BUSINESS_BOARD_REACT_MODULE_ADAPTER,
+  MARKETPLACE_BUSINESS_BOARD_REACT_MODULE_ADAPTER
+} from './business-board'
 import { CAROUSEL_REACT_MODULE_ADAPTER } from './carousel'
 import { CASCADER_REACT_MODULE_ADAPTER } from './cascader'
 import { CHART_REACT_MODULE_ADAPTER } from './chart'
@@ -65,6 +79,12 @@ import { LOTTIE_REACT_MODULE_ADAPTER } from './lottie'
 import { MAP_REACT_MODULE_ADAPTER } from './map'
 import { MARKDOWN_REACT_MODULE_ADAPTER } from './markdown'
 import { MODAL_REACT_MODULE_ADAPTER } from './modal'
+import {
+  MARKETPLACE_CATALOG_REACT_MODULE_ADAPTER,
+  COURSE_PLAYER_REACT_MODULE_ADAPTER,
+  REMOTE_COURSE_PLAYER_REACT_MODULE_ADAPTER,
+  REMOTE_MARKETPLACE_CATALOG_REACT_MODULE_ADAPTER
+} from './online-platform'
 import { ORG_CHART_REACT_MODULE_ADAPTER } from './org-chart'
 import { PAGINATION_REACT_MODULE_ADAPTER } from './pagination'
 import { PDF_VIEWER_REACT_MODULE_ADAPTER } from './pdf-viewer'
@@ -90,6 +110,22 @@ import { WALKTOUR_REACT_MODULE_ADAPTER } from './walktour'
 /** React-owned target registry. It deliberately mirrors the neutral lowerer
  * manifest while keeping framework adapters out of the IR dependency graph. */
 export const BUILTIN_REACT_MODULE_REGISTRY = new CompilerModuleRegistry()
+  .register({
+    lowerer: MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER,
+    targets: { react: MARKETPLACE_CATALOG_REACT_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: REMOTE_MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER,
+    targets: { react: REMOTE_MARKETPLACE_CATALOG_REACT_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+    targets: { react: COURSE_PLAYER_REACT_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: REMOTE_COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+    targets: { react: REMOTE_COURSE_PLAYER_REACT_MODULE_ADAPTER }
+  })
   .register({
     lowerer: VR_TOUR_COMPILER_MODULE_LOWERER,
     targets: { react: VR_TOUR_REACT_MODULE_ADAPTER }
@@ -261,5 +297,13 @@ export const BUILTIN_REACT_MODULE_REGISTRY = new CompilerModuleRegistry()
   .register({
     lowerer: EFFECT_PICK_COMPILER_MODULE_LOWERER,
     targets: { react: EFFECT_PICK_REACT_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: BUSINESS_BOARD_COMPILER_MODULE_LOWERER,
+    targets: { react: BUSINESS_BOARD_REACT_MODULE_ADAPTER }
+  })
+  .register({
+    lowerer: MARKETPLACE_BUSINESS_BOARD_COMPILER_MODULE_LOWERER,
+    targets: { react: MARKETPLACE_BUSINESS_BOARD_REACT_MODULE_ADAPTER }
   })
   .freeze()

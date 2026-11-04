@@ -30,6 +30,7 @@ import {
 import { useActionToast } from '@/app/shell/toast/action'
 import type { ToolbarUI } from '@/components/toolbar/types'
 import { menu, useMenuUI } from '@/components/ui/menu/menu'
+import MenuScrollArea from '@/components/ui/menu/MenuScrollArea.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 import toolbarTheme from '@/theme/toolbar'
 
@@ -115,24 +116,26 @@ async function addModule(module: InstalledPluginModule): Promise<void> {
 
       <DropdownMenuPortal>
         <DropdownMenuContent side="top" :side-offset="8" align="end" :class="menuCls.content">
-          <DropdownMenuItem
-            v-for="module in modules"
-            :key="`${pluginId(module)}/${module.contribution.moduleType}`"
-            :data-test-id="itemTestId(module)"
-            :class="itemCls"
-            @select="addModule(module)"
-          >
-            <component
-              :is="moduleIcon(pluginId(module), module.contribution.moduleType)"
-              class="size-3.5 shrink-0"
-            />
-            <span class="min-w-0 flex-1">
-              <span class="block truncate">{{ moduleDisplayName(module) }}</span>
-              <span class="block truncate text-[9px] text-muted">
-                {{ pluginDisplayName(module) }}
+          <MenuScrollArea>
+            <DropdownMenuItem
+              v-for="module in modules"
+              :key="`${pluginId(module)}/${module.contribution.moduleType}`"
+              :data-test-id="itemTestId(module)"
+              :class="itemCls"
+              @select="addModule(module)"
+            >
+              <component
+                :is="moduleIcon(pluginId(module), module.contribution.moduleType)"
+                class="size-3.5 shrink-0"
+              />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate">{{ moduleDisplayName(module) }}</span>
+                <span class="block truncate text-[9px] text-muted">
+                  {{ pluginDisplayName(module) }}
+                </span>
               </span>
-            </span>
-          </DropdownMenuItem>
+            </DropdownMenuItem>
+          </MenuScrollArea>
         </DropdownMenuContent>
       </DropdownMenuPortal>
     </DropdownMenuRoot>

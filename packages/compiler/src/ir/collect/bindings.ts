@@ -1,3 +1,4 @@
+import { inferStateExpressionType } from '../state-values'
 import { registerDocStateReads, unknownIdentifiers } from './expression-scope'
 export {
   ROUTE_PARAMS_IDENT,
@@ -1261,9 +1262,17 @@ function resolveSetState(
   const update = buildValueUpdate(parsed)
   if (hasAmbiguousFunctionalPrevious(node, eventName, update, warnings)) return null
   const { ast, references, mode } = update
+  const inferred = inferStateExpressionType(ast, (name) => {
+    if (mode === 'functional' && name === 'prev') return target.type
+    if (inScope.has(name)) return undefined
+    return (
+      [...states.values()].find((state) => state.name === name)?.type ?? docStates.get(name)?.type
+    )
+  })
   return {
     kind: 'setState',
     stateName: target.name,
+    ...(inferred === target.type ? {} : { validatedType: target.type }),
     ast,
     references,
     mode

@@ -17,7 +17,7 @@ export function buildRequestGateHookLines(active = true, debounce = false): stri
   return `  const __opRequestsInFlight = useRef(new Set<string>())
   const __opRequestThrottleUntil = useRef(new Map<string, number>())${debounce ? changeDebounceRefLines() : ''}
   const [__opPendingRequests, __opSetPendingRequests] = useState<ReadonlySet<string>>(() => new Set())
-  const __opRunRequest = async (key: string, operation: () => Promise<void>): Promise<void> => {
+  const __opRunRequest = async (key: string, operation: () => Promise<void | false>): Promise<void> => {
     const now = Date.now()
     if (__opRequestsInFlight.current.has(key) || now < (__opRequestThrottleUntil.current.get(key) ?? 0)) return
     __opRequestsInFlight.current.add(key)
@@ -27,11 +27,12 @@ export function buildRequestGateHookLines(active = true, debounce = false): stri
       next.add(key)
       return next
     })
+    let admitted = true
     try {
-      await operation()
+      admitted = (await operation()) !== false
     } finally {
       __opRequestsInFlight.current.delete(key)
-      if (Date.now() >= (__opRequestThrottleUntil.current.get(key) ?? 0)) {
+      if (!admitted || Date.now() >= (__opRequestThrottleUntil.current.get(key) ?? 0)) {
         __opRequestThrottleUntil.current.delete(key)
       }
       __opSetPendingRequests((current) => {

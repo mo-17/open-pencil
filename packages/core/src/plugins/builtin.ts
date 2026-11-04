@@ -4,11 +4,13 @@ import { AUDIO_PLAYER_PLUGIN } from './audio-player'
 import { AVATAR_PLUGIN } from './avatar'
 import { BADGE_PLUGIN } from './badge'
 import { BREADCRUMB_PLUGIN } from './breadcrumb'
+import { BUSINESS_BOARD_PLUGIN, MARKETPLACE_BUSINESS_BOARD_PLUGIN } from './business-board'
 import { CAROUSEL_PLUGIN } from './carousel'
 import { CASCADER_PLUGIN } from './cascader'
 import { CHART_PLUGIN } from './chart'
 import { CHIP_PLUGIN } from './chip'
 import { CODE_BLOCK_PLUGIN } from './code-block'
+import { COURSE_PLAYER_PLUGIN, REMOTE_COURSE_PLAYER_PLUGIN } from './course-player'
 import { DATA_GRID_PLUGIN } from './data-grid'
 import { DATE_RANGE_PLUGIN } from './date-range'
 import { DESCRIPTIONS_PLUGIN } from './descriptions'
@@ -19,6 +21,10 @@ import { HTML_PLUGIN } from './html'
 import { LOTTIE_PLUGIN } from './lottie'
 import { MAP_PLUGIN } from './map'
 import { MARKDOWN_PLUGIN } from './markdown'
+import {
+  MARKETPLACE_CATALOG_PLUGIN,
+  REMOTE_MARKETPLACE_CATALOG_PLUGIN
+} from './marketplace-catalog'
 import { MODAL_PLUGIN } from './modal'
 import { ORG_CHART_PLUGIN } from './org-chart'
 import { PAGINATION_PLUGIN } from './pagination'
@@ -44,6 +50,10 @@ import { VR_TOUR_PLUGIN } from './vr-tour'
 import { WALKTOUR_PLUGIN } from './walktour'
 
 export const BUILTIN_PLUGIN_REGISTRY = new PluginRegistry()
+  .register(MARKETPLACE_CATALOG_PLUGIN)
+  .register(REMOTE_MARKETPLACE_CATALOG_PLUGIN)
+  .register(COURSE_PLAYER_PLUGIN)
+  .register(REMOTE_COURSE_PLAYER_PLUGIN)
   .register(MAP_PLUGIN)
   .register(CHART_PLUGIN)
   .register(RICH_TEXT_PLUGIN)
@@ -72,6 +82,8 @@ export const BUILTIN_PLUGIN_REGISTRY = new PluginRegistry()
   .register(BREADCRUMB_PLUGIN)
   .register(ALERT_PLUGIN)
   .register(PROGRESS_PLUGIN)
+  .register(BUSINESS_BOARD_PLUGIN)
+  .register(MARKETPLACE_BUSINESS_BOARD_PLUGIN)
   .register(CHIP_PLUGIN)
   .register(AVATAR_PLUGIN)
   .register(BADGE_PLUGIN)

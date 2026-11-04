@@ -64,6 +64,7 @@ export function buildVueTsConfig(): string {
         useDefineForClassFields: true,
         module: 'ESNext',
         lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+        types: ['vite/client'],
         skipLibCheck: true,
         moduleResolution: 'bundler',
         allowImportingTsExtensions: false,

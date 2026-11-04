@@ -1,4 +1,10 @@
 import {
+  MARKETPLACE_CATALOG_PLUGIN,
+  MARKETPLACE_CATALOG_MODULE_DEFINITION,
+  COURSE_PLAYER_PLUGIN,
+  COURSE_PLAYER_MODULE_DEFINITION,
+  BUSINESS_BOARD_PLUGIN,
+  BUSINESS_BOARD_MODULE_DEFINITION,
   EFFECT_PICK_MODULE_DEFINITION,
   EFFECT_PICK_PLUGIN,
   CASCADER_PLUGIN,
@@ -935,6 +941,22 @@ export function createBundledPluginCatalog(): readonly AppPluginCatalogEntry[] {
     },
     {
       trustSource: 'app-bundle',
+      manifest: bundledModuleManifest(
+        MARKETPLACE_CATALOG_PLUGIN,
+        MARKETPLACE_CATALOG_MODULE_DEFINITION,
+        'open-pencil.marketplace-catalog'
+      )
+    },
+    {
+      trustSource: 'app-bundle',
+      manifest: bundledModuleManifest(
+        COURSE_PLAYER_PLUGIN,
+        COURSE_PLAYER_MODULE_DEFINITION,
+        'open-pencil.course-player'
+      )
+    },
+    {
+      trustSource: 'app-bundle',
       manifest: bundledModuleManifest(TABLE_PLUGIN, TABLE_MODULE_DEFINITION, 'open-pencil.table')
     },
     {
@@ -1059,6 +1081,14 @@ export function createBundledPluginCatalog(): readonly AppPluginCatalogEntry[] {
         EMPTY_STATE_PLUGIN,
         EMPTY_STATE_MODULE_DEFINITION,
         'open-pencil.empty-state'
+      )
+    },
+    {
+      trustSource: 'app-bundle',
+      manifest: bundledModuleManifest(
+        BUSINESS_BOARD_PLUGIN,
+        BUSINESS_BOARD_MODULE_DEFINITION,
+        'open-pencil.business-board'
       )
     },
     {

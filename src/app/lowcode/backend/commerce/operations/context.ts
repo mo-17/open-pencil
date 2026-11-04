@@ -17,7 +17,7 @@ export function createOperationsContext(
   locale: string
 ) {
   const copy = commerceOperationsCopy(locale)
-  const baseCopy = { ...commerceCopy(locale), admin: copy.admin }
+  const baseCopy = { ...commerceCopy(locale), admin: copy.admin, adminHint: copy.catalogHint }
   const docStates = structuredClone(root.lowcodeDocumentState ?? [])
   const doc = (base: string, type: 'string' | 'object' | 'number' = 'string') => {
     let name = 'commerce' + base[0].toUpperCase() + base.slice(1)

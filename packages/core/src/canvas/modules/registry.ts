@@ -17,6 +17,10 @@ import { AUDIO_PLAYER_MODULE_CANVAS_ADAPTER, renderAudioPlayerModulePreview } fr
 import { AVATAR_MODULE_CANVAS_ADAPTER } from './avatar'
 import { BADGE_MODULE_CANVAS_ADAPTER } from './badge'
 import { BREADCRUMB_MODULE_CANVAS_ADAPTER } from './breadcrumb'
+import {
+  BUSINESS_BOARD_MODULE_CANVAS_ADAPTER,
+  MARKETPLACE_BUSINESS_BOARD_MODULE_CANVAS_ADAPTER
+} from './business-board'
 import { CAROUSEL_MODULE_CANVAS_ADAPTER, renderCarouselModulePreview } from './carousel'
 import { CASCADER_MODULE_CANVAS_ADAPTER } from './cascader'
 import { CHART_MODULE_CANVAS_ADAPTER, renderChartModulePreview } from './chart'
@@ -35,6 +39,12 @@ import { HTML_MODULE_CANVAS_ADAPTER, renderHTMLModulePreview } from './html'
 import { LOTTIE_MODULE_CANVAS_ADAPTER, renderLottieModulePreview } from './lottie'
 import { MARKDOWN_MODULE_CANVAS_ADAPTER, renderMarkdownModulePreview } from './markdown'
 import { MODAL_MODULE_CANVAS_ADAPTER, renderModalModulePreview } from './modal'
+import {
+  MARKETPLACE_CATALOG_MODULE_CANVAS_ADAPTER,
+  COURSE_PLAYER_MODULE_CANVAS_ADAPTER,
+  REMOTE_COURSE_PLAYER_MODULE_CANVAS_ADAPTER,
+  REMOTE_MARKETPLACE_CATALOG_MODULE_CANVAS_ADAPTER
+} from './online-platform'
 import { ORG_CHART_MODULE_CANVAS_ADAPTER } from './org-chart'
 import { PAGINATION_MODULE_CANVAS_ADAPTER } from './pagination'
 import { PDF_VIEWER_MODULE_CANVAS_ADAPTER, renderPDFViewerModulePreview } from './pdf-viewer'
@@ -106,6 +116,10 @@ export class ModuleCanvasAdapterRegistry {
 }
 
 export const BUILTIN_MODULE_CANVAS_ADAPTERS = new ModuleCanvasAdapterRegistry()
+  .register(MARKETPLACE_CATALOG_MODULE_CANVAS_ADAPTER)
+  .register(REMOTE_MARKETPLACE_CATALOG_MODULE_CANVAS_ADAPTER)
+  .register(COURSE_PLAYER_MODULE_CANVAS_ADAPTER)
+  .register(REMOTE_COURSE_PLAYER_MODULE_CANVAS_ADAPTER)
   .register(EFFECT_PICK_MODULE_CANVAS_ADAPTER)
   .register(MAP_MODULE_CANVAS_ADAPTER)
   .register(CHART_MODULE_CANVAS_ADAPTER)
@@ -134,6 +148,8 @@ export const BUILTIN_MODULE_CANVAS_ADAPTERS = new ModuleCanvasAdapterRegistry()
   .register(BREADCRUMB_MODULE_CANVAS_ADAPTER)
   .register(ALERT_MODULE_CANVAS_ADAPTER)
   .register(PROGRESS_MODULE_CANVAS_ADAPTER)
+  .register(BUSINESS_BOARD_MODULE_CANVAS_ADAPTER)
+  .register(MARKETPLACE_BUSINESS_BOARD_MODULE_CANVAS_ADAPTER)
   .register(CHIP_MODULE_CANVAS_ADAPTER)
   .register(AVATAR_MODULE_CANVAS_ADAPTER)
   .register(BADGE_MODULE_CANVAS_ADAPTER)

@@ -105,6 +105,7 @@ export function buildTsConfig(withAlias = false): string {
   const compilerOptions: Record<string, unknown> = {
     target: 'ES2022',
     lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+    types: ['vite/client'],
     jsx: 'react-jsx',
     module: 'ESNext',
     moduleResolution: 'bundler',

@@ -13,6 +13,8 @@ const english = {
   myStore: 'My store',
   login: 'Commerce sign in',
   admin: 'Catalog manager',
+  catalogHint:
+    'Requires merchant and ownership of the selected store. Select your store in My store before managing products. Prices use integer minor units.',
   select: 'Select',
   selected: 'Selected record',
   add: 'Save cart quantity',
@@ -123,6 +125,8 @@ const chinese: OperationsCopy = {
   myStore: '我的店铺',
   login: '电商登录',
   admin: '商品管理',
+  catalogHint:
+    '需要 merchant 角色和当前店铺的所有权。请先到“我的店铺”选择店铺，再管理商品。金额使用整数最小货币单位。',
   select: '选择',
   selected: '当前选择',
   add: '保存购物车数量',

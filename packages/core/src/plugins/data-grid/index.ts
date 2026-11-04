@@ -92,6 +92,7 @@ export interface DataGridModuleConfigV1 extends JSONObject {
   stickyHeader: boolean
   striped: boolean
   showCsvTools: boolean
+  allowRowEditing?: boolean
   borderColor: string
   headerBackground: string
   textColor: string
@@ -113,6 +114,7 @@ export const DATA_GRID_MODULE_DEFAULT_CONFIG: Readonly<DataGridModuleConfigV1> =
   stickyHeader: true,
   striped: true,
   showCsvTools: false,
+  allowRowEditing: false,
   borderColor: '#D1D5DB',
   headerBackground: '#F3F4F6',
   textColor: '#111827',
@@ -136,7 +138,7 @@ const CONFIG_KEYS = new Set([
   'accentColor',
   'fontSize'
 ])
-const CONFIG_KEYS_WITH_CSV_TOOLS = new Set([...CONFIG_KEYS, 'showCsvTools'])
+const OPTIONAL_CONFIG_KEYS = ['showCsvTools', 'allowRowEditing'] as const
 const DATA_KEYS = new Set(['columns', 'rows'])
 const COLUMN_KEYS = new Set(['id', 'label', 'type', 'align', 'width', 'sortable', 'filterable'])
 const ROW_KEYS = new Set(['id', 'cells'])
@@ -392,24 +394,29 @@ function parseFilters(value: unknown, columns: DataGridColumnV1[]): DataGridFilt
   })
 }
 
-function parseShowCsvTools(config: JSONObject): boolean {
-  if (!Object.hasOwn(config, 'showCsvTools')) return false
-  if (typeof config.showCsvTools !== 'boolean') {
-    throw new TypeError('data grid showCsvTools must be a boolean')
+function parseOptionalBoolean(
+  config: JSONObject,
+  key: (typeof OPTIONAL_CONFIG_KEYS)[number]
+): boolean {
+  if (!Object.hasOwn(config, key)) return false
+  if (typeof config[key] !== 'boolean') {
+    throw new TypeError(`data grid ${key} must be a boolean`)
   }
-  return config.showCsvTools
+  return config[key]
 }
 
 function parseDataGridConfig(value: unknown): ParseResult {
   if (
     !isPlainJSONObject(value) ||
-    (!hasExactPluginKeys(value, CONFIG_KEYS) &&
-      !hasExactPluginKeys(value, CONFIG_KEYS_WITH_CSV_TOOLS))
+    !hasExactPluginKeys(
+      value,
+      new Set([...CONFIG_KEYS, ...OPTIONAL_CONFIG_KEYS.filter((key) => Object.hasOwn(value, key))])
+    )
   ) {
     return {
       ok: false,
       reason:
-        'data grid config must contain exactly data, initialSort, filters, pageSize, selectionMode, density, showHeader, stickyHeader, striped, borderColor, headerBackground, textColor, accentColor, and fontSize, with optional showCsvTools'
+        'data grid config must contain exactly data, initialSort, filters, pageSize, selectionMode, density, showHeader, stickyHeader, striped, borderColor, headerBackground, textColor, accentColor, and fontSize, with optional showCsvTools and allowRowEditing'
     }
   }
   try {
@@ -455,7 +462,8 @@ function parseDataGridConfig(value: unknown): ParseResult {
       showHeader: value.showHeader as boolean,
       stickyHeader: value.stickyHeader as boolean,
       striped: value.striped as boolean,
-      showCsvTools: parseShowCsvTools(value),
+      showCsvTools: parseOptionalBoolean(value, 'showCsvTools'),
+      allowRowEditing: parseOptionalBoolean(value, 'allowRowEditing'),
       borderColor: canonicalColor(value.borderColor, 'data grid borderColor'),
       headerBackground: canonicalColor(value.headerBackground, 'data grid headerBackground'),
       textColor: canonicalColor(value.textColor, 'data grid textColor'),

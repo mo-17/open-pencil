@@ -3,6 +3,8 @@ import { DATA_GRID_FEEDBACK_RUNTIME } from '#compiler/adapters/data-grid/feedbac
 import { DATA_GRID_ROWS_RUNTIME } from '#compiler/adapters/data-grid/rows'
 import {
   DATA_GRID_TYPES,
+  DATA_GRID_SELECTION_RUNTIME,
+  DATA_GRID_EDIT_RUNTIME,
   DATA_GRID_CELL_RUNTIME,
   DATA_GRID_LAYOUT_RUNTIME
 } from '#compiler/adapters/data-grid/source'
@@ -17,6 +19,8 @@ ${DATA_GRID_TYPES}
 ${DATA_GRID_CSV_RUNTIME}
 ${DATA_GRID_CELL_RUNTIME}
 ${DATA_GRID_ROWS_RUNTIME}
+${DATA_GRID_EDIT_RUNTIME}
+${DATA_GRID_SELECTION_RUNTIME}
 ${DATA_GRID_FEEDBACK_RUNTIME}
 ${DATA_GRID_LAYOUT_RUNTIME}
 </script>
@@ -24,6 +28,13 @@ ${DATA_GRID_LAYOUT_RUNTIME}
 import { computed, normalizeClass, normalizeStyle, ref, useAttrs, useId, watch, type CSSProperties } from 'vue'
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{ config: OpenPencilDataGridConfig; lang?: string; rowsBound?: boolean; rows?: unknown }>()
+const activeSelection = ref<string | undefined>(undefined)
+const emit = defineEmits<{ rowselect: [event: CustomEvent<{ row: OpenPencilDataGridSelection }>] }>()
+function notifySelection(preferred?: string) {
+  const row = dataGridSelection(rows.value, props.config.data.columns, selectedIds.value, preferred && selectedIds.value.has(preferred) ? preferred : activeSelection.value)
+  activeSelection.value = row.id ?? undefined
+  scrollArea.value?.dispatchEvent(new CustomEvent('openpencil:grid-selection', { detail: { row } }))
+}
 const attrs = useAttrs()
 const chinese = computed(() => (props.lang ?? (typeof document === 'undefined' ? 'en' : document.documentElement.lang)).toLowerCase().startsWith('zh'))
 const copy = computed(() => dataGridCopy(chinese.value))
@@ -42,8 +53,12 @@ const csvStatus = ref<'imported' | 'prepared' | ''>('')
 const csvError = ref('')
 const sanitizedCount = ref(0)
 const importedCount = ref(0)
+const editingRow = ref<{ id: string; cells: Record<string, string> } | null>(null)
+const editError = ref(false)
+const canEdit = computed(() => props.config.allowRowEditing === true && !props.rowsBound)
 const selectionName = 'openpencil-data-grid-selection-' + useId()
 const scrollArea = ref<HTMLDivElement | null>(null)
+watch(scrollArea, (host, _, onCleanup) => { if (host) onCleanup(installDataGridSelectionEvents(host, event => emit('rowselect', event))) }, { flush: 'post' })
 const tableHeader = ref<HTMLTableSectionElement | null>(null)
 const stickyHeaderFits = ref(false)
 watch([scrollArea, tableHeader, () => props.config.showHeader, () => props.config.stickyHeader], ([viewport, header, showHeader, stickyHeader], _, onCleanup) => {
@@ -53,12 +68,16 @@ watch([scrollArea, tableHeader, () => props.config.showHeader, () => props.confi
   }
 }, { flush: 'post' })
 // Value equality keeps local edits on unrelated host rerenders; changed data resets the session.
-watch(() => JSON.stringify({ data: { columns: props.config.data.columns, rows: props.rowsBound ? boundRows.value.rows : props.config.data.rows }, rowsBound: props.rowsBound === true, rowsUnavailable: rowsUnavailable.value, filters: props.config.filters, initialSort: props.config.initialSort, pageSize: props.config.pageSize, selectionMode: props.config.selectionMode }), () => {
+watch(() => JSON.stringify({ data: { columns: props.config.data.columns, rows: props.rowsBound ? boundRows.value.rows : props.config.data.rows }, rowsBound: props.rowsBound === true, rowsUnavailable: rowsUnavailable.value, filters: props.config.filters, initialSort: props.config.initialSort, pageSize: props.config.pageSize, selectionMode: props.config.selectionMode, allowRowEditing: props.config.allowRowEditing }), () => {
   localRows.value = props.config.data.rows
+  editingRow.value = null
+  editError.value = false
   sort.value = props.config.initialSort
   queries.value = {}
   page.value = 0
+  const hadSelection = selectedIds.value.size > 0
   selectedIds.value = new Set()
+  if (hadSelection) notifySelection()
   csvSource.value = ''
   csvOutput.value = ''
   csvStatus.value = ''
@@ -110,6 +129,7 @@ function clearQueries() {
 function clearSelection() {
   ;(scrollArea.value?.querySelector<HTMLInputElement>('input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled)') ?? scrollArea.value)?.focus()
   selectedIds.value = new Set()
+  notifySelection()
 }
 function toggleSort(column: OpenPencilDataGridColumn) {
   if (!column.sortable) return
@@ -128,6 +148,7 @@ function toggleRow(id: string) {
   if (props.config.selectionMode === 'single') selectedIds.value = selected ? new Set() : new Set([id])
   else if (selected) selectedIds.value.delete(id)
   else selectedIds.value.add(id)
+  notifySelection(id)
 }
 function togglePageRows() {
   if (props.config.selectionMode !== 'multiple') return
@@ -136,16 +157,20 @@ function togglePageRows() {
     if (selected) selectedIds.value.delete(row.id)
     else selectedIds.value.add(row.id)
   }
+  notifySelection()
 }
 function importPastedCsv() {
   if (props.rowsBound) return
   try {
     const imported = importCsvRows(csvSource.value, props.config.data.columns)
     localRows.value = imported
+    editingRow.value = null
+    editError.value = false
     sort.value = props.config.initialSort
     queries.value = {}
     page.value = 0
     selectedIds.value = new Set()
+    notifySelection()
     csvOutput.value = ''
     sanitizedCount.value = 0
     csvError.value = ''
@@ -155,6 +180,26 @@ function importPastedCsv() {
     csvStatus.value = ''
     csvError.value = cause instanceof Error ? cause.message : String(cause)
   }
+}
+function editRow(row: OpenPencilDataGridRow) {
+  if (!canEdit.value) return
+  editingRow.value = { id: row.id, cells: Object.fromEntries(props.config.data.columns.map((column, index) => [column.id, row.cells[index] === null ? '' : String(row.cells[index])])) }
+  editError.value = false
+}
+function editCell(id: string, event: Event) {
+  if (!editingRow.value || !(event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)) return
+  editingRow.value.cells[id] = event.target.value
+  editError.value = false
+}
+function cancelEdit() { editingRow.value = null; editError.value = false; scrollArea.value?.focus() }
+function saveRow() {
+  if (!canEdit.value || !editingRow.value) return
+  const next = editedDataGridRows(rows.value, props.config.data.columns, editingRow.value.id, editingRow.value.cells)
+  if (!next) { editError.value = true; return }
+  localRows.value = next
+  csvOutput.value = ''
+  csvStatus.value = ''
+  cancelEdit()
 }
 function prepareCsvText() {
   try {
@@ -217,6 +262,15 @@ const headerStyle = computed<CSSProperties>(() => props.config.showHeader ? {
       </div>
       <p v-if="config.filters.length" style="margin:4px 0 0">{{ copy.configuredFilters }}</p>
     </div>
+    <div v-if="editingRow && canEdit" role="region" :aria-label="copy.edit + ' ' + editingRow.id" :style="{ flexShrink: 0, maxHeight: '60%', overflow: 'auto', padding: '12px', borderBottom: '1px solid ' + config.borderColor }" @keydown.esc.prevent.stop="cancelEdit">
+      <p>{{ copy.editHint }}</p>
+      <label v-for="column in config.data.columns" :key="column.id" style="display:block;margin-bottom:8px">{{ column.label }}
+        <select v-if="column.type === 'boolean'" :aria-label="column.label" :style="inputStyle" :value="editingRow.cells[column.id] ?? ''" @change="editCell(column.id, $event)"><option value="">{{ copy.emptyCell }}</option><option value="true">{{ copy.yes }}</option><option value="false">{{ copy.no }}</option></select>
+        <input v-else :aria-label="column.label" :style="inputStyle" :type="column.type === 'date' ? 'date' : 'text'" :inputmode="column.type === 'number' ? 'decimal' : undefined" :value="editingRow.cells[column.id] ?? ''" @input="editCell(column.id, $event)" />
+      </label>
+      <p v-if="editError" role="alert">{{ copy.invalidRow }}</p>
+      <button type="button" :style="buttonStyle" @click="saveRow">{{ copy.save }}</button> <button type="button" :style="buttonStyle" @click="cancelEdit">{{ copy.cancelEdit }}</button>
+    </div>
     <div ref="scrollArea" :aria-label="copy.scroll" data-openpencil-data-grid-scroll="" role="region" tabindex="0" style="flex:1;min-height:0;overflow:auto">
       <table :aria-colcount="config.data.columns.length + (selectionColumn ? 1 : 0)" :aria-rowcount="filteredRows.length" :style="{ borderCollapse: 'collapse', minWidth: '100%', tableLayout: 'fixed', width: tableWidth + 'px' }">
         <thead ref="tableHeader" :data-visually-hidden="config.showHeader ? undefined : ''" :style="headerStyle">
@@ -242,7 +296,7 @@ const headerStyle = computed<CSSProperties>(() => props.config.showHeader ? {
             <td v-if="config.selectionMode !== 'none'" :style="{ border: '1px solid ' + config.borderColor, textAlign: 'center' }">
               <input :type="config.selectionMode === 'single' ? 'radio' : 'checkbox'" :aria-label="copy.select + row.id" :aria-describedby="selectionSummaryId" :checked="selectedIds.has(row.id)" :name="config.selectionMode === 'single' ? selectionName : undefined" @change="toggleRow(row.id)" />
             </td>
-            <td v-for="(column, index) in config.data.columns" :key="column.id" :style="cellStyle(column)">{{ cellText(row.cells[index] ?? null) }}</td>
+            <td v-for="(column, index) in config.data.columns" :key="column.id" :style="cellStyle(column)">{{ cellText(row.cells[index] ?? null) }}<button v-if="index === 0 && canEdit" type="button" :aria-label="copy.edit + ' ' + row.id" :style="{ ...buttonStyle, marginInlineStart: '8px' }" @click="editRow(row)">{{ copy.edit }}</button></td>
           </tr>
           <tr v-if="pageRows.length === 0"><td :colspan="config.data.columns.length + (selectionColumn ? 1 : 0)" style="padding:16px;text-align:center"><span v-if="rowsUnavailable" role="alert">{{ copy.boundUnavailable }}</span><template v-else>{{ copy.empty }}</template></td></tr>
         </tbody>

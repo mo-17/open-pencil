@@ -1,3 +1,4 @@
+import { BACKEND_INTEGER_RANGE } from '@open-pencil/lowcode/backend'
 import type { StateDef } from '@open-pencil/scene-graph'
 
 import type { BusinessInput } from '../types'
@@ -173,6 +174,15 @@ export function renderBusinessInputs(
           bindings: { value: { kind: 'ref', stateId: state.id } },
           interactiveProps: {
             placeholder: label,
+            ariaLabel: label,
+            ...(input.kind === 'number'
+              ? {
+                  inputType: 'number',
+                  step: 1,
+                  min: input.min ?? BACKEND_INTEGER_RANGE.min,
+                  max: input.max ?? BACKEND_INTEGER_RANGE.max
+                }
+              : {}),
             ...(input.choices
               ? { options: ['', ...input.choices.map((choice) => ctx.label(choice.label))] }
               : {}),
@@ -181,7 +191,8 @@ export function renderBusinessInputs(
               ...(input.maxLength === undefined ? {} : { maxLength: input.maxLength }),
               ...(input.min === undefined ? {} : { min: input.min }),
               ...(input.max === undefined ? {} : { max: input.max }),
-              ...(input.kind === 'text' || input.kind === 'textarea' ? { pattern: '\\S' } : {})
+              ...(input.kind === 'text' || input.kind === 'textarea' ? { pattern: '\\S' } : {}),
+              ...(input.kind === 'number' ? { pattern: '^[+-]?[0-9]+$' } : {})
             }
           }
         }

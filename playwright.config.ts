@@ -83,8 +83,12 @@ export default defineConfig({
 
       testMatch: [
         '**/*.webkit.spec.ts',
+        '**/properties/modules/data/editor.spec.ts',
+        '**/compiler/components/data-grid/backend.spec.ts',
+        '**/compiler/mobile/editor-preview.spec.ts',
         '**/design/panel.spec.ts',
         '**/design/retained-panel.spec.ts',
+        '**/properties/panel/navigation.spec.ts',
         '**/export/basic.spec.ts',
         '**/fonts/settings.spec.ts'
       ],

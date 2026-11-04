@@ -10,6 +10,7 @@ for (const target of ['react', 'vue'] as const) {
       test.setTimeout(90_000)
       await withDataGridRows(page, target, document, async () => {
         const grid = page.locator('[data-openpencil-data-grid]')
+        await expect(grid.getByRole('button', { name: /^Edit row / })).toHaveCount(0)
         const filter = grid.getByRole('searchbox', { name: 'Filter Name', exact: true })
         const selected = grid.getByRole('checkbox', { name: 'Select row row0', exact: true })
         const prepare = grid.getByRole('button', { name: 'Prepare CSV text', exact: true })

@@ -64,6 +64,7 @@ export function emitBackendClientEvent(
     ...(payload === undefined ? [] : [`payload: { ${payload} }`])
   ]
   const writes = [
+    ...(handler.errorTarget ? [writeState(handler.errorTarget, "''", "''")] : []),
     ...(handler.resultTarget
       ? [writeState(handler.resultTarget, 'data', handler.operation === 'list' ? '[]' : '{}')]
       : []),

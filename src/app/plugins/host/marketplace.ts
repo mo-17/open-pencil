@@ -1,3 +1,11 @@
+import {
+  BUSINESS_BOARD_PLUGIN_ID,
+  MARKETPLACE_CATALOG_PLUGIN_ID,
+  REMOTE_MARKETPLACE_CATALOG_PLUGIN_ID,
+  COURSE_PLAYER_PLUGIN_ID,
+  REMOTE_COURSE_PLAYER_PLUGIN_ID,
+  MARKETPLACE_BUSINESS_BOARD_PLUGIN_ID
+} from '@open-pencil/core/plugins'
 import type { PluginManifestPayload } from '@open-pencil/plugin-contracts'
 
 import { createBundledPluginCatalog } from '../catalog'
@@ -87,11 +95,32 @@ export const MARKETPLACE_HOST_PLUGIN_ALIASES = Object.freeze([
   }
 ] as const satisfies readonly MarketplaceHostPluginAlias[])
 
+export const MARKETPLACE_MODULE_PLUGIN_ALIASES = Object.freeze([
+  {
+    originalPluginId: MARKETPLACE_CATALOG_PLUGIN_ID,
+    newPluginId: REMOTE_MARKETPLACE_CATALOG_PLUGIN_ID,
+    originalAdapterId: 'open-pencil.marketplace-catalog',
+    newAdapterId: 'marketplace.plugin-catalog'
+  },
+  {
+    originalPluginId: COURSE_PLAYER_PLUGIN_ID,
+    newPluginId: REMOTE_COURSE_PLAYER_PLUGIN_ID,
+    originalAdapterId: 'open-pencil.course-player',
+    newAdapterId: 'marketplace.course-player'
+  },
+  {
+    originalPluginId: BUSINESS_BOARD_PLUGIN_ID,
+    newPluginId: MARKETPLACE_BUSINESS_BOARD_PLUGIN_ID,
+    originalAdapterId: 'open-pencil.business-board',
+    newAdapterId: 'marketplace.business-board'
+  }
+] as const)
+
 /** Fresh payloads retain the exact bundled contribution contracts; the publisher signs separately. */
 export function createMarketplacePluginManifests(): readonly PluginManifestPayload[] {
   const bundled = createBundledPluginCatalog()
-  return Object.freeze(
-    MARKETPLACE_HOST_PLUGIN_ALIASES.map((alias) => {
+  return Object.freeze([
+    ...MARKETPLACE_HOST_PLUGIN_ALIASES.map((alias) => {
       const original = bundled.find(
         (entry) =>
           entry.trustSource === 'app-bundle' && entry.manifest.plugin.id === alias.originalPluginId
@@ -112,6 +141,25 @@ export function createMarketplacePluginManifests(): readonly PluginManifestPaylo
         throw new Error(`Bundled marketplace adapter is unavailable: ${alias.originalAdapterId}`)
       contribution.adapterId = alias.newAdapterId
       return manifest
+    }),
+    ...MARKETPLACE_MODULE_PLUGIN_ALIASES.map((alias) => {
+      const original = bundled.find(
+        (entry) =>
+          entry.trustSource === 'app-bundle' && entry.manifest.plugin.id === alias.originalPluginId
+      )
+      if (!original)
+        throw new Error(`Bundled marketplace module is unavailable: ${alias.originalPluginId}`)
+      const manifest: PluginManifestPayload = structuredClone(original.manifest)
+      const module = manifest.contributions.modules.find(
+        (entry) => entry.adapterId === alias.originalAdapterId
+      )
+      if (!module)
+        throw new Error(
+          `Bundled marketplace module adapter is unavailable: ${alias.originalAdapterId}`
+        )
+      manifest.plugin.id = alias.newPluginId
+      module.adapterId = alias.newAdapterId
+      return manifest
     })
-  )
+  ])
 }

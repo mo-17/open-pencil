@@ -20,9 +20,9 @@ export const NESTJS_PROJECT_PACKAGE = {
   engines: { node: '>=22.12.0' },
   scripts: { build: 'tsc -p tsconfig.json', start: 'node dist/main.js', ...NESTJS_LOCAL_SCRIPTS },
   dependencies: {
-    '@nestjs/common': '11.1.19',
-    '@nestjs/core': '11.1.19',
-    '@nestjs/platform-express': '11.1.19',
+    '@nestjs/common': '11.2.8',
+    '@nestjs/core': '11.2.8',
+    '@nestjs/platform-express': '11.2.8',
     'class-transformer': '0.5.1',
     'class-validator': '0.15.1',
     jose: '6.2.8',
@@ -30,8 +30,9 @@ export const NESTJS_PROJECT_PACKAGE = {
     'reflect-metadata': '0.2.2',
     rxjs: '7.8.2'
   },
+  overrides: { '@nestjs/platform-express': { multer: '2.5.0' } },
   devDependencies: {
-    '@nestjs/testing': '11.1.19',
+    '@nestjs/testing': '11.2.8',
     '@types/express': '5.0.6',
     '@types/pg': '8.20.0',
     '@types/node': '24.12.2',

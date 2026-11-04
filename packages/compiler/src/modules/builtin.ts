@@ -4,6 +4,10 @@ import { AUDIO_PLAYER_COMPILER_MODULE_LOWERER } from './audio-player'
 import { AVATAR_COMPILER_MODULE_LOWERER } from './avatar'
 import { BADGE_COMPILER_MODULE_LOWERER } from './badge'
 import { BREADCRUMB_COMPILER_MODULE_LOWERER } from './breadcrumb'
+import {
+  BUSINESS_BOARD_COMPILER_MODULE_LOWERER,
+  MARKETPLACE_BUSINESS_BOARD_COMPILER_MODULE_LOWERER
+} from './business-board'
 import { CAROUSEL_COMPILER_MODULE_LOWERER } from './carousel'
 import { CASCADER_COMPILER_MODULE_LOWERER } from './cascader'
 import { CHART_COMPILER_MODULE_LOWERER } from './chart'
@@ -20,6 +24,12 @@ import { LOTTIE_COMPILER_MODULE_LOWERER } from './lottie'
 import { MAP_COMPILER_MODULE_LOWERER } from './map'
 import { MARKDOWN_COMPILER_MODULE_LOWERER } from './markdown'
 import { MODAL_COMPILER_MODULE_LOWERER } from './modal'
+import {
+  MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER,
+  COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+  REMOTE_COURSE_PLAYER_COMPILER_MODULE_LOWERER,
+  REMOTE_MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER
+} from './online-platform'
 import { ORG_CHART_COMPILER_MODULE_LOWERER } from './org-chart'
 import { PAGINATION_COMPILER_MODULE_LOWERER } from './pagination'
 import { PDF_VIEWER_COMPILER_MODULE_LOWERER } from './pdf-viewer'
@@ -47,6 +57,10 @@ import { WALKTOUR_COMPILER_MODULE_LOWERER } from './walktour'
  * Adapter targets live in their owning adapter layer so IR collection never
  * imports framework code. */
 export const BUILTIN_COMPILER_MODULE_REGISTRY = new CompilerModuleRegistry()
+  .register({ lowerer: MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER, targets: {} })
+  .register({ lowerer: REMOTE_MARKETPLACE_CATALOG_COMPILER_MODULE_LOWERER, targets: {} })
+  .register({ lowerer: COURSE_PLAYER_COMPILER_MODULE_LOWERER, targets: {} })
+  .register({ lowerer: REMOTE_COURSE_PLAYER_COMPILER_MODULE_LOWERER, targets: {} })
   .register({ lowerer: VR_TOUR_COMPILER_MODULE_LOWERER, targets: {} })
   .register({
     lowerer: MAP_COMPILER_MODULE_LOWERER,
@@ -126,4 +140,6 @@ export const BUILTIN_COMPILER_MODULE_REGISTRY = new CompilerModuleRegistry()
   .register({ lowerer: WALKTOUR_COMPILER_MODULE_LOWERER, targets: {} })
   .register({ lowerer: CASCADER_COMPILER_MODULE_LOWERER, targets: {} })
   .register({ lowerer: EFFECT_PICK_COMPILER_MODULE_LOWERER, targets: {} })
+  .register({ lowerer: BUSINESS_BOARD_COMPILER_MODULE_LOWERER, targets: {} })
+  .register({ lowerer: MARKETPLACE_BUSINESS_BOARD_COMPILER_MODULE_LOWERER, targets: {} })
   .freeze()

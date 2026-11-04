@@ -35,6 +35,7 @@ export interface RuntimeRecoveryEnvironment {
   storageTimeoutMs?: number
 }
 export interface RuntimeRequestInput {
+  id?: string
   resourceId: string
   operation: string
   payload?: object

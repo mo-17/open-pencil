@@ -20,6 +20,17 @@ export function prismaCRMProjectPackage(base: typeof NESTJS_PROJECT_PACKAGE) {
       prestart: 'node scripts/runtime-version.mjs'
     },
     dependencies: { ...base.dependencies, '@prisma/orm-postgres': '8.0.0-rc.11', pg: '8.22.0' },
+    overrides: {
+      ...base.overrides,
+      prisma: {
+        '@hono/node-server': '1.19.15',
+        'capnp-es': '0.0.16',
+        hono: '4.13.11',
+        lodash: '4.18.1',
+        valibot: '1.5.0',
+        vitest: '4.1.12'
+      }
+    },
     devDependencies: {
       ...base.devDependencies,
       '@types/node': '26.1.2',
