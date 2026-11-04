@@ -1,0 +1,6 @@
+{
+  "publicURL": "https://kushui.shop",
+  "databasePath": "/home/deploy/openpencil-marketplace/accounts/data/accounts.sqlite",
+  "secretEnvironment": "OPENPENCIL_MARKET_ACCOUNT_SECRET",
+  "port": 43123
+}

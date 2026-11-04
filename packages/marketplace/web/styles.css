@@ -200,6 +200,10 @@ p {
 .header-action {
   margin-left: 0;
 }
+.account-entry {
+  white-space: nowrap;
+  font-size: 14px;
+}
 .hero {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
@@ -1380,7 +1384,12 @@ kbd {
   .main-nav {
     display: none;
   }
+  .account-entry {
+    margin-left: auto;
+    font-size: 12px;
+  }
   .header-action {
+    display: none;
     margin-left: auto;
     min-height: 38px;
     padding: 7px 11px;

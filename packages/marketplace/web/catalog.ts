@@ -1,11 +1,13 @@
 import {
   parseMarketplaceSnapshotJSON,
-  verifyMarketplaceSnapshot,
-  type MarketplacePluginListingV1
+  verifyMarketplaceSnapshot
 } from '@open-pencil/plugin-contracts'
 import { importEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
-export type MarketPlugin = MarketplacePluginListingV1
+import { applyLiveAvailability } from './availability'
+import { applyCatalogDisplay, type WebsiteMarketPlugin } from './display'
+
+export type MarketPlugin = WebsiteMarketPlugin
 
 export interface CatalogData {
   readonly plugins: readonly MarketPlugin[]
@@ -24,6 +26,7 @@ export interface CatalogTrust {
 }
 
 export interface CatalogLoadOptions {
+  readonly live?: boolean
   readonly fetchImpl?: typeof fetch
   readonly now?: number
   readonly trust?: CatalogTrust
@@ -55,7 +58,12 @@ export async function loadCatalog(options: CatalogLoadOptions = {}): Promise<Cat
     now: options.now ?? Date.now()
   })
   return Object.freeze({
-    plugins: verified.snapshot.listings,
+    plugins: options.live
+      ? await applyCatalogDisplay(
+          await applyLiveAvailability(verified.snapshot.listings, fetchImpl),
+          fetchImpl
+        )
+      : verified.snapshot.listings,
     sequence: verified.snapshot.sequence,
     issuedAt: verified.snapshot.generatedAt,
     expiresAt: verified.snapshot.expiresAt,

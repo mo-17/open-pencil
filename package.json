@@ -133,6 +133,7 @@
     "marketplace:serve": "bun packages/marketplace/src/cli/index.ts serve",
     "marketplace:build:web": "bun tools/release/package-artifacts/src/marketplace-web.ts",
     "portal:build": "bun tools/release/package-artifacts/src/kushui-portal.ts",
+    "learn:build": "bun tools/release/package-artifacts/src/learning-web.ts",
     "marketplace:test:web": "bun test --tsconfig-override ./tsconfig.tests.json ./packages/marketplace/tests/web",
     "visual-compare": "bun tools/generate/visual-oracles/src/cli.ts compare",
     "tauri:automation:dev": "tauri dev --config desktop/tauri.automation.conf.json",
@@ -144,13 +145,15 @@
     "tauri:webdriver:install": "cargo install tauri-webdriver-automation",
     "figma:web:debug": "open -na \"Google Chrome\" --args --remote-debugging-port=9222 '--remote-allow-origins=*' --user-data-dir=/private/tmp/figma-cdp-profile https://www.figma.com/files/recent",
     "marketplace:build:curated": "bun tools/release/package-artifacts/src/marketplace-curated.ts",
+    "marketplace:publish:ui": "bun tools/release/package-artifacts/src/marketplace-publish/index.ts",
     "cloud:dev": "bun tools/dev/cloud/src/index.ts up",
     "cloud:dev:down": "bun tools/dev/cloud/src/index.ts down",
     "build:cloud": "vite build --mode cloud",
     "build:metrics": "vite build --mode metrics",
     "check:cloud-off": "bun tools/checks/cloud-off/src/index.ts",
     "test:cloud": "bun --filter @open-pencil/cloud typecheck && bun --filter @open-pencil/cloud test",
-    "generate:emoji-metrics": "bun tools/generate/emoji-metrics/src/generate.ts"
+    "generate:emoji-metrics": "bun tools/generate/emoji-metrics/src/generate.ts",
+    "marketplace:build:accounts": "bun tools/release/package-artifacts/src/email-accounts.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.71",

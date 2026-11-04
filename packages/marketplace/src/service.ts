@@ -77,6 +77,7 @@ import {
 } from './submission-assurance'
 import {
   MARKETPLACE_RELEASE_CHANNELS,
+  marketplaceReleaseCoordinateKey,
   canTransitionMarketplaceSubmission,
   parseMarketplaceSubmission,
   parseMarketplaceIdentity,
@@ -208,6 +209,12 @@ export interface MarketplacePublicAuditPage {
 }
 
 export interface MarketplaceService {
+  moderateRelease(
+    coordinate: MarketplaceReleaseCoordinateV1,
+    suspended: boolean,
+    expectedHead: string,
+    context: MarketplaceMutationContext
+  ): Promise<MarketplaceReleaseV1>
   readonly control: MarketplaceControlReader
   readonly marketplaceId: string
   readonly nonces: MarketplaceNonceStore
@@ -1686,6 +1693,46 @@ export function createMarketplaceService(
           )
         }
         return transaction.publishSubmission(submissionId, mutationContext)
+      })
+    },
+    moderateRelease(coordinate, suspended, expectedHead, context) {
+      const mutationContext = normalizedContext(context, currentTime(options.now))
+      return options.repository.transaction(async (transaction) => {
+        if (!suspended) {
+          const state = transaction.snapshot()
+          const release = state.releases.find(
+            (entry) =>
+              marketplaceReleaseCoordinateKey(entry.coordinate) ===
+              marketplaceReleaseCoordinateKey(coordinate)
+          )
+          const submission = state.submissions.find((entry) => entry.id === release?.submissionId)
+          if (!submission) throw new Error('Release submission is unavailable')
+          if (
+            !state.publishers.some(
+              (publisher) =>
+                publisher.id === submission.publisherId && publisher.status === 'active'
+            )
+          )
+            throw new Error('Release publisher is not active')
+          if (
+            !state.ownerships.some(
+              (owner) =>
+                owner.pluginId === coordinate.pluginId &&
+                owner.publisherId === submission.publisherId &&
+                owner.status === 'active'
+            )
+          )
+            throw new Error('Release ownership is not active')
+          await verifySubmissionArtifacts(
+            options,
+            publicBaseURL,
+            state,
+            submission,
+            mutationContext.time as string,
+            true
+          )
+        }
+        return transaction.moderateRelease(coordinate, suspended, expectedHead, mutationContext)
       })
     },
     yankRelease(coordinate, context, authorityDigest) {

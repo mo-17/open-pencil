@@ -1,5 +1,5 @@
-import { copyFile, mkdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { copyFile, cp, mkdir, readFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 
 import { resolveWorkspaceRoot } from './workspace/root'
 
@@ -16,4 +16,14 @@ await Promise.all([
   copyFile(join(source, 'index.html'), join(output, 'index.html')),
   copyFile(join(source, 'styles.css'), join(output, 'portal-assets/main.css'))
 ])
+const learnIndex = process.argv.indexOf('--learn-dir')
+if (learnIndex !== -1) {
+  const learnPath = process.argv[learnIndex + 1]
+  if (!learnPath) throw new Error('--learn-dir requires a built classroom directory')
+  const classroom = resolve(learnPath)
+  await readFile(join(classroom, 'index.html'))
+  await readFile(join(classroom, 'assets/main.js'))
+  await readFile(join(classroom, 'media/crm-practice.zip'))
+  await cp(classroom, join(output, 'portal-assets/learn'), { recursive: true })
+}
 console.log(`Kushui product portal built: ${output}`)

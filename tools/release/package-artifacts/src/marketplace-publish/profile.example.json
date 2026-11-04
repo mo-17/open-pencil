@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "name": "我的插件市场",
+  "marketplaceId": "openpencil.marketplace",
+  "rootKeyId": "marketplace-root-key-id",
+  "publicBaseUrl": "https://market.example.com/",
+  "rootPublicKeyPath": "/absolute/keys/root-public.pem",
+  "rootPrivateKeyPath": "/absolute/keys/root-private.pem",
+  "signerPolicyPath": "/absolute/keys/signer-policy.json",
+  "operatorCliPath": "/absolute/operator/cli.js",
+  "verifierPath": "/absolute/open-pencil/tools/release/package-artifacts/src/marketplace-publish/verify.ts",
+  "artifactReviewPath": "/absolute/open-pencil/tools/release/package-artifacts/src/marketplace-publish/artifact-digests.ts",
+  "workspace": "/absolute/publishing/jobs",
+  "operationLockPath": "/absolute/renewal/operation.lock",
+  "manualLockPath": "/absolute/renewal/manual-operation-lock",
+  "autoRenewStatePath": "/absolute/renewal/state.json",
+  "publisher": {
+    "id": "publisher-id",
+    "keyId": "publisher-key-id",
+    "publicKeyPath": "/absolute/keys/publisher-public.pem"
+  },
+  "remote": {
+    "host": "deploy@market.example.com",
+    "port": 22,
+    "sshKeyPath": "/absolute/keys/deploy-key",
+    "basePath": "/home/deploy/openpencil-marketplace"
+  }
+}

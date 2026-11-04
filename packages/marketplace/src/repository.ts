@@ -15,6 +15,7 @@ import {
   type MarketplaceNonceNamespace,
   type MarketplaceNonceStore
 } from './auth'
+import { suspendedMarketplaceReleaseKeys } from './moderation'
 import {
   MarketplacePublicationCompletionConflictError,
   MarketplacePublicationQuiescedError,
@@ -141,6 +142,12 @@ export interface MarketplaceRepositoryCapacityLimits {
 
 export interface MarketplaceTransaction {
   snapshot(): MarketplaceStateV1
+  moderateRelease(
+    coordinate: MarketplaceReleaseCoordinateV1,
+    suspended: boolean,
+    expectedHead: string,
+    context: MarketplaceMutationContext
+  ): Promise<MarketplaceReleaseV1>
   createPublisher(
     input: CreateMarketplacePublisherInput,
     context: MarketplaceMutationContext
@@ -1123,6 +1130,35 @@ export async function yankMarketplaceRelease(
   )
 }
 
+export async function moderateMarketplaceRelease(
+  value: MarketplaceStateV1,
+  coordinate: MarketplaceReleaseCoordinateV1,
+  suspended: boolean,
+  expectedHead: string,
+  contextValue: MarketplaceMutationContext
+): Promise<MarketplaceMutationResult<MarketplaceReleaseV1>> {
+  const state = parseMarketplaceState(value)
+  const context = resolveMarketplaceMutationContext(contextValue)
+  if (!context.reason) throw new TypeError('Release moderation requires a reason')
+  if (state.auditEvents.at(-1)?.eventHash !== expectedHead)
+    throw new Error('Marketplace state changed; refresh before confirming')
+  const key = marketplaceReleaseCoordinateKey(coordinate)
+  const release = requireEntity(
+    state.releases.find((entry) => marketplaceReleaseCoordinateKey(entry.coordinate) === key),
+    'Release'
+  )
+  if (release.yankedAt) throw new Error('A permanently withdrawn release cannot be restored')
+  if (suspendedMarketplaceReleaseKeys(state).has(key) === suspended)
+    throw new Error('Release availability already changed')
+  requireChronological(release.publishedAt, context.time, 'release moderation time')
+  return commitMutation(state, {}, release, {
+    action: suspended ? 'release.suspended' : 'release.restored',
+    subject: `release:${key}`,
+    payload: { coordinate: key, reason: context.reason },
+    context
+  })
+}
+
 export async function transitionMarketplaceSubmission(
   value: MarketplaceStateV1,
   submissionIdValue: string,
@@ -1462,6 +1498,19 @@ function createTransaction(
       const isolatedContext = structuredClone(context)
       return mutate((current) =>
         yankMarketplaceRelease(current, isolatedCoordinate, isolatedContext)
+      )
+    },
+    moderateRelease(coordinate, suspended, expectedHead, context) {
+      const isolatedCoordinate = structuredClone(coordinate)
+      const isolatedContext = structuredClone(context)
+      return mutate((current) =>
+        moderateMarketplaceRelease(
+          current,
+          isolatedCoordinate,
+          suspended,
+          expectedHead,
+          isolatedContext
+        )
       )
     },
     recordPublication(input, context) {

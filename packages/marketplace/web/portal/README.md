@@ -11,6 +11,12 @@ Build from the workspace root:
 bun run portal:build
 ```
 
+The “操作课堂” navigation links to `/portal-assets/learn/index.html`. For a complete public
+release, first build the [classroom](../learn/README.md) with its separate media,
+then run `bun run portal:build --learn-dir packages/marketplace/web/learn/dist`.
+Publish the entire resulting `dist/` tree. A homepage-only release must preserve
+the classroom subtree from the previous release so existing lesson links work.
+
 Publish `dist/index.html` and `dist/portal-assets/main.css` to an independent
 `/var/www/kushui-portal/releases/<release>/` directory and atomically switch
 `/var/www/kushui-portal/current`. The homepage uses no JavaScript or external

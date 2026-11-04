@@ -1,6 +1,14 @@
 import { uniq } from 'es-toolkit'
 
+import { initializeAccountNavigation } from './account/navigation'
 import { filterPlugins, loadCatalog, type CatalogData, type MarketPlugin } from './catalog'
+import {
+  MARKETPLACE_PRESENTATION as PRESENTATION,
+  MARKETPLACE_CATEGORY_LABELS as CATEGORY_LABELS,
+  marketplacePresentationText
+} from './presentation'
+
+initializeAccountNavigation()
 
 const MARKET_URL = 'https://kushui.shop/v1/snapshot'
 
@@ -15,66 +23,12 @@ const ICONS = {
   plugin: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10h8 M8 14h5"/>'
 }
 
-const PRESENTATION: Record<
-  string,
-  { icon: keyof typeof ICONS; color: string; title: string; summary: string; use: string }
-> = {
-  'example.document-summary': {
-    icon: 'document',
-    color: 'peach',
-    title: '文档摘要 文档分析',
-    summary: '一眼读懂当前文档。汇总页面、节点与选择信息，快速了解设计文件的全貌。',
-    use: '适合开始接手文件、交接设计或检查文档结构时使用。运行后，在编辑器中查看当前文档的摘要。'
-  },
-  'example.node-type-counter': {
-    icon: 'nodes',
-    color: 'lilac',
-    title: '节点类型统计 节点计数',
-    summary: '让复杂图层变得清晰。按类型统计节点，快速掌握文件中各类设计元素的分布。',
-    use: '适合梳理设计文件的组成。运行后，查看不同节点类型的数量，辅助检查文档结构。'
-  },
-  'example.style-usage': {
-    icon: 'styles',
-    color: 'mint',
-    title: '样式使用 样式检查',
-    summary: '梳理文件中的样式使用情况，为保持设计一致性、整理样式与检查文件提供线索。',
-    use: '适合设计检查与样式整理。运行后，查看文件中的样式使用概览，了解现有设计的组织方式。'
-  },
-  'example.variable-overview': {
-    icon: 'variables',
-    color: 'blue',
-    title: '变量概览 变量管理',
-    summary: '把设计变量整理得井井有条。查看变量与集合概览，更快理解文件的设计基础。',
-    use: '适合了解文件的变量体系。运行后，查看当前文档中变量与集合的概览。'
-  }
-}
-
-const CATEGORY_LABELS: Record<string, string> = {
-  'design-tools': '设计工具',
-  'developer-tools': '开发工具',
-  accessibility: '无障碍',
-  exporters: '导出工具',
-  analysis: '设计分析',
-  analytics: '设计分析',
-  document: '文档工具',
-  documents: '文档工具',
-  productivity: '效率工具',
-  design: '设计工具',
-  utility: '实用工具',
-  utilities: '实用工具',
-  styles: '样式',
-  variables: '变量',
-  inspection: '设计检查',
-  developer: '开发工具',
-  examples: '示例插件',
-  reporting: '统计报告'
-}
-
 const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  Object.entries(PRESENTATION).map(([pluginId, presentation]) => [
-    pluginId,
-    [presentation.title, presentation.summary, presentation.use]
-  ])
+  Object.entries(PRESENTATION).flatMap(([pluginId, presentation]) =>
+    presentation
+      ? [[pluginId, [presentation.title, presentation.summary, presentation.use]] as const]
+      : []
+  )
 )
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
@@ -104,7 +58,7 @@ function publisherLabel(publisherId: string): string {
   return publisherId === 'openpencil-examples' ? 'OpenPencil Examples' : publisherId
 }
 function latestRelease(plugin: MarketPlugin) {
-  return plugin.releases.find((release) => release.channel === 'stable') ?? plugin.releases[0]
+  return plugin.releases.find((release) => release.channel === 'stable') ?? plugin.releases.at(0)
 }
 
 const grid = element('plugin-grid', HTMLDivElement)
@@ -167,13 +121,13 @@ function showConnection(plugin: MarketPlugin | null = null) {
 }
 
 function showDetails(plugin: MarketPlugin) {
-  const presentation = PRESENTATION[plugin.pluginId]
+  const presentation = marketplacePresentationText(plugin)
   const release = latestRelease(plugin)
   element('plugin-detail', HTMLDivElement).innerHTML = `
     <div class="detail-heading">${iconMarkup(plugin)}<div><h2 id="plugin-dialog-title">${escapeHTML(plugin.name)}</h2><p>${escapeHTML(publisherLabel(plugin.publisherId))}</p></div></div>
-    <p class="detail-summary">${escapeHTML(presentation?.summary ?? plugin.summary)}</p>
+    <p class="detail-summary">${escapeHTML(presentation.summary)}</p>
     <div class="detail-tags">${plugin.categories.map((category) => `<span class="category-label">${escapeHTML(categoryLabel(category))}</span>`).join('')}<span class="release-tag">${release ? `v${escapeHTML(release.version)} · ${release.channel === 'stable' ? '稳定版' : '测试版'}` : '暂无可用版本'}</span></div>
-    <section class="detail-section"><h3>适用场景</h3><p>${escapeHTML(presentation?.use ?? plugin.summary)}</p></section>
+    <section class="detail-section"><h3>适用场景</h3><p>${escapeHTML(presentation.use)}</p></section>
     ${plugin.pluginId.startsWith('marketplace.') ? '<section class="detail-section"><h3>使用要求</h3><p>请使用包含市场工具适配器的新版 OpenPencil。市场版可与原内置版并存，分别安装和启用；旧版编辑器会提示适配器不兼容。</p></section>' : ''}
     ${plugin.categories.includes('exporters') ? '<section class="detail-section"><h3>如何导出</h3><p>安装并启用后，在编辑器「设置 → 插件」的导出器区域运行，确认保存位置。插件不会自动部署项目。</p></section>' : ''}
     <section class="detail-section"><h3>插件信息</h3><dl class="plugin-information"><div><dt>插件 ID</dt><dd><code>${escapeHTML(plugin.pluginId)}</code><button type="button" class="inline-copy" id="copy-plugin-id">复制</button></dd></div><div><dt>发布者</dt><dd>${escapeHTML(plugin.publisherId)}</dd></div><div><dt>可用版本</dt><dd>${plugin.releases.map((entry) => `${escapeHTML(entry.version)} (${entry.channel === 'stable' ? '稳定版' : '测试版'})`).join('、')}</dd></div></dl><p class="copy-feedback" role="status" aria-live="polite"></p></section>
@@ -204,8 +158,8 @@ function renderPlugins() {
   grid.innerHTML = plugins
     .map((plugin) => {
       const release = latestRelease(plugin)
-      const summary = PRESENTATION[plugin.pluginId]?.summary ?? plugin.summary
-      return `<article class="plugin-card"><div class="card-top">${iconMarkup(plugin)}<span class="release-tag">${release?.channel === 'stable' ? '稳定版' : '测试版'}</span></div><h3><button class="card-title" type="button" data-plugin-id="${escapeHTML(plugin.pluginId)}">${escapeHTML(plugin.name)}</button></h3><p class="plugin-summary">${escapeHTML(summary)}</p><div class="plugin-meta"><span class="publisher"><span aria-hidden="true">${escapeHTML(plugin.publisherId.slice(0, 1).toUpperCase())}</span>${escapeHTML(publisherLabel(plugin.publisherId))}</span>${plugin.categories[0] ? `<span class="category-label">${escapeHTML(categoryLabel(plugin.categories[0]))}</span>` : ''}</div><div class="card-footer"><span class="plugin-version">${release ? `v${escapeHTML(release.version)}` : '暂无版本'}</span><button class="details-button" type="button" data-plugin-id="${escapeHTML(plugin.pluginId)}" aria-label="查看 ${escapeHTML(plugin.name)} 详情">查看详情 <span aria-hidden="true">↗</span></button></div></article>`
+      const summary = marketplacePresentationText(plugin).summary
+      return `<article class="plugin-card"><div class="card-top">${iconMarkup(plugin)}<span class="release-tag">${release?.channel === 'stable' ? '稳定版' : '测试版'}</span></div><h3><button class="card-title" type="button" data-plugin-id="${escapeHTML(plugin.pluginId)}">${escapeHTML(plugin.name)}</button></h3><p class="plugin-summary">${escapeHTML(summary)}</p><div class="plugin-meta"><span class="publisher"><span aria-hidden="true">${escapeHTML(plugin.publisherId.slice(0, 1).toUpperCase())}</span>${escapeHTML(publisherLabel(plugin.publisherId))}</span>${plugin.categories.at(0) ? `<span class="category-label">${escapeHTML(categoryLabel(plugin.categories.at(0) ?? ''))}</span>` : ''}</div><div class="card-footer"><span class="plugin-version">${release ? `v${escapeHTML(release.version)}` : '暂无版本'}</span><button class="details-button" type="button" data-plugin-id="${escapeHTML(plugin.pluginId)}" aria-label="查看 ${escapeHTML(plugin.name)} 详情">查看详情 <span aria-hidden="true">↗</span></button></div></article>`
     })
     .join('')
   grid.hidden = plugins.length === 0
@@ -241,10 +195,10 @@ async function refreshCatalog() {
   status.innerHTML = '<span class="status-dot status-loading"></span>正在连接在线目录'
   message.hidden = true
   try {
-    catalog = await loadCatalog()
+    catalog = await loadCatalog({ live: true })
     total.textContent = String(catalog.plugins.length)
     total.hidden = false
-    status.innerHTML = '<span class="status-dot"></span>市场快照签名已校验'
+    status.innerHTML = '<span class="status-dot"></span>插件身份与版本签名已校验'
     results.textContent = `显示 ${catalog.plugins.length} 个插件`
     footnote.textContent = `目录序列 #${catalog.sequence} · 签发于 ${formatDate(catalog.issuedAt)}（北京时间）· 安装前由编辑器验证插件包与权限`
     footnote.hidden = false
@@ -336,7 +290,7 @@ document.addEventListener('keydown', (event) => {
   if (
     event.target instanceof HTMLInputElement ||
     event.target instanceof HTMLTextAreaElement ||
-    (event.target instanceof HTMLElement && event.target.isContentEditable)
+    (event.target instanceof HTMLElement ? event.target.isContentEditable : false)
   )
     return
   event.preventDefault()

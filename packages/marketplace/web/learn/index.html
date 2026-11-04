@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f3" />
+    <meta
+      name="description"
+      content="OpenPencil 中文操作课堂：手动使用低代码控件创建 CRM 模板，学习校验、插件、保存重开与导出，再掌握插件可视化发布。提供章节定位、字幕与练习项目。"
+    />
+    <title>OpenPencil 课堂 · 从设计到运行</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/main.css" />
+    <link rel="stylesheet" href="./assets/lesson.css" />
+    <link rel="stylesheet" href="./assets/responsive.css" />
+    <script type="module" src="./assets/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#classroom">跳转到课程播放器</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/portal-assets/learn/index.html" aria-label="OpenPencil 课堂首页"
+          ><img src="./assets/mark.svg" width="30" height="30" alt="" /><span
+            >OpenPencil <span class="brand-divider">/</span>
+            <span class="brand-label">课堂</span></span
+          ></a
+        >
+        <nav aria-label="主导航">
+          <a class="nav-active" href="/portal-assets/learn/index.html" aria-current="page"
+            >操作教学</a
+          ><a href="#examples">在线示例</a
+          ><a href="/marketplace/">插件市场 <span aria-hidden="true">↗</span></a
+          ><a class="home-link" href="/">Kushui 首页</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow"><span></span>OPENPENCIL · LEARN BY DOING</p>
+          <h1 id="page-title">从设计开始，<span>让页面运行起来。</span></h1>
+          <p class="intro-copy">
+            跟着真实界面一步步操作，把低代码控件组合成模板，再学会发布你的插件。
+          </p>
+        </div>
+        <div class="course-facts">
+          <strong>3<span>门操作课</span></strong
+          ><span class="fact-line"></span>
+          <p>中文讲解 · 1080P<br /><span>按章节学习，随时回来练习</span></p>
+        </div>
+      </section>
+      <section class="course-picker" aria-label="选择课程">
+        <button
+          type="button"
+          class="course-card"
+          id="course-lowcode"
+          data-course="lowcode"
+          aria-pressed="true"
+        >
+          <span class="course-number">01</span
+          ><span class="course-card-copy"
+            ><span class="course-tag">设计入门 <span>建议先学</span></span
+            ><strong>手动低代码控件创建模板</strong
+            ><span class="course-meta">CRM 实操 · 7 分 25 秒 · 23 个章节</span></span
+          ><span class="course-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button
+          type="button"
+          class="course-card"
+          id="course-publishing"
+          data-course="publishing"
+          aria-pressed="false"
+        >
+          <span class="course-number">02</span
+          ><span class="course-card-copy"
+            ><span class="course-tag">插件进阶</span><strong>插件可视化发布</strong
+            ><span class="course-meta">发布流程 · 3 分 58 秒 · 14 个章节</span></span
+          ><span class="course-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button
+          type="button"
+          class="course-card"
+          id="course-manual-sites"
+          data-course="manual-sites"
+          aria-pressed="false"
+        >
+          <span class="course-number">03</span
+          ><span class="course-card-copy"
+            ><span class="course-tag">网站实战</span><strong>手动搭建插件平台与在线课堂</strong
+            ><span class="course-meta">双站实操 · 4 分 43 秒 · 14 个章节</span></span
+          ><span class="course-arrow" aria-hidden="true">↗</span>
+        </button>
+      </section>
+      <section class="example-sites" id="examples" aria-labelledby="examples-title">
+        <div class="example-heading">
+          <h2 id="examples-title">打开课程中的在线示例</h2>
+          <p>先体验运行效果，再跟着课程亲手搭建。</p>
+        </div>
+        <div class="example-links">
+          <a
+            href="https://openpencil-plugin-platform.huangzhibin-sq.chatgpt.site"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="访问插件平台示例（新窗口打开）"
+          >
+            <strong>插件平台示例 <span aria-hidden="true">↗</span></strong>
+            <span>搜索插件、查看分类与详情</span>
+          </a>
+          <a
+            href="https://openpencil-classroom.huangzhibin-sq.chatgpt.site"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="访问在线课堂示例（新窗口打开）"
+          >
+            <strong>在线课堂示例 <span aria-hidden="true">↗</span></strong>
+            <span>播放课程、切换章节与继续学习</span>
+          </a>
+        </div>
+      </section>
+      <section class="classroom" id="classroom" aria-label="课程学习区">
+        <div class="lesson-main">
+          <div class="video-shell">
+            <video id="lesson-video" controls playsinline preload="metadata" aria-label="课程视频">
+              <p>浏览器暂不支持视频播放，请使用下方的视频下载链接。</p>
+            </video>
+            <div class="play-cover" id="play-cover">
+              <button type="button" id="play-button">
+                <span aria-hidden="true">▶</span> 播放课程
+              </button>
+            </div>
+          </div>
+          <div class="playback-tools">
+            <span id="watch-status">中文讲解 · 已含画面字幕</span
+            ><button type="button" id="resume-button" hidden>继续上次学习</button
+            ><button type="button" id="restart-button">
+              从头播放 <span aria-hidden="true">↺</span>
+            </button>
+          </div>
+          <div id="video-error" class="video-error" role="alert" hidden>
+            视频暂时未能加载，请稍后重试，或使用下方链接下载观看。
+          </div>
+          <div class="lesson-heading">
+            <div>
+              <p class="eyebrow" id="lesson-label">LESSON 01 · 设计入门</p>
+              <h2 id="lesson-title">手动低代码控件创建模板</h2>
+            </div>
+            <span class="format-tag">1080P / 中文</span>
+          </div>
+          <p class="lesson-description" id="lesson-description"></p>
+          <div class="learning-points" id="learning-points"></div>
+          <section class="resources" aria-labelledby="resources-title">
+            <div>
+              <h3 id="resources-title">跟着课程，动手练习</h3>
+              <p>下载练习材料，完成后回到视频逐项核对。</p>
+            </div>
+            <div class="resource-links" id="resource-links"></div>
+          </section>
+          <details class="lesson-note">
+            <summary>开始前了解</summary>
+            <p id="lesson-note"></p>
+          </details>
+          <details class="transcript">
+            <summary>查看完整讲稿 <span>按章节展开阅读</span></summary>
+            <div id="transcript-content"></div>
+          </details>
+        </div>
+        <aside class="chapter-panel" aria-labelledby="chapters-title">
+          <div class="chapter-heading">
+            <div>
+              <p class="eyebrow">COURSE CHAPTERS</p>
+              <h2 id="chapters-title">课程章节 <span id="chapter-count">23</span></h2>
+            </div>
+            <span class="chapter-duration" id="chapter-duration">07:25</span>
+          </div>
+          <div class="chapter-progress"><span id="chapter-progress-bar"></span></div>
+          <ol id="chapters"></ol>
+          <p class="chapter-tip">点击章节跳转 · 进度保存在当前浏览器</p>
+        </aside>
+      </section>
+      <section class="practice-path" aria-labelledby="path-title">
+        <div>
+          <p class="eyebrow">NEXT, MAKE IT YOURS</p>
+          <h2 id="path-title">看懂一步，就亲手做一步。</h2>
+        </div>
+        <p>
+          先搭出最小页面，再核对字段、事件和依赖。<br />用错误输入、重开文档和运行结果，检查自己的设计。
+        </p>
+        <a href="/marketplace/">找一个适合的控件 <span aria-hidden="true">↗</span></a>
+      </section>
+      <noscript
+        ><p class="noscript">
+          请启用 JavaScript 使用章节和课程切换，或直接下载
+          <a href="./media/lowcode.c8e0d69f17dc.mp4">低代码模板教程</a>、<a
+            href="./media/publishing.df5ef62d4875.mp4"
+            >插件发布教程</a
+          >。
+        </p></noscript
+      >
+      <p class="live-status" id="live-status" aria-live="polite" role="status"></p>
+    </main>
+    <footer class="container site-footer">
+      <a href="/">Kushui</a>
+      <p>OpenPencil 课堂 · 操作教学 · 2026.10</p>
+      <a href="#page-title">回到顶部 ↑</a>
+    </footer>
+  </body>
+</html>

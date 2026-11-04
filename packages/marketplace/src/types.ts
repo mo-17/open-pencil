@@ -84,6 +84,8 @@ export const MARKETPLACE_AUDIT_ACTIONS = [
   'submission.status_changed',
   'release.published',
   'release.yanked',
+  'release.suspended',
+  'release.restored',
   'publication.reservation_cancelled',
   'publication.recorded'
 ] as const
@@ -2138,6 +2140,41 @@ function assertAuditContexts(
   }
 }
 
+function assertReleaseModerationAudit(
+  releases: readonly MarketplaceReleaseV1[],
+  auditEvents: readonly MarketplaceAuditEventV1[],
+  auditContexts: readonly MarketplaceAuditContextV1[]
+): void {
+  const suspended = new Set<string>()
+  const releaseBySubject = new Map(
+    releases.map((release) => [
+      `release:${marketplaceReleaseCoordinateKey(release.coordinate)}`,
+      release
+    ])
+  )
+  const contextBySequence = new Map(auditContexts.map((context) => [context.sequence, context]))
+  for (const event of auditEvents) {
+    if (event.action !== 'release.suspended' && event.action !== 'release.restored') continue
+    const release = releaseBySubject.get(event.subject)
+    const reason = contextBySequence.get(event.sequence)?.reason
+    const restoring = event.action === 'release.restored'
+    if (
+      !release ||
+      !reason ||
+      Date.parse(event.time) < Date.parse(release.publishedAt) ||
+      suspended.has(event.subject) !== restoring ||
+      event.payloadDigest !==
+        marketplaceAuditPayloadDigest({
+          coordinate: marketplaceReleaseCoordinateKey(release.coordinate),
+          reason
+        })
+    )
+      throw new TypeError('Marketplace release moderation audit is invalid')
+    if (restoring) suspended.delete(event.subject)
+    else suspended.add(event.subject)
+  }
+}
+
 export function parseMarketplaceState(value: unknown): MarketplaceStateV1 {
   const source = parseExactManifestRecord(value, 'marketplace', STATE_KEYS, STATE_REQUIRED_KEYS)
   if (source.format !== MARKETPLACE_STATE_FORMAT) {
@@ -2215,6 +2252,7 @@ export function parseMarketplaceState(value: unknown): MarketplaceStateV1 {
   assertAuditContexts(auditEvents, auditContexts)
   assertAuthorityAuditEvidence(publishers, publisherKeys, ownerships, auditEvents)
   assertReleaseAuditEvidence(releases, auditEvents)
+  assertReleaseModerationAudit(releases, auditEvents, auditContexts)
   assertSubmissionAuditEvidence(submissions, releases, auditEvents)
   assertPublicationLinks(publications, auditEvents)
   const state = Object.freeze({

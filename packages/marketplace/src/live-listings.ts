@@ -6,6 +6,7 @@ import {
   type VerifiedMarketplaceSnapshot
 } from '@open-pencil/plugin-contracts'
 
+import { suspendedMarketplaceReleaseKeys } from './moderation'
 import { findActiveMarketplacePublisherKey } from './publisher/trust'
 import { marketplaceReleaseCoordinateKey, type MarketplaceStateV1 } from './types'
 
@@ -63,6 +64,7 @@ export function projectLiveMarketplaceListings(
 ): readonly MarketplacePluginListingV1[] {
   if (!Number.isSafeInteger(at)) throw new TypeError('Marketplace listing time is invalid')
   const listings = assertVerifiedMarketplaceSnapshot(verifiedValue).snapshot.listings
+  const suspended = suspendedMarketplaceReleaseKeys(state)
   const projected = listings.flatMap((listing) => {
     const publisher = state.publishers.find(({ id }) => id === listing.publisherId)
     const ownership = state.ownerships.find(({ pluginId }) => pluginId === listing.pluginId)
@@ -73,8 +75,15 @@ export function projectLiveMarketplaceListings(
     ) {
       return []
     }
-    const releases = listing.releases.filter((release) =>
-      liveListingRelease(state, listing, release, at)
+    const releases = listing.releases.filter(
+      (release) =>
+        !suspended.has(
+          marketplaceReleaseCoordinateKey({
+            pluginId: listing.pluginId,
+            version: release.version,
+            channel: release.channel
+          })
+        ) && liveListingRelease(state, listing, release, at)
     )
     if (releases.length === 0) return []
     return [Object.freeze({ ...listing, releases: Object.freeze(releases) })]

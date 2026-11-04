@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OpenPencil · 插件发布台</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a href="/" class="brand">OpenPencil <span>/ 插件发布台</span></a
+      ><span class="local-badge">本地受控环境</span>
+    </header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">MARKETPLACE PUBLISHER</p>
+        <h1>发布插件到市场</h1>
+        <p>检查签名和上架信息，确认变更后发布。每一步都有记录。</p>
+      </div>
+      <div id="notice" role="alert" hidden></div>
+      <div class="workspace">
+        <section class="panel editor" aria-labelledby="form-title">
+          <div class="panel-header">
+            <span class="step-number">01</span>
+            <div>
+              <h2 id="form-title">准备发布内容</h2>
+              <p>选择已签名的插件包，填写市场展示信息。</p>
+            </div>
+          </div>
+          <form id="publish-form">
+            <fieldset id="fields">
+              <label class="drop-zone" id="drop-zone" for="manifest-file"
+                ><span class="file-symbol" aria-hidden="true">JSON</span
+                ><strong id="file-name">选择插件签名包</strong
+                ><span>.manifest.json · 最大 1 MiB</span
+                ><input
+                  id="manifest-file"
+                  type="file"
+                  accept=".json,application/json"
+                  required
+                  aria-label="插件签名包"
+              /></label>
+              <div class="form-heading">
+                <h3>市场展示信息</h3>
+                <label class="import-listing" for="listing-file"
+                  >导入 listing.json<input
+                    id="listing-file"
+                    type="file"
+                    accept=".json,application/json"
+                    aria-label="导入市场信息"
+                /></label>
+              </div>
+              <label for="display-name">插件名称</label
+              ><input
+                id="display-name"
+                name="displayName"
+                maxlength="128"
+                required
+                placeholder="例如：业务工作区"
+              />
+              <label for="summary">一句话介绍</label
+              ><input
+                id="summary"
+                name="summary"
+                maxlength="512"
+                required
+                placeholder="说明插件能帮助用户完成什么"
+              />
+              <label for="description">功能与使用要求</label
+              ><textarea
+                id="description"
+                name="description"
+                rows="5"
+                maxlength="8000"
+                required
+                placeholder="介绍功能、支持范围和需要的编辑器版本。"
+              ></textarea>
+              <div class="form-row">
+                <div>
+                  <label for="category">分类</label
+                  ><select id="category">
+                    <option value="components">低代码控件</option>
+                    <option value="design-tools">设计工具</option>
+                    <option value="developer-tools">开发工具</option>
+                    <option value="exporters">导出工具</option>
+                    <option value="productivity">效率工具</option>
+                    <option value="accessibility">无障碍</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="homepage">插件主页（可选）</label
+                  ><input id="homepage" name="homepage" type="url" placeholder="https://" />
+                </div>
+              </div>
+            </fieldset>
+            <div class="form-footer">
+              <span id="form-status">文件只在本机校验，确认后才提交市场。</span
+              ><button type="submit" class="primary" id="check-button">
+                检查并生成发布计划 <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </form>
+          <section id="review" hidden aria-labelledby="review-title">
+            <div class="review-heading">
+              <span class="step-number">02</span>
+              <h2 id="review-title">确认这次发布</h2>
+            </div>
+            <dl id="review-details"></dl>
+            <p class="review-note" id="review-note"></p>
+            <label class="confirm-line"
+              ><input
+                type="checkbox"
+                id="confirm-publish"
+              />我已核对插件、版本、目标市场，确认公开上架。</label
+            >
+            <div class="actions">
+              <button type="button" id="edit-button" class="secondary">返回修改</button
+              ><button type="button" id="publish-button" class="primary" disabled>确认发布</button>
+            </div>
+          </section>
+          <section id="progress" hidden aria-labelledby="progress-title">
+            <div class="review-heading">
+              <span class="step-number">03</span>
+              <h2 id="progress-title">正在发布</h2>
+            </div>
+            <ol id="timeline" aria-live="polite"></ol>
+            <p id="progress-message" role="status"></p>
+            <div class="actions">
+              <button type="button" class="primary" id="resume-button" hidden>继续这次发布</button
+              ><a id="market-link" class="button primary" target="_blank" rel="noreferrer" hidden
+                >在市场查看插件</a
+              ><a id="report-link" class="button secondary" hidden>下载操作凭证</a
+              ><button type="button" class="secondary" id="new-button" hidden>
+                发布另一个插件
+              </button>
+            </div>
+          </section>
+        </section>
+        <aside>
+          <section class="panel destination" aria-labelledby="destination-title">
+            <p class="eyebrow">PUBLISH TO</p>
+            <h2 id="destination-title">加载发布配置…</h2>
+            <p id="destination-url" class="mono"></p>
+            <dl>
+              <dt>发布者</dt>
+              <dd id="publisher-id">—</dd>
+              <dt>通道</dt>
+              <dd>稳定版 · stable</dd>
+              <dt>发布范围</dt>
+              <dd>新增插件，保留已有插件</dd>
+            </dl>
+            <p class="aside-note">本机受控签名器保管密钥，浏览器只接收公开发布信息。</p>
+          </section>
+          <section class="panel history" aria-labelledby="history-title">
+            <div class="history-heading">
+              <h2 id="history-title">最近的发布</h2>
+              <button class="text-button" type="button" id="refresh-history">刷新</button>
+            </div>
+            <div id="history-items"><p class="muted">正在读取本地记录…</p></div>
+          </section>
+          <p class="help">
+            签名包由 Publisher
+            签名工具生成。本发布台复用市场服务的归属、审核、签名和导入流程；已有插件的版本更新暂不在此入口处理。
+          </p>
+        </aside>
+      </div>
+    </main>
+    <footer>OpenPencil · 从准备到上架，保留完整发布凭证。</footer>
+  </body>
+</html>

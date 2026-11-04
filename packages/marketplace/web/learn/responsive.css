@@ -1,0 +1,319 @@
+@media (min-width: 1500px) {
+  #chapters {
+    max-height: 600px;
+  }
+}
+@media (max-width: 1100px) {
+  .container {
+    width: calc(100% - 48px);
+  }
+  .classroom {
+    grid-template-columns: minmax(0, 1fr) 275px;
+    gap: 20px;
+  }
+  .course-facts {
+    display: none;
+  }
+  .course-card {
+    padding: 20px;
+    gap: 15px;
+  }
+  .course-number {
+    padding-right: 17px;
+  }
+  .course-card strong {
+    font-size: 14px;
+  }
+  .practice-path {
+    gap: 25px;
+  }
+  .practice-path h2 {
+    font-size: 18px;
+  }
+  .practice-path p {
+    max-width: 290px;
+  }
+}
+@media (max-width: 800px) {
+  .example-sites {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+  .container {
+    width: calc(100% - 40px);
+  }
+  .header-inner {
+    height: 72px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 9px;
+  }
+  .brand-label {
+    font-size: 15px;
+  }
+  nav {
+    gap: 20px;
+    font-size: 12px;
+  }
+  nav .home-link {
+    display: none;
+  }
+  .intro {
+    padding: 34px 0 25px;
+  }
+  .eyebrow {
+    font-size: 9px;
+    margin-bottom: 13px;
+  }
+  h1 {
+    font-size: 29px;
+  }
+  .intro-copy {
+    font-size: 12px;
+  }
+  .course-picker {
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .course-card {
+    padding: 17px 15px;
+    gap: 13px;
+  }
+  .course-card strong {
+    font-size: 13px;
+  }
+  .course-number {
+    font-size: 25px;
+    padding-right: 13px;
+  }
+  .course-meta {
+    font-size: 9px;
+    line-height: 1.7;
+  }
+  .course-arrow {
+    display: none;
+  }
+  .course-tag {
+    font-size: 9px;
+  }
+  .classroom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .chapter-panel {
+    position: static;
+    grid-row: 2;
+  }
+  #chapters {
+    max-height: 360px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 7px;
+  }
+  #chapters button {
+    height: 100%;
+  }
+  .lesson-heading h2 {
+    font-size: 22px;
+  }
+  .practice-path {
+    margin-top: 42px;
+    flex-wrap: wrap;
+  }
+  .practice-path p {
+    max-width: 100%;
+  }
+  .practice-path > a {
+    margin-left: auto;
+  }
+}
+@media (max-width: 520px) {
+  .example-links {
+    grid-template-columns: 1fr;
+  }
+  .container {
+    width: calc(100% - 32px);
+  }
+  .header-inner {
+    height: 65px;
+  }
+  .brand {
+    font-size: 15px;
+    gap: 7px;
+    letter-spacing: -0.5px;
+  }
+  .brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .brand-divider {
+    margin: 0 3px;
+  }
+  .brand-label {
+    font-size: 13px;
+  }
+  nav {
+    gap: 16px;
+    font-size: 11px;
+  }
+  nav .nav-active {
+    display: none;
+  }
+  .intro {
+    padding-top: 30px;
+  }
+  h1 {
+    font-size: 29px;
+    line-height: 1.5;
+    letter-spacing: -1px;
+  }
+  h1 span {
+    display: block;
+  }
+  .intro-copy {
+    font-size: 12px;
+    max-width: 310px;
+    line-height: 1.9;
+  }
+  .course-picker {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .course-card {
+    padding: 16px;
+    gap: 17px;
+  }
+  .course-card strong {
+    font-size: 14px;
+  }
+  .course-number {
+    padding-right: 17px;
+    font-size: 27px;
+  }
+  .course-card-copy {
+    gap: 5px;
+  }
+  .course-meta {
+    font-size: 10px;
+  }
+  .course-arrow {
+    display: block;
+    font-size: 18px;
+  }
+  .video-shell {
+    border-radius: 8px;
+  }
+  .play-cover button {
+    padding: 12px 18px;
+    font-size: 12px;
+  }
+  .playback-tools {
+    font-size: 9px;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 9px 0;
+    min-height: 46px;
+  }
+  .playback-tools > span {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+  .playback-tools button {
+    font-size: 10px;
+    padding: 2px 0;
+  }
+  .playback-tools #restart-button {
+    margin-left: auto;
+  }
+  .lesson-heading {
+    margin-top: 24px;
+    gap: 8px;
+  }
+  .lesson-heading h2 {
+    font-size: 20px;
+  }
+  .lesson-heading .format-tag {
+    font-size: 8px;
+    padding: 5px;
+  }
+  .lesson-description {
+    font-size: 12px;
+  }
+  .learning-points {
+    gap: 7px;
+    margin-bottom: 22px;
+  }
+  .learning-points span {
+    font-size: 9px;
+    padding: 7px 9px;
+  }
+  .resources {
+    padding: 18px;
+  }
+  .resource-links {
+    gap: 8px;
+  }
+  .resource-links a {
+    font-size: 10px;
+    padding: 10px;
+  }
+  .resource-links a span {
+    margin-left: 5px;
+    font-size: 9px;
+  }
+  .chapter-heading {
+    padding: 20px;
+  }
+  .chapter-heading h2 {
+    font-size: 16px;
+  }
+  #chapters {
+    display: block;
+    max-height: 390px;
+  }
+  #chapters button {
+    padding: 12px 11px;
+    font-size: 12px;
+    grid-template-columns: 22px minmax(0, 1fr) 38px;
+  }
+  .chapter-time {
+    font-size: 10px;
+  }
+  .practice-path {
+    display: block;
+    padding: 28px 0;
+  }
+  .practice-path h2 {
+    font-size: 20px;
+  }
+  .practice-path p {
+    margin: 17px 0;
+  }
+  .practice-path > a {
+    display: inline-block;
+    font-size: 11px;
+  }
+  .site-footer {
+    font-size: 9px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .site-footer p {
+    margin-left: auto;
+  }
+  .site-footer > a:last-child {
+    width: 100%;
+    text-align: right;
+  }
+  .transcript summary > span {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

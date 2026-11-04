@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>邮箱账号 · OpenPencil Market</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="../assets/main.css" />
+    <link rel="stylesheet" href="../assets/account.css" />
+    <script type="module" src="../assets/account.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../"
+          ><img src="../assets/mark.svg" width="34" height="34" alt="" />OpenPencil / Market</a
+        >
+        <a href="../">返回插件市场 ↗</a>
+      </div>
+    </header>
+    <main class="account-layout">
+      <section class="account-intro" aria-labelledby="intro-title">
+        <p class="eyebrow">OPENPENCIL MARKET · 邮箱账号</p>
+        <h1 id="intro-title">为你的创作，<br />留一个位置。</h1>
+        <p>使用自己的邮箱注册、验证并登录插件市场。</p>
+        <p class="account-note">
+          浏览和安装公开插件无需登录。发布插件需按发布流程校验、签名并审核。
+        </p>
+        <a href="/portal-assets/learn/index.html">前往操作课堂 →</a>
+      </section>
+      <section class="account-card" aria-labelledby="account-title">
+        <nav class="account-tabs" aria-label="账号操作">
+          <a href="#login" data-mode="login">邮箱登录</a
+          ><a href="#register" data-mode="register">注册账号</a>
+        </nav>
+        <h2 id="account-title">邮箱登录</h2>
+        <p id="account-description">欢迎回来，使用邮箱和密码继续。</p>
+        <p id="account-status" role="status" aria-live="polite"></p>
+        <form id="account-form">
+          <label id="name-field" hidden
+            >姓名<input id="account-name" name="name" autocomplete="name" maxlength="80"
+          /></label>
+          <label id="email-field"
+            >邮箱<input
+              id="account-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              required
+          /></label>
+          <label id="password-field"
+            >密码<input
+              id="account-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              maxlength="128"
+              required
+            /><small id="password-help">密码区分大小写。</small></label
+          >
+          <label class="password-toggle" id="reveal-field"
+            ><input type="checkbox" id="show-password" />显示密码</label
+          >
+          <button class="button button-dark" id="account-submit" type="submit">登录</button>
+        </form>
+        <div class="account-links" id="account-links">
+          <a href="#forgot" data-mode="forgot">忘记密码</a
+          ><a href="#resend" data-mode="resend">重发验证邮件</a>
+        </div>
+        <div id="account-profile" hidden>
+          <p id="profile-name"></p>
+          <p id="profile-email"></p>
+          <p class="account-note">
+            邮箱已验证。此账号不会自动获得发布者或管理员权限，插件发布继续使用签名校验流程。
+          </p>
+          <a class="button button-dark" href="../">继续浏览插件</a>
+          <a class="button" href="../admin/" id="account-admin-link" hidden>管理后台</a>
+          <button class="button" id="account-logout" type="button">退出登录</button>
+        </div>
+        <p class="account-note">这是 OpenPencil 插件市场独立账号。</p>
+      </section>
+    </main>
+  </body>
+</html>

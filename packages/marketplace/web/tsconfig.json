@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["*.ts"]
+  "include": ["*.ts", "learn/*.ts", "account/*.ts", "admin/*.ts"]
 }

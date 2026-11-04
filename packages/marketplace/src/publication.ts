@@ -36,6 +36,7 @@ import {
 } from '@open-pencil/scene-graph/signed-manifest'
 
 import type { MarketplaceArtifact, MarketplaceArtifactStore } from './artifacts'
+import { suspendedMarketplaceReleaseKeys } from './moderation'
 import type {
   MarketplacePublicationCatalogProjectionV1,
   MarketplacePublicationProjectionV1
@@ -48,6 +49,7 @@ import {
   parseMarketplaceTimestamp,
   type MarketplacePublicationCatalogV1,
   type MarketplacePublisherKeyV1,
+  marketplaceReleaseCoordinateKey,
   type MarketplaceReleaseChannel,
   type MarketplaceReleaseV1,
   type MarketplaceStateV1,
@@ -224,10 +226,12 @@ async function verifyRelease(
   release: MarketplaceReleaseV1,
   artifacts: MarketplaceArtifactStore,
   publicBaseURL: string,
-  now: number
+  now: number,
+  suspended: ReadonlySet<string>
 ): Promise<VerifiedRelease | null> {
   if (
     release.yankedAt ||
+    suspended.has(marketplaceReleaseCoordinateKey(release.coordinate)) ||
     !hasActiveOwnership(state, release.coordinate.pluginId, release.publisherId)
   ) {
     return null
@@ -301,8 +305,11 @@ async function verifiedReleases(
   publicBaseURL: string,
   now: number
 ): Promise<readonly VerifiedRelease[]> {
+  const suspended = suspendedMarketplaceReleaseKeys(state)
   const releases = await Promise.all(
-    state.releases.map((release) => verifyRelease(state, release, artifacts, publicBaseURL, now))
+    state.releases.map((release) =>
+      verifyRelease(state, release, artifacts, publicBaseURL, now, suspended)
+    )
   )
   return releases.filter((release): release is VerifiedRelease => release !== null)
 }

@@ -53,6 +53,7 @@ import {
   parseMarketplaceImpactPreview,
   type MarketplaceImpactRequest
 } from './impact'
+import { suspendedMarketplaceReleaseKeys } from './moderation'
 import {
   assertMarketplaceOperatorAuthorization,
   assertMarketplaceOperatorImpactPreviewAuthorization,
@@ -1107,6 +1108,25 @@ export function createMarketplaceHttpApp(options: CreateMarketplaceHttpAppOption
 
   app.get('/v1/plugins', async (context) => {
     context.header('cache-control', 'no-store')
+    const view = context.req.query('view')
+    if (view !== undefined) {
+      if (view !== 'availability') throw new TypeError('Unknown public plugin view')
+      const state = await options.service.snapshot()
+      const suspended = suspendedMarketplaceReleaseKeys(state)
+      return context.json({
+        schemaVersion: 1,
+        unavailable: state.releases
+          .filter(
+            (release) =>
+              release.yankedAt !== null ||
+              suspended.has(
+                `${release.coordinate.pluginId}@${release.coordinate.version}#${release.coordinate.channel}`
+              )
+          )
+          .map((release) => release.coordinate)
+      })
+    }
+
     const limitValue = context.req.query('limit')
     const limit = limitValue === undefined ? undefined : Number(limitValue)
     if (limit !== undefined && (!Number.isSafeInteger(limit) || limit <= 0 || limit > 100)) {

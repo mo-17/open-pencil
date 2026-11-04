@@ -1,0 +1,26 @@
+[Unit]
+Description=OpenPencil Market independent email accounts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+WorkingDirectory=/home/deploy/openpencil-marketplace/accounts
+Environment=NODE_ENV=production
+EnvironmentFile=/home/deploy/openpencil-marketplace/accounts/accounts.env
+ExecStart=/home/deploy/openpencil-marketplace/current/bun /home/deploy/openpencil-marketplace/accounts/current/accounts.js serve /home/deploy/openpencil-marketplace/accounts/config.json
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/deploy/openpencil-marketplace/accounts/data
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

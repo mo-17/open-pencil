@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>管理后台 · OpenPencil Market</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="../assets/main.css" />
+    <link rel="stylesheet" href="../assets/admin.css" />
+    <script type="module" src="../assets/admin.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../"
+          ><img src="../assets/mark.svg" width="34" height="34" alt="" />OpenPencil / Market</a
+        >
+        <a href="../account/">我的账号 ↗</a>
+      </div>
+    </header>
+    <main class="admin-layout">
+      <aside>
+        <p class="eyebrow">管理后台</p>
+        <h1>管理后台</h1>
+        <p>管理用户、查看操作日志和验证记录，配置邮件服务。</p>
+        <nav id="admin-navigation" class="admin-navigation" aria-label="后台导航" hidden>
+          <a href="#smtp" data-admin-view="smtp">邮件设置</a>
+          <a href="#users" data-admin-view="users">用户列表</a>
+          <a href="#verifications" data-admin-view="verifications">验证码记录</a>
+          <a href="#user-logs" data-admin-view="user-logs">用户操作日志</a>
+          <a href="#plugins" data-admin-view="plugins">已发布插件</a>
+        </nav>
+        <a href="../">← 返回插件市场</a>
+      </aside>
+      <section class="admin-card" aria-labelledby="settings-title">
+        <p class="eyebrow" id="admin-eyebrow">EMAIL DELIVERY</p>
+        <h2 id="settings-title">SMTP 设置</h2>
+        <p id="admin-identity">正在检查管理员权限…</p>
+        <p id="admin-status" role="status" aria-live="polite"></p>
+        <div id="admin-access" hidden>
+          <p>需要使用插件市场管理员账号登录。首次管理员请在服务器本地初始化。</p>
+          <a class="button button-dark" href="../account/">前往登录</a>
+        </div>
+        <div id="smtp-section" data-admin-section>
+          <form id="smtp-form" hidden>
+            <div class="admin-fields">
+              <label
+                >SMTP 服务器<input
+                  name="host"
+                  id="smtp-host"
+                  placeholder="smtp.example.com"
+                  autocomplete="off"
+                  maxlength="253"
+                  required
+              /></label>
+              <label
+                >端口与加密方式<select name="port" id="smtp-port">
+                  <option value="465">465 · TLS</option>
+                  <option value="587">587 · STARTTLS</option>
+                </select></label
+              >
+              <label
+                >SMTP 登录账号<input
+                  name="user"
+                  id="smtp-user"
+                  autocomplete="off"
+                  maxlength="254"
+                  required
+              /></label>
+              <label
+                >发信邮箱<input
+                  name="from"
+                  id="smtp-from"
+                  type="email"
+                  autocomplete="off"
+                  maxlength="254"
+                  required
+              /></label>
+            </div>
+            <label
+              >SMTP 授权密码<input
+                id="smtp-password"
+                name="smtp-password"
+                type="password"
+                autocomplete="new-password"
+                maxlength="2048"
+              /><small id="smtp-password-help"
+                >首次配置需要填写邮箱服务商提供的授权密码。</small
+              ></label
+            >
+            <label class="admin-toggle"
+              ><input type="checkbox" id="smtp-enabled" checked />启用注册验证与密码找回邮件</label
+            >
+            <div class="admin-confirm">
+              <label
+                >当前管理员密码<input
+                  id="admin-password"
+                  name="admin-password"
+                  type="password"
+                  autocomplete="current-password"
+                  maxlength="128"
+                  required /></label
+              ><small>每次测试或保存时重新确认管理员身份。</small>
+            </div>
+            <div class="admin-actions">
+              <button class="button button-outline" type="button" data-smtp-action="check">
+                测试连接</button
+              ><button class="button button-outline" type="button" data-smtp-action="test">
+                发送测试邮件</button
+              ><button class="button button-dark" type="submit">保存设置</button>
+            </div>
+            <p class="admin-hint">
+              测试邮件只发给当前管理员的已验证邮箱。SMTP 授权密码仅用于服务器发信，不会从后台回显。
+            </p>
+          </form>
+          <section id="mail-state" class="mail-state" aria-label="邮件投递状态" hidden>
+            <h3>投递状态</h3>
+            <p id="mail-state-text"></p>
+            <button class="button" id="admin-refresh" type="button">刷新状态</button>
+          </section>
+        </div>
+        <section id="users-section" data-admin-section hidden aria-label="用户列表">
+          <p class="admin-hint">
+            管理用户状态和登录权限。删除进入可恢复的回收站；管理员账号受保护。
+          </p>
+          <form id="users-filter" class="directory-filter" role="search" aria-label="搜索用户">
+            <label
+              >姓名或邮箱<input
+                name="search"
+                type="search"
+                maxlength="100"
+                placeholder="输入姓名或邮箱"
+            /></label>
+            <label
+              >邮箱验证<select name="verified">
+                <option value="all">全部状态</option>
+                <option value="verified">已验证</option>
+                <option value="unverified">待验证</option>
+              </select></label
+            >
+            <label
+              >角色<select name="role">
+                <option value="all">全部角色</option>
+                <option value="administrator">管理员</option>
+                <option value="user">普通用户</option>
+              </select></label
+            >
+            <label
+              >账号状态<select name="status">
+                <option value="current">全部未删除用户</option>
+                <option value="active">已启用</option>
+                <option value="disabled">已禁用</option>
+                <option value="deleted">已删除／回收站</option>
+                <option value="all">全部（含已删除）</option>
+              </select></label
+            >
+            <button class="button button-dark" type="submit">搜索用户</button>
+          </form>
+          <p id="users-summary" class="directory-summary" role="status"></p>
+          <div class="directory-table" tabindex="0" role="region" aria-label="用户列表表格">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">用户</th>
+                  <th scope="col">邮箱</th>
+                  <th scope="col">邮箱验证</th>
+                  <th scope="col">角色</th>
+                  <th scope="col">账号状态</th>
+                  <th scope="col">注册时间</th>
+                  <th scope="col">有效会话</th>
+                  <th scope="col" class="user-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody id="users-rows"></tbody>
+            </table>
+          </div>
+          <div class="directory-pager">
+            <button class="button" id="users-previous" type="button">上一页</button
+            ><span id="users-page"></span
+            ><button class="button" id="users-next" type="button">下一页</button>
+          </div>
+        </section>
+        <section id="plugins-section" data-admin-section hidden aria-label="已发布插件">
+          <p class="admin-hint">管理已发布的具体插件版本。上下架保留原始签名、版本和历史记录。</p>
+          <form
+            id="plugins-filter"
+            class="directory-filter"
+            role="search"
+            aria-label="筛选已发布插件"
+          >
+            <label
+              >插件或发布者<input
+                name="search"
+                type="search"
+                maxlength="100"
+                placeholder="名称、插件 ID 或发布者 ID"
+            /></label>
+            <label
+              >上架状态<select name="status">
+                <option value="all">全部版本</option>
+                <option value="listed">已上架</option>
+                <option value="suspended">已下架</option>
+                <option value="withdrawn">已永久撤回</option>
+              </select></label
+            >
+            <div class="admin-actions">
+              <button class="button button-dark" type="submit">查询插件</button
+              ><button id="plugins-reset" class="button button-outline" type="button">
+                重置插件筛选
+              </button>
+            </div>
+          </form>
+          <p id="plugins-summary" class="directory-summary" role="status"></p>
+          <div class="directory-table" tabindex="0" role="region" aria-label="已发布插件表格">
+            <table>
+              <thead>
+                <tr>
+                  <th>插件</th>
+                  <th>版本与渠道</th>
+                  <th>发布者</th>
+                  <th>上架状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="plugins-rows"></tbody>
+            </table>
+          </div>
+          <div class="directory-pager">
+            <button id="plugins-previous" class="button" type="button">上一页</button
+            ><span id="plugins-page"></span
+            ><button id="plugins-next" class="button" type="button">下一页</button>
+          </div>
+          <h3>插件管理记录</h3>
+          <p class="admin-hint">
+            最近 50 条成功的上下架与展示编辑记录；可使用上方搜索按插件 ID
+            筛选。取消及失败操作不生成记录。窄屏可横向滚动查看全部列。
+          </p>
+          <p id="plugin-logs-summary" role="status"></p>
+          <div
+            class="directory-table plugin-log-table"
+            tabindex="0"
+            role="region"
+            aria-label="插件管理记录表格"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>插件版本</th>
+                  <th>操作</th>
+                  <th>管理员</th>
+                  <th>原因</th>
+                  <th>时间</th>
+                </tr>
+              </thead>
+              <tbody id="plugin-logs-rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="user-logs-section" data-admin-section hidden aria-label="用户操作日志">
+          <p class="admin-hint">
+            记录成功提交的禁用、启用、删除和恢复操作。取消或校验失败不会生成日志；用户移入回收站后仍可查看其日志。
+          </p>
+          <form
+            id="user-logs-filter"
+            class="directory-filter"
+            role="search"
+            aria-label="筛选用户操作日志"
+          >
+            <label
+              >目标用户<input
+                name="search"
+                type="search"
+                maxlength="100"
+                placeholder="姓名、邮箱或用户 ID"
+            /></label>
+            <label
+              >操作类型<select name="action">
+                <option value="all">全部操作</option>
+                <option value="disable">禁用用户</option>
+                <option value="enable">启用用户</option>
+                <option value="delete">删除用户（移入回收站）</option>
+                <option value="restore">恢复为禁用状态</option>
+              </select></label
+            >
+            <label
+              >开始时间<input
+                name="from"
+                type="datetime-local"
+                step="1"
+                min="1970-01-01T00:00:00"
+                max="9999-12-31T23:59:59"
+            /></label>
+            <label
+              >结束时间<input
+                name="to"
+                type="datetime-local"
+                step="1"
+                min="1970-01-01T00:00:00"
+                max="9999-12-31T23:59:59"
+            /></label>
+            <label
+              >操作管理员<input
+                name="actor"
+                type="search"
+                maxlength="100"
+                placeholder="管理员姓名、邮箱或 ID"
+            /></label>
+            <div class="admin-actions">
+              <button class="button button-dark" type="submit">查询日志</button>
+              <button class="button button-outline" type="button" id="user-logs-reset">
+                重置筛选
+              </button>
+            </div>
+          </form>
+          <p id="user-logs-error" class="directory-filter-error" role="alert"></p>
+          <p class="admin-hint">
+            时间按当前设备时区填写，结束时间包含所选整秒。列表按操作时间从新到旧排列，姓名和邮箱显示当前资料。
+          </p>
+          <p id="user-logs-summary" class="directory-summary" role="status"></p>
+          <div class="directory-table" tabindex="0" role="region" aria-label="用户操作日志表格">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">目标用户</th>
+                  <th scope="col">操作类型</th>
+                  <th scope="col">操作时间</th>
+                  <th scope="col">操作管理员</th>
+                </tr>
+              </thead>
+              <tbody id="user-logs-rows"></tbody>
+            </table>
+          </div>
+          <div class="directory-pager">
+            <button class="button" id="user-logs-previous" type="button">上一页</button>
+            <span id="user-logs-page"></span>
+            <button class="button" id="user-logs-next" type="button">下一页</button>
+          </div>
+        </section>
+        <section id="verifications-section" data-admin-section hidden aria-label="验证码记录">
+          <p class="admin-hint">
+            当前使用邮件验证链接。记录保留 30
+            天，不显示验证码或可用链接；历史从本功能启用后开始保留，旧版待发送邮件会标为时间未知。
+          </p>
+          <form
+            id="verifications-filter"
+            class="directory-filter"
+            role="search"
+            aria-label="搜索验证码记录"
+          >
+            <label
+              >收件邮箱<input
+                name="search"
+                type="search"
+                maxlength="100"
+                placeholder="输入收件邮箱"
+            /></label>
+            <label
+              >用途<select name="purpose">
+                <option value="all">全部用途</option>
+                <option value="verify">邮箱验证</option>
+                <option value="reset">密码找回</option>
+              </select></label
+            >
+            <label
+              >邮件状态<select name="delivery">
+                <option value="all">全部状态</option>
+                <option value="queued">等待发送或重试</option>
+                <option value="accepted">已交给邮件服务器</option>
+                <option value="failed">重试耗尽</option>
+                <option value="expired">发送前已过期</option>
+                <option value="cancelled">已取消</option>
+              </select></label
+            >
+            <label
+              >使用状态<select name="usage">
+                <option value="all">全部状态</option>
+                <option value="active">待使用</option>
+                <option value="used">使用成功</option>
+                <option value="invalidated">已失效</option>
+                <option value="expired">已过期</option>
+              </select></label
+            >
+            <button class="button button-dark" type="submit">搜索记录</button>
+          </form>
+          <p id="verifications-summary" class="directory-summary" role="status"></p>
+          <div class="directory-table" tabindex="0" role="region" aria-label="验证码记录表格">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">收件邮箱</th>
+                  <th scope="col">用途</th>
+                  <th scope="col">邮件状态</th>
+                  <th scope="col">使用状态</th>
+                  <th scope="col">发送尝试</th>
+                  <th scope="col">申请时间</th>
+                  <th scope="col">过期时间</th>
+                  <th scope="col">邮件服务器接收时间</th>
+                  <th scope="col">使用成功时间</th>
+                </tr>
+              </thead>
+              <tbody id="verifications-rows"></tbody>
+            </table>
+          </div>
+          <div class="directory-pager">
+            <button class="button" id="verifications-previous" type="button">上一页</button
+            ><span id="verifications-page"></span
+            ><button class="button" id="verifications-next" type="button">下一页</button>
+          </div>
+        </section>
+      </section>
+    </main>
+    <dialog id="user-dialog" class="admin-card user-dialog" aria-labelledby="user-dialog-title">
+      <h2 id="user-dialog-title">管理用户</h2>
+      <p id="user-action-target" class="user-action-target"></p>
+      <form id="user-action-form">
+        <label>操作<select id="user-action" name="action"></select></label>
+        <p id="user-action-impact" class="admin-confirm"></p>
+        <section id="user-reauthentication" aria-label="验证管理员身份">
+          <label
+            >当前管理员密码<input
+              id="user-admin-password"
+              type="password"
+              autocomplete="current-password"
+              maxlength="128"
+              required
+          /></label>
+          <p class="admin-hint">
+            验证只对当前登录会话有效，5 分钟后需重新验证。密码不会保存在页面中。
+          </p>
+          <button id="user-reauthenticate" class="button button-outline" type="button">
+            验证身份
+          </button>
+        </section>
+        <p id="user-reauthenticated" class="admin-hint" hidden>管理员身份已验证，5 分钟内有效。</p>
+        <label id="user-email-confirmation" hidden
+          >输入目标用户的完整邮箱确认删除<input
+            id="user-confirm-email"
+            type="email"
+            autocomplete="off"
+            maxlength="254"
+        /></label>
+        <label class="admin-toggle"
+          ><input id="user-confirmed" type="checkbox" required />我已核对目标用户与操作影响</label
+        >
+        <p id="user-action-message" role="status" aria-live="polite"></p>
+        <div class="admin-actions">
+          <button id="user-action-cancel" class="button button-outline" type="button" autofocus>
+            取消
+          </button>
+          <button id="user-action-submit" class="button button-dark" type="submit">确认操作</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="plugin-dialog" class="admin-card user-dialog" aria-labelledby="plugin-dialog-title">
+      <h2 id="plugin-dialog-title" tabindex="-1" autofocus>插件详情与管理</h2>
+      <p id="plugin-target"></p>
+      <p id="plugin-details" class="plugin-details"></p>
+      <form id="plugin-action-form">
+        <div id="plugin-mutation-fields">
+          <label
+            >管理操作<select id="plugin-operation">
+              <option value="availability">下架／恢复上架</option>
+              <option value="display">编辑名称、简介和分类</option>
+            </select></label
+          >
+          <div id="plugin-display-fields" hidden>
+            <label>插件名称<input id="plugin-display-name" maxlength="80" /></label>
+            <label
+              >插件简介<textarea id="plugin-display-summary" rows="3" maxlength="300"></textarea>
+            </label>
+            <fieldset>
+              <legend>分类（最多 16 项）</legend>
+              <div id="plugin-display-categories" class="plugin-category-options"></div>
+            </fieldset>
+            <p class="admin-hint">
+              展示资料适用于此插件的所有版本，保存后在网站直接生效。安装继续验证插件包签名。
+            </p>
+          </div>
+          <p id="plugin-impact" class="admin-confirm"></p>
+          <section id="plugin-reauthentication">
+            <label
+              >当前管理员密码<input
+                id="plugin-password"
+                type="password"
+                maxlength="128"
+                autocomplete="current-password"
+                required
+            /></label>
+            <p class="admin-hint">验证仅对当前会话生效，5 分钟内有效。</p>
+            <button id="plugin-verify" type="button" class="button button-outline">
+              验证插件管理身份
+            </button>
+          </section>
+          <label
+            >操作原因<textarea
+              id="plugin-reason"
+              minlength="3"
+              maxlength="1000"
+              rows="3"
+              required
+            ></textarea>
+          </label>
+          <label
+            >输入插件完整版本标识确认<input
+              id="plugin-confirmation"
+              autocomplete="off"
+              maxlength="260"
+              required
+          /></label>
+          <label class="admin-toggle"
+            ><input
+              id="plugin-confirmed"
+              type="checkbox"
+              required
+            />我已核对插件、版本、渠道与操作影响</label
+          >
+          <button id="plugin-action-submit" class="button button-dark" type="submit">
+            确认操作
+          </button>
+        </div>
+        <p id="plugin-message" role="status" aria-live="polite"></p>
+        <button id="plugin-cancel" type="button" class="button button-outline">关闭</button>
+      </form>
+    </dialog>
+  </body>
+</html>
