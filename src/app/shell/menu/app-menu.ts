@@ -25,6 +25,7 @@ import type {
 } from '@open-pencil/vue/primitives/CommandPalette'
 
 import { openTour } from '@/app/demo/document'
+import { browserExportDownload } from '@/app/document/io/export-delivery'
 import { useEditorStore } from '@/app/editor/active-store'
 import { openVariablesDialog } from '@/app/editor/tokens/dialog'
 import { openSettingsDialog } from '@/app/settings/dialog'
@@ -231,6 +232,8 @@ export function useAppMenu() {
 
   function checked(item: AppMenuActionItem): boolean | undefined {
     switch (item.id) {
+      case 'browser-export-download':
+        return browserExportDownload.value
       case 'autosave':
         return store.state.autosaveEnabled
       case 'profiler':
@@ -264,6 +267,10 @@ export function useAppMenu() {
 
   function onCheckedChange(item: AppMenuActionItem): ((checked: boolean) => void) | undefined {
     switch (item.id) {
+      case 'browser-export-download':
+        return (value: boolean) => {
+          browserExportDownload.value = value
+        }
       case 'autosave':
         return (value: boolean) => {
           store.state.autosaveEnabled = value
@@ -314,6 +321,10 @@ export function useAppMenu() {
   }
 
   function menuLabel(entry: AppMenuActionItem): string {
+    if (entry.id === 'download-fig-copy')
+      return locale.value === 'zh-CN' ? '下载 .fig 副本' : 'Download .fig Copy'
+    if (entry.id === 'browser-export-download')
+      return locale.value === 'zh-CN' ? '插件导出直接下载' : 'Download Plugin Exports Directly'
     const key = translatedMenuItemLabels[entry.id]
     return key ? menu.value[key] : entry.label
   }

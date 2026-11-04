@@ -25,6 +25,7 @@ import {
 } from '@/app/document/export/preflight/inspect'
 import { exportPreflightReport } from '@/app/document/export/preflight/state'
 import { downloadBlob } from '@/app/document/io/browser'
+import { browserExportDownload } from '@/app/document/io/export-delivery'
 import type { EditorStore } from '@/app/editor/active-store'
 import { isTauri } from '@/app/tauri/env'
 import { tauriFetch } from '@/app/tauri/http'
@@ -441,7 +442,7 @@ export async function choosePluginFileExportDestination(
       : null
   }
 
-  if (IS_BROWSER && window.showSaveFilePicker) {
+  if (IS_BROWSER && window.showSaveFilePicker && !browserExportDownload.value) {
     try {
       const handle = await window.showSaveFilePicker({
         suggestedName: fileName,

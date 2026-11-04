@@ -105,6 +105,14 @@ export const APP_MENU_SCHEMA = [
       { type: 'separator' },
       { id: 'save', label: 'Save', shortcut: 'MOD+S' },
       { id: 'save-as', label: 'Save As…', shortcut: 'MOD+SHIFT+S' },
+      { id: 'download-fig-copy', label: 'Download .fig Copy', target: 'browser', handler: 'shell' },
+      {
+        id: 'browser-export-download',
+        label: 'Download Plugin Exports Directly',
+        target: 'browser',
+        handler: 'shell',
+        checkbox: true
+      },
       {
         id: 'save-copy-google-drive',
         label: 'Save Copy to Google Drive',

@@ -1,6 +1,8 @@
 import { useI18n } from '@open-pencil/vue'
 
 import { openVersionDialog, openVersionHistory } from '@/app/cloud/integration'
+import { downloadBlob } from '@/app/document/io/browser'
+import { browserExportDownload } from '@/app/document/io/export-delivery'
 import { getActiveEditorStore, type EditorStore } from '@/app/editor/active-store'
 import {
   activeStorageProviderID,
@@ -48,6 +50,16 @@ export function createSaveMenuActions(store: EditorStore) {
   }
 
   return {
+    'browser-export-download': () => {
+      browserExportDownload.value = !browserExportDownload.value
+    },
+    'download-fig-copy': async () => {
+      const source = getActiveEditorStore()
+      const name = source.state.documentName || 'Untitled'
+      const filename = name.endsWith('.fig') ? name : `${name}.fig`
+      const built = await source.buildFigFileSnapshot()
+      downloadBlob(new Uint8Array(built.data), filename, 'application/octet-stream')
+    },
     'save-copy-google-drive': () =>
       void saveCopyToStorage(GOOGLE_DRIVE_STORAGE_PROVIDER_ID, 'Google Drive'),
     'save-copy-onedrive': () => void saveCopyToStorage(ONEDRIVE_STORAGE_PROVIDER_ID, 'OneDrive'),

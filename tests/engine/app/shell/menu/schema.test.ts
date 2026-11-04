@@ -80,6 +80,8 @@ describe('APP_MENU_SCHEMA', () => {
       'browse-files',
       'open-storage-workspace',
       'open-tour',
+      'download-fig-copy',
+      'browser-export-download',
       'settings',
       'view-design-issues',
       'theme-light',
@@ -89,6 +91,21 @@ describe('APP_MENU_SCHEMA', () => {
       'snap-objects',
       'snap-pixel-grid'
     ])
+  })
+
+  test('keeps direct file delivery choices browser-only and source-download opt-in', () => {
+    const items = actionItems(APP_MENU_SCHEMA.flatMap<AppMenuEntry>((group) => group.items))
+    expect(items).toContainEqual(
+      expect.objectContaining({ id: 'download-fig-copy', target: 'browser', handler: 'shell' })
+    )
+    expect(items).toContainEqual(
+      expect.objectContaining({
+        id: 'browser-export-download',
+        target: 'browser',
+        handler: 'shell',
+        checkbox: true
+      })
+    )
   })
 
   test('browses and saves to places from one File menu item each', () => {
