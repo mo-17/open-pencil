@@ -13,16 +13,15 @@ test.beforeEach(async () => {
   }
 })
 
-test('property sections are always expanded (no collapse on title click)', async () => {
+test('nested property titles leave their controls expanded', async () => {
   await editor.canvas.clearCanvas()
   await editor.canvas.drawRect(200, 200, 80, 80)
 
-  const section = propertySection(editor.page, 'Appearance')
-  const blendMode = section.getByRole('combobox', { name: 'Blend mode' })
-  await expect(blendMode).toBeVisible()
-  // Section titles are static (Figma-like): clicking must not collapse.
-  await section.getByText('Appearance', { exact: true }).first().click()
-  await expect(blendMode).toBeVisible()
+  const section = propertySection(editor.page, 'Fill')
+  const color = section.getByRole('textbox', { name: 'Fill', exact: true })
+  await expect(color).toBeVisible()
+  await section.getByRole('heading', { name: 'Fill', exact: true }).click()
+  await expect(color).toBeVisible()
 })
 
 test('appearance fields share control height and show variable actions', async () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 
 import { getNodeEditCapability } from '@open-pencil/core'
 import { moduleValueFields } from '@open-pencil/core/plugins'
@@ -16,6 +16,7 @@ import { openVariablesDialog } from '@/app/editor/tokens/dialog'
 import { openLibraryReview, useLibraryService } from '@/app/libraries'
 import { editableNodeEvents } from '@/app/lowcode/events/selection'
 import { useFormOverviewReveal } from '@/app/lowcode/form-overview/use-reveal'
+import { inspectorSectionMatches } from '@/app/properties/inspector/search'
 import {
   type DesignPanelContext,
   type DesignPanelStudioMoveDirection,
@@ -48,7 +49,6 @@ import FillSection from './properties/FillSection.vue'
 import FramePresetSelect from './properties/frame-presets/FramePresetSelect.vue'
 import FramePresetsSection from './properties/frame-presets/FramePresetsSection.vue'
 import IconSection from './properties/IconSection.vue'
-import InspectorFilter from './properties/InspectorFilter.vue'
 import InspectorSection from './properties/InspectorSection.vue'
 import InspectorWorkspaceBar from './properties/InspectorWorkspaceBar.vue'
 import LayerTypeMenu from './properties/LayerTypeMenu.vue'
@@ -80,6 +80,7 @@ import WorkflowsPanel from './properties/Lowcode/WorkflowsPanel.vue'
 import MaskSection from './properties/MaskSection.vue'
 import MotionSection from './properties/MotionSectionRoot.vue'
 import PageSection from './properties/PageSection.vue'
+import InspectorToolbar from './properties/panel/InspectorToolbar.vue'
 import RetainedPanel from './properties/panel/RetainedPanel.vue'
 import PositionSection from './properties/PositionSection.vue'
 import SelectionColorsSection from './properties/selection/SelectionColorsSection.vue'
@@ -100,6 +101,7 @@ interface InspectorWorkspaceBarHandle {
 }
 
 const inspectorFilter = ref('')
+const toolbarHeights = reactive({ single: 0, multi: 0, empty: 0 })
 const store = useEditorStore()
 const libraryService = useLibraryService()
 const activeTool = computed(() => store.state.activeTool)
@@ -161,7 +163,9 @@ const hasStatePanel = computed(() => {
   const type = node.value?.type
   return type === 'TEXT' || type === 'BUTTON' || type === 'FORM'
 })
-const hasEvents = computed(() => editableNodeEvents(node.value?.type).length > 0)
+const hasEvents = computed(
+  () => editableNodeEvents(node.value?.type, node.value?.interactiveProps?.module).length > 0
+)
 const INTERACTION_STATE_NODE_TYPES: ReadonlySet<string> = new Set([
   'BUTTON',
   'INPUT',
@@ -254,6 +258,15 @@ const workspaceSections = computed(() =>
   }))
 )
 
+const navigationSections = computed(() =>
+  workspaceSections.value.filter(
+    (section) =>
+      ['position', 'layout', 'appearance', 'motion', 'export', 'page', 'assets-variables'].includes(
+        section.id
+      ) && workspaceAllowsSection(section.id)
+  )
+)
+
 function setWorkspace(workspace: DesignPanelWorkspace): void {
   designPanelWorkspace.value = workspace
 }
@@ -302,8 +315,7 @@ function inspectorSectionState(id: string) {
   return {
     storageScope: sectionStorageScope(),
     defaultOpen: sectionDefaultOpen(id),
-    forceOpen:
-      isFormRevealedSection(id) || (designPanelWorkspace.value !== 'classic' && hasFilter.value),
+    forceOpen: isFormRevealedSection(id) || hasFilter.value,
     hideable,
     hideLabel: dialogs.value.designPanelWorkspaceHideSection({ section: sectionLabel(id) }),
     onHide: () => hideStudioSection(id)
@@ -335,151 +347,11 @@ function resetStudioSections(): void {
   resetDesignPanelStudioLayout(panelContext.value)
 }
 
-const SECTION_KEYWORDS: Record<string, string[]> = {
-  'lowcode-control': [
-    'radio',
-    'select',
-    '下拉',
-    'options',
-    'default',
-    'value',
-    'binding',
-    '单选',
-    '选项',
-    '默认',
-    '值',
-    '绑定'
-  ],
-  position: [
-    'position',
-    'x',
-    'y',
-    'width',
-    'height',
-    'rotate',
-    'rotation',
-    'flip',
-    'align',
-    'size',
-    'constraints'
-  ],
-  layout: [
-    'layout',
-    'auto layout',
-    'grid',
-    'layout grid',
-    'guide',
-    'padding',
-    'gap',
-    'wrap',
-    'clip',
-    'spacing',
-    'frame preset'
-  ],
-  component: ['component', 'instance', 'props', 'property', 'variant', 'detach'],
-  appearance: [
-    'appearance',
-    'fill',
-    'stroke',
-    'effect',
-    'shadow',
-    'blur',
-    'opacity',
-    'radius',
-    'mask',
-    'typography',
-    'font',
-    'text',
-    'color'
-  ],
-  'interaction-states': [
-    'interaction',
-    'state',
-    'hover',
-    'focus',
-    'active',
-    'pressed',
-    'disabled',
-    '悬停',
-    '聚焦',
-    '按下',
-    '禁用'
-  ],
-  module: [
-    'module',
-    'plugin',
-    'map',
-    'provider',
-    'marker',
-    'latitude',
-    'longitude',
-    'zoom',
-    '模块',
-    '插件',
-    '地图',
-    '标记',
-    '经度',
-    '纬度',
-    '缩放',
-    'モジュール',
-    'プラグイン',
-    '地図'
-  ],
-  motion: ['motion', 'animation', 'transition', 'keyframe', 'preset', '动效', '动画'],
-  'lowcode-bindings': [
-    'lowcode',
-    'binding',
-    'state',
-    'document state',
-    'page state',
-    'text',
-    'value',
-    'controlled',
-    'data'
-  ],
-  'lowcode-events': ['lowcode', 'event', 'events', 'workflow', 'action', 'click', 'submit'],
-  'lowcode-validation': ['lowcode', 'validation', 'required', 'rules', 'async', 'form'],
-  'lowcode-advanced': [
-    'lowcode',
-    'advanced',
-    'responsive',
-    'condition',
-    'list',
-    'render',
-    'props',
-    'button',
-    'input',
-    'options'
-  ],
-  export: ['export', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'pdf', 'scale'],
-  page: ['page', 'canvas', 'background'],
-  'lowcode-document-state': ['lowcode', 'document', 'page', 'state', 'data'],
-  'lowcode-document-services': [
-    'lowcode',
-    'document',
-    'supabase',
-    'database',
-    'backend',
-    'analytics',
-    'billing',
-    'custom code',
-    'workflow',
-    'events',
-    'actions'
-  ],
-  'lowcode-document-content': ['lowcode', 'document', 'translation', 'i18n', 'locale'],
-  'assets-variables': ['assets', 'libraries', 'library', 'variables', 'tokens']
-}
-
 const filterNeedle = computed(() => inspectorFilter.value.trim().toLowerCase())
 const hasFilter = computed(() => filterNeedle.value.length > 0)
 
 function sectionMatches(id: string, label: string) {
-  const needle = filterNeedle.value
-  if (!needle) return true
-  return [id, label, ...(SECTION_KEYWORDS[id] ?? [])].some((value) =>
-    value.toLowerCase().includes(needle)
-  )
+  return inspectorSectionMatches(id, label, filterNeedle.value)
 }
 
 function sectionHighlighted(id: string, label: string) {
@@ -610,6 +482,8 @@ const strokesAndEffects = useSceneComputed(() =>
   <div
     v-else-if="multiCount > 1"
     data-test-id="design-panel-multi"
+    :style="{ scrollPaddingTop: `${toolbarHeights.multi}px` }"
+    data-slot="inspector-scroll"
     class="scrollbar-thin flex-1 overflow-x-hidden overflow-y-auto pb-4"
   >
     <PanelHeader>
@@ -636,7 +510,11 @@ const strokesAndEffects = useSceneComputed(() =>
       @move-section="moveStudioSection"
       @reset="resetStudioSections"
     />
-    <InspectorFilter v-model="inspectorFilter" />
+    <InspectorToolbar
+      v-model="inspectorFilter"
+      :sections="navigationSections"
+      @resize="toolbarHeights.multi = $event"
+    />
     <template v-for="sectionId in panelSectionOrder" :key="sectionRenderKey(sectionId)">
       <InspectorSection
         v-if="sectionId === 'component'"
@@ -715,6 +593,8 @@ const strokesAndEffects = useSceneComputed(() =>
       v-if="node"
       :ref="setSinglePanelRoot"
       data-test-id="design-panel-single"
+      :style="{ scrollPaddingTop: `${toolbarHeights.single}px` }"
+      data-slot="inspector-scroll"
       class="scrollbar-thin flex-1 overflow-x-hidden overflow-y-auto pb-4"
     >
       <PanelHeader :component="isComponentType">
@@ -771,7 +651,11 @@ const strokesAndEffects = useSceneComputed(() =>
         @move-section="moveStudioSection"
         @reset="resetStudioSections"
       />
-      <InspectorFilter v-model="inspectorFilter" />
+      <InspectorToolbar
+        v-model="inspectorFilter"
+        :sections="navigationSections"
+        @resize="toolbarHeights.single = $event"
+      />
 
       <FormOverviewPanel @reveal="revealFormConfiguration" />
 
@@ -978,6 +862,8 @@ const strokesAndEffects = useSceneComputed(() =>
   <div
     v-if="activeTool !== 'FRAME' && multiCount <= 1 && !node"
     data-test-id="design-panel-empty"
+    :style="{ scrollPaddingTop: `${toolbarHeights.empty}px` }"
+    data-slot="inspector-scroll"
     class="scrollbar-thin flex-1 overflow-x-hidden overflow-y-auto pb-4"
   >
     <InspectorWorkspaceBar
@@ -992,7 +878,11 @@ const strokesAndEffects = useSceneComputed(() =>
       @move-section="moveStudioSection"
       @reset="resetStudioSections"
     />
-    <InspectorFilter v-model="inspectorFilter" />
+    <InspectorToolbar
+      v-model="inspectorFilter"
+      :sections="navigationSections"
+      @resize="toolbarHeights.empty = $event"
+    />
     <template v-for="sectionId in panelSectionOrder" :key="sectionRenderKey(sectionId)">
       <InspectorSection
         v-if="sectionId === 'page'"

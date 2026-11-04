@@ -88,6 +88,20 @@ Press <kbd>⌘</kbd><kbd>K</kbd> on macOS or <kbd>Ctrl</kbd> + <kbd>K</kbd> on W
 
 The palette also moves between pages. Before you type, it lists the pages you visited recently in this tab, most recent first, and **Go to page…** opens a list of every page. Typing a page name finds it too. Pages where collaborators or AI agents are working list their names; the Pages panel marks the same pages with their colors.
 
+## Find properties in the Design panel
+
+The property search and common section shortcuts stay available while you scroll the Design panel.
+Choose a shortcut to open its section and move keyboard focus to its heading; press <kbd>Tab</kbd>
+to continue into its controls. Shortcuts follow the visible groups in Classic, Focused, or Studio
+and adapt to the panel's width.
+
+Search by section or property name, including Chinese terms such as `字号`, `圆角`, and `间距`.
+Width, height, and dimension searches reveal the sizing controls in **Layout**.
+Queries with several words, such as `padding gap`, match groups containing all the terms.
+Matching groups open temporarily, including groups hidden by the current workspace.
+Press <kbd>Escape</kbd> or use the clear button to restore your saved section layout while keeping
+focus in search. Press <kbd>Escape</kbd> again to leave the empty search field.
+
 ## Tips
 
 - Zooming always targets the cursor position, so point at what you want to see closer.

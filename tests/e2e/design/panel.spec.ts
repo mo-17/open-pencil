@@ -593,6 +593,9 @@ test('inspector filter works in the empty design panel', async () => {
 })
 
 test('inspector sections collapse and remember state', async () => {
+  const filter = editor.page.getByTestId('inspector-filter-input')
+  await filter.press('Escape')
+  await filter.press('Escape')
   await editor.page.evaluate(() => {
     const storageName = 'localStorage'
     window[storageName].removeItem('open-pencil:inspector-section:position')

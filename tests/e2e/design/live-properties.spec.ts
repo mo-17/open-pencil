@@ -82,6 +82,7 @@ for (const field of [
   test(`${field.name} scrubbing stays a live preview until release`, async () => {
     const input = editor.page.getByRole('spinbutton', { name: field.name, exact: true })
     const value = input.locator('[data-slot="value"]')
+    await value.scrollIntoViewIfNeeded()
     const box = expectDefined(await value.boundingBox(), 'field value bounds')
     const version = await editor.page.evaluate(() => {
       if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')

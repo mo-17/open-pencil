@@ -166,6 +166,7 @@ test('removes open paint portals and does not reopen them on activation', async 
 })
 
 test('cancels a held scrub before retaining the panel', async () => {
+  await widthValue().scrollIntoViewIfNeeded()
   const box = expectDefined(await widthValue().boundingBox(), 'width value')
   await editor.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await editor.page.mouse.down()

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui'
-import { computed, ref, watch } from 'vue'
+import { computed, provide, ref, watch } from 'vue'
 
 import { readLocalStorageText, writeLocalStorageText } from '@/app/cache'
 import Tip from '@/components/ui/overlay/Tip.vue'
+import { panelSectionHeadingKey } from '@/components/ui/panel/heading'
 
 const {
   id,
@@ -28,6 +29,11 @@ const {
 const emit = defineEmits<{
   hide: []
 }>()
+
+provide(
+  panelSectionHeadingKey,
+  computed(() => label)
+)
 
 const STORAGE_PREFIX = 'open-pencil:inspector-section:'
 
@@ -61,31 +67,38 @@ watch(open, (next) => {
 <template>
   <CollapsibleRoot
     v-model:open="displayedOpen"
+    data-slot="inspector-section"
+    :data-section-id="id"
     :data-test-id="`inspector-section-${id}`"
     class="border-b border-border"
   >
-    <CollapsibleTrigger
-      v-if="!hideable"
-      :data-test-id="`inspector-section-trigger-${id}`"
-      class="flex h-8 w-full items-center gap-2 px-3 text-left text-[11px] font-medium text-muted hover:bg-hover hover:text-surface"
-      :class="highlighted ? 'bg-accent/10 text-accent' : ''"
-    >
-      <icon-lucide-chevron-down
-        class="size-3 transition-transform motion-reduce:transition-none [[data-state=closed]>&]:-rotate-90"
-      />
-      <span class="min-w-0 truncate">{{ label }}</span>
-    </CollapsibleTrigger>
-    <div v-else class="flex h-8 min-w-0 items-center" :class="highlighted ? 'bg-accent/10' : ''">
+    <h3 v-if="!hideable">
       <CollapsibleTrigger
         :data-test-id="`inspector-section-trigger-${id}`"
-        class="flex h-8 min-w-0 flex-1 items-center gap-2 py-0 pr-1 pl-3 text-left text-[11px] font-medium text-muted hover:bg-hover hover:text-surface"
-        :class="highlighted ? 'text-accent' : ''"
+        data-slot="inspector-section-trigger"
+        class="flex h-8 w-full items-center gap-2 px-3 text-left text-[11px] font-medium text-muted hover:bg-hover hover:text-surface"
+        :class="highlighted ? 'bg-accent/10 text-accent' : ''"
       >
         <icon-lucide-chevron-down
-          class="size-3 shrink-0 transition-transform motion-reduce:transition-none [[data-state=closed]>&]:-rotate-90"
+          class="size-3 transition-transform motion-reduce:transition-none [[data-state=closed]>&]:-rotate-90"
         />
         <span class="min-w-0 truncate">{{ label }}</span>
       </CollapsibleTrigger>
+    </h3>
+    <div v-else class="flex h-8 min-w-0 items-center" :class="highlighted ? 'bg-accent/10' : ''">
+      <h3 class="min-w-0 flex-1">
+        <CollapsibleTrigger
+          :data-test-id="`inspector-section-trigger-${id}`"
+          data-slot="inspector-section-trigger"
+          class="flex h-8 w-full min-w-0 items-center gap-2 py-0 pr-1 pl-3 text-left text-[11px] font-medium text-muted hover:bg-hover hover:text-surface"
+          :class="highlighted ? 'text-accent' : ''"
+        >
+          <icon-lucide-chevron-down
+            class="size-3 shrink-0 transition-transform motion-reduce:transition-none [[data-state=closed]>&]:-rotate-90"
+          />
+          <span class="min-w-0 truncate">{{ label }}</span>
+        </CollapsibleTrigger>
+      </h3>
       <Tip :label="hideLabel" side="left">
         <button
           type="button"

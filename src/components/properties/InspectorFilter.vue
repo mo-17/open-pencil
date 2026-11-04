@@ -1,45 +1,56 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue'
+
 import { useI18n } from '@open-pencil/vue'
 
+import { inspectorFilter } from '@/theme/panel/inspector'
+
 const { panels } = useI18n()
-
-const { modelValue } = defineProps<{
-  modelValue: string
-}>()
-
-const emit = defineEmits<{
-  (event: 'update:modelValue', value: string): void
-}>()
+const { modelValue } = defineProps<{ modelValue: string }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const input = useTemplateRef<HTMLInputElement>('input')
+const styles = inspectorFilter()
 
 function updateValue(event: Event) {
-  emit('update:modelValue', (event.target as HTMLInputElement).value)
+  if (event.target instanceof HTMLInputElement) emit('update:modelValue', event.target.value)
+}
+
+function clearFilter() {
+  emit('update:modelValue', '')
+  input.value?.focus()
+}
+
+function dismissFilter() {
+  if (modelValue) clearFilter()
+  else input.value?.blur()
 }
 </script>
 
 <template>
-  <div data-test-id="inspector-filter" class="border-b border-border px-2 py-2">
-    <label
-      class="flex h-7 items-center gap-1.5 rounded border border-border bg-input px-2 text-muted focus-within:border-accent"
-    >
-      <icon-lucide-search class="size-3 shrink-0" />
+  <div data-test-id="inspector-filter" :class="styles.root()">
+    <label :class="styles.field()">
+      <icon-lucide-search :class="styles.icon()" aria-hidden="true" />
       <input
+        ref="input"
         :value="modelValue"
         :aria-label="panels.inspectorFilterProperties"
         data-test-id="inspector-filter-input"
-        class="min-w-0 flex-1 bg-transparent text-xs text-surface outline-none placeholder:text-muted"
+        :class="styles.input()"
         :placeholder="panels.inspectorFilterProperties"
-        type="search"
+        type="text"
+        role="searchbox"
         @input="updateValue"
+        @keydown.esc.stop.prevent="dismissFilter"
       />
       <button
         v-if="modelValue"
         :aria-label="panels.inspectorClearFilter"
-        class="-mr-1 flex size-5 items-center justify-center rounded text-muted hover:bg-hover hover:text-surface"
+        :class="styles.clear()"
         data-test-id="inspector-filter-clear"
         type="button"
-        @click="emit('update:modelValue', '')"
+        @click="clearFilter"
       >
-        <icon-lucide-x class="size-3" />
+        <icon-lucide-x :class="styles.icon()" aria-hidden="true" />
       </button>
     </label>
   </div>
