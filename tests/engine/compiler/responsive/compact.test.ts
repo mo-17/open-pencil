@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 describe('compact shared IR in React and Vue', () => {
   for (const target of ['react', 'vue'] as const) {

@@ -1,11 +1,11 @@
-import type { Canvas, Path } from 'canvaskit-wasm'
-
+import type { Canvas, Path } from '@open-pencil/canvaskit'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   collectArrowEndpoints,
   hasTrimmedShaft,
   trimArrowShafts
 } from '@open-pencil/scene-graph/arrow-caps'
+import { strokeSideWeights } from '@open-pencil/scene-graph/geometry'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
 import {
@@ -34,7 +34,7 @@ import { isOpenVectorNetwork } from '#core/vector/connectivity'
 
 import { drawLineStroke } from './line'
 import { drawOutlinedDashes } from './outlined-dashes'
-import { drawDashedRectStroke, strokeDashesByOutline, strokeSideWeights } from './sides'
+import { drawDashedRectStroke, strokeDashesByOutline } from './sides'
 
 function drawVectorStrokeGeometry(
   r: SkiaRenderer,

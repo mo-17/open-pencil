@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 
-import { FIXTURES } from '#core-tests/helpers/paths'
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
+import { FIXTURES } from '@open-pencil/test-support/paths'
 
 import { createMaterialSymbolsProvider } from '#core/icons/material-symbols/provider'
 
@@ -45,7 +46,7 @@ async function setup(failing: readonly string[] = []) {
 }
 
 function bounds(xs: number[]) {
-  return [Math.min(...xs), Math.max(...xs)]
+  return [minOf(xs), maxOf(xs)]
 }
 
 describe('Material Symbols', () => {
@@ -90,7 +91,7 @@ describe('Material Symbols', () => {
     expect(thinTop).toBeGreaterThan(0)
     expect(thinBottom).toBeLessThan(40)
     expect(boldRight - boldLeft).toBeGreaterThan(thinRight - thinLeft)
-    expect(thin?.paths[0]?.fill).toBe('currentColor')
+    expect(thin?.paths[0]?.tint).toEqual(['fill'])
     // One region of closed contours, so the inner ones cut the house's holes.
     expect(thin?.paths[0]?.vectorNetwork.regions[0]?.loops.length).toBeGreaterThan(1)
   })

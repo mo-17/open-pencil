@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function graphWithPaddedFrame(): { graph: SceneGraph; pageId: string } {
   const graph = makeSceneGraph()

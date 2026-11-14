@@ -119,6 +119,34 @@ describe('resuming collaboration peers', () => {
     await first.close()
   })
 
+  test('folds the log into a snapshot when the last resumed peer leaves', async () => {
+    const memory = memoryStateStore()
+    const first = hubOver(memory.store)
+    const alice = await joinRemembered(first)
+    alice.client.send({
+      type: 'message',
+      namespace: COLLAB_ACTIONS.yjsUpdate,
+      target: null,
+      payload: textUpdate('logged')
+    })
+    const room = { documentId, roomEpoch: 0 }
+    await until(async () => (await memory.store.load(room)).updates.length > 0)
+    const aliceState = readRelayPeerState(alice.remembered.state)
+    if (!aliceState) throw new Error('Expected a kept peer state')
+
+    // The relay woke for the close alone: nothing loaded the room since.
+    const woken = hubOver(memory.store)
+    const resumed = connectTestClient((socket) => woken.resume(socket, aliceState))
+    resumed.connection.closed()
+    await until(async () => (await memory.store.load(room)).updates.length === 0)
+    const saved = await memory.store.load(room)
+    const document = new Y.Doc()
+    Y.applyUpdate(document, saved.snapshot ?? new Uint8Array())
+    expect(document.getText('t').toString()).toBe('logged')
+    await woken.close()
+    await first.close()
+  })
+
   test('closes a peer whose ticket lapsed when it next speaks, instead of sending it edits', async () => {
     const hub = hubOver(memoryStateStore().store)
     const lapsing = await joinRemembered(hub, 1)
@@ -153,6 +181,51 @@ describe('resuming collaboration peers', () => {
     const resumed = connectTestClient((socket) => hub.resume(socket, state))
     await until(() => resumed.closed !== null)
     expect(resumed.closed?.code).toBe(RELAY_CLOSE.expired)
+    await hub.close()
+  })
+
+  test('drops a message whose sender’s ticket lapsed while the room loaded', async () => {
+    const memory = memoryStateStore()
+    let release: (() => void) | undefined
+    let loading = false
+    const loaded = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const hub = hubOver({
+      ...memory.store,
+      async load(room) {
+        loading = true
+        await loaded
+        return memory.store.load(room)
+      }
+    })
+    const state: RelayPeerState = {
+      peerId: crypto.randomUUID(),
+      authorization: {
+        roomId: `cloud:${documentId}:0`,
+        documentId,
+        roomEpoch: 0,
+        permission: 'edit',
+        principal: user('alice'),
+        expiresAt: Date.now() + 500
+      },
+      presenceClients: []
+    }
+    const resumed = connectTestClient((socket) => hub.resume(socket, state))
+    resumed.send({
+      type: 'message',
+      namespace: COLLAB_ACTIONS.syncStep1,
+      target: RELAY_SERVER_PEER,
+      payload: Y.encodeStateVector(new Y.Doc())
+    })
+    // The message passed the ticket check and started the load; only then does the ticket lapse.
+    await until(() => loading)
+    expect(resumed.closed).toBeNull()
+    await Bun.sleep(Math.max(0, state.authorization.expiresAt - Date.now()) + 20)
+    release?.()
+    await until(() => resumed.closed !== null)
+    expect(resumed.closed?.code).toBe(RELAY_CLOSE.expired)
+    expect(resumed.messages(COLLAB_ACTIONS.syncReply)).toHaveLength(0)
     await hub.close()
   })
 

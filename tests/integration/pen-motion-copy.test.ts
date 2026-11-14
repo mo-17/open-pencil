@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { parsePenFile, writePenFile } from '@open-pencil/pen'
 
 import { advancedMotionSpec } from '#tests/helpers/motion/v3-advanced'
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 test('an actual PEN fixture writes Motion to a unique copy and rejects geometry before creating output', () => {
   const inputPath = repoPath('tests/fixtures/pencil_simple.pen')

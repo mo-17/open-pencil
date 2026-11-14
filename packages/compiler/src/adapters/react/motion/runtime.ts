@@ -226,7 +226,7 @@ interface MotionAdvancedTarget {
     weight: number
   }>
   effects?: Array<{
-    type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'LAYER_BLUR' | 'BACKGROUND_BLUR' | 'FOREGROUND_BLUR'
+    type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'LAYER_BLUR' | 'BACKGROUND_BLUR' | 'FOREGROUND_BLUR' | 'GLASS'
     color: MotionAdvancedColor
     x: number
     y: number
@@ -1013,6 +1013,7 @@ function applyAdvancedEffects(element: Element, target: MotionAdvancedTarget): v
       filters.push('blur(' + effect.radius + 'px)')
       continue
     }
+    if (effect.type === 'GLASS') continue
     if (effect.type === 'BACKGROUND_BLUR') {
       backdropFilters.push('blur(' + effect.radius + 'px)')
       continue

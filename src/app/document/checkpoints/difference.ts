@@ -38,8 +38,7 @@ export function compareCheckpointGraphs(
     nodes: [],
     variables:
       !isEqual(before.variables, after.variables) ||
-      !isEqual(before.variableCollections, after.variableCollections) ||
-      !isEqual(before.activeMode, after.activeMode),
+      !isEqual(before.variableCollections, after.variableCollections),
     assets: !isEqual(before.images, after.images),
     document:
       before.documentColorSpace !== after.documentColorSpace ||

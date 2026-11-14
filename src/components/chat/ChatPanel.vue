@@ -31,8 +31,12 @@ import ChatProviderSetup from '@/components/chat/ChatProviderSetup.vue'
 import ChatRunLocation from '@/components/chat/ChatRunLocation.vue'
 import ChatTranscript from '@/components/chat/ChatTranscript.vue'
 import CodePenAIReview from '@/components/chat/CodePenAIReview.vue'
+import ChatSubagentHeader from '@/components/chat/subagent/ChatSubagentHeader.vue'
+import ChatSubagentThread from '@/components/chat/subagent/ChatSubagentThread.vue'
+import { useSubagentThread } from '@/components/chat/subagent/useSubagentThread'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import { useImageDrop } from '@/components/ui/drop/useImageDrop'
+import PanelDrillIn from '@/components/ui/panel/PanelDrillIn.vue'
 
 const {
   compaction,
@@ -73,6 +77,8 @@ const {
 const { chatFailure, clearChatFailure, providerID, sessionRevision } = useAIChat()
 const { ai, common, dialogs } = useI18n()
 const dates = useDateFormat()
+const subagentThread = useSubagentThread(messages, () => history.current.value?.id)
+const subagentHeader = useTemplateRef<{ focus: () => void }>('subagentHeader')
 const context = useChatContext(messages)
 const contextPercent = computed(() =>
   context.ratio.value === null ? null : Math.round(Math.min(1, context.ratio.value) * 100)
@@ -265,8 +271,15 @@ async function handleClearChat(): Promise<void> {
     data-test-id="chat-panel"
     class="flex min-w-0 flex-1 flex-col overflow-hidden select-text"
   >
+    <!-- An open subagent thread names itself in the header's place, with the way back. -->
+    <ChatSubagentHeader
+      v-if="subagentThread.open.value && subagentThread.transcript.value"
+      ref="subagentHeader"
+      :transcript="subagentThread.transcript.value"
+      @back="subagentThread.close"
+    />
     <ChatHistory
-      v-if="!isACPProvider"
+      v-else-if="!isACPProvider"
       :conversations="historyOptions"
       :selected-id="history.current.value?.id"
       :saved="history.conversations.value.some((row) => row.id === history.current.value?.id)"
@@ -298,25 +311,49 @@ async function handleClearChat(): Promise<void> {
     <ChatProviderSetup v-if="!isConfigured && !messages.length" />
 
     <template v-else>
-      <ChatTranscript
-        :messages="messages"
-        :status="status"
-        :show-continue="showContinue"
-        :queued="queuedMessages"
-        :steers="!isACPProvider && providerID !== 'harness:pi'"
-        :compacting="compaction.compacting.value"
-        @remove-queued="removeQueuedMessage"
-        :nodes-live="!historyReadOnly"
-        :interactive="!historyReadOnly && !submissionPending && !stopRequested"
-        @regenerate="chatPanelController.handleRegenerate()"
-        @revert="chatPanelController.handleRevert"
-        @restore="chatPanelController.handleRestore"
-        @edit="chatPanelController.handleEdit"
-        :pending-approval-ids="pendingApprovalIds"
-        :actionable-approval-message-id="actionableApprovalMessageId"
-        @tool-approval="handleToolApproval"
-        @continue="handleSubmit('Continue where you left off')"
-      />
+      <p
+        v-if="history.current.value?.interrupted && status === 'ready'"
+        role="status"
+        class="px-3 py-2 text-xs text-muted"
+      >
+        {{ ai.chatInterrupted }}
+      </p>
+      <!-- The thread's way back is in the header, which takes focus as the thread opens. -->
+      <PanelDrillIn
+        :open="subagentThread.open.value"
+        @open-auto-focus="
+          (event) => {
+            event.preventDefault()
+            subagentHeader?.focus()
+          }
+        "
+      >
+        <template #detail>
+          <ChatSubagentThread
+            v-if="subagentThread.transcript.value"
+            :transcript="subagentThread.transcript.value"
+          />
+        </template>
+        <ChatTranscript
+          :messages="messages"
+          :status="status"
+          :show-continue="showContinue"
+          :queued="queuedMessages"
+          :steers="!isACPProvider && providerID !== 'harness:pi'"
+          :compacting="compaction.compacting.value"
+          @remove-queued="removeQueuedMessage"
+          :nodes-live="!historyReadOnly"
+          :interactive="!historyReadOnly && !submissionPending && !stopRequested"
+          @regenerate="chatPanelController.handleRegenerate()"
+          @revert="chatPanelController.handleRevert"
+          @restore="chatPanelController.handleRestore"
+          @edit="chatPanelController.handleEdit"
+          :pending-approval-ids="pendingApprovalIds"
+          :actionable-approval-message-id="actionableApprovalMessageId"
+          @tool-approval="handleToolApproval"
+          @continue="handleSubmit('Continue where you left off')"
+        />
+      </PanelDrillIn>
 
       <div
         v-if="messages.length > 0"

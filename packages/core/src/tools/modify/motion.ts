@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import {
   inspectMotionDriverSourceBindings,
   inspectMotionNodeCapabilities
@@ -80,7 +81,7 @@ function resolveTargetIds(figma: FigmaAPI, args: TargetArgs): ModifyResult<strin
   if (ids.length === 0) return fail('Provide nodeId and/or at least one nodeIds entry')
   const emptyId = ids.find((id) => typeof id !== 'string' || id.length === 0)
   if (emptyId !== undefined) return fail('Motion target ids must be non-empty strings')
-  const missing = ids.filter((id) => !figma.graph.getNode(id))
+  const missing = ids.filter((id) => !graphOf(figma).getNode(id))
   if (missing.length > 0) return fail(`Motion target node(s) not found: ${missing.join(', ')}`)
   return { ok: true, data: ids }
 }
@@ -100,11 +101,11 @@ function nodeMotionChanges(node: SceneNode, motion: MotionSpec | undefined): Par
 function applyGraphMotion(figma: FigmaAPI, node: SceneNode, motion: MotionSpec | undefined): void {
   const changes = nodeMotionChanges(node, motion)
   if (motion) {
-    figma.graph.updateNode(node.id, changes)
+    graphOf(figma).updateNode(node.id, changes)
     return
   }
-  if (node.type === 'INSTANCE') figma.graph.updateNode(node.id, { overrides: changes.overrides })
-  figma.graph.clearNodeFields(node.id, ['motion'])
+  if (node.type === 'INSTANCE') graphOf(figma).updateNode(node.id, { overrides: changes.overrides })
+  graphOf(figma).clearNodeFields(node.id, ['motion'])
 }
 
 export function applyMotionToTargets(
@@ -128,7 +129,7 @@ export function applyMotionToTargets(
   }
 
   for (const target of targets) {
-    const node = figma.graph.getNode(target.nodeId)
+    const node = graphOf(figma).getNode(target.nodeId)
     if (node) applyGraphMotion(figma, node, target.motion)
   }
 }
@@ -173,7 +174,7 @@ function compareNodeIds(left: string, right: string): number {
 
 function spatialTargetOrder(figma: FigmaAPI, nodeIds: readonly string[]): string[] {
   return nodeIds
-    .map((nodeId) => ({ nodeId, position: figma.graph.getAbsolutePosition(nodeId) }))
+    .map((nodeId) => ({ nodeId, position: graphOf(figma).getAbsolutePosition(nodeId) }))
     .sort(
       (left, right) =>
         left.position.y - right.position.y ||
@@ -324,8 +325,8 @@ function validateSceneTargets(
     const seen = new Set<string>()
     for (const cue of sequence.cues) {
       if (cue.enabled === false) continue
-      const target = figma.graph.getNode(cue.targetNodeId)
-      if (!target || (target.id !== owner.id && !figma.graph.isDescendant(target.id, owner.id))) {
+      const target = graphOf(figma).getNode(cue.targetNodeId)
+      if (!target || (target.id !== owner.id && !graphOf(figma).isDescendant(target.id, owner.id))) {
         return fail(
           `Motion scene cue ${cue.id} target must be the owner or one of its descendants: ${cue.targetNodeId}`
         )
@@ -348,7 +349,7 @@ function validateSceneTargets(
 }
 
 function isOwnerOrDescendant(figma: FigmaAPI, ownerId: string, nodeId: string): boolean {
-  return nodeId === ownerId || figma.graph.isDescendant(nodeId, ownerId)
+  return nodeId === ownerId || graphOf(figma).isDescendant(nodeId, ownerId)
 }
 
 function driverSourceNodeIds(spec: MotionDriverSpecV1): string[] {
@@ -378,15 +379,15 @@ function validateDriverTargets(
   if (owner.type !== 'CANVAS' && owner.type !== 'FRAME') {
     return fail('Motion drivers may only be attached to a page or frame')
   }
-  const sourceIssues = inspectMotionDriverSourceBindings(figma.graph, owner, spec)
+  const sourceIssues = inspectMotionDriverSourceBindings(graphOf(figma), owner, spec)
   if (sourceIssues.length > 0) return fail(sourceIssues.map(({ message }) => message).join('; '))
   for (const nodeId of driverSourceNodeIds(spec)) {
-    if (!figma.graph.getNode(nodeId) || !isOwnerOrDescendant(figma, owner.id, nodeId)) {
+    if (!graphOf(figma).getNode(nodeId) || !isOwnerOrDescendant(figma, owner.id, nodeId)) {
       return fail(`Motion driver source must belong to the owner subtree: ${nodeId}`)
     }
   }
   for (const driver of spec.drivers) {
-    const target = figma.graph.getNode(driver.target.targetNodeId)
+    const target = graphOf(figma).getNode(driver.target.targetNodeId)
     if (!target || !isOwnerOrDescendant(figma, owner.id, target.id)) {
       return fail(
         `Motion driver ${driver.id} target must belong to the owner subtree: ${driver.target.targetNodeId}`
@@ -417,7 +418,7 @@ function validatePrototypeTargets(
   for (const connection of spec.connections) {
     const action = connection.action
     if (action.kind !== 'navigate' && action.kind !== 'openOverlay') continue
-    const target = figma.graph.getNode(action.targetNodeId)
+    const target = graphOf(figma).getNode(action.targetNodeId)
     if (!target) {
       return fail(`Prototype connection ${connection.id} target not found: ${action.targetNodeId}`)
     }
@@ -436,7 +437,7 @@ function updateContractField(
   ctx?: ToolCtx
 ): void {
   if (ctx?.editor) ctx.editor.updateNodeWithUndo(nodeId, changes, label)
-  else figma.graph.updateNode(nodeId, changes)
+  else graphOf(figma).updateNode(nodeId, changes)
 }
 
 function clearContractField(
@@ -447,7 +448,7 @@ function clearContractField(
   ctx?: ToolCtx
 ): void {
   if (ctx?.editor) ctx.editor.updateNodeWithUndo(nodeId, { [field]: undefined }, label)
-  else figma.graph.clearNodeFields(nodeId, [field])
+  else graphOf(figma).clearNodeFields(nodeId, [field])
 }
 
 function clearPresentContractField(
@@ -458,7 +459,7 @@ function clearPresentContractField(
   label: string,
   ctx?: ToolCtx
 ): ModifyResult<{ nodeId: string; cleared: boolean }> {
-  const owner = figma.graph.getNode(nodeId)
+  const owner = graphOf(figma).getNode(nodeId)
   if (!owner) return fail(`${ownerKind} owner not found: ${nodeId}`)
   if (!owner[field]) return { ok: true, data: { nodeId, cleared: false } }
   clearContractField(figma, nodeId, field, label, ctx)
@@ -558,7 +559,7 @@ export const applyMotionSpec = defineTool({
     const motion = parseSpecJSON(args.specJson)
     if (!motion.ok) return motion
     for (const nodeId of targets.data) {
-      const node = figma.graph.getNode(nodeId)
+      const node = graphOf(figma).getNode(nodeId)
       if (!node) continue
       const compatible = validateMotionNodeCapabilities(node, motion.data)
       if (!compatible.ok) return compatible
@@ -594,7 +595,7 @@ export const updateMotion = defineTool({
     if (!targets.ok) return targets
     const motion = parseSpecJSON(args.specJson)
     if (!motion.ok) return motion
-    const node = figma.graph.getNode(args.nodeId)
+    const node = graphOf(figma).getNode(args.nodeId)
     if (!node) return fail(`Node "${args.nodeId}" not found`)
     const compatible = validateMotionNodeCapabilities(node, motion.data)
     if (!compatible.ok) return compatible
@@ -620,7 +621,7 @@ export const clearMotion = defineTool({
   execute: (figma, args, ctx): ModifyResult<{ nodeIds: string[]; cleared: number }> => {
     const targets = resolveTargetIds(figma, args)
     if (!targets.ok) return targets
-    const withMotion = targets.data.filter((nodeId) => figma.graph.getNode(nodeId)?.motion)
+    const withMotion = targets.data.filter((nodeId) => graphOf(figma).getNode(nodeId)?.motion)
     if (withMotion.length > 0) {
       applyMotionToTargets(
         figma,
@@ -673,12 +674,12 @@ export const applyMotionRecipe = defineTool({
       return fail(`Invalid Motion Recipe mapping or parameters: ${validationError(error)}`)
     }
     const nodeIds = instantiated.assignments.map(({ nodeId }) => nodeId)
-    const missing = nodeIds.filter((nodeId) => !figma.graph.getNode(nodeId))
+    const missing = nodeIds.filter((nodeId) => !graphOf(figma).getNode(nodeId))
     if (missing.length > 0) {
       return fail(`Motion Recipe target node(s) not found: ${missing.join(', ')}`)
     }
     for (const { nodeId, motion } of instantiated.assignments) {
-      const node = figma.graph.getNode(nodeId)
+      const node = graphOf(figma).getNode(nodeId)
       if (!node) continue
       const compatible = validateMotionNodeCapabilities(node, motion)
       if (!compatible.ok) return compatible
@@ -718,7 +719,7 @@ export const updateMotionScene = defineTool({
     { nodeId, specJson: specJSON },
     ctx
   ): ModifyResult<{ nodeId: string; sequenceCount: number; cueCount: number }> => {
-    const owner = figma.graph.getNode(nodeId)
+    const owner = graphOf(figma).getNode(nodeId)
     if (!owner) return fail(`Motion scene owner not found: ${nodeId}`)
     const parsed = parseSceneSpecJSON(specJSON)
     if (!parsed.ok) return parsed
@@ -728,7 +729,7 @@ export const updateMotionScene = defineTool({
     if (ctx?.editor) {
       ctx.editor.updateNodeWithUndo(nodeId, { motionScene: scene }, 'AI: update_motion_scene')
     } else {
-      figma.graph.updateNode(nodeId, { motionScene: scene })
+      graphOf(figma).updateNode(nodeId, { motionScene: scene })
     }
     return {
       ok: true,
@@ -777,7 +778,7 @@ export const updateMotionDrivers = defineTool({
     { nodeId, specJson: specJSON },
     ctx
   ): ModifyResult<{ nodeId: string; driverCount: number }> => {
-    const owner = figma.graph.getNode(nodeId)
+    const owner = graphOf(figma).getNode(nodeId)
     if (!owner) return fail(`Motion driver owner not found: ${nodeId}`)
     const parsed = parseDriverSpecJSON(specJSON)
     if (!parsed.ok) return parsed
@@ -825,7 +826,7 @@ export const updatePrototype = defineTool({
     { nodeId, specJson: specJSON },
     ctx
   ): ModifyResult<{ nodeId: string; connectionCount: number }> => {
-    const owner = figma.graph.getNode(nodeId)
+    const owner = graphOf(figma).getNode(nodeId)
     if (!owner) return fail(`Prototype source not found: ${nodeId}`)
     const parsed = parsePrototypeSpecJSON(specJSON)
     if (!parsed.ok) return parsed
@@ -845,7 +846,7 @@ export const clearPrototype = defineTool({
     nodeId: { type: 'string', description: 'Prototype source node id', required: true }
   },
   execute: (figma, { nodeId }, ctx): ModifyResult<{ nodeId: string; cleared: boolean }> => {
-    const owner = figma.graph.getNode(nodeId)
+    const owner = graphOf(figma).getNode(nodeId)
     if (!owner) return fail(`Prototype source not found: ${nodeId}`)
     if (!owner.prototype) return { ok: true, data: { nodeId, cleared: false } }
     clearContractField(figma, nodeId, 'prototype', 'AI: clear_prototype', ctx)
@@ -867,7 +868,7 @@ export const setMotionTransitionKey = defineTool({
     { nodeId, transitionKey },
     ctx
   ): ModifyResult<{ nodeId: string; transitionKey: MotionTransitionKey }> => {
-    if (!figma.graph.getNode(nodeId)) return fail(`Scene node not found: ${nodeId}`)
+    if (!graphOf(figma).getNode(nodeId)) return fail(`Scene node not found: ${nodeId}`)
     let parsed: MotionTransitionKey
     try {
       parsed = parseMotionTransitionKey(transitionKey)
@@ -893,7 +894,7 @@ export const clearMotionTransitionKey = defineTool({
     nodeId: { type: 'string', description: 'Scene node id', required: true }
   },
   execute: (figma, { nodeId }, ctx): ModifyResult<{ nodeId: string; cleared: boolean }> => {
-    const node = figma.graph.getNode(nodeId)
+    const node = graphOf(figma).getNode(nodeId)
     if (!node) return fail(`Scene node not found: ${nodeId}`)
     if (!node.transitionKey) return { ok: true, data: { nodeId, cleared: false } }
     clearContractField(figma, nodeId, 'transitionKey', 'AI: clear_motion_transition_key', ctx)

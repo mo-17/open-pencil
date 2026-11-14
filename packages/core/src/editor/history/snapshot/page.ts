@@ -2,13 +2,12 @@ import { isEqual, uniq } from 'es-toolkit'
 
 import type { SceneGraph, SceneNode, Variable, VariableCollection } from '@open-pencil/scene-graph'
 
-import { writeRecord } from '#core/editor/history/document-change'
+import { writeRecord } from '#core/editor/history/records'
 import type { EditorContext } from '#core/editor/types'
 import { computeAllLayouts } from '#core/layout'
 import { reconcileVariableLayouts } from '#core/layout/variables'
 
 export interface DocumentSnapshot {
-  activeMode: Map<string, string>
   currentPageId: string
   documentColorSpace: SceneGraph['documentColorSpace']
   documentKind: SceneGraph['documentKind']
@@ -64,7 +63,6 @@ export function snapshotPage(graph: SceneGraph, pageId: string): PageSnapshot {
 
 export function snapshotDocument(graph: SceneGraph, currentPageId: string): DocumentSnapshot {
   return {
-    activeMode: structuredClone(graph.activeMode),
     currentPageId,
     documentColorSpace: graph.documentColorSpace,
     documentKind: graph.documentKind,
@@ -85,7 +83,6 @@ export function snapshotDocument(graph: SceneGraph, currentPageId: string): Docu
 export function documentSnapshotChanged(graph: SceneGraph, snapshot: DocumentSnapshot): boolean {
   if (!isEqual(graph.variables, snapshot.variables)) return true
   if (!isEqual(graph.variableCollections, snapshot.variableCollections)) return true
-  if (!isEqual(graph.activeMode, snapshot.activeMode)) return true
   if (graph.images.size !== snapshot.images.size) return true
   for (const [hash, bytes] of graph.images) {
     if (snapshot.images.get(hash)?.byteLength !== bytes.byteLength) return true
@@ -171,7 +168,6 @@ export function restoreDocumentFromSnapshot(
   replaceMapReferences(ctx.graph.images, snapshot.images)
   replaceMap(ctx.graph.variables, snapshot.variables)
   replaceMap(ctx.graph.variableCollections, snapshot.variableCollections)
-  replaceMap(ctx.graph.activeMode, snapshot.activeMode)
   replaceMap(ctx.graph.instanceIndex, snapshot.instanceIndex)
   ctx.graph.rootId = snapshot.rootId
   ctx.graph.figKiwiVersion = snapshot.figKiwiVersion

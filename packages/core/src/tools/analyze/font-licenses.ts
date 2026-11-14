@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { assessLoadedFontLicense, type FontLicenseAssessment } from '#core/text/font/license'
@@ -163,18 +164,18 @@ export const auditFontLicenses = defineTool({
 
     let rootNodes: Array<SceneNode | undefined>
     if (args.id) {
-      rootNodes = [figma.graph.getNode(args.id)]
+      rootNodes = [graphOf(figma).getNode(args.id)]
     } else if (args.all_pages) {
-      rootNodes = figma.graph.getPages()
+      rootNodes = graphOf(figma).getPages()
     } else {
-      rootNodes = [figma.graph.getNode(figma.currentPageId)]
+      rootNodes = [graphOf(figma).getNode(figma.currentPageId)]
     }
     if (args.id && !rootNodes[0]) return nodeNotFound(args.id)
     const roots = rootNodes.filter((node): node is SceneNode => !!node)
     const intendedUse = (args.intended_use ?? 'commercial_use') as FontLicenseIntendedUse
     const maxUsages = Math.min(100, Math.max(1, Math.floor(args.max_usages_per_face ?? 50)))
     const collected = collectFontFaces(
-      figma.graph,
+      graphOf(figma),
       roots.map((node) => node.id)
     )
     const familyFilter = args.family?.trim().toLocaleLowerCase()

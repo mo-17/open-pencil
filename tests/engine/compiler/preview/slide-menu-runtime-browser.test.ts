@@ -9,7 +9,7 @@ import {
   createSlideMenuModuleInstance
 } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 type SlideMenuPresentation = 'menu' | 'dialog'
 type SlideMenuDirection = 'left' | 'right' | 'top' | 'bottom'

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import type { Page, Route } from '@playwright/test'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 interface FontsourceFixture {
   family: string

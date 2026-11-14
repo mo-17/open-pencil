@@ -6,7 +6,7 @@ import type { IRComponentRef, IRElement, IRResponsiveLayout } from '@open-pencil
 import { LOWCODE_PAGE_VIEWPORT_PLUGIN_KEY } from '@open-pencil/lowcode'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 function scene() {
   const graph = new SceneGraph()

@@ -248,8 +248,7 @@ function hasSnapshotCollections(value: unknown): value is VueCompilerGraphSnapsh
     Array.isArray(value.nodes) &&
     Array.isArray(value.images) &&
     Array.isArray(value.variables) &&
-    Array.isArray(value.variableCollections) &&
-    Array.isArray(value.activeMode)
+    Array.isArray(value.variableCollections)
   )
 }
 
@@ -301,7 +300,6 @@ export function createVueCompilerGraphSnapshot(graph: SceneGraph): VueCompilerGr
     )
   }
   return {
-    activeMode: [...graph.activeMode],
     documentColorSpace: graph.documentColorSpace,
     images: [...graph.images],
     nodes: [...graph.nodes],
@@ -375,7 +373,6 @@ export function restoreVueCompilerGraph(snapshot: VueCompilerGraphSnapshot): Sce
   graph.images = new Map(snapshot.images)
   graph.variables = new Map(snapshot.variables)
   graph.variableCollections = new Map(snapshot.variableCollections)
-  graph.activeMode = new Map(snapshot.activeMode)
   graph.rootId = snapshot.rootId
   graph.documentColorSpace = snapshot.documentColorSpace
   graph.instanceIndex = new Map()

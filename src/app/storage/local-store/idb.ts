@@ -1,4 +1,4 @@
-import { APP_DATABASE_NAMES, openIdb, reqToPromise, txDone } from '@/app/storage/idb'
+import { APP_DATABASE_NAMES, openIdb, reqToPromise, storedBinary, txDone } from '@/app/storage/idb'
 import {
   LEGACY_STORAGE_PROVIDER_ID,
   legacyAuthorityMigrationKeys,
@@ -159,6 +159,7 @@ export function createIdbLocalCanvasStore(databaseName: string = DB_NAME): Local
 
     async writeCanvas(input: LocalCanvasWriteInput) {
       const key = localCanvasKey(localCanvasBinding(input))
+      const fig = await storedBinary(input.figBytes)
       const database = await db()
       const tx = database.transaction([STORE_META, STORE_FIG, STORE_THUMB], 'readwrite')
       const figStore = tx.objectStore(STORE_FIG)
@@ -167,7 +168,7 @@ export function createIdbLocalCanvasStore(databaseName: string = DB_NAME): Local
       const existing = await readMetaRow(metaStore, key)
 
       let hasThumb = existing?.hasThumb ?? false
-      figStore.put(bytesToBuffer(input.figBytes), key)
+      figStore.put(fig, key)
 
       if (input.thumbBytes != null) {
         if (input.thumbBytes.byteLength > 0) {

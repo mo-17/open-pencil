@@ -42,6 +42,7 @@ export function destroyRenderer(r: SkiaRenderer): void {
   r.recoveryFrame?.image.delete()
   r.recoveryFrame = null
   r.generatedEffectPaint.delete()
+  r.renderedBounds.dispose()
   r.fillPaint.delete()
   releaseCompiledShaders(r.shaders)
   r.strokePaint.delete()
@@ -64,6 +65,7 @@ export function destroyRenderer(r: SkiaRenderer): void {
   r.penVertexFill.delete()
   r.penVertexStroke.delete()
   r.effectLayerPaint.delete()
+  r.glassMaps.clear()
   r.imageFilterCache.clear()
   r.maskFilterCache.clear()
   r.dashEffects.clear()

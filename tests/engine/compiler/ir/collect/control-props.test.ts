@@ -8,7 +8,7 @@ import {
   controlFoundationGraph,
   controlFoundationFixture
 } from '#tests/helpers/compiler/components/controls'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 describe('native control property contracts', () => {
   test('emits reviewed types and constraints without changing string-bound number state', () => {

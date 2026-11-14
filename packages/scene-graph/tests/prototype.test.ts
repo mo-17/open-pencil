@@ -11,8 +11,7 @@ import {
   validatePrototypeSpec,
   type PrototypeSpecV1
 } from '@open-pencil/scene-graph/motion'
-
-import { expectDefined } from './helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 function prototypeSpec(): PrototypeSpecV1 {
   return {

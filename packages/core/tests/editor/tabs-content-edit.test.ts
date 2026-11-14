@@ -1,7 +1,11 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
 
 import { createEditor } from '@open-pencil/core'
 import { createTabsModuleFrameOverrides } from '@open-pencil/core/plugins'
+
+import { createRendererProbe, disposeRendererProbes } from '#core-tests/helpers/renderer'
+
+afterEach(disposeRendererProbes)
 
 function fixture() {
   const editor = createEditor()
@@ -97,8 +101,8 @@ describe('Tabs content editing', () => {
 function textDraftFixture() {
   const current = fixture()
   const { editor, details } = current
-  const renderer = {} as Parameters<typeof editor.setCanvasKit>[1]
-  editor.setCanvasKit({} as Parameters<typeof editor.setCanvasKit>[0], renderer)
+  const { renderer } = createRendererProbe()
+  editor.setCanvasKit(renderer.ck, renderer)
   editor.removeCanvasRenderer(renderer)
   const label = editor.graph.createNode('TEXT', details.id, { text: 'Original' })
   editor.enterContentEdit(details.id)

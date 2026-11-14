@@ -111,14 +111,15 @@ test('an MCP session shows as an agent at the layers it touches, to collaborator
     })
 
     // A tool call as the MCP bridge delivers it, from a session of an outside client.
-    await host.page.evaluate((id) => {
-      if (!window.openPencil) throw new Error('Editor test API is unavailable')
-      return window.openPencil?.test?.automation?.('tool', {
-        name: 'rename_node',
-        args: { id, name: 'Checkout card' },
-        agent: { session: 'session-1', kind: 'mcp', client: 'claude-code' }
-      })
-    }, nodeId)
+    await host.page.evaluate(
+      (id) =>
+        window.openPencil?.test?.automation?.('tool', {
+          name: 'update_node',
+          args: { id, name: 'Checkout card' },
+          agent: { session: 'session-1', kind: 'mcp', client: 'claude-code' }
+        }),
+      nodeId
+    )
     const agent = await host.page.evaluate(() => {
       if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
 

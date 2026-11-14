@@ -1,8 +1,5 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-
-import { createEditor } from '@open-pencil/core'
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
 import { parseFigBuffer } from '@open-pencil/fig'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
@@ -11,7 +8,9 @@ import {
   componentPropertyDefinitions,
   createComponentPropertyId
 } from '@open-pencil/scene-graph/components'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
+import { createEditor } from '#core/editor'
 import { releaseFigPopulationWorker } from '#core/kiwi/fig/population/client'
 
 interface OverrideRecord {

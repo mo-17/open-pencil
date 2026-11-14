@@ -7,7 +7,7 @@ import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/d
 import type { SceneGraph } from '@open-pencil/scene-graph'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function addRuntimeThemeVariables(graph: SceneGraph): void {
   graph.addCollection({

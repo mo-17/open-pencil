@@ -4,7 +4,7 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { MotionSceneSpec, MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function motion(track: MotionTrack): MotionSpec {
   return { version: 1, reducedMotion: 'reduce', tracks: [track] }

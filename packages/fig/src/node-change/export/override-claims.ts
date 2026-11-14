@@ -6,12 +6,12 @@ import {
 import { compact } from 'es-toolkit'
 
 import { stringToGuid } from '@open-pencil/kiwi/fig/guid'
-import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
-import { overriddenAssignmentId } from '@open-pencil/scene-graph/components'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   forEachInstanceOverride,
-  overriddenBindingField,
-  getInstanceOverride
+  getInstanceOverride,
+  overriddenAssignmentId,
+  overriddenBindingField
 } from '@open-pencil/scene-graph/instances/overrides'
 import { type GUID, type Vector } from '@open-pencil/scene-graph/primitives'
 import { scaleNodeChanges } from '@open-pencil/scene-graph/scaling'

@@ -31,7 +31,7 @@ import { createDefaultSourceMetadata } from '@open-pencil/scene-graph/node-defau
 import { collabEditor, followRoomPages } from '@/app/collab/editor'
 import { createEditorStore } from '@/app/editor/session'
 
-import { expectDefined, getNodeOrThrow } from '#tests/helpers/assert'
+import { expectDefined, getNodeOrThrow } from '@open-pencil/test-support/assert'
 import { generatedEffect } from '#tests/helpers/generated-effect'
 import { connectYDocs } from '#tests/helpers/yjs'
 

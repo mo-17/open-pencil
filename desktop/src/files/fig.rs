@@ -1,5 +1,7 @@
 use std::{collections::HashSet, io::Write};
 
+use tauri::ipc::{InvokeBody, Request, Response};
+
 const NATIVE_FIG_BUILD_MAGIC: &[u8; 8] = b"OPFIGIPC";
 const NATIVE_FIG_BUILD_VERSION: u32 = 1;
 const FIG_KIWI_VERSION_PRESENT: u32 = 1;
@@ -154,40 +156,13 @@ fn parse_build_payload(data: &[u8]) -> Result<FigBuildPayload<'_>, String> {
 
 fn build_fig_file_bytes(payload: &[u8]) -> Result<Vec<u8>, String> {
     let payload = parse_build_payload(payload)?;
-    let levels = zstd::compression_level_range();
-    let level = payload
-        .compression_level
-        .unwrap_or(3)
-        .clamp(*levels.start(), *levels.end());
-    let mut encoder = zstd::Encoder::new(Vec::new(), level).map_err(|e| e.to_string())?;
-    encoder
-        .include_contentsize(true)
-        .map_err(|e| e.to_string())?;
-    encoder
-        .set_pledged_src_size(Some(payload.kiwi_data.len() as u64))
-        .map_err(|e| e.to_string())?;
-    encoder
-        .write_all(payload.kiwi_data)
-        .map_err(|e| e.to_string())?;
-    let zstd_data = encoder.finish().map_err(|e| e.to_string())?;
-
-    let version = payload.fig_kiwi_version.unwrap_or(DEFAULT_FIG_KIWI_VERSION);
-    let schema_len = u32::try_from(payload.schema_deflated.len())
-        .map_err(|_| "Native .fig schema exceeds 4 GiB".to_string())?;
-    let zstd_len = u32::try_from(zstd_data.len())
-        .map_err(|_| "Native .fig Kiwi data exceeds 4 GiB after compression".to_string())?;
-    let fig_kiwi_len = 20usize
-        .checked_add(payload.schema_deflated.len())
-        .and_then(|len| len.checked_add(zstd_data.len()))
-        .ok_or_else(|| "Native .fig canvas size overflow".to_string())?;
-    let mut fig_kiwi = Vec::with_capacity(fig_kiwi_len);
-    // A FigJam board's `.jam` differs from a design's `.fig` only in this header.
-    fig_kiwi.extend_from_slice(if payload.board { b"fig-jam." } else { b"fig-kiwi" });
-    fig_kiwi.extend_from_slice(&version.to_le_bytes());
-    fig_kiwi.extend_from_slice(&schema_len.to_le_bytes());
-    fig_kiwi.extend_from_slice(payload.schema_deflated);
-    fig_kiwi.extend_from_slice(&zstd_len.to_le_bytes());
-    fig_kiwi.extend_from_slice(&zstd_data);
+    let fig_kiwi = write_fig_canvas(
+        payload.schema_deflated,
+        payload.kiwi_data,
+        payload.fig_kiwi_version.unwrap_or(DEFAULT_FIG_KIWI_VERSION),
+        payload.compression_level,
+        payload.board,
+    )?;
 
     let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     let options =
@@ -225,6 +200,89 @@ pub async fn build_fig_file(
         .await
         .map_err(|error| format!("Native .fig build worker failed: {error}"))??;
     Ok(tauri::ipc::Response::new(bytes))
+}
+
+/// Compresses a save's document data into its `canvas.fig` entry on a blocking thread, since high
+/// zstd levels take seconds. `schemaDeflated` followed by `kiwiData` arrive as one raw request
+/// body, and `x-fig-schema-length` says where the first ends. The images stay in the webview,
+/// which writes the archive around the result, so they never cross IPC.
+#[tauri::command]
+pub async fn compress_fig_canvas(request: Request<'_>) -> Result<Response, String> {
+    let InvokeBody::Raw(body) = request.body() else {
+        return Err("compress_fig_canvas needs a raw request body".into());
+    };
+    let headers = request.headers();
+    let header = |name: &str| headers.get(name).and_then(|value| value.to_str().ok());
+    let schema_len: usize = header("x-fig-schema-length")
+        .ok_or("missing x-fig-schema-length")?
+        .parse()
+        .map_err(|_| "invalid x-fig-schema-length")?;
+    if schema_len > body.len() {
+        return Err("x-fig-schema-length is past the request body".into());
+    }
+    let version = header("x-fig-version")
+        .and_then(|value| value.parse::<u32>().ok())
+        .unwrap_or(DEFAULT_FIG_KIWI_VERSION);
+    let compression_level =
+        header("x-fig-compression-level").and_then(|value| value.parse::<i32>().ok());
+    let board = header("x-fig-board") == Some("true");
+    let schema_deflated = body[..schema_len].to_vec();
+    let kiwi_data = body[schema_len..].to_vec();
+
+    tauri::async_runtime::spawn_blocking(move || {
+        write_fig_canvas(
+            &schema_deflated,
+            &kiwi_data,
+            version,
+            compression_level,
+            board,
+        )
+    })
+    .await
+    .map_err(|error| error.to_string())?
+    .map(Response::new)
+}
+
+/// The `fig-kiwi` container Figma reads as a design's or board's document data.
+fn write_fig_canvas(
+    schema_deflated: &[u8],
+    kiwi_data: &[u8],
+    version: u32,
+    compression_level: Option<i32>,
+    board: bool,
+) -> Result<Vec<u8>, String> {
+    let levels = zstd::compression_level_range();
+    let level = compression_level.unwrap_or(3).clamp(*levels.start(), *levels.end());
+    let mut encoder = zstd::Encoder::new(Vec::new(), level).map_err(|e| e.to_string())?;
+    encoder
+        .include_contentsize(true)
+        .map_err(|e| e.to_string())?;
+    encoder
+        .set_pledged_src_size(Some(kiwi_data.len() as u64))
+        .map_err(|e| e.to_string())?;
+    encoder
+        .write_all(kiwi_data)
+        .map_err(|e| e.to_string())?;
+    let zstd_data = encoder.finish().map_err(|e| e.to_string())?;
+
+    let schema_len = u32::try_from(schema_deflated.len())
+        .map_err(|_| "Native .fig schema exceeds 4 GiB".to_string())?;
+    let zstd_len = u32::try_from(zstd_data.len())
+        .map_err(|_| "Native .fig Kiwi data exceeds 4 GiB after compression".to_string())?;
+    let fig_kiwi_len = 20usize
+        .checked_add(schema_deflated.len())
+        .and_then(|len| len.checked_add(zstd_data.len()))
+        .ok_or_else(|| "Native .fig canvas size overflow".to_string())?;
+    let mut fig_kiwi = Vec::with_capacity(fig_kiwi_len);
+    // A FigJam board's `.jam` differs from a design's `.fig` only in this header.
+    fig_kiwi.extend_from_slice(if board { b"fig-jam." } else { b"fig-kiwi" });
+    fig_kiwi.extend_from_slice(&version.to_le_bytes());
+    fig_kiwi.extend_from_slice(&schema_len.to_le_bytes());
+    fig_kiwi.extend_from_slice(schema_deflated);
+    fig_kiwi.extend_from_slice(&zstd_len.to_le_bytes());
+    fig_kiwi.extend_from_slice(&zstd_data);
+
+    Ok(fig_kiwi)
 }
 
 #[cfg(test)]

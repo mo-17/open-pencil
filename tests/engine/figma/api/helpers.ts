@@ -3,7 +3,7 @@ import type { Fill, Stroke } from '@open-pencil/scene-graph'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
-import { asDouble } from '#tests/helpers/doubles'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 export function createAPI(): FigmaAPI {
   return new FigmaAPI(new SceneGraph())

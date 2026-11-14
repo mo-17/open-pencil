@@ -16,6 +16,7 @@ import { isAutoLayoutMode, type SceneNode } from '@open-pencil/scene-graph'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 import { flowBlockBounds, flowOrder, flowSlot, type FlowDrag } from '#vue/shared/input/flow-reorder'
+import { landingOf, previewMove } from '#vue/shared/input/move/policy'
 import { applyMoveSnap } from '#vue/shared/input/move/snap'
 import type { DragMove } from '#vue/shared/input/types'
 
@@ -168,21 +169,6 @@ function contentMoveDelta(editor: Editor, parentId: string, dx: number, dy: numb
     : { x: dx, y: dy }
 }
 
-function previewAutoLayoutMove(d: DragMove, dx: number, dy: number, editor: Editor) {
-  let firstApplied: { dx: number; dy: number } | null = null
-  for (const [id, orig] of d.originals) {
-    const local = contentMoveDelta(editor, orig.parentId, dx, dy)
-    const previewX = editor.state.contentEdit ? orig.x + local.x : Math.round(orig.x + dx)
-    const previewY = editor.state.contentEdit ? orig.y + local.y : Math.round(orig.y + dy)
-    firstApplied ??= { dx: previewX - orig.x, dy: previewY - orig.y }
-    editor.graph.updateNodePositionPreview(id, previewX, previewY)
-  }
-  if (firstApplied) {
-    d.appliedDx = editor.state.contentEdit ? dx : firstApplied.dx
-    d.appliedDy = editor.state.contentEdit ? dy : firstApplied.dy
-  }
-}
-
 /**
  * Keeps a move in the auto layout the layers started in while they stay close to it; returns
  * whether it did. Once they leave, the move goes on as a free drag.
@@ -243,7 +229,17 @@ export function handleMoveMove(
   if (dropTarget && isAutoLayoutMode(dropTarget.layoutMode) && !d.ignoreAutoLayout) {
     computeAutoLayoutIndicatorForFrame(dropTarget, cx, cy, editor)
     editor.setDropTarget(dropTarget.id)
-    previewAutoLayoutMove(d, dx, dy, editor)
+    let firstApplied: { dx: number; dy: number } | null = null
+    for (const [id, orig] of d.originals) {
+      const previewX = Math.round(orig.x + dx)
+      const previewY = Math.round(orig.y + dy)
+      firstApplied ??= { dx: previewX - orig.x, dy: previewY - orig.y }
+      previewMove(editor, id, { x: previewX, y: previewY }, orig)
+    }
+    if (firstApplied) {
+      d.appliedDx = firstApplied.dx
+      d.appliedDy = firstApplied.dy
+    }
     editor.requestRepaint()
     return
   }
@@ -264,7 +260,7 @@ export function handleMoveMove(
 
   for (const [id, orig] of d.originals) {
     const local = contentMoveDelta(editor, orig.parentId, dx, dy)
-    editor.graph.updateNodePositionPreview(id, orig.x + local.x, orig.y + local.y)
+    previewMove(editor, id, { x: orig.x + local.x, y: orig.y + local.y }, orig)
   }
 
   editor.setDropTarget(dropTarget?.id ?? null)
@@ -296,10 +292,24 @@ function isLeavingAutoLayout(d: DragMove, id: string, editor: Editor) {
   return (editor.state.dropTargetId ?? editor.state.currentPageId) !== parent.id
 }
 
-function applyFinalPositions(d: DragMove, editor: Editor) {
+/** Where the host's move policy lands each dragged layer, asked once; null for a refused one. */
+type Landings = Map<string, Partial<Vector> | null>
+
+function landingsOf(d: DragMove, editor: Editor): Landings {
+  return new Map(
+    [...d.originals].map(([id, orig]) => [
+      id,
+      landingOf(editor, id, { x: orig.x + d.appliedDx, y: orig.y + d.appliedDy })
+    ])
+  )
+}
+
+function applyFinalPositions(d: DragMove, editor: Editor, landings: Landings) {
   for (const [id, orig] of d.originals) {
-    const local = contentMoveDelta(editor, orig.parentId, d.appliedDx, d.appliedDy)
-    const position = { x: orig.x + local.x, y: orig.y + local.y }
+    // A refused landing, or an axis the policy leaves out, stays where it was.
+    const landing = landings.get(id)
+    const position = { x: landing?.x ?? orig.x, y: landing?.y ?? orig.y }
+    // Laying out now would snap the layer back into its slot before it leaves the frame.
     if (isLeavingAutoLayout(d, id, editor)) editor.graph.updateNode(id, position)
     else editor.updateNode(id, position)
   }
@@ -375,6 +385,23 @@ export function handleMoveUp(d: DragMove, editor: Editor) {
     return
   }
 
+  // A move the host refuses changes nothing: not where the layers are, their parents, or order.
+  const landings = landingsOf(d, editor)
+  if ([...landings.values()].every((landing) => landing === null)) {
+    editor.setLayoutInsertIndicator(null)
+    editor.setSnapGuides([])
+    cancelMove(d, editor)
+    return
+  }
+  // One it refuses among several: the drop changes no parent or order, so the layers it allows
+  // move within their parents and the one it refuses stays where it was.
+  if ([...landings.values()].some((landing) => landing === null)) {
+    d.keepParents = true
+    d.flows = undefined
+    editor.setLayoutInsertIndicator(null)
+    editor.setDropTarget(null)
+  }
+
   const indicator = editor.state.layoutInsertIndicator
   editor.setLayoutInsertIndicator(null)
   editor.setSnapGuides([])
@@ -401,7 +428,13 @@ export function handleMoveUp(d: DragMove, editor: Editor) {
     return
   }
 
-  const moved = hasMoved(d, editor)
+  // A landing the policy moves counts even where it kept every preview at the start.
+  const moved =
+    hasMoved(d, editor) ||
+    [...d.originals].some(([id, orig]) => {
+      const landing = landings.get(id)
+      return !!landing && ((landing.x ?? orig.x) !== orig.x || (landing.y ?? orig.y) !== orig.y)
+    })
 
   if (d.duplicated && !moved) {
     const previousSelection = d.duplicatedPreviousSelection ?? new Set<string>()
@@ -417,7 +450,7 @@ export function handleMoveUp(d: DragMove, editor: Editor) {
     if (moved) {
       ignoreTargetAutoLayout(d, editor)
       restoreOriginalPositions(d, editor)
-      applyFinalPositions(d, editor)
+      applyFinalPositions(d, editor, landings)
       if (!d.keepParents) dropMovedNodes(d, editor)
       layOutOriginalParents(d, editor)
     }
@@ -426,6 +459,9 @@ export function handleMoveUp(d: DragMove, editor: Editor) {
         [...d.originals.keys()],
         d.duplicatedPreviousSelection ?? new Set<string>()
       )
+    } else if (moved && d.keepParents) {
+      // Parents and order stay, so the step records positions alone.
+      editor.commitMove(new Map([...d.originals].map(([id, { x, y }]) => [id, { x, y }])))
     } else if (moved) {
       editor.commitMoveWithReparent(d.originals)
     }

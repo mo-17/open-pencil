@@ -19,7 +19,7 @@ import {
 } from '@open-pencil/compiler'
 import type { BackendApplicationSpecV2 } from '@open-pencil/lowcode/backend'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { supabaseBackfillApplicationV2, supabasePrivateRealtimeSelectionV2 } from '../helpers'
 

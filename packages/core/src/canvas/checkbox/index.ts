@@ -1,4 +1,4 @@
-import type { Canvas } from 'canvaskit-wasm'
+import type { Canvas } from '@open-pencil/canvaskit'
 
 import { DEFAULT_LOWCODE_TEXT_COLOR, normalizeLowcodeTextColor } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'

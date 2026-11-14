@@ -48,6 +48,7 @@ export const CODE_JOBS = [
   'repository-quality',
   'storybook',
   'native-test-contracts',
+  'html-engine',
   'unit-tests',
   'p2-motion-e2e',
   'desktop-tests',

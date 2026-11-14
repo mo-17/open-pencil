@@ -1,6 +1,5 @@
-import type { SkPicture } from 'canvaskit-wasm'
-
-import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SkPicture } from '@open-pencil/canvaskit'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { createImageFilterCache, createMaskFilterCache } from '#core/canvas/effects'
 import { clearFillShader, clearStrokeShader } from '#core/canvas/fills'
@@ -73,6 +72,7 @@ export function invalidateAllPictures(r: SkiaRenderer): void {
   invalidateScenePicture(r)
   r.tiledScene.invalidateStructure()
   clearNodePictures(r)
+  r.renderedBounds.clear()
 }
 
 export function invalidateNodePicture(
@@ -91,6 +91,7 @@ export function invalidateNodePicture(
       keepShaping: id === nodeId && changedKeys !== undefined && !changesShaping(changedKeys)
     })
     r.textFonts.readiness.delete(id)
+    r.renderedBounds.forget(id)
     const cached = r.nodePictures.get(id)
     if (cached) {
       cached.picture.delete()

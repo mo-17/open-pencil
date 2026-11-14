@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import { publishLibraryComponent } from '@open-pencil/scene-graph/libraries'
 
 import { defineTool } from '#core/tools/schema'
@@ -61,7 +62,7 @@ export const publishComponent = defineTool({
     if (args.source_ref !== undefined && args.source_kind === undefined) {
       return { ok: false, error: 'source_kind is required when source_ref is provided' }
     }
-    const result = publishLibraryComponent(figma.graph, {
+    const result = publishLibraryComponent(graphOf(figma), {
       componentId: args.component_id,
       libraryId: args.library_id,
       libraryName: args.library_name,

@@ -4,7 +4,7 @@ import { withDefaults } from '@open-pencil/compiler'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import { createHTMLModuleFrameOverrides } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 export const HTML_SANDBOX_PROBE = `<style>body{margin:0;padding:16px;color:#172554;font:18px system-ui}strong{color:#dc2626}</style>
 <main><h1>隔离 HTML</h1><strong>Sandbox content</strong><p>内联样式和语义结构。</p></main>

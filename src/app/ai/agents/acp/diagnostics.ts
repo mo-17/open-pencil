@@ -5,7 +5,7 @@ import type {
   SessionUpdate,
   Usage,
   UsageUpdate
-} from '@agentclientprotocol/sdk'
+} from '@agentclientprotocol/sdk/unstable'
 import { readonly, shallowRef } from 'vue'
 
 import { findACPConfigOption } from './config-options'
@@ -130,12 +130,21 @@ export function beginACPDiagnostics(agentName: string): number {
   return generation
 }
 
+/** Older ACP agents may still report the model outside configOptions. */
+export function legacyACPModelId(result: NewSessionResponse): string | undefined {
+  if (!('models' in result)) return undefined
+  const models = result.models
+  return models && typeof models === 'object' && 'currentModelId' in models
+    ? modelIdFrom(models.currentModelId)
+    : undefined
+}
+
 export function recordACPNewSession(result: NewSessionResponse, owner = generation): void {
   if (owner !== generation) return
   diagnostics.value = { ...diagnostics.value, sessionId: result.sessionId, ...clearedUsage() }
   const configModelId = modelIdFrom(selectedValue(result.configOptions, 'model'))
   recordACPConfigOptions(result.configOptions, owner)
-  const modelId = modelIdFrom(result.models?.currentModelId)
+  const modelId = legacyACPModelId(result)
   if (!configModelId && modelId) {
     diagnostics.value = {
       ...diagnostics.value,

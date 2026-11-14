@@ -7,7 +7,7 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
 import { pixelLength } from '@open-pencil/scene-graph/text'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function buildFontFiles(): Map<string, string | Uint8Array> {
   const graph = makeSceneGraph()

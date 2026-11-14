@@ -13,7 +13,7 @@ import type { Color } from '@open-pencil/scene-graph/primitives'
 
 import { importNodeChanges } from '#core/kiwi/fig/import'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { parseFixture } from '#tests/helpers/fig/fixtures'
 import { runsHeavyTests } from '#tests/helpers/test-utils'
 

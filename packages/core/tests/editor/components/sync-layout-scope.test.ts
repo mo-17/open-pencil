@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-
+import { computeAllLayouts } from '@open-pencil/core/layout'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
-import { createComponentSyncScheduler } from '#core/editor/component-sync'
+import { createComponentSyncScheduler } from '#core/editor/components/sync'
 import { createGraphEventSubscription } from '#core/editor/graph-events'
-import { computeAllLayouts } from '#core/layout'
 
 function createGraph() {
   const graph = new SceneGraph()

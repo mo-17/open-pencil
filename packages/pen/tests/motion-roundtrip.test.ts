@@ -7,7 +7,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { advancedMotionSpec } from '#tests/helpers/motion/v3-advanced'
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 function motion(id: string, distance = 24): MotionSpec {
   return {

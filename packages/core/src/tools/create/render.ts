@@ -1,3 +1,5 @@
+import { graphOf } from '#core/figma-api/graph'
+
 import * as v from 'valibot'
 
 import {
@@ -7,7 +9,7 @@ import {
 } from '#core/design-jsx/placement'
 import { prepareSlotInsertion } from '#core/figma-api/slots'
 import { computeAllLayoutsAsync } from '#core/layout'
-import { defineTool, toolNumber } from '#core/tools/schema'
+import { defineTool, layoutPosition, toolNumber } from '#core/tools/schema'
 
 export const render = defineTool({
   name: 'render',
@@ -33,18 +35,18 @@ export const render = defineTool({
         )
       )
     ),
-    x: v.optional(toolNumber(v.pipe(v.number(), v.description('X position of the root node')))),
-    y: v.optional(toolNumber(v.pipe(v.number(), v.description('Y position of the root node')))),
+    x: v.optional(layoutPosition('X position of the root node')),
+    y: v.optional(layoutPosition('Y position of the root node')),
     jsx: v.pipe(v.string(), v.description('JSX string to render'))
   }),
   execute: async (figma, args, context) => {
-    const { designJSXRenderer } = await import('#core/design-jsx')
+    const { designJSXRenderer } = await graphOf(figma).waitOutsideEdit(import('#core/design-jsx'))
     const { renderJSX } = designJSXRenderer(figma.icons)
 
-    const placement = resolveRenderPlacement(figma.graph, args, figma.currentPageId)
-    prepareSlotInsertion(figma.graph, placement.parentId, 'render')
+    const placement = resolveRenderPlacement(graphOf(figma), args, figma.currentPageId)
+    prepareSlotInsertion(graphOf(figma), placement.parentId, 'render')
 
-    const results = await renderJSX(figma.graph, args.jsx, {
+    const results = await renderJSX(graphOf(figma), args.jsx, {
       parentId: placement.parentId,
       x: placement.x,
       y: placement.y,
@@ -55,14 +57,14 @@ export const render = defineTool({
     const rootIds = results.map((node) => node.id)
     let appliedPlacement: ReturnType<typeof applyRenderPlacement>
     try {
-      appliedPlacement = applyRenderPlacement(figma.graph, rootIds, placement)
+      appliedPlacement = applyRenderPlacement(graphOf(figma), rootIds, placement)
     } catch (error) {
-      for (const id of rootIds.toReversed()) figma.graph.deleteNode(id)
+      for (const id of rootIds.toReversed()) graphOf(figma).deleteNode(id)
       throw error
     }
 
     if (context?.deferLayout !== true) {
-      await computeAllLayoutsAsync(figma.graph, placement.pageId, context?.signal)
+      await computeAllLayoutsAsync(graphOf(figma), placement.pageId, context?.signal)
     }
     const siblings = renderPlacementSiblings(results, appliedPlacement)
     return {

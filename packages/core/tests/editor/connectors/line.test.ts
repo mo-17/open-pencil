@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-
 import { createEditor } from '@open-pencil/core'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import {
@@ -10,6 +8,7 @@ import {
   connectorSublayers,
   layoutConnector
 } from '@open-pencil/scene-graph/connectors'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 type Editor = ReturnType<typeof createEditor>
 

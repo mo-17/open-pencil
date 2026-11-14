@@ -110,7 +110,7 @@ function applyFlexStyle(style: Record<string, string>, node: SceneNode): void {
   if (node.layoutMode === 'VERTICAL') style.flexDirection = 'column'
   if (node.layoutWrap === 'WRAP') style.flexWrap = 'wrap'
   if (node.itemSpacing > 0) style.gap = px(node.itemSpacing)
-  if (node.layoutWrap === 'WRAP' && node.counterAxisSpacing > 0)
+  if (node.layoutWrap === 'WRAP' && node.counterAxisSpacing !== null && node.counterAxisSpacing > 0)
     style.rowGap = px(node.counterAxisSpacing)
   if (JUSTIFY_MAP[node.primaryAxisAlign]) style.justifyContent = JUSTIFY_MAP[node.primaryAxisAlign]
   if (ALIGN_MAP[node.counterAxisAlign]) style.alignItems = ALIGN_MAP[node.counterAxisAlign]

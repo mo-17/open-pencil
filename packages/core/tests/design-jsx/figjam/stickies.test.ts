@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 
-import { getNodeOrThrow } from '#core-tests/helpers/assert'
-
 import { renderJSX } from '@open-pencil/core/design-jsx'
 import { sceneNodeToJSX } from '@open-pencil/design-jsx'
 import { SceneGraph } from '@open-pencil/scene-graph'
@@ -10,6 +8,7 @@ import {
   STICKY_COLORS,
   stickySublayers
 } from '@open-pencil/scene-graph/generated'
+import { getNodeOrThrow } from '@open-pencil/test-support/assert'
 
 const BOARD = `
   <Frame name="Board" w={900} h={400}>

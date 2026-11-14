@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": [
-      "ES2023",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
@@ -18,27 +14,11 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "paths": {
-      "#vue/*": [
-        "./src/*",
-        "./src/*.vue"
-      ],
-      "@open-pencil/vue": [
-        "./src/index.ts"
-      ],
-      "@open-pencil/vue/*": [
-        "./src/*"
-      ]
+      "#vue/*": ["./src/*", "./src/*.vue"],
+      "@open-pencil/vue": ["./src/index.ts"],
+      "@open-pencil/vue/*": ["./src/*"]
     }
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.vue",
-    "src/**/*.d.ts",
-    "../core/src/global.d.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "example"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.d.ts", "../core/src/global.d.ts"],
+  "exclude": ["node_modules", "dist", "example"]
 }

@@ -2,7 +2,9 @@ import type {
   SessionConfigOption,
   SessionConfigSelectGroup,
   SessionConfigSelectOption
-} from '@agentclientprotocol/sdk'
+} from '@agentclientprotocol/sdk/unstable'
+
+type SelectOption = Extract<SessionConfigOption, { type: 'select' }>
 
 export type ACPConfigCategory = 'model' | 'thought_level'
 
@@ -29,15 +31,15 @@ function isSelectGroup(
 export function findACPConfigOption(
   options: readonly SessionConfigOption[],
   category: ACPConfigCategory
-): SessionConfigOption | undefined {
+): SelectOption | undefined {
   return (
-    options.find((option) => option.category === category) ??
-    options.find((option) => FALLBACK_CONFIG_IDS[category].includes(option.id))
+    options.find((option): option is SelectOption => option.type === 'select' && option.category === category) ??
+    options.find((option): option is SelectOption => option.type === 'select' && FALLBACK_CONFIG_IDS[category].includes(option.id))
   )
 }
 
-export function groupACPConfigOptions(option: SessionConfigOption): ACPConfigOptionGroup[] {
-  const entries = option.options as Array<SessionConfigSelectOption | SessionConfigSelectGroup>
+export function groupACPConfigOptions(option: SelectOption): ACPConfigOptionGroup[] {
+  const entries = option.options
   const groups: ACPConfigOptionGroup[] = []
   const ungrouped: ACPConfigOptionGroup['items'] = []
 
@@ -64,7 +66,7 @@ export function groupACPConfigOptions(option: SessionConfigOption): ACPConfigOpt
   return groups
 }
 
-export function selectedACPConfigLabel(option: SessionConfigOption): string {
+export function selectedACPConfigLabel(option: SelectOption): string {
   for (const group of groupACPConfigOptions(option)) {
     const selected = group.items.find((item) => item.value === option.currentValue)
     if (selected) return selected.label

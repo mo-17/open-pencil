@@ -4,32 +4,37 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import {
-  accordionComponent,
   badgeToggleSet,
-  numberFieldComponent,
-  plainBadgeSet,
-  progressComponent,
-  sliderComponent,
-  textareaComponent,
-  textFieldSet,
   buttonSet,
   collapsibleSet,
   invalidCheckboxSet,
   labelledButtonSet,
-  radioGroupComponent,
   settingsSectionSet,
-  switchSet,
+  switchSet
+} from '#dom-css-tests/behaviours/fixtures/controls'
+import {
+  numberFieldComponent,
+  progressComponent,
+  sliderComponent,
+  textareaComponent,
+  textFieldSet
+} from '#dom-css-tests/behaviours/fixtures/fields'
+import {
+  accordionComponent,
+  radioGroupComponent,
   tabsComponent,
   tabsOfTabSets,
   toggleGroupComponent
-} from '#dom-css-tests/behaviours/fixtures'
+} from '#dom-css-tests/behaviours/fixtures/groups'
+import { plainBadgeSet } from '#dom-css-tests/behaviours/fixtures/plain'
 import { shaderBackdropSet, shaderHeroSet } from '#dom-css-tests/export/components/shader-fixtures'
-import { cssRules, fileText } from '#dom-css-tests/helpers'
 import type { ComponentStyling } from '#dom-css/export'
 import { exportStorybook } from '#dom-css/index'
 import { createElement, type ComponentType } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
+
+import { cssRules, fileText } from '@open-pencil/test-support/dom-css'
 
 /** The packages generated code imports, linked so it resolves them as an app would. */
 const APP_PACKAGES = [
@@ -354,7 +359,7 @@ describe('generated React components', () => {
     // The design draws the first tab chosen; at rest it looks like the others, where it is drawn.
     expect(first?.rest?.['background-color']).toBe(second?.rest?.['background-color'])
     expect([first?.rest?.left, second?.rest?.left]).toEqual(['0px', '90px'])
-    expect(first?.active).toEqual({ 'background-color': '#4F45E6' })
+    expect(first?.active).toEqual({ 'background-color': 'rgb(79, 69, 230)' })
     expect(second?.active).toEqual(first?.active)
   })
 

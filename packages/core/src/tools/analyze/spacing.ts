@@ -3,7 +3,8 @@ import * as v from 'valibot'
 
 import { isAutoLayoutMode } from '@open-pencil/scene-graph'
 
-import { defineTool, toolNumber } from '#core/tools/schema'
+import { graphOf } from '#core/figma-api/graph'
+import { toolNumber, defineTool } from '#core/tools/schema'
 
 export const analyzeSpacing = defineTool({
   name: 'analyze_spacing',
@@ -30,7 +31,7 @@ export const analyzeSpacing = defineTool({
 
     page.findAll((node) => {
       totalNodes++
-      const raw = figma.graph.getNode(node.id)
+      const raw = graphOf(figma).getNode(node.id)
       if (!raw) return false
 
       if (isAutoLayoutMode(raw.layoutMode) && raw.itemSpacing > 0) {

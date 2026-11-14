@@ -1,10 +1,9 @@
 import { expect, test } from 'bun:test'
 
-import { getNodeOrThrow } from '#core-tests/helpers/assert'
-
 import { renderJSX, renderTree } from '@open-pencil/core/design-jsx'
 import { node } from '@open-pencil/design-jsx'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { getNodeOrThrow } from '@open-pencil/test-support/assert'
 
 test('typed trees build repeated and conditional content before rendering', async () => {
   const graph = new SceneGraph()

@@ -10,7 +10,7 @@ import {
   MODAL_MODULE_DEFAULT_CONFIG
 } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 type ModalOverrides = Partial<typeof MODAL_MODULE_DEFAULT_CONFIG>
 

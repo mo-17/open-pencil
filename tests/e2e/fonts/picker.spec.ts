@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { CanvasHelper } from '#tests/helpers/canvas'
 import { mockFontsource } from '#tests/helpers/fonts/fontsource'
 import { mockGoogleFonts } from '#tests/helpers/fonts/google'
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 async function openTypographyForText(page: Page) {
   await page.goto('/?test')

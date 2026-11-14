@@ -477,6 +477,18 @@ test('a PPTX export setting downloads a PowerPoint file', async () => {
   canvas.assertNoErrors()
 })
 
+test('a PDF export setting downloads a PDF the canvas renderer drew', async () => {
+  await createExportableRect([{ scale: 1, format: 'pdf' }])
+  await forceBlobDownload()
+
+  const [download] = await Promise.all([page.waitForEvent('download'), exportButton().click()])
+  expect(download.suggestedFilename()).toBe('Export rect 1.pdf')
+  const pdf = new TextDecoder('latin1').decode(await readFile(await download.path()))
+  expect(pdf.startsWith('%PDF-')).toBe(true)
+  expect(pdf).toContain('/Creator (OpenPencil)')
+  canvas.assertNoErrors()
+})
+
 test('a draw.io export setting downloads a draw.io file', async () => {
   await createExportableRect([{ scale: 1, format: 'drawio' }])
   await forceBlobDownload()

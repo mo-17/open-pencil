@@ -9,7 +9,7 @@ import * as v from 'valibot'
 
 import type { PreviewServer } from '@open-pencil/compiler/dev-server'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { withModuleFormCleanup } from '../components/form-module/lifecycle'
 import { withComponentTemplateFiles } from '../components/templates/browser'

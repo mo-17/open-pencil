@@ -10,8 +10,8 @@ export const ZH_CN_TRANSLATED_ROUTES = [
   '/zh-cn/user-guide/microfrontends',
   '/zh-cn/user-guide/plugins',
   '/zh-cn/user-guide/application-runtime',
-  '/zh-cn/programmable/ai-chat',
-  '/zh-cn/programmable/mcp-server',
+  '/zh-cn/user-guide/ai-chat',
+  '/zh-cn/developers/mcp-server',
   '/zh-cn/development/plugin-tutorial',
   '/zh-cn/development/backend-providers'
 ] as const
@@ -64,17 +64,17 @@ const programmableSidebar: DefaultTheme.SidebarItem[] = [
   {
     text: 'AI 与自动化',
     items: [
-      { text: 'AI 对话', link: '/zh-cn/programmable/ai-chat' },
-      { text: 'MCP 服务器', link: '/zh-cn/programmable/mcp-server' },
-      { text: '自动化概览（英文）', link: '/programmable/' },
+      { text: 'AI 对话', link: '/zh-cn/user-guide/ai-chat' },
+      { text: 'MCP 服务器', link: '/zh-cn/developers/mcp-server' },
+      { text: '自动化概览（英文）', link: '/developers/' },
       { text: 'CLI（英文）', link: '/reference/cli' },
-      { text: '检查文件（英文）', link: '/programmable/cli/inspecting' },
-      { text: '导出（英文）', link: '/programmable/cli/exporting' },
-      { text: '设计分析（英文）', link: '/programmable/cli/analyzing' },
-      { text: '脚本（英文）', link: '/programmable/cli/scripting' },
-      { text: 'JSX 渲染器（英文）', link: '/programmable/jsx-renderer' },
-      { text: 'Motion Runtime SDK（英文）', link: '/programmable/motion-runtime' },
-      { text: '协作（英文）', link: '/programmable/collaboration' }
+      { text: '检查文件（英文）', link: '/developers/cli/inspecting' },
+      { text: '导出（英文）', link: '/developers/cli/exporting' },
+      { text: '设计分析（英文）', link: '/developers/cli/analyzing' },
+      { text: '脚本（英文）', link: '/developers/cli/scripting' },
+      { text: 'JSX 渲染器（英文）', link: '/developers/jsx-renderer' },
+      { text: 'Motion Runtime SDK（英文）', link: '/developers/motion-runtime' },
+      { text: '协作（英文）', link: '/user-guide/collaboration' }
     ]
   }
 ]
@@ -98,15 +98,15 @@ export function zhCnThemeConfig(): DefaultTheme.Config {
       { text: '文档首页', link: '/zh-cn/' },
       { text: '指南', link: '/zh-cn/getting-started' },
       { text: '用户指南', link: '/zh-cn/user-guide/' },
-      { text: 'AI 与 MCP', link: '/zh-cn/programmable/ai-chat' },
-      { text: 'SDK（英文）', link: '/programmable/sdk/' },
+      { text: 'AI 与 MCP', link: '/zh-cn/user-guide/ai-chat' },
+      { text: 'SDK（英文）', link: '/developers/sdk/' },
       { text: '参考（英文）', link: '/reference/keyboard-shortcuts' },
       { text: '插件开发', link: '/zh-cn/development/plugin-tutorial' },
       { text: '打开应用', link: 'https://app.openpencil.dev' }
     ],
     sidebar: {
       '/zh-cn/user-guide/': userGuideSidebar,
-      '/zh-cn/programmable/': programmableSidebar,
+      '/zh-cn/developers/': programmableSidebar,
       '/zh-cn/development/': developmentSidebar,
       '/zh-cn/guide/': guideSidebar,
       '/zh-cn/': guideSidebar

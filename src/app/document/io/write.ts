@@ -1,5 +1,7 @@
 import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
 
+import { randomHex } from '@open-pencil/scene-graph/random'
+
 import type { EditorState } from '@open-pencil/core'
 
 import { describeDiagnosticError, recordDocumentFailure } from '@/app/diagnostics'
@@ -34,9 +36,11 @@ type DocumentWriterOptions = {
   onWriteSuccess?: (version: number) => void | Promise<void>
 }
 
+type DocumentWriteData = Uint8Array | ReadableStream<Uint8Array>
+
 type TargetDocumentWriter = (
   target: DocumentWriteTarget,
-  data: Uint8Array,
+  data: DocumentWriteData,
   options?: DocumentWriteOptions
 ) => Promise<void>
 
@@ -55,31 +59,95 @@ function currentWriteTarget(options: DocumentWriterOptions): DocumentWriteTarget
 
 async function writeDocumentTarget(
   target: DocumentWriteTarget,
-  data: Uint8Array,
+  data: DocumentWriteData,
   options?: DocumentWriteOptions
 ): Promise<void> {
-  if (target.kind === 'storage') {
-    await persistStorageCanvasLocally({
-      ...storageLocationOf(target.binding),
-      canvasId: target.binding.documentId,
-      name: target.documentName || 'Untitled',
-      figBytes: data,
-      mutationLease: options?.storageMutationLease
-    })
-    return
+  const stream = data instanceof Uint8Array ? new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(data)
+      controller.close()
+    }
+  }) : data
+  try {
+    if (target.kind === 'storage') {
+      await persistStorageCanvasLocally({
+        ...storageLocationOf(target.binding),
+        canvasId: target.binding.documentId,
+        name: target.documentName || 'Untitled',
+        figBytes: data instanceof Uint8Array ? data : await new Response(stream).blob(),
+        mutationLease: options?.storageMutationLease
+      })
+      return
+    }
+    if (target.kind === 'tauri-path') {
+      if (!isTauri()) throw new Error('Cannot write a Tauri path outside the Tauri runtime')
+      await saveTauriFile(target.path, stream)
+      return
+    }
+    await stream.pipeTo(await target.handle.createWritable())
+  } catch (error) {
+    await stream.cancel(error).catch(() => undefined)
+    throw error
   }
-
-  if (target.kind === 'tauri-path') {
-    if (!isTauri()) throw new Error('Cannot write a Tauri path outside the Tauri runtime')
-    const { writeFile: tauriWrite } = nativePluginFsModule
-    await tauriWrite(target.path, data)
-    return
-  }
-
-  const writable = await target.handle.createWritable()
-  await writable.write(new Uint8Array(data))
-  await writable.close()
 }
+
+/** How many bytes one raw `write_file` call carries; smaller archive chunks are gathered. */
+const TAURI_WRITE_BYTES = 8 * 1024 * 1024
+
+/**
+ * Writes `stream` to `path` as raw request bodies of up to `TAURI_WRITE_BYTES`, the first replacing
+ * what is there: `FileHandle.write` would send each chunk as a JSON number array.
+ */
+async function writeTauriFile(path: string, stream: ReadableStream<Uint8Array>): Promise<void> {
+  const { writeFile: tauriWrite } = nativePluginFsModule
+  const pending = new Uint8Array(TAURI_WRITE_BYTES)
+  let used = 0
+  let append = false
+  const flush = async () => {
+    await tauriWrite(path, pending.subarray(0, used), { append })
+    append = true
+    used = 0
+  }
+  await stream.pipeTo(
+    new WritableStream<Uint8Array>({
+      async write(chunk) {
+        for (let offset = 0; offset < chunk.byteLength;) {
+          const take = Math.min(TAURI_WRITE_BYTES - used, chunk.byteLength - offset)
+          pending.set(chunk.subarray(offset, offset + take), used)
+          used += take
+          offset += take
+          if (used === TAURI_WRITE_BYTES) await flush()
+        }
+      },
+      close: () => (used > 0 || !append ? flush() : undefined)
+    })
+  )
+}
+
+/**
+ * Writes `stream` beside `path` and moves it over `path` once it is complete, so a save that fails
+ * partway leaves the file as it was. Each save has its own copy, without a leading dot, which the
+ * fs scope would refuse (`desktop/AGENTS.md`). A symbolic link is written through instead, so it
+ * keeps pointing at its target, as a save always did.
+ * @returns whether the file was replaced rather than written in place.
+ */
+async function saveTauriFile(path: string, stream: ReadableStream<Uint8Array>): Promise<boolean> {
+  const { lstat, remove, rename } = nativePluginFsModule
+  if ((await lstat(path).catch(() => null))?.isSymlink) {
+    await writeTauriFile(path, stream)
+    return false
+  }
+  const partial = `${path}.${randomHex(8)}.saving`
+  try {
+    await writeTauriFile(partial, stream)
+    await rename(partial, path)
+    return true
+  } catch (error) {
+    await remove(partial).catch(() => undefined)
+    throw error
+  }
+}
+
 
 export function createDocumentWriter(): TargetDocumentWriter
 export function createDocumentWriter(options: DocumentWriterOptions): CurrentDocumentWriter

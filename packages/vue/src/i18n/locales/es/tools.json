@@ -27,5 +27,6 @@
   "datepicker": "Selector de fecha",
   "map": "Mapa",
   "eyedropper": "Cuentagotas",
-  "eyedropperSample": "Tomar un color del lienzo"
+  "eyedropperSample": "Tomar un color del lienzo",
+  "scale": "Escalar"
 }

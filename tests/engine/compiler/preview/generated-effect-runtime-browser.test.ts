@@ -7,7 +7,7 @@ import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/d
 import { sampleGeneratedEffect } from '@open-pencil/motion'
 
 import { generatedEffect } from '#tests/helpers/generated-effect'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 interface GeneratedEffectRuntime {
   renderAt(timeMs: number): void

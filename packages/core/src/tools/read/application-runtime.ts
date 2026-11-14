@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import {
   auditApplicationRuntime,
   type ApplicationRuntimeEnvironment
@@ -46,7 +47,7 @@ export const auditApplicationRuntimeTool = defineTool({
     }
     return {
       ok: true,
-      data: auditApplicationRuntime(figma.graph, {
+      data: auditApplicationRuntime(graphOf(figma), {
         environment: environment as ApplicationRuntimeEnvironment,
         knownTables: args.known_tables,
         rlsVerified: args.rls_verified === true,

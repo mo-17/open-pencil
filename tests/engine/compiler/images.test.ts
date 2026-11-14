@@ -8,7 +8,7 @@ import {
   type SceneGraph
 } from '@open-pencil/scene-graph'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 /**
  * Phase 4 §24.1/§24.3 — a node carrying `interactiveProps.image` renders as a

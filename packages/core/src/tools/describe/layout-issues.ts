@@ -1,9 +1,38 @@
 import { sumBy } from 'es-toolkit/math'
 
-import { isAutoLayoutMode, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { isAutoLayoutMode, type Fill, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { colorToHex, compositeOver, contrastRatio } from '@open-pencil/scene-graph/color'
+import { counterAxisSpacingOf } from '@open-pencil/scene-graph/layout'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
 import type { DescribeIssue } from './issues'
-import { CONTAINER_TYPES } from './shared'
+import { CONTAINER_TYPES, findAncestorBackground } from './shared'
+
+const WCAG_AA_CONTRAST = 4.5
+const WCAG_AA_LARGE_TEXT_CONTRAST = 3
+
+// Translucent text, through its fill or the node's own opacity, is seen blended with the background.
+function blendOver(fill: Fill, nodeOpacity: number, background: Color): Color {
+  return compositeOver(fill.color, background, fill.opacity * fill.color.a * nodeOpacity)
+}
+
+// Round down so a failing ratio such as 4.499 is not shown as 4.50.
+function formatRatio(ratio: number): string {
+  return (Math.floor(ratio * 100) / 100).toFixed(2)
+}
+
+// WCAG large text is at least 18pt, or 14pt bold (1pt = 4/3px).
+function isLargeSize(fontSize: number, fontWeight: number): boolean {
+  return fontSize >= 24 || (fontSize >= 56 / 3 && fontWeight >= 700)
+}
+
+// Text qualifies only when every range does: the base style and each style run's own size and weight.
+function isLargeText(node: SceneNode): boolean {
+  if (!isLargeSize(node.fontSize, node.fontWeight)) return false
+  return node.styleRuns.every(({ style }) =>
+    isLargeSize(style.fontSize ?? node.fontSize, style.fontWeight ?? node.fontWeight)
+  )
+}
 
 interface LayoutContext {
   node: SceneNode
@@ -195,12 +224,27 @@ function checkTextVisibility(ctx: LayoutContext): void {
   for (const childId of node.childIds) {
     const child = graph.getNode(childId)
     if (!child?.visible || child.type !== 'TEXT') continue
-    if (!child.fills.some((fill) => fill.visible && fill.type === 'SOLID')) {
+    const textFillIndex = child.fills.findIndex((fill) => fill.visible && fill.type === 'SOLID')
+    const textFill = child.fills.at(textFillIndex)
+    if (textFillIndex === -1 || !textFill) {
       issues.push({
         message: `"${child.name || child.text.slice(0, 20) || 'Text'}" has no color — invisible`,
         suggestion: 'Add color="#hex"'
       })
       continue
+    }
+    // A variable-bound color depends on the layer's mode, so its static value proves nothing;
+    // the color-contrast lint rule skips it for the same reason.
+    if (child.boundVariables[`fills/${textFillIndex}/color`]) continue
+    const bg = findAncestorBackground(child, graph)
+    if (!bg) continue
+    const ratio = contrastRatio(blendOver(textFill, child.opacity, bg), bg)
+    const required = isLargeText(child) ? WCAG_AA_LARGE_TEXT_CONTRAST : WCAG_AA_CONTRAST
+    if (ratio < required) {
+      issues.push({
+        message: `"${child.name || child.text.slice(0, 20) || 'Text'}" contrast ${formatRatio(ratio)}:1 is below WCAG AA ${required}:1 (${colorToHex(textFill.color)} on ${colorToHex(bg)})`,
+        suggestion: 'Increase contrast between text and background'
+      })
     }
   }
 }
@@ -387,7 +431,7 @@ export function detectLayoutIssues(
 
   if (!isAutoLayoutMode(node.layoutMode)) return
 
-  if (node.layoutWrap === 'WRAP' && node.counterAxisSpacing <= 0 && children.length > 1) {
+  if (node.layoutWrap === 'WRAP' && counterAxisSpacingOf(node) <= 0 && children.length > 1) {
     issues.push({
       message: `"${node.name}" uses wrap but no rowGap — rows stick together`,
       suggestion: 'Add rowGap={8}'

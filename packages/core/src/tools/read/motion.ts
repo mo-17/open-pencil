@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import { uniq } from 'es-toolkit'
 
 import {
@@ -147,7 +148,7 @@ export const readMotion = defineTool({
     nodeId: { type: 'string', description: 'Scene node id', required: true }
   },
   execute: (figma, { nodeId }): ReadResult<MotionRead> => {
-    const node = figma.graph.getNode(nodeId)
+    const node = graphOf(figma).getNode(nodeId)
     if (!node) return { ok: false, error: `Node "${nodeId}" not found` }
     const data = readMotionNode(node, { includeSpec: true, includeAdvanced: true })
     return {
@@ -187,7 +188,7 @@ export const readMotions = defineTool({
     const results: MotionBatchRead['results'] = []
     const missing: string[] = []
     for (const nodeId of ids) {
-      const node = figma.graph.getNode(nodeId)
+      const node = graphOf(figma).getNode(nodeId)
       if (!node) {
         missing.push(nodeId)
         continue
@@ -211,7 +212,7 @@ export const readMotionScene = defineTool({
     nodeId: { type: 'string', description: 'Page or frame Scene node id', required: true }
   },
   execute: (figma, { nodeId }): ReadResult<MotionSceneRead> => {
-    const node = figma.graph.getNode(nodeId)
+    const node = graphOf(figma).getNode(nodeId)
     if (!node) return { ok: false, error: `Node "${nodeId}" not found` }
     const scene = node.motionScene ? cloneMotionSceneSpec(node.motionScene) : null
     return {
@@ -236,7 +237,7 @@ export const readMotionDrivers = defineTool({
     nodeId: { type: 'string', description: 'Page or frame Scene node id', required: true }
   },
   execute: (figma, { nodeId }): ReadResult<MotionDriversRead> => {
-    const node = figma.graph.getNode(nodeId)
+    const node = graphOf(figma).getNode(nodeId)
     if (!node) return { ok: false, error: `Node "${nodeId}" not found` }
     const spec = node.motionDrivers ? cloneMotionDriverSpec(node.motionDrivers) : null
     return {
@@ -260,7 +261,7 @@ export const readPrototype = defineTool({
     nodeId: { type: 'string', description: 'Prototype source node id', required: true }
   },
   execute: (figma, { nodeId }): ReadResult<PrototypeRead> => {
-    const node = figma.graph.getNode(nodeId)
+    const node = graphOf(figma).getNode(nodeId)
     if (!node) return { ok: false, error: `Node "${nodeId}" not found` }
     const spec = node.prototype ? clonePrototypeSpec(node.prototype) : null
     return {
@@ -284,7 +285,7 @@ export const readMotionTransitionKey = defineTool({
     nodeId: { type: 'string', description: 'Scene node id', required: true }
   },
   execute: (figma, { nodeId }): ReadResult<MotionTransitionKeyRead> => {
-    const node = figma.graph.getNode(nodeId)
+    const node = graphOf(figma).getNode(nodeId)
     if (!node) return { ok: false, error: `Node "${nodeId}" not found` }
     return {
       ok: true,

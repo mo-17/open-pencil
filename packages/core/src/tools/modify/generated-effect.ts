@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import { generatedEffectNodeChanges } from '@open-pencil/motion'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import {
@@ -55,10 +56,10 @@ function applyGeneratedEffect(
     return
   }
   if (!spec) {
-    if (node.type === 'INSTANCE') figma.graph.updateNode(node.id, { overrides: changes.overrides })
-    figma.graph.clearNodeFields(node.id, ['generatedEffect'])
+    if (node.type === 'INSTANCE') graphOf(figma).updateNode(node.id, { overrides: changes.overrides })
+    graphOf(figma).clearNodeFields(node.id, ['generatedEffect'])
   } else {
-    figma.graph.updateNode(node.id, changes)
+    graphOf(figma).updateNode(node.id, changes)
   }
 }
 
@@ -95,7 +96,7 @@ export const updateGeneratedEffect = defineTool({
     maxPrimitives: number
     maxRasterPixels: number
   }> => {
-    const node = figma.graph.getNode(nodeId)
+    const node = graphOf(figma).getNode(nodeId)
     if (!node) return fail(`Scene node not found: ${nodeId}`)
     const parsed = parseSpecJSON(specJSON)
     if (!parsed.ok) return parsed
@@ -120,7 +121,7 @@ export const clearGeneratedEffect = defineTool({
     "Remove one node's generated-effect layer and preserve an explicit instance override.",
   params: GENERATED_EFFECT_CLEAR_PARAMS,
   execute: (figma, { nodeId }, ctx): ModifyResult<{ nodeId: string; cleared: boolean }> => {
-    const node = figma.graph.getNode(nodeId)
+    const node = graphOf(figma).getNode(nodeId)
     const state = generatedEffectClearState(node)
     if (state === 'missing') return fail(`Scene node not found: ${nodeId}`)
     if (state === 'cleared') return { ok: true, data: { nodeId, cleared: false } }

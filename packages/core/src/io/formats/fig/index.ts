@@ -13,21 +13,24 @@ export {
 } from './read'
 export {
   exportFigFile,
+  exportFigFileStream,
   exportFigFileWithOptions,
-  compressFigData,
-  compressFigDataSync,
-  type ExportFigFileOptions
+  type ExportFigFileOptions,
+  setFigCanvasCompressor,
+  type FigCanvasCompressor,
+  type FigCanvasParts,
+  type FigFileExtrasOptions
 } from './write'
-export type { PortableSceneGraphData } from '#core/kiwi/fig/parse/portable-data'
-export type { FigFileExtrasOptions } from './export'
-export { setFigArchiveAssembler, type FigArchiveAssembler, type FigArchiveParts } from './write'
 export { figThumbnailPageId } from './thumbnail-page'
 export {
   isReaderPagePending as isFigPagePending,
+  pendingReaderPageOfNode as pendingFigPageOfNode,
   populateFigPage,
   populateAllFigPages,
   readerDiagnostics
 } from '#core/kiwi/fig/session/document-state'
 export { buildFontDigestMap } from '#core/kiwi/fig/node-change/font/digests'
+export { stopFigReaderWorker } from '#core/kiwi/fig/population/client'
 
+export type { PortableSceneGraphData } from '#core/kiwi/fig/parse/portable-data'
 export { encodeNativeFigBuildPayload, type NativeFigBuildPayload } from './native-payload'

@@ -1,13 +1,13 @@
 import { filename } from 'pathe/utils'
 
 import { type Editor, type EditorState, resolveEditorProfile } from '@open-pencil/core'
-import { populateFigPage } from '@open-pencil/core/io/formats/fig'
+import { populateFigPage, stopFigReaderWorker } from '@open-pencil/core/io/formats/fig'
 import type { computeAllLayoutsAsync } from '@open-pencil/core/layout'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { nextShownFrame } from '@open-pencil/vue/shared/frame'
 
 import { describeDiagnosticError, recordDocumentFailure } from '@/app/diagnostics'
 import { viewDiagnosticsAction } from '@/app/diagnostics/view'
-import { yieldToUI } from '@/app/document/io/browser'
 import { readFigDocument } from '@/app/document/io/fig'
 import { applyImportedDocument } from '@/app/document/io/imported-document'
 import { readReloadSource } from '@/app/document/io/reload-source'
@@ -48,6 +48,7 @@ type ReloadActionsOptions = {
   getFilePath: () => string | null
   getFileHandle: () => FileSystemFileHandle | null
   setSavedVersion: (version: number) => void
+  hasUnsavedChanges?: () => boolean
   preparationController?: EditorPreparationController
 }
 
@@ -68,10 +69,10 @@ export function createOpenActions({
     let succeeded = false
     try {
       load.update({ phase: 'reading', detail: file.name })
-      await yieldToUI()
+      await nextShownFrame({ signal: load.signal })
       load.update({ phase: 'decoding', detail: file.name })
       const imported = await readFigDocument(file, load.signal)
-      await yieldToUI()
+      await nextShownFrame({ signal: load.signal })
       load.update({ phase: 'materializing', detail: file.name })
       await applyImportedDocument(editor, imported, load)
       // Into a reused tab too, the document opens with the panels its kind starts with.
@@ -127,6 +128,7 @@ export function createReloadActions(
     getFilePath,
     getFileHandle,
     setSavedVersion,
+    hasUnsavedChanges,
     preparationController
   }: ReloadActionsOptions,
   dependencies: ReloadActionsDependencies = {}
@@ -204,9 +206,9 @@ export function createReloadActions(
     let imported: SceneGraph | null | undefined
     let ownsImported = false
     try {
+      stopFigReaderWorker(editor.graph)
       load?.update({ phase: 'reading', detail: state.documentName })
       imported = await readSource({
-        documentName: state.documentName,
         filePath: getFilePath(),
         fileHandle: getFileHandle(),
         signal
@@ -294,6 +296,23 @@ export function createReloadActions(
   }
 
   function reloadFromDisk(): Promise<void> {
+    if (hasUnsavedChanges?.()) {
+      const messages = notificationMessages.get()
+      const path = getFilePath()
+      const handle = getFileHandle()
+      toast.warning(messages.fileChangedOnDisk({ name: state.documentName }), {
+        label: messages.reloadDiscardingChanges,
+        run(toastId) {
+          toast.remove(toastId)
+          if (path === getFilePath() && handle === getFileHandle()) void reload()
+        }
+      }, { sticky: true })
+      return Promise.resolve()
+    }
+    return reload()
+  }
+
+  function reload(): Promise<void> {
     const reloadVersion = ++requestedReloadVersion
     activeReloadController?.abort()
     activePreparation?.cancel('superseded')

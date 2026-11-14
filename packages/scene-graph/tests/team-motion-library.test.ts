@@ -24,8 +24,7 @@ import {
   type TeamMotionLibraryPayload,
   type VerifiedTeamMotionLibrarySnapshot
 } from '@open-pencil/scene-graph/motion'
-
-import { expectDefined } from './helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 function payload(version = '1.0.0', durationMs = 320): TeamMotionLibraryPayload {
   return {

@@ -168,7 +168,7 @@ export async function prepareRootScopedRPCRequest(
   if (!resolvedRoot) {
     return { body }
   }
-  if (command !== 'save_file' && command !== 'open_file' && command !== 'new_document') {
+  if (command !== 'save_file' && command !== 'open_file' && command !== 'new_document' && command !== 'close_document') {
     return { body }
   }
 
@@ -192,7 +192,9 @@ export async function prepareRootScopedRPCRequest(
   if (command === 'open_file') {
     throw new Error('open_file requires a path when OPENPENCIL_MCP_ROOT is configured')
   }
-  if (command === 'new_document') return { body: { ...body, args } }
+  if (command === 'new_document' || (command === 'close_document' && args.unsaved !== 'save')) {
+    return { body: { ...body, args } }
+  }
 
   const response = await sendRPC(
     { command: 'list_documents', args: {} },

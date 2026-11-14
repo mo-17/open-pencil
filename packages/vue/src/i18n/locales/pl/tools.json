@@ -27,5 +27,6 @@
   "datepicker": "Wybór daty",
   "map": "Mapa",
   "eyedropper": "Zakraplacz",
-  "eyedropperSample": "Pobierz kolor z kanwy"
+  "eyedropperSample": "Pobierz kolor z kanwy",
+  "scale": "Skaluj"
 }

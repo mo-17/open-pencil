@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { createRedirect } from 'cloudflare-redirect-parser'
 import { uniq } from 'es-toolkit'
 
-import { docsLocales, docsLocalesFor } from '../.vitepress/locales'
+import { docsLocales, docsLocalesFor } from '../.vitepress/locales/docs.ts'
 import { ZH_CN_TRANSLATED_ROUTES, zhCnThemeConfig } from '../.vitepress/zh-cn-theme'
 
 function collectLinks(value: unknown, links: string[] = []): string[] {
@@ -44,7 +44,7 @@ describe('Simplified Chinese documentation theme', () => {
     expect(links).not.toContain('/zh-cn/guide/getting-started')
     expect(links).toContain('/guide/architecture')
     expect(links).toContain('/user-guide/canvas-navigation')
-    expect(links).toContain('/programmable/sdk/')
+    expect(links).toContain('/developers/sdk/')
     expect(links).toContain('/reference/keyboard-shortcuts')
     expect(links).toContain('/development/contributing')
     expect(links).toContain('/zh-cn/development/plugin-tutorial')

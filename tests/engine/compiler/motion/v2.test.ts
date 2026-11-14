@@ -8,7 +8,7 @@ import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRElement } from '@open-pencil/compiler/ir/types'
 import type { MotionEasing, MotionSpec } from '@open-pencil/scene-graph/motion'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function requireMotion(element: IRElement): NonNullable<IRElement['motion']> {
   if (!element.motion) throw new Error('Expected compiled Motion metadata')

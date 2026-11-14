@@ -10,7 +10,7 @@ import * as activeStore from '@/app/editor/active-store'
 import type { EditorStore } from '@/app/editor/active-store'
 import { useCanvasCollaborationAwareness } from '@/app/editor/canvas/collaboration-awareness'
 
-import { asDouble } from '#tests/helpers/doubles'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 const originalDocument = globalThis.document
 

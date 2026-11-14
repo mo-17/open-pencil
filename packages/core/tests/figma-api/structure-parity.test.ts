@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectFills } from '#core-tests/helpers/assert'
+import { expectFills } from '@open-pencil/test-support/assert'
 
 import { FigmaAPI, type FigmaNodeProxy } from '@open-pencil/core/figma-api'
 import { SceneGraph } from '@open-pencil/scene-graph'
@@ -8,7 +8,8 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 // Recorded with the same script in Figma desktop 126.
 
 function setup() {
-  const figma = new FigmaAPI(new SceneGraph())
+  const graph = new SceneGraph()
+  const figma = new FigmaAPI(graph)
   const host = figma.createFrame()
   host.resize(800, 600)
   const rect = (name: string, x: number) => {
@@ -20,7 +21,7 @@ function setup() {
     return node
   }
   const order = () => host.children.map((child: FigmaNodeProxy) => child.name)
-  return { figma, host, rect, order }
+  return { figma, graph, host, rect, order }
 }
 
 describe('plugin API structure parity', () => {
@@ -48,7 +49,7 @@ describe('plugin API structure parity', () => {
   })
 
   test('a boolean operation is named after it and filled with the default grey', () => {
-    const { figma, host, rect, order } = setup()
+    const { figma, graph, host, rect, order } = setup()
     rect('a', 0)
     const b = rect('b', 100)
     const c = rect('c', 120)
@@ -57,7 +58,7 @@ describe('plugin API structure parity', () => {
     const union = figma.union([b, c], host)
     expect(union.name).toBe('Union')
     expect(order()).toEqual(['a', 'Union'])
-    const raw = figma.graph.getNode(union.id)
+    const raw = graph.getNode(union.id)
     expect(raw?.fills[0]?.color.r).toBeCloseTo(217 / 255)
     expect(raw?.childIds).toEqual([b.id, c.id])
     expect(figma.subtract([rect('e', 0), rect('f', 10)], host).name).toBe('Subtract')

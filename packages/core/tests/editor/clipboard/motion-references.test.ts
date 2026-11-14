@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { advancedMotionSpec } from '#core-tests/helpers/motion-v3-advanced'
 
 import { createEditor } from '@open-pencil/core'

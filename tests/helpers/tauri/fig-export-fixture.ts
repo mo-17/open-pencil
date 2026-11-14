@@ -1,91 +1,47 @@
-import { mockIPC } from '@tauri-apps/api/mocks'
+import { unzipSync } from 'fflate'
 
-import { installTauriMockWindow } from './mocks'
+import { exportFigFile } from '@open-pencil/core/io/formats/fig'
+import { SceneGraph } from '@open-pencil/scene-graph'
 
-installTauriMockWindow()
+import { installNativeFigArchives } from '@/app/document/io/native-fig'
 
-const { installNativeFigArchives } = await import('@/app/document/io/native-fig')
-installNativeFigArchives()
+import { mockTauriIPC } from './mocks'
 
-class PayloadReader {
-  private offset = 0
-  private readonly view: DataView
-
-  constructor(private readonly payload: Uint8Array) {
-    this.view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength)
-  }
-
-  bytes(length: number): Uint8Array {
-    const end = this.offset + length
-    if (end > this.payload.byteLength) throw new Error('Raw payload is truncated')
-    const value = this.payload.subarray(this.offset, end)
-    this.offset = end
-    return value
-  }
-
-  u32(): number {
-    const value = this.view.getUint32(this.offset, true)
-    this.offset += 4
-    return value
-  }
-
-  done(): boolean {
-    return this.offset === this.payload.byteLength
-  }
-}
+const CANVAS = new Uint8Array([7, 8, 9])
 
 let buildCalls = 0
-mockIPC((cmd, args) => {
-  if (cmd !== 'build_fig_file') throw new Error(`Unexpected command: ${cmd}`)
-  if (!(args instanceof Uint8Array)) throw new Error('build_fig_file payload must use raw IPC')
+await mockTauriIPC((cmd, body, options) => {
   buildCalls++
-
-  const reader = new PayloadReader(args)
-  if (new TextDecoder().decode(reader.bytes(8)) !== 'OPFIGIPC') throw new Error('Invalid magic')
-  const envelope = reader.u32()
-  if (envelope !== 1 && envelope !== 2) throw new Error('Invalid envelope version')
-  if (reader.u32() !== 1) throw new Error('Expected fig-kiwi version flag')
-  if (reader.u32() !== 77) throw new Error('Expected custom fig-kiwi version')
-  const schemaLength = reader.u32()
-  const kiwiLength = reader.u32()
-  const thumbnailLength = reader.u32()
-  const metaLength = reader.u32()
-  const imageCount = reader.u32()
-  if (envelope === 2) reader.u32()
-  if (schemaLength === 0) throw new Error('schemaDeflated is empty')
-  if (kiwiLength === 0) throw new Error('kiwiData is empty')
-  if (thumbnailLength === 0) throw new Error('thumbnailPng is empty')
-  reader.bytes(schemaLength)
-  reader.bytes(kiwiLength)
-  reader.bytes(thumbnailLength)
-  JSON.parse(new TextDecoder().decode(reader.bytes(metaLength)))
-  if (imageCount !== 1) throw new Error(`Expected one image, received ${imageCount}`)
-  const nameLength = reader.u32()
-  const dataLength = reader.u32()
-  if (
-    new TextDecoder().decode(reader.bytes(nameLength)) !==
-    'images/12dada1fff4d4787ade3333147202c3b443e376f'
-  ) {
-    throw new Error('Unexpected image name')
+  if (cmd !== 'compress_fig_canvas') throw new Error(`Unexpected command: ${cmd}`)
+  if (!(body instanceof Uint8Array)) throw new Error('the document data is not a raw body')
+  const headers = new Headers(
+    (options as { headers?: Record<string, string> } | undefined)?.headers
+  )
+  const schemaLength = Number(headers.get('x-fig-schema-length'))
+  if (!(schemaLength > 0 && schemaLength < body.byteLength)) {
+    throw new Error(
+      `x-fig-schema-length ${schemaLength} does not split a ${body.byteLength} byte body`
+    )
   }
-  if (!reader.bytes(dataLength).every((value, index) => value === index + 1)) {
-    throw new Error('Unexpected image data')
-  }
-  if (!reader.done()) throw new Error('Raw payload contains trailing data')
-  return new Uint8Array([7, 8, 9]).buffer
+  if (headers.get('x-fig-board') !== 'false') throw new Error('a new design is no board')
+  if (headers.get('x-fig-version') !== '77') throw new Error('Expected custom Kiwi version')
+  return CANVAS.buffer
 })
 
-const [{ exportFigFile }, { SceneGraph }] = await Promise.all([
-  import('@open-pencil/core/io'),
-  import('@open-pencil/scene-graph')
-])
+installNativeFigArchives()
 const graph = new SceneGraph()
 graph.figKiwiVersion = 77
 graph.images.set('test-image', new Uint8Array([1, 2, 3, 4]))
 for (let attempt = 0; attempt < 2; attempt++) {
-  const bytes = await exportFigFile(graph)
-  if (bytes.length !== 3 || bytes[0] !== 7 || bytes[1] !== 8 || bytes[2] !== 9) {
-    throw new Error(`Unexpected export bytes: ${Array.from(bytes).join(',')}`)
+  const entries = unzipSync(await exportFigFile(graph))
+  if (entries['canvas.fig']?.join(',') !== CANVAS.join(',')) {
+    throw new Error(`canvas.fig is not what the host compressed: ${entries['canvas.fig']?.join(',')}`)
   }
+  if (!entries['thumbnail.png']?.length || !entries['meta.json']?.length) {
+    throw new Error('the archive around the host-compressed document is incomplete')
+  }
+
+  const image = entries['images/12dada1fff4d4787ade3333147202c3b443e376f']
+  if (image?.join(',') !== '1,2,3,4') throw new Error('The webview lost the original image bytes')
 }
-if (buildCalls !== 2) throw new Error(`Expected two native builds, received ${buildCalls}`)
+if (buildCalls !== 2) throw new Error(`Expected two native compressions, received ${buildCalls}`)

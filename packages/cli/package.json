@@ -1,6 +1,6 @@
 {
   "name": "@open-pencil/cli",
-  "version": "0.17.0-beta.2",
+  "version": "0.17.0-beta.4",
   "license": "MIT",
   "type": "module",
   "imports": {
@@ -47,16 +47,22 @@
     "provenance": true
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.139",
-    "@noble/hashes": "^2.4.0",
+    "@open-pencil/canvaskit": "workspace:*",
     "@open-pencil/core": "workspace:*",
     "@open-pencil/dom-css": "workspace:*",
+    "@open-pencil/mcp": "workspace:*",
+    "@open-pencil/scene-graph": "workspace:*",
+    "agentfmt": "^0.1.3",
+    "citty": "^0.1.6",
+    "es-toolkit": "^1.52.0",
+    "js-base64": "^3.9.3",
+    "valibot": "^1.5.0",
+    "@iconify-json/lucide": "^1.2.139",
+    "@noble/hashes": "^2.4.0",
     "@open-pencil/fig": "workspace:*",
     "@open-pencil/lowcode": "workspace:*",
-    "@open-pencil/mcp": "workspace:*",
     "@open-pencil/motion": "workspace:*",
     "@open-pencil/plugin-contracts": "workspace:*",
-    "@open-pencil/scene-graph": "workspace:*",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-avatar": "^1.2.0",
     "@radix-ui/react-checkbox": "^1.1.3",
@@ -70,16 +76,10 @@
     "@radix-ui/react-tabs": "^1.1.12",
     "@supabase/supabase-js": "^2.100.0",
     "@tailwindcss/vite": "^4.3.3",
-    "@valibot/to-json-schema": "^1.8.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitejs/plugin-vue": "^6.0.9",
-    "agentfmt": "^0.1.3",
-    "canvaskit-wasm": "^0.41.1",
-    "citty": "^0.1.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "es-toolkit": "^1.52.0",
-    "js-base64": "^3.9.3",
     "jsbarcode": "3.12.3",
     "lottie-web": "5.13.0",
     "lucide-react": "^1.21.0",
@@ -93,16 +93,17 @@
     "remark-gfm": "4.0.1",
     "tailwind-merge": "^2.5.5",
     "tailwindcss": "4.3.3",
-    "valibot": "^1.5.0",
     "vite": "8.1.4",
     "vue": "^3.5.43",
     "vue-router": "^4.6.4",
     "zustand": "^5.0.0"
   },
   "devDependencies": {
-    "@open-pencil/compiler": "workspace:*",
     "@open-pencil/fig": "workspace:*",
-    "@types/bun": "^1.3.14"
+    "@open-pencil/package-artifacts-tools": "workspace:*",
+    "@open-pencil/test-support": "workspace:*",
+    "@types/bun": "^1.3.14",
+    "@open-pencil/compiler": "workspace:*"
   },
   "engines": {
     "bun": ">=1.4.2"

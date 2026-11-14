@@ -31,7 +31,7 @@ import {
 } from '@/app/ai/models/reasoning/settings'
 import type { ThinkingLevel } from '@/app/ai/models/types'
 import { createRunPreview } from '@/app/ai/preview/run'
-import { providerTakesWebPImages } from '@/app/ai/providers/registry'
+import { providerTakesWebPImages } from '@/app/ai/providers/tool-images'
 import { skillCatalog } from '@/app/ai/skills/catalog'
 import { appSkillLibrary, type SkillLibrary } from '@/app/ai/skills/library'
 import { createSkillTools, SKILL_TOOL_NAMES } from '@/app/ai/skills/tools'

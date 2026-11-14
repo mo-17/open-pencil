@@ -1,4 +1,4 @@
-import type { Canvas } from 'canvaskit-wasm'
+import type { Canvas } from '@open-pencil/canvaskit'
 
 import {
   DEFAULT_LOWCODE_PLACEHOLDER_COLOR,

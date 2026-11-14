@@ -20,7 +20,8 @@ const REPO_ROOT = await resolveWorkspaceRoot(import.meta.dir)
 const OWN_SUITES = [
   'packages/harness/',
   'packages/feedback/',
-  'packages/cloud/'
+  'packages/cloud/',
+  'packages/oxlint-plugin/'
 ]
 
 async function readPackageManifest() {
@@ -105,7 +106,7 @@ test('unit test groups cover all declared shards', () => {
   expect(unitTestGroupNames()).toContain('compiler')
   expect(unitTestGroupNames()).toContain('compiler-browser')
   expect(unitTestGroupNames()).toContain('motion')
-  expect(pathsForUnitTestGroup('dom')).toContain('tests/engine/dom-css')
+  expect(pathsForUnitTestGroup('dom')).toContain('packages/html-engine/tests')
   expect(pathsForUnitTestGroup('all')).toContain('tests/engine/io')
   expect(pathsForUnitTestGroup('compiler-browser')).toContain('tests/engine/compiler/preview')
   expect(pathsForUnitTestGroup('compiler')).toContain('packages/backend-compiler-sidecar/tests')
@@ -141,8 +142,12 @@ test('unit test groups own every repository unit test exactly once', async () =>
     }
   }
   const expected = [
-    ...(await Array.fromAsync(new Bun.Glob('tests/engine/**/*.test.{ts,tsx}').scan({ cwd: REPO_ROOT }))),
-    ...(await Array.fromAsync(new Bun.Glob('tests/app/**/*.test.{ts,tsx}').scan({ cwd: REPO_ROOT }))),
+    ...(await Array.fromAsync(
+      new Bun.Glob('tests/engine/**/*.test.{ts,tsx}').scan({ cwd: REPO_ROOT })
+    )),
+    ...(await Array.fromAsync(
+      new Bun.Glob('tests/app/**/*.test.{ts,tsx}').scan({ cwd: REPO_ROOT })
+    )),
     ...(await Array.fromAsync(
       new Bun.Glob('tests/integration/**/*.test.{ts,tsx}').scan({ cwd: REPO_ROOT })
     )),
@@ -192,17 +197,17 @@ test('PR CI delegates every declared quick shard to the cross-platform runner', 
 })
 
 test('heavy unit test matcher excludes fixture-heavy tests', () => {
-  expect(isHeavyUnitTest('tests/engine/io/fig/heavy/fixtures.test.ts')).toBe(true)
+  expect(isHeavyUnitTest('packages/core/tests/io/formats/fig/heavy/fixtures.test.ts')).toBe(true)
   expect(isHeavyUnitTest('packages/core/tests/io/formats/fig/roundtrip/glyph-blob.test.ts')).toBe(
     true
   )
-  expect(isHeavyUnitTest('tests/engine/dom-css/runtime.test.ts')).toBe(false)
+  expect(isHeavyUnitTest('packages/dom-css/tests/runtime.test.ts')).toBe(false)
 })
 
 test('quick unit test listing excludes heavy tests', async () => {
   const quickFiles = await listUnitTests('all')
-  expect(quickFiles).toContain('tests/engine/dom-css/runtime.test.ts')
-  expect(quickFiles).not.toContain('tests/engine/io/fig/heavy/fixtures.test.ts')
+  expect(quickFiles).toContain('packages/dom-css/tests/runtime.test.ts')
+  expect(quickFiles).not.toContain('packages/core/tests/io/formats/fig/heavy/fixtures.test.ts')
   expect(quickFiles).not.toContain(
     'packages/core/tests/io/formats/fig/roundtrip/glyph-blob.test.ts'
   )
@@ -210,7 +215,7 @@ test('quick unit test listing excludes heavy tests', async () => {
 
 test('heavy unit test listing contains only heavy tests', async () => {
   const heavyFiles = await listHeavyUnitTests()
-  expect(heavyFiles).toContain('tests/engine/io/fig/heavy/fixtures.test.ts')
+  expect(heavyFiles).toContain('packages/core/tests/io/formats/fig/heavy/fixtures.test.ts')
   expect(heavyFiles.every(isHeavyUnitTest)).toBe(true)
 })
 
@@ -318,4 +323,12 @@ test('every test that reads a large fixture is heavy', async () => {
   )
   // One of these can take several gigabytes; add it to HEAVY_UNIT_TEST_PATTERNS.
   expect(readers.flat()).toEqual([])
+})
+
+test('a more specific path takes its files out of the broader group', async () => {
+  const core = await listUnitTests('core', { includeHeavy: true })
+  const render = await listUnitTests('render', { includeHeavy: true })
+  expect(render.length).toBeGreaterThan(0)
+  expect(render.every((file) => file.startsWith('packages/core/tests/canvas/'))).toBe(true)
+  expect(core.some((file) => file.startsWith('packages/core/tests/canvas/'))).toBe(false)
 })

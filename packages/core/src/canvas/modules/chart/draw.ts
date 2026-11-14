@@ -1,4 +1,4 @@
-import type { Canvas } from 'canvaskit-wasm'
+import type { Canvas } from '@open-pencil/canvaskit'
 
 import { configureControlPaint } from '#core/canvas/control-content'
 import { configureModulePreviewPaint } from '#core/canvas/modules/preview'

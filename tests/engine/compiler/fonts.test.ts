@@ -4,7 +4,7 @@ import { compile, withDefaults, type CompilerFontManifest } from '@open-pencil/c
 import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { fontBytesWithFsType } from '#tests/helpers/font-fixtures'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function compileFontFixture(manifest: CompilerFontManifest) {
   const graph = makeSceneGraph()

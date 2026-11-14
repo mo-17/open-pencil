@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { renderJSX } from '@open-pencil/core/design-jsx'
 import { sceneNodeToJSX, selectionToJSX } from '@open-pencil/core/io'

@@ -29,6 +29,7 @@ const {
   listFamilies,
   localFontAccess,
   ui,
+  searchPlaceholder = 'Search fonts…',
   emptySearchText,
   emptyLicenseFilterText,
   emptyFontsText,
@@ -37,6 +38,7 @@ const {
   listFamilies: () => Promise<string[] | FontFamilyOption[]>
   localFontAccess?: FontAccessController
   ui?: FontPickerUI
+  searchPlaceholder?: string
   emptySearchText?: string
   emptyLicenseFilterText?: string
   emptyFontsText?: string
@@ -141,7 +143,7 @@ function familyOf(value: unknown): unknown {
             v-model="searchTerm"
             :display-value="() => ''"
             :class="ui?.search"
-            placeholder="Search fonts…"
+            :placeholder="searchPlaceholder"
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"

@@ -5,7 +5,7 @@ import {
   buildVueApplicationNavigation
 } from '@open-pencil/compiler/adapters/application-navigation/source'
 
-import { asDouble } from '#tests/helpers/doubles'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 type BrowserHistoryState = Record<string, unknown>
 

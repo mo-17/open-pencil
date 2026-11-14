@@ -13,6 +13,7 @@ import {
 
 import type { DesignTokenBundle } from '@open-pencil/core/io/formats/design-tokens'
 import type { VariableCollection } from '@open-pencil/scene-graph'
+import { useDocumentShortcuts } from '@open-pencil/vue/editor/keyboard'
 import { useI18n } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
@@ -24,7 +25,6 @@ import {
 } from '@/app/editor/tokens/design-tokens'
 import { pendingTokenImport } from '@/app/editor/tokens/dialog'
 import { notificationMessages } from '@/app/i18n/notifications'
-import { useDocumentShortcuts } from '@/app/shell/keyboard/document'
 import { toast } from '@/app/shell/ui'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import IconButton from '@/components/ui/button/IconButton.vue'

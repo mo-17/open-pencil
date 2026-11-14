@@ -43,7 +43,6 @@ import {
   verifyTeamMotionLibrary
 } from '#core/tools/modify'
 import {
-  diffJSX,
   findNodes,
   getJSX,
   getNode,
@@ -74,12 +73,12 @@ import type { ToolDef } from '#core/tools/schema'
 import { stockPhoto } from '#core/tools/stock-photo'
 import {
   batchUpdate,
-  deleteNode,
-  nodeResize,
+  deleteNodes,
   reparentNode,
   reparentNodes
 } from '#core/tools/structure'
 import { viewportZoomToFit, exportMotionAnimation } from '#core/tools/vector'
+import { webSearch } from '#core/tools/web-search'
 
 /**
  * Curated 50+ tools registered by default in AI chat with a smaller schema than ALL_TOOLS.
@@ -158,18 +157,17 @@ export const CORE_TOOLS: ToolDef[] = [
   updateGeneratedEffect,
   clearGeneratedEffect,
   // Structure
-  deleteNode,
+  deleteNodes,
   reparentNode,
   reparentNodes,
-  nodeResize,
   batchUpdate,
-  // Stock photos
+  // Stock photos and the web
   stockPhoto,
+  webSearch,
   // Inspect & utility
   describe,
   diffChanges,
   diffCreate,
-  diffJSX,
   diffVisual,
   calc,
   evalCode,

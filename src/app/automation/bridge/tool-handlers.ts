@@ -29,7 +29,8 @@ import {
   agentFinished,
   agentStarted,
   readAgentSession,
-  touchedNodeIds
+  touchedNodeIds,
+  withSubagent
 } from '@/app/automation/agents'
 import type { AutomationRequestContext } from '@/app/automation/bridge/request-context'
 import { limitToSelection } from '@/app/automation/bridge/selection-scope'
@@ -46,7 +47,11 @@ import { canCreatePluginModule } from '@/app/plugins'
 
 type ToolRequestContext = AutomationRequestContext & { undoLabel?: string; serialized?: boolean }
 
-type FigmaFactory = (store: AutomationTarget['store'], pageId?: string) => FigmaAPI
+type FigmaFactory = (
+  store: AutomationTarget['store'],
+  pageId?: string,
+  signal?: AbortSignal
+) => FigmaAPI
 
 /** Phase 3 §3.v2: tools that opt into editor-backed undo (push UndoEntry +
  *  participate in `runBatch`). All tools receive request cancellation /
@@ -265,7 +270,7 @@ export function createAutomationToolHandler(
       throwIfAborted(context?.signal)
       const targetPage = store.graph.getNode(target.pageId)
       if (targetPage?.type !== 'CANVAS') throw new Error('Automation target page is no longer open')
-      const figma = makeFigma(store, target.pageId)
+      const figma = makeFigma(store, target.pageId, context?.signal)
       const { pageId, scope } = resolveEditorMutationScope(store, toolArgs, {
         forceDocument: DOCUMENT_SCOPE_TOOLS.has(def.name) || def.name === 'batch_update'
       })
@@ -359,7 +364,8 @@ export function createAutomationToolHandler(
     const requested = isUnknownRecord(source.args) ? source.args : {}
     const toolArgs =
       source.scope === 'selection' ? limitToSelection(target.store, toolName, requested) : requested
-    const session = readAgentSession(source.agent)
+    const caller = readAgentSession(source.agent)
+    const session = caller ? withSubagent(caller) : null
     const reply = session ? agentStarted(target.store, session, target.pageId) : 0
     const run =
       session?.kind === 'acp' && session.chat && session.call

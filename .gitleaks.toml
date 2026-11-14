@@ -8,6 +8,20 @@ description = "Exact public Google Fonts browser API key"
 regexTarget = "secret"
 regexes = ['''^AIzaSyD1tYDR_dUEiV-Tw1vksEhZbUytgKW5p[c]8$''']
 
+[[allowlists]]
+description = "Local and generated artifacts"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)\.worktrees/''',
+  '''(^|/)dist/''',
+  '''(^|/)node_modules/''',
+  '''^target/''',
+  '''^packages/[^/]+/dist/''',
+  '''^packages/docs/\.vitepress/cache/''',
+  '''^packages/cloud/dist-standalone/''',
+  '''^test-results/''',
+  '''^scratch/'''
+]
 
 [[allowlists]]
 description = "Exact keyboard shortcut metadata values"
@@ -126,3 +140,15 @@ regexes = ['''^giVwAMDgQj1rqYFvZ3wS2[b]$''']
 description = "Exact public upstream clipboard style fixture file identifiers"
 regexTarget = "secret"
 regexes = ['''^uKsMxxFvXOIAVhdsWGe3d[b]$''', '''^s54wEUkVwrylbJpaObOf3[9]$''']
+
+[[allowlists]]
+description = "Figma fixture identifiers are public test metadata"
+regexTarget = "line"
+paths = [
+  '''packages/core/tests/io/formats/fig/heavy/component-metadata\.test\.ts''',
+  '''tests/fixtures/figma-oracles/.*\.json'''
+]
+regexes = [
+  '''componentKey''',
+  '''"fileKey"'''
+]

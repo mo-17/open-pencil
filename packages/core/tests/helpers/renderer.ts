@@ -5,7 +5,7 @@ import { createEditor as createCoreEditor, type Editor } from '#core/editor'
 import { initCanvasKit } from '#core/io'
 import { getTextMeasurer, setTextMeasurer } from '#core/layout'
 
-import { expectDefined } from './assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 const ck = await initCanvasKit()
 const probes: Array<{ renderer: SkiaRenderer; restore(): void }> = []

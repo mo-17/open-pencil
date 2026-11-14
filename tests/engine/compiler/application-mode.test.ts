@@ -16,7 +16,7 @@ import {
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { typeCheckCompilerFiles } from '#tests/helpers/compiler/typecheck'
 
 const MOTION: MotionSpec = {

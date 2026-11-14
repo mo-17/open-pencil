@@ -1,3 +1,5 @@
+import { graphOf } from '#core/figma-api/graph'
+
 import { uniq } from 'es-toolkit/array'
 import * as v from 'valibot'
 
@@ -186,7 +188,7 @@ export function inspectNodeFontRendering(
   expectedFamily?: string,
   expectedStyle?: string
 ): FontRenderingCheckResult | { error: string } {
-  const rawNode = figma.graph.getNode(id)
+  const rawNode = graphOf(figma).getNode(id)
   if (!rawNode) return nodeNotFound(id)
   const projection = lowcodeTextProjection(rawNode)
   const node = projection?.node ?? rawNode
@@ -298,8 +300,17 @@ export const getFontStatus = defineTool({
     'loaded, and affected nodes.',
   execution: { kind: 'sync', mutation: 'none' },
   exposure: { webmcp: false },
-  input: v.strictObject({}),
-  execute: (figma) => new OpenPencilAPI(figma).getFontStatus()
+  input: v.strictObject({
+    family: v.optional(v.pipe(v.string(), v.description('Filter by family name (substring)')))
+  }),
+  execute: (figma, { family }) => {
+    const status = new OpenPencilAPI(figma).getFontStatus()
+    if (!family) return status
+    const query = family.toLowerCase()
+    const matches = (face: { family: string }) => face.family.toLowerCase().includes(query)
+    const issues = status.issues.filter(matches)
+    return { faithful: issues.length === 0, faces: status.faces.filter(matches), issues }
+  }
 })
 
 export const listFonts = defineTool({
@@ -315,7 +326,7 @@ export const listFonts = defineTool({
     const fonts = new Map<string, Set<number>>()
     const page = figma.currentPage
     page.findAll((node) => {
-      const raw = figma.graph.getNode(node.id)
+      const raw = graphOf(figma).getNode(node.id)
       if (!raw) return false
       const textNode = lowcodeTextProjection(raw)?.node ?? raw
       if (textNode.type === 'TEXT') {
@@ -340,10 +351,9 @@ export const listFonts = defineTool({
 export const listAvailableFonts = defineTool({
   name: 'list_available_fonts',
   description:
-    'List font families the host can render (system fonts on desktop plus any bundled fonts). ' +
-    'Use this to discover what fonts are available to set on a text node — distinct from list_fonts ' +
-    'which only reports families currently used in the page. Use check_font after assignment to ' +
-    'verify actual CanvasKit loading and glyph readiness.',
+    'List font families the host can render: installed, bundled, and online families. ' +
+    'Use this to discover what fonts are available to set on a text node — distinct from ' +
+    'get_font_status, which reports the faces used on the page.',
   execution: { kind: 'async', mutation: 'none' },
   exposure: { webmcp: false },
   input: v.strictObject({

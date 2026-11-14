@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 import type { BusinessActionDefinition } from '@/app/lowcode/backend/business/types'
 
-import type { BusinessTestRow } from '#tests/engine/app/lowcode/backend/business/browser/transport/helpers'
+import type { BusinessTestRow } from '#tests/app/lowcode/backend/business/browser/transport/helpers'
 import {
   finishBusinessRequest,
   submitBusinessAction,

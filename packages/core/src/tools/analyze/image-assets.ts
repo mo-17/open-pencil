@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import type { Fill, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   IMAGE_INSPECTION_LIMITS,
@@ -464,11 +465,11 @@ export const auditImageAssets = defineTool({
         5_000
       )
     }
-    const { byHash, missingHash } = collectReferences(figma.graph)
-    const hashes = new Set([...figma.graph.images.keys(), ...byHash.keys()])
+    const { byHash, missingHash } = collectReferences(graphOf(figma))
+    const hashes = new Set([...graphOf(figma).images.keys(), ...byHash.keys()])
     const allAssets = [...hashes]
       .sort((left, right) => left.localeCompare(right))
-      .map((hash) => assetReport(figma.graph, hash, byHash.get(hash) ?? [], limits))
+      .map((hash) => assetReport(graphOf(figma), hash, byHash.get(hash) ?? [], limits))
     const includeHealthy = args.include_healthy ?? true
     const matchedAssets = prioritizeAssets(
       includeHealthy
@@ -486,10 +487,10 @@ export const auditImageAssets = defineTool({
     )
 
     return {
-      scope: { kind: 'document', rootId: figma.graph.rootId },
+      scope: { kind: 'document', rootId: graphOf(figma).rootId },
       limits: { ...limits, ...IMAGE_INSPECTION_LIMITS },
       summary: summary(
-        figma.graph,
+        graphOf(figma),
         allAssets,
         matchedAssets,
         assets,

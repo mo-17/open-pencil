@@ -1,6 +1,7 @@
 import { uniq } from 'es-toolkit'
 
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { throwIfAborted, yieldToHost } from '../async-work'
 import { componentPropNames } from '../components/instances'
@@ -8,7 +9,7 @@ import { elementProps, elementSchema } from '../elements'
 import { ENUM_PROPS } from '../enums'
 import * as React from '../mini-react'
 import { parseSafeDesignJSX } from '../safe-render'
-import { elementPropWarnings } from '../schema'
+import { elementPropWarnings, gridPropsSchema } from '../schema'
 import type { DesignJSXServices } from '../services'
 import { TEXT_CONTENT_NAMES } from '../text-content'
 import { isTreeNode, resolveToTreeAsync, type TreeNode } from '../tree'
@@ -36,19 +37,14 @@ async function unsupportedPropWarnings(
     if (!current) continue
     const supported = elementProps(current.type)
     const schema = elementSchema(current.type)
-    if (schema)
-      warnings.push(
-        ...elementPropWarnings(
-          schema,
-          current.props,
-          TEXT_CONTENT_NAMES[current.type] ?? current.type
-        )
-      )
+    const element = TEXT_CONTENT_NAMES[current.type] ?? current.type
+    if (schema) appendAll(warnings, elementPropWarnings(schema, current.props, element))
+    appendAll(warnings, elementPropWarnings(gridPropsSchema, current.props, element))
     const properties = componentPropNames(graph, current.props, rendered.get(current))
     for (const [key, value] of Object.entries(current.props)) {
       if (!supported.has(key) && !properties.includes(key)) {
-        const element = TEXT_CONTENT_NAMES[current.type] ?? current.type
         warnings.push(`Unsupported prop "${key}" on <${element}> is ignored.`)
+        continue
       }
       const values = ENUM_PROPS[key]
       if (values && typeof value === 'string' && values.parse(value) === undefined)

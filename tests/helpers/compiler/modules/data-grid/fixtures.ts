@@ -5,7 +5,7 @@ import {
   createTableModuleFrameOverrides
 } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 import { addDataGridCompactHarness } from './compact'
 import { addDataGridToolbarHarness } from './toolbar'

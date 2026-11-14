@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- Signed Team Motion verification, registry transitions, and atomic apply share one trust boundary */
+import { graphOf } from '#core/figma-api'
 import {
   TEAM_MOTION_LIBRARY_LIMITS,
   acceptTeamMotionLibraryReview,
@@ -615,12 +616,12 @@ export const applyTeamMotionLibraryEntry = defineTool({
     if (!targets.ok) return targets
     const missing = targets.data
       .map(({ nodeId }) => nodeId)
-      .filter((nodeId) => !figma.graph.getNode(nodeId))
+      .filter((nodeId) => !graphOf(figma).getNode(nodeId))
     if (missing.length > 0) {
       return fail(`Team Motion target node(s) not found: ${[...new Set(missing)].join(', ')}`)
     }
     for (const target of targets.data) {
-      const node = figma.graph.getNode(target.nodeId)
+      const node = graphOf(figma).getNode(target.nodeId)
       if (!node || !target.motion) continue
       const capability = validateMotionNodeCapabilities(node, target.motion)
       if (!capability.ok) return capability

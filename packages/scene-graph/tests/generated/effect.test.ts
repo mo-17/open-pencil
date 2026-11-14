@@ -8,7 +8,7 @@ import {
   validateGeneratedEffectSpec
 } from '@open-pencil/scene-graph/motion'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { generatedEffect } from '#tests/helpers/generated-effect'
 
 describe('generated-effect schema and graph semantics', () => {

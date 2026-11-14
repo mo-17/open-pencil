@@ -40,11 +40,13 @@ import {
 } from './component/checkpoint'
 import { foldVariantPropertyCopies, type PropertyCopies } from './component/links'
 import { linkComponentPropertyValues, resolveVariantPropertyValues } from './component/values'
+import type { ComponentConstruction } from './components'
 import type { SourceDependencySelector } from './dependency-closure'
 import { restoreImageAliases } from './image-aliases'
 import { loadPageTransaction } from './load-transaction'
 import { applyDocumentMetadata } from './metadata'
 import { createArchiveDocumentReader, createDocumentReader } from './read'
+import { mergeSavedOrder } from './saved-order'
 import { materializeSourceRecords } from './source-records'
 import {
   materializeVariableResources,
@@ -112,10 +114,11 @@ export function materializeFigArchive(bytes: ArrayBuffer, options: DocumentAssem
     },
     options.sourceDependencies
   )
-  const result = materializeReader(assemblyReader(reader, options), blobs, {
-    ...options,
-    images: options.images ?? new Map(images)
-  })
+  const result = materializeReader(
+    assemblyReader(reader, options),
+    blobs,
+    withArchiveImages(options, images)
+  )
   result.graph.figMessageObjectAnimations = objectAnimations
   return result
 }
@@ -128,6 +131,17 @@ function assemblyReader(
   return options.initiallyPopulateAll && !options.pageIds
     ? reader.selectPages(new Set(reader.pages.map((page) => page.id)))
     : reader
+}
+
+export interface ReaderAssemblyOptions extends DocumentAssemblyOptions {
+  archiveImages?: ReadonlyArray<[string, Uint8Array]>
+}
+
+export function withArchiveImages(
+  options: DocumentAssemblyOptions,
+  archiveImages: Array<[string, Uint8Array]>
+): ReaderAssemblyOptions {
+  return options.images ? options : { ...options, archiveImages }
 }
 
 export interface AssemblyState {
@@ -186,6 +200,24 @@ export interface FigSessionResume {
   checkpoint: FigSessionCheckpoint
 }
 
+/** Compatibility with checkpoints saved before they carried the import counter. */
+function inferNextImportedId(graph: SceneGraph): number {
+  let next = 3
+  const ids = [
+    ...graph.nodes.keys(),
+    ...graph.variables.keys(),
+    ...graph.variableCollections.keys(),
+    ...[...graph.variableCollections.values()].flatMap((collection) =>
+      collection.modes.map((mode) => mode.modeId)
+    )
+  ]
+  for (const id of ids) {
+    if (!/^0:\d+$/.test(id)) continue
+    next = Math.max(next, Number(id.slice(2)) + 1)
+  }
+  return next
+}
+
 function restoreAssemblyState(
   resume: FigSessionResume,
   reader: ReturnType<typeof createDocumentReader>,
@@ -224,15 +256,17 @@ export function createFigDocumentSession(
   const session = createReaderSession(
     archive.reader,
     archive.blobs,
-    { ...options, images: options.images ?? new Map(archive.images) },
+    withArchiveImages(options, archive.images),
     resume,
     archive.records,
     archive.images.map(([hash]) => hash)
   )
-  if (!resume) session.graph.documentKind = archive.kind
-  session.graph.figKiwiVersion = archive.figKiwiVersion
-  session.graph.figSchemaDeflated = archive.figSchemaDeflated
-  session.graph.figMessageObjectAnimations = archive.objectAnimations
+  if (!resume) {
+    session.graph.documentKind = archive.kind
+    session.graph.figKiwiVersion = archive.figKiwiVersion
+    session.graph.figSchemaDeflated = archive.figSchemaDeflated
+    session.graph.figMessageObjectAnimations = archive.objectAnimations
+  }
   return session
 }
 
@@ -254,7 +288,7 @@ export function createFigRecordSession(
 function createReaderSession(
   reader: ReturnType<typeof createDocumentReader>,
   blobs: Uint8Array[],
-  sessionOptions: DocumentAssemblyOptions,
+  sessionOptions: ReaderAssemblyOptions,
   resume?: FigSessionResume,
   archiveRecords?: readonly NodeChange[],
   archivedImageHashes?: readonly string[]
@@ -421,7 +455,7 @@ function documentRootId(document: NodeChange, recordIds: ReadonlySet<string>): s
 
 function createAssemblyState(
   reader: ReturnType<typeof createDocumentReader>,
-  options: DocumentAssemblyOptions,
+  options: ReaderAssemblyOptions,
   blobs: Uint8Array[]
 ): AssemblyState {
   // Layers take their records' GUIDs and the rest counter ids, the same on every run, for CLI
@@ -460,6 +494,9 @@ function createAssemblyState(
     })
   }
   for (const [hash, bytes] of options.images ?? []) graph.images.set(hash, bytes.slice())
+  for (const [hash, bytes] of options.archiveImages ?? []) {
+    graph.images.set(hash, bytes)
+  }
   restoreImageAliases(graph, options.archiveLimits)
   graph.applyImportedStateDuring(
     () =>
@@ -473,24 +510,6 @@ function createAssemblyState(
   )
   for (const page of graph.getPages()) graph.deleteNode(page.id)
   return state
-}
-
-/** Compatibility with checkpoints saved before they carried the import counter. */
-function inferNextImportedId(graph: SceneGraph): number {
-  let next = 3
-  const ids = [
-    ...graph.nodes.keys(),
-    ...graph.variables.keys(),
-    ...graph.variableCollections.keys(),
-    ...[...graph.variableCollections.values()].flatMap((collection) =>
-      collection.modes.map((mode) => mode.modeId)
-    )
-  ]
-  for (const id of ids) {
-    if (!/^0:\d+$/.test(id)) continue
-    next = Math.max(next, Number(id.slice(2)) + 1)
-  }
-  return next
 }
 
 /**
@@ -519,16 +538,17 @@ function restoreDerivedSizes(
 }
 
 /** How a page load joins a graph that earlier loads built. */
-interface PageLoad {
+export interface PageLoad {
   /** The graph may hold edits made since the file loaded, which new instances must take. */
   edited: boolean
   onProgress?: () => void
 }
 
-function materializeReader(
+/** Materialize what a reader selected into a new graph, or into `previous` for a page load. */
+export function materializeReader(
   reader: ReturnType<typeof createDocumentReader>,
   blobs: Uint8Array[],
-  options: DocumentAssemblyOptions,
+  options: ReaderAssemblyOptions,
   previous?: AssemblyState,
   load: PageLoad = { edited: false }
 ) {
@@ -731,8 +751,7 @@ function materializeReaderIntoState(
       if (graph.getNode(id)?.parentId === parentId) ordered.push(id)
     }
     const parent = graph.getNode(parentId)
-    if (parent)
-      parent.childIds = [...ordered, ...parent.childIds.filter((id) => !ordered.includes(id))]
+    if (parent) parent.childIds = mergeSavedOrder(graph, parent.childIds, ordered, existingNodeIds)
   }
   for (const page of pages) populateInstances(page)
   // Before instances sync, so they bind and assign the set properties their variants' copies

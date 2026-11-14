@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import { parse as parseCSSColor } from 'culori'
 
 import {
@@ -51,7 +52,7 @@ import type {
  *   - update_lowcode_node(id, patch_json) — mega patch on a single node.
  *     Patch fields not present in the JSON are left unchanged (decision
  *     §3.2 #c); a field explicitly set to `null` clears the SceneNode
- *     property. Atomic — one figma.graph.updateNode call = one undo entry
+ *     property. Atomic — one graphOf(figma).updateNode call = one undo entry
  *     (decision §3.2 #6).
  *   - set_doc_states(states_json) — replace the root's
  *     lowcodeDocumentState array wholesale (decision §3.2 #b: no
@@ -1954,7 +1955,7 @@ function buildPatch(
  *  the previous field values, mutate via the editor's graph, and push an
  *  `UndoEntry` so Cmd+Z restores the whole patch in one step. When
  *  `ctx.editor` is missing (CLI / MCP / fixture tests), fall back to the
- *  raw `figma.graph.updateNode` path so headless callers keep working with
+ *  raw `graphOf(figma).updateNode` path so headless callers keep working with
  *  no undo (decision §3.v2 #b). */
 function applyPatchWithUndo(
   figma: FigmaAPI,
@@ -1967,7 +1968,7 @@ function applyPatchWithUndo(
   // explicit `null` to `undefined`). `graph.updateNode` skips undefined-valued
   // entries, so set and clear must take separate paths: `updateNode` for the
   // defined fields, `clearNodeFields` for the cleared ones.
-  const graph = ctx?.editor?.graph ?? figma.graph
+  const graph = ctx?.editor?.graph ?? graphOf(figma)
   const keys = Object.keys(patch) as (keyof SceneNode)[]
   const clearKeys = keys.filter((key) => patch[key] === undefined)
   const setPatch = Object.fromEntries(
@@ -2026,7 +2027,7 @@ export const updateLowcodeNode = defineTool({
     }
   },
   execute: (figma, args, ctx): ModifyResult<{ id: string; updated: string[] }> => {
-    const node = figma.graph.getNode(args.id)
+    const node = graphOf(figma).getNode(args.id)
     if (!node) return fail(`Node "${args.id}" not found`)
     if (args.patch !== undefined && args.patch_json !== undefined) {
       return fail('Provide exactly one of patch or patch_json, not both')
@@ -2098,7 +2099,7 @@ export const updateLowcodeNodes = defineTool({
     for (const operation of operations) {
       if (seen.has(operation.id)) return fail(`Duplicate operation for node "${operation.id}"`)
       seen.add(operation.id)
-      const node = figma.graph.getNode(operation.id)
+      const node = graphOf(figma).getNode(operation.id)
       if (!node) return fail(`Node "${operation.id}" not found`)
       const built = buildPatch(operation.patch, node.type)
       if (!built.ok) return fail(`Node "${operation.id}": ${built.error}`)
@@ -2141,7 +2142,7 @@ export const setDocStates = defineTool({
     const decls = validated.decls
     applyPatchWithUndo(
       figma,
-      figma.graph.rootId,
+      graphOf(figma).rootId,
       { lowcodeDocumentState: decls },
       'AI: set_doc_states',
       ctx
@@ -2168,7 +2169,7 @@ export const setSupabaseConfig = defineTool({
     if (parsed.value === null) {
       applyPatchWithUndo(
         figma,
-        figma.graph.rootId,
+        graphOf(figma).rootId,
         { lowcodeSupabaseConfig: undefined },
         'AI: set_supabase_config',
         ctx
@@ -2179,7 +2180,7 @@ export const setSupabaseConfig = defineTool({
     if (!r.ok) return r
     applyPatchWithUndo(
       figma,
-      figma.graph.rootId,
+      graphOf(figma).rootId,
       { lowcodeSupabaseConfig: r.config },
       'AI: set_supabase_config',
       ctx
@@ -2236,7 +2237,7 @@ export const setTranslations = defineTool({
     if (parsed.value === null) {
       applyPatchWithUndo(
         figma,
-        figma.graph.rootId,
+        graphOf(figma).rootId,
         { lowcodeTranslations: undefined },
         'AI: set_translations',
         ctx
@@ -2251,7 +2252,7 @@ export const setTranslations = defineTool({
     // .fig output stays byte-identical (isNonEmpty gate on the serialize side).
     applyPatchWithUndo(
       figma,
-      figma.graph.rootId,
+      graphOf(figma).rootId,
       { lowcodeTranslations: locales.length > 0 ? r.translations : undefined },
       'AI: set_translations',
       ctx
@@ -2431,14 +2432,14 @@ export const setWorkflows = defineTool({
     if (parsed.value === null) {
       applyPatchWithUndo(
         figma,
-        figma.graph.rootId,
+        graphOf(figma).rootId,
         { lowcodeWorkflows: undefined },
         'AI: set_workflows',
         ctx
       )
       return { ok: true, data: { workflows: 0, actions: 0 } }
     }
-    const validPageIds = new Set(figma.graph.getPages().map((page) => page.id))
+    const validPageIds = new Set(graphOf(figma).getPages().map((page) => page.id))
     const r = validateWorkflows('workflows_json', parsed.value, validPageIds)
     if (!r.ok) return r
     const actions = r.workflows.reduce((n, wf) => n + wf.actions.length, 0)
@@ -2446,7 +2447,7 @@ export const setWorkflows = defineTool({
     // output stays byte-identical (isNonEmpty gate on the serialize side).
     applyPatchWithUndo(
       figma,
-      figma.graph.rootId,
+      graphOf(figma).rootId,
       { lowcodeWorkflows: r.workflows.length > 0 ? r.workflows : undefined },
       'AI: set_workflows',
       ctx
@@ -2488,7 +2489,7 @@ export const setServerWorkflows = defineTool({
     if (raw === null) {
       applyPatchWithUndo(
         figma,
-        figma.graph.rootId,
+        graphOf(figma).rootId,
         { lowcodeServerWorkflows: undefined },
         'AI: set_server_workflows',
         ctx
@@ -2503,7 +2504,7 @@ export const setServerWorkflows = defineTool({
     )
     applyPatchWithUndo(
       figma,
-      figma.graph.rootId,
+      graphOf(figma).rootId,
       {
         lowcodeServerWorkflows: valid.workflows.length > 0 ? valid.workflows : undefined
       },

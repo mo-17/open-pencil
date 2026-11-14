@@ -5,6 +5,7 @@ export type LocalAsset = {
   name: string
   node: SceneNode
   componentId: string | null
+  thumbnail: Uint8Array | null
   variants: Array<{ name: string; values: string[] }>
   variantCount: number
   hasConflicts: boolean

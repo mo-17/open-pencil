@@ -44,7 +44,7 @@ import {
 } from '@open-pencil/scene-graph/signed-manifest'
 
 import { pluginPayload } from '#tests/engine/plugins/helpers'
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 const MARKETPLACE_ID = 'offline-marketplace'
 const ROOT_KEY_ID = 'offline-root-2026'

@@ -96,6 +96,7 @@ function listStopClass(active: boolean) {
       </div>
 
       <GradientEditorBar
+        dir="ltr"
         :stops="root.stops"
         :active-stop-index="root.activeStopIndex"
         :bar-background="root.barBackground"
@@ -135,6 +136,7 @@ function listStopClass(active: boolean) {
         </div>
         <BindableValueRoot
           v-for="(stop, idx) in root.stops"
+          dir="ltr"
           :key="idx"
           v-slot="binding"
           :provider="colorProvider"

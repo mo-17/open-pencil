@@ -1,4 +1,4 @@
-import type { Canvas, Path } from 'canvaskit-wasm'
+import type { Canvas, Path } from '@open-pencil/canvaskit'
 
 import type { SkiaRenderer } from '#core/canvas/renderer'
 import {

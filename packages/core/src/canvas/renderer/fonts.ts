@@ -1,6 +1,6 @@
-import type { Font, TypefaceFontProvider } from 'canvaskit-wasm'
 import { uniqBy } from 'es-toolkit'
 
+import type { Font, TypefaceFontProvider } from '@open-pencil/canvaskit'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { CONNECTOR_LABEL_FONT } from '@open-pencil/scene-graph/connectors'
 import { FIGJAM_TYPEFACES } from '@open-pencil/scene-graph/figjam'
@@ -22,6 +22,7 @@ import {
 } from '#core/constants'
 import { withTextMeasurer } from '#core/layout/text-measurement'
 import { EMOJI_METRICS_FAMILY } from '#core/text/emoji'
+import { resetFontCollection } from '#core/text/font/collection'
 import { fontManager } from '#core/text/font/manager'
 import { prepareGraphFonts } from '#core/text/prepare'
 import {
@@ -92,7 +93,11 @@ export function resolveLabelFontCoverage(
 }
 
 export function syncFontGeneration(r: SkiaRenderer): void {
-  r.fontGeneration = fontManager.generation()
+  const generation = fontManager.generation()
+  if (generation !== r.fontGeneration) {
+    r.renderedBounds.clear()
+  }
+  r.fontGeneration = generation
 }
 
 export function trackFontDemand(r: SkiaRenderer, node: SceneNode, key: string): void {
@@ -136,7 +141,7 @@ function settleFontDemand(
     pending.keys.delete(snapshot.key)
     if (pending.keys.size === 0) r.textFonts.pending.delete(nodeId)
     r.textFonts.pictureGenerations.delete(nodeId)
-    r.invalidateNodePicture(nodeId)
+    r.redrawNode(nodeId)
   }
 }
 
@@ -156,6 +161,7 @@ function registerSectionTitleFont(r: SkiaRenderer, data: ArrayBuffer) {
   if (provider && !sectionTitleProviders.has(provider)) {
     sectionTitleProviders.add(provider)
     provider.registerFont(data, SECTION_TITLE_FONT_FAMILY)
+    resetFontCollection(provider)
     fontManager.registerFontInBrowser(SECTION_TITLE_FONT_FAMILY, 'SemiBold', data)
   }
   const typeface = r.ck.Typeface.MakeFreeTypeFaceFromData(data)

@@ -1,12 +1,5 @@
-import { type Canvas, type Path, type PathOp } from 'canvaskit-wasm'
-
-import {
-  type Fill,
-  type SceneGraph,
-  type SceneNode,
-  type Stroke,
-  type WindingRule
-} from '@open-pencil/scene-graph'
+import type { Canvas, Path, PathOp } from '@open-pencil/canvaskit'
+import type { Fill, SceneGraph, SceneNode, Stroke, WindingRule } from '@open-pencil/scene-graph'
 import { getNodeLocalMatrix } from '@open-pencil/scene-graph/coordinate'
 import type { GroupFitOptions } from '@open-pencil/scene-graph/group-bounds'
 import { parseSVGPath } from '@open-pencil/scene-graph/parse-path'
@@ -18,6 +11,7 @@ import { addOpenSegmentsToPath } from '#core/vector/path-helpers'
 import { clearFillShader } from './fills'
 import { measurePathLength, motionDashPhase, motionTrimProjection } from './motion-projection'
 import { sharedPath } from './paths/shared'
+import { curvePathData } from './paths/svg-data'
 import type { SkiaRenderer } from './renderer'
 import {
   configureStrokePaint,
@@ -26,7 +20,7 @@ import {
   withStrokeDash
 } from './strokes'
 import { makeLineSegmentPath, makeLineStrokeOutline } from './strokes/line'
-import { textNodeToOutlinePath } from './text/outlines'
+import { textNodeToOutlinePath } from './text/outlines/glyphs'
 
 const BOOLEAN_PATH_OP: Record<
   NonNullable<SceneNode['booleanOperation']>,
@@ -468,7 +462,7 @@ function combinedOperands(r: SkiaRenderer, node: SceneNode, operands: Path[]): P
 }
 
 function withRoundedCorners(r: SkiaRenderer, path: Path, radius: number): Path {
-  const { vertices, segments, regions } = parseSVGPath(path.toSVGString(), 'NONZERO', {
+  const { vertices, segments, regions } = parseSVGPath(curvePathData(r.ck, path), 'NONZERO', {
     includeOpenRegions: true
   })
   const rounded = new r.ck.PathBuilder()

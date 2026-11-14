@@ -13,7 +13,7 @@ import type {
   IRTree
 } from '@open-pencil/compiler/ir/types'
 
-import { addTestColorVariable, firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { addTestColorVariable, firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function options(target: 'react' | 'vue' = 'react'): CompilerOptions {
   return withDefaults({

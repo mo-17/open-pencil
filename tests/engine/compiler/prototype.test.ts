@@ -8,7 +8,7 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 import type { PrototypeConnection } from '@open-pencil/scene-graph/motion'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function compilePrototype(graph: SceneGraph, pageIds = graph.getPages().map((page) => page.id)) {
   return compile({

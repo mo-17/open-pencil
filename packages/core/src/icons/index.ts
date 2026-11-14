@@ -6,6 +6,7 @@ import { createIconifyProvider, type IconProvider } from './provider'
 import { createIconSetsProvider, type IconSetSource } from './sets'
 import { type IconData, type IconSearchResult } from './types'
 
+export { tintedIconPath } from './artwork'
 export {
   createIconifyProvider,
   parseIconName,

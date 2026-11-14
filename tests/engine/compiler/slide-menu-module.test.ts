@@ -11,7 +11,7 @@ import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRElement } from '@open-pencil/compiler/ir/types'
 import { createSlideMenuModuleInstance } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const SLIDE_MENU_CONFIG = {
   presentation: 'menu' as const,

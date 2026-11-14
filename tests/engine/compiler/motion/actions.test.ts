@@ -8,7 +8,7 @@ import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import type { ActionDef } from '@open-pencil/scene-graph'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const MOTION: MotionSpec = {
   version: 1,

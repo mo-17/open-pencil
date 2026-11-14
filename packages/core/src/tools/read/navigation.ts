@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import {
   auditLowcodeNavigation,
   deriveLowcodePageRoutes,
@@ -21,7 +22,7 @@ export const readPageRoute = defineTool({
     figma,
     { page_id }
   ): ReadResult<NavigationRouteEntry & { collisionPageIds: string[] }> => {
-    const pages = figma.graph.getPages()
+    const pages = graphOf(figma).getPages()
     const pageIndex = pages.findIndex((page) => page.id === page_id)
     if (pageIndex === -1) return { ok: false, error: `Page "${page_id}" not found` }
     const routes = deriveLowcodePageRoutes(
@@ -85,12 +86,12 @@ export const auditNavigation = defineTool({
       if (!args.page_id) return { ok: false, error: 'page_id is required when scope is "page"' }
       pageId = args.page_id
     }
-    if (pageId !== undefined && !figma.graph.getPages().some((page) => page.id === pageId)) {
+    if (pageId !== undefined && !graphOf(figma).getPages().some((page) => page.id === pageId)) {
       return { ok: false, error: `Page "${pageId}" not found` }
     }
     return {
       ok: true,
-      data: auditLowcodeNavigation(figma.graph, {
+      data: auditLowcodeNavigation(graphOf(figma), {
         ...(pageId !== undefined ? { pageId } : {}),
         includeWorkflows: args.include_workflows !== false
       })

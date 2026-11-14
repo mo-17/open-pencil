@@ -133,7 +133,6 @@ export function adoptDetachedGraphSnapshot(
   target.images = source.images
   target.variables = source.variables
   target.variableCollections = source.variableCollections
-  target.activeMode = source.activeMode
   target.instanceIndex = source.instanceIndex
   target.figKiwiVersion = source.figKiwiVersion
   target.figSchemaDeflated = source.figSchemaDeflated
@@ -173,7 +172,6 @@ async function digestPayload(data: SerializedSceneGraph): Promise<unknown> {
     images: await binaryEntries(data.images),
     variables: sortedEntries(data.variables),
     variableCollections: sortedEntries(data.variableCollections),
-    activeMode: sortedEntries(data.activeMode),
     instanceIndex: sortedEntries(data.instanceIndex).map(([id, ids]) => [id, [...ids].sort()]),
     figKiwiVersion: data.figKiwiVersion,
     figSchemaDeflated: data.figSchemaDeflated

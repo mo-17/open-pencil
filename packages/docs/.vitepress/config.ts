@@ -1,4 +1,5 @@
 import { readdirSync } from 'node:fs'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -21,9 +22,10 @@ import {
   resolveDocsBuildLocales,
   type DocsLocale
 } from './locale-constants'
-import { docsLocalesFor } from './locales'
+import { docsLocalesFor } from './locales/docs.ts'
 import { rootThemeConfig } from './root-theme'
 import { BASE, applyPageSeo, siteHead, withAlternateSitemapLinks } from './seo'
+import { securityTxt } from './security-txt.ts'
 
 await Promise.all([ensureBrandAssets(['docs']), ensureDemoDocument()])
 
@@ -116,6 +118,12 @@ export default defineConfig({
   },
   transformHead: landingPreloads,
 
+  // Security reports go to GitHub Security Advisories; the file's expiry moves with each build.
+  async buildEnd({ outDir }) {
+    await mkdir(resolve(outDir, '.well-known'), { recursive: true })
+    await writeFile(resolve(outDir, '.well-known/security.txt'), securityTxt(BASE, new Date()))
+  },
+
   markdown: {
     config(md) {
       const renderInlineCode = md.renderer.rules.code_inline
@@ -160,7 +168,7 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: [
-        { find: '#docs-api', replacement: resolve(docsRoot, 'programmable/sdk/api') },
+        { find: '#docs-api', replacement: resolve(docsRoot, 'developers/sdk/api') },
         { find: '#docs', replacement: configDir },
         { find: '#docs-examples', replacement: resolve(repoRoot, 'examples') },
         ...appSource.alias

@@ -4,7 +4,7 @@ import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRElement } from '@open-pencil/compiler/ir/types'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 describe('collectTree (IR layer)', () => {
   test('empty page → empty IR children', () => {

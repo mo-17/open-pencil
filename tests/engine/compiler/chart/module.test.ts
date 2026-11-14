@@ -15,7 +15,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import { expectModuleInstance } from '#tests/helpers/assert'
 import { chartFixture } from '#tests/helpers/compiler/modules/chart/fixture'
 import { typeCheckCompilerFiles } from '#tests/helpers/compiler/typecheck'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 describe('compiler trusted chart module adapter', () => {
   test('lowers chart data to generic module IR and emits a dependency-free local runtime', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { repoPath } from '#core-tests/helpers/paths'
 import type { CanvasKit, Image, Surface } from 'canvaskit-wasm'
 

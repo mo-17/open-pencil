@@ -1,13 +1,12 @@
 import { expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
 import { parseFigBuffer } from '@open-pencil/fig'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { parseVariableFormula } from '@open-pencil/scene-graph/variables'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 test('numeric, Boolean and comparison formulas survive fresh and patched .fig saves', async () => {
   await initCodec()
@@ -52,11 +51,11 @@ test('numeric, Boolean and comparison formulas survive fresh and patched .fig sa
     expect(node?.visible).toBe(i !== 0)
     const api = new FigmaAPI(current)
     for (const variable of current.variables.values()) {
-      const active = current.getActiveModeId(variable.collectionId)
+      const mode = current.variableCollections.get(variable.collectionId)?.defaultModeId ?? ''
       if (variable.name === base.name)
-        expectDefined(api.variables.getVariableById(variable.id)).setValueForMode(active, 10)
+        expectDefined(api.variables.getVariableById(variable.id)).setValueForMode(mode, 10)
       if (variable.name === enabled.name)
-        expectDefined(api.variables.getVariableById(variable.id)).setValueForMode(active, false)
+        expectDefined(api.variables.getVariableById(variable.id)).setValueForMode(mode, false)
     }
   }
 })

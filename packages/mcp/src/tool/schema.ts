@@ -1,47 +1,79 @@
-import { z } from 'zod'
+import type { StandardSchemaWithJSON } from '@modelcontextprotocol/server'
+import { omitBy } from 'es-toolkit/object'
+import type * as v from 'valibot'
 
-import type { ParamDef, ParamType } from '@open-pencil/core/tools'
+import {
+  jsonSchemaTarget,
+  toolJSONSchema,
+  toolNumberSchema,
+  type JSONSchemaTarget
+} from '@open-pencil/core/tools'
 
-function requiredParam(param: ParamDef): ParamDef {
-  return { ...param, required: true, default: undefined }
-}
+type ConversionConfig = NonNullable<Parameters<typeof toolJSONSchema>[1]>
+type ToolInputSchema<T extends v.GenericSchema> = StandardSchemaWithJSON<
+  v.InferInput<T>,
+  v.InferOutput<T>
+>
 
-function objectSchema(param: ParamDef): z.ZodType {
-  if (!param.properties) return z.record(z.string(), z.json())
-
-  const shape: Record<string, z.ZodType> = {}
-  for (const [key, property] of Object.entries(param.properties)) {
-    shape[key] = paramToZod(property)
+/**
+ * Leaves out what costs space without telling a client anything: numeric strings beside numbers,
+ * the closed-object flag, and empty required lists. Some clients load tools only up to a total
+ * schema size, so every tool's bytes count. Calls are still checked against the whole Valibot
+ * input.
+ */
+function compactConfig(target: JSONSchemaTarget, typeMode: 'input' | 'output'): ConversionConfig {
+  const config: ConversionConfig = {
+    target,
+    typeMode,
+    overrideSchema({ valibotSchema, jsonSchema }) {
+      const number = toolNumberSchema(valibotSchema)
+      if (number) {
+        const { $schema: _dialect, ...numberSchema } = toolJSONSchema(number, config)
+        return numberSchema
+      }
+      if (valibotSchema.type === 'strict_object' || valibotSchema.type === 'object') {
+        // A closed object and an empty required list say nothing a client acts on.
+        return omitBy(
+          jsonSchema,
+          (value, key) =>
+            (key === 'additionalProperties' && value === false) ||
+            (key === 'required' && Array.isArray(value) && value.length === 0)
+        )
+      }
+      return undefined
+    }
   }
-  return param.additionalProperties ? z.looseObject(shape) : z.strictObject(shape)
+  return config
 }
 
-function arraySchema(param: ParamDef): z.ZodType {
-  let schema = z.array(param.items ? paramToZod(requiredParam(param.items)) : z.json())
-  if (param.minItems !== undefined) schema = schema.min(param.minItems)
-  if (param.maxItems !== undefined) schema = schema.max(param.maxItems)
-  return schema
+function compactJSONSchema(
+  schema: v.GenericSchema,
+  target: string,
+  typeMode: 'input' | 'output'
+): Record<string, unknown> {
+  // The dialect URL is the one part of the result a client never needs.
+  const { $schema: _dialect, ...json } = toolJSONSchema(
+    schema,
+    compactConfig(jsonSchemaTarget(target), typeMode)
+  )
+  return json
 }
 
-export function paramToZod(param: ParamDef): z.ZodType {
-  const typeMap: Record<ParamType, () => z.ZodType> = {
-    string: () =>
-      param.enum
-        ? z.enum(param.enum as [string, ...string[]]).describe(param.description)
-        : z.string().describe(param.description),
-    number: () => {
-      let schema = z.coerce.number()
-      if (param.min !== undefined) schema = schema.min(param.min)
-      if (param.max !== undefined) schema = schema.max(param.max)
-      return schema.describe(param.description)
-    },
-    boolean: () => z.boolean().describe(param.description),
-    color: () => z.string().describe(param.description),
-    'string[]': () => z.array(z.string()).min(1).describe(param.description),
-    object: () => objectSchema(param).describe(param.description),
-    array: () => arraySchema(param).describe(param.description)
+/**
+ * A tool's input as MCP clients read it, described in as few bytes as it can be. Calls are
+ * checked against `schema`; `advertised` describes less of it when a client need not see all.
+ */
+export function toolInputSchema<T extends v.GenericSchema>(
+  schema: T,
+  advertised: v.GenericSchema = schema
+): ToolInputSchema<T> {
+  return {
+    '~standard': {
+      ...schema['~standard'],
+      jsonSchema: {
+        input: (options) => compactJSONSchema(advertised, options.target, 'input'),
+        output: (options) => compactJSONSchema(advertised, options.target, 'output')
+      }
+    }
   }
-
-  const schema = typeMap[param.type]()
-  return param.required ? schema : schema.optional()
 }

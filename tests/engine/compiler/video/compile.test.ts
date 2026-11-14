@@ -8,7 +8,7 @@ import { compileScript, compileTemplate, parse } from 'vue/compiler-sfc'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createVideoModuleFrameOverrides } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function fixture() {
   const graph = makeSceneGraph('Video library')

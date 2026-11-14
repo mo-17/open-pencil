@@ -1,26 +1,17 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": [
-    "desktop/target/**",
-    "**/dist/**",
-    "**/node_modules/**"
-  ],
-  "ignoreWorkspaces": [
-    "packages/demos"
-  ],
+  "ignore": ["target/**", "**/dist/**", "**/node_modules/**"],
+  "ignoreWorkspaces": ["packages/demos"],
   "ignoreUnresolved": [
     "~icons/*",
     "/src/app/plugins/host/marketplace.ts",
     "/tests/helpers/settings/plugins/marketplace-export-probe.ts"
   ],
+  "ignoreDependencies": ["cloudflare", "@better-auth/core"],
   "ignoreBinaries": [
     "open",
     "python3",
     "tauri-wd",
     "tests/helpers/compiler/components/templates/compile-fig.ts"
-  ],
-  "ignoreDependencies": [
-    "cloudflare",
-    "@better-auth/core"
   ]
 }

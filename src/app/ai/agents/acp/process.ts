@@ -2,7 +2,8 @@ import * as nativeCoreModule from '@tauri-apps/api/core'
 import * as nativePluginShellModule from '@tauri-apps/plugin-shell'
 
 import { decodeTauriStderr } from '@/app/shell/ui'
-import { resolvePlatformCommand } from '@/app/tauri/command'
+import { spawnAgentChild } from '@/app/tauri/children'
+import { platformCommandEnv, resolvePlatformCommand } from '@/app/tauri/command'
 
 type ACPProcessEnvironment = {
   NO_PROXY: string
@@ -25,6 +26,13 @@ type ACPProcessOptions = {
   command: string
   args: string[]
   logId: string
+  /** The `PATH` the agent starts with, from the lookup that found it; omitted keeps the app's. */
+  searchPath?: string | null
+  /**
+   * The folder the agent runs in, the same one its sessions open in. Antigravity CLI adds its
+   * process folder to the session's workspace, which would otherwise be wherever the app started.
+   */
+  cwd?: string
   destroying: () => boolean
   onUnexpectedClose: () => void
 }
@@ -33,6 +41,8 @@ export async function spawnACPProcess({
   command: commandName,
   args,
   logId,
+  searchPath = null,
+  cwd,
   destroying,
   onUnexpectedClose
 }: ACPProcessOptions): Promise<ACPProcess> {
@@ -42,7 +52,8 @@ export async function spawnACPProcess({
   const resolved = resolvePlatformCommand(commandName, args)
   const command = Command.create(resolved.command, resolved.args, {
     encoding: 'raw',
-    env: environment
+    env: { ...platformCommandEnv(), ...environment, ...(searchPath ? { PATH: searchPath } : {}) },
+    cwd
   })
 
   const stdoutChunks: Uint8Array[] = []
@@ -78,7 +89,7 @@ export async function spawnACPProcess({
     }
   })
 
-  const child = await command.spawn()
+  const child = await spawnAgentChild(command)
 
   const output = new ReadableStream<Uint8Array>({
     async pull(controller) {

@@ -1,4 +1,4 @@
-import type { Canvas, PathBuilder } from 'canvaskit-wasm'
+import type { Canvas, PathBuilder } from '@open-pencil/canvaskit'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect, Vector } from '@open-pencil/scene-graph/primitives'

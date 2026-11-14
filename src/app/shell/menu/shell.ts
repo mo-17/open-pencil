@@ -1,10 +1,7 @@
 import { useI18n } from '@open-pencil/vue/i18n'
 
-import { openTour } from '@/app/demo/document'
 import { requestAppExit } from '@/app/document/close/exit'
-import { donate } from '@/app/donation'
 import { useActiveEditorStoreRef } from '@/app/editor/active-store'
-import { openReportDialog } from '@/app/reports/state'
 import { openSettingsDialog } from '@/app/settings/dialog'
 import { setDesignIssuesOnCanvas, setSnappingPreference } from '@/app/settings/preferences/apply'
 import {
@@ -14,6 +11,7 @@ import {
   syncNativeSnappingMenu
 } from '@/app/settings/preferences/native-menu'
 import { appPreferences } from '@/app/settings/preferences/store'
+import { createHelpMenuActions } from '@/app/shell/menu/help'
 import { useNativeMenuEvents } from '@/app/shell/menu/native-events'
 import { browseFiles, openStorageWorkspace } from '@/app/shell/menu/navigation'
 import { APP_MENU_SCHEMA, type AppMenuEntry } from '@/app/shell/menu/schema'
@@ -65,13 +63,8 @@ export function useShellMenu() {
     'open-storage-workspace': () => {
       void import('@/router').then(({ default: router }) => openStorageWorkspace(router))
     },
-    'open-tour': () => {
-      openTour().catch((error: unknown) => console.error('[Tour] Could not open the tour:', error))
-    },
     settings: openSettingsDialog,
-    diagnostics: () => openSettingsDialog('diagnostics'),
-    'report-problem': () => openReportDialog(),
-    'support-openpencil': () => donate('menu'),
+    ...createHelpMenuActions(),
     'snap-geometry': () => {
       const current = appPreferences.value.editing.snapping.geometry
       setSnappingPreference('geometry', !current)

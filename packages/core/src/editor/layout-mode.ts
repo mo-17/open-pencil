@@ -2,7 +2,7 @@ import { isEqual, uniq } from 'es-toolkit'
 
 import { isAutoLayoutMode, type LayoutMode, type SceneNode } from '@open-pencil/scene-graph'
 
-import type { createNodePreviewActions } from './node-preview'
+import type { createNodePreviewActions } from './nodes/preview'
 import type { EditorContext } from './types'
 
 export function createLayoutModeActions(

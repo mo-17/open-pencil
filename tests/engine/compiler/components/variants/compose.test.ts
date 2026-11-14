@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import type { Fill, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 /**
  * Phase 3 §8 v5 — variant + text/fill props compose. A COMPONENT_SET variant

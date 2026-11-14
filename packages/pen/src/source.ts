@@ -69,7 +69,7 @@ function documentFingerprint(graph: SceneGraph, pageId: string): string {
       id,
       collectionSnapshot(value)
     ]),
-    activeMode: sortedMapEntries(graph.activeMode),
+    pageVariableModes: Object.entries(page?.variableModes ?? {}).sort(([a], [b]) => a.localeCompare(b)),
     documentColorSpace: graph.documentColorSpace,
     rootSeo: root?.lowcodeSeoMetadata ?? null,
     pageSeo: page?.lowcodeSeoMetadata ?? null

@@ -44,7 +44,7 @@ import { createPDFViewerModuleInstance } from '#core/plugins/pdf-viewer'
 import { createQrBarcodeModuleInstance } from '#core/plugins/qr-barcode'
 import { createTabsModuleInstance } from '#core/plugins/tabs'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const ADAPTERS = [
   TABS_REACT_MODULE_ADAPTER,

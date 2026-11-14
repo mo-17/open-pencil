@@ -7,7 +7,7 @@ import {
   type MiniProgramCompilerTarget
 } from '@open-pencil/compiler'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const TARGETS: ReadonlyArray<{
   marker: string

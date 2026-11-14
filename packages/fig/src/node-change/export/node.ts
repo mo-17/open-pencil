@@ -17,13 +17,19 @@ import {
   type SceneNode,
   type VariantPropSpec
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { variantOptions } from '@open-pencil/scene-graph/components'
 import {
   DEFAULT_STROKE_MITER_LIMIT,
   DEFAULT_STROKE_WEIGHT
 } from '@open-pencil/scene-graph/constants'
 import { isGeneratedFrame } from '@open-pencil/scene-graph/generated'
-import { layoutGridCount } from '@open-pencil/scene-graph/layout'
+import {
+  layoutGridAlignment,
+  layoutGridColor,
+  layoutGridCount,
+  layoutGridPattern
+} from '@open-pencil/scene-graph/layout'
 import { siblingOrderKeys } from '@open-pencil/scene-graph/order-keys'
 import { OPEN_PENCIL_PLUGIN_DATA, withPluginData } from '@open-pencil/scene-graph/plugin-data'
 import { type GUID, type Matrix, type Vector } from '@open-pencil/scene-graph/primitives'
@@ -568,8 +574,9 @@ function applyInstancePayload(
     const symbolData: NonNullable<KiwiNodeChange['symbolData']> = { symbolID }
     const symbolOverrides: KiwiSymbolOverridePayload[] = []
     if (node.source.fig.symbolOverrides.length > 0) {
-      symbolOverrides.push(
-        ...(
+      appendAll(
+        symbolOverrides,
+        (
           materializeFigmaPayload(node.source.fig.symbolOverrides, context.blobs, {
             blobIndexByHex: context.blobIndexByHex,
             includePaintVariables: true,
@@ -832,7 +839,13 @@ function applyPropertyDefinitions(
   const componentPropDefs = definitions.map((def) =>
     propertyDefinitionRecord(context, def, undefined, localIdCounter)
   )
-  if (shouldSerializeRawBackedField(node, 'componentPropDefs', componentPropDefs.length > 0))
+  // The saved definitions lack the ones a set's variants added since, which their copies link
+  // to, so the set writes them all.
+  const variantsAdded = definitions.length > node.componentPropertyDefinitions.length
+  if (
+    variantsAdded ||
+    shouldSerializeRawBackedField(node, 'componentPropDefs', componentPropDefs.length > 0)
+  )
     nc.componentPropDefs = componentPropDefs
 }
 
@@ -1001,7 +1014,8 @@ const SUPPORTED_NORMALIZED_EFFECT_TYPES = new Set([
   'INNER_SHADOW',
   'LAYER_BLUR',
   'BACKGROUND_BLUR',
-  'FOREGROUND_BLUR'
+  'FOREGROUND_BLUR',
+  'GLASS'
 ])
 
 function hasRawUnsupportedEffects(node: SceneNode): boolean {
@@ -1033,18 +1047,18 @@ function nodeForGeometryExport(node: SceneNode): SceneNode {
  * given in, Figma's plugin names (`COLUMNS`, `count`, `alignment`) or the archive's own.
  */
 function kiwiLayoutGrid(grid: LayoutGrid): LayoutGrid {
-  const rows = grid.pattern === 'ROWS' || (grid.pattern !== 'COLUMNS' && grid.axis === 'Y')
+  const pattern = layoutGridPattern(grid)
   return {
-    type: grid.type ?? grid.alignment ?? 'STRETCH',
-    axis: rows ? 'Y' : 'X',
+    type: layoutGridAlignment(grid),
+    axis: pattern === 'ROWS' ? 'Y' : 'X',
     visible: grid.visible ?? true,
     numSections: layoutGridCount(grid),
     offset: grid.offset ?? 0,
     // Figma's new grid is 10 px, the size the plugin API reports for one without a size.
     sectionSize: grid.sectionSize ?? (grid.pattern === 'GRID' ? 10 : 0),
     gutterSize: grid.gutterSize ?? 0,
-    color: grid.color ?? { r: 1, g: 0, b: 0, a: 0.1 },
-    pattern: grid.pattern === 'GRID' ? 'GRID' : 'STRIPES'
+    color: layoutGridColor(grid),
+    pattern: pattern === 'GRID' ? 'GRID' : 'STRIPES'
   }
 }
 
@@ -1273,7 +1287,9 @@ export function sceneNodeToKiwiWithContext(
   const result: KiwiNodeChange[] = [generatedFrameRecord(context, node, nc) ?? nc]
   const children = exportedChildren(node, context)
   for (let i = 0; i < children.length; i++) {
-    result.push(...context.sceneNodeToKiwi(children[i], guid, i, localIdCounter, context))
+    // A child's subtree can hold more records than an engine takes arguments.
+    for (const record of context.sceneNodeToKiwi(children[i], guid, i, localIdCounter, context))
+      result.push(record)
   }
   return result
 }

@@ -14,6 +14,7 @@ import {
 import { REVIEWED_EXTERNAL_SERVICE_CONNECTORS } from '@/app/plugins/connectors/services'
 import { REVIEWED_DEPLOYMENT_PLUGINS } from '@/app/plugins/host/deployment/contract'
 import {
+  EXA_CREDENTIAL,
   PEXELS_CREDENTIAL,
   UNSPLASH_CREDENTIAL,
   providerCredentialRef
@@ -52,6 +53,7 @@ export function appCredentialRefs(): CredentialRef[] {
     SUPABASE_MANAGEMENT_DATABASE_WRITE_PAT_CREDENTIAL,
     SUPABASE_MANAGEMENT_DATABASE_WRITE_CREDENTIAL_INCARNATION_CREDENTIAL,
     SUPABASE_MANAGEMENT_GRANT_GENERATION_CREDENTIAL,
+    EXA_CREDENTIAL,
     ...VECTORIZE_CREDENTIAL_REFS,
     ...remoteMCPCredentialRefs(),
     ...mcpConnectionSettings.value.connections.map((connection) =>

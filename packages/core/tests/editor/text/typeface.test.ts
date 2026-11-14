@@ -1,13 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-
 import { createEditor } from '@open-pencil/core'
 import {
   createSticky,
   shapeWithTextLabel,
   stickySublayers
 } from '@open-pencil/scene-graph/generated'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 function setup() {
   const editor = createEditor({ loadFont: () => Promise.resolve(null) })

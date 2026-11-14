@@ -238,7 +238,7 @@ export async function listFamilies(): Promise<FontFamilyOption[]> {
   configureTauriFontCache()
   if (isTauri()) {
     const [systemFonts, webFonts, importedFonts] = await Promise.all([
-      getTauriFonts(),
+      listFonts(),
       fontManager.listFamilyOptions(),
       listImportedFontCacheFaces()
     ])

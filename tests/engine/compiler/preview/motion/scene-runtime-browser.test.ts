@@ -6,7 +6,7 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
 import type { MotionSceneSpec, MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 interface MotionSceneBrowserFixture {
   files: Map<string, string | Uint8Array>

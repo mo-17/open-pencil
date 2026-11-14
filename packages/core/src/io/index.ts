@@ -1,3 +1,5 @@
+export { getCanvasKit as initCanvasKit } from '#core/canvaskit'
+
 export { IORegistry } from './registry'
 export * from './design-tokens'
 export { extractExportGraph, findPageId, exportTargetNodeIds } from './subgraph'
@@ -43,7 +45,6 @@ export {
   computeContentBounds,
   renderNodesToImage,
   renderThumbnail,
-  initCanvasKit,
   headlessRenderNodes,
   headlessRenderThumbnail,
   type RasterExportFormat,

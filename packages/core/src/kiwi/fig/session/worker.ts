@@ -1,7 +1,9 @@
 import { loadFigDataDecompressor } from '@open-pencil/kiwi/fig/container'
 
 import { serializeSceneGraph } from '#core/kiwi/fig/parse/transfer'
+import { applyFigGraphEdits } from '#core/kiwi/fig/population/edits'
 import { createFigArchiveOperations } from '#core/kiwi/fig/session/archive/access'
+import { sendStream } from '#core/kiwi/fig/session/port-stream'
 import type {
   FigSessionOpenRequest,
   FigSessionRequest,
@@ -15,9 +17,11 @@ let port: MessagePort | undefined
 
 /** How often a page load reports that it is still advancing. */
 const PROGRESS_INTERVAL_MS = 1000
+/** New layers per piece of a page load: copying and applying one takes the main thread ~50 ms. */
+const POPULATION_CHUNK_LAYERS = 1000
 
-function respond(message: FigSessionResponse): void {
-  port?.postMessage(message)
+function respond(message: FigSessionResponse, transfer: Transferable[] = []): void {
+  port?.postMessage(message, transfer)
 }
 
 function populate(request: Extract<FigSessionRequest, { type: 'populate' }>): void {
@@ -30,11 +34,23 @@ function populate(request: Extract<FigSessionRequest, { type: 'populate' }>): vo
     reportedAt = now
     respond({ type: 'population-progress', requestId })
   })
+  // Sent in pieces, so the main thread copies and applies a large page in tasks short enough
+  // for the editor to keep responding between them.
+  const { created, ...changes } = result.delta
+  for (let start = 0; start < created.length; start += POPULATION_CHUNK_LAYERS) {
+    respond({
+      type: 'population-chunk',
+      requestId,
+      created: created.slice(start, start + POPULATION_CHUNK_LAYERS).map(([, node]) => node)
+    })
+  }
   respond({
     type: 'population-result',
-    requestId: request.requestId,
+    requestId,
     baseRevision: request.baseRevision,
-    ...result
+    populated: result.populated,
+    checkpoint: result.checkpoint,
+    delta: { ...changes, created: [] }
   })
 }
 
@@ -61,8 +77,8 @@ async function answerArchiveRequest(request: ArchiveRequest): Promise<void> {
       const pageIds = archive.recordPages(request.recordIds)
       respond({ type: 'record-pages-result', requestId, pageIds })
     } else {
-      const bytes = await archive.patch(request.patch, request.input)
-      port?.postMessage({ type: 'patch-archive-result', requestId, bytes }, [bytes.buffer])
+      sendStream(await archive.patch(request.patch, request.input), request.port)
+      respond({ type: 'patch-archive-result', requestId })
     }
   } catch (error) {
     respond({
@@ -102,6 +118,10 @@ function handleRequest(request: FigSessionRequest): void {
       session = undefined
       return
     }
+    if (request.type === 'edits') {
+      if (session) applyFigGraphEdits(session.graph, request.edits)
+      return
+    }
     populate(request)
   } catch (error) {
     respond({
@@ -115,11 +135,11 @@ function handleRequest(request: FigSessionRequest): void {
 self.onmessage = async (event: MessageEvent<FigSessionOpenRequest>) => {
   const request = event.data
   let phase: 'parse' | 'import' | 'transport' = 'transport'
+  port = request.port
+  port.onmessage = (message: MessageEvent<FigSessionRequest>) => handleRequest(message.data)
+  port.start()
   try {
     await loadFigDataDecompressor()
-    port = request.port
-    port.onmessage = (message: MessageEvent<FigSessionRequest>) => handleRequest(message.data)
-    port.start()
     const bytes = request.originalBuffer ?? request.buffer
     if (!bytes) throw new Error('Missing FIG session source archive')
     phase = 'parse'
@@ -133,9 +153,13 @@ self.onmessage = async (event: MessageEvent<FigSessionOpenRequest>) => {
     )
     phase = 'transport'
     const archiveInfo = opened.session.archiveRecordInfo()
-    // Recovery clients take the sole compressed buffer; patching then uses the host archive.
-    if (!request.returnOriginalBuffer)
-      archive = createFigArchiveOperations(bytes, () => archiveInfo)
+    const servesArchive = !request.returnOriginalBuffer || request.serveArchive
+    archive = servesArchive ? createFigArchiveOperations(bytes, () => archiveInfo) : undefined
+    // Only a retained lazy session serves the archive and also keeps a host recovery copy.
+    // The original input still moves directly to the worker before decoding.
+    const recovery = request.returnOriginalBuffer
+      ? (servesArchive ? bytes.slice(0) : bytes)
+      : undefined
     respond({ type: 'page-manifest', pages: opened.pages })
     session =
       request.options?.populate === 'first-page' || request.options?.populate === 'none'
@@ -146,16 +170,9 @@ self.onmessage = async (event: MessageEvent<FigSessionOpenRequest>) => {
       graph: serializeSceneGraph(opened.graph),
       checkpoint: opened.checkpoint(),
       archiveInfo,
-      ...(request.returnOriginalBuffer ? { originalBuffer: bytes } : {})
+      ...(recovery ? { originalBuffer: recovery } : {})
     }
-    // The reader retains decoded records, so transferring the compressed source back
-    // leaves one archive owner on the host and avoids import-sized backup copies.
-    if (request.returnOriginalBuffer) {
-      port.postMessage(result, [bytes])
-      archive = undefined
-    } else {
-      respond(result)
-    }
+    respond(result, recovery ? [recovery] : [])
   } catch (error) {
     session = undefined
     respond({

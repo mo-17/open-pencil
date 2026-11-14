@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 export async function openPreviewSyncDocument(page: Page): Promise<void> {
   const path = repoPath(

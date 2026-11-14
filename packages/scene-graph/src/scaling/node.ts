@@ -29,7 +29,15 @@ function scaledEffects(effects: readonly Effect[], scale: number): Effect[] {
     ...structuredClone(effect),
     offset: { x: effect.offset.x * scale, y: effect.offset.y * scale },
     radius: effect.radius * scale,
-    spread: effect.spread * scale
+    spread: effect.spread * scale,
+    ...(effect.progressive
+      ? {
+          progressive: {
+            ...structuredClone(effect.progressive),
+            startRadius: effect.progressive.startRadius * scale
+          }
+        }
+      : {})
   }))
 }
 
@@ -140,8 +148,9 @@ export function scaleNodeChanges(
     paragraphSpacing: node.paragraphSpacing * scale,
     paragraphIndent: node.paragraphIndent * scale,
     textParagraphs: scaledParagraphStyles(node.textParagraphs, scale),
+    derivedTextHeight: scaledOptional(node.derivedTextHeight, scale),
     itemSpacing: node.itemSpacing * scale,
-    counterAxisSpacing: node.counterAxisSpacing * scale,
+    counterAxisSpacing: node.counterAxisSpacing === null ? null : node.counterAxisSpacing * scale,
     paddingTop: node.paddingTop * scale,
     paddingRight: node.paddingRight * scale,
     paddingBottom: node.paddingBottom * scale,

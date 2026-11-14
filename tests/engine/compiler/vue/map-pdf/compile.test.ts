@@ -12,7 +12,7 @@ import {
 
 import { mapPDFFixture } from '#tests/helpers/compiler/modules/map-pdf/fixture'
 import { typeCheckCompilerFiles } from '#tests/helpers/compiler/typecheck'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 test.each(['map', 'pdf'] as const)(
   'Vue %s production output and development SFCs typecheck against installed dependencies',

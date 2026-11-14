@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '#tests/e2e/fixtures'
 import { CanvasHelper } from '#tests/helpers/canvas'
+import { setDesignIssuesOnCanvas } from '#tests/helpers/design-check'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -103,6 +104,7 @@ function cardSize(page: Page) {
 
 test('the element around the cursor marks its tags and its layer', async () => {
   await buildScene(editor.page)
+  await setDesignIssuesOnCanvas(editor.page, true)
   await openCode(editor.page)
 
   await codeLine(editor.page, 'name="Swatch"').click({ position: { x: 24, y: 8 } })
@@ -134,6 +136,7 @@ test('the element around the cursor marks its tags and its layer', async () => {
 
 test('design issues are underlined on the property that causes them', async () => {
   await buildScene(editor.page)
+  await setDesignIssuesOnCanvas(editor.page, true)
   await openCode(editor.page)
 
   const warning = editor.page.locator('[data-slot="code-editor"] .cm-lintRange-warning')
@@ -148,6 +151,7 @@ for (const [format, swatch, finePrint] of [
   test(`generated ${format} links its elements and issues to their layers`, async ({ page }) => {
     const editor = { page }
     await buildScene(editor.page)
+    await setDesignIssuesOnCanvas(editor.page, true)
     await openCode(editor.page)
     await editor.page.getByTestId('code-panel-source').click()
     await editor.page.getByRole('option', { name: format, exact: true }).click()
@@ -163,6 +167,7 @@ for (const [format, swatch, finePrint] of [
 
 test('links follow the code after a live edit', async () => {
   await buildScene(editor.page)
+  await setDesignIssuesOnCanvas(editor.page, true)
   await openCode(editor.page)
 
   await codeLine(editor.page, 'name="Card"').click()

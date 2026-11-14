@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-import { uint8ArrayToArrayBuffer } from '#core-tests/helpers/fig/fixtures'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 import { omit } from 'es-toolkit/object'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'

@@ -4,7 +4,7 @@ import * as v from 'valibot'
 
 import { parsePenFile, serializePenFile } from '@open-pencil/pen'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { generatedEffect } from '#tests/helpers/generated-effect'
 
 function source(openPencil: Record<string, unknown>): string {

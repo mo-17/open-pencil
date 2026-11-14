@@ -85,6 +85,7 @@ import PageSection from './properties/PageSection.vue'
 import InspectorToolbar from './properties/panel/InspectorToolbar.vue'
 import RetainedPanel from './properties/panel/RetainedPanel.vue'
 import PositionSection from './properties/PositionSection.vue'
+import ScaleSection from './properties/ScaleSection.vue'
 import SelectionColorsSection from './properties/selection/SelectionColorsSection.vue'
 import SelectionLayoutSection from './properties/selection/SelectionLayoutSection.vue'
 import SelectionActionsControl from './properties/SelectionActionsControl.vue'
@@ -477,10 +478,7 @@ const freeStyle = useSceneComputed(() =>
 
 <template>
   <!-- Frame tool presets replace selection properties, matching Figma. -->
-  <div
-    v-if="activeTool === 'FRAME'"
-    class="scrollbar-thin flex-1 overflow-x-hidden overflow-y-auto pb-4"
-  >
+  <div v-if="activeTool === 'FRAME'" class="flex-1 overflow-x-hidden overflow-y-auto pb-4">
     <FramePresetsSection />
   </div>
 
@@ -504,6 +502,7 @@ const freeStyle = useSceneComputed(() =>
       </template>
     </PanelHeader>
     <StatusSection />
+    <ScaleSection v-if="activeTool === 'SCALE'" />
     <InspectorWorkspaceBar
       ref="workspaceBar"
       :workspace="designPanelWorkspace"
@@ -662,6 +661,7 @@ const freeStyle = useSceneComputed(() =>
         :sections="navigationSections"
         @resize="toolbarHeights.single = $event"
       />
+      <ScaleSection v-if="activeTool === 'SCALE'" />
 
       <FormOverviewPanel @reveal="revealFormConfiguration" />
 

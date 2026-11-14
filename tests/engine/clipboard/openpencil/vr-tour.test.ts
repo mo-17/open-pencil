@@ -13,7 +13,7 @@ import { validateModuleInstance } from '@open-pencil/scene-graph/module'
 
 import { captureClipboardSnapshot } from '#core/editor/clipboard/snapshot'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 function sampleGraph() {
   const graph = new SceneGraph()

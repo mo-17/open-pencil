@@ -4,7 +4,7 @@ import * as v from 'valibot'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 /**
  * Phase 4 §23 — named lucide-react icons. A node carrying

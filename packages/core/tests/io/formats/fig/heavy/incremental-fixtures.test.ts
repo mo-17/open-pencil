@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 
-import { parseFixture, VALID_NODE_TYPES } from '#core-tests/helpers/fig/fixtures'
+import { parseFixture, VALID_NODE_TYPES } from '@open-pencil/test-support/fig/fixtures'
 import { collectAllNodes } from '#core-tests/helpers/fig/traversal'
 import { heavy } from '#core-tests/helpers/test-utils'
 

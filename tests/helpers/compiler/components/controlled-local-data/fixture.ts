@@ -5,7 +5,7 @@ import { buildOpenPencilVueUploadButton } from '#compiler/adapters/vue/modules/u
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { UPLOAD_BUTTON_MODULE_DEFAULT_CONFIG } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const config = {
   ...UPLOAD_BUTTON_MODULE_DEFAULT_CONFIG,

@@ -10,7 +10,7 @@ import {
 } from '@open-pencil/compiler'
 import type { BackendProviderBundle, BackendProviderPlan } from '@open-pencil/compiler'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { createFakeBackendProviderBundle, fakeBackendApplication, fakeSelection } from './helpers'
 

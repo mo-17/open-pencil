@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { planValidatedFormValueBindings } from '@open-pencil/lowcode'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 describe('compile — validated form binding boundaries', () => {
   test('component-master page-state binding warns instead of emitting validation glue', () => {

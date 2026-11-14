@@ -28,12 +28,12 @@ interface MotionV2DefaultContext {
 
 function rowGapDefault(node: SceneNode | undefined): number {
   if (node?.layoutMode === 'VERTICAL') return node.itemSpacing
-  if (node?.layoutMode === 'HORIZONTAL') return node.counterAxisSpacing
+  if (node?.layoutMode === 'HORIZONTAL') return node.counterAxisSpacing ?? node.itemSpacing
   return node?.gridRowGap ?? 0
 }
 
 function columnGapDefault(node: SceneNode | undefined): number {
-  if (node?.layoutMode === 'VERTICAL') return node.counterAxisSpacing
+  if (node?.layoutMode === 'VERTICAL') return node.counterAxisSpacing ?? node.itemSpacing
   if (node?.layoutMode === 'HORIZONTAL') return node.itemSpacing
   return node?.gridColumnGap ?? 0
 }

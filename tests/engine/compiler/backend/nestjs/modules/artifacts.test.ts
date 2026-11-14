@@ -6,7 +6,7 @@ import { emitNestJSModules } from '#compiler/backend/nestjs/modules'
 
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { commandApplication } from '../commands/helpers'
 import { modelFiles } from '../model-capabilities/helpers'

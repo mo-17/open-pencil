@@ -27,5 +27,6 @@
   "datepicker": "Выбор даты",
   "map": "Карта",
   "eyedropper": "Пипетка",
-  "eyedropperSample": "Взять цвет с холста"
+  "eyedropperSample": "Взять цвет с холста",
+  "scale": "Масштаб"
 }

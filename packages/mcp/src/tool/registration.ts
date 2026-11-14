@@ -3,12 +3,13 @@ import { resolve } from 'node:path'
 
 // eslint-disable-next-line open-pencil/no-mixed-case-acronym-identifiers -- Upstream export spelling.
 import type {
+  CallToolResult,
+  InputRequiredResult,
   McpServer,
   ServerContext,
   ServerNotification,
   StandardSchemaWithJSON,
-  ToolAnnotations,
-  ToolCallback
+  ToolAnnotations
 } from '@modelcontextprotocol/server'
 // oxlint-disable-next-line open-pencil/no-mixed-case-acronym-identifiers -- Vendor export spelling.
 import { toStandardJsonSchema as toStandardJSONSchema } from '@valibot/to-json-schema'
@@ -18,7 +19,7 @@ import type {
   MotionAnimationEncoder,
   MotionExportProgress
 } from '@open-pencil/core/io/motion-export'
-import { ALL_TOOLS, CODEGEN_PROMPT, isToolExposed } from '@open-pencil/core/tools'
+import { CODEGEN_PROMPT } from '@open-pencil/core/tools'
 
 import type { RPCJSONObject } from '#mcp/json'
 import {
@@ -34,10 +35,12 @@ import {
   resultTooLargeMessage
 } from '#mcp/result'
 import { prepareRootScopedRPCRequest, type RootScopedRPCSender } from '#mcp/root/scoped-rpc'
-import { createToolDescriptors } from '#mcp/tool/manifest'
+import { readFileInput, withFileInput } from '#mcp/tool/input'
+import { createToolDescriptors, getMCPToolDefinitions, legacyDocumentToolName } from '#mcp/tool/manifest'
 import type { ToolDescriptor, ToolEffect, ToolPolicy } from '#mcp/tool/metadata'
 import { resolveSafePath, writesFileOutput, writeToolOutput } from '#mcp/tool/output'
 import { isToolEnabled } from '#mcp/tool/policy'
+import { toolInputSchema } from '#mcp/tool/schema'
 import { SELECTION_SCOPE_FILE_OUTPUT_ERROR } from '#mcp/tool/scope'
 
 export type RPCSender = RootScopedRPCSender
@@ -103,13 +106,13 @@ function motionProgressReporter(
 }
 export type MCPToolSettled = (context: ServerContext) => Promise<void>
 
+/**
+ * The document and page a call targets when not the active ones. Every document tool takes them,
+ * so they carry no description: their names say it, and list_documents gives the IDs.
+ */
 const automationTargetSchema = {
-  document_id: v.optional(
-    v.pipe(v.string(), v.description('Optional OpenPencil document/tab ID to target'))
-  ),
-  page_id: v.optional(
-    v.pipe(v.string(), v.description('Optional page ID to target within the document'))
-  )
+  document_id: v.optional(v.string()),
+  page_id: v.optional(v.string())
 }
 
 // ToolDef outputs are intentionally heterogeneous today. Advertising an open
@@ -135,7 +138,7 @@ type RPCResponse = {
   error?: string
 }
 
-/** The app's recent files; the server keeps only those `open_file` could reach. */
+/** The app's recent files; the server keeps only those `open_document` could reach. */
 const recentFilesResultSchema = v.object({
   files: v.array(v.object({ path: v.string(), name: v.string(), updated_at: v.string() }))
 })
@@ -143,9 +146,10 @@ const recentFilesResultSchema = v.object({
 async function sendCommand(
   sendRPC: RPCSender,
   command: string,
-  args: Record<string, unknown>
+  args: Record<string, unknown>,
+  signal?: AbortSignal
 ): Promise<RPCResponse> {
-  const res = (await sendRPC({ command, args })) as RPCResponse
+  const res = (await sendRPC({ command, args }, { signal })) as RPCResponse
   if (res.ok === false) throw new Error(res.error)
   return res
 }
@@ -164,6 +168,12 @@ export interface MCPAgentSession {
   kind: MCPAgentKind
   /** The app chat the session belongs to, from its `x-openpencil-chat` header. */
   chat?: string
+  /**
+   * Whether the client loads tools only up to a total schema size, from its
+   * `x-openpencil-defers-tools` header: the session gets `call_mcp_tool`, and tool schemas
+   * leave out `document_id` and `page_id`, since its calls go to its chat's document.
+   */
+  defersTools?: boolean
 }
 
 export interface RegisterToolsOptions {
@@ -353,47 +363,67 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
   }
   const resolvedRoot = options.mcpRoot ? resolve(options.mcpRoot) : null
   const descriptors = descriptorByName(createToolDescriptors(resolvedRoot !== null))
+  const callable = new Map<string, CallableTool>()
   const register = <Args>(
     name: string,
     toolOptions: {
       description?: string
       inputSchema: v.GenericSchema<unknown, Args>
+      advertised?: v.GenericSchema
       outputSchema?: typeof toolOutputSchema
     },
-    handler: (args: Args, extra?: ToolRequestExtra) => MCPResult | Promise<MCPResult>
+    handler: (
+      args: Args,
+      extra: ToolRequestExtra | undefined
+    ) => MCPResult | Promise<MCPResult>
   ) => {
     const descriptor = descriptors.get(name)
     if (!descriptor) throw new Error(`Missing MCP tool descriptor for "${name}"`)
     if (!isToolEnabled(descriptor, policy)) return
-    mcpServer.registerTool<typeof toolOutputSchema, StandardSchemaWithJSON<unknown, Args>>(
-      name,
-      {
-        description: toolOptions.description ?? descriptor.description,
-        inputSchema: toStandardJSONSchema(toolOptions.inputSchema),
-        outputSchema: toolOutputSchema,
-        annotations: toolAnnotations(descriptor.effect),
-        _meta: { 'openpencil/capabilities': descriptor.capabilities }
-      },
-      async (args, context) => {
-        try {
-          return await handler(args, toolRequestExtra(context))
-        } finally {
-          await options.onToolSettled?.(context)
+    const inputSchema = toolOptions.inputSchema
+    const tool: CallableTool = {
+      run: async (args, context) => {
+        const parsed = v.safeParse(inputSchema, args)
+        if (!parsed.success) {
+          return fail(new Error(`Invalid arguments for ${name}:
+${v.summarize(parsed.issues)}`))
         }
+        return handler(parsed.output, toolRequestExtra(context))
       }
-    )
+    }
+    const legacyName = legacyDocumentToolName(name)
+    const names = legacyName ? [name, legacyName] : [name]
+    for (const registeredName of names) {
+      callable.set(registeredName, tool)
+      mcpServer.registerTool<typeof toolOutputSchema, StandardSchemaWithJSON<unknown, Args>>(
+        registeredName,
+        {
+          description: toolOptions.description ?? descriptor.description,
+          inputSchema: toolInputSchema(inputSchema, toolOptions.advertised),
+          outputSchema: toolOutputSchema,
+          annotations: toolAnnotations(descriptor.effect),
+          _meta: { 'openpencil/capabilities': descriptor.capabilities }
+        },
+        async (args, context) => {
+          try {
+            return await handler(args, toolRequestExtra(context))
+          } finally {
+            await options.onToolSettled?.(context)
+          }
+        }
+      )
+    }
   }
 
-  for (const def of ALL_TOOLS) {
-    if (!isToolExposed(def, 'mcp')) continue
+  for (const def of getMCPToolDefinitions()) {
+    const entries = resolvedRoot ? withFileInput(def.name, def.input.entries) : def.input.entries
     register(
       def.name,
       {
         description: def.description,
-        inputSchema: v.strictObject({
-          ...def.input.entries,
-          ...automationTargetSchema
-        })
+        inputSchema: v.strictObject({ ...entries, ...automationTargetSchema }),
+        // Still accepted, but every byte counts for a client that loads tools up to a size.
+        advertised: agentSession?.defersTools ? v.strictObject(entries) : undefined
       },
       async (args: Record<string, unknown>, extra?: ToolRequestExtra) => {
         const startedAt = Date.now()
@@ -418,7 +448,10 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
               )
             )
           }
-          const prepared = await prepareMotionToolCall(def.name, toolArgs)
+          const appArgs = resolvedRoot
+            ? await readFileInput(def.name, toolArgs, resolvedRoot)
+            : toolArgs
+          const prepared = await prepareMotionToolCall(def.name, appArgs)
           requestBytes = jsonBytes({ target, args: prepared.args })
           const onProgress =
             def.name === 'export_motion_animation' ? motionProgressReporter(extra) : undefined
@@ -488,18 +521,20 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
   )
 
   register(
-    'save_file',
+    'save_document',
     {
       description: resolvedRoot
-        ? 'Save the current document to disk. If path is provided, it must be inside the configured MCP root.'
-        : 'Save the current document to disk. Uses the existing file path if available, otherwise prompts for a location.',
+        ? 'Save the current document to a .fig file, or a .jam file for a board. If path is provided, it must be inside the configured MCP root.'
+        : 'Save the current document to a .fig file, or a .jam file for a board. Saves to the file the document is open from, and fails when it has none.',
       inputSchema: resolvedRoot
         ? v.strictObject({
             path: v.optional(
               v.pipe(
                 v.string(),
                 v.minLength(1),
-                v.description('Path for the .fig file, absolute or relative to the MCP root')
+                v.description(
+                  'Path for the .fig file, or .jam for a board, absolute or relative to the MCP root'
+                )
               )
             ),
             ...automationTargetSchema
@@ -517,6 +552,7 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
             command: 'save_file',
             args: {
               ...target,
+              agent: agent(extra?._meta),
               ...(args.path === undefined ? {} : { path: args.path })
             }
           },
@@ -549,7 +585,7 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
 
   if (resolvedRoot) {
     register(
-      'open_file',
+      'open_document',
       {
         description: 'Open a .fig or .pen file from inside the configured MCP root.',
         inputSchema: v.strictObject({
@@ -572,7 +608,7 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
           const result = await sendRPC(
             {
               command: 'open_file',
-              args: { ...target, path: safe.realPath }
+              args: { ...target, path: safe.realPath, agent: agent(extra?._meta) }
             },
             { signal: extra?.signal }
           )
@@ -592,9 +628,9 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
       }
     )
 
-    register('list_recent_files', { inputSchema: v.strictObject({}) }, async () => {
+    register('list_recent_documents', { inputSchema: v.strictObject({}) }, async () => {
       try {
-        const res = await sendCommand(sendRPC, 'list_recent_files', {})
+        const res = await sendCommand(sendRPC, 'list_recent_documents', {})
         const { files } = v.parse(recentFilesResultSchema, res.result)
         const insideRoot = await Promise.all(
           files.map((file) =>
@@ -611,7 +647,7 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
     })
 
     register(
-      'new_document',
+      'create_document',
       {
         description:
           'Create a new empty document with an optional save path inside the configured MCP root.',
@@ -638,7 +674,7 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
           const result = await sendRPC(
             {
               command: 'new_document',
-              args: { ...target, path: safePath?.realPath }
+              args: { ...target, path: safePath?.realPath, agent: agent(extra?._meta) }
             },
             { signal: extra?.signal }
           )
@@ -674,7 +710,7 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
   }
 
   register(
-    'close_file',
+    'close_document',
     {
       inputSchema: resolvedRoot
         ? v.strictObject({
@@ -691,22 +727,28 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
           })
         : v.strictObject(closeEntries)
     },
-    async (args: {
-      unsaved?: 'error' | 'save' | 'discard'
-      path?: string
-      document_id?: string
-      page_id?: string
-    }) => {
+    async (
+      args: {
+        unsaved?: 'error' | 'save' | 'discard'
+        path?: string
+        document_id?: string
+        page_id?: string
+      },
+      extra
+    ) => {
       try {
-        const safePath =
-          args.path !== undefined && resolvedRoot
-            ? await resolveSafePath(args.path, resolvedRoot)
-            : undefined
         const { target } = splitAutomationTarget(args)
-        const rpcArgs: Record<string, unknown> = { ...target }
+        // An app chat's agent closes the chat's document unless it names another.
+        const rpcArgs: Record<string, unknown> = { ...target, agent: agent(extra?._meta) }
         if (args.unsaved) rpcArgs.unsaved = args.unsaved
-        if (safePath) rpcArgs.path = safePath.realPath
-        const res = await sendCommand(sendRPC, 'close_file', rpcArgs)
+        if (args.path !== undefined) rpcArgs.path = args.path
+        const prepared = await prepareRootScopedRPCRequest(
+          { command: 'close_document', args: rpcArgs },
+          resolvedRoot,
+          sendRPC,
+          { signal: extra?.signal }
+        )
+        const res = await sendCommand(sendRPC, 'close_document', prepared.body.args as Record<string, unknown>, extra?.signal)
         const closed = (res.result as { closed?: boolean } | undefined)?.closed === true
         return ok(withTarget({ closed }, res))
       } catch (e) {
@@ -723,10 +765,13 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
         page_id: automationTargetSchema.page_id
       })
     },
-    async (args: { document_id: string; page_id?: string }) => {
+    async (args: { document_id: string; page_id?: string }, extra) => {
       try {
         const { target } = splitAutomationTarget(args)
-        const res = await sendCommand(sendRPC, 'activate_document', target)
+        const res = await sendCommand(sendRPC, 'activate_document', {
+          ...target,
+          agent: agent(extra?._meta)
+        })
         return ok(withTarget({ activated: true }, res))
       } catch (e) {
         return fail(e)
@@ -738,10 +783,13 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
     register(
       command,
       { inputSchema: v.strictObject({ ...automationTargetSchema }) },
-      async (args) => {
+      async (args, extra) => {
         try {
           const { target } = splitAutomationTarget(args)
-          const res = await sendCommand(sendRPC, command, target)
+          const res = await sendCommand(sendRPC, command, {
+            ...target,
+            agent: agent(extra?._meta)
+          })
           return ok(withTarget({ ...(res.result as RPCJSONObject | undefined) }, res))
         } catch (e) {
           return fail(e)
@@ -792,5 +840,49 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
       inputSchema: v.strictObject({})
     },
     async () => ok({ prompt: CODEGEN_PROMPT })
+  )
+
+  if (agentSession?.defersTools) registerCallTool(mcpServer, callable, options.onToolSettled)
+}
+
+/** A registered tool as `call_mcp_tool` runs it: its input, and its handler. */
+interface CallableTool {
+  run: (args: unknown, context: ServerContext) => Promise<CallToolResult | InputRequiredResult>
+}
+
+const callToolInputSchema = v.strictObject({
+  toolName: v.pipe(v.string(), v.description('The OpenPencil tool, such as create_shape')),
+  arguments: v.optional(
+    v.pipe(v.record(v.string(), v.unknown()), v.description('The arguments its schema describes'))
+  )
+})
+
+/**
+ * Antigravity CLI holds back the tools past its schema budget and tells its model to call them
+ * through `call_mcp_tool`, which it does not provide over ACP; this is that tool. It runs only the
+ * tools this session registered, after checking the arguments as a direct call would.
+ */
+function registerCallTool(
+  mcpServer: McpServer,
+  callable: ReadonlyMap<string, CallableTool>,
+  onToolSettled: MCPToolSettled | undefined
+): void {
+  mcpServer.registerTool(
+    'call_mcp_tool',
+    {
+      description:
+        'Call an OpenPencil tool by name, with the arguments its schema describes. Use it for the OpenPencil tools that are not loaded as functions.',
+      inputSchema: toolInputSchema(callToolInputSchema),
+      annotations: toolAnnotations('write')
+    },
+    async ({ toolName, arguments: args = {} }, context) => {
+      try {
+        const tool = callable.get(toolName)
+        if (!tool) return fail(new Error(`No OpenPencil tool named "${toolName}"`))
+        return await tool.run(args, context)
+      } finally {
+        await onToolSettled?.(context)
+      }
+    }
   )
 }

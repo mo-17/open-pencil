@@ -6,7 +6,7 @@ import * as v from 'valibot'
 
 import { BROWSER_PREVIEW_LIMITS, buildBrowserPreview } from '@open-pencil/compiler/browser-preview'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { browserPreviewInput, compileBrowserPreviewFixture } from './helpers'
 

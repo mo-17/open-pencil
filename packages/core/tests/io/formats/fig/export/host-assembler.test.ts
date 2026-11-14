@@ -4,34 +4,35 @@ import { unzipSync } from 'fflate'
 
 import {
   exportFigFile,
-  setFigArchiveAssembler,
-  type FigArchiveParts
+  setFigCanvasCompressor,
+  type FigCanvasParts
 } from '@open-pencil/core/io/formats/fig'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-afterEach(() => setFigArchiveAssembler(null))
+afterEach(() => setFigCanvasCompressor(null))
 
-test('a host assembler packs the archive from the parts the export prepared', async () => {
+test('a host compressor packs the canvas from the parts the export prepared', async () => {
   const graph = new SceneGraph()
   graph.documentKind = 'board'
   graph.createNode('RECTANGLE', graph.getPages()[0].id, { name: 'Card', width: 40, height: 20 })
-  const received: FigArchiveParts[] = []
+  const received: FigCanvasParts[] = []
   const packed = new Uint8Array([1, 2, 3])
-  setFigArchiveAssembler(async (parts) => {
+  setFigCanvasCompressor(async (parts) => {
     received.push(parts)
     return packed
   })
 
-  expect(await exportFigFile(graph, { documentName: 'Board' })).toBe(packed)
+  const entries = unzipSync(await exportFigFile(graph, { documentName: 'Board' }))
+  expect(entries['canvas.fig']).toEqual(packed)
   expect(received).toHaveLength(1)
   const [parts] = received
-  expect(parts.documentKind).toBe('board')
+  expect(parts.kind).toBe('board')
   expect(parts.kiwiData.length).toBeGreaterThan(0)
   expect(parts.schemaDeflated.length).toBeGreaterThan(0)
-  expect(JSON.parse(parts.metaJSON)).toMatchObject({ file_name: 'Board' })
+  expect(JSON.parse(new TextDecoder().decode(entries['meta.json']))).toMatchObject({ file_name: 'Board' })
 })
 
-test('without a host assembler the export packs the archive itself', async () => {
+test('without a host compressor the export packs the archive itself', async () => {
   const graph = new SceneGraph()
   const entries = unzipSync(await exportFigFile(graph))
   expect(Object.keys(entries)).toContain('canvas.fig')

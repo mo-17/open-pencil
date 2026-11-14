@@ -3,8 +3,8 @@ import { describe, expect, it } from 'bun:test'
 import { exportHTMLBundle } from '#dom-css/export/bundle'
 import { serializeHTML } from '#dom-css/export/html'
 
-import { createCSSRuntime, createHeadlessCSSRuntime } from '../src/index'
-import { cardDocument, TEST_COLORS } from './helpers'
+import { createCSSRuntime, parseHTMLDocument } from '@open-pencil/dom-css'
+import { cardDocument } from '@open-pencil/test-support/dom-css'
 
 describe('@open-pencil/dom-css runtime', () => {
   it('serializes DesignDOM as HTML', () => {
@@ -73,25 +73,8 @@ describe('@open-pencil/dom-css runtime', () => {
     expect(html).not.toContain('@tailwindcss/browser@4')
   })
 
-  it('refuses to record layout in the headless runtime', async () => {
-    const runtime = createHeadlessCSSRuntime()
-    const document = runtime.parseHTML('<div></div>')
-
-    await expect(runtime.computeStyles(document, '', { layout: true })).rejects.toThrow(
-      'cannot record layout'
-    )
-  })
-
-  it('uses the headless runtime outside browser contexts', () => {
-    const runtime = createCSSRuntime()
-
-    expect(runtime.kind).toBe('headless')
-    expect(runtime.serializeHTML(cardDocument)).toContain('OpenPencil')
-  })
-
   it('parses HTML with inline styles', () => {
-    const runtime = createHeadlessCSSRuntime()
-    const document = runtime.parseHTML(
+    const document = parseHTMLDocument(
       '<section class="card" style="width: 320px; color: rgb(17, 24, 39)">OpenPencil</section>'
     )
     const section = document.children[0]
@@ -106,8 +89,7 @@ describe('@open-pencil/dom-css runtime', () => {
   })
 
   it('drops active inline resource values while preserving ordinary declarations', () => {
-    const runtime = createHeadlessCSSRuntime()
-    const document = runtime.parseHTML(
+    const document = parseHTMLDocument(
       '<section style="background-image: url(\'data:image/svg+xml;utf8,<svg></svg>\'); width: 320px">OpenPencil</section>'
     )
     const section = document.children[0]
@@ -119,9 +101,8 @@ describe('@open-pencil/dom-css runtime', () => {
   })
 
   it('removes active markup and dangerous URLs while preserving safe import resources', () => {
-    const runtime = createHeadlessCSSRuntime()
     const embeddedImage = 'data:image/png;base64,AAAA'
-    const document = runtime.parseHTML(`
+    const document = parseHTMLDocument(`
       <main id="hero" class="card" onclick="globalThis.pwned = 1"
         style="color: red; background-image: url(https://attacker.invalid/bg); width: 320px">
         <script>globalThis.pwned = 2</script>
@@ -174,96 +155,7 @@ describe('@open-pencil/dom-css runtime', () => {
     expect(html).toBe('<section class="card" style="color: red">Safe content</section>')
   })
 
-  it('rejects direct and CSS-escaped external resource syntax before style computation', async () => {
-    const runtime = createHeadlessCSSRuntime()
-    const document = runtime.parseHTML('<section class="card">OpenPencil</section>')
-
-    await expect(
-      runtime.computeStyles(
-        document,
-        '.card { background-image: url(https://attacker.invalid/a); }'
-      )
-    ).rejects.toThrow('rejected active or external CSS resource syntax')
-    await expect(
-      runtime.computeStyles(
-        document,
-        String.raw`.card { background-image: u\72l(https://attacker.invalid/b); }`
-      )
-    ).rejects.toThrow('rejected active or external CSS resource syntax')
-    await expect(
-      runtime.computeStyles(document, String.raw`@\69mport "https://attacker.invalid/c";`)
-    ).rejects.toThrow('rejected active or external CSS resource syntax')
-  })
-
-  it('applies the universal selector below any tag or class', async () => {
-    const runtime = createHeadlessCSSRuntime()
-    const parsed = runtime.parseHTML('<div class="card"><p>Text</p></div>')
-    const document = await runtime.computeStyles(
-      parsed,
-      `*, ::before, ::after { box-sizing: border-box; margin: 0; }
-       p { margin: 4px; }`
-    )
-    const card = document.children[0]
-    expect(card?.type).toBe('element')
-    if (card?.type !== 'element') return
-    expect(card.computedStyle?.['box-sizing']).toBe('border-box')
-    const text = card.children.find((child) => child.type === 'element')
-    expect(text?.type === 'element' ? text.computedStyle?.margin : undefined).toBe('4px')
-  })
-
-  it('lets the later declaration of a side win, whether it is logical or physical', async () => {
-    const runtime = createHeadlessCSSRuntime()
-    const parsed = runtime.parseHTML('<div class="a">A</div><div class="b">B</div>')
-    const document = await runtime.computeStyles(
-      parsed,
-      `.a { padding-left: 4px; padding-inline: 12px; }
-       .b { padding: 8px; padding-left: 2px; }`
-    )
-    const [a, b] = document.children
-    expect(a?.type === 'element' ? a.computedStyle?.['padding-left'] : undefined).toBe('12px')
-    expect(b?.type === 'element' ? b.computedStyle?.['padding-left'] : undefined).toBe('2px')
-  })
-
-  it('scores *.card like .card, so the later rule wins', async () => {
-    const runtime = createHeadlessCSSRuntime()
-    const parsed = runtime.parseHTML('<div class="card">A</div>')
-    const document = await runtime.computeStyles(
-      parsed,
-      '*.card { color: #0000ff; } .card { color: #ff0000; }'
-    )
-    const card = document.children[0]
-    expect(card?.type === 'element' ? card.computedStyle?.color : undefined).toBe('#ff0000')
-  })
-
-  it('computes selector specificity, inheritance, and shorthands', async () => {
-    const runtime = createHeadlessCSSRuntime()
-    const parsed = runtime.parseHTML(`
-      <article id="hero" class="card featured">
-        <header><h1 class="title">OpenPencil</h1></header>
-      </article>
-    `)
-    const document = await runtime.computeStyles(
-      parsed,
-      `
-        article { color: ${TEST_COLORS.slate900}; padding: 8px 16px; }
-        .card { width: 300px; color: ${TEST_COLORS.slate700}; }
-        article.card > header { gap: 12px; }
-        .card .title { font-size: 24px; }
-        #hero { width: 320px; background: white; }
-      `
-    )
-    const card = document.children[0]
-
-    expect(card?.type).toBe('element')
-    if (card?.type !== 'element') return
-    expect(card.computedStyle?.width).toBe('320px')
-    expect(card.computedStyle?.color).toBe(TEST_COLORS.slate700)
-    expect(card.computedStyle?.['padding-right']).toBe('16px')
-
-    const header = card.children.find((child) => child.type === 'element')
-    expect(header?.type).toBe('element')
-    if (header?.type !== 'element') return
-    expect(header.computedStyle?.gap).toBe('12px')
-    expect(header.computedStyle?.color).toBe(TEST_COLORS.slate700)
+  it('has no runtime to default to outside a browser', () => {
+    expect(() => createCSSRuntime()).toThrow('createHTMLEngineRuntime')
   })
 })

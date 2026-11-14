@@ -19,7 +19,7 @@ import {
   createUploadButtonModuleFrameOverrides
 } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function vueOptions() {
   return withDefaults({

@@ -1,17 +1,19 @@
 import { compact } from 'es-toolkit/array'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { nodeCornerRadii } from '@open-pencil/scene-graph/corners'
 import {
   GeometryCommand,
   polygonVertices,
-  readGeometryBlob
+  readGeometryBlob,
+  sweepsWholeTurn
 } from '@open-pencil/scene-graph/geometry'
 import { outlineSVGPath, polygonOutline } from '@open-pencil/scene-graph/polygon'
 import { shapeWithTextGeometry } from '@open-pencil/scene-graph/shape-with-text'
 import { vectorNetworkToSVGPaths } from '@open-pencil/scene-graph/vector-network'
 
 import { traceSmoothRect, type SmoothCornerSink } from '#core/canvas/paths/smooth-corners'
-import { nodeHasRadius } from '#core/canvas/shapes'
+import { nodeHasRadius, nodeHasSmoothCorners } from '#core/canvas/shapes'
 import type { PathSink } from '#core/vector/path-helpers'
 
 export function round(n: number, decimals = 2): number {
@@ -51,6 +53,7 @@ export function makePolygonPoints(node: SceneNode): string {
 }
 
 export const hasRadius = nodeHasRadius
+export const hasSmoothCorners = nodeHasSmoothCorners
 
 type RectOutlineNode = Pick<
   SceneNode,
@@ -67,20 +70,7 @@ type RectOutlineNode = Pick<
 export function roundedRectPath(node: RectOutlineNode): string {
   const w = node.width
   const h = node.height
-  let tl: number, tr: number, br: number, bl: number
-  if (node.independentCorners) {
-    tl = node.topLeftRadius
-    tr = node.topRightRadius
-    br = node.bottomRightRadius
-    bl = node.bottomLeftRadius
-  } else {
-    tl = tr = br = bl = node.cornerRadius
-  }
-
-  tl = Math.min(tl, w / 2, h / 2)
-  tr = Math.min(tr, w / 2, h / 2)
-  br = Math.min(br, w / 2, h / 2)
-  bl = Math.min(bl, w / 2, h / 2)
+  const [tl, tr, br, bl] = nodeCornerRadii(node)
 
   return compact([
     `M${round(tl)} 0`,
@@ -104,7 +94,7 @@ export function arcPath(node: Pick<SceneNode, 'width' | 'height' | 'arcData'>): 
   const rx = node.width / 2
   const ry = node.height / 2
 
-  const fullCircle = Math.abs(endingAngle - startingAngle) >= Math.PI * 2 - 0.001
+  const fullCircle = sweepsWholeTurn(startingAngle, endingAngle)
   const ring = (rx: number, ry: number, sweep: 0 | 1) =>
     `M${round(cx - rx)} ${round(cy)}A${round(rx)} ${round(ry)} 0 1 ${sweep} ${round(cx + rx)} ${round(cy)}A${round(rx)} ${round(ry)} 0 1 ${sweep} ${round(cx - rx)} ${round(cy)}Z`
   // A whole ring has no ends to join: it is its outer edge and, for a donut, its hole, wound
@@ -173,6 +163,14 @@ function smoothRectPath(node: RectOutlineNode & Pick<SceneNode, 'cornerSmoothing
   return traceSmoothRect(sink, node, box) ? parts.join('') : roundedRectPath(node)
 }
 
+/**
+ * A box layer's outline as path data: its rectangle with its corner radii, smoothed as the canvas
+ * draws them. Frames, rectangles, and other box layers share it for fills, strokes, and clips.
+ */
+export function boxOutlinePath(node: RectOutlineNode & Pick<SceneNode, 'cornerSmoothing'>): string {
+  return node.cornerSmoothing > 0 ? smoothRectPath(node) : roundedRectPath(node)
+}
+
 /** What a layer's outline is drawn from. */
 export type OutlineNode = RectOutlineNode &
   Pick<
@@ -189,7 +187,7 @@ const FULL_ELLIPSE = { startingAngle: 0, endingAngle: Math.PI * 2, innerRadius: 
 export function nodeOutlinePath(node: OutlineNode): string | null {
   switch (node.type) {
     case 'RECTANGLE':
-      return node.cornerSmoothing > 0 ? smoothRectPath(node) : roundedRectPath(node)
+      return boxOutlinePath(node)
     case 'ELLIPSE':
       return arcPath({ ...node, arcData: node.arcData ?? FULL_ELLIPSE })
     case 'LINE':

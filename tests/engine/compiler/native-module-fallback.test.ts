@@ -18,7 +18,7 @@ import {
   createTabsModuleInstance
 } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const VIDEO_SOURCE = 'https://media.example.com/open-pencil/native-fallback.mp4'
 const VIDEO_POSTER = 'https://media.example.com/open-pencil/native-fallback.webp'

@@ -10,7 +10,7 @@ import {
   type PreviewFiles
 } from '@open-pencil/compiler/vfs'
 
-import { asDouble } from '#tests/helpers/doubles'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 const PREFIX = '/scan-root/'
 const ASSET = 'assets/vr-tour/residence.jpg'

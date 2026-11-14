@@ -1,7 +1,7 @@
 // Child cloning and property synchronization shared by instance creation, swap, and sync.
 import { uniq } from 'es-toolkit/array'
 import { pick } from 'es-toolkit/object'
-import { isEmptyObject, isEqual } from 'es-toolkit/predicate'
+import { isEqual } from 'es-toolkit/predicate'
 
 // Child cloning and property synchronization shared by instance creation, swap, and sync.
 import {
@@ -25,7 +25,12 @@ import { scaleNodeChanges } from '../scaling/node'
 import { ownsSlotContent, slotPropertyId } from '../slots/frames'
 import type { SceneNode } from '../types'
 import { resolvedNumericBindings } from '../variables/bindings'
-import { effectBindingTarget, isNumericVariableBindingField } from '../variables/fields'
+import { isNumericVariableBindingField } from '../variables/fields'
+import {
+  applyBoundPaintColorsIn,
+  copyAppliedBoundPaints,
+  keepCopyBoundPaints
+} from '../variables/paints'
 import { scaleVariableBindingUnits } from '../variables/units'
 import { applyEnclosingAssignments, assignedFieldValues, propertyDrivenFields } from './assignments'
 import { keepOwnContentSize, remeasureChangedText, type SyncedPlacement } from './content-size'
@@ -42,15 +47,19 @@ import {
   OPTIONAL_INSTANCE_SYNC_PROPS
 } from './fields'
 import { ownsSelfFillField, sourceWithEffectiveFill } from './main-component'
+import { matchFallbackChildren } from './matching'
 import {
-  bindingOverrideField,
   getInstanceOverride,
   hasInstanceOverride as hasNodeInstanceOverride,
-  type InstanceOverrideState,
-  overriddenBindingField,
-  setInstanceOverride
+  type InstanceOverrideState
 } from './overrides'
-import { placedByConstraints, PLACEMENT_FIELDS } from './placement'
+import { fitCopiedGroup, PLACEMENT_FIELDS, placedByConstraints } from './placement'
+import {
+  bindingProtection,
+  isProtectedSyncField,
+  NOTHING_PROTECTED,
+  syncBindingFields
+} from './protection'
 import { followVectorGeometry } from './vector-geometry'
 
 function setSceneProp<K extends keyof SceneNode>(
@@ -170,64 +179,6 @@ export function copyProp(
   }
 }
 
-export function bindingProtection(scopes: ReadonlySet<string>[]): (field: string) => boolean {
-  const fields = new Set<string>()
-  for (const scope of scopes) {
-    const perField = [...scope].some((field) => overriddenBindingField(field) !== null)
-    for (const field of scope) {
-      if (field !== 'boundVariables' || !perField) fields.add(field)
-    }
-  }
-  return (field) => {
-    if (fields.has(field)) return true
-    // Effects an instance set itself own their bindings too, bound or not, as its fills do.
-    const binding = overriddenBindingField(field)
-    return binding !== null && fields.has('effects') && effectBindingTarget(binding) !== null
-  }
-}
-
-function isUnbound(node: SceneNode): boolean {
-  return isEmptyObject(node.boundVariables) && isEmptyObject(node.variableBindingScales)
-}
-
-export function syncBindingFields(
-  target: SceneNode,
-  source: SceneNode,
-  updates: Partial<SceneNode>,
-  protectedField: (field: string) => boolean
-): void {
-  if (protectedField('boundVariables') || (isUnbound(source) && isUnbound(target))) {
-    return
-  }
-  const bindings = { ...source.boundVariables }
-  const scales = { ...source.variableBindingScales }
-  for (const field of new Set([
-    ...Object.keys(source.boundVariables),
-    ...Object.keys(target.boundVariables),
-    ...Object.keys(target.variableBindingScales)
-  ])) {
-    if (!protectedField(bindingOverrideField(field))) continue
-    if (!Object.hasOwn(target.boundVariables, field)) Reflect.deleteProperty(bindings, field)
-    else bindings[field] = target.boundVariables[field]
-    if (target.variableBindingScales[field] === undefined) Reflect.deleteProperty(scales, field)
-    else scales[field] = target.variableBindingScales[field]
-  }
-  updates.boundVariables = bindings
-  updates.variableBindingScales = scales
-}
-
-export function isProtectedSyncField(
-  node: SceneNode,
-  key: string,
-  protectedField: (field: string) => boolean
-): boolean {
-  return (
-    protectedField(key) ||
-    (key in node.boundVariables &&
-      (protectedField('boundVariables') || protectedField(bindingOverrideField(key))))
-  )
-}
-
 export function clearAbsentOptionalSyncFields(
   graph: SceneGraph,
   target: SceneNode,
@@ -276,8 +227,6 @@ const SYNCED_FIELDS = INSTANCE_SYNC_FIELDS.filter((key) => key !== 'boundVariabl
   position: key === 'x' || key === 'y'
 }))
 
-export const NOTHING_PROTECTED = (_field: string): boolean => false
-
 interface SyncedFieldsInput {
   compParent: SceneNode
   instParent: SceneNode
@@ -289,6 +238,7 @@ interface SyncedFieldsInput {
 
 /** The fields a copy takes from its component's layer, placed in the copy's parent. */
 function copySyncedFields(
+  graph: SceneGraph,
   updates: Partial<SceneNode>,
   copy: SceneNode,
   source: SceneNode,
@@ -298,7 +248,7 @@ function copySyncedFields(
   const placedByLayout = instParent.layoutMode !== 'NONE' && source.layoutPositioning !== 'ABSOLUTE'
   const placed = placedByLayout
     ? source
-    : placedByConstraints(source, compParent, instParent, factor)
+    : placedByConstraints(graph, source, compParent, instParent, factor)
   for (const { key, owner, placement, position } of SYNCED_FIELDS) {
     if ((placedByLayout && position) || skip(key) || (owner && skip(owner))) {
       continue
@@ -326,6 +276,10 @@ export function updateSyncedProps(
   kept: (field: string) => boolean = () => false
 ): void {
   resolveBoundNumbersInPlace(graph, target, updates, kept)
+  if (updates.fills || updates.strokes || updates.boundVariables) {
+    applySyncedModes(graph, target, updates)
+    keepCopyBoundPaints(graph, target, updates)
+  }
   let changed: Partial<SceneNode> | undefined
   for (const key of Object.keys(updates)) {
     const current = target[key as keyof SceneNode]
@@ -366,11 +320,15 @@ function resolveBoundNumbersInPlace(
     (field) => isNumericVariableBindingField(field) && bound[field] && !kept(field)
   )
   if (synced.length === 0) return
-  // The modes the copy takes in this sync decide what its bindings resolve to.
-  if (updates.variableModes && !isEqual(updates.variableModes, target.variableModes))
-    graph.updateNode(target.id, { variableModes: updates.variableModes })
+  applySyncedModes(graph, target, updates)
   const resolved = resolvedNumericBindings(graph, { ...target, ...updates })
   Object.assign(updates, pick(resolved, synced as (keyof SceneNode)[]))
+}
+
+/** The modes the copy takes in this sync decide what its bindings resolve to. */
+function applySyncedModes(graph: SceneGraph, target: SceneNode, updates: Partial<SceneNode>): void {
+  if (updates.variableModes && !isEqual(updates.variableModes, target.variableModes))
+    graph.updateNode(target.id, { variableModes: updates.variableModes })
 }
 
 export function cloneChildInCoordinates(
@@ -382,10 +340,12 @@ export function cloneChildInCoordinates(
 ): SceneNode {
   const componentScale =
     (src.componentScale * targetParent.componentScale) / sourceParent.componentScale
-  return graph.createNode(src.type, targetParent.id, {
+  const clone = graph.createNode(src.type, targetParent.id, {
     ...cloneNodeProps(sourceInTargetCoordinates(src, componentScale), src.id, mode),
     componentScale
   })
+  copyAppliedBoundPaints(src, clone)
+  return clone
 }
 
 export function cloneChildrenWithMapping(
@@ -448,69 +408,6 @@ function childBindingProtection(
   return (field: string) => protectedField(field) || ownsSelfFillField(child, field)
 }
 
-function linkMatchedChild(
-  overrides: InstanceOverrideState,
-  instParentId: string,
-  instChild: SceneNode,
-  compChildId: string
-): void {
-  if (instChild.type === 'INSTANCE') {
-    setInstanceOverride(overrides, instParentId, instChild.id, 'sourceComponentId', compChildId)
-  } else {
-    instChild.componentId = compChildId
-  }
-}
-
-function matchFallbackChildren(
-  graph: SceneGraph,
-  compParent: SceneNode,
-  instParent: SceneNode,
-  instParentId: string,
-  overrides: InstanceOverrideState,
-  instChildMap: Map<string, SceneNode>,
-  usedInstChildIds: Set<string>
-): void {
-  const fallbackByType = new Map<SceneNode['type'], Map<string, SceneNode[]>>()
-  const remainingCandidateCount = new Map<SceneNode['type'], number>()
-  const unmatchedComponentCount = new Map<SceneNode['type'], number>()
-  for (const compChildId of compParent.childIds) {
-    if (instChildMap.has(compChildId)) continue
-    const child = graph.nodes.get(compChildId)
-    if (child) {
-      unmatchedComponentCount.set(child.type, (unmatchedComponentCount.get(child.type) ?? 0) + 1)
-    }
-  }
-  for (const childId of instParent.childIds) {
-    const child = graph.nodes.get(childId)
-    if (!child || usedInstChildIds.has(child.id)) continue
-    remainingCandidateCount.set(child.type, (remainingCandidateCount.get(child.type) ?? 0) + 1)
-    let byName = fallbackByType.get(child.type)
-    if (!byName) {
-      byName = new Map()
-      fallbackByType.set(child.type, byName)
-    }
-    const queue = byName.get(child.name)
-    if (queue) queue.push(child)
-    else byName.set(child.name, [child])
-  }
-
-  // Match by name and type with FIFO queues to preserve sibling order in linear time.
-  for (const compChildId of compParent.childIds) {
-    if (instChildMap.has(compChildId)) continue
-    const compChild = graph.nodes.get(compChildId)
-    if (!compChild) continue
-    const candidatesByName = fallbackByType.get(compChild.type)
-    const candidateCount = remainingCandidateCount.get(compChild.type) ?? 0
-    if (candidateCount > (unmatchedComponentCount.get(compChild.type) ?? 0)) continue
-    const match = candidatesByName?.get(compChild.name)?.shift()
-    if (!match) continue
-    remainingCandidateCount.set(compChild.type, candidateCount - 1)
-    instChildMap.set(compChildId, match)
-    usedInstChildIds.add(match.id)
-    linkMatchedChild(overrides, instParentId, match, compChildId)
-  }
-}
-
 function sortInstanceChildren(
   graph: SceneGraph,
   instParent: SceneNode,
@@ -561,7 +458,7 @@ export function syncCopy(
   { compParent, instParent, compChild, instChild }: MatchedCopy,
   protectedField: (field: string) => boolean,
   linkedLayerId?: string
-): void {
+): boolean {
   const driven = propertyDrivenFields(graph, instChild, compChild)
   const kept =
     driven.size === 0 && protectedField === NOTHING_PROTECTED
@@ -584,7 +481,7 @@ export function syncCopy(
     updates.componentId = linkedLayerId
   }
   syncBindingFields(instChild, source, updates, protectedField)
-  const placement = copySyncedFields(updates, instChild, source, {
+  const placement = copySyncedFields(graph, updates, instChild, source, {
     compParent,
     instParent,
     factor: componentScale / compChild.componentScale,
@@ -594,6 +491,7 @@ export function syncCopy(
   keepOwnContentSize(graph, updates, instChild, source, placement)
   updateSyncedProps(graph, instChild, updates, kept)
   clearAbsentOptionalSyncFields(graph, instChild, source, kept)
+  return placement.placed !== source
 }
 
 /** True when syncing `compParentId` into `instParentId` would form a cycle. */
@@ -669,6 +567,7 @@ function placeMissingChildren(
       cloneChildrenWithMapping(graph, compChildId, clone.id, 'deep', context.cloneIdMap)
     }
     applyEnclosingAssignments(graph, clone)
+    applyBoundPaintColorsIn(graph, clone.id)
     instChildMap.set(compChildId, clone)
     usedInstChildIds.add(clone.id)
     context.matched.add(clone.id)
@@ -684,13 +583,13 @@ export function syncChildren(
   instParentId: string,
   overrides: InstanceOverrideState,
   context: InstanceSyncContext = createInstanceSyncContext(instParentId, overrides)
-): void {
+): boolean {
   // An instance inside its own component would clone the component into itself without end.
-  if (isCyclicSync(graph, compParentId, instParentId)) return
+  if (isCyclicSync(graph, compParentId, instParentId)) return false
 
   const compParent = graph.nodes.get(compParentId)
   const instParent = graph.nodes.get(instParentId)
-  if (!compParent || !instParent) return
+  if (!compParent || !instParent) return false
 
   const instanceId = context.instanceId
   const legacyOverrides = graph.nodes.get(instanceId)?.overrides ?? {}
@@ -719,7 +618,7 @@ export function syncChildren(
     compParent,
     instParent,
     instParentId,
-    overrides,
+    context,
     instChildMap,
     usedInstChildIds
   )
@@ -727,17 +626,21 @@ export function syncChildren(
   placeMissingChildren(graph, compParent, instParent, instChildMap, usedInstChildIds, context)
 
   // Pass 4: Synchronize properties and recurse
+  let constrained = false
   for (const compChildId of compParent.childIds) {
     const compChild = graph.nodes.get(compChildId)
     const instChild = instChildMap.get(compChildId)
     if (!compChild || !instChild) continue
 
     cloneIdMap.set(compChild.id, instChild.id)
-    syncCopy(
-      graph,
-      { compParent, instParent, compChild, instChild },
-      childBindingProtection(graph, instChild, overrides, legacyOverrides, instanceId)
+    if (
+      syncCopy(
+        graph,
+        { compParent, instParent, compChild, instChild },
+        childBindingProtection(graph, instChild, overrides, legacyOverrides, instanceId)
+      )
     )
+      constrained = true
 
     if (
       compChild.childIds.length > 0 &&
@@ -752,7 +655,7 @@ export function syncChildren(
       // its bindings are not synced.
       !ownsSlotContent(graph, instChild, slotPropertyId(compChild))
     ) {
-      syncChildren(graph, compChildId, instChild.id, overrides, context)
+      if (syncChildren(graph, compChildId, instChild.id, overrides, context)) constrained = true
     }
   }
 
@@ -769,4 +672,7 @@ export function syncChildren(
   // Descendants share this map; resolve forward and cross-branch references only after
   // every copy is known, once for the whole instance rather than once per subtree.
   if (instParentId === context.instanceId) graph.remapClonedNodeReferences(cloneIdMap, 'instance')
+  // A group fits layers its constraints moved; else it keeps the component's box, as a boolean must.
+  if (constrained) fitCopiedGroup(graph, instParentId)
+  return constrained
 }

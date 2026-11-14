@@ -3,6 +3,7 @@ import * as v from 'valibot'
 
 import { formatTextLength } from '@open-pencil/scene-graph/text'
 
+import { graphOf } from '#core/figma-api/graph'
 import { lowcodeTextNode } from '#core/text/lowcode'
 import { defineTool } from '#core/tools/schema'
 
@@ -35,7 +36,7 @@ export const analyzeTypography = defineTool({
     let totalTextNodes = 0
 
     page.findAll((node) => {
-      const raw = figma.graph.getNode(node.id)
+      const raw = graphOf(figma).getNode(node.id)
       if (!raw) return false
       const textNode = lowcodeTextNode(raw) ?? raw
       if (textNode.type !== 'TEXT') return false

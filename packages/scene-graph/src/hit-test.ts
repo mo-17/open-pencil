@@ -2,6 +2,9 @@ import { hitsConnectorLine } from './connectors/hit'
 import { getWorldMatrix } from './coordinate'
 import type { SceneGraph } from './graph'
 import Matrix from './matrix'
+import { clipsChildren } from './node-defaults'
+import { hitsShape, strokeReach } from './outline/hit'
+import { paintShows } from './paints/shows'
 import type { Rect } from './primitives'
 import { isAutoLayoutMode } from './types'
 
@@ -14,7 +17,6 @@ export interface HitTestOptions {
   /** Renderer-owned content can make an unpainted container pickable within its node bounds. */
   hasOwnContent?: (node: SceneNode) => boolean
 }
-import { hitsShape, isHitPaint, strokeReach } from './outline/hit'
 import type { SceneNode, NodeType } from './types'
 
 const CONTAINER_TYPES = new Set<NodeType>([
@@ -30,9 +32,9 @@ const CONTAINER_TYPES = new Set<NodeType>([
 ])
 const OPAQUE_CONTAINER_TYPES = new Set<NodeType>(['COMPONENT', 'INSTANCE'])
 
-/** Whether a container's own paints show, so its empty area is drawn (see `isHitPaint`). */
+/** Whether a container's own paints show, so its empty area is drawn (`paintShows`). */
 function showsPaint(node: SceneNode): boolean {
-  return node.fills.some(isHitPaint) || node.strokes.some(isHitPaint)
+  return node.fills.some(paintShows) || node.strokes.some(paintShows)
 }
 
 function isTopLevel(graph: SceneGraph, node: SceneNode): boolean {
@@ -117,7 +119,7 @@ function childrenContainPoint(
   transformCache: Map<string, boolean>,
   options?: HitTestOptions
 ): boolean {
-  if (parent.clipsContent && !containsPoint(px, py, parent, graph, transformCache)) return false
+  if (clipsChildren(parent) && !containsPoint(px, py, parent, graph, transformCache)) return false
   const clip = options?.childClip?.(parent)
   return (
     !clip ||
@@ -161,12 +163,19 @@ interface HitWalk {
   deep: boolean
   pad: number
   instanceBodies: boolean
+  locked: boolean
   options?: HitTestOptions
   transformCache: Map<string, boolean>
 }
 
-function walkOf(deep: boolean, pad = 0, instanceBodies = false, options?: HitTestOptions): HitWalk {
-  return { deep, pad, instanceBodies, options, transformCache: new Map() }
+function walkOf(
+  deep: boolean,
+  pad = 0,
+  instanceBodies = false,
+  options?: HitTestOptions,
+  locked = false
+): HitWalk {
+  return { deep, pad, instanceBodies, locked, options, transformCache: new Map() }
 }
 
 /** Whether a container's empty area under the point takes a click reaching past containers. */
@@ -176,6 +185,14 @@ function takesEmptyArea(graph: SceneGraph, node: SceneNode, walk: HitWalk): bool
   if (node.type === 'COMPONENT' || showsPaint(node) || ownsItsEmptyArea(graph, node)) return true
   if (walk.options?.hasOwnContent?.(node)) return true
   return walk.instanceBodies && node.type === 'INSTANCE'
+}
+
+/**
+ * What a hit inside a container reports: the container itself when it is locked (a locked layer,
+ * where one is hit at all, stands in for everything inside it) or the walk stops at containers.
+ */
+function standIn(container: SceneNode, hit: SceneNode, deep: boolean): SceneNode {
+  return container.locked || !deep ? container : hit
 }
 
 function hitTestTransparentContainer(
@@ -191,14 +208,11 @@ function hitTestTransparentContainer(
     // A group has no area of its own, as in Figma: between its layers the click falls through to
     // whatever lies under the group.
     const childHit = hitTestChildren(graph, px, py, child.id, walk)
-    return childHit ? (walk.deep ? childHit : child) : null
+    return childHit ? standIn(child, childHit, walk.deep) : null
   }
 
   const childHit = hitTestChildren(graph, px, py, child.id, walk)
-  if (childHit) {
-    if (child.locked) return child
-    return childHit
-  }
+  if (childHit) return standIn(child, childHit, true)
 
   if (
     containsPoint(px, py, child, graph, walk.transformCache) &&
@@ -224,7 +238,7 @@ function hitTestChildren(
 
   for (let i = parent.childIds.length - 1; i >= 0; i--) {
     const child = graph.nodes.get(parent.childIds[i])
-    if (!child || child.internalOnly || !child.visible) continue
+    if (!child || child.internalOnly || !child.visible || (child.locked && !walk.locked)) continue
     if (options?.includeChild?.(parent, child) === false) continue
     if (CONTAINER_TYPES.has(child.type)) {
       if (OPAQUE_CONTAINER_TYPES.has(child.type) && !walk.deep) {
@@ -388,12 +402,14 @@ function frameChildAt(
   px: number,
   py: number,
   framesOpen = true,
-  options?: HitTestOptions
+  options?: HitTestOptions,
+  locked = false
 ): SceneNode | null {
   const transformCache = new Map<string, boolean>()
   for (let i = container.childIds.length - 1; i >= 0; i--) {
     const child = graph.nodes.get(container.childIds[i])
     if (!child || child.internalOnly || !child.visible || child.type !== 'FRAME') continue
+    if (child.locked && !locked) continue
     if (options?.includeChild?.(container, child) === false) continue
     // A host's authored freeform frames are transparent without painted or rendered
     // content. Frames loaded from FIG keep Figma's empty-area click target.
@@ -477,6 +493,11 @@ export interface SelectableHitOptions extends HitTestOptions {
   framesOpen?: boolean
   /** The container a double-click entered, open along with its ancestors. */
   enteredId?: string | null
+  /**
+   * Whether locked layers are hit, each standing in for everything inside it: a right-click
+   * selects one, as in Figma, while a press and hover pass through it.
+   */
+  locked?: boolean
 }
 
 export function hitTestSelectable(
@@ -487,14 +508,14 @@ export function hitTestSelectable(
   selectedIds: ReadonlySet<string>,
   options: SelectableHitOptions = {}
 ): SceneNode | null {
-  const { pad = 0, framesOpen = true, enteredId = null } = options
+  const { pad = 0, framesOpen = true, enteredId = null, locked = false } = options
   // A plain click: the walk takes an instance's empty area whatever its fill.
-  const walk = walkOf(true, pad, true, options)
+  const walk = walkOf(true, pad, true, options, locked)
   if (!scopeIncludesPoint(graph, px, py, scopeId, walk.transformCache, options)) return null
   const deepest = hitTestChildren(graph, px, py, scopeId, walk)
   if (!deepest) {
     const scope = graph.nodes.get(scopeId)
-    return scope ? frameChildAt(graph, scope, px, py, framesOpen, options) : null
+    return scope ? frameChildAt(graph, scope, px, py, framesOpen, options, locked) : null
   }
 
   const chain: SceneNode[] = []
@@ -506,13 +527,13 @@ export function hitTestSelectable(
   const opened = openedBySelection(graph, selectedIds, scopeId, framesOpen, enteredId)
 
   for (const node of chain) {
-    // A locked layer stands in for everything inside it.
+    // A locked layer, hit only with `locked`, stands in for everything inside it.
     if (node.locked) return node
     if (!opened.has(node.id) && !opensByItself(graph, node, framesOpen, options)) return node
   }
   const last = chain.at(-1)
   if (!last) return null
-  const frame = frameChildAt(graph, last, px, py, framesOpen, options)
+  const frame = frameChildAt(graph, last, px, py, framesOpen, options, locked)
   if (frame) return frame
   if (ownsSelectableContent(graph, last, options)) return last
   return opened.has(last.id) && !opensByItself(graph, last, framesOpen, options) ? last : null
@@ -593,12 +614,7 @@ function dropTargetIn(
 ): SceneNode | null {
   if (!childrenContainPoint(graph, px, py, parent, transformCache, options)) return null
   // A clipped-away part of a child is not under the cursor.
-  if (
-    parent.type !== 'CANVAS' &&
-    parent.clipsContent &&
-    !containsPoint(px, py, parent, graph, transformCache)
-  )
-    return null
+  if (clipsChildren(parent) && !containsPoint(px, py, parent, graph, transformCache)) return null
 
   for (let i = parent.childIds.length - 1; i >= 0; i--) {
     const childId = parent.childIds[i]

@@ -27,5 +27,6 @@
   "datepicker": "日期选择器",
   "map": "地图",
   "eyedropper": "吸管",
-  "eyedropperSample": "从画布拾取颜色"
+  "eyedropperSample": "从画布拾取颜色",
+  "scale": "缩放"
 }

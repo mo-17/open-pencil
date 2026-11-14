@@ -11,7 +11,7 @@ import {
 } from '@open-pencil/compiler'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function expoOptions(router: 'expo-router' | 'none' = 'none') {
   return withDefaults({

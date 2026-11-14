@@ -1,4 +1,4 @@
-import type { CanvasKit, Path } from 'canvaskit-wasm'
+import type { CanvasKit, Path } from '@open-pencil/canvaskit'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
 

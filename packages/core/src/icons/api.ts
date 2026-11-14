@@ -2,8 +2,8 @@ import { uniq } from 'es-toolkit'
 import { createFetch } from 'ofetch'
 import * as v from 'valibot'
 
-import { collectionListSchema, collectionsSchema } from './schema'
-import type { IconCollection, IconifyResponse, IconSearchResult } from './types'
+import { collectionListSchema, collectionsSchema, iconSetSchema, type IconSet } from './schema'
+import type { IconCollection, IconSearchResult } from './types'
 
 const ICONIFY_API = 'https://api.iconify.design'
 const FETCH_TIMEOUT_MS = 10_000
@@ -19,31 +19,25 @@ export function createIconifyAPIClient(
   })
 
   /** A response body as text, so callers validate what the API sent rather than trust it. */
-  async function text(path: string, query?: Record<string, string>): Promise<string> {
+  async function text(path: string, query?: Record<string, string>, signal?: AbortSignal): Promise<string> {
     const response = await iconifyAPI.raw<string, 'text'>(path, {
       ignoreResponseError: true,
       responseType: 'text',
-      query
+      query,
+      signal
     })
     if (!response.ok) throw new Error(`Iconify API error: ${response.status} for ${path}`)
     return response._data ?? ''
   }
 
   return {
-    async fetchCollection(
-      prefix: string,
-      iconNames: string[],
-      signal?: AbortSignal
-    ): Promise<IconifyResponse> {
-      const response = await iconifyAPI.raw<IconifyResponse>(`/${prefix}.json`, {
-        ignoreResponseError: true,
-        query: { icons: iconNames.join(',') },
-        signal
-      })
-      if (!response.ok) {
-        throw new Error(`Iconify API error: ${response.status} for prefix "${prefix}"`)
-      }
-      return response._data as IconifyResponse
+    async fetchCollection(prefix: string, iconNames: string[], signal?: AbortSignal): Promise<IconSet> {
+      const parsed = v.safeParse(
+        iconSetSchema,
+        await text(`/${prefix}.json`, { icons: iconNames.join(',') }, signal)
+      )
+      if (!parsed.success) throw new Error(`Iconify API returned unexpected icons for "${prefix}"`)
+      return parsed.output
     },
 
     /** Every icon set the API serves, retired ones left out. */
@@ -99,7 +93,7 @@ export function fetchIconifyCollection(
   prefix: string,
   iconNames: string[],
   signal?: AbortSignal
-): Promise<IconifyResponse> {
+): Promise<IconSet> {
   return iconifyAPIClient.fetchCollection(prefix, iconNames, signal)
 }
 

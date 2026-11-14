@@ -1,8 +1,6 @@
 import { expect, setDefaultTimeout, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-import { collectAllNodes } from '#core-tests/helpers/fig/traversal'
-
+import { exportFigFile, parseFigFile } from '@open-pencil/core/io/formats/fig'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { computeImageHash } from '@open-pencil/scene-graph/images'
@@ -13,8 +11,9 @@ import {
   shaderPresetKey,
   withShaderPaints
 } from '@open-pencil/scene-graph/shaders'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { collectAllNodes } from '@open-pencil/test-support/fig/traversal'
 
-import { exportFigFile, parseFigFile } from '#core/io/index'
 
 setDefaultTimeout(60_000)
 

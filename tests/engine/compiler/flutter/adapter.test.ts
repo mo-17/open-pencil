@@ -15,7 +15,7 @@ import {
 } from '@open-pencil/compiler'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const DART = process.env.OPENPENCIL_DART_BIN ?? Bun.which('dart')
 const temporaryDirectories: string[] = []

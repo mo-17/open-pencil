@@ -21,8 +21,7 @@ import {
   scaleGeometryPaths
 } from '@open-pencil/scene-graph/copy'
 import { createDefaultSourceMetadata } from '@open-pencil/scene-graph/node-defaults'
-
-import { expectDefined } from './helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 test.each([100, 1000])('runtime paint remaps do not enumerate the %s-node graph', (count) => {
   const graph = new SceneGraph()

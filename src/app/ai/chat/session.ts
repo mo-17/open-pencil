@@ -88,6 +88,7 @@ export type CreateACPTransportOptions = Pick<
   ACPChatTransportOptions,
   | 'store'
   | 'onUsage'
+  | 'onAgentError'
   | 'onSession'
   | 'initialSessionId'
   | 'resumeFallback'
@@ -97,6 +98,7 @@ export type CreateACPTransportOptions = Pick<
 >
 
 export type ManagedACPTransport = ChatTransport<UIMessage> & {
+  readonly agentChat?: string
   connect(): Promise<void>
   destroy(): Promise<void>
   setSessionConfigOption(configId: string, value: string): Promise<void>
@@ -429,6 +431,13 @@ export function createChatSessionManager({
     acpSessionHistory.value = idleACPSessionHistory()
   }
 
+  // What an agent answered, for diagnostics only: the chat shows the agent's text, which can
+  // quote the conversation, while a raw agent error keeps just its code.
+  let activeAgentError: unknown = null
+  function captureAgentError(error: unknown): void {
+    activeAgentError ??= error
+  }
+
   function handleChatFinish(
     context: AIDiagnosticContext,
     {
@@ -451,6 +460,7 @@ export function createChatSessionManager({
 
   function clearFailure(): void {
     activeProviderError = null
+    activeAgentError = null
     failure.value = null
   }
 
@@ -665,6 +675,7 @@ export function createChatSessionManager({
       if (createACPTransportFactory === createACPTransport) await assertAgentReady('acp')
       transport = await createACPTransportFactory(expectedProviderID, {
         store,
+        onAgentError: captureAgentError,
         onUsage: ({ model, ...usage }) =>
           recordModelStepCompleted(
             { provider: expectedProviderID, model: model ?? expectedProviderID, ...usage },
@@ -890,6 +901,8 @@ export function createChatSessionManager({
         lastAssistantMessageIsCompleteWithApprovalResponses(options),
       onError: (error) => {
         const reportedError = activeProviderError ?? error
+        const diagnosedError = activeAgentError ?? reportedError
+        activeAgentError = null
         activeProviderError = null
         const classified = classifyAIChatError(reportedError, {
           signInOnly: AI_PROVIDERS.some(
@@ -907,7 +920,7 @@ export function createChatSessionManager({
           : classified
         recordChatFailed(
           {
-            errorName: reportedError instanceof Error ? reportedError.name : 'unknown'
+            errorName: diagnosedError instanceof Error ? diagnosedError.name : 'unknown'
           },
           diagnosticContext
         )
@@ -939,8 +952,12 @@ export function createChatSessionManager({
           )
         }
         createdChat.messages = trimChatHistory(settledMessages)
-        if (isACPProvider.value || isHarnessProvider?.value)
-          restAgents(isACPProvider.value ? 'acp' : 'harness')
+        if (chatProviderID.startsWith('acp:')) {
+          const chatId = acpTransportInstance?.agentChat
+          if (chatId) restAgents('acp', chatId)
+        } else if (chatProviderID === 'harness:pi') {
+          restAgents('harness')
+        }
         if (isAbort || isDisconnect || isError)
           void settleEndedReply(createdChat, store, message.id, isAbort)
         if (!isAbort && !isDisconnect)

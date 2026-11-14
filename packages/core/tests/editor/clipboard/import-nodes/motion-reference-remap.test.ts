@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined, getNodeOrThrow } from '#core-tests/helpers/assert'
+import { expectDefined, getNodeOrThrow } from '@open-pencil/test-support/assert'
 import { createClipboardGraph } from '#core-tests/helpers/clipboard'
 
 import { importClipboardNodes } from '@open-pencil/core/clipboard'

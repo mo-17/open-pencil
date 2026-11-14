@@ -69,7 +69,7 @@ CLI：`openpencil export design.fig -f jsx --style tailwind`
 
 工具调用会显示为可折叠的时间线条目。AI 助手能够渲染工作结果，并对照你的要求进行视觉验证。所有由 AI 产生的修改都支持撤销。
 
-有关配置和模型服务商的详细信息，请参阅[AI 聊天](/zh-cn/programmable/ai-chat)。
+有关配置和模型服务商的详细信息，请参阅[AI 聊天](/zh-cn/user-guide/ai-chat)。
 
 ## MCP 服务器
 
@@ -89,7 +89,7 @@ npm install -g @open-pencil/mcp
 }
 ```
 
-完整工具列表请参阅 [MCP 工具参考](/zh-cn/programmable/mcp-server)。
+完整工具列表请参阅 [MCP 工具参考](/zh-cn/developers/mcp-server)。
 
 ## CLI
 

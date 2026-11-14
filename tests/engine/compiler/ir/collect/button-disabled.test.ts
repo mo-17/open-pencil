@@ -7,7 +7,7 @@ import { emitExpression } from '@open-pencil/lowcode'
 import type { BindingExpr } from '@open-pencil/scene-graph'
 
 import { typeCheckCompilerFiles } from '#tests/helpers/compiler/typecheck'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function buttonGraph(
   binding: BindingExpr = { kind: 'expr', expr: 'atEnd || locked && step >= 0' }

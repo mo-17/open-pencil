@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import type { MotionTrigger } from '@open-pencil/scene-graph/motion'
 
 import { encodeBase64 } from '#core/bytes'
@@ -144,7 +145,7 @@ export const exportMotionAnimation = defineTool({
           trackId: args.track_id
         } as const)
     const result = await exportGraphMotion({
-      graph: figma.graph,
+      graph: graphOf(figma),
       pageId: figma.currentPageId,
       source,
       format: format as MotionExportFormat,

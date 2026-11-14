@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 /**
  * Phase 3 §8 — custom components / Symbol cross-page reuse. A Figma COMPONENT

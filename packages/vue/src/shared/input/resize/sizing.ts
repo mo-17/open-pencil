@@ -1,3 +1,4 @@
+import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
 import type { DragResize } from '#vue/shared/input/types'
@@ -59,7 +60,9 @@ export function limitResizeRect(
     const horizontal = axis === 'width'
     const min = (horizontal ? node.minWidth : node.minHeight) ?? 1
     const max = (horizontal ? node.maxWidth : node.maxHeight) ?? Infinity
-    const size = proportional?.[axis] ?? Math.max(1, min, Math.min(max, requested[axis]))
+    const magnitude = Math.abs(requested[axis])
+    const magnitudeLimited = proportional?.[axis] ?? Math.max(1, min, Math.min(max, magnitude))
+    const size = requested[axis] < 0 ? -magnitudeLimited : magnitudeLimited
     const position = horizontal ? 'x' : 'y'
     const leading = drag.handle.includes(horizontal ? 'w' : 'n')
     const trailing = drag.handle.includes(horizontal ? 'e' : 's')
@@ -87,58 +90,8 @@ function limitedProportionalSize(original: Rect, node: SceneNode, requested: Rec
   // Conflicting constraints have no proportional solution; retain the existing
   // independent-axis min/max priority instead of silently discarding a limit.
   if (minimum > maximum) return null
-  const requestedScale = requested.width / original.width
+  const requestedScale = Math.abs(requested.width) / original.width
   if (requestedScale >= minimum && requestedScale <= maximum) return null
   const scale = Math.max(minimum, Math.min(maximum, requestedScale))
   return { width: original.width * scale, height: original.height * scale }
-}
-
-import { pick } from 'es-toolkit'
-
-import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import {
-  layoutSizing,
-  layoutSizingUpdates,
-  type LayoutSizingAxis
-} from '@open-pencil/scene-graph/layout'
-
-const SIZING_FIELDS = [
-  'primaryAxisSizing',
-  'counterAxisSizing',
-  'layoutGrow',
-  'layoutAlignSelf'
-] as const satisfies readonly (keyof SceneNode)[]
-
-export type LayerSizing = Pick<SceneNode, (typeof SIZING_FIELDS)[number]>
-
-const AXES: readonly ['width' | 'height', LayoutSizingAxis][] = [
-  ['width', 'HORIZONTAL'],
-  ['height', 'VERTICAL']
-]
-
-export function layerSizing(node: SceneNode): LayerSizing {
-  return pick(node, SIZING_FIELDS)
-}
-
-/**
- * The sizing a handle drag leaves the layer with, as Figma sets it: an axis the drag resized stops
- * hugging or filling and becomes fixed, so layout keeps the dragged size, while an axis it left
- * alone keeps its sizing. Text hugs by its auto-resize, which a drag sets elsewhere.
- */
-export function draggedSizing(
-  graph: SceneGraph,
-  node: SceneNode,
-  original: LayerSizing,
-  origRect: Rect,
-  rect: Rect
-): LayerSizing {
-  const sizing = { ...original }
-  if (node.type === 'TEXT') return sizing
-  const base = { ...node, ...original }
-  for (const [dimension, axis] of AXES) {
-    if (rect[dimension] === origRect[dimension]) continue
-    if (layoutSizing(graph, base, axis) === 'FIXED') continue
-    Object.assign(sizing, pick(layoutSizingUpdates(graph, base, axis, 'FIXED'), SIZING_FIELDS))
-  }
-  return sizing
 }

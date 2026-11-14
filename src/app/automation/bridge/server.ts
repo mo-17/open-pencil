@@ -24,11 +24,14 @@ import {
 } from '@/app/plugins/connectors/app'
 import { listAppPluginMCPTools } from '@/app/plugins/mcp'
 
-/** Requests from the MCP bridge; other message types (such as the register prompt) are ignored. */
-const automationRequestSchema = v.pipe(
+/**
+ * Requests from the MCP bridge, and its cancellation of one it stopped waiting for; other
+ * message types (such as the register prompt) are ignored.
+ */
+const automationMessageSchema = v.pipe(
   v.string(),
   v.parseJson(),
-  v.union([
+  v.variant('type', [
     v.object({
       type: v.literal('request'),
       id: v.pipe(v.string(), v.nonEmpty()),
@@ -70,6 +73,11 @@ export function connectAutomation(
   let intentionalDisconnect = false
   let lastPluginToolsRevision: string | null = null
   const activeRequests = new PluginMCPRequestRevocationRegistry()
+  const socketIds = new WeakMap<WebSocket, string>()
+  const socketRequests = new WeakMap<WebSocket, Set<string>>()
+  function requestKey(socket: WebSocket, id: string): string {
+    return `${socketIds.get(socket)}:${id}`
+  }
 
   const { handleRequest: handleAutomationRequest } = createAutomationCommandHandlers(
     makeFigmaFromStore,
@@ -131,12 +139,13 @@ export function connectAutomation(
     args: unknown,
     socket: WebSocket
   ): Promise<unknown> {
-    const controller = activeRequests.start(id)
+    const key = requestKey(socket, id)
+    const controller = activeRequests.start(key)
     try {
       const result = await handleAutomationRequest(getStore(), command, args, {
         signal: controller.signal,
         onPluginMCPResolved(descriptor, publisherGrantId) {
-          activeRequests.bind(id, controller, descriptor, publisherGrantId)
+          activeRequests.bind(key, controller, descriptor, publisherGrantId)
         },
         onProgress(progress) {
           if (socket.readyState === WebSocket.OPEN) {
@@ -151,7 +160,7 @@ export function connectAutomation(
       if (command !== 'plugin_mcp_tool') controller.signal.throwIfAborted()
       return result
     } finally {
-      activeRequests.finish(id, controller)
+      activeRequests.finish(key, controller)
     }
   }
 
@@ -160,6 +169,8 @@ export function connectAutomation(
     try {
       socket = new WebSocket(automationURL)
       ws = socket
+      socketIds.set(socket, randomHex())
+      socketRequests.set(socket, new Set())
     } catch (e) {
       console.error(
         '[Automation] WebSocket constructor failed:',
@@ -179,7 +190,7 @@ export function connectAutomation(
 
     socket.onmessage = async (event) => {
       try {
-        const parsed = v.safeParse(automationRequestSchema, event.data)
+        const parsed = v.safeParse(automationMessageSchema, event.data)
         if (!parsed.success) {
           if (parsed.issues.some((issue) => issue.type === 'parse_json'))
             console.warn('Failed to parse WebSocket message:', v.summarize(parsed.issues))
@@ -187,7 +198,7 @@ export function connectAutomation(
         }
         const msg = parsed.output
         if (msg.type === 'cancel') {
-          activeRequests.cancel(msg.id)
+          activeRequests.cancel(requestKey(socket, msg.id))
           return
         }
         const session = isUnknownRecord(msg.args) ? readAgentSession(msg.args.agent) : null
@@ -196,6 +207,8 @@ export function connectAutomation(
           sockets.add(socket)
           sessionSockets.set(session.session, sockets)
         }
+        const key = requestKey(socket, msg.id)
+        socketRequests.get(socket)?.add(key)
         try {
           const result = await handleRequest(msg.id, msg.command, msg.args, socket)
           if (socket.readyState === WebSocket.OPEN) {
@@ -212,6 +225,8 @@ export function connectAutomation(
               })
             )
           }
+        } finally {
+          socketRequests.get(socket)?.delete(key)
         }
       } catch (e) {
         console.warn('Failed to parse WebSocket message:', e)
@@ -223,7 +238,8 @@ export function connectAutomation(
         ws = null
         lastPluginToolsRevision = null
       }
-      activeRequests.abortAll()
+      for (const key of socketRequests.get(socket) ?? []) activeRequests.cancel(key)
+      socketRequests.delete(socket)
       for (const [id, sockets] of sessionSockets) {
         if (!sockets.delete(socket) || sockets.size > 0) continue
         sessionSockets.delete(id)

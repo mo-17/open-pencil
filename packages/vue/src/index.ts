@@ -52,9 +52,8 @@ export type {
 
 export { useEditorCommands } from '#vue/editor/commands/use'
 export { EDITOR_COMMAND_METADATA, editorCommandMetadata } from '#vue/editor/commands/registry'
-export { formatShortcut, shortcutPlatform } from '#vue/editor/commands/shortcut'
+export { formatShortcut } from '#vue/editor/commands/shortcut'
 export type { EditorCommandMetadata } from '#vue/editor/commands/registry'
-export type { ShortcutPlatform } from '#vue/editor/commands/shortcut'
 export type { EditorCommand, EditorCommandId } from '#vue/editor/commands/use'
 export { useMenuModel } from '#vue/editor/menu-model/use'
 export type { MenuActionNode, MenuEntry, MenuSeparatorNode } from '#vue/editor/menu-model/use'
@@ -268,7 +267,6 @@ export type {
 } from '#vue/primitives/ConstraintsControl'
 export {
   constraintPins,
-  isConstraintEligible,
   toggleConstraintPin,
   useConstraints
 } from '#vue/controls/constraints'

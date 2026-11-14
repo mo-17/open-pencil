@@ -9,44 +9,24 @@ test('autosave triggers after scene changes with a file handle', async () => {
 
     let writes = 0
     const lastModified = Date.now()
-    const mockWritable: Pick<FileSystemWritableFileStream, 'write' | 'close'> = {
-      write: async () => {
-        writes++
-      },
-      close: async () => undefined
-    }
     const mockHandle = {
       name: 'Autosave.fig',
       getFile: async () => new File([], 'Autosave.fig', { lastModified }),
-      createWritable: async () => mockWritable
+      createWritable: async () =>
+        new WritableStream<Uint8Array>({
+          write: () => {
+            writes++
+          }
+        })
     } as FileSystemFileHandle
 
-    window.openPencil ??= {}
-    window.openPencil.test = { writeCount: () => writes, mockHandle }
+    window.openPencil.test = { ...window.openPencil.test, writeCount: () => writes, mockHandle }
+    window.showSaveFilePicker = async () => mockHandle
 
     return writes
   })
 
   expect(writeCount).toBe(0)
-
-  // Inject the file handle into the store's internal state
-  // We do this by calling a save first to establish the handle
-  await editor.page.evaluate(() => {
-    // Directly set the fileHandle via a test hook
-    // Since fileHandle is a closure variable, we need to trigger the save path
-    // The cleanest way: mock showSaveFilePicker to return our handle
-    const lastModified = Date.now()
-    const mockWritable: Pick<FileSystemWritableFileStream, 'write' | 'close'> = {
-      write: async () => undefined,
-      close: async () => undefined
-    }
-    const mockHandle = {
-      name: 'Autosave.fig',
-      getFile: async () => new File([], 'Autosave.fig', { lastModified }),
-      createWritable: async () => mockWritable
-    }
-    window.showSaveFilePicker = async () => mockHandle as FileSystemFileHandle
-  })
 
   // Trigger Save As to establish the file handle
   await editor.page.keyboard.press('Meta+Shift+s')
@@ -69,12 +49,7 @@ test('autosave triggers after scene changes with a file handle', async () => {
   await editor.page.waitForTimeout(4000)
 
   // Verify a write happened by checking the mock was called
-  const writeHappened = await editor.page.evaluate(() => {
-    // The handle's createWritable should have been called
-    const handle = window.showSaveFilePicker
-    return handle !== undefined
-  })
-  expect(writeHappened).toBe(true)
+  await expect.poll(() => editor.page.evaluate(() => window.openPencil?.test?.writeCount?.())).toBeGreaterThan(1)
 })
 
 test('no autosave without file handle', async ({ browser, baseURL }) => {

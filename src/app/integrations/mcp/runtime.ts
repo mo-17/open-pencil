@@ -1,6 +1,10 @@
-import type { McpServer } from '@agentclientprotocol/sdk'
+import type { McpServer } from '@agentclientprotocol/sdk/unstable'
 
-import { MCP_AGENT_HEADER, MCP_CHAT_HEADER } from '@open-pencil/core/constants'
+import {
+  MCP_AGENT_HEADER,
+  MCP_DEFERS_TOOLS_HEADER,
+  MCP_CHAT_HEADER
+} from '@open-pencil/core/constants'
 
 import { getMCPServerURL } from '@/app/automation/mcp/spawn'
 import { describeDiagnosticError, recordMCPConnectionFailure } from '@/app/diagnostics'
@@ -14,6 +18,8 @@ export type BuiltInMCPServerOptions = {
   authorizationToken: string | null
   /** The chat the agent works for, so the app sees when that agent reaches its tools. */
   chat?: string
+  /** Whether the agent needs the server's `call_mcp_tool`; see `ACPAgentDef.defersMCPTools`. */
+  defersTools?: boolean
 }
 
 export function builtInMCPServer(options: BuiltInMCPServerOptions): McpServer {
@@ -24,6 +30,7 @@ export function builtInMCPServer(options: BuiltInMCPServerOptions): McpServer {
     headers: [
       { name: MCP_AGENT_HEADER, value: 'acp' },
       ...(options.chat ? [{ name: MCP_CHAT_HEADER, value: options.chat }] : []),
+      ...(options.defersTools ? [{ name: MCP_DEFERS_TOOLS_HEADER, value: '1' }] : []),
       ...(options.authorizationToken
         ? [{ name: 'Authorization', value: `Bearer ${options.authorizationToken}` }]
         : [])

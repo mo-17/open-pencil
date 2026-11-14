@@ -10,7 +10,7 @@ import { sampleMotionSpec, type MotionVisualState } from '@open-pencil/motion'
 import type { MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 interface ParityFixture {
   files: Map<string, string | Uint8Array>

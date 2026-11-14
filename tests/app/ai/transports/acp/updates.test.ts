@@ -9,7 +9,7 @@ import { createUpdateMapper } from '@/app/ai/agents/acp/events'
 import { agentTurnUsage, buildCrashChunks, formatConnectionError } from '@/app/ai/transports/acp'
 import { classifyToolState } from '@/components/chat/tool/state'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 const TEXT_ID = 'text-1'
 

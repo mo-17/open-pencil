@@ -27,5 +27,6 @@
   "datepicker": "Sélecteur de date",
   "map": "Carte",
   "eyedropper": "Pipette",
-  "eyedropperSample": "Prélever une couleur sur le canevas"
+  "eyedropperSample": "Prélever une couleur sur le canevas",
+  "scale": "Mettre à l’échelle"
 }

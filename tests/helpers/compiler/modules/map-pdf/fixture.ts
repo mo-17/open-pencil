@@ -6,7 +6,7 @@ import {
   createPDFViewerModuleInstance
 } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 export type MapPDFFixtureKind = 'map' | 'pdf'
 

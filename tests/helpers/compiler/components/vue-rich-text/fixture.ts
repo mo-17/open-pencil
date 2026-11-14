@@ -2,7 +2,7 @@ import { buildOpenPencilVueRichText } from '#compiler/adapters/vue/modules/rich-
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const caller = `<script setup lang="ts">
 import { ref } from 'vue'

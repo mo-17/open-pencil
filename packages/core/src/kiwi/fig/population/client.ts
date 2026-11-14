@@ -1,18 +1,19 @@
 import type { NodeMutationOrigin, SceneGraph } from '@open-pencil/scene-graph'
 import { randomHex } from '@open-pencil/scene-graph/random'
 
-import { releaseFigArchive } from '#core/kiwi/fig/session/archive/access'
-import { trackArchiveChanges } from '#core/kiwi/fig/session/archive/changes'
+import { figArchive, releaseFigArchive } from '#core/kiwi/fig/session/archive/access'
+import { archiveChanges, trackArchiveChanges } from '#core/kiwi/fig/session/archive/changes'
 import { releaseReaderRecovery, updateReaderRecovery } from '#core/kiwi/fig/session/document-state'
-import type { FigSessionResponse } from '#core/kiwi/fig/session/protocol'
+import type { FigSessionRequest, FigSessionResponse } from '#core/kiwi/fig/session/protocol'
 
-import { applyFigPopulationDelta } from './delta'
+import { beginFigPopulation, type FigPopulation, type FigPopulationRebase } from './delta'
+import { trackFigGraphEdits } from './edits'
 import { persistentGraphLevelSignature } from './state-signature'
 
 /** The responses this client acts on, taken from the session protocol itself. */
 type WorkerResult = Extract<
   FigSessionResponse,
-  { type: 'population-result' | 'population-error' | 'population-progress' }
+  { type: 'population-result' | 'population-chunk' | 'population-error' | 'population-progress' }
 >
 
 const MAX_FIG_POPULATION_WORKER_NODES = 200_000
@@ -29,7 +30,7 @@ const LAYOUT_DERIVED_NODE_UPDATE_FIELDS = new Set([
 interface FigPopulationWorkerRegistration {
   client: FigPopulationWorker
   populationCapable: boolean
-  retired?: boolean
+  legacySharedArchive?: boolean
 }
 const populationWorkers = new WeakMap<SceneGraph, FigPopulationWorkerRegistration>()
 interface OriginalArchiveRequest {
@@ -48,8 +49,11 @@ function invalidateOriginalArchiveRequest(graph: SceneGraph): void {
   if (!entry) return
   entry.valid = false
   entry.unbind()
-  entry.release()
   originalArchiveRequests.delete(graph)
+  entry.release()
+  // A legacy single-port session has no separate patch archive to retain. The
+  // production reader leaves its separately owned archive available for edits.
+  if (!figArchive(graph)) stopFigReaderWorker(graph)
 }
 
 function originalImageRefsMatch(
@@ -137,13 +141,18 @@ export function registerFigPopulationWorker(
       return
     }
     populationWorkers.set(graph, {
-      client: createDisposalOnlyWorker(graph, worker, port),
-      populationCapable: false
+      client: createRetiredWorker(worker, port, stopWorker),
+      populationCapable: false,
+      legacySharedArchive: !stopWorker
     })
     return
   }
   const client = createPopulationWorkerClient(graph, worker, port, stopWorker)
-  populationWorkers.set(graph, { client, populationCapable: true })
+  populationWorkers.set(graph, {
+    client,
+    populationCapable: true,
+    legacySharedArchive: !!port && !stopWorker
+  })
   emitTelemetry({ event: 'registered' })
 }
 
@@ -171,11 +180,14 @@ export function registerOriginalArchiveRequest(
   }
   const invalidate = (origin?: NodeMutationOrigin) => {
     if (isTrustedHydration(origin) || isTrustedDerivedComponentSync(origin)) return
-    entry.valid = false
+    const population = populationWorkers.get(graph)
+    if (population?.legacySharedArchive && !figArchive(graph))
+      invalidateOriginalArchiveRequest(graph)
+    else entry.valid = false
   }
   entry.unbind = onArchiveEdits(graph, invalidate)
   originalArchiveRequests.set(graph, entry)
-  trackArchiveChanges(graph)
+  if (!archiveChanges(graph)) trackArchiveChanges(graph)
 }
 
 export async function requestOriginalArchive(graph: SceneGraph): Promise<Uint8Array | null> {
@@ -183,9 +195,6 @@ export async function requestOriginalArchive(graph: SceneGraph): Promise<Uint8Ar
   if (!entry) return null
   const rejectEntry = () => {
     if (originalArchiveRequests.get(graph) === entry) {
-      // Close a stale transport while retaining recovery for unloaded-page export.
-      populationWorkers.get(graph)?.client.terminate()
-      populationWorkers.delete(graph)
       invalidateOriginalArchiveRequest(graph)
     }
     return null
@@ -200,6 +209,16 @@ export async function requestOriginalArchive(graph: SceneGraph): Promise<Uint8Ar
   if (originalArchiveRequests.get(graph) !== entry) return null
   if (!originalArchiveMatches(graph, entry)) return rejectEntry()
   return archive
+}
+
+/**
+ * Stops the reader worker a document opened with, as an abandoned page load does: the document
+ * then loads its pages and writes its archive on this thread, from the copy it keeps. A reload
+ * calls this before reading the file again, since a large document does not fit in a page twice.
+ */
+export function stopFigReaderWorker(graph: SceneGraph): void {
+  populationWorkers.get(graph)?.client.stop()
+  populationWorkers.delete(graph)
 }
 
 export function releaseFigPopulationWorker(graph: SceneGraph): void {
@@ -220,53 +239,37 @@ export interface FigPopulationWorker {
    * archive until the document closes, which releases it with the archive.
    */
   terminate: () => void
+  /** Stop the worker itself: the archive carries on from this thread's copy. */
+  stop: () => void
 }
 
-function createDisposalOnlyWorker(
-  graph: SceneGraph,
+function createRetiredWorker(
   worker: Worker,
-  port: MessagePort
+  port: MessagePort,
+  stopWorker?: () => void
 ): FigPopulationWorker {
+  const sharedWorker = !!stopWorker
+  if (sharedWorker) port.postMessage({ type: 'retire' })
   let disposed = false
-  let unbind: (() => void) | undefined
-  const dispose = (invalidated: boolean) => {
-    if (disposed) return
+  const terminate = () => {
+    if (disposed || sharedWorker) return
     disposed = true
-    unbind?.()
-    unbind = undefined
-    if (invalidated) invalidateOriginalArchiveRequest(graph)
-    port.onmessageerror = null
-    worker.onerror = null
-    worker.onmessageerror = null
     emitTelemetry({ event: 'terminated' })
-    try {
-      port.postMessage({ type: 'dispose' })
-    } catch {
-      console.warn('[fig] Worker disposal message could not be delivered; closing resources.')
-    } finally {
-      port.close()
-      worker.terminate()
-      populationWorkers.delete(graph)
-    }
+    port.postMessage({ type: 'dispose' })
+    port.close()
+    worker.terminate()
   }
-  const invalidate = (origin?: NodeMutationOrigin) => {
-    if (isTrustedHydration(origin) || isTrustedDerivedComponentSync(origin)) return
-    emitTelemetry({ event: 'stale', reason: 'graph-mutation' })
-    dispose(true)
-  }
-  unbind = onArchiveEdits(graph, invalidate)
-  port.onmessageerror = () => dispose(true)
-  worker.onerror = () => dispose(true)
-  worker.onmessageerror = () => dispose(true)
   return {
     populate: () => Promise.resolve(null),
-    terminate: () => dispose(false)
+    // A worker that also serves the archive stops through the archive, which carries on without it.
+    stop: () => (stopWorker ? stopWorker() : terminate()),
+    terminate
   }
 }
 
 export function createFigPopulationWorker(graph: SceneGraph): FigPopulationWorker | null {
   const entry = populationWorkers.get(graph)
-  return entry?.populationCapable || entry?.retired ? entry.client : null
+  return entry?.populationCapable ? entry.client : null
 }
 
 /**
@@ -290,26 +293,57 @@ export function createPopulationWorkerClient(
       revision: number
       startedAt: number
       timeout: ReturnType<typeof setTimeout>
+      /** The page's new layers applied so far, as their pieces arrived. */
+      population: FigPopulation
     }
   >()
-  let revision = 0
   let stale = false
-  const isStale = () => stale
   let disposed = false
   let failed = false
-  let unbind: (() => void) | undefined
-  const releaseSubscription = () => {
-    unbind?.()
-    unbind = undefined
-  }
+  /** Answer every load in flight with null, so its page loads on the main thread instead. */
   const settlePending = () => {
     for (const request of pending.values()) {
       clearTimeout(request.timeout)
       request.abort?.()
+      // The page loads again on the main thread, from the start.
+      applyLoaded(() => request.population.rollback())
       request.resolve(null)
     }
     pending.clear()
   }
+  const post = (message: FigSessionRequest) => {
+    if (port) port.postMessage(message)
+    else worker.postMessage(message, [])
+  }
+  // Edits reach the worker's copy of the graph, so pages keep loading there once it is edited.
+  const edits = trackFigGraphEdits(graph, (batch) => {
+    post({ type: 'edits', edits: batch })
+    forgetSettledEdits(batch.revision)
+  })
+  /** Batches up to the oldest load in flight, or all of them with none, are not needed. */
+  const forgetSettledEdits = (newest: number) => {
+    let oldest = newest
+    for (const request of pending.values()) oldest = Math.min(oldest, request.revision)
+    edits.forget(oldest)
+  }
+  /**
+   * Applies what a page load brings, or takes back: it is the worker's own, so it is not sent
+   * back, and it arrives from outside any edit open now, such as a script's awaiting tool call,
+   * so no undo step takes it in.
+   */
+  const applyLoaded = <T>(apply: () => T): T =>
+    graph.runOutsideEdits(() =>
+      edits.ignoring(() =>
+        graph.withNodeMutationOrigin('source-hydration', () =>
+          graph.preserveSourceMetadataDuring(apply)
+        )
+      )
+    )
+  const releaseSubscription = () => edits.stop()
+  /**
+   * Stop loading pages here. A load the worker reports failing only retires its session, so the
+   * worker keeps serving the archive; a stuck or crashed worker is stopped.
+   */
   const fail = (emit = true, stop = true) => {
     if (failed) return
     failed = true
@@ -319,15 +353,20 @@ export function createPopulationWorkerClient(
     releaseSubscription()
     // A session port owns both population and the raw archive. Legacy workers
     // use an independent main-thread archive and must not invalidate it here.
-    if (port && !sharedWorker) invalidateOriginalArchiveRequest(graph)
+    if (port && !sharedWorker && !figArchive(graph)) {
+      populationWorkers.delete(graph)
+      invalidateOriginalArchiveRequest(graph)
+    }
     if (port) {
       port.onmessage = null
       port.onmessageerror = null
     } else worker.onmessage = null
     worker.onerror = null
     worker.onmessageerror = null
-    if (stop || !sharedWorker) {
+    if (!sharedWorker) {
       port?.close()
+      stopWorkerNow()
+    } else if (stop) {
       stopWorkerNow()
     } else port?.postMessage({ type: 'retire' })
     const registered = populationWorkers.get(graph)
@@ -339,26 +378,27 @@ export function createPopulationWorkerClient(
           signal?.throwIfAborted()
           return Promise.resolve(null)
         },
-        terminate: () => undefined
+        terminate: () => undefined,
+        stop: () => stopWorker?.()
       }
       registered.populationCapable = false
-      registered.retired = true
     } else populationWorkers.delete(graph)
   }
-  const invalidate = (origin?: NodeMutationOrigin) => {
-    if (stale || isTrustedHydration(origin) || isTrustedDerivedComponentSync(origin)) return
-    revision++
-    stale = true
-    emitTelemetry({ event: 'stale', reason: 'graph-mutation' })
-    // A stale retained graph and its raw archive can never be used again.
-    // Release the shared session immediately instead of holding large import
-    // structures until the document closes.
-    fail(false, false)
-  }
-  unbind = onArchiveEdits(graph, invalidate)
   const watchForStall = () => setTimeout(() => fail(), FIG_POPULATION_WORKER_STALL_MS)
   const receive = (result: WorkerResult) => {
     if (result.type === 'population-error') return fail(true, false)
+    if (result.type === 'population-chunk') {
+      const request = pending.get(result.requestId)
+      if (!request) return
+      clearTimeout(request.timeout)
+      request.timeout = watchForStall()
+      try {
+        applyLoaded(() => request.population.add(result.created))
+      } catch {
+        fail()
+      }
+      return
+    }
     if (result.type === 'population-progress') {
       const request = pending.get(result.requestId)
       if (!request) return
@@ -370,26 +410,44 @@ export function createPopulationWorkerClient(
     if (!request) return
     clearTimeout(request.timeout)
     request.abort?.()
-    pending.delete(result.requestId)
-    if (stale || revision !== request.revision || result.baseRevision !== request.revision) {
+    if (stale || result.baseRevision !== request.revision) {
+      pending.delete(result.requestId)
       emitTelemetry({ event: 'stale', reason: 'graph-mutation' })
+      applyLoaded(() => request.population.rollback())
       return request.resolve(null)
     }
     const applyStartedAt = performance.now()
+    let rebase: FigPopulationRebase
     try {
-      applyFigPopulationDelta(graph, result.delta)
+      // Edits not sent yet are among those the worker did not see. The load stays pending until
+      // they are read, so sending them keeps the batches it needs.
+      edits.flush()
+      const edited = edits.changedSince(request.revision)
+      pending.delete(result.requestId)
+      rebase = applyLoaded(() => {
+        request.population.add(result.delta.created.map(([, node]) => node))
+        return request.population.finish(result.delta, edited)
+      })
       if (result.checkpoint) updateReaderRecovery(graph, result.checkpoint)
     } catch {
+      pending.delete(result.requestId)
+      applyLoaded(() => request.population.rollback())
       fail()
       return request.resolve(null)
     }
-    if (isStale()) return request.resolve(null)
+    forgetSettledEdits(edits.revision)
+    // The worker built what it sent without the edits made meanwhile; it takes this thread's
+    // state where they met, and the instances it built from components edited since.
+    edits.send(rebase.diverged)
+    graph.runOutsideEdits(() => {
+      for (const id of rebase.staleInstances) graph.syncInstance(id)
+    })
     request.resolve(result.populated)
     emitTelemetry({
       event: 'populate',
       durationMs: performance.now() - request.startedAt,
       applyMs: performance.now() - applyStartedAt,
-      created: result.delta.created.length,
+      created: request.population.created,
       updated: result.delta.updated.length,
       deleted: result.delta.deleted.length
     })
@@ -408,14 +466,20 @@ export function createPopulationWorkerClient(
       signal?.throwIfAborted()
       if (stale) return Promise.resolve(null)
       const requestId = randomHex()
-      const baseRevision = revision
+      // Sent first, so the worker loads the page into a graph with every edit made so far.
+      const baseRevision = edits.revision
       return new Promise((resolve, reject) => {
         const abort = () => {
           const request = pending.get(requestId)
           if (!request) return
-          clearTimeout(request.timeout)
-          pending.delete(requestId)
-          fail(false)
+          if (port && !sharedWorker && !figArchive(graph)) {
+            reject(new DOMException('Aborted', 'AbortError'))
+            fail()
+            return
+          }
+          // The worker loads the page into its copy all the same. Its layers still apply here
+          // when they arrive, so both graphs stay alike and later pages keep loading there.
+          request.resolve = () => undefined
           reject(new DOMException('Aborted', 'AbortError'))
         }
         signal?.addEventListener('abort', abort, { once: true })
@@ -424,17 +488,17 @@ export function createPopulationWorkerClient(
           abort: () => signal?.removeEventListener('abort', abort),
           revision: baseRevision,
           startedAt: performance.now(),
-          timeout: watchForStall()
+          timeout: watchForStall(),
+          population: beginFigPopulation(graph)
         })
-        if (port)
-          port.postMessage({
-            type: 'populate',
-            requestId,
-            baseRevision,
-            pageId
-          })
-        else worker.postMessage({ type: 'populate', requestId, baseRevision, pageId }, [])
+        post({ type: 'populate', requestId, baseRevision, pageId })
       })
+    },
+    stop() {
+      if (disposed) return
+      disposed = true
+      emitTelemetry({ event: 'terminated' })
+      fail(false, true)
     },
     terminate() {
       if (disposed) return

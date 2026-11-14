@@ -1,7 +1,7 @@
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createDataGridModuleFrameOverrides } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 export function dataGridRowsFixture(target: 'react' | 'vue', document = false) {
   const graph = makeSceneGraph('Bound data grid')

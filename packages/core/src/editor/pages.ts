@@ -201,26 +201,29 @@ interface PageDrawing {
 }
 
 /**
- * The other pages that hold the component sets instances on `pageId` show a variant of,
- * nested instances included. A set on Figma's internal canvas is a copy of a library's, kept
- * with only what the file uses, so its page is left out.
+ * The component sets on other pages that instances on `pageId` show a variant of, nested
+ * instances included, and the sets those sets' variants use in turn. Reading a page brings in
+ * each such set whole, so its variants can be switched to; they get fonts and layout here
+ * rather than their pages, whose other layers the page does not use.
  */
-export function componentSetPages(graph: SceneGraph, pageId: string): string[] {
-  const pages = new Set<string>()
+export function componentSetsUsed(graph: SceneGraph, pageId: string): string[] {
+  const sets = new Set<string>()
+  const pending = [pageId]
   const visit = (id: string): void => {
     for (const node of graph.getChildren(id)) {
       if (node.type === 'INSTANCE') {
         const component = instanceMainComponent(graph, node)
         const set = component?.parentId ? graph.getNode(component.parentId) : undefined
-        const setPageId = set?.type === 'COMPONENT_SET' ? graph.pageOf(set.id) : null
-        const setPage = setPageId ? graph.getNode(setPageId) : undefined
-        if (setPage && setPage.id !== pageId && !setPage.internalOnly) pages.add(setPage.id)
+        if (set?.type === 'COMPONENT_SET' && graph.pageOf(set.id) !== pageId && !sets.has(set.id)) {
+          sets.add(set.id)
+          pending.push(set.id)
+        }
       }
       visit(node.id)
     }
   }
-  visit(pageId)
-  return [...pages]
+  for (let id = pending.pop(); id !== undefined; id = pending.pop()) visit(id)
+  return [...sets]
 }
 
 export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
@@ -422,6 +425,8 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     signal?: AbortSignal
   ): Promise<boolean | null> {
     throwIfAborted(signal)
+    // A page the reader has loaded, or one made here, has nothing to load.
+    if (!isReaderPagePending(ctx.graph, pageId)) return false
     const worker = populationWorker()
     const workerGeneration = populationWorkerGeneration
     const workerResult = worker ? await worker.populate(pageId, signal) : null
@@ -441,12 +446,13 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     return false
   }
 
-  async function resolvePageFonts(
-    pageId: string,
+  /** Loads the fonts the layers under `rootIds` use, with fallbacks for their scripts. */
+  async function resolveFonts(
+    rootIds: readonly string[],
     pageName: string,
     options: PreparePageOptions
   ): Promise<void> {
-    const childIds = ctx.graph.getChildren(pageId).map((node) => node.id)
+    const childIds = rootIds.flatMap((id) => ctx.graph.getChildren(id).map((node) => node.id))
     try {
       await prepareGraphFonts(ctx.graph, childIds, {
         loadFont: ctx.loadFont,
@@ -468,14 +474,14 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     isCurrent: () => boolean
   ): Promise<boolean> {
     const seen = new Set([pageId])
-    const pending = componentSetPages(switchGraph, pageId)
+    const pending = componentSetsUsed(switchGraph, pageId).flatMap((id) => switchGraph.pageOf(id) ?? [])
     for (let setPageId = pending.shift(); setPageId !== undefined; setPageId = pending.shift()) {
       if (seen.has(setPageId)) continue
       seen.add(setPageId)
       const ready = await preparePageNodes(setPageId)
       throwIfAborted(signal)
       if (!ready || !isCurrent()) return false
-      pending.push(...componentSetPages(switchGraph, setPageId))
+      pending.push(...componentSetsUsed(switchGraph, setPageId).flatMap((id) => switchGraph.pageOf(id) ?? []))
     }
 
     return true
@@ -532,7 +538,12 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
       // sets are prepared with this one, and the pages of sets their variants use in turn.
       if (!(await prepareComponentSetPages(switchGraph, pageId, signal, isCurrent))) return null
 
-      await resolvePageFonts(pageId, page.name, prepareOptions)
+      const sets = componentSetsUsed(switchGraph, pageId)
+      await resolveFonts([pageId, ...sets], page.name, prepareOptions)
+      if (!signal.aborted && isCurrent() && sets.length > 0)
+        switchGraph.applyDerivedLayoutDuring(() => {
+          for (const id of sets) computeAllLayouts(switchGraph, id)
+        })
       throwIfAborted(signal)
       if (!isCurrent()) return null
       await layoutPreparedPage(switchGraph, page, populated, prepareOptions)
@@ -582,7 +593,7 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
   async function prepareOffscreenPage(graph: SceneGraph, page: SceneNode): Promise<boolean> {
     const populated = await populatePage(page.id, null)
     if (populated === null || graph !== ctx.graph) return false
-    await resolvePageFonts(page.id, page.name, {})
+    await resolveFonts([page.id], page.name, {})
     if (graph !== ctx.graph) return false
     graph.applyDerivedLayoutDuring(() => computeAllLayouts(graph, page.id))
     return true
@@ -619,6 +630,18 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     )
     preparations.set(pageId, preparation)
     return preparation
+  }
+
+  /**
+   * Lays out the page on screen again when what sized its text has changed since, as for a page
+   * shown before any canvas could measure text, which preparing it leaves to the canvas.
+   */
+  function layOutStaleCurrentPage(): void {
+    const pageId = ctx.state.currentPageId
+    if (ctx.graph.getNode(pageId)?.type !== 'CANVAS' || pageLayouts.isCurrent(pageId)) return
+    ctx.graph.applyDerivedLayoutDuring(() => computeAllLayouts(ctx.graph, pageId))
+    pageLayouts.record(pageId)
+    ctx.requestRender()
   }
 
   async function switchPage(pageId: string, options: SwitchPageOptions = {}): Promise<void> {
@@ -711,6 +734,7 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     preparePage,
     commitPageSwitch,
     switchPage,
+    layOutStaleCurrentPage,
     switchToNextPage: () => switchToAdjacentPage(1),
     switchToPreviousPage: () => switchToAdjacentPage(-1),
     addPage,

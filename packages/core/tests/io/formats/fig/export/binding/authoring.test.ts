@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-import { capturedFigRecordsSchema, readFixture } from '#core-tests/helpers/fig/fixtures'
-import { inheritedNestedBindingRecords } from '#core-tests/helpers/fig/nested-binding'
 import * as v from 'valibot'
 
 import { createEditor } from '@open-pencil/core'
@@ -12,6 +9,10 @@ import { OpenPencilAPI } from '@open-pencil/core/openpencil-api'
 import { materializeDocument, parseFigBuffer } from '@open-pencil/fig'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { cloneInstanceOverrideState } from '@open-pencil/scene-graph/instances/overrides'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { readFixture } from '@open-pencil/test-support/fig/fixtures'
+import { inheritedNestedBindingRecords } from '@open-pencil/test-support/fig/nested-binding'
+import { capturedFigRecordsSchema } from '@open-pencil/test-support/fig/schema'
 
 /** Only the component-edit measurements this file asserts against are read from the oracle. */
 const authoringOracleSchema = v.looseObject({

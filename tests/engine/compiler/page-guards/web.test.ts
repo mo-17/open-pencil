@@ -9,7 +9,7 @@ import { compile, withDefaults } from '#compiler/index'
 
 import { applicationGuardsFixture } from '#tests/helpers/compiler/application-guards/fixture'
 import { typeCheckCompilerFiles } from '#tests/helpers/compiler/typecheck'
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { browserPreviewInput } from '../browser-preview/helpers'
 

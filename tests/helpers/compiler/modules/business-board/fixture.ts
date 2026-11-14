@@ -4,7 +4,7 @@ import {
   createMarketplaceBusinessBoardModuleFrameOverrides
 } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 export function businessBoardFixture(target: 'react' | 'vue', marketplace = false) {
   const graph = makeSceneGraph('Business workspace')

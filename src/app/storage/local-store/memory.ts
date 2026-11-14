@@ -44,7 +44,9 @@ export function createMemoryLocalCanvasStore(): LocalCanvasStore {
     async writeCanvas(input: LocalCanvasWriteInput) {
       const key = localCanvasKey(localCanvasBinding(input))
       const existing = metas.get(key) ?? null
-      figs.set(key, new Uint8Array(input.figBytes))
+      figs.set(key, new Uint8Array(input.figBytes instanceof Blob
+        ? await input.figBytes.arrayBuffer()
+        : input.figBytes))
 
       let hasThumb = existing?.hasThumb ?? false
       if (input.thumbBytes != null) {

@@ -1,8 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-import { FIXTURES } from '#core-tests/helpers/paths'
 import * as v from 'valibot'
 
 import { buildFigmaClipboardHTML, importClipboardNodes } from '@open-pencil/core/clipboard'
@@ -17,6 +15,8 @@ import {
   layoutConnector
 } from '@open-pencil/scene-graph/connectors'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { FIXTURES } from '@open-pencil/test-support/paths'
 
 /** Two FigJam stickies joined by four connectors, as FigJam copies them. */
 const FIXTURE = join(FIXTURES, 'clipboard/figjam-connectors.html')

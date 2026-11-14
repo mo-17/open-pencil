@@ -25,6 +25,11 @@ type BrowserRPCBridgeOptions = {
   ) => Promise<Record<string, unknown>>
   /** How long an RPC waits for the editor to register. Defaults to 10 seconds. */
   appWaitTimeoutMs?: number
+  /**
+   * How long an RPC waits for the app's answer. On timeout the app is told to cancel the call, so
+   * a call still waiting for its turn never runs. Defaults to 20 s.
+   */
+  rpcTimeoutMs?: number
 }
 
 type ConnectionListener = (connected: boolean) => void
@@ -95,10 +100,13 @@ export function createBrowserRPCBridge({
   authToken,
   onConnectionChange,
   onPluginToolsChanged,
-  resolveTimeoutMs = resolveBrowserRPCTimeoutMs,
+  resolveTimeoutMs: customTimeout,
   requestPreflight,
-  appWaitTimeoutMs = APP_WAIT_TIMEOUT
+  appWaitTimeoutMs = APP_WAIT_TIMEOUT,
+  rpcTimeoutMs
 }: BrowserRPCBridgeOptions) {
+  const resolveTimeoutMs = customTimeout ??
+    (rpcTimeoutMs === undefined ? resolveBrowserRPCTimeoutMs : () => rpcTimeoutMs)
   const pending = new Map<string, PendingRequest>()
   const clients = new Set<WebSocket>()
   const connectionWaiters = new Set<PendingRequest>()
@@ -378,7 +386,7 @@ export function createBrowserRPCBridge({
     browserAuthorityEpoch += 1
     if (previousBrowserWs && previousBrowserWs !== ws) {
       // Reject in-flight requests to the old browser. Without this, pending
-      // requests sit in the pending map until RPC_TIMEOUT (20s), because
+      // requests sit in the pending map until the RPC timeout (20s), because
       // handleClose for the old socket returns early (browserWs is already
       // set to the new socket, so browserWs !== previousBrowserWs).
       rejectAllPending('Browser reconnected')

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { createEditor } from '@open-pencil/core'
 import { buildFigmaClipboardHTML, buildOpenPencilClipboardHTML } from '@open-pencil/core/clipboard'

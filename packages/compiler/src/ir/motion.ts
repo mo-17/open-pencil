@@ -321,7 +321,7 @@ export interface IRMotionStroke {
 }
 
 export interface IRMotionEffect {
-  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'LAYER_BLUR' | 'BACKGROUND_BLUR' | 'FOREGROUND_BLUR'
+  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'LAYER_BLUR' | 'BACKGROUND_BLUR' | 'FOREGROUND_BLUR' | 'GLASS'
   color: IRMotionColor
   x: number
   y: number

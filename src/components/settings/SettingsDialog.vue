@@ -4,6 +4,7 @@ import { AlertDialogCancel, DialogClose } from 'reka-ui'
 import { computed, type Component } from 'vue'
 import IconActivity from '~icons/lucide/activity'
 import IconBell from '~icons/lucide/bell'
+import IconBlocks from '~icons/lucide/blocks'
 import IconBookOpen from '~icons/lucide/book-open'
 import IconChartNoAxesCombined from '~icons/lucide/chart-no-axes-combined'
 import IconCloud from '~icons/lucide/cloud'
@@ -101,7 +102,7 @@ const groups = computed<{ label: string; sections: SectionItem[] }[]>(() => [
       { value: 'ai', label: settings.value.models, icon: IconSparkles },
       { value: 'tools', label: settings.value.toolAccess, icon: IconSlidersHorizontal },
       { value: 'skills', label: settings.value.skills, icon: IconBookOpen },
-      { value: 'services', label: settings.value.imageServices, icon: IconImage },
+      { value: 'services', label: settings.value.integrations, icon: IconBlocks },
       { value: 'mcp', label: settings.value.mcp, icon: IconPlug },
       { value: 'usage', label: settings.value.usage, icon: IconChartNoAxesCombined }
     ]
@@ -153,11 +154,7 @@ function onOpenChange(open: boolean): void {
     data-test-id="app-settings-dialog"
     @update:open="onOpenChange"
   >
-    <AppDialogHeader
-      :heading="settings.title"
-      :description="settings.description"
-      :close-label="common.close"
-    >
+    <AppDialogHeader :heading="settings.title" :description="settings.description">
       <!-- An open editor turns the title into the path back to where it was opened from. On a
            phone the section picker below already names the section, so the path starts at the
            list. -->

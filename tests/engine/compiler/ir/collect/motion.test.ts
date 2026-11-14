@@ -9,7 +9,7 @@ import {
   type MotionSpec
 } from '@open-pencil/scene-graph/motion'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function motion(...tracks: MotionSpec['tracks']): MotionSpec {
   return { version: 1, tracks }

@@ -1,6 +1,8 @@
-import type { CanvasKit, Surface } from 'canvaskit-wasm'
-import { onMounted, onScopeDispose, type Ref } from 'vue'
+import { useDocumentVisibility } from '@vueuse/core'
+import { onMounted, onScopeDispose, watch } from 'vue'
+import type { Ref } from 'vue'
 
+import type { CanvasKit, Surface } from '@open-pencil/canvaskit'
 import type { Editor } from '@open-pencil/core'
 import {
   type CanvasPerformanceMode,
@@ -27,6 +29,17 @@ import { useCanvasResizeObserver } from '#vue/canvas/surface/resize-observer'
 import { createShaderRasterizer } from '#vue/canvas/surface/shader/rasterizer'
 import type { UseCanvasOptions } from '#vue/canvas/surface/types'
 import { editorMessages } from '#vue/i18n/messages/editor'
+
+/**
+ * The device's memory in bytes where the browser reports it. Browsers round it and stop at 8 GB,
+ * which means at least that much, so a device at the cap is treated as unknown.
+ */
+function reportedDeviceMemory(): number | undefined {
+  // Chromium's Device Memory API; WebKit and Firefox leave it out.
+  const gigabytes: unknown = Reflect.get(navigator, 'deviceMemory')
+  if (typeof gigabytes !== 'number' || gigabytes >= 8) return undefined
+  return gigabytes * 1024 ** 3
+}
 
 type SurfaceManagerState = {
   renderer: SkiaRenderer | null
@@ -240,6 +253,17 @@ export function createCanvasSurfaceManager({
     })
   }
 
+  /**
+   * Tells the renderer's tiles what memory they share: a share of the device's where the browser
+   * reports it, and only what the canvas showed last while the page is hidden.
+   */
+  function applyTileMemory() {
+    state.renderer?.tiledScene.setMemory({
+      deviceBytes: reportedDeviceMemory(),
+      hidden: document.visibilityState === 'hidden'
+    })
+  }
+
   /** Releases the Skia context and the WebGL context CanvasKit registered for this canvas. */
   function releaseGLContext() {
     state.glContext?.delete()
@@ -275,6 +299,7 @@ export function createCanvasSurfaceManager({
     if (transferredFrame) renderer.recoverLastGoodFrame(options?.layer ?? 'full')
 
     state.renderer = renderer
+    applyTileMemory()
     retirePreviousRenderer(previousRenderer)
     canvas.dataset.ready = '1'
     delete canvas.dataset.surfaceError
@@ -310,6 +335,10 @@ export function createCanvasSurfaceManager({
     }, delay)
   }
 
+  /** Visible tiles the renderer had drawn by the last frame; a new renderer counts from zero. */
+  let lastTilesRendered = 0
+  let progressRenderer: SkiaRenderer | null = null
+
   /**
    * Reports the frame as shown once the whole visible scene is on it. A scene frame with tiles
    * still to draw is not: a loader waiting on it would give way to a canvas that then fills in.
@@ -319,10 +348,6 @@ export function createCanvasSurfaceManager({
   function reportPresented(renderer: SkiaRenderer) {
     const layer = options?.layer ?? 'full'
     if (layer === 'overlays') return
-    if (layer === 'scene' && !renderer.tiledSceneCovered) {
-      if (canvasRef.value) canvasRef.value.dataset.renderPending = '1'
-      return
-    }
     const renderedState = options?.getRenderState?.() ?? editor.state
     const canvas = canvasRef.value
     if (canvas) {
@@ -335,10 +360,24 @@ export function createCanvasSurfaceManager({
       sceneVersion: renderedState.sceneVersion
     })
     if (renderedState !== editor.state) return
-    editor.reportPresented({
+    const versions = {
       renderVersion: renderedState.renderVersion,
       sceneVersion: renderedState.sceneVersion
-    })
+    }
+    // A scene still filling in reports the tiles it drew, so a wait for it can tell a large page
+    // drawing slowly, as on a slow machine, from a canvas that stopped drawing.
+    if (renderer !== progressRenderer) {
+      progressRenderer = renderer
+      lastTilesRendered = 0
+    }
+    const tilesRendered = renderer.tiledScene.visibleTilesRendered
+    const drewTiles = tilesRendered > lastTilesRendered
+    lastTilesRendered = tilesRendered
+    if (layer === 'scene' && !renderer.tiledSceneCovered) {
+      if (drewTiles) editor.reportProgress(versions)
+      return
+    }
+    editor.reportPresented(versions)
   }
 
   /** UI floating over the canvas this frame, which edge-pinned overlays avoid. */
@@ -502,6 +541,7 @@ export function createCanvasSurfaceManager({
     destroy,
     setPerformanceMode,
     markDirty: renderLoop.markDirty,
+    applyTileMemory,
     getRenderer: () => state.renderer,
     getPresentation: () => state.presentation
   }
@@ -546,6 +586,9 @@ export function useCanvasSurfaceLifecycle({
     canvas?.addEventListener('webglcontextlost', surface.handleContextLost)
     canvas?.addEventListener('webglcontextrestored', surface.handleContextRestored)
   })
+
+  // A hidden page draws nothing, so its tiles shrink to what it showed last until it is back.
+  watch(useDocumentVisibility(), () => surface.applyTileMemory())
 
   onScopeDispose(() => {
     lifecycle.destroyed = true

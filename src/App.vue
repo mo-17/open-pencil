@@ -2,7 +2,7 @@
 import { useHead } from '@unhead/vue'
 import { useEventListener } from '@vueuse/core'
 import { MotionConfig } from 'motion-v'
-import { TooltipProvider } from 'reka-ui'
+import { ConfigProvider, TooltipProvider } from 'reka-ui'
 import { computed, defineAsyncComponent, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -21,6 +21,7 @@ import {
 } from '@/app/integrations/storage'
 import { ALIYUN_DRIVE_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/aliyun-drive/config'
 import { BAIDU_NETDISK_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/baidu-netdisk/config'
+import { useInterfaceDirection } from '@/app/i18n/direction'
 import { offerCrashReports } from '@/app/reports/crash'
 import { interfaceScalePreference } from '@/app/shell/interface-scale'
 import { useApplicationRuntimeGuideMenu } from '@/app/shell/menu/help-actions'
@@ -29,6 +30,8 @@ import { useAppTheme } from '@/app/shell/theme'
 import { toast } from '@/app/shell/ui'
 import { useRestartApprovals } from '@/app/shell/updater/approvals'
 import { scheduleStartupUpdateCheck } from '@/app/shell/updater/check'
+import { useWebUpdates } from '@/app/shell/updater/web'
+import { openSaveTo } from '@/app/storage/save-to/session'
 import { kickSyncEngine, resumeStorageSync } from '@/app/storage/sync'
 import { prepareForReload } from '@/app/tabs'
 import { CloudHosts } from '@/components/cloud/integration'
@@ -50,11 +53,13 @@ const ApplicationRuntimeGuideDialog = defineAsyncComponent(
   () => import('@/components/help/ApplicationRuntimeGuideDialog.vue')
 )
 const router = useRouter()
+const dir = useInterfaceDirection()
 
 useHead({
   titleTemplate: (title) => (title ? `${title} — OpenPencil` : 'OpenPencil'),
   htmlAttrs: {
     lang: locale,
+    dir,
     'data-interface-scale': interfaceScalePreference,
     'data-motion': computed(() => (animationsEnabled.value ? 'full' : 'off'))
   }
@@ -84,6 +89,7 @@ watch(
 
 useDocumentCloseProtection()
 useRestartApprovals()
+useWebUpdates()
 startRecoverySession()
 useEventListener(window, 'pagehide', () => {
   void prepareForReload()
@@ -97,33 +103,38 @@ useEventListener(window, 'pageshow', (event) => {
 onMounted(() => {
   toast.setupGlobalErrorHandler()
   void offerCrashReports()
-  scheduleStartupUpdateCheck(updates)
+  void scheduleStartupUpdateCheck(updates)
   void kickSyncEngine()
   onUnmounted(
-    startCloud({ leaveLinkAddress: () => router.isReady().then(() => router.replace('/')) })
+    startCloud({
+      leaveLinkAddress: () => router.isReady().then(() => router.replace('/')),
+      saveTo: (store, serverId) => openSaveTo(store, { profileId: serverId })
+    })
   )
 })
 </script>
 
 <template>
   <MotionConfig :reduced-motion="animationsEnabled ? 'never' : 'always'">
-    <TooltipProvider :delay-duration="400">
-      <AppShell>
-        <RouterView />
-      </AppShell>
-      <SettingsDialog />
-      <ApplicationRuntimeGuideDialog v-if="applicationRuntimeGuideOpen" />
-      <AISetupDialog />
-      <SaveToHost />
-      <CloudHosts />
-      <UnsavedChangesDialog />
-      <PublishLibraryDialog />
-      <LibraryUpdateReviewDialog />
-      <UsageStatsPrompt />
-      <DonationPrompt />
-      <ReportDialogHost />
-      <AppToaster />
-      <VoiceCallAudio />
-    </TooltipProvider>
+    <ConfigProvider :dir="dir">
+      <TooltipProvider :delay-duration="400">
+        <AppShell>
+          <RouterView />
+        </AppShell>
+        <SettingsDialog />
+        <ApplicationRuntimeGuideDialog v-if="applicationRuntimeGuideOpen" />
+        <AISetupDialog />
+        <SaveToHost />
+        <CloudHosts />
+        <UnsavedChangesDialog />
+        <PublishLibraryDialog />
+        <LibraryUpdateReviewDialog />
+        <UsageStatsPrompt />
+        <DonationPrompt />
+        <ReportDialogHost />
+        <AppToaster />
+        <VoiceCallAudio />
+      </TooltipProvider>
+    </ConfigProvider>
   </MotionConfig>
 </template>

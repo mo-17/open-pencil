@@ -16,7 +16,7 @@ import {
   createVRTourSampleScenes
 } from '@open-pencil/core/plugins'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { tourFixture } from './helpers'
 

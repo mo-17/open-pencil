@@ -1,7 +1,7 @@
 import { useElementSize } from '@vueuse/core'
-import type { CanvasKit } from 'canvaskit-wasm'
 import { type Ref, watch } from 'vue'
 
+import type { CanvasKit } from '@open-pencil/canvaskit'
 import type { Editor } from '@open-pencil/core'
 import {
   type CanvasPerformanceMode,

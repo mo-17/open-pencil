@@ -1,8 +1,8 @@
 import { createEventHook } from '@vueuse/core'
 
-import { type Editor, type EditorState } from '@open-pencil/core'
+import type { Editor, EditorState } from '@open-pencil/core'
 import { IS_TAURI } from '@open-pencil/core/constants'
-import { exportFigFile, exportFigFileWithOptions } from '@open-pencil/core/io/formats/fig'
+import { exportFigFile, exportFigFileStream } from '@open-pencil/core/io/formats/fig'
 
 import { createAutosave } from '@/app/document/autosave'
 import { createDocumentChanges } from '@/app/document/io/changes'
@@ -18,6 +18,7 @@ import { createDocumentSourceState } from '@/app/document/io/source/state'
 import type { DocumentSourceAccess } from '@/app/document/io/types'
 import type { DocumentWriteOptions } from '@/app/document/io/write'
 import { createDocumentRecovery } from '@/app/document/recovery'
+import { createRecoveryCover } from '@/app/document/recovery/cover'
 import { recoveryEnabled } from '@/app/document/recovery/preferences'
 import { storageLocationOf } from '@/app/integrations/storage/location'
 import { readActiveStorageProfileID } from '@/app/integrations/storage/preferences'
@@ -33,6 +34,7 @@ import { createCanvasId } from '@/app/storage/id'
 type DocumentSourceState = EditorState & {
   documentName: string
   autosaveEnabled: boolean
+  roomKeepsEdits: boolean
 }
 
 export { createDocumentSourceState }
@@ -69,25 +71,33 @@ export function createDocumentSourceActions({
 }: DocumentSourceOptions) {
   const changes = createDocumentChanges(editor)
 
+  /** Runs a save, marking the revision it started from saved if it succeeds, releasing it if not. */
   async function saveAndTrack(save: () => Promise<boolean>) {
     const revision = changes.capture()
-    const saved = await save()
-    if (saved) changes.markSaved(revision)
+    let saved = false
+    try {
+      saved = await save()
+    } finally {
+      if (saved) changes.markSaved(revision)
+      else changes.release(revision)
+    }
     return saved
   }
 
-  async function buildFigFile() {
+  async function buildFigStream(documentName = state.documentName) {
     const graph = editor.graph
     await editor.settleShaderFrames({ nodeIds: graph.getPages().map((page) => page.id) })
     if (graph !== editor.graph) throw new Error('Document changed while preparing Shader frames')
     const sceneVersion = changes.capture()
-    const data = await exportFigFileWithOptions(editor.graph, {
-      renderer: getRenderer() ?? undefined,
-      thumbnailPageId: state.currentPageId,
-      profile: 'figma-compatible',
-      documentName: state.documentName
-    })
-    return { data, sceneVersion }
+    return {
+      stream: await exportFigFileStream(graph, {
+        renderer: getRenderer() ?? undefined,
+        pageId: state.currentPageId,
+        profile: 'roundtrip',
+        documentName
+      }),
+      sceneVersion
+    }
   }
 
   /**
@@ -105,6 +115,14 @@ export function createDocumentSourceActions({
     })
   }
 
+  async function buildFigFileSnapshot() {
+    const built = await buildFigStream()
+    return {
+      data: new Uint8Array(await new Response(built.stream).arrayBuffer()),
+      sceneVersion: built.sceneVersion
+    }
+  }
+
   function buildRecoveryFigFile() {
     return exportFigFile(editor.graph, {
       pageId: state.currentPageId,
@@ -117,16 +135,16 @@ export function createDocumentSourceActions({
     version: changes.capture,
     isEnabled: () => recoveryEnabled.value,
     buildFigFile: buildRecoveryFigFile,
-    buildCover: () => {
+    buildCover: createRecoveryCover(editor, () => {
       const renderer = getRenderer()
       return renderer ? drawHomeCardCover(editor.graph, renderer) : null
-    },
-    hasWritableSource
+    }),
+    autosaves: () => hasWritableSource() && state.autosaveEnabled
   })
 
   const { saveFigFile, saveFigFileAs, getSaveStatus, disposeSaveActions } = createSaveActions({
     state,
-    buildFigFile,
+    buildFigStream,
     getFilePath,
     setFilePath,
     getFileHandle,
@@ -274,9 +292,8 @@ export function createDocumentSourceActions({
    * reach, and count it saved as a download is. Where the document saves next does not change.
    */
   async function saveFigFileCopy(write: (data: Uint8Array) => Promise<void>): Promise<boolean> {
-    const version = changes.capture()
-    const built = await buildFigFile()
-    await write(built.data)
+    const { data, sceneVersion: version } = await buildFigFileSnapshot()
+    await write(data)
     await recovery.markProtectedVersion(version)
     return true
   }
@@ -318,7 +335,7 @@ export function createDocumentSourceActions({
   }
 
   return {
-    buildFigFileSnapshot: buildFigFile,
+    buildFigFileSnapshot,
     renameDocument,
     onDocumentRenamed: renamed.on,
     setDocumentSource,

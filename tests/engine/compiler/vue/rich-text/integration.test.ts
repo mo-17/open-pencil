@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createRichTextModuleFrameOverrides } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 test('Vue compiler emits the reviewed RichText SFC without an unsupported-module warning', () => {
   const graph = makeSceneGraph()

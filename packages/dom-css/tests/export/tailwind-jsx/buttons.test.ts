@@ -7,7 +7,9 @@ import {
 } from '#dom-css/export'
 import { fromUint8Array, toUint8Array } from 'js-base64'
 
-import { makeGraph, pageId, tw } from './helpers'
+import { firstPageId as pageId, makeSceneGraph as makeGraph } from '@open-pencil/test-support/scene'
+
+import { tw } from './helpers'
 
 const BUTTON_PNG = toUint8Array(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='

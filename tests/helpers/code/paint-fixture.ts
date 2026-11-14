@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { exportFigFile } from '@open-pencil/core/io'
 import { SceneGraph, type Stroke } from '@open-pencil/scene-graph'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 /** A real FIG document for Code UI edits, with foreign tokens and three stroke paints. */
 export async function codePaintFixture(withChild = false): Promise<Uint8Array> {

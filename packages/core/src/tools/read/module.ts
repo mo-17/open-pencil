@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import { BUILTIN_PLUGIN_REGISTRY, type ModuleDefinition } from '#core/plugins'
 import { defineTool } from '#core/tools/schema'
 
@@ -36,7 +37,7 @@ export const readModule = defineTool({
     id: { type: 'string', description: 'FRAME node id', required: true }
   },
   execute: (figma, { id }, ctx) => {
-    const node = figma.graph.getNode(id)
+    const node = graphOf(figma).getNode(id)
     if (!node) return { ok: false, error: `Node "${id}" not found` }
     if (node.type !== 'FRAME') return { ok: false, error: `Node "${id}" is not a FRAME` }
     const value = node.interactiveProps?.module

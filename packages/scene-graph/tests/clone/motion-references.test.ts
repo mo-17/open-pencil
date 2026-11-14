@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { createMotionPreset } from '@open-pencil/scene-graph/motion'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 describe('SceneGraph Motion action reference cloning', () => {
   test('cloneTree remaps nested event and workflow targets within the cloned subtree', () => {

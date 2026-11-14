@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import {
   FORM_VALUE_BINDING_MAX_REPAIRS,
   planValidatedFormValueBindings,
@@ -60,7 +61,7 @@ export const ensureFormValueBindings = defineTool({
       }
     }
 
-    const planned = planValidatedFormValueBindings(figma.graph, scopeId(figma, scope_id), {
+    const planned = planValidatedFormValueBindings(graphOf(figma), scopeId(figma, scope_id), {
       moduleFields: moduleValueFields
     })
     if (!planned.ok) return planned

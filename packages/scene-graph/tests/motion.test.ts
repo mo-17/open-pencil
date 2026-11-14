@@ -20,8 +20,7 @@ import {
   type MotionSpec,
   type MotionTrack
 } from '@open-pencil/scene-graph/motion'
-
-import { expectDefined } from './helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 function validTrack(id = 'track-1'): MotionTrack {
   return {

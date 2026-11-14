@@ -7,7 +7,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { buildDerivedTextDataV4 } from '#core/text/derived-text/clipboard'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 describe('clipboard derived text export', () => {
   test('builds richer v4 derivedTextData from shaped text + glyph outlines', async () => {

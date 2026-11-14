@@ -1,4 +1,4 @@
-import type { Image as CKImage } from 'canvaskit-wasm'
+import type { Image as CKImage } from '@open-pencil/canvaskit'
 
 const RGBA_BYTES_PER_PIXEL = 4
 const FULL_MIP_CHAIN_FACTOR = 4 / 3

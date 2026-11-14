@@ -1,10 +1,14 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { createEditor } from '#core/editor/create'
 import { pickEditorViewState } from '#core/editor/state/view'
 import { createTabsModuleFrameOverrides } from '#core/plugins/tabs'
+
+import { createRendererProbe, disposeRendererProbes } from '#core-tests/helpers/renderer'
+
+afterEach(disposeRendererProbes)
 
 function fixture() {
   const editor = createEditor()
@@ -97,8 +101,8 @@ describe('temporary Tabs canvas preview', () => {
 
   test('replacing the graph with reused IDs cannot receive a preview text draft', () => {
     const { editor, host, panels } = fixture()
-    const renderer = {} as Parameters<typeof editor.setCanvasKit>[1]
-    editor.setCanvasKit({} as Parameters<typeof editor.setCanvasKit>[0], renderer)
+    const { renderer } = createRendererProbe()
+    editor.setCanvasKit(renderer.ck, renderer)
     editor.removeCanvasRenderer(renderer)
     const label = editor.graph.createNode('TEXT', panels[1].panel.id, { text: 'Original' })
     editor.previewTabsTab(host.id, 'two')
@@ -120,8 +124,8 @@ describe('temporary Tabs canvas preview', () => {
 
   test('restoring a different page pane preserves its own text draft when clearing preview', () => {
     const { editor, host, panels } = fixture()
-    const renderer = {} as Parameters<typeof editor.setCanvasKit>[1]
-    editor.setCanvasKit({} as Parameters<typeof editor.setCanvasKit>[0], renderer)
+    const { renderer } = createRendererProbe()
+    editor.setCanvasKit(renderer.ck, renderer)
     editor.removeCanvasRenderer(renderer)
     const label = editor.graph.createNode('TEXT', panels[1].panel.id, { text: 'First pane' })
     editor.previewTabsTab(host.id, 'two')
@@ -145,8 +149,8 @@ describe('temporary Tabs canvas preview', () => {
 
   test('remapping the previewed tab finishes text before the old panel becomes hidden', () => {
     const { editor, host, panels } = fixture()
-    const renderer = {} as Parameters<typeof editor.setCanvasKit>[1]
-    editor.setCanvasKit({} as Parameters<typeof editor.setCanvasKit>[0], renderer)
+    const { renderer } = createRendererProbe()
+    editor.setCanvasKit(renderer.ck, renderer)
     editor.removeCanvasRenderer(renderer)
     const label = editor.graph.createNode('TEXT', panels[1].panel.id, { text: 'Original' })
     editor.previewTabsTab(host.id, 'two')
@@ -174,8 +178,8 @@ describe('temporary Tabs canvas preview', () => {
 
   test('manual clearing commits an actual text edit before hiding its panel', () => {
     const { editor, host, panels } = fixture()
-    const renderer = {} as Parameters<typeof editor.setCanvasKit>[1]
-    editor.setCanvasKit({} as Parameters<typeof editor.setCanvasKit>[0], renderer)
+    const { renderer } = createRendererProbe()
+    editor.setCanvasKit(renderer.ck, renderer)
     editor.removeCanvasRenderer(renderer)
     const label = editor.graph.createNode('TEXT', panels[1].panel.id, { text: 'Original' })
     editor.previewTabsTab(host.id, 'two')

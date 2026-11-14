@@ -7,7 +7,7 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { buildPreviewProject } from '@open-pencil/compiler/build'
 import type { MotionDriverSpecV1, MotionSpec } from '@open-pencil/scene-graph/motion'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function directMotion(trackId = 'progress'): MotionSpec {
   return {

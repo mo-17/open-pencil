@@ -5,7 +5,7 @@ import { uniq } from 'es-toolkit'
 /* oxlint-disable eslint/max-lines -- One serial browser lifecycle covers Worker, iframe, font, and stale-result boundaries. */
 
 import { CanvasHelper } from '#tests/helpers/canvas'
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 const PREVIEW_FRAME = 'iframe[aria-label="lowcode preview"]'
 const CDN_FONT_FAMILY = 'OpenPencil CDN Fixture'

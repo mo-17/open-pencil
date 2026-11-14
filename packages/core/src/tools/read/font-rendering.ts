@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import type { FigmaAPI } from '#core/figma-api'
@@ -121,11 +122,11 @@ export const auditFontRendering = defineTool({
       return { error: `Unknown font rendering audit scope "${requestedScope}"` }
     }
     const scope = requestedScope as FontRenderingAuditScope
-    const roots = resolveScopeRoots(figma.graph, figma.currentPageId, scope, args.ids, args.page_id)
+    const roots = resolveScopeRoots(graphOf(figma), figma.currentPageId, scope, args.ids, args.page_id)
     if ('error' in roots) return roots
 
     const maxNodes = boundedInteger(args.max_nodes, 200, 1, 500)
-    const collected = collectFontNodes(figma.graph, roots.rootIds)
+    const collected = collectFontNodes(graphOf(figma), roots.rootIds)
     let nodes = inspectNodes(figma, collected.nodes)
     const timeoutMs = boundedInteger(args.timeout_ms, 1500, 50, 10000)
     const maxRetries = boundedInteger(args.max_retries, 1, 1, 2)
@@ -147,7 +148,7 @@ export const auditFontRendering = defineTool({
       retry = retried.retry
     }
 
-    const auditNodes = nodes.map((node) => toAuditNode(figma.graph, node))
+    const auditNodes = nodes.map((node) => toAuditNode(graphOf(figma), node))
     const complete = collected.complete && nodes.length === collected.nodes.length
     retry = applyRetryCompleteness(retry, complete, collected)
     const returnedNodes = auditNodes.slice(0, maxNodes)
@@ -156,7 +157,7 @@ export const auditFontRendering = defineTool({
         kind: scope,
         complete,
         roots: roots.rootIds.map((id) => {
-          const node = figma.graph.getNode(id)
+          const node = graphOf(figma).getNode(id)
           return { id, name: node?.name ?? '', type: node?.type ?? 'UNKNOWN' }
         })
       },

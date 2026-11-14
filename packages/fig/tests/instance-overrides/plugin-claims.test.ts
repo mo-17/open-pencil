@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { guid } from '#fig-tests/helpers/guid'
+import { guid } from '@open-pencil/test-support/fig/guid'
 import { interpretInstance } from '#fig/instance-overrides/interpret'
 
 import { nodeChangeToProps } from '@open-pencil/fig/node-change'

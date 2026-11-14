@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { readFixtureArrayBuffer } from '#fig-tests/helpers/fig-fixtures'
+import { readFixtureArrayBuffer } from '@open-pencil/test-support/paths'
 
 import { createFigDocumentSession, parseFigBuffer } from '@open-pencil/fig'
 import { guidToString } from '@open-pencil/kiwi/fig/guid'

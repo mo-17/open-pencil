@@ -16,8 +16,8 @@ import type { CompilerModuleLowerer } from '#compiler/modules/types'
 
 import { MAP_MODULE_TYPE, MAP_PLUGIN_ID } from '@open-pencil/core/plugins'
 
-import { repoPath } from '#tests/helpers/paths'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { repoPath } from '@open-pencil/test-support/paths'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const MAP_IR_MODULE: IRModule = {
   pluginId: MAP_PLUGIN_ID,

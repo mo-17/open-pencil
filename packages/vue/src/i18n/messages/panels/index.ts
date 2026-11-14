@@ -1,11 +1,34 @@
 import { count, params } from '@nanostores/i18n'
 
 import { i18n } from '#vue/i18n/create'
+import { pickerPanelMessageDefaults } from './pickers'
+import { libraryPanelMessageDefaults } from './libraries'
+import { behaviourPanelMessageDefaults } from './behaviours'
 
 import { effectPickPanelMessageDefaults } from './effect-pick'
 import { lowcodeDocumentPanelMessageDefaults } from './lowcode-document'
 
 export const panelMessageDefaults = {
+  glassFrost: 'Frost',
+  glassDispersion: 'Dispersion',
+  glassDepth: 'Depth',
+  glassRefraction: 'Refraction',
+  glassLightIntensity: 'Light intensity',
+  glassLightAngle: 'Light angle',
+  glass: 'Glass',
+  showShadowBehind: 'Show behind transparent areas',
+  blurEnd: 'End',
+  blurStart: 'Start',
+  progressiveBlur: 'Progressive',
+  uniformBlur: 'Uniform',
+  blurType: 'Blur type',
+  blur: 'Blur',
+  scaleAnchor: 'Scale anchor',
+  scaleMultiplier: 'Scale multiplier',
+  scale: 'Scale',
+  ...pickerPanelMessageDefaults,
+  ...libraryPanelMessageDefaults,
+  ...behaviourPanelMessageDefaults,
   ...effectPickPanelMessageDefaults,
   inspectorFilterProperties: 'Filter properties',
   inspectorClearFilter: 'Clear property filter',

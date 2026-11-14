@@ -17,7 +17,7 @@ import {
   MEDIA_REMOTE_URL,
   mediaConfigs
 } from '#tests/helpers/compiler/modules/vue-media/fixture'
-import { asDouble } from '#tests/helpers/doubles'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 interface Kernel {
   validateAnimationData(data: unknown): typeof MEDIA_ANIMATION

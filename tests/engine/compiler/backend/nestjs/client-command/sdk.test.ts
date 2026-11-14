@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { emitNestJSClient } from '#compiler/backend/nestjs/client'
 
-import { asDouble } from '#tests/helpers/doubles'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 import { commandApplication } from '../browser-client/command/helpers'
 

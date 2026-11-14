@@ -13,7 +13,7 @@ import {
   serializeLowcodeFields
 } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { generatedEffect } from '#tests/helpers/generated-effect'
 
 function makeNode(fields: Partial<SceneNode> = {}): SceneNode {

@@ -7,7 +7,7 @@ import type { IRElement, IRTree } from '#compiler/ir/types'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function vueOptions(router: 'vue-router-v4' | 'none' = 'none') {
   return withDefaults({

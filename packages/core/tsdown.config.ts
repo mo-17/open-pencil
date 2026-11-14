@@ -25,12 +25,6 @@ export const CORE_PUBLISHED_WORKER_URLS = Object.freeze([
     workerEntry: 'src/io/formats/pen/worker/index.ts'
   },
   {
-    ownerEntry: 'src/io/formats/fig/export/index.ts',
-    sourceSpecifier: './worker.ts',
-    publishedSpecifier: './worker.js',
-    workerEntry: 'src/io/formats/fig/export/worker.ts'
-  },
-  {
     ownerEntry: 'src/layout/arrange/elk.ts',
     sourceSpecifier: './worker.ts',
     publishedSpecifier: './worker.js',

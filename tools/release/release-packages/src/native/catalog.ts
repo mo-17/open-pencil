@@ -1,5 +1,15 @@
-import { releaseVersion } from './context.ts'
+import { releaseTagSchema } from '#release/version'
+import * as v from 'valibot'
 
+/**
+ * The Linux build's environment: Ubuntu 22.04 with the libraries the bundles link and the Rust
+ * toolchain, pinned to the digest `image-native-release.yml` built and bundled the app in, so a
+ * release downloads none of them (`tools/ci/images/native-release`).
+ */
+export const LINUX_RELEASE_IMAGE =
+  'ghcr.io/open-pencil/native-release-ci@sha256:f5a3796ee3242d7b3a0ad39002011dedd95366175e8bbc4bc69b84c966ada2e6'
+
+/** Each desktop build; `container` is the image it runs in, or empty to run on the runner itself. */
 export const desktopBuilds = [
   {
     target: 'aarch64-apple-darwin',
@@ -10,7 +20,8 @@ export const desktopBuilds = [
     nativeSidecar: false,
     appleSigning: true,
     bunDownloadUrl: '',
-    saveBunCache: true
+    saveBunCache: true,
+    container: ''
   },
   {
     target: 'x86_64-apple-darwin',
@@ -21,7 +32,8 @@ export const desktopBuilds = [
     nativeSidecar: false,
     appleSigning: true,
     bunDownloadUrl: '',
-    saveBunCache: true
+    saveBunCache: false,
+    container: ''
   },
   {
     target: 'x86_64-pc-windows-msvc',
@@ -31,12 +43,12 @@ export const desktopBuilds = [
     nativeSmoke: true,
     nativeSidecar: true,
     appleSigning: false,
-    bunDownloadUrl:
-      'https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-windows-x64-baseline.zip',
-    bunExecutableSha256: '15277c59ccd6c6c20f8dc9716c2b59c1776320d606b6a8658f70be8799519ca4',
+    bunDownloadUrl: 'https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-windows-x64-baseline.zip',
+    bunExecutableSha256: 'cb1d8e6564e655e49d30cead359750a1cbbd12f42651caa4b62244d7bd93c244',
     bunExpectedArch: 'x64',
-    bunVersion: '1.4.2',
-    saveBunCache: true
+    bunVersion: '1.4.4',
+    saveBunCache: true,
+    container: ''
   },
   {
     target: 'aarch64-pc-windows-msvc',
@@ -46,12 +58,12 @@ export const desktopBuilds = [
     nativeSmoke: true,
     nativeSidecar: true,
     appleSigning: false,
-    bunDownloadUrl:
-      'https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-windows-aarch64.zip',
-    bunExecutableSha256: '3d7e98d3201c55c3bde6c069a5dfa0d34da9edc9145187c76594f685f8aa54c6',
+    bunDownloadUrl: 'https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-windows-aarch64.zip',
+    bunExecutableSha256: 'ee42e8757c6dce6d60435f079942960e56941c1783b77b7b72d3bb75c8677859',
     bunExpectedArch: 'arm64',
-    bunVersion: '1.4.2',
-    saveBunCache: true
+    bunVersion: '1.4.4',
+    saveBunCache: false,
+    container: ''
   },
   {
     target: 'x86_64-unknown-linux-gnu',
@@ -62,7 +74,8 @@ export const desktopBuilds = [
     nativeSidecar: false,
     appleSigning: false,
     bunDownloadUrl: '',
-    saveBunCache: true
+    saveBunCache: true,
+    container: LINUX_RELEASE_IMAGE
   }
 ] as const
 
@@ -79,7 +92,7 @@ export interface DesktopAsset {
 
 /** Required OpenPencil release outputs, not a discovery or packaging implementation. */
 export function desktopAssets(target: DesktopTarget, version: string): DesktopAsset[] {
-  releaseVersion(`v${version}`)
+  v.parse(releaseTagSchema, `v${version}`)
 
   if (target.endsWith('apple-darwin')) {
     const arch = target.startsWith('aarch64') ? 'aarch64' : 'x64'

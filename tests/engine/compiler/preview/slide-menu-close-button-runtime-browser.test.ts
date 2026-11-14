@@ -9,7 +9,7 @@ import {
   SLIDE_MENU_MODULE_DEFAULT_CONFIG
 } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function buildSlideMenuFiles(
   title = 'A deliberately long navigation title that must never sit beneath the close control',

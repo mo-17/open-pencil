@@ -1,7 +1,7 @@
 import { beforeAll, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-import { uint8ArrayToArrayBuffer } from '#core-tests/helpers/fig/fixtures'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 import { deflateSync } from 'fflate'
 
 import { createEditor } from '@open-pencil/core'

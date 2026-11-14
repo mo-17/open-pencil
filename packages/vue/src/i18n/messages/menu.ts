@@ -10,6 +10,7 @@ export const menuMessageDefaults = {
   help: 'Help',
 
   new: 'New design',
+  newBoard: 'New board',
   newTab: 'New tab',
   open: 'Open…',
   browseFiles: 'Browse files…',
@@ -18,6 +19,11 @@ export const menuMessageDefaults = {
   diagnostics: 'Diagnostics…',
   reportProblem: 'Report a problem…',
   supportOpenPencil: 'Support OpenPencil…',
+  documentation: 'OpenPencil documentation',
+  keyboardShortcuts: 'Keyboard shortcuts',
+  whatsNew: 'What’s new',
+  community: 'Community on Discord',
+  github: 'OpenPencil on GitHub',
   save: 'Save',
   saveAs: 'Save as…',
   export: 'Export',
@@ -83,6 +89,7 @@ export const menuMessageDefaults = {
   back: 'Back',
   toggleUI: 'Toggle UI',
   togglePreview: 'Preview',
+  toggleAIChat: 'Toggle AI chat',
 
   bold: 'Bold',
   italic: 'Italic',

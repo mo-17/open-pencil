@@ -1,4 +1,5 @@
 import TwoslashFloatingVue from '@shikijs/vitepress-twoslash/client'
+import { inBrowser } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 
 import '@shikijs/vitepress-twoslash/style.css'
@@ -14,18 +15,23 @@ import SdkPropsTable from './components/SdkPropsTable.vue'
 import SdkRelatedLinks from './components/SdkRelatedLinks.vue'
 import SdkSlotsTable from './components/SdkSlotsTable.vue'
 import { createLocaleNavigationGuard } from './locale-navigation'
+import Layout from './Layout.vue'
+import { movedSection } from './moved-sections'
 
 import './tailwind.css'
 import './vars.css'
 
 export default {
   extends: DefaultTheme,
+  Layout,
   enhanceApp({ app, router }) {
-    if (typeof window !== 'undefined') {
+    if (inBrowser) {
       router.onBeforeRouteChange = createLocaleNavigationGuard(
         router.onBeforeRouteChange,
         window.location
       )
+      const moved = movedSection(location.pathname, location.hash)
+      if (moved) location.replace(moved)
     }
     app.use(TwoslashFloatingVue)
     app.component('SdkCard', SdkCard)

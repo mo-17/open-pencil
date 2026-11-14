@@ -11,7 +11,7 @@ import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRElement } from '@open-pencil/compiler/ir/types'
 import { HTML_MODULE_SANDBOX_CSP } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const AUTHORED_HTML = `<style>
   body { margin: 0; color: #172554; font: 18px system-ui; }

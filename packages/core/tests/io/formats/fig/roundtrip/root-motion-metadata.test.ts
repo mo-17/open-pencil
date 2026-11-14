@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
-import { uint8ArrayToArrayBuffer } from '#core-tests/helpers/fig/fixtures'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 import { deflateSync } from 'fflate'
 
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io'

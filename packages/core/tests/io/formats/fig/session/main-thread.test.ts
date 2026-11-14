@@ -84,9 +84,12 @@ test('edited export loads missing visible pages on an isolated graph', async () 
   const bytes = await exportFigFile(graph)
   expectSaveLoadedOnlyInternalPages(graph, before)
   expect(graph.getChildren(pages[1].id)).toHaveLength(0)
-  // The edit is written into the archive, whose internal content is copied as it is saved.
+  // The live reader may load an internal page during save. The content is never dropped.
   const internalPage = graph.getPages(true).find((page) => page.internalOnly)
-  expect(graph.getChildren(internalPage?.id ?? '')).toEqual([])
+  if (!internalPage) throw new Error('Missing internal page')
+  expect(graph.getChildren(internalPage.id).map((node) => node.name)).toEqual([
+    'Retained internal content'
+  ])
   // A second save leaves the document as it was.
   const loaded = snapshotNodes(graph)
   await exportFigFile(graph)

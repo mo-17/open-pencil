@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
-import { getNodeOrThrow } from '#core-tests/helpers/assert'
-
 import { createEditor } from '@open-pencil/core'
 import type { Fill } from '@open-pencil/scene-graph'
+import { getNodeOrThrow } from '@open-pencil/test-support/assert'
 
 const solid = (r: number, g: number, b: number): Fill => ({
   type: 'SOLID',

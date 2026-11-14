@@ -5,7 +5,8 @@ import { filesMessages } from '@open-pencil/vue/i18n'
 
 import { downloadBlob } from '@/app/document/io/browser'
 import { isFileWriteRefused, supportsFileSystemAccess } from '@/app/document/io/capability'
-import { documentNameFromFigPath } from '@/app/document/io/names'
+import { documentFileName, documentNameFromFigPath } from '@/app/document/io/names'
+import { startSaveProgress } from '@/app/document/io/save/feedback'
 import { chooseBrowserFigSaveHandle, chooseTauriFigSavePath } from '@/app/document/io/save/targets'
 import type { DocumentSourceAccess } from '@/app/document/io/types'
 import {
@@ -35,10 +36,16 @@ export type BuiltFigFile = Readonly<{
   sceneVersion: number
 }>
 
+type StreamedFigFile = Readonly<{
+  stream: ReadableStream<Uint8Array>
+  sceneVersion: number
+}>
+
 type SaveActionsOptions = Omit<DocumentSourceAccess, 'getSavedVersion' | 'hasWritableSource'> &
   Partial<Pick<DocumentSourceAccess, 'hasWritableSource'>> & {
     state: SaveDocumentState
-    buildFigFile: () => BuiltFigFile | Promise<BuiltFigFile>
+    buildFigFile?: () => BuiltFigFile | Promise<BuiltFigFile>
+    buildFigStream?: (documentName?: string) => StreamedFigFile | Promise<StreamedFigFile>
     startWatchingFile: () => void
     onWriteSuccess?: (version: number) => void | Promise<void>
     onDownloadSuccess?: (version: number) => void | Promise<void>
@@ -47,6 +54,7 @@ type SaveActionsOptions = Omit<DocumentSourceAccess, 'getSavedVersion' | 'hasWri
 export function createSaveActions({
   state,
   buildFigFile,
+  buildFigStream,
   getFilePath,
   setFilePath,
   getFileHandle,
@@ -69,6 +77,52 @@ export function createSaveActions({
   let disposed = false
   let statusRevision = getSourceRevision()
   const status = shallowRef<DocumentSaveStatus>(INITIAL_SAVE_STATUS)
+
+  async function buildArchive(documentName?: string): Promise<StreamedFigFile> {
+    if (buildFigStream) return buildFigStream(documentName)
+    if (!buildFigFile) throw new Error('No FIG save exporter is available')
+    const built = await buildFigFile()
+    return {
+      stream: new ReadableStream({
+        start(controller) {
+          controller.enqueue(built.data)
+          controller.close()
+        }
+      }),
+      sceneVersion: built.sceneVersion
+    }
+  }
+
+  async function discard(built: StreamedFigFile): Promise<false> {
+    await built.stream.cancel().catch(() => undefined)
+    return false
+  }
+
+  async function writeArchive(
+    target: DocumentWriteTarget,
+    stream: ReadableStream<Uint8Array>,
+    options?: DocumentWriteOptions
+  ): Promise<void> {
+    const progress = startSaveProgress()
+    try {
+      await writeFile(target, progress.track(stream), options)
+    } finally {
+      progress.end()
+    }
+  }
+
+  async function downloadArchive(
+    stream: ReadableStream<Uint8Array>,
+    name: string,
+    sourceRevision: number
+  ): Promise<boolean> {
+    const blob = await new Response(stream, {
+      headers: { 'content-type': 'application/octet-stream' }
+    }).blob()
+    if (!sourceIsUnchanged(sourceRevision)) return false
+    downloadBlob(blob, name, 'application/octet-stream')
+    return true
+  }
 
   function getSaveStatus(): DocumentSaveStatus {
     const current = status.value
@@ -167,10 +221,11 @@ export function createSaveActions({
     const target = getCurrentWriteTarget()
     const downloadName = getDownloadName()
     if (target) {
-      const { data, sceneVersion } = await buildFigFile()
-      if (!sourceIsUnchanged(sourceRevision, target)) return false
+      const built = await buildArchive()
+      const { stream, sceneVersion } = built
+      if (!sourceIsUnchanged(sourceRevision, target)) return discard(built)
       setLastWriteTime(Date.now())
-      await writeFile(target, data, options)
+      await writeArchive(target, stream, options)
       if (!sourceIsUnchanged(sourceRevision, target)) return false
       setLastWriteTime(Date.now())
       saved(target.kind === 'storage' ? 'local-cache' : 'file')
@@ -178,13 +233,15 @@ export function createSaveActions({
       if (!sourceIsUnchanged(sourceRevision, target)) return false
       if (target.kind === 'tauri-path') {
         setSourceIdentity({ handle: null, path: target.path })
+        startWatchingFile()
       } else if (target.kind === 'browser-handle') {
         setSourceIdentity({ handle: target.handle, path: null })
       }
     } else if (downloadName) {
-      const { data, sceneVersion } = await buildFigFile()
-      if (!sourceIsUnchanged(sourceRevision)) return false
-      downloadBlob(new Uint8Array(data), downloadName, 'application/octet-stream')
+      const built = await buildArchive()
+      const { stream, sceneVersion } = built
+      if (!sourceIsUnchanged(sourceRevision)) return discard(built)
+      if (!(await downloadArchive(stream, downloadName, sourceRevision))) return false
       saved('download')
       await notifyDownloadSuccess(sceneVersion)
     } else {
@@ -199,9 +256,9 @@ export function createSaveActions({
     if (IS_TAURI) {
       const path = await chooseTauriFigSavePath(state.documentKind)
       if (!path || !sourceIsUnchanged(sourceRevision)) return false
-      const built = await buildFigFile()
-      if (!sourceIsUnchanged(sourceRevision)) return false
-      await writeFile({ kind: 'tauri-path', path }, built.data)
+      const built = await buildArchive(documentNameFromFigPath(path))
+      if (!sourceIsUnchanged(sourceRevision)) return discard(built)
+      await writeArchive({ kind: 'tauri-path', path }, built.stream)
       if (!sourceIsUnchanged(sourceRevision)) return false
       setStorageBinding(null)
       setFilePath(path)
@@ -221,25 +278,25 @@ export function createSaveActions({
 
     if (supportsFileSystemAccess()) return saveBrowserFigFileAs(sourceRevision)
 
-    const filename = prompt(filesMessages.get().saveAsPrompt, getDownloadName() ?? 'Untitled.fig')
+    const filename = prompt(filesMessages.get().saveAsPrompt, getDownloadName() ?? documentFileName(state.documentName || 'Untitled', state.documentKind))
     if (!filename || !sourceIsUnchanged(sourceRevision)) return false
-    const built = await buildFigFile()
-    if (!sourceIsUnchanged(sourceRevision)) return false
-    downloadBlob(new Uint8Array(built.data), filename, 'application/octet-stream')
-    return finishDownload(filename, built)
+    const built = await buildArchive(documentNameFromFigPath(filename))
+    if (!sourceIsUnchanged(sourceRevision)) return discard(built)
+    return downloadAs(filename, built, sourceRevision)
   }
 
   async function saveBrowserFigFileAs(sourceRevision: number): Promise<boolean> {
     const handle = await chooseBrowserFigSaveHandle(state.documentKind)
     if (!handle || !sourceIsUnchanged(sourceRevision)) return false
-    const built = await buildFigFile()
-    if (!sourceIsUnchanged(sourceRevision)) return false
+    const documentName = documentNameFromFigPath(handle.name)
+    const built = await buildArchive(documentName)
+    if (!sourceIsUnchanged(sourceRevision)) return discard(built)
     try {
-      await writeFile({ kind: 'browser-handle', handle }, built.data)
+      await writeArchive({ kind: 'browser-handle', handle }, built.stream)
     } catch (error) {
       if (!isFileWriteRefused(error)) throw error
       if (!sourceIsUnchanged(sourceRevision)) return false
-      return downloadAs(handle.name, built)
+      return downloadAs(handle.name, await buildArchive(documentName), sourceRevision)
     }
     if (!sourceIsUnchanged(sourceRevision)) return false
     setStorageBinding(null)
@@ -257,12 +314,17 @@ export function createSaveActions({
     return true
   }
 
-  async function downloadAs(filename: string, built: BuiltFigFile): Promise<boolean> {
-    downloadBlob(new Uint8Array(built.data), filename, 'application/octet-stream')
+  async function downloadAs(
+    filename: string,
+    built: StreamedFigFile,
+    sourceRevision: number
+  ): Promise<boolean> {
+    if (!sourceIsUnchanged(sourceRevision)) return discard(built)
+    if (!(await downloadArchive(built.stream, filename, sourceRevision))) return false
     return finishDownload(filename, built)
   }
 
-  async function finishDownload(filename: string, built: BuiltFigFile): Promise<boolean> {
+  async function finishDownload(filename: string, built: StreamedFigFile): Promise<boolean> {
     setStorageBinding(null)
     setFileHandle(null)
     setFilePath(null)

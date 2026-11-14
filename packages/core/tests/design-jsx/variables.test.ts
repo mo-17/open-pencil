@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
 import { pick } from 'es-toolkit'
 
 import { renderJSX, renderTree } from '@open-pencil/core/design-jsx'
@@ -13,6 +12,7 @@ import {
   selectionToJSXWithLayers
 } from '@open-pencil/design-jsx'
 import { SceneGraph, type VariableCollection } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 const THEME = `
 const palette = defineVars('Palette', { 'Gray/900': '#111111', 'Gray/50': '#FAFAFA' })

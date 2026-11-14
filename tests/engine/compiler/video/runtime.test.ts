@@ -5,7 +5,7 @@ import { LoaderContextType, type LoaderContext, type LoaderStats } from 'hls.js'
 import { createVideoModuleInstance } from '@open-pencil/core/plugins'
 import type { VideoModuleConfigV1 } from '@open-pencil/core/plugins'
 
-import { asDouble } from '#tests/helpers/doubles'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 import { loaderConfig, MediaElement, mediaResponse, runtime } from './helpers'
 

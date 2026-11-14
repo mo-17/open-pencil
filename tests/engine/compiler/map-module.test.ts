@@ -11,7 +11,7 @@ import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import type { IRElement } from '@open-pencil/compiler/ir/types'
 import { MAP_MODULE_ATTRIBUTION, createMapModuleFrameOverrides } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function mapModule(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {

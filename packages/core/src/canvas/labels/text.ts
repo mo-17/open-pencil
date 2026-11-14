@@ -1,4 +1,4 @@
-import type { Font } from 'canvaskit-wasm'
+import type { Font } from '@open-pencil/canvaskit'
 
 import { ELLIPSIS } from '#core/text/ellipsis'
 

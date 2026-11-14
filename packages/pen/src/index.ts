@@ -4,9 +4,11 @@ export {
   isDataURL,
   isDocumentAssetPath,
   penAssets,
+  rebaseImages,
   type PenAssets,
   type PenIconRequest
 } from './assets'
+export { importedDocument, withImports, type PenImports } from './imports'
 export type { PenIconSource } from './nodes'
 export {
   buildPenGraph,
@@ -16,7 +18,7 @@ export {
   type ParsePenFileOptions,
   type PenReadOptions
 } from './read'
-export type { PenDocument, PenNode, PenOverride } from './schema'
+export type { PenDocument, PenFont, PenNode, PenOverride } from './schema'
 
 export { serializePenFile, writePenFile } from './write'
 export * from './limits'

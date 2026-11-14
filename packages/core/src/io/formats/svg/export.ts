@@ -1,5 +1,11 @@
 import type { RenderColorSpace } from '@open-pencil/scene-graph/color'
+import {
+  getNodeRotationOrigin,
+  getWorldMatrix,
+  localTransformFromWorld
+} from '@open-pencil/scene-graph/coordinate'
 import { CSS_BLEND_MODE } from '@open-pencil/scene-graph/css'
+import Matrix from '@open-pencil/scene-graph/matrix'
 import { shaderContentNode } from '@open-pencil/scene-graph/shaders'
 
 import { normalizeDashPattern } from '#core/canvas/strokes'
@@ -16,29 +22,25 @@ import {
   solidFillOpacity,
   SVG_STROKE_CAP,
   SVG_STROKE_JOIN,
-  type SVGExportContext,
-  type SVGFontAlias
+  type SVGExportContext
 } from './defs'
 import {
+  boxOutlinePath,
+  hasSmoothCorners,
   arcPath,
   geometryBlobToSVGPath,
   hasRadius,
   makePolygonPoints,
   round,
   roundedPolygonPath,
-  roundedRectPath,
   shapeWithTextOutlinePath
 } from './paths'
 
 export { geometryBlobToSVGPath, nodeOutlinePath, type OutlineNode } from './paths'
 
-import {
-  type Fill,
-  type SceneGraph,
-  type SceneNode,
-  type Stroke,
-  type VectorNetwork
-} from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode, Fill, Stroke, VectorNetwork } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { clipsChildren } from '@open-pencil/scene-graph/node-defaults'
 import {
   hasRegionFills,
   looseSegments,
@@ -46,7 +48,7 @@ import {
 } from '@open-pencil/scene-graph/vector-network'
 
 import { arrowHeadElements, openPathElements, vectorArrowHeads } from './arrows'
-import { renderSVGNode, svg, type SVGNode } from './node'
+import { renderSVGNode, svg, svgElement, type SVGNode } from './node'
 import { fillOutlines, outlineElements } from './regions'
 import { alignedStroke, alignedStrokeElement, shapeWithTextDetailElements } from './strokes'
 import { renderTextNode } from './text/export'
@@ -80,12 +82,12 @@ function vectorShapeElements(
 ): SVGNode[] {
   const elements: SVGNode[] = []
   const filled = fillOutlines(node)
-  elements.push(...outlineElements(node, filled?.outlines ?? [], common, ctx, fallbackFills))
+  appendAll(elements, outlineElements(node, filled?.outlines ?? [], common, ctx, fallbackFills))
   const network = node.vectorNetwork
-  if (network && !filled) elements.push(...networkElements(node, network, common))
+  if (network && !filled) appendAll(elements, networkElements(node, network, common))
   // Traced regions leave the open segments, which the canvas strokes, to add here.
   else if (network && filled?.traced && looseSegments(network).length > 0)
-    elements.push(...openPathElements(node, network, common, looseSegments))
+    appendAll(elements, openPathElements(node, network, common, looseSegments))
   if (
     includeStrokeGeometry &&
     node.strokeGeometry.length > 0 &&
@@ -108,7 +110,7 @@ function vectorShapeElements(
       }
     }
   }
-  if (node.vectorNetwork) elements.push(...vectorArrowHeads(node, node.vectorNetwork, strokeAttrs))
+  if (node.vectorNetwork) appendAll(elements, vectorArrowHeads(node, node.vectorNetwork, strokeAttrs))
   // A VECTOR with no network or imported geometry is visually empty in
   // CanvasKit. Do not synthesize a rectangular SVG shape for it: that fallback
   // would make static paints and box/effect Motion animate pixels that do not
@@ -207,24 +209,28 @@ function nodeShapeElements(
     case 'SHAPE_WITH_TEXT':
       return shapeWithTextElements(node, common, strokeAttrs, ctx)
 
-    default: {
-      if (hasRadius(node)) {
-        if (node.independentCorners) {
-          return [svg('path', { d: roundedRectPath(node), ...common })]
-        }
-        return [
-          svg('rect', {
-            width: round(node.width),
-            height: round(node.height),
-            rx: round(node.cornerRadius),
-            ry: round(node.cornerRadius),
-            ...common
-          })
-        ]
-      }
-      return [svg('rect', { width: round(node.width), height: round(node.height), ...common })]
-    }
+    default:
+      return [boxOutlineElement(node, common)]
   }
+}
+
+/**
+ * A box layer's outline as one element: a rect, a rect with `rx`/`ry` for one radius, or the
+ * shared box path for independent or smoothed corners, so fills and clips follow the same edge.
+ */
+function boxOutlineElement(
+  node: SceneNode,
+  attrs: Record<string, string | number | undefined>
+): SVGNode {
+  const width = round(node.width)
+  const height = round(node.height)
+  if (!hasRadius(node)) return svg('rect', { width, height, ...attrs })
+  if (node.independentCorners || hasSmoothCorners(node)) {
+    return svg('path', { d: boxOutlinePath(node), ...attrs })
+  }
+  // SVG clamps rx and ry to their own sides; the canvas keeps a too-large radius circular.
+  const radius = round(Math.min(node.cornerRadius, node.width / 2, node.height / 2))
+  return svg('rect', { width, height, rx: radius, ry: radius, ...attrs })
 }
 
 /**
@@ -248,17 +254,16 @@ function shapeWithTextElements(
 function buildTransformAttr(node: SceneNode, omitRotation: boolean): string | undefined {
   const transforms: string[] = []
   if (node.x !== 0 || node.y !== 0) transforms.push(`translate(${round(node.x)}, ${round(node.y)})`)
-  if (!omitRotation && node.rotation !== 0) {
-    transforms.push(
-      `rotate(${round(node.rotation)}, ${round(node.width / 2)}, ${round(node.height / 2)})`
-    )
-  }
   if (node.flipX || node.flipY) {
     const tx = node.flipX ? node.width : 0
     const ty = node.flipY ? node.height : 0
     const sx = node.flipX ? -1 : 1
     const sy = node.flipY ? -1 : 1
     transforms.push(`translate(${round(tx)}, ${round(ty)}) scale(${sx}, ${sy})`)
+  }
+  if (!omitRotation && node.rotation !== 0) {
+    const pivot = getNodeRotationOrigin(node)
+    transforms.push(`rotate(${round(node.rotation)}, ${round(pivot.x)}, ${round(pivot.y)})`)
   }
   return transforms.length > 0 ? transforms.join(' ') : undefined
 }
@@ -287,15 +292,9 @@ function buildGroupAttrs(
   }
 
   let clipId: string | undefined
-  if (node.clipsContent && node.childIds.length > 0) {
+  if (clipsChildren(node) && node.childIds.length > 0) {
     clipId = nextDefId(ctx, 'clip')
-    ctx.defs.push(
-      svg(
-        'clipPath',
-        { id: clipId },
-        svg('rect', { width: round(node.width), height: round(node.height) })
-      )
-    )
+    ctx.defs.push(svg('clipPath', { id: clipId }, boxOutlineElement(node, {})))
   }
 
   return { attrs, clipId }
@@ -421,9 +420,9 @@ function appendChildContent(
   }
 
   if (clipId && childContent.length > 0) {
-    children.push(svg('g', { 'clip-path': `url(#${clipId})` }, ...childContent))
+    children.push(svgElement('g', { 'clip-path': `url(#${clipId})` }, childContent))
   } else {
-    children.push(...childContent)
+    appendAll(children, childContent)
   }
 }
 
@@ -521,7 +520,7 @@ function drawNode(node: SceneNode, ctx: SVGExportContext): SVGNode | null {
     return validChildren[0]
   }
 
-  return svg('g', groupAttrs, ...validChildren)
+  return svgElement('g', groupAttrs, validChildren)
 }
 
 function isGroupLike(node: SceneNode): boolean {
@@ -546,11 +545,6 @@ export interface SVGExportOptions {
    * explicit newlines start a new baseline, which renderers that do not wrap SVG text keep.
    */
   textLayout?: SVGTextLayout
-  /**
-   * A family to name a font face by instead of its own, such as the one a PDF embeds the face's
-   * file under. Text in an aliased face is written in that family at normal weight and style.
-   */
-  fontAlias?: SVGFontAlias
   /** Each layer's name as its element's `id`, as Figma's "Include id attribute" writes it. */
   layerIds?: boolean
   /** Size the drawing to the layers' boxes rather than to everything they draw. */
@@ -598,24 +592,21 @@ export function renderNodesToSVG(
     presentationOwnedNodeIds: options.presentationOwnedNodeIds,
     effectFilter: options.effectFilter,
     textLayout: options.textLayout,
-    fontAlias: options.fontAlias,
     layerIds: options.layerIds ? { names: new Map(), taken: new Set() } : undefined
   }
 
   const contentNodes: SVGNode[] = []
+  const drawingOrigin = Matrix.translated(minX, minY)
 
   for (const id of nodeIds) {
     const node = graph.getNode(id)
     if (!node?.visible) continue
 
-    const abs = graph.getAbsolutePosition(id)
-    const offsetX = abs.x - minX
-    const offsetY = abs.y - minY
-
-    const needsOffset = offsetX !== node.x || offsetY !== node.y
-    const clone = needsOffset ? { ...node, x: round(offsetX), y: round(offsetY) } : node
-
-    const rendered = renderNode(clone, ctx)
+    const placed = {
+      ...node,
+      ...localTransformFromWorld(node, getWorldMatrix(node, graph), drawingOrigin)
+    }
+    const rendered = renderNode(placed, ctx)
     if (rendered) contentNodes.push(rendered)
   }
 
@@ -623,11 +614,11 @@ export function renderNodesToSVG(
 
   const rootChildren: (SVGNode | string)[] = []
   if (ctx.defs.length > 0) {
-    rootChildren.push(svg('defs', {}, ...ctx.defs))
+    rootChildren.push(svgElement('defs', {}, ctx.defs))
   }
-  rootChildren.push(...contentNodes)
+  appendAll(rootChildren, contentNodes)
 
-  const root = svg(
+  const root = svgElement(
     'svg',
     {
       xmlns: 'http://www.w3.org/2000/svg',
@@ -636,7 +627,7 @@ export function renderNodesToSVG(
       height,
       viewBox: `0 0 ${width} ${height}`
     },
-    ...(rootChildren as SVGNode[])
+    rootChildren
   )
 
   const svgStr = renderSVGNode(root)
@@ -667,7 +658,7 @@ export function renderNodeSVGElement(
   return svg(
     'svg',
     { width, height, viewBox: `0 0 ${width} ${height}` },
-    ctx.defs.length > 0 ? svg('defs', {}, ...ctx.defs) : null,
+    ctx.defs.length > 0 ? svgElement('defs', {}, ctx.defs) : null,
     drawn
   )
 }

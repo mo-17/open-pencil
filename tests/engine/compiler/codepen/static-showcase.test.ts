@@ -8,7 +8,7 @@ import {
   createCodePenStaticShowcase
 } from '@open-pencil/compiler/codepen/static'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const VALID_PNG = new Uint8Array(
   Buffer.from(

@@ -53,7 +53,7 @@ const graphSchema = v.strictObject({
     v.array(v.tuple([idSchema, collectionSchema])),
     v.maxLength(LIMITS.maxCollections)
   ),
-  activeMode: v.pipe(v.array(v.tuple([idSchema, idSchema])), v.maxLength(LIMITS.maxCollections)),
+  activeMode: v.optional(v.pipe(v.array(v.tuple([idSchema, idSchema])), v.maxLength(LIMITS.maxCollections))),
   documentColorSpace: v.picklist(['srgb', 'display-p3'])
 })
 

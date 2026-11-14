@@ -177,7 +177,9 @@ function updateLicenseFilter(setLicenseFilter: (filter: FontLicenseFilter) => vo
         :aria-label="label"
         :class="selectCls.trigger"
       >
-        <span class="truncate">{{ modelValue || placeholder }}</span>
+        <span class="truncate" :class="{ 'text-muted': !modelValue }">{{
+          modelValue || placeholder
+        }}</span>
         <Tip
           v-if="option"
           :label="licenseDescription(option.licenseDisplay, isLicenseChecking(option))"
@@ -194,7 +196,7 @@ function updateLicenseFilter(setLicenseFilter: (filter: FontLicenseFilter) => vo
             }}
           </AppBadge>
         </Tip>
-        <icon-lucide-chevron-down class="size-3 shrink-0 text-muted" />
+        <icon-lucide-chevron-down :class="selectCls.chevron" />
       </button>
     </template>
 
@@ -232,10 +234,10 @@ function updateLicenseFilter(setLicenseFilter: (filter: FontLicenseFilter) => vo
       >
         <icon-lucide-check v-if="selected" class="size-3 shrink-0 text-primary" />
         <span v-else class="size-3 shrink-0" />
-        <span class="truncate" :style="{ fontFamily: `'${family}', sans-serif` }">{{
+        <span dir="auto" class="truncate" :style="{ fontFamily: `'${family}', sans-serif` }">{{
           family
         }}</span>
-        <span class="font-sans ml-auto flex shrink-0 items-center gap-1">
+        <span class="font-sans ms-auto flex shrink-0 items-center gap-1">
           <Tip :label="licenseDescription(licenseDisplay, isLicenseChecking(option))">
             <AppBadge
               data-test-id="font-license-badge"

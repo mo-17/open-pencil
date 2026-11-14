@@ -17,7 +17,7 @@ import {
 } from '@open-pencil/core/plugins'
 
 import { expectModuleInstance } from '#tests/helpers/assert'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const MODAL_CONFIG = {
   ...MODAL_MODULE_DEFAULT_CONFIG,

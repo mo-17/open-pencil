@@ -121,6 +121,26 @@ function spawnUnitTest(command: string[], includeHeavy: boolean): SpawnResult {
   })
 }
 
+/**
+ * Modules packages build from another language, with the shard groups whose tests load them:
+ * Core and its front ends read HTML with the HTML engine. Each script checks a current module
+ * without its compiler, so only a stale one needs Rust.
+ */
+const MODULE_BUILDS: { script: string; groups: readonly UnitTestGroup[] }[] = [
+  {
+    script: 'packages/html-engine/scripts/wasm.ts',
+    groups: ['all', 'core', 'dom', 'cli', 'mcp', 'app', 'compiler', 'compiler-browser']
+  }
+]
+
+async function buildModules(group: UnitTestGroup): Promise<void> {
+  for (const { script: build, groups: needed } of MODULE_BUILDS) {
+    if (!needed.includes(group)) continue
+    const child = Bun.spawn([process.execPath, build], { stdio: ['inherit', 'inherit', 'inherit'] })
+    if ((await child.exited) !== 0) throw new Error(`${build} failed`)
+  }
+}
+
 if (import.meta.main) {
   try {
     const options = parseUnitTestRunOptions(process.argv.slice(2))
@@ -128,6 +148,7 @@ if (import.meta.main) {
       ...options,
       coverage: options.bunTestArgs.some((arg) => arg.startsWith('--coverage'))
     })
+    if (plan.length > 0) await buildModules(options.group)
     process.exitCode = runUnitTestPlan(plan, options)
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)

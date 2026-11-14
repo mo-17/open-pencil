@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-
-import { createEditor } from '@open-pencil/core'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
 import { renderNodesToSVG } from '@open-pencil/core/io/formats/svg'
@@ -11,6 +8,9 @@ import { derivedSymbolDataOf } from '@open-pencil/fig/instance-overrides'
 import { encodePathCommandsBlob } from '@open-pencil/fig/node-change'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
+
+import { createEditor } from '#core/editor'
 
 const RED = { r: 1, g: 0, b: 0, a: 1 }
 

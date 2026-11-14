@@ -1,4 +1,4 @@
-import { promiseTimeout } from '@vueuse/core'
+import { createEventHook, promiseTimeout } from '@vueuse/core'
 import { computed, shallowRef, triggerRef } from 'vue'
 
 import { createDocumentGraph } from '@open-pencil/core'
@@ -11,11 +11,12 @@ import {
 import { computeAllLayouts } from '@open-pencil/core/layout'
 import { prepareGraphFonts } from '@open-pencil/core/text'
 import { type DocumentKind, type SceneGraph } from '@open-pencil/scene-graph'
+import { nextShownFrame } from '@open-pencil/vue/shared/frame'
 
 import { setOpenPencilStore } from '@/app/browser-bridge'
 import { describeDiagnosticError, recordStorageFailure } from '@/app/diagnostics'
 import { confirmAllDocuments } from '@/app/document/close/all'
-import { confirmDocumentClose } from '@/app/document/close/controller'
+import { confirmDocumentClose, holdsUnkeptEdits } from '@/app/document/close/controller'
 import { requestDocumentClose } from '@/app/document/close/prompt'
 import { documentAssetReader } from '@/app/document/io/assets'
 import { readFigDocument, showFigPageManifest } from '@/app/document/io/fig'
@@ -115,7 +116,7 @@ export const allTabs = computed(() =>
     name: t.store.state.documentName,
     isHome: t.kind === 'home',
     isNewFile: t.kind === 'new-file',
-    isDirty: t.kind === 'document' && t.store.hasUnsavedChanges(),
+    isDirty: t.kind === 'document' && holdsUnkeptEdits(t.store),
     // What kind of file the tab holds, for its icon, as Home marks its files.
     fileKind: t.kind === 'document' ? t.store.state.documentKind : undefined,
     isPreparing: t.store.state.preparation !== null,
@@ -308,12 +309,6 @@ export async function closeTab(tabId: string, unsaved?: 'save' | 'discard'): Pro
   }
 }
 
-function yieldToUI(): Promise<void> {
-  return new Promise((resolve) => {
-    requestAnimationFrame(() => resolve())
-  })
-}
-
 function isDOMImportFile(file: OpenFileSource): boolean {
   return /\.(html?|xhtml)$/i.test(file.name)
 }
@@ -467,6 +462,9 @@ async function readFigForTab(
   return prepareOwnedFigGraphForTab(store, imported, load?.signal)
 }
 
+const documentReplaced = createEventHook<EditorStore>()
+export const onTabDocumentReplaced = documentReplaced.on
+
 async function showImportedGraph(
   store: EditorStore,
   graph: SceneGraph,
@@ -477,7 +475,8 @@ async function showImportedGraph(
   try {
     load?.update({ phase: 'materializing', detail: store.state.documentName })
     ownershipHandedOff = true
-    await applyImportedDocument(store, graph, load)
+    await applyImportedDocument(store, graph, load, undefined, false)
+    void documentReplaced.trigger(store)
   } finally {
     if (!ownershipHandedOff) store.releaseGraphResources(graph)
   }
@@ -495,10 +494,10 @@ async function showImportedGraph(
     preparation: load,
     beforePresentation: async () => {
       if (remembered) {
-        await yieldToUI()
+        await nextShownFrame({ signal: load?.signal })
         store.centerOn(remembered.center.x, remembered.center.y, remembered.zoom)
       } else {
-        await store.fitCurrentPageToViewport()
+        await store.fitCurrentPageToViewport(load?.signal)
       }
     }
   })
@@ -927,7 +926,7 @@ export async function openFileInNewTab(
       return
     }
 
-    await yieldToUI()
+    await nextShownFrame({ signal: load?.signal })
     load.signal.throwIfAborted()
     load.update({ phase: 'reading', detail: file.name })
     const isFig = isFigArchiveName(file.name)

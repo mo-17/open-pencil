@@ -14,7 +14,7 @@ import {
   remapSerializedLowcodeMotionActionReferences
 } from '#core/kiwi/fig/node-change/lowcode-node-references'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 function shellDocument() {
   const graph = new SceneGraph()

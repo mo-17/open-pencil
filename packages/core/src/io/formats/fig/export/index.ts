@@ -1,4 +1,4 @@
-import { compressFigDataSync, renameFigArchive } from '@open-pencil/fig'
+import { bytesStream, readStreamBytes, renameFigArchive, streamFigArchive } from '@open-pencil/fig'
 import {
   adaptPaintBindingsToSchema,
   createFigNodeExportCaches,
@@ -8,12 +8,11 @@ import {
   placeSlotContent
 } from '@open-pencil/fig/node-change'
 import { initCodec, type NodeChange } from '@open-pencil/kiwi/fig/codec'
-import { type FigFileKind, loadFigDataCompressor } from '@open-pencil/kiwi/fig/container'
-import { type DocumentKind, type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { orderKeyBetween, siblingOrderKeys } from '@open-pencil/scene-graph/order-keys'
 import type { GUID } from '@open-pencil/scene-graph/primitives'
 
-import { IS_BROWSER } from '#core/constants'
 import { figCompressionLevel } from '#core/io/formats/fig/compression'
 import { projectLowcodeNodeForFigma } from '#core/io/formats/fig/lowcode-projection'
 import { prepareFigmaProjectionFonts } from '#core/io/formats/fig/projection-fonts'
@@ -28,9 +27,14 @@ import {
   sceneNodeToKiwi
 } from '#core/kiwi/fig/node-change/serialize'
 import { cloneSceneGraphForFigExport } from '#core/kiwi/fig/parse/transfer'
-import { hasPendingReaderPages, populateReaderExport } from '#core/kiwi/fig/session/document-state'
+import {
+  hasPendingReaderPages,
+  populateFigInternalPages,
+  populateReaderExport
+} from '#core/kiwi/fig/session/document-state'
 import { originalFigArchive } from '#core/kiwi/fig/session/original-archive'
 
+import { compressFigCanvas } from './compress'
 import { remapExportedFigmaNodeReferences } from './metadata'
 import { archiveImagesNamedForFigma, writePatchedFigFile } from './patch'
 import { withFigExportRuntime } from './runtime'
@@ -44,7 +48,6 @@ import {
   prepareFigExport
 } from './setup'
 import { appendVariableNodeChanges, assignSharedStyleGuids } from './variables'
-import type { CompressResult } from './worker'
 
 interface CompatibleFigProjection {
   runtime: FigNodeChangeExportRuntime
@@ -86,32 +89,6 @@ function createCompatibleFigProjection(graph: SceneGraph): CompatibleFigProjecti
 type InternalResourceContext = FigExportSetup & {
   nodeChanges: KiwiNodeChange[]
   caches: FigNodeExportCaches
-}
-
-/** A `.fig` archive's parts before they are compressed and packed. */
-export interface FigArchiveParts {
-  schemaDeflated: Uint8Array
-  kiwiData: Uint8Array
-  thumbnailPNG: Uint8Array
-  metaJSON: string
-  images: Array<{ name: string; data: Uint8Array }>
-  figKiwiVersion?: number
-  compressionLevel?: number
-  documentKind: DocumentKind
-}
-
-/** Packs a `.fig` archive from its parts, as a host can do natively off the main thread. */
-export type FigArchiveAssembler = (parts: FigArchiveParts) => Promise<Uint8Array>
-
-let hostAssembler: FigArchiveAssembler | null = null
-
-/**
- * Lets the host pack every `.fig` written from now on, as the desktop app does in Rust, since
- * high compression levels take seconds. Without one, a worker packs them, or the main thread
- * where workers are unavailable.
- */
-export function setFigArchiveAssembler(assembler: FigArchiveAssembler | null): void {
-  hostAssembler = assembler
 }
 
 /**
@@ -159,8 +136,9 @@ function appendInternalResources(context: InternalResourceContext): Map<string, 
     context.assignedGuidValues
   )
   for (let index = 0; index < sharedStyleNodes.length; index++) {
-    nodeChanges.push(
-      ...sceneNodeToKiwi(
+    appendAll(
+      nodeChanges,
+      sceneNodeToKiwi(
         sharedStyleNodes[index],
         internalCanvasGuid,
         index,
@@ -216,7 +194,7 @@ function appendSlotRecords(
     last = orderKeyBetween(last, null)
     return last
   })
-  nodeChanges.push(...slots)
+  appendAll(nodeChanges, slots)
 }
 
 export type ExportFigFileOptions = FigWriteOptions & IOContext
@@ -225,42 +203,37 @@ export async function exportFigFile(
   sourceGraph: SceneGraph,
   options: FigFileExtrasOptions = {}
 ): Promise<Uint8Array> {
-  return exportFigFileWithOptions(sourceGraph, {
-    canvasKit: options.ck,
-    renderer: options.renderer,
-    thumbnailPageId: options.pageId,
-    renderThumbnail: options.renderHeadlessThumbnail,
-    documentName: options.documentName,
-    profile: options.profile ?? 'roundtrip'
-  })
+  return readStreamBytes(await exportFigFileStream(sourceGraph, options))
 }
 
 export async function exportFigFileWithOptions(
   sourceGraph: SceneGraph,
   options: ExportFigFileOptions = {}
 ): Promise<Uint8Array> {
-  const {
-    canvasKit: ck,
-    renderer,
-    thumbnailPageId: pageId,
-    renderThumbnail: renderHeadlessThumbnail = false
-  } = options
-  const profile = options.profile ?? 'roundtrip'
-  const extrasOptions: FigFileExtrasOptions = {
-    ck,
-    renderer,
-    pageId,
-    renderHeadlessThumbnail,
-    profile,
+  return exportFigFile(sourceGraph, {
+    ck: options.canvasKit,
+    renderer: options.renderer,
+    pageId: options.thumbnailPageId,
+    renderHeadlessThumbnail: options.renderThumbnail,
+    profile: options.profile,
     documentName: options.documentName
-  }
+  })
+}
+
+/** Streams the original, patched, or rebuilt archive without buffering its images. */
+export async function exportFigFileStream(
+  sourceGraph: SceneGraph,
+  options: FigFileExtrasOptions = {}
+): Promise<ReadableStream<Uint8Array>> {
+  const profile = options.profile ?? 'roundtrip'
   const reuseArchive = profile === 'roundtrip' && (await archiveImagesNamedForFigma(sourceGraph))
   const originalArchive = reuseArchive ? await originalFigArchive(sourceGraph) : null
   const reused =
     originalArchive && options.documentName
       ? renameFigArchive(originalArchive, options.documentName)
-      : originalArchive
-  if (reused) return reused === originalArchive ? reused.slice() : reused
+      : originalArchive && bytesStream(originalArchive)
+  if (reused) return reused
+  populateFigInternalPages(sourceGraph)
   let shapeGraph = sourceGraph
   if (profile === 'figma-compatible') {
     const projection = createCompatibleFigProjection(sourceGraph)
@@ -268,11 +241,11 @@ export async function exportFigFileWithOptions(
     shapeGraph = cloneSceneGraphForFigExport(sourceGraph)
     for (const node of projection.nodes) shapeGraph.nodes.set(node.id, node)
   }
-  return withFigExportRuntime(shapeGraph, ck, async (shapeRuntime) => {
+  return withFigExportRuntime(shapeGraph, options.ck, async (shapeRuntime) => {
     const runtime = { ...createCoreFigExportRuntime(), ...shapeRuntime }
     return (
-      (reuseArchive ? await writePatchedFigFile(sourceGraph, runtime, extrasOptions) : null) ??
-      writeFigFile(sourceGraph, runtime, extrasOptions)
+      (reuseArchive ? await writePatchedFigFile(sourceGraph, runtime, options) : null) ??
+      writeFigFile(sourceGraph, runtime, options)
     )
   })
 }
@@ -281,7 +254,7 @@ async function writeFigFile(
   sourceGraph: SceneGraph,
   runtime: FigNodeChangeExportRuntime,
   options: FigFileExtrasOptions
-): Promise<Uint8Array> {
+): Promise<ReadableStream<Uint8Array>> {
   const profile = options.profile ?? 'roundtrip'
   await initCodec()
   // The export reads the document itself and writes nothing to it. Only pages still in the
@@ -332,8 +305,9 @@ async function writeFigFile(
       .filter((child) => !child.internalOnly && child.sharedStyleType === null)
     const base = countCanvasChildren(nodeChanges, canvasGuid)
     for (let i = 0; i < children.length; i++) {
-      nodeChanges.push(
-        ...sceneNodeToKiwi(
+      appendAll(
+        nodeChanges,
+        sceneNodeToKiwi(
           children[i],
           canvasGuid,
           base + i,
@@ -375,115 +349,19 @@ async function writeFigFile(
   const kiwiData = compiled.encodeMessage(msg)
   const extras = await figFileExtras(graph, imageNames, options)
 
-  const version = graph.figKiwiVersion ?? undefined
-  const compressionLevel = figCompressionLevel(sourceGraph)
-
-  if (hostAssembler) {
-    return hostAssembler({
-      schemaDeflated,
-      kiwiData,
-      thumbnailPNG: extras.thumbnailPNG,
-      metaJSON: extras.metaJSON,
-      images: extras.images,
-      figKiwiVersion: version,
-      compressionLevel,
-      documentKind: graph.documentKind
-    })
-  }
-
-  return compressFigData(
+  const canvasFig = await compressFigCanvas({
     schemaDeflated,
     kiwiData,
-    extras.thumbnailPNG,
-    extras.metaJSON,
-    extras.images,
-    version,
-    compressionLevel,
-    graph.documentKind
-  )
-}
-
-export type { FigFileExtrasOptions }
-
-function canUseWorker(): boolean {
-  return typeof Worker !== 'undefined' && IS_BROWSER
-}
-
-/** Compresses in a worker; it takes what `compressFigData` takes. */
-function compressViaWorker(...args: Parameters<typeof compressFigData>): Promise<Uint8Array> {
-  const [
-    schemaDeflated,
-    kiwiData,
-    thumbnailPNG,
-    metaJSON,
-    imageEntries,
-    figKiwiVersion,
-    compressionLevel,
-    kind
-  ] = args
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./worker.ts', import.meta.url), {
-      type: 'module'
-    })
-
-    worker.onmessage = (e: MessageEvent<CompressResult>) => {
-      if (e.data instanceof Uint8Array) resolve(e.data)
-      else reject(new Error(e.data.error))
-      worker.terminate()
-    }
-    worker.onerror = (err) => {
-      reject(new Error(err.message))
-      worker.terminate()
-    }
-
-    // Do NOT use transferables here. toUint8Array() in ByteBuffer returns a view of the
-    // internal buffer, so transferring kiwiData.buffer or schemaDeflated.buffer detaches
-    // buffers that may be shared with other views, causing "already detached" errors on
-    // subsequent saves. Structured clone (the default) copies the data safely.
-    worker.postMessage({
-      schemaDeflated,
-      kiwiData,
-      thumbnailPNG,
-      metaJSON,
-      images: imageEntries,
-      figKiwiVersion,
-      compressionLevel,
-      kind
-    })
+    figKiwiVersion: graph.figKiwiVersion ?? undefined,
+    compressionLevel: figCompressionLevel(sourceGraph),
+    kind: graph.documentKind
+  })
+  return streamFigArchive({
+    canvasFig,
+    thumbnailPNG: extras.thumbnailPNG,
+    metaJSON: extras.metaJSON,
+    images: extras.images
   })
 }
 
-/** Assemble a `.fig` archive with its document data compressed at `compressionLevel` (zstd). */
-export async function compressFigData(
-  schemaDeflated: Uint8Array,
-  kiwiData: Uint8Array,
-  thumbnailPNG: Uint8Array,
-  metaJSON: string,
-  imageEntries: Array<{ name: string; data: Uint8Array }>,
-  figKiwiVersion?: number,
-  compressionLevel?: number,
-  kind?: FigFileKind
-): Promise<Uint8Array> {
-  if (canUseWorker()) {
-    return compressViaWorker(
-      schemaDeflated,
-      kiwiData,
-      thumbnailPNG,
-      metaJSON,
-      imageEntries,
-      figKiwiVersion,
-      compressionLevel,
-      kind
-    )
-  }
-  return compressFigDataSync(
-    schemaDeflated,
-    kiwiData,
-    thumbnailPNG,
-    metaJSON,
-    imageEntries,
-    figKiwiVersion,
-    await loadFigDataCompressor(compressionLevel),
-    kind
-  )
-}
+export type { FigFileExtrasOptions }

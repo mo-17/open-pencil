@@ -155,7 +155,7 @@ async function renderInto<Artwork>(
     ...context.warnings,
     ...resolveConnectorEnds(graph, rootIds, connectors, refs)
   ]
-  await services.prepareFonts?.(graph, rootIds)
+  if (services.prepareFonts) await graph.waitOutsideEdit(services.prepareFonts(graph, rootIds))
   throwIfAborted(options.signal, 'JSX render cancelled')
   if (options.layout !== false && !options.deferLayout)
     await services.layout(graph, rootIds, options.signal)

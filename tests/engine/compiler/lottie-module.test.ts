@@ -15,7 +15,7 @@ import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { createLottieModuleInstance } from '#core/plugins/lottie'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 interface LottiePayloadData {
   layers: unknown[]

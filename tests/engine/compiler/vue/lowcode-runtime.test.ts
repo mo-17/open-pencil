@@ -9,7 +9,7 @@ import { compileTemplate, parse as parseVueSfc } from 'vue/compiler-sfc'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function vueOptions() {
   return withDefaults({

@@ -3,7 +3,7 @@ import { copyFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 import { invokeNative, invokeNativeBytes } from '#tests/helpers/tauri/invoke'
 
 const sourceFixture = repoPath('tests/fixtures/gold-preview.fig')

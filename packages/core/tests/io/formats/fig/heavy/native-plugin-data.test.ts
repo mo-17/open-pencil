@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { readFixtureArrayBuffer } from '#core-tests/helpers/fig/fixtures'
+import { readFixtureArrayBuffer } from '@open-pencil/test-support/paths'
 
 import { parseFigBuffer } from '@open-pencil/fig'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'

@@ -5,7 +5,7 @@ import { buildDesignTokenThemeCSS } from '@open-pencil/compiler/theme-css'
 import type { Effect, Fill, Stroke } from '@open-pencil/scene-graph'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
-import { createRect, firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { createRect, firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function addThemeVariables() {
   const graph = makeSceneGraph()

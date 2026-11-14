@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { asDouble } from '#tests/helpers/doubles'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 import { commandInput, recoveryEnvironment, recoveryFixture, recoveryInput } from './helpers'
 

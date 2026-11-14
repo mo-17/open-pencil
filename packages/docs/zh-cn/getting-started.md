@@ -4,7 +4,7 @@
 
 OpenPencil 可直接在浏览器中运行，无需安装。打开 [app.openpencil.dev](https://app.openpencil.dev) 即可开始设计。
 
-如果你想基于 OpenPencil 进行开发，而不只是使用默认应用，请参阅英文版的 [Programmable](/programmable/) 和 [Vue SDK](/programmable/sdk/) 文档。
+如果你想基于 OpenPencil 进行开发，而不只是使用默认应用，请参阅英文版的 [Programmable](/developers/) 和 [Vue SDK](/developers/sdk/) 文档。
 
 ## 下载桌面应用
 

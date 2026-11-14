@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 import { materializeFigArchive, parseFigBuffer } from '#fig/index'
 
-import { resolvedPaintBindings } from '@open-pencil/scene-graph/variables'
+import { reconcileVariableBindings } from '@open-pencil/scene-graph/variables'
 
 test('embedded legacy schema decodes fill and stroke bindings without alternate recovery data', () => {
   const bytes = readFileSync(new URL('../fixtures/legacy-color-binding.fig', import.meta.url))
@@ -29,10 +29,11 @@ test('embedded legacy schema decodes fill and stroke bindings without alternate 
   expect(node.boundVariables).toEqual({ 'fills/0/color': '1:4', 'strokes/0/color': '1:4' })
   expect(graph.variables.has('1:4')).toBe(true)
   expect(graph.resolveColorVariableForNode(node.id, '1:4')).toEqual({ r: 1, g: 0, b: 0, a: 1 })
-  graph.setActiveMode('1:3', '1:11')
-  const dark = resolvedPaintBindings(graph, node)
-  expect(dark.fills?.[0].color).toEqual({ r: 0, g: 0, b: 1, a: 1 })
-  expect(dark.strokes?.[0].color).toEqual({ r: 0, g: 0, b: 1, a: 1 })
+  const page = graph.getPages()[0]
+  graph.updateNode(page.id, { variableModes: { '1:3': '1:11' } })
+  reconcileVariableBindings(graph, { subtrees: [page.id] })
+  expect(node.fills[0].color).toEqual({ r: 0, g: 0, b: 1, a: 1 })
+  expect(node.strokes[0].color).toEqual({ r: 0, g: 0, b: 1, a: 1 })
   expect(
     createHash('sha256')
       .update(readFileSync(new URL('../fixtures/legacy-color-binding.fig', import.meta.url)))

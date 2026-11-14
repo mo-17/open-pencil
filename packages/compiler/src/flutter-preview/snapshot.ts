@@ -24,6 +24,7 @@ import { flutterPreviewSnapshotSchema } from './schema'
 /** The wire representation is JSON; runtime classes and binary arrays are restored separately. */
 export type FlutterPreviewJSONNode = v.InferOutput<typeof flutterPreviewNodeSchema>
 export type FlutterPreviewGraphData = Omit<PortableSceneGraphData, 'nodes' | 'images'> & {
+  activeMode?: [string, string][]
   nodes: Array<[string, FlutterPreviewJSONNode]>
   /** Canonical base64 strings; native tools receive no renderer-selected output files. */
   images: Array<[string, string]>
@@ -141,7 +142,7 @@ function validateVariables(graph: FlutterPreviewGraphData): void {
       if (variables.get(variableId)?.collectionId !== id) return invalidFlutterPreviewSnapshot()
     }
   }
-  for (const [id, modeId] of graph.activeMode) {
+  for (const [id, modeId] of graph.activeMode ?? []) {
     if (!collections.get(id)?.modes.some((mode) => mode.modeId === modeId))
       return invalidFlutterPreviewSnapshot()
   }
@@ -167,7 +168,7 @@ function validateResources(snapshot: FlutterPreviewSnapshot): void {
     graph.images,
     graph.variables,
     graph.variableCollections,
-    graph.activeMode
+    graph.activeMode ?? []
   ])
     uniqueEntries(entries)
   let bytes = 0
@@ -232,7 +233,6 @@ export function captureFlutterPreviewSnapshot(
             images,
             variables: [...graph.variables],
             variableCollections: [...graph.variableCollections],
-            activeMode: [...graph.activeMode],
             documentColorSpace: graph.documentColorSpace
           }
         },
@@ -282,7 +282,10 @@ export function compileFlutterPreviewSnapshot(
     )
     graph.variables = new Map(snapshot.graph.variables)
     graph.variableCollections = new Map(snapshot.graph.variableCollections)
-    graph.activeMode = new Map(snapshot.graph.activeMode)
+    const root = graph.getNode(graph.rootId)
+    if (root && snapshot.graph.activeMode?.length) {
+      root.variableModes = { ...Object.fromEntries(snapshot.graph.activeMode), ...root.variableModes }
+    }
     graph.documentColorSpace = snapshot.graph.documentColorSpace
     graph.instanceIndex = new Map()
     graph.rebuildInstanceIndex()

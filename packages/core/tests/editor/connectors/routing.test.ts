@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-
 import { createEditor } from '@open-pencil/core'
 import { computeAllLayouts, setTextMeasurer } from '@open-pencil/core/layout'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
@@ -11,6 +9,7 @@ import {
   connectorSublayers,
   freeEndpoint
 } from '@open-pencil/scene-graph/connectors'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 /** Two boxes 300 apart with an elbow from the first's right side to the second's left. */
 function setup() {

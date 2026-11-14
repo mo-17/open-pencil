@@ -1,3 +1,5 @@
+import { uniqBy } from 'es-toolkit/array'
+
 import type { CharacterStyleOverride, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { faceStyleKey } from '@open-pencil/scene-graph/font-style'
 import { rangeFontStyle } from '@open-pencil/scene-graph/shared-styles'
@@ -106,6 +108,13 @@ export function requiredNodeFontFaces(node: SceneNode): NodeFontFace[] {
     family,
     style
   }))
+}
+
+/** The faces a text and its style runs draw in, each once, with the weight and slant they ask. */
+export function collectNodeFontFaceRefs(node: SceneNode): FontFaceRef[] {
+  if (node.type !== 'TEXT') return []
+  const faces = [textFontFace(node), ...node.styleRuns.map((run) => textFontFace(node, run.style))]
+  return uniqBy(faces, (face) => `${face.family}\0${face.style}`)
 }
 
 export { requiredNodeFontFaces as collectNodeFontFaces }

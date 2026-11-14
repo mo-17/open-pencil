@@ -11,7 +11,7 @@ import type {
   PrototypeSpecV1
 } from '@open-pencil/scene-graph/motion'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 import { generatedEffect } from '#tests/helpers/generated-effect'
 

@@ -17,6 +17,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "baidu_netdisk_oauth_refresh",
     "baidu_netdisk_transfer",
     "build_fig_file",
+    "compress_fig_canvas",
     "close_ai_window",
     "close_preview_window",
     "credential_access_paused",

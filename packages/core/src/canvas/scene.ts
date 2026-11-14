@@ -1,20 +1,20 @@
-import type { Canvas } from 'canvaskit-wasm'
-
+import type { Canvas } from '@open-pencil/canvaskit'
 import {
   MOTION_VISUAL_IDENTITY,
   type MotionVisualState,
   projectMotionAdvancedChannels
 } from '@open-pencil/motion'
 import { type SceneNode, type SceneGraph, type Fill } from '@open-pencil/scene-graph'
-import { blurSigma, polygonVertices, cubicPoint } from '@open-pencil/scene-graph/geometry'
+import { cubicPoint, intersectVisualBounds, polygonVertices, type VisualBounds } from '@open-pencil/scene-graph/geometry'
 import Matrix, { type Mat3 } from '@open-pencil/scene-graph/matrix'
-import { isLayerContainer } from '@open-pencil/scene-graph/node-defaults'
+import { clipsChildren, isLayerContainer } from '@open-pencil/scene-graph/node-defaults'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 import { shaderContentNode } from '@open-pencil/scene-graph/shaders'
 
 import { drawIndividualSideStrokes } from '#core/canvas/strokes/sides'
 import { DEFAULT_SHADOW_COLOR, TRANSPARENT } from '#core/constants'
-import { nodeOrientationMatrix, projectedNode, createSceneGeometry } from '#core/geometry'
+import { createSceneGeometry, nodeOrientationMatrix, projectedNode } from '#core/geometry'
+import { drawnLayerBlurReach, mapVisualBounds } from '#core/geometry/render-bounds'
 import { modalHidesContent } from '#core/plugins/content/modal'
 import { resolveTabsContent } from '#core/plugins/content/tabs'
 import { tabsPreviewNode } from '#core/plugins/content/tabs/preview'
@@ -22,6 +22,7 @@ import { fontManager } from '#core/text/font/manager'
 import { isLineSegment, segmentToAbsolute } from '#core/vector/curve-math'
 
 import { needsIsolatedBlendLayer, setPaintBlendMode } from './blend'
+import { blurredContent, layerBlurFilter } from './blur/layer'
 import { renderBooleanOperation } from './boolean'
 import { renderCheckboxContent } from './checkbox'
 import { controlDesignDependencies } from './control-state'
@@ -37,7 +38,11 @@ import { motionProjectionFlags, hasMotionDynamicStroke } from './motion-projecti
 import { renderRadioContent } from './radio'
 import { type SkiaRenderer, type RenderOverlays } from './renderer'
 import { drawShapeThroughNodePicture } from './renderer/node-pictures'
-import { mapVisualBounds, subtreeVisualBounds } from './renderer/visual-bounds'
+import {
+  mapLayerBounds,
+  subtreeVisualRectInParent,
+  visibleLayerBlur
+} from './renderer/visual-bounds'
 import { renderSelectContent } from './select'
 import { isolatesInnerShadows, renderLayerShadows } from './shadows'
 import {
@@ -89,10 +94,7 @@ function isCulled(
   hasTransientTransformedAncestor: boolean,
   preview?: RenderOverlays['rotationPreview']
 ): boolean {
-  const canCull =
-    node.childIds.length === 0 ||
-    ((node.type === 'FRAME' || node.type === 'COMPONENT' || node.type === 'INSTANCE') &&
-      node.clipsContent)
+  const canCull = node.childIds.length === 0 || clipsChildren(node)
   if (!canCull || hasOverflowPathTextPaint(node)) return false
 
   const vp = r.worldViewport
@@ -178,15 +180,15 @@ function renderMaskNodeContent(
   const opacity = Math.min(1, Math.max(0, renderedNode.opacity * visual.opacity))
   canvas.save()
   canvas.translate(node.x + visual.x, node.y + visual.y)
-  const blur = renderedNode.effects.find(
-    (effect) =>
-      effect.visible && (effect.type === 'LAYER_BLUR' || effect.type === 'FOREGROUND_BLUR')
-  )
+  const blur = visibleLayerBlur(renderedNode)
   const layered = opacity < 1 || blur !== undefined
   if (layered) {
     r.opacityPaint.setAlphaf(opacity)
     r.opacityPaint.setBlendMode(r.ck.BlendMode.SrcOver)
-    r.opacityPaint.setImageFilter(blur ? r.getCachedBlur(blurSigma(blur.radius)) : null)
+    const content = blurredContent(graph, renderedNode, overlays)
+    r.opacityPaint.setImageFilter(
+      blur ? layerBlurFilter(r, renderedNode, blur, overlays, content) : null
+    )
     const padding = (blur?.radius ?? 0) * 2
     canvas.saveLayer(
       r.opacityPaint,
@@ -266,7 +268,8 @@ function renderChildIds(
     (childId) => {
       const child = graph.getNode(childId)
       if (!child) return null
-      return motionBounds(child, overlays)
+      if (subtreeHasMotionGeometry(graph, child.id, overlays)) return motionBounds(child, overlays)
+      return subtreeVisualRectInParent(r.renderedBounds, graph, child, overlays.rotationPreview)
     }
   )
 }
@@ -314,13 +317,7 @@ function renderChildren(
     }
     return
   }
-  const isClippableContainer =
-    node.type === 'FRAME' ||
-    node.type === 'COMPONENT' ||
-    node.type === 'INSTANCE' ||
-    node.type === 'FORM' ||
-    node.type === 'LIST'
-  if (isClippableContainer && node.clipsContent && node.childIds.length > 0) {
+  if (clipsChildren(node) && node.childIds.length > 0) {
     canvas.save()
     r.clipNodeShape(canvas, node)
     renderChildIds(
@@ -381,15 +378,23 @@ export function renderNodeSelf(
   canvas.restore()
 }
 
+/**
+ * The viewport in the axes a node's layers open in, `world` without its `orientation`, grown by
+ * `padding` so ink blurred in from past it stays.
+ */
 function viewportLayerBounds(
   r: SkiaRenderer,
   graph: SceneGraph,
   node: SceneNode,
   padding: number,
   preview?: RenderOverlays['rotationPreview']
-): Float32Array | null {
+): VisualBounds | null {
   if (!r.boundEffectLayersToViewport) return null
-  const inverse = Matrix.invert(createSceneGeometry(graph, preview).worldMatrix(node))
+  const orientation = nodeOrientationMatrix(node, preview)
+  const world = createSceneGeometry(graph, preview).worldMatrix(node)
+  const inverseOrientation = Matrix.invert(orientation)
+  const layerWorld = inverseOrientation ? Matrix.multiply(world, inverseOrientation) : world
+  const inverse = Matrix.invert(layerWorld)
   if (!inverse) return null
   const viewport = r.worldViewport
   const bounds = mapVisualBounds(inverse, {
@@ -398,18 +403,37 @@ function viewportLayerBounds(
     maxX: viewport.x + viewport.w,
     maxY: viewport.y + viewport.h
   })
-  return r.ck.LTRBRect(
-    bounds.minX - padding,
-    bounds.minY - padding,
-    bounds.maxX + padding,
-    bounds.maxY + padding
-  )
+  return {
+    minX: bounds.minX - padding,
+    minY: bounds.minY - padding,
+    maxX: bounds.maxX + padding,
+    maxY: bounds.maxY + padding
+  }
 }
 
+const NOTHING: VisualBounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 }
+
 /**
- * The layer opens after the node's x/y translation and before its rotation and flips, so the
- * subtree is measured through its orientation matrix.
+ * The bounds every layer a node opens shares: what its subtree puts on screen, cut to the
+ * viewport when the renderer bounds layers to it. The layers open after the node's x/y
+ * translation and before its rotation and flips, so the subtree is measured through its
+ * orientation matrix, and the viewport through the world matrix without it.
  */
+function nodeLayerBounds(
+  r: SkiaRenderer,
+  graph: SceneGraph,
+  node: SceneNode,
+  preview: RenderOverlays['rotationPreview']
+): Float32Array {
+  const orientation = nodeOrientationMatrix(node, preview)
+  const subtree = mapLayerBounds(orientation, r.renderedBounds.ownAxes(graph, node, preview))
+  if (!r.boundEffectLayersToViewport) {
+    return r.ck.LTRBRect(subtree.minX, subtree.minY, subtree.maxX, subtree.maxY)
+  }
+  const viewport = viewportLayerBounds(r, graph, node, drawnLayerBlurReach(node), preview)
+  const bounds = viewport ? (intersectVisualBounds(viewport, subtree) ?? NOTHING) : subtree
+  return r.ck.LTRBRect(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
+}
 
 /**
  * Whether the canvas draws a node itself: not hidden, a mask, blocked on fonts, drawn live by
@@ -965,7 +989,7 @@ function motionMainAxisGap(node: SceneNode, visual: MotionVisualState): number {
   return valueOr(directional, valueOr(visual.gap, node.itemSpacing))
 }
 
-function motionCounterAxisGap(node: SceneNode, visual: MotionVisualState): number {
+function motionCounterAxisGap(node: SceneNode, visual: MotionVisualState): number | null {
   const directional = node.layoutMode === 'HORIZONTAL' ? visual.rowGap : visual.columnGap
   return valueOr(directional, valueOr(visual.gap, node.counterAxisSpacing))
 }
@@ -1069,24 +1093,9 @@ function beginNodeOpacityLayer(
 
   // Only this subtree can invalidate the authored compositing bounds. Motion elsewhere
   // on the canvas must not turn every isolated layer into an unbounded saveLayer.
-  const hasAnimatedGeometry = subtreeHasMotionGeometry(graph, nodeId, overlays)
-  const viewportBounds = hasAnimatedGeometry
+  const layerBounds = subtreeHasMotionGeometry(graph, nodeId, overlays)
     ? null
-    : viewportLayerBounds(r, graph, node, 0, overlays.rotationPreview)
-  let layerBounds: Parameters<Canvas['saveLayer']>[1]
-  if (hasAnimatedGeometry) {
-    layerBounds = null
-  } else if (viewportBounds) {
-    layerBounds = viewportBounds
-  } else {
-    const bounds = subtreeVisualBounds(
-      graph,
-      node,
-      nodeOrientationMatrix(node, overlays.rotationPreview),
-      overlays.rotationPreview
-    )
-    layerBounds = r.ck.LTRBRect(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
-  }
+    : nodeLayerBounds(r, graph, node, overlays.rotationPreview)
   r.opacityPaint.setAlphaf(effectiveOpacity)
   setPaintBlendMode(r, r.opacityPaint, node.blendMode)
   canvas.saveLayer(r.opacityPaint, layerBounds)
@@ -1108,26 +1117,17 @@ function beginNodeBlurLayer(
   nodeId: string,
   overlays: RenderOverlays
 ): boolean {
-  const layerBlur = node.effects.find(
-    (effect) =>
-      effect.visible && (effect.type === 'LAYER_BLUR' || effect.type === 'FOREGROUND_BLUR')
-  )
+  const layerBlur = visibleLayerBlur(node)
   if (!layerBlur || layerBlur.radius <= 0) return false
 
   r.effectLayerPaint.setImageFilter(null)
   r.effectLayerPaint.setColorFilter(null)
   r.effectLayerPaint.setBlendMode(r.ck.BlendMode.SrcOver)
-  r.effectLayerPaint.setImageFilter(r.getCachedBlur(blurSigma(layerBlur.radius)))
-  const blurPadding = layerBlur.radius * 2
+  const content = blurredContent(graph, node, overlays)
+  r.effectLayerPaint.setImageFilter(layerBlurFilter(r, node, layerBlur, overlays, content))
   const blurBounds = subtreeHasMotionGeometry(graph, nodeId, overlays)
     ? null
-    : (viewportLayerBounds(r, graph, node, blurPadding, overlays.rotationPreview) ??
-      r.ck.LTRBRect(
-        -blurPadding,
-        -blurPadding,
-        node.width + blurPadding,
-        node.height + blurPadding
-      ))
+    : nodeLayerBounds(r, graph, node, overlays.rotationPreview)
   canvas.saveLayer(r.effectLayerPaint, blurBounds)
   return true
 }

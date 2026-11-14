@@ -1,7 +1,5 @@
-import type { Canvas } from 'canvaskit-wasm'
-
+import type { Canvas } from '@open-pencil/canvaskit'
 import type { SceneNode, SceneGraph } from '@open-pencil/scene-graph'
-import { computeBounds } from '@open-pencil/scene-graph/geometry'
 
 import type { SkiaRenderer, RenderOverlays } from '#core/canvas/renderer'
 import {
@@ -11,7 +9,12 @@ import {
   SIZE_PILL_RADIUS,
   SIZE_PILL_TEXT_OFFSET_Y
 } from '#core/constants'
-import { createSceneGeometry, hasTransformHandles } from '#core/geometry'
+import {
+  createSceneGeometry,
+  hasTransformHandles,
+  panelNumber,
+  selectionBounds
+} from '#core/geometry'
 
 import { measureGlyphWidth } from './paragraph-cache'
 import { frameLabelPlacement, labelScreenMatrix } from './transform'
@@ -25,7 +28,7 @@ function accumulateSelectionBounds(
     .map((id) => graph.getNode(id))
     .filter((node): node is SceneNode => node !== undefined)
   const geometry = createSceneGeometry(graph, overlays?.rotationPreview)
-  const bounds = computeBounds(nodes.map(geometry.bounds))
+  const bounds = selectionBounds(geometry, nodes)
   return {
     nodes,
     minX: bounds.x,
@@ -74,7 +77,7 @@ export function drawSingleSelectionSize(
   overlays: RenderOverlays,
   sizeFont: NonNullable<SkiaRenderer['chromeFonts']['size']>
 ): void {
-  const sizeText = `${Math.round(node.width)} × ${Math.round(node.height)}`
+  const sizeText = `${panelNumber(node.width)} × ${panelNumber(node.height)}`
   const pillColor = r.outlineColor(node, graph)
   const transform = frameLabelPlacement(node, graph, overlays.rotationPreview, {
     x: 0.5,
@@ -100,7 +103,7 @@ function drawMultiSelectionSize(
   maxY: number,
   sizeFont: NonNullable<SkiaRenderer['chromeFonts']['size']>
 ): void {
-  const sizeText = `${Math.round(maxX - minX)} × ${Math.round(maxY - minY)}`
+  const sizeText = `${panelNumber(maxX - minX)} × ${panelNumber(maxY - minY)}`
   const sx1 = minX * r.zoom + r.panX
   const sx2 = maxX * r.zoom + r.panX
   const sy2 = maxY * r.zoom + r.panY
@@ -123,6 +126,7 @@ export function drawSelectionLabels(
   const sizeFont = r.chromeFonts.size
   if (!labelFont || !sizeFont) return
   const activeOverlays = overlays ?? {}
+  if (activeOverlays.showSizeLabels === false) return
   const { nodes, minX, minY, maxX, maxY } = accumulateSelectionBounds(
     graph,
     selectedIds,

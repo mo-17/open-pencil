@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import {
   deriveLowcodePageRoutes,
   inspectLowcodeRouteParameters,
@@ -29,7 +30,7 @@ export const updatePageRoute = defineTool({
     }
   },
   execute: (figma, args, ctx): ModifyResult<Record<string, unknown>> => {
-    const pages = figma.graph.getPages()
+    const pages = graphOf(figma).getPages()
     const page = pages.find((candidate) => candidate.id === args.page_id)
     if (!page) return { ok: false, error: `Page "${args.page_id}" not found` }
     if (args.clear === true && args.route_pattern !== undefined) {
@@ -46,7 +47,7 @@ export const updatePageRoute = defineTool({
     const previousPattern = page.lowcodeRoutePattern
     const previous = routeForPage(pages, page.id)
     applyRoutePattern(figma, page.id, previousPattern, args.route_pattern, args.clear === true, ctx)
-    const currentPages = figma.graph.getPages()
+    const currentPages = graphOf(figma).getPages()
     const current = routeForPage(currentPages, page.id)
     const collisionKey = lowcodeRouteCollisionKey(current.route)
     const collisionPageIds = deriveRoutes(currentPages)
@@ -101,7 +102,7 @@ function applyRoutePattern(
   clear: boolean,
   ctx: ToolCtx | undefined
 ): void {
-  const graph = ctx?.editor?.graph ?? figma.graph
+  const graph = ctx?.editor?.graph ?? graphOf(figma)
   const applyForward = (): void => {
     if (clear) graph.clearNodeFields(pageId, ['lowcodeRoutePattern'])
     else graph.updateNode(pageId, { lowcodeRoutePattern: nextPattern })

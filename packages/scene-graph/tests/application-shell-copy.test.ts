@@ -7,7 +7,7 @@ import {
 import { SceneGraph, type LowcodeApplicationV1 } from '@open-pencil/scene-graph'
 import { remapNodeApplicationReferences } from '@open-pencil/scene-graph/copy'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 function rootPolicy(): LowcodeApplicationV1 {
   return {

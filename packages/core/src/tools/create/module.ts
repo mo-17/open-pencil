@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import { prepareSlotInsertion } from '#core/figma-api/slots'
 import { resolveToolModule } from '#core/tools/module-registry'
 import { defineTool } from '#core/tools/schema'
@@ -24,21 +25,21 @@ export const createModule = defineTool({
   },
   execute: (figma, args, ctx) => {
     const parentId = args.parent_id ?? figma.currentPage.id
-    prepareSlotInsertion(figma.graph, parentId, 'create_module', { claim: false })
+    prepareSlotInsertion(graphOf(figma), parentId, 'create_module', { claim: false })
     const resolved = resolveToolModule(ctx, args.plugin_id, args.module_type, true)
     if (!resolved.ok) return resolved
     const definition = resolved.definition
-    const parent = figma.graph.getNode(parentId)
+    const parent = graphOf(figma).getNode(parentId)
     if (!parent) return { ok: false, error: `Parent node "${parentId}" not found` }
-    if (!figma.graph.isContainer(parentId)) {
+    if (!graphOf(figma).isContainer(parentId)) {
       return { ok: false, error: `Parent node "${parentId}" cannot contain children` }
     }
     try {
-      prepareSlotInsertion(figma.graph, parentId, 'create_module')
+      prepareSlotInsertion(graphOf(figma), parentId, 'create_module')
       const overrides = definition.createFrameOverrides(args.config)
       const node = (() => {
         if (!ctx?.editor) {
-          return figma.graph.createNode('FRAME', parentId, {
+          return graphOf(figma).createNode('FRAME', parentId, {
             ...overrides,
             x: args.x ?? 0,
             y: args.y ?? 0,
@@ -68,7 +69,7 @@ export const createModule = defineTool({
           args.name ?? defaultName,
           initialOverrides
         )
-        const created = figma.graph.getNode(id)
+        const created = graphOf(figma).getNode(id)
         if (!created) throw new Error(`Created module node "${id}" was not found`)
         return created
       })()

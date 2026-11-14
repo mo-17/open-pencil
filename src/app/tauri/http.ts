@@ -3,6 +3,9 @@ import { Channel, invoke } from '@tauri-apps/api/core'
 import { randomHex } from '@open-pencil/scene-graph/random'
 
 import type { FetchFunction } from '@/app/http/types'
+import { abortReason, withAbortSignal } from '@/app/runtime/abort'
+
+export { withAbortSignal } from '@/app/runtime/abort'
 
 export interface ProxyHttpHeader {
   name: string
@@ -70,50 +73,10 @@ function headersToProxyHeaders(headers: Headers): ProxyHttpHeader[] {
 }
 
 export function tauriResponseBody(status: number, body: number[]): Uint8Array<ArrayBuffer> | null {
-  if (status === 204 || status === 205 || status === 304) return null
+  if (NULL_BODY_STATUS_CODES.has(status)) return null
   const bytes = new Uint8Array(body.length)
   bytes.set(body)
   return bytes
-}
-
-function abortReason(signal: AbortSignal): Error {
-  return signal.reason instanceof Error
-    ? signal.reason
-    : new DOMException('The operation was aborted', 'AbortError')
-}
-
-function desktopHttpError(error: unknown): Error {
-  return error instanceof Error ? error : new Error('Desktop HTTP request failed', { cause: error })
-}
-
-export function withAbortSignal<T>(
-  promise: Promise<T>,
-  signal: AbortSignal,
-  mapError: (error: unknown) => Error = desktopHttpError
-): Promise<T> {
-  if (signal.aborted) {
-    void promise.catch(() => undefined)
-    return Promise.reject(abortReason(signal))
-  }
-
-  return new Promise<T>((resolve, reject) => {
-    const cleanup = () => signal.removeEventListener('abort', onAbort)
-    const onAbort = () => {
-      cleanup()
-      reject(abortReason(signal))
-    }
-    signal.addEventListener('abort', onAbort, { once: true })
-    void (async () => {
-      try {
-        const value = await promise
-        cleanup()
-        resolve(value)
-      } catch (error) {
-        cleanup()
-        reject(mapError(error))
-      }
-    })()
-  })
 }
 
 export interface TauriFetchOptions {
@@ -173,7 +136,6 @@ async function executeTauriFetch(
   }
 
   const request = new Request(input, init)
-  request.signal.throwIfAborted()
   request.signal.throwIfAborted()
 
   // Capture generated multipart headers before consuming the Request body.

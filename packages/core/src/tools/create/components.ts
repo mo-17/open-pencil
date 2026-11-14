@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import * as v from 'valibot'
 
 import type { FigmaComponentNode, FigmaNodeProxy } from '#core/figma-api'
@@ -11,22 +12,6 @@ import {
   toolNumber
 } from '#core/tools/schema'
 import { hasComponentInstanceReferencePath } from '#core/tools/structure/hierarchy'
-
-export const createComponent = defineTool({
-  name: 'create_component',
-
-  description: 'Convert a frame/group into a component.',
-  execution: { kind: 'sync', mutation: 'document' },
-  input: v.strictObject({
-    id: v.pipe(v.string(), v.description('Node ID to convert'))
-  }),
-  execute: (figma, { id }) => {
-    const node = figma.getNodeById(id)
-    if (!node) return { error: `Node "${id}" not found` }
-    const component = figma.createComponentFromNode(node)
-    return nodeSummary(component)
-  }
-})
 
 export const createInstance = defineTool({
   name: 'create_instance',
@@ -61,8 +46,8 @@ export const createInstance = defineTool({
     }
     const parent = args.parent_id ? figma.getNodeById(args.parent_id) : figma.currentPage
     if (!parent) return { error: `Parent "${args.parent_id}" not found` }
-    const rawParent = figma.graph.getNode(parent.id)
-    if (!rawParent || !figma.graph.isContainer(parent.id)) {
+    const rawParent = graphOf(figma).getNode(parent.id)
+    if (!rawParent || !graphOf(figma).isContainer(parent.id)) {
       return {
         error: `Parent "${parent.id}" (${rawParent?.type ?? 'unknown'}) cannot contain children`
       }
@@ -73,13 +58,13 @@ export const createInstance = defineTool({
     ) {
       return { error: 'insert_index must be a non-negative integer' }
     }
-    if (hasComponentInstanceReferencePath(figma.graph, component.id, parent.id)) {
+    if (hasComponentInstanceReferencePath(graphOf(figma), component.id, parent.id)) {
       return {
         error: `Cannot create an instance of component "${component.id}" inside "${parent.id}": component/instance reference cycle`
       }
     }
-    prepareSlotInsertion(figma.graph, parent.id, 'create_instance')
-    const rawInstance = figma.graph.createInstance(component.id, parent.id)
+    prepareSlotInsertion(graphOf(figma), parent.id, 'create_instance')
+    const rawInstance = graphOf(figma).createInstance(component.id, parent.id)
     if (!rawInstance)
       return {
         error: `Failed to create instance of component "${component.id}"`
@@ -90,7 +75,7 @@ export const createInstance = defineTool({
         error: `Created instance "${rawInstance.id}" could not be resolved`
       }
     if (args.insert_index !== undefined) {
-      figma.graph.reorderChild(instance.id, parent.id, args.insert_index)
+      graphOf(figma).reorderChild(instance.id, parent.id, args.insert_index)
     }
     if (args.x !== undefined) instance.x = args.x
     if (args.y !== undefined) instance.y = args.y

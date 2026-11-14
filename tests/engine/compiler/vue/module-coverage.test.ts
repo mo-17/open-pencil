@@ -8,7 +8,7 @@ import { withDefaults } from '@open-pencil/compiler'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import { BUILTIN_PLUGIN_REGISTRY } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 describe('bundled Vue module coverage', () => {
   test('every Core bundled module identity has a matching Vue runtime', () => {

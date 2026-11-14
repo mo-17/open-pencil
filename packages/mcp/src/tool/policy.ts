@@ -1,5 +1,6 @@
 import { compact, uniq } from 'es-toolkit/array'
 
+import { documentToolPolicyName } from '#mcp/tool/manifest'
 import type { ToolDescriptor, ToolPolicy } from '#mcp/tool/metadata'
 import { isSelectionScopeTool, parseToolScope } from '#mcp/tool/scope'
 
@@ -10,7 +11,7 @@ export function parseDisabledTools(value: string | undefined): string[] {
 
 export function isToolEnabled(descriptor: ToolDescriptor, policy: ToolPolicy): boolean {
   if (policy.scope === 'selection' && !isSelectionScopeTool(descriptor.name)) return false
-  if (policy.disabledTools.includes(descriptor.name)) return false
+  if (policy.disabledTools.some((name) => documentToolPolicyName(name) === descriptor.name)) return false
   return descriptor.availability !== 'eval' || policy.allowEval
 }
 

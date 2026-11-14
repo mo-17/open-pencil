@@ -8,7 +8,7 @@ import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/d
 import type { RGBAImage as PNGImage } from '@open-pencil/core/io/formats/raster'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const SVG_GREEN = new TextEncoder().encode(
   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="#00ff00"/></svg>'

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-import { readFixtureBytes, uint8ArrayToArrayBuffer } from '#core-tests/helpers/fig/fixtures'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { readFixtureBytes, uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import { renderJSX } from '@open-pencil/core/design-jsx'
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io'

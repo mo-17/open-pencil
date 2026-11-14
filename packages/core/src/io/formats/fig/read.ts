@@ -18,10 +18,9 @@ import {
   registerOriginalArchiveRequest,
   releaseFigPopulationWorker
 } from '#core/kiwi/fig/population/client'
-import { localFigArchive, registerFigArchive } from '#core/kiwi/fig/session/archive/access'
+import { localFigArchive, registerFigArchive, workerFigArchive } from '#core/kiwi/fig/session/archive/access'
 import { createFigSessionWorker } from '#core/kiwi/fig/session/client'
 import {
-  isReaderPagePending,
   registerReaderRecovery,
   registerReaderSession
 } from '#core/kiwi/fig/session/document-state'
@@ -189,22 +188,25 @@ function transferableFigBuffer(data: FigSourceData): ArrayBuffer {
 
 export function parseFigFileViaWorker(
   buffer: ArrayBuffer,
-  options: ParseFigFileOptions
+  options: ParseFigFileOptions,
+  createWorker: () => Worker = createFigSessionWorker
 ): Promise<SceneGraph> {
   const pending = figParseWorkerLimiter.run(() => {
     throwIfFigParseAborted(options.signal)
-    return parseViaStartedSessionWorker(buffer, options)
+    return parseViaStartedSessionWorker(buffer, options, createWorker)
   })
   return abortableFigParse(pending, options.signal)
 }
 
 async function parseViaStartedSessionWorker(
   buffer: ArrayBuffer,
-  options: ParseFigFileOptions
+  options: ParseFigFileOptions,
+  createWorker: () => Worker = createFigSessionWorker
 ): Promise<SceneGraph> {
   await loadFigDataDecompressor()
   return new Promise((resolve, reject) => {
-    const worker = createFigSessionWorker()
+    options.signal?.throwIfAborted()
+    const worker = createWorker()
     const channel = new MessageChannel()
     const port = channel.port1
     let settled = false
@@ -250,7 +252,7 @@ async function parseViaStartedSessionWorker(
         if (!recoveryBuffer) throw new Error('Missing reader source archive')
         registerReaderRecovery(graph, recoveryBuffer, checkpoint, options.archiveLimits)
         const original = recoveryBuffer
-        const archive = localFigArchive(original, () => {
+        const local = () => localFigArchive(original, () => {
           if (archiveInfo) return archiveInfo
           const parsed = parseFigBuffer(original, {
             limits: options.archiveLimits
@@ -261,14 +263,16 @@ async function parseViaStartedSessionWorker(
             imageHashes: parsed.images.map(([hash]) => hash)
           })
         })
-        registerFigArchive(graph, archive)
-        registerOriginalArchiveRequest(graph, () => archive.original())
-        const recoveredGraph = graph
-        if (
-          recoveredGraph.getPages(true).some((page) => isReaderPagePending(recoveredGraph, page.id))
-        ) {
-          registerFigPopulationWorker(graph, worker, port)
+        const keepWorker = options.populate === 'first-page' || options.populate === 'none'
+        if (keepWorker) {
+          const archive = workerFigArchive(port, worker, local)
+          registerFigArchive(graph, archive)
+          registerOriginalArchiveRequest(graph, () => archive.original())
+          registerFigPopulationWorker(graph, worker, port, () => archive.dropWorker())
         } else {
+          const archive = local()
+          registerFigArchive(graph, archive)
+          registerOriginalArchiveRequest(graph, () => archive.original())
           disposeSession()
         }
       } catch (error) {
@@ -326,6 +330,7 @@ async function parseViaStartedSessionWorker(
           type: 'open',
           originalBuffer: buffer,
           returnOriginalBuffer: true,
+          serveArchive: options.populate === 'first-page' || options.populate === 'none',
           options: {
             populate: options.populate,
             archiveLimits: options.archiveLimits
@@ -343,10 +348,11 @@ async function parseViaStartedSessionWorker(
 async function parseFigFileWithFallback(
   buffer: ArrayBuffer,
   options: ParseFigFileOptions,
-  reloadBuffer?: ReloadFigBuffer
+  reloadBuffer?: ReloadFigBuffer,
+  createWorker: () => Worker = createFigSessionWorker
 ): Promise<SceneGraph> {
   try {
-    return await parseFigFileViaWorker(buffer, options)
+    return await parseFigFileViaWorker(buffer, options, createWorker)
   } catch (error) {
     const workerError = workerParseError(error)
     if (options.signal?.aborted) throw figParseAbortReason(options.signal)
@@ -372,6 +378,9 @@ async function parseFigFileWithFallback(
       try {
         fallbackBuffer = await reloadBuffer()
       } catch (reloadError) {
+        if (reloadError instanceof DOMException && reloadError.name === 'NotReadableError') {
+          throw new Error('The file changed while it was opening. Open it again.', { cause: reloadError })
+        }
         const sourceError = workerParseError(reloadError)
         throw new Error(
           `Worker parsing failed: ${workerError.message}. Reloading the .fig source also failed: ${sourceError.message}`,
@@ -393,6 +402,16 @@ async function parseFigFileWithFallback(
     console.warn('Worker parsing failed, falling back to main thread:', error)
     return parseFigFileSync(fallbackBuffer, options)
   }
+}
+
+/** Worker entry point for callers that can read the same file again after a transfer. */
+export function parseFigFileInWorker(
+  buffer: ArrayBuffer,
+  options: ParseFigFileOptions,
+  readAgain: () => Promise<ArrayBuffer>,
+  createWorker: () => Worker = createFigSessionWorker
+): Promise<SceneGraph> {
+  return parseFigFileWithFallback(buffer, options, readAgain, createWorker)
 }
 
 export async function parseFigFile(
@@ -419,11 +438,18 @@ export async function readFigSource(
   options: ParseFigFileOptions = {}
 ): Promise<SceneGraph> {
   const readOptions = ordinaryFigReadOptions(options)
+  throwIfFigParseAborted(readOptions.signal)
   const declaredSize = await declaredFigSourceSize(source)
   if (declaredSize !== undefined) {
     assertFigArchiveByteLength(declaredSize, readOptions.archiveLimits)
   }
-  const readBuffer = async () => transferableFigBuffer(await source.read())
+  const readBuffer = async () => {
+    throwIfFigParseAborted(readOptions.signal)
+    const data = await source.read()
+    throwIfFigParseAborted(readOptions.signal)
+    assertFigArchiveByteLength(data.byteLength, readOptions.archiveLimits)
+    return transferableFigBuffer(data)
+  }
   const buffer = await readBuffer()
   if (typeof Worker !== 'undefined' && IS_BROWSER) {
     return parseFigFileWithFallback(buffer, readOptions, readBuffer)

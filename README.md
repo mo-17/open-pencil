@@ -33,7 +33,7 @@ Official builds send one anonymous ping a day and share usage stats only if you 
 - **Opens `.fig` and `.pen` files** — read and write native Figma files, open supported Pencil documents from the app or OS file browser, copy & paste nodes between apps
 - **Visible local status** — distinguish original-file saves, local recovery snapshots and cloud synchronization, with timestamps and retry actions. Inspect managed-preview environment checks on each computer, and see agent-reported ACP context usage in chat. See the [repeatable acceptance checklist](packages/docs/development/stability-acceptance.md) for browser, desktop and second-computer verification.
 - **AI builds designs** — describe what you want in chat with a curated set of common design operations, including real buttons, inputs, forms, lists, and other lowcode controls. Connect OpenRouter, Anthropic, OpenAI, Google AI, DeepSeek, Z.ai, MiniMax, or compatible endpoints; optionally enable cited web search, hosted code execution, or Remote MCP tools per model (per-call approval for Direct chat; agent-owned policy for ACP)
-- **Fully programmable** — headless CLI, XPath queries, Figma Plugin API plus the `openpencil` API via `eval`, MCP server for AI agents, and desktop agent integrations for Claude Code, Codex, and Gemini CLI
+- **Fully programmable** — headless CLI, XPath queries, Figma Plugin API plus an `openpencil` API via `eval`, MCP server for AI agents, and desktop agent integrations for Claude Code, Codex, Antigravity CLI, Gemini CLI, Cursor, Grok Build, and Pi
 - **Lint, convert, and extract tokens** — inspect documents, lint naming/layout/accessibility, convert between supported formats, analyze colors/typography/spacing/clusters, and extract design tokens
 - **Components and variants** — create reusable components, group variants into component sets, insert local assets as instances, and switch variants from the inspector
 - **Design workbench** — find components and enabled plugin modules by source, category or description, keep favorites, and insert them into the canvas. Import optional variable presets without changing existing designs; review a generated design brief and add it to AI input when ready. See [components](packages/docs/user-guide/components.md), [variables](packages/docs/user-guide/variables.md) and [AI handoff](packages/docs/programmable/ai-chat.md#review-a-design-brief).
@@ -84,10 +84,9 @@ Official builds send one anonymous ping a day and share usage stats only if you 
   so an ambiguous remote success followed by an app crash is preserved as a conflict copy instead of
   risking a silent overwrite. Self-managed S3-compatible storage remains an advanced alternative
 - **Vue SDK for custom editors** — headless components and composables for embedding OpenPencil into other apps or building workflow-specific editing surfaces. [Read the SDK docs →](https://openpencil.dev/programmable/sdk/)
-- **Real-time collaboration** — peer-to-peer collaboration via WebRTC, with cursors, presence,
-  follow mode, voice calls, and fine-grained MotionSpec v3 timeline merging with remote playheads and selections
-- **Optional Cloud** — keep documents on your team's own [OpenPencil Cloud](https://openpencil.dev/user-guide/openpencil-cloud) server, or on the hosted service once it opens, and share them by invitation
-- **Auto layout & CSS Grid** — flex and grid layout via Yoga WASM, with gap, padding, alignment, track sizing
+- **Real-time collaboration** — share a peer-to-peer room over WebRTC with no server or account, or edit Cloud documents together. Cursors, presence, follow mode, voice calls, and fine-grained MotionSpec v3 timeline merging
+- **Optional Cloud** — keep documents on your team's own [OpenPencil Cloud](https://openpencil.dev/cloud/) server, or on the hosted service once it opens, and share them by invitation
+- **Auto layout & CSS Grid** — flex and grid layout via Taffy WASM, with gap, padding, alignment, track sizing
 - **~15 MB desktop app** — Tauri v2 for macOS, Windows, Linux. Also runs in the browser as a PWA
 
 ## CLI
@@ -950,7 +949,7 @@ tests/            E2E, visual, and engine tests
 | Layer          | Tech                                                                              |
 | -------------- | --------------------------------------------------------------------------------- |
 | Rendering      | Skia (CanvasKit WASM)                                                             |
-| Layout         | Yoga WASM (flex + grid via [fork](https://github.com/open-pencil/yoga/tree/grid)) |
+| Layout        | [Taffy](https://github.com/DioxusLabs/taffy) WASM (flex + grid)                   |
 | UI             | Vue 3, Reka UI, Tailwind CSS 4                                                    |
 | Build tooling  | Bun workspaces, Vite 8, TypeScript                                                |
 | File format    | Kiwi binary + Zstd + ZIP                                                          |

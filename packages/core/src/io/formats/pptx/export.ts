@@ -1,9 +1,10 @@
-import { fromUint8Array } from 'js-base64'
 import type PptxGenJS from 'pptxgenjs'
 
 import type { Fill, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { getWorldMatrix } from '@open-pencil/scene-graph/coordinate'
+import { imageDataURL } from '@open-pencil/scene-graph/images'
 import TransformMatrix, { type Mat3 } from '@open-pencil/scene-graph/matrix'
+import { clipsChildren } from '@open-pencil/scene-graph/node-defaults'
 import { lineHeightPixels, textLengthPixels } from '@open-pencil/scene-graph/text'
 
 import {
@@ -324,7 +325,7 @@ function isImageLeaf(node: SceneNode): boolean {
 
 /** True when `node` clips and some descendant actually reaches past its bounds. */
 function clipsOverflowingContent(graph: SceneGraph, node: SceneNode): boolean {
-  if (!node.clipsContent || !CONTAINER_TYPES.has(node.type)) return false
+  if (!clipsChildren(node) || !CONTAINER_TYPES.has(node.type)) return false
   const toNodeSpace = TransformMatrix.invert(getWorldMatrix(node, graph))
   if (!toNodeSpace) return false
 
@@ -350,7 +351,7 @@ function clipsOverflowingContent(graph: SceneGraph, node: SceneNode): boolean {
         corners[i + 1] < -CLIP_EPSILON_PX || corners[i + 1] > node.height + CLIP_EPSILON_PX
       if (outsideX || outsideY) return true
     }
-    pending.push(...child.childIds)
+    for (const childId of child.childIds) pending.push(childId)
   }
   return false
 }
@@ -519,7 +520,7 @@ async function addFallbackImage(
   }
   const box = nodeBox(ctx, node)
   ctx.slide.addImage({
-    data: `data:image/png;base64,${fromUint8Array(data)}`,
+    data: imageDataURL(data),
     x: box.x,
     y: box.y,
     w: box.w,

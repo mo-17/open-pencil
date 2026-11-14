@@ -9,6 +9,7 @@ import {
   type ShaderFrameStatus
 } from '@open-pencil/core'
 import type { SkiaRenderer } from '@open-pencil/core/canvas'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 import {
   readShaderPaints,
@@ -16,7 +17,7 @@ import {
   shaderPresetKey
 } from '@open-pencil/scene-graph/shaders'
 
-import { shaderFrames } from '#vue/canvas/surface/shader/frames'
+import { provideShaderFrames } from '#vue/canvas/surface/shader/frames'
 import { canDrawShaders } from '#vue/canvas/surface/shader/rasterizer'
 
 import { initializationQueue, untilAborted } from './queue'
@@ -94,7 +95,7 @@ export function useShaderPlayback(options: {
       const shaders = await import('shaders/core')
       return shaders.createRendererFromJSON(structuredClone(preset))
     })
-  const frames = shaderFrames(editor)
+  const frames = provideShaderFrames(editor)
   const players = new Map<string, Player>()
   const reported = new Map<
     string,
@@ -186,8 +187,8 @@ export function useShaderPlayback(options: {
     input?: PlaybackSource['input']
   ): { width: number; height: number } {
     const scale = getView().zoom * (window.devicePixelRatio || 1)
-    const width = (input?.width ?? Math.max(...bounds.map((rect) => rect.width))) * scale
-    const height = (input?.height ?? Math.max(...bounds.map((rect) => rect.height))) * scale
+    const width = (input?.width ?? maxOf(bounds.map((rect) => rect.width))) * scale
+    const height = (input?.height ?? maxOf(bounds.map((rect) => rect.height))) * scale
     const fit = Math.min(1, MAX_PLAY_EDGE / Math.max(width, height, 1))
     return {
       width: Math.max(1, Math.round(width * fit)),

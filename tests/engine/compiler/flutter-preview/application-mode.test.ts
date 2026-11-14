@@ -9,7 +9,7 @@ import {
   LOWCODE_APPLICATION_PAGE_PLUGIN_KEY
 } from '@open-pencil/lowcode'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { editSnapshotNode, previewFixture } from './helpers'
 

@@ -7,7 +7,7 @@ import type {
   BusinessParameterSource
 } from '@/app/lowcode/backend/business/types'
 
-import type { BusinessTestRow } from '#tests/engine/app/lowcode/backend/business/browser/transport/helpers'
+import type { BusinessTestRow } from '#tests/app/lowcode/backend/business/browser/transport/helpers'
 
 import { expansionDate, expansionId } from './metadata'
 

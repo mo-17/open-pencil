@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { resolveToolModule } from '#core/tools/module-registry'
@@ -20,7 +21,7 @@ export const updateModule = defineTool({
     }
   },
   execute: (figma, args, ctx) => {
-    const node = figma.graph.getNode(args.id)
+    const node = graphOf(figma).getNode(args.id)
     if (!node) return { ok: false, error: `Node "${args.id}" not found` }
     if (node.type !== 'FRAME') return { ok: false, error: `Node "${args.id}" is not a FRAME` }
     const resolved = resolveToolModule(ctx, args.plugin_id, args.module_type)
@@ -53,7 +54,7 @@ export const updateModule = defineTool({
       if (ctx?.editor) {
         ctx.editor.updateNodeWithUndo(args.id, changes, 'AI: update_module')
       } else {
-        figma.graph.updateNode(args.id, changes)
+        graphOf(figma).updateNode(args.id, changes)
       }
       return { ok: true, data: { id: args.id, module, config: module.config } }
     } catch (error) {

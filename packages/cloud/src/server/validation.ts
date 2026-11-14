@@ -23,8 +23,11 @@ export function validatedQuery<T>(parse: (input: unknown) => T) {
   return validator('query', (value, context: Context) => parseOrReject(parse, value, context))
 }
 
-/** A route parameter that names a row by UUID. */
-const uuidParamSchema = v.pipe(v.string(), v.uuid())
+/**
+ * A route parameter that names a row by UUID, in lowercase: the database matches any case, but an
+ * ID that also names something else, such as a document's relay, must have one spelling.
+ */
+const uuidParamSchema = v.pipe(v.string(), v.uuid(), v.toLowerCase())
 
 /**
  * Route parameters through `schema`; handlers read them from `context.req.valid('param')`. A
@@ -63,7 +66,11 @@ export const workspaceInvitationParams = validatedParams(
 export const workspaceMemberParams = validatedParams(
   v.object({ workspaceId: uuidParamSchema, userId: textParamSchema })
 )
+export const accountParams = validatedParams(v.object({ userId: uuidParamSchema }))
 export const shareParams = validatedParams(v.object({ shareId: uuidParamSchema }))
+export const communityThumbnailParams = validatedParams(
+  v.object({ documentId: uuidParamSchema, revisionId: uuidParamSchema })
+)
 export const invitationParams = validatedParams(v.object({ invitationId: uuidParamSchema }))
 export const invitationContinuationParams = validatedParams(
   v.object({ continuationId: textParamSchema })

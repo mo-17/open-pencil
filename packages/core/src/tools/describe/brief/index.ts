@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import * as v from 'valibot'
 
 import type { SceneGraph } from '@open-pencil/scene-graph'
@@ -89,6 +90,6 @@ export const getDesignBrief = defineTool({
     let scope: DesignBriefScope = { kind: 'page', pageId: args.pageId ?? figma.currentPage.id }
     if (args.scope === 'document') scope = { kind: 'document' }
     if (args.nodeIds) scope = { kind: 'selection', nodeIds: args.nodeIds }
-    return buildDesignBrief(figma.graph, { scope, locale: args.locale })
+    return buildDesignBrief(graphOf(figma), { scope, locale: args.locale })
   }
 })

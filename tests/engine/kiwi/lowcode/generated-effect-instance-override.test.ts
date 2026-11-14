@@ -7,7 +7,7 @@ import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { reapplyInstanceOverrides } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 import { generatedEffect } from '#tests/helpers/generated-effect'
 

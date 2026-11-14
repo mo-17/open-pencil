@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-
 import { createEditor } from '@open-pencil/core'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { getAxisAlignedWorldBounds } from '@open-pencil/scene-graph/coordinate'
 import {
   getInstanceOverride,

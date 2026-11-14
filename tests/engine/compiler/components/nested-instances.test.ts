@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 /**
  * Phase 3 §8 v9 — nested-instance override propagation. A clean nested instance

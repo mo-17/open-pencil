@@ -44,20 +44,27 @@ async function readCurrentAuthority(
 export type PersistStorageCanvasOptions = StorageLocation & {
   canvasId: string
   name: string
-  figBytes: Uint8Array
+  /** The FIG archive, kept as a Blob when the save streams it into storage. */
+  figBytes: Uint8Array | Blob
   /** Initial provider revision, when document identity was reserved remotely. */
   remoteRevision?: StorageRemoteRevision | null
   mutationLease?: StorageProfileMutationLease
 }
 
 /** The preview a `.fig` carries, read in place. */
-function figThumbnail(figBytes: Uint8Array): Promise<Uint8Array | null> {
-  return extractFigThumbnailFromReader({
-    size: figBytes.byteLength,
-    async read(start, endExclusive) {
-      return figBytes.subarray(start, endExclusive)
-    }
-  })
+function figThumbnail(fig: Uint8Array | Blob): Promise<Uint8Array | null> {
+  return extractFigThumbnailFromReader(
+    fig instanceof Blob
+      ? {
+          size: fig.size,
+          read: async (start, endExclusive) =>
+            new Uint8Array(await fig.slice(start, endExclusive).arrayBuffer())
+        }
+      : {
+          size: fig.byteLength,
+          read: async (start, endExclusive) => fig.subarray(start, endExclusive)
+        }
+  )
 }
 
 /** Write locally before scheduling remote synchronization. */
@@ -91,10 +98,13 @@ export async function persistStorageCanvasLocally(
           )
         }
       }
+      const { figBytes } = options
       const thumbnailBytes = await extractFigThumbnailFromReader({
-        size: options.figBytes.byteLength,
+        size: figBytes instanceof Uint8Array ? figBytes.byteLength : figBytes.size,
         async read(start: number, endExclusive: number) {
-          return options.figBytes.subarray(start, endExclusive)
+          return figBytes instanceof Uint8Array
+            ? figBytes.subarray(start, endExclusive)
+            : new Uint8Array(await figBytes.slice(start, endExclusive).arrayBuffer())
         }
       })
       const metadata = await runtime.store.writeCanvas({

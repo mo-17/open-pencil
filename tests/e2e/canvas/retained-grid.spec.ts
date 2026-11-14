@@ -1,5 +1,5 @@
 import { expect, test } from '#tests/e2e/fixtures'
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import { CanvasHelper } from '#tests/helpers/canvas'
 
 for (const dpr of [1.25, 1.5, 2]) {

@@ -25,7 +25,7 @@ import {
 } from '@open-pencil/lowcode/backend'
 import { SceneGraph, type ServerWorkflowDef } from '@open-pencil/scene-graph'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 const GeneratedBackendManifest = v.looseObject({
   format: v.literal('openpencil.backend-artifacts.v1'),

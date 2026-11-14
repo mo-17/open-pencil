@@ -17,7 +17,7 @@ import type { BusinessTemplateId } from '@/app/lowcode/backend/business/model/ty
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 import type { BusinessTemplateDefinition } from '@/app/lowcode/backend/business/types'
 
-import { installBusinessTransport } from '#tests/engine/app/lowcode/backend/business/browser/transport/helpers'
+import { installBusinessTransport } from '#tests/app/lowcode/backend/business/browser/transport/helpers'
 
 const EmittedBusinessFixture = v.object({
   files: v.array(v.tuple([v.string(), v.string()])),

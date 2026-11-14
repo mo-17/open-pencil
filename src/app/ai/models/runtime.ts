@@ -142,7 +142,7 @@ export class CloudAIUnavailableError extends Error {
   }
 }
 
-function openPencilLanguageModel(resolved: ResolvedAIModelRole): LanguageModel {
+async function openPencilLanguageModel(resolved: ResolvedAIModelRole): Promise<LanguageModel> {
   const client = cloudAIClient(resolved.connection.cloudWorkspaceId ?? '')
   if (!client) throw new CloudAIUnavailableError()
   const { config, runtime } = cloudModelConfig(client, resolved.profile.modelID)
@@ -172,7 +172,7 @@ export async function createAIModelRuntime(role: AIModelRole): Promise<AIModelRu
   }
 
   if (resolved.connection.providerID === OPENPENCIL_AI_PROVIDER) {
-    return { kind: 'direct', role: resolved, ...directRuntime(openPencilLanguageModel(resolved)) }
+    return { kind: 'direct', role: resolved, ...directRuntime(await openPencilLanguageModel(resolved)) }
   }
 
   const apiKey = await resolveModelConnectionAPIKey(resolved.connection.id)
@@ -182,7 +182,7 @@ export async function createAIModelRuntime(role: AIModelRole): Promise<AIModelRu
     providerID,
     resolveLanguageModelID({ providerID, ...resolved.profile })
   )
-  const providerRuntime = createProviderModelRuntime(
+  const providerRuntime = await createProviderModelRuntime(
     {
       providerID: resolved.connection.providerID,
       apiKey,

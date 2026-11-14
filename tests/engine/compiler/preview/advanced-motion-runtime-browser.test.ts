@@ -10,7 +10,7 @@ import type { MotionKeyframe, MotionSpec } from '@open-pencil/scene-graph/motion
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 import { vectorNetworkToSVGPaths } from '@open-pencil/scene-graph/vector-network'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 interface AdvancedFixture {
   files: Map<string, string | Uint8Array>

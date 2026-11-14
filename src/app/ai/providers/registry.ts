@@ -73,9 +73,7 @@ const MODEL_PROVIDER_ADAPTERS = {
       return directRuntime(
         createGoogleGenerativeAI({ apiKey: config.apiKey, fetch: runtime.fetch })(config.modelID)
       )
-    },
-    // https://ai.google.dev/gemini-api/docs/image-understanding
-    webpImages: true
+    }
   },
   deepseek: {
     create(config, runtime) {
@@ -103,11 +101,6 @@ const MODEL_PROVIDER_ADAPTERS = {
 
 function isDirectProviderID(providerID: AIProviderID): providerID is DirectProviderID {
   return !providerID.startsWith('acp:') && providerID !== 'harness:pi'
-}
-
-/** Whether tool images reach the provider's models as WebP; see `ModelProviderAdapter.webpImages`. */
-export function providerTakesWebPImages(providerID: AIProviderID): boolean {
-  return isDirectProviderID(providerID) && modelProviderAdapter(providerID).webpImages === true
 }
 
 export function modelProviderAdapter(providerID: AIProviderID): ModelProviderAdapter {

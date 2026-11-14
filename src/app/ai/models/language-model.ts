@@ -1,6 +1,5 @@
 import type { LanguageModel } from 'ai'
 
-import { modelProviderAdapter } from '@/app/ai/providers/registry'
 import {
   type ModelCredentialStore,
   type ModelConfig,
@@ -33,20 +32,22 @@ function desktopFetch(): FetchFunction | undefined {
 
 /**
  * `runtime.credentials` is the connection's store, for providers whose sign-in refreshes; a
- * `runtime.fetch`, such as Cloud's AI service's, replaces the desktop fetch.
+ * `runtime.fetch`, such as Cloud's AI service's, replaces the desktop fetch. The provider SDKs
+ * load with the first request, not with the editor.
  */
-export function createLanguageModel(
+export async function createLanguageModel(
   config: ModelConfig,
   runtime: ModelProviderRuntime = {}
-): LanguageModel {
-  return createProviderModelRuntime(config, undefined, runtime).model
+): Promise<LanguageModel> {
+  return (await createProviderModelRuntime(config, undefined, runtime)).model
 }
 
-export function createProviderModelRuntime(
+export async function createProviderModelRuntime(
   config: ModelConfig,
   policy?: ProviderFeaturePolicy,
   runtime: ModelProviderRuntime | ModelCredentialStore = {}
-): ProviderModelRuntime {
+): Promise<ProviderModelRuntime> {
+  const { modelProviderAdapter } = await import('@/app/ai/providers/registry')
   return modelProviderAdapter(config.providerID).create(
     config,
     {

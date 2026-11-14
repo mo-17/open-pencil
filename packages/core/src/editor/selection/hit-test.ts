@@ -23,7 +23,8 @@ export function createSelectionHitTestActions(
       ctx.graph,
       ctx.state.contentEdit?.rootId,
       ctx.state.tabsPreview
-    )
+    ),
+    locked = false
   ): SceneNode | null {
     const pad = LAYER_HIT_PAD / ctx.state.zoom
     const hit = deep
@@ -32,7 +33,8 @@ export function createSelectionHitTestActions(
           ...presentation,
           pad,
           framesOpen: resolveEditorProfile(ctx.state).framesOpen,
-          enteredId: ctx.state.enteredContainerId
+          enteredId: ctx.state.enteredContainerId,
+          locked
         })
     if (hit || scopeId !== ctx.state.contentEdit?.rootId) return hit
     const root = ctx.graph.getNode(scopeId)
@@ -107,13 +109,14 @@ export function createSelectionHitTestActions(
   }
 
   /**
-   * Selects what a right-click is over, as Figma does: the layer a click would select, or else the
-   * frame or section whose empty area is under the point, which a click leaves for a marquee. The
-   * entered container follows the selection, as it does after a press.
+   * Selects what a right-click is over, as Figma does: the layer a click would select, a locked
+   * one included, or else the frame or section whose empty area is under the point, which a click
+   * leaves for a marquee. The entered container follows the selection, as it does after a press.
    */
   function selectAtPoint(cx: number, cy: number) {
     const hit =
-      hitTestAtPoint(cx, cy) ?? ctx.graph.hitTestOpenContainer(cx, cy, ctx.state.currentPageId)
+      queryAtPoint(cx, cy, false, ctx.state.contentEdit?.rootId ?? ctx.state.currentPageId, undefined, true) ??
+      ctx.graph.hitTestOpenContainer(cx, cy, ctx.state.contentEdit?.rootId ?? ctx.state.currentPageId)
     if (hit) {
       if (!ctx.state.selectedIds.has(hit.id)) {
         select([hit.id])

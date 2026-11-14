@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import { validateServerWorkflows } from '@open-pencil/lowcode'
 import type {
   ActionDef,
@@ -192,7 +193,7 @@ export function buildLowcodeRead(node: {
 }
 
 function getRoot(figma: FigmaAPI) {
-  return figma.graph.getNode(figma.graph.rootId)
+  return graphOf(figma).getNode(graphOf(figma).rootId)
 }
 
 export const readLowcodeNode = defineTool({
@@ -203,7 +204,7 @@ export const readLowcodeNode = defineTool({
     id: { type: 'string', description: 'Node id', required: true }
   },
   execute: (figma, { id }): ReadResult<LowcodeNodeRead> => {
-    const node = figma.graph.getNode(id)
+    const node = graphOf(figma).getNode(id)
     if (!node) return { ok: false, error: `Node "${id}" not found` }
     return { ok: true, data: buildLowcodeRead(node) }
   }
@@ -241,7 +242,7 @@ export const readLowcodeNodes = defineTool({
     const results: LowcodeNodesRead['results'] = []
     const missing: string[] = []
     for (const id of nodeIds) {
-      const node = figma.graph.getNode(id)
+      const node = graphOf(figma).getNode(id)
       if (!node) {
         missing.push(id)
         continue

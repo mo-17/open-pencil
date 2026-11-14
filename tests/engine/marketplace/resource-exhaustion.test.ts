@@ -25,7 +25,7 @@ import {
   type MarketplaceStateV1
 } from '@open-pencil/marketplace'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 const NOW = '2026-08-24T00:00:00.000Z'
 const SOURCE_ROOT = repoPath('packages/marketplace/src')

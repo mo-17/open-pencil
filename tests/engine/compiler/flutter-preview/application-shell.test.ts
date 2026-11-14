@@ -7,7 +7,7 @@ import {
 import { LOWCODE_APPLICATION_PLUGIN_KEY } from '@open-pencil/lowcode'
 import { remapNodeApplicationReferences } from '@open-pencil/scene-graph/copy'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { editSnapshotNode, previewFixture } from './helpers'
 

@@ -37,7 +37,8 @@ export function useToolLabels() {
     DATEPICKER: tools.value.datepicker,
     SWITCH: tools.value.switch,
     MAP: tools.value.map,
-    EYEDROPPER: tools.value.eyedropper
+    EYEDROPPER: tools.value.eyedropper,
+    SCALE: tools.value.scale
   }))
 }
 

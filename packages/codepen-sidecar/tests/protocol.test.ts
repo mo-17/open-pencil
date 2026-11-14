@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { serializeCodePenSidecarRequest } from '@open-pencil/compiler/codepen/sidecar-wire'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { handleCodePenSidecarInput, readCodePenSidecarFrame } from '../src/index'
 import { CODEPEN_SIDECAR_LIMITS, parseCodePenSidecarRequest } from '../src/protocol'

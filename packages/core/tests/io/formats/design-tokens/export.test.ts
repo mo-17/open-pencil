@@ -1,212 +1,115 @@
 import { describe, expect, test } from 'bun:test'
 
+import { exportDesignTokens } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
-import { pixelLength } from '@open-pencil/scene-graph/text'
 
-import { exportDesignTokens, RESOLVER_FILE, STYLES_FILE } from '#core/io/formats/design-tokens'
-
-const blue = { r: 0, g: 0.4, b: 0.8, a: 1 }
-const white = { r: 1, g: 1, b: 1, a: 1 }
-
-function designSystem() {
-  const graph = new SceneGraph()
-  const page = graph.getPages()[0].id
-  const primitives = graph.createCollection('Primitives')
-  const brand = graph.createVariable('Blue/500', 'COLOR', primitives.id, blue)
-  const theme = graph.createCollection('Theme')
-  const light = theme.defaultModeId
-  graph.renameMode(theme.id, light, 'Light')
-  const dark = graph.createMode(theme.id, 'Dark') ?? ''
-  const accent = graph.createVariable('Accent', 'COLOR', theme.id, { aliasId: brand.id })
-  accent.valuesByMode[dark] = white
-  accent.description = 'Buttons and links'
-  const gutter = graph.createVariable('Space', 'FLOAT', theme.id, 24)
-  gutter.unit = 'rem'
-  graph.createVariable('Space/Small', 'FLOAT', theme.id, 8)
-  const fast = graph.createVariable('Motion/Fast', 'FLOAT', theme.id, 150)
-  fast.unit = 'ms'
-  graph.createVariable('Flags/Rounded', 'BOOLEAN', theme.id, true)
-  const family = graph.createVariable('Font/Body', 'STRING', theme.id, 'Inter')
-  family.scopes = ['FONT_FAMILY']
-  graph.createVariable('Ratio 1.5', 'FLOAT', theme.id, 1.5)
-
-  const heading = graph.createNode('TEXT', page, {
-    name: 'Heading/H1',
-    fontFamily: 'Inter',
-    fontWeight: 700,
-    fontSize: 32,
-    lineHeight: pixelLength(40),
-    letterSpacing: pixelLength(-0.5),
-    sharedStyleType: 'TEXT',
-    internalOnly: true,
-    boundVariables: { fontFamily: family.id }
-  })
-  heading.source.id = 'style:heading'
-  const card = graph.createNode('RECTANGLE', page, {
-    name: 'Elevation/Card',
-    sharedStyleType: 'EFFECT',
-    internalOnly: true,
-    effects: [
-      {
-        type: 'DROP_SHADOW',
-        color: { r: 0, g: 0, b: 0, a: 0.25 },
-        offset: { x: 0, y: 4 },
-        radius: 12,
-        spread: 0,
-        visible: true
-      }
-    ]
-  })
-  card.source.id = 'style:card'
-  return graph
-}
-
-function file(graph: SceneGraph, path: string) {
-  const found = exportDesignTokens(graph).files.find((entry) => entry.path === path)
-  if (!found) throw new Error(`missing ${path}`)
-  return found.content
-}
-
-describe('design token export', () => {
-  test('writes one file per mode, the styles, and a resolver', () => {
-    expect(exportDesignTokens(designSystem()).files.map((entry) => entry.path)).toEqual([
-      'Primitives/Mode 1.tokens.json',
-      'Theme/Light.tokens.json',
-      'Theme/Dark.tokens.json',
-      STYLES_FILE,
-      RESOLVER_FILE
-    ])
-  })
-
-  test('writes values the way Figma imports them', () => {
-    const light = file(designSystem(), 'Theme/Light.tokens.json')
-
-    expect(light.Accent).toEqual({
-      $type: 'color',
-      $value: '{Blue.500}',
-      $description: 'Buttons and links',
-      $extensions: {
-        'com.figma.aliasData': {
-          targetVariableName: 'Blue/500',
-          targetVariableSetName: 'Primitives'
-        }
-      }
-    })
-    expect(light.Space).toEqual({
-      $root: {
-        $type: 'dimension',
-        $value: { value: 24, unit: 'px' },
-        $extensions: { 'dev.openpencil': { unit: 'rem' } }
-      },
-      Small: { $type: 'dimension', $value: { value: 8, unit: 'px' } }
-    })
-    expect(light.Motion).toEqual({
-      Fast: {
-        $type: 'duration',
-        $value: { value: 0.15, unit: 's' },
-        $extensions: { 'dev.openpencil': { unit: 'ms' } }
-      }
-    })
-    expect(light.Flags).toEqual({
-      Rounded: { $type: 'number', $value: 1, $extensions: { 'com.figma.type': 'boolean' } }
-    })
-    expect(light.Font).toEqual({
-      Body: {
-        $type: 'fontFamily',
-        $value: 'Inter',
-        $extensions: { 'dev.openpencil': { scopes: ['FONT_FAMILY'] } }
-      }
-    })
-  })
-
-  test('keeps a name a token path cannot hold, and the mode it belongs to', () => {
-    const dark = file(designSystem(), 'Theme/Dark.tokens.json')
-
-    expect(dark['Ratio 1-5']).toEqual({
-      $type: 'dimension',
-      $value: { value: 1.5, unit: 'px' },
-      $extensions: { 'dev.openpencil': { name: 'Ratio 1.5' } }
-    })
-    expect(dark.Accent).toMatchObject({
-      $value: { colorSpace: 'srgb', components: [1, 1, 1], alpha: 1, hex: '#ffffff' }
-    })
-    expect(dark.$extensions).toEqual({
-      'dev.openpencil': { collection: 'Theme', mode: 'Dark', default: false }
-    })
-  })
-
-  test('writes text and effect styles as typography and shadow tokens', () => {
-    const styles = file(designSystem(), STYLES_FILE)
-
-    expect(styles.Heading).toMatchObject({
-      H1: {
-        $type: 'typography',
-        $value: {
-          fontFamily: '{Font.Body}',
-          fontSize: { value: 32, unit: 'px' },
-          fontWeight: 700,
-          lineHeight: 1.25,
-          letterSpacing: { value: -0.5, unit: 'px' }
-        }
-      }
-    })
-    expect(styles.Elevation).toEqual({
-      Card: {
-        $type: 'shadow',
-        $value: {
-          color: { colorSpace: 'srgb', components: [0, 0, 0], alpha: 0.25, hex: '#000000' },
-          offsetX: { value: 0, unit: 'px' },
-          offsetY: { value: 4, unit: 'px' },
-          blur: { value: 12, unit: 'px' },
-          spread: { value: 0, unit: 'px' }
-        }
-      }
-    })
-  })
-
-  test('a collection named like the styles set gets a name of its own in the resolver', () => {
-    const graph = designSystem()
-    const styles = graph.createCollection('Styles')
-    graph.createVariable('Gap', 'FLOAT', styles.id, 4)
-
-    const resolver = exportDesignTokens(graph).files.find((file) => file.path === RESOLVER_FILE)
-    const content = resolver?.content as { sets?: object } | undefined
-
-    expect(Object.keys(content?.sets ?? {})).toEqual(['Primitives', 'Styles 2', 'Styles'])
-  })
-
-  test('without styles, a collection named Styles keeps its name in the resolver', () => {
+describe('exportDesignTokens', () => {
+  test('exports deterministic published token metadata, modes, colors, and aliases', () => {
     const graph = new SceneGraph()
-    const styles = graph.createCollection('Styles')
-    graph.createVariable('Gap', 'FLOAT', styles.id, 4)
+    const collection = graph.createCollection('Theme')
+    graph.addMode(collection.id, 'dark-mode', 'Dark')
+    const primary = graph.createVariable('color/primary', 'COLOR', collection.id, {
+      r: 1,
+      g: 0,
+      b: 0,
+      a: 1
+    })
+    primary.description = 'Brand color'
+    primary.valuesByMode['dark-mode'] = { r: 0, g: 0, b: 0, a: 1 }
+    const alias = graph.createVariable('color/action', 'COLOR', collection.id, {
+      aliasId: primary.id
+    })
+    alias.valuesByMode['dark-mode'] = { aliasId: primary.id }
+    const hidden = graph.createVariable('internal/secret', 'STRING', collection.id, 'private')
+    hidden.hiddenFromPublishing = true
 
-    const resolver = exportDesignTokens(graph).files.find((file) => file.path === RESOLVER_FILE)
-    const content = resolver?.content as { sets?: object } | undefined
+    const first = exportDesignTokens(graph)
+    const second = exportDesignTokens(graph)
+    const payload = JSON.parse(first.text)
 
-    expect(Object.keys(content?.sets ?? {})).toEqual(['Styles'])
+    expect(second.text).toBe(first.text)
+    expect(first.stats).toEqual({ collectionCount: 1, modeCount: 2, tokenCount: 2 })
+    expect(payload.collections[0].tokens).toHaveLength(2)
+    expect(first.text).not.toContain('internal/secret')
+    expect(first.text).toContain('Brand color')
+    expect(first.text).toContain('#ff0000')
+    expect(first.text).toContain(`"$alias": "${primary.id}"`)
   })
 
-  test('the resolver switches collections with several modes and layers the rest', () => {
-    expect(file(designSystem(), RESOLVER_FILE)).toEqual({
-      version: '2025-11-01',
-      sets: {
-        Primitives: { sources: [{ $ref: 'Primitives/Mode 1.tokens.json' }] },
-        Styles: { sources: [{ $ref: STYLES_FILE }] }
-      },
-      modifiers: {
-        Theme: {
-          contexts: {
-            Light: [{ $ref: 'Theme/Light.tokens.json' }],
-            Dark: [{ $ref: 'Theme/Dark.tokens.json' }]
-          },
-          default: 'Light'
-        }
-      },
-      resolutionOrder: [
-        { $ref: '#/sets/Primitives' },
-        { $ref: '#/modifiers/Theme' },
-        { $ref: '#/sets/Styles' }
-      ]
-    })
+  test('fails closed for aliases to hidden or missing tokens', () => {
+    const graph = new SceneGraph()
+    const collection = graph.createCollection('Theme')
+    const hidden = graph.createVariable('hidden', 'FLOAT', collection.id, 4)
+    hidden.hiddenFromPublishing = true
+    graph.createVariable('alias', 'FLOAT', collection.id, { aliasId: hidden.id })
+
+    expect(() => exportDesignTokens(graph)).toThrow('hidden or missing token')
+  })
+
+  test('detects alias cycles before serializing', () => {
+    const graph = new SceneGraph()
+    const collection = graph.createCollection('Theme')
+    const first = graph.createVariable('first', 'FLOAT', collection.id, 1)
+    const second = graph.createVariable('second', 'FLOAT', collection.id, { aliasId: first.id })
+    first.valuesByMode[collection.defaultModeId] = { aliasId: second.id }
+
+    expect(() => exportDesignTokens(graph)).toThrow('alias cycle')
+  })
+
+  test('fails closed for malformed collection membership and modes', () => {
+    const graph = new SceneGraph()
+    const collection = graph.createCollection('Theme')
+    const variable = graph.createVariable('published', 'STRING', collection.id, 'value')
+    collection.variableIds = []
+    expect(() => exportDesignTokens(graph)).toThrow('not in its collection')
+
+    collection.variableIds = [variable.id]
+    collection.defaultModeId = 'missing-mode'
+    expect(() => exportDesignTokens(graph)).toThrow('invalid default mode')
+  })
+
+  test('validates deep alias chains without recursive stack growth', () => {
+    const graph = new SceneGraph()
+    const collection = graph.createCollection('Theme')
+    const variables = Array.from({ length: 2_000 }, (_, index) =>
+      graph.createVariable(`token-${index}`, 'FLOAT', collection.id, index)
+    )
+    for (let index = 0; index < variables.length - 1; index++) {
+      variables[index].valuesByMode[collection.defaultModeId] = {
+        aliasId: variables[index + 1].id
+      }
+    }
+
+    expect(() => exportDesignTokens(graph)).not.toThrow()
+  })
+
+  test('rejects oversized string input before building the complete payload', () => {
+    const graph = new SceneGraph()
+    const collection = graph.createCollection('Theme')
+    graph.createVariable('oversized', 'STRING', collection.id, 'x'.repeat(4 * 1024 * 1024))
+
+    expect(() => exportDesignTokens(graph)).toThrow('may not exceed 4194304 bytes')
+  })
+
+  test('rejects unexpected mode values and aliases across token types', () => {
+    const graph = new SceneGraph()
+    const collection = graph.createCollection('Theme')
+    const number = graph.createVariable('number', 'FLOAT', collection.id, 1)
+    const text = graph.createVariable('text', 'STRING', collection.id, { aliasId: number.id })
+
+    expect(() => exportDesignTokens(graph)).toThrow('alias type mismatch')
+
+    text.valuesByMode[collection.defaultModeId] = 'safe'
+    text.valuesByMode['unexpected-mode'] = 'unsafe'
+    expect(() => exportDesignTokens(graph)).toThrow('unexpected mode value')
+  })
+
+  test('caps collection references before allocating a duplicate-id set', () => {
+    const graph = new SceneGraph()
+    const collection = graph.createCollection('Theme')
+    const variable = graph.createVariable('token', 'FLOAT', collection.id, 1)
+    collection.variableIds = Array.from({ length: 20_001 }, () => variable.id)
+
+    expect(() => exportDesignTokens(graph)).toThrow('more than 20000 token references')
   })
 })

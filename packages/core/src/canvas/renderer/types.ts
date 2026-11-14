@@ -6,7 +6,7 @@ import type { GuideOverlayState } from '#core/canvas/guides/types'
 import type { DesignIssueOverlay } from '#core/canvas/issues/types'
 import type { NodeEditOverlayState } from '#core/canvas/node-edit-overlay'
 import type { ConnectorTarget } from '#core/editor/connectors/attach'
-import { type GradientEdit, type PencilState, type ShapeHandleHover } from '#core/editor/types'
+import type { BlurRampEdit, GradientEdit, PencilState, ShapeHandleHover } from '#core/editor/types'
 import type { RotationPreview } from '#core/geometry'
 import type { MotionLayoutPreviewNode } from '#core/layout'
 import type { TabsTabPreview } from '#core/plugins/content/tabs/preview'
@@ -61,8 +61,12 @@ export interface RenderOverlays {
   hoveredNodeId?: string | null
   /** Draw the pixel grid when zoomed in far enough. */
   showPixelGrid?: boolean
+  /** Draw the selection's size under it; drawn unless false. */
+  showSizeLabels?: boolean
   /** The gradient whose handles to draw in place of the selection. */
   gradientEdit?: GradientEdit | null
+  /** The progressive blur whose start and end handles to draw in place of the selection. */
+  blurRampEdit?: BlurRampEdit | null
   transforming?: boolean
   measurementMode?: MeasurementMode
   editingTextId?: string | null
@@ -102,6 +106,7 @@ export interface RenderOverlays {
     oppositeDragTangent?: Vector | null
     closingToFirst: boolean
     pendingClose?: boolean
+    closeTangent?: Vector | null
     cursorX?: number
     cursorY?: number
   } | null
@@ -110,4 +115,6 @@ export interface RenderOverlays {
   presenceCursors?: PresenceCursor[]
   designIssues?: DesignIssueOverlay | null
   codeFocusNodeId?: string | null
+  /** The Scale tool hides the rotation handle, since it only scales. */
+  scaleTool?: boolean
 }

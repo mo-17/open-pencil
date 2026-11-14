@@ -1,22 +1,21 @@
 /**
  * Adapter: tool definitions → Vercel AI SDK `tool()` objects.
  *
- * Converts ParamDef types to valibot schemas and wraps execute
+ * Uses each tool’s input schema and wraps execute
  * functions with FigmaAPI instantiation.
  */
 
-import type { valibotSchema as createValibotSchema } from '@ai-sdk/valibot'
-// oxlint-disable-next-line open-pencil/no-mixed-case-acronym-identifiers -- Vendor export spelling.
-import { toStandardJsonSchema as toStandardJSONSchema } from '@valibot/to-json-schema'
-import type { JSONValue, tool as createTool, ToolResultPart, ToolSet } from 'ai'
+import type { JSONValue, ToolResultPart, ToolSet, tool as createTool } from 'ai'
 import { isEmptyObject } from 'es-toolkit'
 import type * as valibot from 'valibot'
 
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import { abortError, isAbortError } from '#core/async-work'
 import type { FigmaAPI } from '#core/figma-api'
+import { graphOf } from '#core/figma-api/graph'
 
-// eslint-disable-next-line open-pencil/no-mixed-case-acronym-identifiers -- Upstream export spelling.
-import { isAtomicTool, isToolExposed, type ToolCtx, type ToolDef } from './schema'
+import { isAtomicTool, isToolExposed, toolStandardJSONSchema, type ToolCtx, type ToolDef } from './schema'
 
 export interface ToolLogEntry {
   tool: string
@@ -145,9 +144,9 @@ function extractNodeIds(result: unknown): string[] {
   const ids: string[] = []
   if ('id' in result && typeof result.id === 'string') ids.push(result.id)
   if ('selection' in result && Array.isArray(result.selection))
-    ids.push(...extractIdsFromArray(result.selection))
+    appendAll(ids, extractIdsFromArray(result.selection))
   if ('results' in result && Array.isArray(result.results))
-    ids.push(...extractIdsFromArray(result.results))
+    appendAll(ids, extractIdsFromArray(result.results))
   return ids
 }
 
@@ -157,7 +156,7 @@ function captureNodeSnapshot(
 ): Record<string, unknown> | undefined {
   const targetId = args.id as string | undefined
   if (!targetId) return undefined
-  const raw = figma.graph.getNode(targetId)
+  const raw = graphOf(figma).getNode(targetId)
   if (!raw) return undefined
   return Object.fromEntries(Object.entries(structuredClone(raw)))
 }
@@ -381,7 +380,6 @@ export function toolsToAI(
   options: AIAdapterOptions,
   deps: {
     v?: typeof valibot
-    valibotSchema?: typeof createValibotSchema
     tool: typeof createTool
   }
 ): ToolSet {
@@ -413,7 +411,7 @@ export function toolsToAI(
 
     const toolOpts: Record<string, unknown> = {
       description: def.description,
-      inputSchema: toStandardJSONSchema(def.input),
+      inputSchema: toolStandardJSONSchema(def.input),
       execute: (
         args: Record<string, unknown>,
         execution?: { abortSignal?: AbortSignal; toolCallId?: string }

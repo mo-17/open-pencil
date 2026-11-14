@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined } from '#core-tests/helpers/assert'
-
 import { createEditor, type Editor } from '@open-pencil/core'
+import { expectDefined } from '@open-pencil/test-support/assert'
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 function state(nodes: SceneNode[]) {

@@ -7,7 +7,6 @@ import {
 } from '@open-pencil/core/io'
 
 import {
-  bundleExportFiles,
   createExportTargetActions,
   type ExportedFile,
   getExportBaseName,
@@ -22,6 +21,7 @@ import {
 } from '@/app/document/export/preflight/inspect'
 import { exportPreflightReport } from '@/app/document/export/preflight/state'
 import type { ExportOptions } from '@/app/document/export/types'
+import { bundleExportFiles } from '@/app/document/export/zip'
 import { trackDocumentFormat } from '@/app/telemetry'
 
 type DownloadBlob = (data: Uint8Array, filename: string, mime: string) => void

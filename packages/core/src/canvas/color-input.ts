@@ -1,4 +1,4 @@
-import type { Canvas } from 'canvaskit-wasm'
+import type { Canvas } from '@open-pencil/canvaskit'
 
 import { isHexColorInputValue } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'

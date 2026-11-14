@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import {
   cloneGeneratedEffectSpec,
   generatedEffectIsAnimated,
@@ -25,7 +26,7 @@ export const readGeneratedEffect = defineTool({
     nodeId: { type: 'string', description: 'Scene node id', required: true }
   },
   execute: (figma, { nodeId }): ReadResult<GeneratedEffectRead> => {
-    const node = figma.graph.getNode(nodeId)
+    const node = graphOf(figma).getNode(nodeId)
     if (!node) return { ok: false, error: `Node "${nodeId}" not found` }
     const spec = node.generatedEffect ? cloneGeneratedEffectSpec(node.generatedEffect) : null
     return {

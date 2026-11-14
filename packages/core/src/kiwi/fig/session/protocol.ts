@@ -6,9 +6,11 @@ import type {
   FigSessionCheckpoint
 } from '@open-pencil/fig'
 import type { FigPageManifestEntry } from '@open-pencil/kiwi/fig'
+import type { SceneNode } from '@open-pencil/scene-graph'
 
 import type { SerializedSceneGraph } from '#core/kiwi/fig/parse/transfer'
 import type { FigPopulationDelta } from '#core/kiwi/fig/population/delta'
+import type { FigGraphEdits } from '#core/kiwi/fig/population/edits'
 
 export type FigSessionWorkerPhase = 'parse' | 'import' | 'transport'
 
@@ -24,6 +26,8 @@ export interface FigSessionOpenRequest {
   buffer?: ArrayBuffer
   options?: FigSessionOpenOptions
   returnOriginalBuffer?: boolean
+  /** Keep serving the archive after giving a lazy session its recovery copy. */
+  serveArchive?: boolean
   port: MessagePort
 }
 
@@ -32,6 +36,12 @@ export interface FigSessionPopulateRequest {
   requestId: string
   baseRevision: number
   pageId: string
+}
+
+/** Edits made on the main thread since the last batch, for the worker's copy of the graph. */
+export interface FigSessionEditsRequest {
+  type: 'edits'
+  edits: FigGraphEdits
 }
 
 export interface FigSessionOriginalArchiveRequest {
@@ -63,9 +73,11 @@ export interface FigSessionPatchArchiveRequest {
   requestId: string
   patch: FigRecordPatch
   input: FigPatchedArchiveInput
+  /** Where the patched archive streams, transferred: `receiveStream` reads it there. */
+  port: MessagePort
 }
 
-/** The graph diverged from the worker's: stop loading pages there, keep the archive. */
+/** Loading a page failed: stop loading pages there, keep serving the archive. */
 export interface FigSessionRetireRequest {
   type: 'retire'
 }
@@ -81,6 +93,7 @@ export interface FigSessionDisposeRequest {
 
 export type FigSessionRequest =
   | FigSessionPopulateRequest
+  | FigSessionEditsRequest
   | FigSessionOriginalArchiveRequest
   | FigSessionArchiveInfoRequest
   | FigSessionComponentPagesRequest
@@ -110,6 +123,11 @@ export type FigSessionResponse =
       checkpoint?: FigSessionCheckpoint
       delta: FigPopulationDelta
     }
+  /**
+   * Some of a page load's new layers, each after its parent, sent ahead of its result so the main
+   * thread applies a large page piece by piece.
+   */
+  | { type: 'population-chunk'; requestId: string; created: SceneNode[] }
   /** A page load is still advancing; sent at most once a second while it runs. */
   | { type: 'population-progress'; requestId: string }
   | { type: 'population-error'; requestId?: string; error: string }
@@ -121,6 +139,7 @@ export type FigSessionResponse =
     }
   | { type: 'component-pages-result'; requestId: string; pageIds: string[] }
   | { type: 'record-pages-result'; requestId: string; pageIds: (string | null)[] }
-  | { type: 'patch-archive-result'; requestId: string; bytes: Uint8Array }
+  /** The archive is patched and streaming on the request's port. */
+  | { type: 'patch-archive-result'; requestId: string }
   | { type: 'archive-error'; requestId: string; error: string }
   | { type: 'disposed' }

@@ -45,7 +45,6 @@ const GRAPH_KEYS = new Set([
   'images',
   'variables',
   'variableCollections',
-  'activeMode',
   'documentColorSpace'
 ])
 const REQUEST_KEYS = new Set([
@@ -249,16 +248,6 @@ function validateGraphSnapshot(
       return collection
     }
   )
-  const activeMode = parseTupleArray(
-    graph.activeMode,
-    'Browser preview Worker active modes',
-    (_key, mode) => {
-      if (typeof mode !== 'string') {
-        throw new TypeError('Browser preview Worker active modes contains an invalid mode')
-      }
-      return mode
-    }
-  )
   if (nodes.length > BROWSER_PREVIEW_WORKER_LIMITS.maxNodes) {
     throw new Error(
       `Browser preview Worker input exceeds ${BROWSER_PREVIEW_WORKER_LIMITS.maxNodes} nodes`
@@ -283,7 +272,6 @@ function validateGraphSnapshot(
     images,
     variables,
     variableCollections,
-    activeMode,
     documentColorSpace: graph.documentColorSpace
   }
 }

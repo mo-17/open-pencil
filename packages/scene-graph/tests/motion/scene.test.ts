@@ -9,7 +9,7 @@ import {
   type MotionSceneSpec
 } from '@open-pencil/scene-graph/motion'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 function scene(): MotionSceneSpec {
   return {

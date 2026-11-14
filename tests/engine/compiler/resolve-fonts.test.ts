@@ -12,7 +12,7 @@ import {
 } from '@open-pencil/core/text'
 
 import { fontBytesWithFsType } from '#tests/helpers/font-fixtures'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 describe('resolveCompilerWebFonts', () => {
   test('pipelines browser-preview face resolution with bounded deterministic concurrency', async () => {

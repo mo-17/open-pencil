@@ -8,7 +8,7 @@ import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/d
 import type { SceneGraph } from '@open-pencil/scene-graph'
 import type { PrototypeConnection } from '@open-pencil/scene-graph/motion'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 declare global {
   interface Window {

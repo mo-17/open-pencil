@@ -12,8 +12,8 @@ import { createBusinessApplication } from '@/app/lowcode/backend/business/model'
 import { createCommerceOperationsApplication } from '@/app/lowcode/backend/commerce/operations/application'
 import { createNestJSNotesApplication } from '@/app/lowcode/backend/nestjs-draft'
 
-import { ESTABLISHED_BUSINESS_KINDS } from '#tests/engine/app/lowcode/backend/business/composition/helpers'
-import { expectDefined } from '#tests/helpers/assert'
+import { ESTABLISHED_BUSINESS_KINDS } from '#tests/app/lowcode/backend/business/composition/helpers'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 const authentication = {
   kind: 'oidc-pkce' as const,

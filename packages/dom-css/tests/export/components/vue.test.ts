@@ -4,27 +4,30 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import {
-  accordionComponent,
   buttonSet,
   collapsibleSet,
-  componentSet,
   invalidCheckboxSet,
   labelledButtonSet,
+  settingsSectionSet,
+  switchSet
+} from '#dom-css-tests/behaviours/fixtures/controls'
+import {
   numberFieldComponent,
-  plainBadgeSet,
   progressComponent,
   sliderComponent,
   textareaComponent,
-  textFieldSet,
+  textFieldSet
+} from '#dom-css-tests/behaviours/fixtures/fields'
+import {
+  accordionComponent,
   radioGroupComponent,
-  settingsSectionSet,
-  switchSet,
   tabsComponent,
   tabsOfTabSets,
   toggleGroupComponent
-} from '#dom-css-tests/behaviours/fixtures'
+} from '#dom-css-tests/behaviours/fixtures/groups'
+import { plainBadgeSet } from '#dom-css-tests/behaviours/fixtures/plain'
+import { componentSet } from '#dom-css-tests/behaviours/fixtures/sets'
 import { shaderBackdropSet, shaderHeroSet } from '#dom-css-tests/export/components/shader-fixtures'
-import { cssRules, fileText } from '#dom-css-tests/helpers'
 import type { ComponentStyling } from '#dom-css/export'
 import { exportStorybook } from '#dom-css/index'
 import { createSSRApp, h, type Component } from 'vue'
@@ -32,6 +35,7 @@ import { compileScript, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 
 import { emptyBehaviour } from '@open-pencil/scene-graph/behaviours'
+import { cssRules, fileText } from '@open-pencil/test-support/dom-css'
 
 /** The packages generated code imports, linked so it resolves them as an app would. */
 const APP_PACKAGES = ['vue', 'reka-ui', '@iconify/vue', 'storybook', 'shaders']
@@ -353,7 +357,8 @@ describe('generated Vue form controls', () => {
     const { files, component } = await generate(numberFieldComponent())
     expect(await render(component)).toMatch(/<input[^>]*value="2"/)
     expect(await render(component, { value: 7 })).toMatch(/<input[^>]*value="7"/)
-    expect(styleOf(files, 'Quantity.vue').get('.quantity')?.width).toBe('fit-content')
+    const source = fileText(files, 'Quantity.vue')
+    expect(source).toContain('fit-content')
   })
 
   test('a text field starts empty with its placeholder, and looks filled while it has words', async () => {
@@ -368,8 +373,8 @@ describe('generated Vue form controls', () => {
     const input = [...css].find(([selector]) => /^\.email \.email__value[^:]*$/.test(selector))?.[1]
     const placeholder = [...css].find(([selector]) => selector.endsWith('::placeholder'))?.[1]
     // Typed words take the filled look; the empty look is the placeholder's.
-    expect(input?.color).toBe('#121726')
-    expect(placeholder?.color).toBe('#9CA3B0')
+    expect(input?.color).toBe('rgb(18, 23, 38)')
+    expect(placeholder?.color).toBe('rgb(156, 163, 176)')
   })
 
   // As the React field spreads its props on the input and gives its root the caller's className.

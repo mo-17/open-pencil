@@ -17,7 +17,7 @@ import {
   verifyEd25519
 } from '@open-pencil/scene-graph/signed-manifest'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 const fixtureMetadataSchema = v.object({
   fixtureFormat: v.literal('openpencil.test.source-ledger-signed-receipt-cross-language'),

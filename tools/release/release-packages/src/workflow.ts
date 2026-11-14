@@ -24,6 +24,7 @@ import {
 } from '@open-pencil/package-artifacts-tools/tarball'
 import { verifyArtifactConsumers } from '@open-pencil/package-quality-tools/consumer'
 
+import { assertNoticesPrepared } from './notices/artifacts'
 import { NPM_RELEASE_POLICY } from './policy'
 import {
   discoverPublishPackages,
@@ -161,15 +162,15 @@ async function packPreparedReleasePackages(
   const preparedPlan = parsePreparedPublishPlan(
     await readFile(join(paths.prepared, PREPARED_PUBLISH_PLAN), 'utf8')
   )
-  await rm(paths.artifacts, { recursive: true, force: true })
-  await mkdir(paths.artifacts, { recursive: true })
-
   const packages = publicationPlan
     ? publicationPlan.map(({ package: pkg }) => ({
         dir: pkg.directory,
         name: pkg.manifest.name
       }))
     : preparedPlan.packages
+  await assertNoticesPrepared(paths.prepared, packages.map((pkg) => pkg.dir))
+  await rm(paths.artifacts, { recursive: true, force: true })
+  await mkdir(paths.artifacts, { recursive: true })
   for (const pkg of packages) {
     const preparedDirectory = join(paths.prepared, basename(pkg.dir))
     const filename = await packDirectory(preparedDirectory, paths.artifacts)

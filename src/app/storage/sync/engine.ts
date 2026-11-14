@@ -1,4 +1,5 @@
 import { IS_BROWSER } from '@open-pencil/core/constants'
+import { minOf } from '@open-pencil/scene-graph/arrays'
 
 import {
   describeDiagnosticError,
@@ -154,7 +155,7 @@ export async function recordStorageConflictCopy(
 
 export function nextSyncWakeDelay(jobs: OutboxJob[], now = Date.now()): number | null {
   if (jobs.length === 0) return null
-  const nextAt = Math.min(...jobs.map((job) => job.nextAttemptAt))
+  const nextAt = minOf(jobs.map((job) => job.nextAttemptAt))
   return nextAt === PARKED_ATTEMPT_AT ? null : Math.max(250, nextAt - now)
 }
 

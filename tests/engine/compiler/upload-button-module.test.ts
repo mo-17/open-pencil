@@ -15,7 +15,7 @@ import {
   UPLOAD_BUTTON_MODULE_DEFAULT_CONFIG
 } from '@open-pencil/core/plugins'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const UPLOAD_CONFIG = {
   ...UPLOAD_BUTTON_MODULE_DEFAULT_CONFIG,

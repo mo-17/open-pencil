@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 
-import { cssRules } from '#dom-css-tests/helpers'
 import {
   stateStyles,
   stateStylesToCSS,
@@ -17,17 +16,18 @@ import { sortBy } from 'es-toolkit/array'
 import { isEqual } from 'es-toolkit/predicate'
 
 import { emptyBehaviour } from '@open-pencil/scene-graph/behaviours'
+import { cssRules } from '@open-pencil/test-support/dom-css'
 
 import {
   buttonSet,
   checkboxSet,
-  componentSet,
   invalidCheckboxSet,
   switchSet,
-  tabsComponent,
-  textFieldSet,
   toggleSet
-} from './fixtures'
+} from './fixtures/controls'
+import { textFieldSet } from './fixtures/fields'
+import { tabsComponent } from './fixtures/groups'
+import { componentSet } from './fixtures/sets'
 
 function styles(fixture: ReturnType<typeof switchSet>): StateStyles {
   const result = stateStyles(fixture.graph, fixture.set)
@@ -223,10 +223,10 @@ describe('state stylesheet', () => {
     const rules = cssRules(css)
     expect(rules.get('.switch[data-state="checked"] .switch__thumb')).toEqual({ left: '20px' })
     expect(rules.get('.switch:hover:not([data-disabled])')).toEqual({
-      'background-color': '#B8C4D6'
+      'background-color': 'rgb(184, 196, 214)'
     })
     expect(rules.get('.switch[data-state="checked"]:hover:not([data-disabled])')).toEqual({
-      'background-color': '#4F45E6'
+      'background-color': 'rgb(79, 69, 230)'
     })
     expect(rules.get('.switch[data-disabled]')).toEqual({ opacity: '0.5' })
     // Fewer conditions come first, so the cascade never depends on emission order.
@@ -239,15 +239,15 @@ describe('state stylesheet', () => {
   test('a state property that draws invalid shows it over focus, and disabled over it', async () => {
     const rules = cssRules((await stateStylesToCSS(styles(invalidCheckboxSet()))).css)
     const border = (selector: string) => rules.get(selector)?.border
-    expect(border('.checkbox[data-invalid]:not([data-disabled])')).toBe('1px solid #DB2626')
+    expect(border('.checkbox[data-invalid]:not([data-disabled])')).toBe('1px solid #db2626')
     // One value of the property shows at a time: an invalid checkbox keeps its look in focus.
-    expect(border('.checkbox:focus-visible:not([data-invalid])')).toBe('1px solid #B8C4D6')
+    expect(border('.checkbox:focus-visible:not([data-invalid])')).toBe('1px solid #b8c4d6')
     expect(rules.get('.checkbox[data-disabled]')).toEqual({ opacity: '0.5' })
   })
 
   test('an invalid boolean is shown on its own, combined with any other state', async () => {
     const rules = cssRules((await stateStylesToCSS(styles(textFieldSet({ invalid: true })))).css)
-    expect(rules.get('.email[data-invalid]')?.border).toBe('1px solid #DB2626')
+    expect(rules.get('.email[data-invalid]')?.border).toBe('1px solid #db2626')
   })
 
   test("shows a field's filled look while its input or textarea has words", async () => {
@@ -267,7 +267,7 @@ describe('state stylesheet', () => {
     const rules = cssRules((await stateStylesToCSS(root)).css)
     expect(rules.get('.settings .settings__trigger[data-state="active"]')).toEqual(trigger)
     expect(rules.get('.settings .settings__trigger[data-state="active"] .settings__label')).toEqual(
-      label
+      { ...label, color: 'rgb(255, 255, 255)' }
     )
   })
 })

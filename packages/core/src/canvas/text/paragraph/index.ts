@@ -6,8 +6,7 @@ import type {
   ParagraphBuilder,
   TextFontFeatures,
   TextFontVariations
-} from 'canvaskit-wasm'
-
+} from '@open-pencil/canvaskit'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { resolveRGBAForPreview } from '@open-pencil/scene-graph/color'
 import { faceStyleKey, type NamedFace } from '@open-pencil/scene-graph/font-style'
@@ -22,12 +21,15 @@ import {
 } from '#core/canvas/text/paint'
 import type { TextRenderer } from '#core/canvas/text/renderer'
 import { DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE } from '#core/constants'
+import { autoWidthWrapWidth } from '#core/layout/text-measurement'
 import { shownTextSlice } from '#core/text/case'
 import { ELLIPSIS } from '#core/text/ellipsis'
+import { makeParagraphBuilder } from '#core/text/font/collection'
 import {
   drawnFontVariations,
   loadedFace,
-  resolveParagraphFontFamilies
+  resolveParagraphFontFamilies,
+  type LoadedFace
 } from '#core/text/font/families'
 import { fontManager } from '#core/text/font/manager'
 import { laidOutText } from '#core/text/keycap'
@@ -36,7 +38,9 @@ import type { ParagraphNode } from './inputs'
 
 export function resolveParagraphLayoutWidth(node: ParagraphNode, maxWidth?: number): number {
   if (maxWidth !== undefined) return maxWidth
-  if (node.textAutoResize === 'WIDTH_AND_HEIGHT') return 1e6
+  if (node.textAutoResize === 'WIDTH_AND_HEIGHT') {
+    return autoWidthWrapWidth(node) ?? 1e6
+  }
   return node.width || 1e6
 }
 
@@ -99,12 +103,11 @@ export function textFontFeatures(
  */
 function drawnFontStyle(
   ck: CanvasKit,
-  family: string,
+  loaded: LoadedFace | null,
   weight: number,
-  italic: boolean,
-  style: string
+  italic: boolean
 ): FontStyle {
-  const face = loadedFace(family, weight, italic, style) ?? { weight, italic }
+  const face = loaded ?? { weight, italic }
   return {
     weight: { value: face.weight },
     slant: face.italic ? ck.FontSlant.Italic : ck.FontSlant.Upright
@@ -158,13 +161,14 @@ function pushStyleRun(
     fontStyle: rangeFontStyle(node, style)
   }
   const runKey = faceStyleKey(runFace)
+  const runLoaded = loadedFace(runFamily, runWeight, runItalic, runKey)
 
   const textStyle = new ck.TextStyle({
     color: styleRunColor(ck, style, baseColor),
     fontFamilies: fontFamilies(runFamily, runFace),
     fontSize: runFontSize,
     locale: styleRunLanguage(style, node),
-    fontStyle: drawnFontStyle(ck, runFamily, runWeight, runItalic, runKey),
+    fontStyle: drawnFontStyle(ck, runLoaded, runWeight, runItalic),
     fontVariations: textFontVariations(
       drawnFontVariations({
         family: runFamily,
@@ -173,7 +177,8 @@ function pushStyleRun(
         style: runKey,
         fontSize: runFontSize,
         variations: style.fontVariations ?? node.fontVariations,
-        opticalSizeFromFontSize: style.opticalSizeFromFontSize ?? node.opticalSizeFromFontSize
+        opticalSizeFromFontSize: style.opticalSizeFromFontSize ?? node.opticalSizeFromFontSize,
+        loaded: runLoaded
       })
     ),
     fontFeatures: textFontFeatures(style.fontFeatures ?? node.fontFeatures),
@@ -269,29 +274,26 @@ export function buildSkParagraph(
       arabicFallbacks,
       cjkFallbacks
     )
+  const nodeFamily = node.fontFamily || DEFAULT_FONT_FAMILY
   const nodeKey = faceStyleKey(node)
+  const nodeLoaded = loadedFace(nodeFamily, node.fontWeight, node.italic, nodeKey)
 
   const baseTextStyle = {
     color: baseColor,
-    fontFamilies: fontFamilies(node.fontFamily || DEFAULT_FONT_FAMILY, node),
+    fontFamilies: fontFamilies(nodeFamily, node),
     fontSize: baseFontSize,
     locale: node.textLanguage ?? undefined,
-    fontStyle: drawnFontStyle(
-      ck,
-      node.fontFamily || DEFAULT_FONT_FAMILY,
-      node.fontWeight,
-      node.italic,
-      nodeKey
-    ),
+    fontStyle: drawnFontStyle(ck, nodeLoaded, node.fontWeight, node.italic),
     fontVariations: textFontVariations(
       drawnFontVariations({
-        family: node.fontFamily || DEFAULT_FONT_FAMILY,
+        family: nodeFamily,
         weight: node.fontWeight,
         italic: node.italic,
         style: nodeKey,
         fontSize: baseFontSize,
         variations: node.fontVariations,
-        opticalSizeFromFontSize: node.opticalSizeFromFontSize
+        opticalSizeFromFontSize: node.opticalSizeFromFontSize,
+        loaded: nodeLoaded
       })
     ),
     fontFeatures: textFontFeatures(node.fontFeatures),
@@ -307,7 +309,7 @@ export function buildSkParagraph(
   })
 
   if (!r.fontProvider) throw new Error('Font provider not initialized')
-  const builder = ck.ParagraphBuilder.MakeFromFontProvider(paraStyle, r.fontProvider)
+  const builder = makeParagraphBuilder(ck, paraStyle, r.fontProvider)
 
   let background: Paint | undefined
   try {

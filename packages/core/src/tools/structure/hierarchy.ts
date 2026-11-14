@@ -1,10 +1,12 @@
+import { graphOf } from '#core/figma-api/graph'
+
 import * as v from 'valibot'
 
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import type { FigmaAPI } from '#core/figma-api'
 import { prepareSlotMove } from '#core/figma-api/slots'
-import { defineTool, nodeSummary, requireNodes, type ToolCtx } from '#core/tools/schema'
+import { defineTool, nodeSummary, requireNodes, toolFailure, type ToolCtx } from '#core/tools/schema'
 
 interface ReparentSnapshot {
   id: string
@@ -137,17 +139,17 @@ function prepareReparentPlan(
   const nodeIds = [...new Set(args.ids)]
   if (nodeIds.length === 0) return reparentFailure('ids must contain at least one id')
   if (nodeIds.length > 200) return reparentFailure('ids supports at most 200 ids per call')
-  const parent = figma.graph.getNode(args.parent_id)
+  const parent = graphOf(figma).getNode(args.parent_id)
   if (!parent) return reparentFailure(`Parent "${args.parent_id}" not found`)
-  if (!figma.graph.isContainer(args.parent_id)) {
+  if (!graphOf(figma).isContainer(args.parent_id)) {
     return reparentFailure(`Parent "${args.parent_id}" (${parent.type}) cannot contain children`)
   }
-  const snapshots = collectReparentSnapshots(figma.graph, nodeIds, args.parent_id)
+  const snapshots = collectReparentSnapshots(graphOf(figma), nodeIds, args.parent_id)
   if (!Array.isArray(snapshots)) return snapshots
 
   const moving = new Set(nodeIds)
   for (const id of nodeIds) {
-    if (hasComponentInstanceReferencePath(figma.graph, id, args.parent_id, moving)) {
+    if (hasComponentInstanceReferencePath(graphOf(figma), id, args.parent_id, moving)) {
       return reparentFailure(
         `Cannot move node "${id}" into "${args.parent_id}": component/instance reference cycle`
       )
@@ -165,7 +167,7 @@ function prepareReparentPlan(
     targetIndex,
     targetOrder: [...remaining.slice(0, targetIndex), ...nodeIds, ...remaining.slice(targetIndex)],
     snapshots,
-    originalOrders: collectOriginalOrders(figma.graph, args.parent_id, snapshots)
+    originalOrders: collectOriginalOrders(graphOf(figma), args.parent_id, snapshots)
   }
 }
 
@@ -221,15 +223,15 @@ function executeReparentNodes(figma: FigmaAPI, args: ReparentNodesArgs, ctx?: To
   if (versionFailure) return versionFailure
   const plan = prepareReparentPlan(figma, args)
   if ('ok' in plan) return plan
-  const slotClaims = prepareReparentSlots(figma.graph, plan)
+  const slotClaims = prepareReparentSlots(graphOf(figma), plan)
   const apply = (): void => {
-    for (const id of plan.nodeIds) prepareSlotMove(figma.graph, plan.parentId, id, 'appendChild')
-    applyReparentPlan(figma.graph, plan)
+    for (const id of plan.nodeIds) prepareSlotMove(graphOf(figma), plan.parentId, id, 'appendChild')
+    applyReparentPlan(graphOf(figma), plan)
   }
   const restore = (): void => {
-    restoreReparentPlan(figma.graph, plan)
-    figma.graph.preserveSourceMetadataDuring(() => {
-      for (const [id, fields] of slotClaims) figma.graph.updateNode(id, structuredClone(fields))
+    restoreReparentPlan(graphOf(figma), plan)
+    graphOf(figma).preserveSourceMetadataDuring(() => {
+      for (const [id, fields] of slotClaims) graphOf(figma).updateNode(id, structuredClone(fields))
     })
   }
   apply()
@@ -305,19 +307,23 @@ export const groupNodes = defineTool({
   }
 })
 
-export const ungroupNode = defineTool({
-  name: 'ungroup_node',
+export const ungroupNodes = defineTool({
+  name: 'ungroup_nodes',
 
-  description: 'Ungroup a group node.',
+  description: 'Ungroup groups, keeping their children in place.',
   execution: { kind: 'sync', mutation: 'document' },
   input: v.strictObject({
-    id: v.pipe(v.string(), v.description('Group node ID'))
+    ids: v.pipe(v.array(v.string()), v.minLength(1), v.description('Group node IDs'))
   }),
-  execute: (figma, { id }) => {
-    const node = figma.getNodeById(id)
-    if (!node) return { error: `Node "${id}" not found` }
-    figma.ungroup(node)
-    return { ungrouped: id }
+  execute: (figma, { ids }) => {
+    const nodes = requireNodes(figma, ids)
+    if (!nodes) return { error: 'One or more node IDs were not found' }
+    try {
+      for (const node of nodes) figma.ungroup(node)
+    } catch (error) {
+      return toolFailure(error)
+    }
+    return { ungrouped: ids }
   }
 })
 
@@ -337,7 +343,7 @@ export const flattenNodes = defineTool({
 })
 
 export const nodeToComponent = defineTool({
-  name: 'node_to_component',
+  name: 'convert_to_components',
 
   description: 'Convert one or more frames/groups into components.',
   execution: { kind: 'sync', mutation: 'document' },

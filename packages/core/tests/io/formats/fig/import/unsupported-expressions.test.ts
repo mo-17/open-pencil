@@ -2,10 +2,11 @@ import { expect, test } from 'bun:test'
 
 import { deflateSync } from 'fflate'
 
-import { compressFigDataSync, parseFigBuffer } from '@open-pencil/fig'
+import { parseFigBuffer, writeFigArchive } from '@open-pencil/fig'
 import { getCompiledSchema, getSchemaBytes, type NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { guidToString, stringToGuid } from '@open-pencil/kiwi/fig/guid'
 import { SceneGraph, type VariableValue } from '@open-pencil/scene-graph'
+import { layerDependencies } from '@open-pencil/scene-graph/transfer'
 import { isUnsupportedVariableValue } from '@open-pencil/scene-graph/variables'
 
 import {
@@ -69,13 +70,12 @@ async function figWithLookup() {
   // Figma saves the size a binding gave; drawing keeps it while the expression has no value.
   for (const node of decoded.nodeChanges)
     if (node.type === 'RECTANGLE') node.size = { x: 91, y: 70 }
-  const bytes = compressFigDataSync(
-    deflateSync(getSchemaBytes()),
-    getCompiledSchema().encodeMessage(decoded),
-    new Uint8Array(),
-    '{}',
-    []
-  )
+  const bytes = writeFigArchive({
+    schemaDeflated: deflateSync(getSchemaBytes()),
+    kiwiData: getCompiledSchema().encodeMessage(decoded),
+    thumbnailPNG: new Uint8Array(),
+    metaJSON: '{}'
+  })
   return {
     bytes,
     data: entry.variableData,
@@ -151,7 +151,7 @@ test('pasting a layer bound to a kept expression into another file follows the c
   const destination = new SceneGraph()
   const transfer = importClipboardVariables(
     destination,
-    captureClipboardVariables(graph, [rectangle])
+    captureClipboardVariables(graph, layerDependencies(graph, [rectangle]))
   )
   transfer.apply()
   const gap = transfer.variableIds.get(file.gap) ?? ''
@@ -183,7 +183,10 @@ test('pasting copies a collection that a kept expression reaches only through a 
   const destination = new SceneGraph()
   const transfer = importClipboardVariables(
     destination,
-    captureClipboardVariables(graph, [graph.getChildren(graph.getPages()[0].id)[0]])
+    captureClipboardVariables(
+      graph,
+      layerDependencies(graph, graph.getChildren(graph.getPages()[0].id).slice(0, 1))
+    )
   )
   transfer.apply()
   const sizeMode = transfer.modeIds.get(size.defaultModeId)

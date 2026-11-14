@@ -3,7 +3,6 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuPortal,
-  ContextMenuRoot,
   ContextMenuTrigger
 } from 'reka-ui'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
@@ -35,12 +34,14 @@ import AppButton from '@/components/ui/button/AppButton.vue'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppPlaceholder from '@/components/ui/feedback/AppPlaceholder.vue'
 import AppInput from '@/components/ui/input/AppInput.vue'
+import AppContextMenuRoot from '@/components/ui/menu/AppContextMenuRoot.vue'
 import { useMenuUI } from '@/components/ui/menu/menu'
 import MenuScrollArea from '@/components/ui/menu/MenuScrollArea.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 import SegmentedControl from '@/components/ui/select/SegmentedControl.vue'
 import { ASSET_GRID_THUMBNAIL_SIZE, ASSET_LIST_THUMBNAIL_SIZE } from '@/constants'
+import { focusStyles } from '@/theme/focus/styles'
 
 type AssetView = 'grid' | 'list'
 
@@ -165,6 +166,7 @@ const assets = computed<LocalAsset[]>(() => {
         variantCount: node.type === 'COMPONENT_SET' ? node.childIds.length : 0,
         hasConflicts: conflicts.length > 0,
         sourceLibraryKey: node.sourceLibraryKey,
+        thumbnail: null,
         description: node.symbolDescription,
         docsURL: node.symbolLinks[0]?.uri ?? null,
         libraryId: null,
@@ -179,7 +181,7 @@ const assets = computed<LocalAsset[]>(() => {
   const remote = remoteAssets.value.map(({ libraryId, libraryName, revisionId, asset }) => ({
     id: `${libraryId}:${asset.key}`,
     name: asset.name,
-    node: createDefaultNode(() => asset.sourceNodeId, asset.type, {
+    node: createDefaultNode(() => asset.sourceId, asset.type, {
       name: asset.name,
       symbolDescription: asset.description,
       sourceLibraryKey: asset.key
@@ -189,6 +191,7 @@ const assets = computed<LocalAsset[]>(() => {
     variantCount: 0,
     hasConflicts: false,
     sourceLibraryKey: asset.key,
+    thumbnail: asset.thumbnail ?? null,
     description: asset.description,
     docsURL: null,
     libraryId,
@@ -380,7 +383,7 @@ const hasNoResults = computed(
         <icon-lucide-library class="size-3.5" />
         <span
           v-if="libraryUpdateCount > 0"
-          class="absolute top-0.5 right-0.5 min-w-2.5 rounded-full bg-accent px-0.5 text-center text-5xs leading-2.5 text-on-accent"
+          class="absolute top-0.5 inset-e-0.5 min-w-2.5 rounded-full bg-accent px-0.5 text-center text-5xs leading-2.5 text-on-accent"
         >
           {{ libraryUpdateCount }}
         </span>
@@ -447,7 +450,7 @@ const hasNoResults = computed(
           {{ group.pageName }}
         </h2>
         <div :class="assetView === 'grid' ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-0.5'">
-          <ContextMenuRoot v-for="asset in group.assets" :key="asset.id">
+          <AppContextMenuRoot v-for="asset in group.assets" :key="asset.id">
             <ContextMenuTrigger as-child>
               <div
                 role="button"
@@ -458,7 +461,8 @@ const hasNoResults = computed(
                 :draggable="!!asset.componentId"
                 :aria-busy="insertingAssetId === asset.id"
                 :class="[
-                  'group/asset rounded text-left text-xs text-surface outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-accent',
+                  'group/asset rounded text-start text-xs text-surface hover:bg-hover',
+                  focusStyles.ring,
                   assetView === 'grid'
                     ? 'flex min-w-0 flex-col items-center gap-1 p-1.5'
                     : 'flex w-full flex-col items-stretch gap-1 px-1.5 py-1'
@@ -473,6 +477,14 @@ const hasNoResults = computed(
                   <AssetThumbnail
                     v-if="asset.componentId"
                     :node-id="asset.componentId"
+                    :alt="`${asset.name} preview`"
+                    :size="
+                      assetView === 'grid' ? ASSET_GRID_THUMBNAIL_SIZE : ASSET_LIST_THUMBNAIL_SIZE
+                    "
+                  />
+                  <AssetThumbnail
+                    v-else-if="asset.thumbnail"
+                    :png="asset.thumbnail"
                     :alt="`${asset.name} preview`"
                     :size="
                       assetView === 'grid' ? ASSET_GRID_THUMBNAIL_SIZE : ASSET_LIST_THUMBNAIL_SIZE
@@ -595,7 +607,7 @@ const hasNoResults = computed(
                 </MenuScrollArea>
               </ContextMenuContent>
             </ContextMenuPortal>
-          </ContextMenuRoot>
+          </AppContextMenuRoot>
         </div>
       </section>
 

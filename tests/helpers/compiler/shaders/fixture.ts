@@ -5,7 +5,7 @@ import { createEditor } from '@open-pencil/core'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { readShaderPaints } from '@open-pencil/scene-graph/shaders'
 
-import { repoPath } from '#tests/helpers/paths'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 /** A saved content image beside live controls, compiled in Bun like other compiler fixtures. */
 export async function compileShaderControls(target: 'react' | 'vue') {

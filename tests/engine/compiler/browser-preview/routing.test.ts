@@ -8,7 +8,7 @@ import { buildPreviewBridge } from '@open-pencil/compiler/adapters/react/preview
 import { buildBrowserPreview } from '@open-pencil/compiler/browser-preview'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { browserPreviewInput } from './helpers'
 

@@ -9,7 +9,7 @@ import { suspendedMarketplaceReleaseKeys } from '#marketplace/moderation'
 import { createSqliteMarketplaceRepository } from '#marketplace/sqlite-repository'
 import { parseMarketplaceState } from '#marketplace/types'
 
-import { fetchStub } from '#tests/helpers/fetch'
+import { fetchStub } from '@open-pencil/test-support/fetch'
 
 import { publishedPluginFixture } from './plugin-fixture'
 

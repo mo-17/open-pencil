@@ -9,6 +9,7 @@ import {
   type ImportedFontInspection
 } from '@open-pencil/core/text'
 import { styleToWeight } from '@open-pencil/scene-graph/font-style'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 
 import {
   readCacheBytes,
@@ -218,7 +219,7 @@ export async function downloadedFontCacheSummary(): Promise<DownloadedFontCacheS
   return {
     count: entries.length,
     byteLength: sumBy(entries, (entry) => entry.byteLength),
-    updatedAt: entries.length > 0 ? Math.max(...entries.map((entry) => entry.updatedAt)) : null
+    updatedAt: entries.length > 0 ? maxOf(entries.map((entry) => entry.updatedAt)) : null
   }
 }
 

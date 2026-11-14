@@ -27,5 +27,6 @@
   "datepicker": "日付選択",
   "map": "地図",
   "eyedropper": "スポイト",
-  "eyedropperSample": "キャンバスから色を取得"
+  "eyedropperSample": "キャンバスから色を取得",
+  "scale": "拡大縮小"
 }

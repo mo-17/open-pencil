@@ -1,11 +1,6 @@
 export { createPage, createShape, createSlice } from './create/basic'
 export { createSlot, getBehaviour, setBehaviour } from './create/behaviours'
-export {
-  combineAsVariants,
-  createComponent,
-  createInstance,
-  exposeInstanceSwap
-} from './create/components'
+export { combineAsVariants, createInstance, exposeInstanceSwap } from './create/components'
 export { fetchIconsTool, insertIcon, searchIconsTool } from './create/icons'
 export { createModule } from './create/module'
 export { render } from './create/render'

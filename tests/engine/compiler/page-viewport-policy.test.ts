@@ -6,7 +6,7 @@ import { compile, withDefaults, type CompilerTarget } from '@open-pencil/compile
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { expectDefined } from '#tests/helpers/assert'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 const SOURCE_ONLY_TARGETS = [
   'expo',

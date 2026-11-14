@@ -1,8 +1,8 @@
 import { isCanvasTextInput } from '@open-pencil/vue/canvas/text-edit'
 import type { EditorCommandId } from '@open-pencil/vue/editor/commands'
+import { isInputElement } from '@open-pencil/vue/editor/keyboard'
 
 import type { EditorStore } from '@/app/editor/active-store'
-import { isInputElement } from '@/app/shell/keyboard/focus'
 
 export const FOCUSED_TEXT_EDIT_EVENT = 'openpencil:text-edit'
 

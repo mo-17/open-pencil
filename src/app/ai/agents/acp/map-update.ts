@@ -1,4 +1,4 @@
-import type { SessionUpdate, ToolCall, ToolCallUpdate } from '@agentclientprotocol/sdk'
+import type { SessionUpdate, ToolCall, ToolCallUpdate } from '@agentclientprotocol/sdk/unstable'
 import type { UIMessageChunk } from 'ai'
 
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'

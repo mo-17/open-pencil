@@ -1,3 +1,4 @@
+import { graphOf } from '#core/figma-api'
 import { buildFigmaMotionPluginScript, createFigmaNativeMotionPlan } from '@open-pencil/fig'
 
 import { defineTool, nodeNotFound } from '#core/tools/schema'
@@ -38,7 +39,7 @@ export const getFigmaMotionAdapter = defineTool({
     }
   },
   execute: (figma, { id, conflictPolicy, allowTimelineGrowth }) => {
-    const node = figma.graph.getNode(id)
+    const node = graphOf(figma).getNode(id)
     if (!node) return nodeNotFound(id)
 
     const nativeConflictPolicy = conflictPolicy === 'replace-all' ? 'replace-all' : 'replace-owned'

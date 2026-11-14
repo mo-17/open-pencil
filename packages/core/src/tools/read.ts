@@ -49,6 +49,6 @@ export {
 } from './read/motion'
 export { findNodes, getNode, getPageTree } from './read/nodes'
 export { auditNavigation, readPageRoute } from './read/navigation'
-export { getCurrentPage, listPages, pageBounds, switchPage } from './read/pages'
+export { getBounds, getCurrentPage, listPages, switchPage } from './read/pages'
 export { queryNodes } from './read/query'
 export { getSelection, selectNodes } from './read/selection'

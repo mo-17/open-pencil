@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { guid } from '#fig-tests/helpers/guid'
+import { guid } from '@open-pencil/test-support/fig/guid'
 
 import { createFigRecordSession } from '@open-pencil/fig'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
