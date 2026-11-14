@@ -317,7 +317,7 @@ export function resolveNumberVariableForNode(
   nodeId: string,
   variableId: string
 ): number | undefined {
-  const value = resolveVariableForNode(graph, nodeId, variableId)
+  const value = resolveEffectiveVariableForNode(graph, nodeId, variableId)
   return typeof value === 'number' ? value : undefined
 }
 

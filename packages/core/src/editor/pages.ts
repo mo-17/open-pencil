@@ -467,26 +467,6 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     }
   }
 
-  async function prepareComponentSetPages(
-    switchGraph: SceneGraph,
-    pageId: string,
-    signal: AbortSignal,
-    isCurrent: () => boolean
-  ): Promise<boolean> {
-    const seen = new Set([pageId])
-    const pending = componentSetsUsed(switchGraph, pageId).flatMap((id) => switchGraph.pageOf(id) ?? [])
-    for (let setPageId = pending.shift(); setPageId !== undefined; setPageId = pending.shift()) {
-      if (seen.has(setPageId)) continue
-      seen.add(setPageId)
-      const ready = await preparePageNodes(setPageId)
-      throwIfAborted(signal)
-      if (!ready || !isCurrent()) return false
-      pending.push(...componentSetsUsed(switchGraph, setPageId).flatMap((id) => switchGraph.pageOf(id) ?? []))
-    }
-
-    return true
-  }
-
   async function layoutPreparedPage(
     graph: SceneGraph,
     page: SceneNode,
@@ -533,11 +513,7 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
         return null
       }
 
-      // A file brings in only the variants a page uses; switching a variant, in the panel or in
-      // preview, needs the rest of its set, laid out with its fonts, so the pages holding those
-      // sets are prepared with this one, and the pages of sets their variants use in turn.
-      if (!(await prepareComponentSetPages(switchGraph, pageId, signal, isCurrent))) return null
-
+      // The reader supplies the component-set dependency closure without opening its pages.
       const sets = componentSetsUsed(switchGraph, pageId)
       await resolveFonts([pageId, ...sets], page.name, prepareOptions)
       if (!signal.aborted && isCurrent() && sets.length > 0)
@@ -645,7 +621,8 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
   }
 
   async function switchPage(pageId: string, options: SwitchPageOptions = {}): Promise<void> {
-    if (!options.signal && !options.onProgress) return switchPageLegacy(pageId)
+    if (!options.signal && !options.onProgress && ctx.getRenderer())
+      return switchPageLegacy(pageId)
     const prepared = await preparePage(pageId, options)
     if (prepared) commitPageSwitch(prepared)
   }
