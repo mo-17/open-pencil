@@ -10,29 +10,26 @@ import {
   previewDebugStep,
   type PreviewDebugEvent
 } from '#compiler/adapters/preview-debug/instrument'
-import { stateValueTypeGuard } from '#compiler/ir/state-values'
 import type {
   IRAPICallHandler,
   IRConfirmHandler,
   IREventHandler,
   IRInvokeServerWorkflowHandler,
-  IRNavigateHandler,
-  IRStripeCheckoutHandler,
-  IRStripeCustomerPortalHandler,
   IRSupabaseAuthHandler,
   IRSupabaseFilter,
   IRSupabaseMutationHandler,
-  IRSupabaseQueryHandler,
-  IRTrackEventHandler,
-  IRToastHandler
+  IRSupabaseQueryHandler
 } from '#compiler/ir/types'
 import { compact } from 'es-toolkit'
 
-import { emitExpression, lowcodeNavigationPathname } from '@open-pencil/lowcode'
+import { emitExpression } from '@open-pencil/lowcode'
 import type { ExprAst } from '@open-pencil/lowcode'
 
 import { handlersUseRequestGate } from '../request-timing'
-import { setterName } from './state'
+import { emitStripeCheckout, emitStripeCustomerPortal } from './events/commerce'
+import { isImmediateHandler, emitImmediateHandler } from './events/immediate'
+import { objectLiteral } from './events/literals'
+import { isMotionControlHandler, emitMotionControlHandler } from './events/motion'
 
 /** Handler kinds that splice a single expression statement (eligible for the
  *  brace-less single-handler arrow) and take a trailing `;` inside a block. */
@@ -307,88 +304,6 @@ function emitIfElse(
   return `if (${previewDebugExpression(cond, trace && !cond.startsWith('await '))}) { ${emitStatementList(consequent, motionScope, trace)} }${elseArm}`
 }
 
-/** Build a `{ k: v, ... }` object-literal string from the entries whose value is
- *  defined, or '' when none are. Shared by the toast / confirm option emitters
- *  (Phase 3 §10 v5) so the two stay clone-free. Values are pre-serialized. */
-function objectLiteral(entries: readonly [string, string | undefined][]): string {
-  const present = entries.filter((e): e is [string, string] => e[1] !== undefined)
-  if (present.length === 0) return ''
-  return `{ ${present.map(([k, v]) => `${k}: ${v}`).join(', ')} }`
-}
-
-/** Phase 3 §10 v2 / v5: emit a `toast` handler. The `variant` arg is omitted for
- *  the default `info` UNLESS an options object (position / durationMs, §10 v5) is
- *  present — then the variant must be explicit so the options land in the third
- *  arg. A plain toast (no options) stays byte-identical to the §10 v2 output. */
-function emitToast(h: IRToastHandler): string {
-  const message = emitExpression(h.ast)
-  const opts = objectLiteral([
-    ['position', h.position === undefined ? undefined : JSON.stringify(h.position)],
-    ['durationMs', h.durationMs === undefined ? undefined : String(h.durationMs)]
-  ])
-  if (opts === '') {
-    return h.variant === 'info'
-      ? `__opToast(${message})`
-      : `__opToast(${message}, ${JSON.stringify(h.variant)})`
-  }
-  return `__opToast(${message}, ${JSON.stringify(h.variant)}, ${opts})`
-}
-
-function emitTrackEvent(h: IRTrackEventHandler): string {
-  const eventName = emitExpression(h.eventAst)
-  if (!h.properties || h.properties.length === 0) return `__opTrackEvent(${eventName})`
-  const props = h.properties
-    .map((prop) => `${JSON.stringify(prop.key)}: ${emitExpression(prop.ast)}`)
-    .join(', ')
-  return `__opTrackEvent(${eventName}, { ${props} })`
-}
-
-function emitStripeCheckout(h: IRStripeCheckoutHandler): string {
-  return emitStripeRedirect(h, 'checkoutUrl', 'stripeCheckout')
-}
-
-function emitStripeCustomerPortal(h: IRStripeCustomerPortalHandler): string {
-  return emitStripeRedirect(h, 'portalUrl', 'stripeCustomerPortal')
-}
-
-function emitStripeRedirect(
-  h: IRStripeCheckoutHandler | IRStripeCustomerPortalHandler,
-  namedURLKey: 'checkoutUrl' | 'portalUrl',
-  actionName: 'stripeCheckout' | 'stripeCustomerPortal'
-): string {
-  const endpoint = emitExpression(h.endpoint)
-  const payload = h.payloadEntries?.length
-    ? `{ ${h.payloadEntries
-        .map((entry) => `${JSON.stringify(entry.key)}: ${emitExpression(entry.ast)}`)
-        .join(', ')} }`
-    : '{}'
-  const errorWrite = h.errorTarget ? `setDocState(${JSON.stringify(h.errorTarget)}, err); ` : ''
-  const urlLocal = namedURLKey
-  const authSession = h.includeAuthToken
-    ? 'const { data: { session } } = await getSupabaseClient().auth.getSession(); '
-    : ''
-  const authHeaders = h.includeAuthToken
-    ? 'const authHeaders = session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}; '
-    : ''
-  const headers = h.includeAuthToken
-    ? `{ "Content-Type": "application/json", ...authHeaders }`
-    : '{ "Content-Type": "application/json" }'
-  return (
-    `try { ` +
-    authSession +
-    authHeaders +
-    `const res = await fetch(${endpoint}, { method: "POST", headers: ${headers}, body: JSON.stringify(${payload}) }); ` +
-    `const data = await res.json(); ` +
-    `if (!res.ok) throw data; ` +
-    `const ${urlLocal} = data?.url ?? data?.${namedURLKey}; ` +
-    `if (typeof ${urlLocal} !== "string" || ${urlLocal} === "") throw new Error("${actionName} response missing url"); ` +
-    `const nextUrl = new URL(${urlLocal}, window.location.href); ` +
-    `if (nextUrl.protocol !== "https:" && nextUrl.protocol !== "http:") throw new Error("${actionName} response url must be http(s)"); ` +
-    `window.location.assign(nextUrl.toString()) ` +
-    `} catch (err) { ${errorWrite}console.error("${actionName} failed:", err) }`
-  )
-}
-
 /** Phase 3 §10 v3 / v5: emit a `confirm` handler as an `if (await __opConfirm(…))`
  *  block. Custom button labels (§10 v5) ride in an options object; a confirm
  *  with no labels stays byte-identical to the §10 v3 output. */
@@ -456,79 +371,6 @@ function emitInvokeServerWorkflow(
   )
 }
 
-/** Phase 4 §16.2: a `navigate` call. Generated navigation first asks the
- *  optional Motion runtime to play every mounted `pageExit` track. The runtime
- *  owns the bounded wait, so a missing runtime resolves immediately and cannot
- *  block routing. Without route params the destination stays a literal
- *  `navigate("/about")`; with params it uses react-router's `generatePath`. */
-function emitNavigate(h: IRNavigateHandler): string {
-  const to = JSON.stringify(h.to)
-  const pathname = lowcodeNavigationPathname(h.to)
-  const suffix = h.to.slice(pathname.length)
-  const destination =
-    !h.params || h.params.length === 0
-      ? to
-      : `generatePath(${JSON.stringify(pathname)}, { ${h.params
-          .map((p) => `${p.name}: ${emitExpression(p.ast)}`)
-          .join(', ')} })${suffix ? ` + ${JSON.stringify(suffix)}` : ''}`
-  return `await (window as Window & { __OPENPENCIL_MOTION_RUNTIME__?: { pageExit?: () => Promise<void> } }).__OPENPENCIL_MOTION_RUNTIME__?.pageExit?.(); navigate(${destination}${h.history === 'replace' ? ', { replace: true }' : ''})`
-}
-
-type IRImmediateHandler = Extract<
-  IREventHandler,
-  { kind: 'setState' | 'navigate' | 'back' | 'setVariable' | 'toast' | 'clipboard' | 'trackEvent' }
->
-
-const IMMEDIATE_HANDLER_KINDS = new Set<IREventHandler['kind']>([
-  'setState',
-  'navigate',
-  'back',
-  'setVariable',
-  'toast',
-  'clipboard',
-  'trackEvent'
-])
-
-function isImmediateHandler(h: IREventHandler): h is IRImmediateHandler {
-  return IMMEDIATE_HANDLER_KINDS.has(h.kind)
-}
-
-function emitImmediateHandler(h: IRImmediateHandler, trace = false): string {
-  switch (h.kind) {
-    case 'setState': {
-      let inner = previewDebugExpression(emitExpression(h.ast), trace)
-      if (h.validatedType) {
-        const value = '__opNextState'
-        const valid = stateValueTypeGuard(h.validatedType, value)
-        const narrowed =
-          h.validatedType === 'object' ? `${value} as Record<string, unknown>` : value
-        inner = `(() => { const ${value}: unknown = ${inner}; if (!(${valid})) throw new TypeError('State value does not match its declared type.'); return ${narrowed} })()`
-      }
-      return h.mode === 'functional'
-        ? `${setterName(h.stateName)}((prev) => ${inner})`
-        : `${setterName(h.stateName)}(${inner})`
-    }
-    case 'navigate':
-      return emitNavigate(h)
-    case 'back':
-      return `await __opBack(${JSON.stringify(h.fallback)})`
-    case 'setVariable': {
-      const inner = previewDebugExpression(emitExpression(h.ast), trace)
-      return h.mode === 'functional'
-        ? `setDocState(${JSON.stringify(h.docStateName)}, (prev) => ${inner})`
-        : `setDocState(${JSON.stringify(h.docStateName)}, ${inner})`
-    }
-    case 'toast':
-      return emitToast(h)
-    case 'clipboard':
-      return `navigator.clipboard.writeText(${emitExpression(h.ast)})`
-    case 'trackEvent':
-      return emitTrackEvent(h)
-  }
-  const exhaustive: never = h
-  throw new Error(`unhandled immediate handler kind: ${JSON.stringify(exhaustive)}`)
-}
-
 function emitHandlerStatement(h: IREventHandler, motionScope?: string, trace = false): string {
   // Exhaustive switch over IREventHandler — the `never` assertion below
   // makes tsgo flag any new kind added to ir/types.ts that misses a case
@@ -579,50 +421,6 @@ function emitHandlerStatement(h: IREventHandler, motionScope?: string, trace = f
       throw new Error(`unhandled IREventHandler kind: ${JSON.stringify(exhaustive)}`)
     }
   }
-}
-
-type IRMotionControlHandler = Extract<
-  IREventHandler,
-  { kind: 'playMotion' | 'stopMotion' | 'toggleMotion' | 'awaitMotion' }
->
-
-function isMotionControlHandler(h: IREventHandler): h is IRMotionControlHandler {
-  return (
-    h.kind === 'playMotion' ||
-    h.kind === 'stopMotion' ||
-    h.kind === 'toggleMotion' ||
-    h.kind === 'awaitMotion'
-  )
-}
-
-function emitMotionControlHandler(h: IRMotionControlHandler, motionScope?: string): string {
-  if (h.kind === 'awaitMotion') {
-    const options = objectLiteral([
-      ['timeoutMs', h.timeoutMs === undefined ? undefined : String(h.timeoutMs)],
-      ['stopOnTimeout', h.stopOnTimeout ? 'true' : undefined]
-    ])
-    return `await ${emitMotionRuntimeCall('wait', h.targetNodeId, h.trackId, motionScope, options)}`
-  }
-  let method: 'play' | 'stop' | 'toggle' = 'toggle'
-  if (h.kind === 'playMotion') method = 'play'
-  else if (h.kind === 'stopMotion') method = 'stop'
-  return emitMotionRuntimeCall(method, h.targetNodeId, h.trackId, motionScope)
-}
-
-function emitMotionRuntimeCall(
-  method: 'play' | 'stop' | 'toggle' | 'wait',
-  targetNodeId: string,
-  trackId?: string,
-  motionScope?: string,
-  options = ''
-): string {
-  const args = [JSON.stringify(targetNodeId)]
-  if (trackId) args.push(JSON.stringify(trackId))
-  else if (motionScope || options) args.push('undefined')
-  if (motionScope) args.push(motionScope)
-  else if (options) args.push('undefined')
-  if (options) args.push(options)
-  return `window.__OPENPENCIL_MOTION_RUNTIME__?.${method}(${args.join(', ')})`
 }
 
 /** Phase 3 §2: `await supabase.from('t').select('cols').<filter chain>

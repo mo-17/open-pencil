@@ -6,8 +6,7 @@ import {
 } from '#compiler/adapters/input-control/emit'
 import { pageViewportNodes } from '#compiler/adapters/page-viewport/project'
 import { reactPageViewportBoundary } from '#compiler/adapters/page-viewport/source'
-import { nodesUseMountedValidationSummary } from '#compiler/adapters/validation-summary'
-import type { IRNode, IRTree } from '#compiler/ir/types'
+import type { IRTree } from '#compiler/ir/types'
 import { compact } from 'es-toolkit'
 
 import { reactGuardPageImports, reactGuardLeaveHook } from '../application-guards/emit'
@@ -29,33 +28,28 @@ import { buildRequestGateHookLines, buildRequestGatePageAttrs } from './emit/req
 import {
   hasIntlAttr,
   hasTranslatableText,
-  pageHasDocumentStateMotionDriver,
   pageHasNavigateHandler,
   pageHasNavigateParams,
   pageMotionDriverStateIds,
-  pageUsesAnalytics,
-  pageUsesConfirm,
-  pageUsesServerWorkflow,
-  pageUsesSupabase,
-  pageUsesToast,
   referencedComponentNames,
   referencedLucideIconNames
 } from './ir-walk'
 import { buildReactIntlImport } from './lowcode/i18n'
-import {
-  buildValidationGlue,
-  validationUsesDocStateSnapshot,
-  validationUsesRemote
-} from './lowcode/validation'
+import { buildValidationGlue } from './lowcode/validation'
 import { buildReactModuleImports } from './modules/registry'
 import { motionDriverToken } from './motion/drivers'
 import { motionToken } from './motion/key'
 import { buildReactPageImport } from './page-imports'
 import { pageUsesRequestDebounce, pageUsesRequestGate } from './request-timing'
 import type { PagePathInfo } from './route-paths'
+import {
+  buildLowcodeStateImport,
+  buildLowcodeRuntimeImports,
+  buildKitImports
+} from './scaffold/imports'
 import { enhancedSelectImport } from './select/emit'
-import { collectKitImports, kitImportLine } from './ui-kit/registry'
 import type { UIKitAdapter } from './ui-kit/types'
+export { buildKitImports } from './scaffold/imports'
 
 /**
  * Classes the page wrapper carries on every compiled page. They never appear
@@ -65,6 +59,7 @@ import type { UIKitAdapter } from './ui-kit/types'
  * iframe and the absolute-positioned children lose their reference frame.
  */
 export const PAGE_WRAPPER_CLASSES = ['relative', 'min-h-screen'] as const
+
 const WRAPPER_CLASS_ATTR = PAGE_WRAPPER_CLASSES.join(' ')
 
 interface BuildPageOptions {
@@ -229,6 +224,7 @@ export function buildRouterApp(infos: readonly PagePathInfo[], options: BuildApp
     return buildGuardedReactRouterApp(infos, options.devMode, options.prototypeRuntime === true)
   return buildLegacyRouterApp(infos, options)
 }
+
 function buildLegacyRouterApp(infos: readonly PagePathInfo[], options: BuildAppOptions): string {
   const startRedirect =
     infos[0]?.ir.applicationStart && infos[0].route !== '/' ? infos[0].route : undefined
@@ -580,78 +576,4 @@ function escapeAttribute(value: string): string {
     .replaceAll('"', '&quot;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
-}
-
-/**
- * Phase 2 §2: build the `import { useDocState, setDocState } from '<path>'`
- * line. `useDocState` is included only if the page reads at least one
- * doc-state; `setDocState` only if it writes at least one. When neither is
- * needed the function returns an empty string and the page omits the import.
- */
-/** Phase 3 §2 / §10 v2 / v3 + §19: the lowcode runtime imports a page pulls in
- *  on demand — the Supabase client, the toast / confirm prompters, and the
- *  validation helper. Extracted from `buildPageFile` to keep it under the
- *  cyclomatic-complexity gate (each gate is its own branch). */
-function buildLowcodeRuntimeImports(
-  ir: IRTree,
-  paths: {
-    supabase: string
-    server: string
-    toast: string
-    confirm: string
-    validation: string
-    analytics: string
-  }
-): string {
-  const supabase = pageUsesSupabase(ir)
-    ? `import { getSupabaseClient } from '${paths.supabase}'\n`
-    : ''
-  const toast = pageUsesToast(ir) ? `import { __opToast } from '${paths.toast}'\n` : ''
-  const server = pageUsesServerWorkflow(ir)
-    ? `import { invokeServerWorkflow } from '${paths.server}'\n`
-    : ''
-  const confirm = pageUsesConfirm(ir) ? `import { __opConfirm } from '${paths.confirm}'\n` : ''
-  const validation =
-    (ir.validatedFields?.length ?? 0) > 0
-      ? `import { ${validationImportNames(ir.validatedFields ?? [], ir.children).join(', ')} } from '${paths.validation}'\n`
-      : ''
-  const analytics = pageUsesAnalytics(ir)
-    ? `import { __opTrackEvent } from '${paths.analytics}'\n`
-    : ''
-  return supabase + server + toast + confirm + validation + analytics
-}
-
-function validationImportNames(
-  fields: readonly NonNullable<IRTree['validatedFields']>[number][],
-  nodes: readonly IRNode[]
-): string[] {
-  const names = ['validateValue']
-  if (validationUsesRemote(fields)) names.push('validateRemote')
-  if (nodesUseMountedValidationSummary(nodes)) names.push('__OpenPencilMountedValidationSummary')
-  return names.sort()
-}
-
-function buildLowcodeStateImport(ir: IRTree, path: string): string {
-  const names: string[] = []
-  if (ir.docStateReads.length > 0) names.push('useDocState')
-  if (ir.docStateWrites.length > 0) names.push('setDocState')
-  // Phase 4 §19: a doc-state-bound validated field reads its value fresh at
-  // validate time via `getDocStateSnapshot` (dodging the render-snapshot).
-  if (validationUsesDocStateSnapshot(ir.validatedFields ?? [])) names.push('getDocStateSnapshot')
-  if (names.length === 0) {
-    return pageHasDocumentStateMotionDriver(ir) ? `import '${path}'\n` : ''
-  }
-  return `import { ${names.join(', ')} } from '${path}'\n`
-}
-
-/**
- * Phase 3 §15: the `import { <Component> } from '@/components/ui/<name>'` lines
- * for every kit component the subtree renders. Returns '' (→ byte-identical)
- * when no kit is active or no interactive node maps.
- */
-export function buildKitImports(nodes: readonly IRNode[], uiKit: UIKitAdapter | null): string {
-  if (!uiKit) return ''
-  const mappings = collectKitImports(nodes, uiKit)
-  if (mappings.length === 0) return ''
-  return mappings.map(kitImportLine).join('\n') + '\n'
 }

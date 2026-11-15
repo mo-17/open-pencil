@@ -1,37 +1,27 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync
-} from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, isAbsolute, join, resolve } from 'node:path'
-
-import { compact } from 'es-toolkit/array'
-import * as v from 'valibot'
 
 import { parsePackageManifest, type PackageManifest } from '@open-pencil/package-artifacts-tools'
 import { inspectTarball } from '@open-pencil/package-artifacts-tools/tarball'
 import { appendAll } from '@open-pencil/scene-graph/arrays'
 
-import {
-  publicPackageDirs,
-  publicPackagePath,
-  repositoryRoot,
-  usingPreparedPublishDirectories
-} from './packages'
+import { publicPackageDirs, publicPackagePath, usingPreparedPublishDirectories } from './packages'
 import { resolveExactReleaseTarballs } from './release-tarballs'
+import { buildFrameworkConsumers, buildPackedCLIConsumers } from './smoke/consumers'
 import { collectPatternExportChecks, verifyPatternExports } from './smoke/pattern-exports'
 import type { PatternExportCheck } from './smoke/pattern-exports'
+import {
+  rootDir,
+  packageCode,
+  run,
+  PUBLISHED_SCOPE_PREFIX,
+  bunEval,
+  nodeEval
+} from './smoke/process'
 import { verifyPublicImports } from './smoke/runtime'
 
-const rootDir = repositoryRoot
 const privateDependencyDirs = usingPreparedPublishDirectories ? [] : ['packages/compiler']
-const PUBLISHED_SCOPE_PREFIX = '@open-pencil-lowcode/'
-const SOURCE_SCOPE_PREFIX = '@open-pencil/'
 
 function resolveReleaseTarballRoot(value: string | undefined): string | undefined {
   if (!value) return undefined
@@ -39,52 +29,15 @@ function resolveReleaseTarballRoot(value: string | undefined): string | undefine
 }
 
 const configuredReleaseTarballRoot = Bun.env.OPENPENCIL_PACKAGE_TARBALL_ROOT?.trim()
+
 const releaseTarballRoot = resolveReleaseTarballRoot(configuredReleaseTarballRoot)
+
 const tscBin = join(
   rootDir,
   'node_modules',
   '.bin',
   process.platform === 'win32' ? 'tsc.cmd' : 'tsc'
 )
-
-function run(command: string[], cwd = rootDir, env: Record<string, string> = {}): string {
-  const proc = Bun.spawnSync(command, {
-    cwd,
-    env: { ...Bun.env, ...env },
-    stdout: 'pipe',
-    stderr: 'pipe'
-  })
-  const stdout = proc.stdout.toString()
-  const stderr = proc.stderr.toString()
-  if (!proc.success) {
-    throw new Error(
-      compact([
-        `$ ${command.join(' ')}`,
-        stdout.trim(),
-        stderr.trim(),
-        `Exited with code ${proc.exitCode || 1}`
-      ]).join('\n')
-    )
-  }
-  return stdout.trim()
-}
-
-const EVAL_TIMEOUT_S = 30
-
-function packageCode(value: string): string {
-  return usingPreparedPublishDirectories
-    ? value
-    : value.replaceAll(PUBLISHED_SCOPE_PREFIX, SOURCE_SCOPE_PREFIX)
-}
-
-function nodeEval(code: string, cwd: string): void {
-  const timeoutBin =
-    process.platform === 'win32' ? null : (Bun.which('timeout') ?? Bun.which('gtimeout'))
-  const args = timeoutBin
-    ? [timeoutBin, String(EVAL_TIMEOUT_S), 'node', '--input-type=module', '--eval', code]
-    : ['node', '--input-type=module', '--eval', code]
-  run(args, cwd)
-}
 
 function writeTypeConsumer(cwd: string): void {
   writeFileSync(
@@ -220,240 +173,6 @@ function collectExportTypePaths(value: unknown, paths: string[] = []): string[] 
 
 function packageArchivePath(path: string): string {
   return `package/${path.replace(/^\.\//, '')}`
-}
-
-function bunEval(code: string, cwd: string): void {
-  run(['bun', '--eval', code], cwd)
-}
-
-function buildFrameworkConsumers(cwd: string): void {
-  const viteBin = join(
-    cwd,
-    'node_modules',
-    '.bin',
-    process.platform === 'win32' ? 'vite.cmd' : 'vite'
-  )
-  const reactDir = join(cwd, 'react-vite-consumer')
-  const vueDir = join(cwd, 'vue-vite-consumer')
-  mkdirSync(join(reactDir, 'src'), { recursive: true })
-  mkdirSync(join(vueDir, 'src'), { recursive: true })
-
-  writeFileSync(
-    join(reactDir, 'index.html'),
-    '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n',
-    'utf8'
-  )
-  writeFileSync(
-    join(reactDir, 'vite.config.mjs'),
-    "import react from '@vitejs/plugin-react'\nimport { defineConfig } from 'vite'\n\nexport default defineConfig({ plugins: [react()], build: { assetsInlineLimit: 0 } })\n",
-    'utf8'
-  )
-  writeFileSync(
-    join(reactDir, 'src/main.tsx'),
-    `import '@open-pencil-lowcode/core/runtime-assets/install'
-import { sampleMotionSpec } from '@open-pencil-lowcode/motion'
-import { SceneGraph } from '@open-pencil-lowcode/scene-graph'
-import React from 'react'
-import { createRoot } from 'react-dom/client'
-
-const graph = new SceneGraph()
-const sample = sampleMotionSpec(
-  {
-    version: 1,
-    tracks: [
-      {
-        id: 'move',
-        trigger: 'mount',
-        keyframes: [
-          { offset: 0, x: 0 },
-          { offset: 1, x: 10 }
-        ],
-        timing: { durationMs: 100, easing: 'linear' }
-      }
-    ]
-  },
-  50
-)
-const root = document.getElementById('root')
-if (!root) throw new Error('React smoke root is missing')
-createRoot(root).render(
-  <React.StrictMode>
-    <div>{graph.getPages().length}:{sample.visual.x}</div>
-  </React.StrictMode>
-)
-`,
-    'utf8'
-  )
-
-  writeFileSync(
-    join(vueDir, 'index.html'),
-    '<!doctype html><html><body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>\n',
-    'utf8'
-  )
-  writeFileSync(
-    join(vueDir, 'vite.config.mjs'),
-    "import vue from '@vitejs/plugin-vue'\nimport { defineConfig } from 'vite'\n\nexport default defineConfig({ plugins: [vue()] })\n",
-    'utf8'
-  )
-  writeFileSync(
-    join(vueDir, 'src/main.ts'),
-    "import { createApp } from 'vue'\nimport App from './App.vue'\n\ncreateApp(App).mount('#app')\n",
-    'utf8'
-  )
-  writeFileSync(
-    join(vueDir, 'src/App.vue'),
-    `<script setup lang="ts">
-import { SceneGraph } from '@open-pencil-lowcode/scene-graph'
-import { testIdSelector } from '@open-pencil-lowcode/vue'
-
-const pageCount = new SceneGraph().getPages().length
-const selector = testIdSelector('framework-smoke')
-</script>
-
-<template>
-  <main data-test-id="framework-smoke">{{ pageCount }}:{{ selector }}</main>
-</template>
-`,
-    'utf8'
-  )
-
-  run([viteBin, 'build', '--config', 'vite.config.mjs'], reactDir)
-  const emittedAssets = readdirSync(join(reactDir, 'dist', 'assets'))
-  const fontFiles = readdirSync(
-    join(cwd, 'node_modules', '@open-pencil-lowcode', 'core', 'assets')
-  ).filter((name) => /\.(ttf|woff2)$/.test(name))
-  for (const name of [
-    'canvaskit',
-    'harfbuzz-subset',
-    ...fontFiles.map((file) => file.slice(0, file.lastIndexOf('.')))
-  ]) {
-    if (!emittedAssets.some((file) => file.startsWith(`${name}-`))) {
-      throw new Error(`Installed Core runtime asset was not emitted by Vite: ${name}`)
-    }
-  }
-  run([viteBin, 'build', '--config', 'vite.config.mjs'], vueDir)
-}
-
-const packedCLIBuildReportSchema = v.looseObject({
-  files: v.array(v.string()),
-  outDir: v.string(),
-  packageName: v.string(),
-  target: v.string()
-})
-const packedCLIBuildMarkerSchema = v.looseObject({
-  files: v.array(v.string()),
-  version: v.number()
-})
-
-function buildPackedCLIConsumers(cwd: string): void {
-  const penPath = join(cwd, 'packed-cli-smoke.pen')
-  const helperTempDir = join(cwd, 'packed-cli-helper-temp')
-  const leakedWorkspaceRoot = join(cwd, 'packages', 'compiler', '.preview-root')
-  mkdirSync(helperTempDir, { recursive: true })
-  writeFileSync(
-    penPath,
-    `${JSON.stringify(
-      {
-        version: '2.8',
-        children: [
-          {
-            id: 'packed-cli-smoke-frame',
-            type: 'frame',
-            name: 'Packed CLI Smoke',
-            width: 320,
-            height: 180,
-            fill: '#336699'
-          }
-        ]
-      },
-      null,
-      2
-    )}\n`,
-    'utf8'
-  )
-
-  for (const target of ['react', 'vue'] as const) {
-    const outDir = join(cwd, `packed-cli-${target}-build`)
-    const packageName = `openpencil-packed-cli-${target}-smoke`
-    const stdout = run(
-      [
-        'bun',
-        'node_modules/.bin/openpencil',
-        'build',
-        penPath,
-        '--target',
-        target,
-        '--package-name',
-        packageName,
-        '--out',
-        outDir,
-        '--json'
-      ],
-      cwd,
-      {
-        OPENPENCIL_DEPLOY_RUNTIME_MODE: '',
-        OPENPENCIL_DEPLOY_SUPABASE_ANON_KEY: '',
-        OPENPENCIL_DEPLOY_SUPABASE_SCHEMA: '',
-        OPENPENCIL_DEPLOY_SUPABASE_URL: '',
-        TEMP: helperTempDir,
-        TMP: helperTempDir,
-        TMPDIR: helperTempDir,
-        VITE_SUPABASE_ANON_KEY: '',
-        VITE_SUPABASE_SCHEMA: '',
-        VITE_SUPABASE_URL: ''
-      }
-    )
-    let report: v.InferOutput<typeof packedCLIBuildReportSchema>
-    try {
-      report = v.parse(v.pipe(v.string(), v.parseJson(), packedCLIBuildReportSchema), stdout)
-    } catch {
-      throw new Error(`Packed CLI ${target} build did not return a JSON report: ${stdout}`)
-    }
-    if (
-      report.target !== target ||
-      report.outDir !== outDir ||
-      report.packageName !== packageName ||
-      !Array.isArray(report.files)
-    ) {
-      throw new Error(`Packed CLI ${target} build returned an invalid report`)
-    }
-    if (
-      !report.files.includes('index.html') ||
-      !report.files.some((path) => typeof path === 'string' && /^assets\/.*\.js$/.test(path)) ||
-      !report.files.some((path) => typeof path === 'string' && /^assets\/.*\.css$/.test(path))
-    ) {
-      throw new Error(`Packed CLI ${target} build did not emit browser entry points`)
-    }
-    for (const path of report.files) {
-      if (typeof path !== 'string' || !existsSync(join(outDir, path))) {
-        throw new Error(
-          `Packed CLI ${target} build report contains a missing output: ${String(path)}`
-        )
-      }
-    }
-
-    const marker = v.parse(
-      v.pipe(v.string(), v.parseJson(), packedCLIBuildMarkerSchema),
-      readFileSync(join(outDir, '.openpencil-build-output.json'), 'utf8')
-    )
-    if (
-      marker.version !== 1 ||
-      !Array.isArray(marker.files) ||
-      JSON.stringify(marker.files) !== JSON.stringify(report.files)
-    ) {
-      throw new Error(`Packed CLI ${target} build output marker does not match its report`)
-    }
-  }
-
-  if (existsSync(leakedWorkspaceRoot)) {
-    throw new Error('Packed CLI build wrote its compiler VFS root into the consumer workspace')
-  }
-  const leakedHelperRoots = readdirSync(helperTempDir).filter((name) =>
-    name.startsWith('openpencil-cli-build-')
-  )
-  if (leakedHelperRoots.length > 0) {
-    throw new Error(`Packed CLI build leaked compiler roots: ${leakedHelperRoots.join(', ')}`)
-  }
 }
 
 const tempDir = mkdtempSync(join(tmpdir(), 'open-pencil-package-smoke-'))

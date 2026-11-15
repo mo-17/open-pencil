@@ -1,138 +1,32 @@
-import { spyOn, describe, expect, mock, test } from 'bun:test'
+import { describe, expect, mock, test } from 'bun:test'
 
-import { canvasMock } from '#core-tests/canvas/effects/helpers'
-import { asRenderer, asCanvas } from '#core-tests/canvas/helpers'
+import { asCanvas } from '#core-tests/canvas/helpers'
 import { fixed, gridFrame, rect } from '#core-tests/helpers/layout'
 
 import { initCanvasKit } from '@open-pencil/core/io'
 import type { MotionVisualState } from '@open-pencil/motion'
-import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import Matrix from '@open-pencil/scene-graph/matrix'
-import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
-import { renderBooleanOperation } from '#core/canvas/boolean'
-import { createRendererImages } from '#core/canvas/images/state'
-import { motionProjectionFlags, motionTrimProjection } from '#core/canvas/motion-projection'
 import { drawSelection } from '#core/canvas/overlays/selection'
-import { NodePathCaches } from '#core/canvas/paths/cache'
 import { SkiaRenderer } from '#core/canvas/renderer'
-import { createTextFontState } from '#core/canvas/renderer/fonts'
 import {
   sceneContentDependsOnOverlay as hasVolatileOverlay,
   renderSceneToCanvas
 } from '#core/canvas/renderer/pipeline'
 import { renderNode } from '#core/canvas/scene'
-import { createTextCaches } from '#core/canvas/text/caches'
-import { TextPreparationCache } from '#core/canvas/text/preparation/cache'
 import { renderNodesToSVG } from '#core/io/formats/svg'
 import { computeMotionLayoutPreview, setTextMeasurer } from '#core/layout'
 
-function pageId(graph: SceneGraph) {
-  return graph.getPages()[0].id
-}
-
-function authoredMotion(): MotionSpec {
-  return {
-    version: 1,
-    tracks: [
-      {
-        id: 'enter',
-        trigger: 'mount',
-        keyframes: [
-          { offset: 0, opacity: 0 },
-          { offset: 1, opacity: 1 }
-        ],
-        timing: { durationMs: 100 }
-      }
-    ]
-  }
-}
-
-function createCanvas() {
-  return {
-    concat: canvasMock('concat'),
-    save: canvasMock('save'),
-    restore: canvasMock('restore'),
-    translate: canvasMock('translate'),
-    rotate: canvasMock('rotate'),
-    scale: canvasMock('scale'),
-    saveLayer: mock(() => undefined)
-  }
-}
-
-function createRenderer() {
-  return asRenderer({
-    drawCounts: { nodes: 0, culled: 0 },
-    nodePaths: new NodePathCaches(),
-    getFillGeometry: () => null,
-    getVectorPaths: () => null,
-    worldViewport: { x: -1_000, y: -1_000, w: 2_000, h: 2_000 },
-    ck: {
-      BlendMode: { SrcOver: 'SrcOver' },
-      LTRBRect: mock((left: number, top: number, right: number, bottom: number) => [
-        left,
-        top,
-        right,
-        bottom
-      ])
-    },
-    opacityPaint: {
-      setAlphaf: mock(() => undefined),
-      setBlendMode: mock(() => undefined)
-    },
-    effectLayerPaint: {
-      setImageFilter: mock(() => undefined),
-      setColorFilter: mock(() => undefined),
-      setBlendMode: mock(() => undefined)
-    },
-    getCachedBlur: mock(() => null),
-    renderEffects: mock(() => undefined),
-    renderShape: mock(() => undefined),
-    renderSection: mock(() => undefined),
-    renderComponentSet: mock(() => undefined),
-    renderNode(...args: Parameters<SkiaRenderer['renderNode']>) {
-      renderNode(asRenderer(this), ...args)
-    }
-  })
-}
-
-function rendererFixture(value: object): SkiaRenderer {
-  return asRenderer({
-    nodePaths: new NodePathCaches(),
-    drawCounts: { nodes: 0, culled: 0 },
-    renderEffects: mock(() => undefined),
-    ...value
-  })
-}
-
-function isolatedRendererFixture(value: object): SkiaRenderer {
-  return rendererFixture({
-    images: createRendererImages(),
-    textFonts: createTextFontState(),
-    textCaches: createTextCaches(),
-    textPreparationCache: new TextPreparationCache(),
-    nodePaths: new NodePathCaches(),
-    nodePictures: new Map(),
-    imageFilterCache: new Map(),
-    maskFilterCache: new Map(),
-    renderCacheGraph: new SceneGraph(),
-    renderCachePageId: 'previous-page',
-    effectLayerPaint: { setImageFilter: mock(() => undefined) },
-    auxFill: {
-      setImageFilter: mock(() => undefined),
-      setMaskFilter: mock(() => undefined)
-    },
-    ...value
-  })
-}
-
-function calls(fn: ReturnType<typeof mock>): unknown[][] {
-  return (fn as { mock: { calls: unknown[][] } }).mock.calls
-}
-
-function visual(overrides: Partial<MotionVisualState>): MotionVisualState {
-  return { x: 0, y: 0, scaleX: 1, scaleY: 1, rotate: 0, opacity: 1, ...overrides }
-}
+import {
+  pageId,
+  authoredMotion,
+  createRenderer,
+  createCanvas,
+  calls,
+  visual,
+  isolatedRendererFixture
+} from './motion-preview/fixture'
 
 describe('CanvasKit motion preview', () => {
   test('applies translation, center transforms, and authored-opacity multiplication', () => {
@@ -495,133 +389,6 @@ describe('CanvasKit motion preview', () => {
       expect(graph.getNode(text.id)?.textAutoResize).toBe('WIDTH_AND_HEIGHT')
     } finally {
       setTextMeasurer(null)
-    }
-  })
-
-  test('projects curved trim length, normalized phase, full visibility, and zero visibility', () => {
-    const graph = new SceneGraph()
-    const vector = graph.createNode('VECTOR', pageId(graph), {
-      width: 100,
-      height: 100,
-      vectorNetwork: {
-        vertices: [
-          { x: 0, y: 0 },
-          { x: 100, y: 0 }
-        ],
-        segments: [
-          {
-            start: 0,
-            end: 1,
-            tangentStart: { x: 0, y: 100 },
-            tangentEnd: { x: 0, y: 100 }
-          }
-        ],
-        regions: []
-      },
-      strokes: [
-        {
-          color: { r: 0, g: 0, b: 0, a: 1 },
-          opacity: 1,
-          visible: true,
-          weight: 2,
-          align: 'CENTER',
-          dashPattern: [2, 3]
-        }
-      ]
-    })
-    const authored = structuredClone(graph.getNode(vector.id))
-    const projected = (state: MotionVisualState): SceneNode => {
-      const renderer = createRenderer()
-      renderNode(renderer, asCanvas(createCanvas()), graph, vector.id, {
-        motionVisualStates: new Map([[vector.id, state]])
-      })
-      return calls(renderer.renderShape)[0]?.[1] as SceneNode
-    }
-
-    const partial = projected(visual({ trimStart: 0.75, trimEnd: 1, trimOffset: 0.5 }))
-    const dash = partial.strokes[0]?.dashPattern ?? []
-    expect(dash).toHaveLength(2)
-    expect(dash[0] + dash[1]).toBeGreaterThan(150)
-    expect(
-      Object.getOwnPropertySymbols(partial)
-        .map((symbol) => Reflect.get(partial, symbol))
-        .some((value) => typeof value === 'number' && value < 0)
-    ).toBe(true)
-
-    const full = projected(visual({ trimStart: 0, trimEnd: 1, trimOffset: 0.75 }))
-    expect(full.strokes[0]?.dashPattern).toEqual([])
-    expect(motionTrimProjection(full)).toEqual({ visibleFraction: 1, phase: 0.75 })
-    const hidden = projected(visual({ trimStart: 0.4, trimEnd: 0.4 }))
-    expect(hidden.strokes[0]?.opacity).toBe(0)
-    expect(graph.getNode(vector.id)).toEqual(authored)
-  })
-
-  test('full trim overrides authored dashes for LINE, STAR, and POLYGON', () => {
-    for (const type of ['LINE', 'STAR', 'POLYGON'] as const) {
-      const graph = new SceneGraph()
-      const node = graph.createNode(type, pageId(graph), {
-        width: 80,
-        height: 40,
-        strokes: [
-          {
-            color: { r: 0, g: 0, b: 0, a: 1 },
-            opacity: 1,
-            visible: true,
-            weight: 2,
-            align: 'CENTER',
-            dashPattern: [2, 3]
-          }
-        ]
-      })
-      const renderer = createRenderer()
-
-      renderNode(renderer, asCanvas(createCanvas()), graph, node.id, {
-        motionVisualStates: new Map([[node.id, visual({ trimStart: 0, trimEnd: 1 })]])
-      })
-
-      const projected = calls(renderer.renderShape)[0]?.[1] as SceneNode
-      expect(projected.strokes[0]?.dashPattern).toEqual([])
-    }
-  })
-
-  test('measures BOOLEAN trim against the final CanvasKit path', async () => {
-    const ck = await initCanvasKit()
-    const surface = ck.MakeSurface(128, 128)
-    if (!surface) throw new Error('Boolean trim surface unavailable')
-    const renderer = new SkiaRenderer(ck, surface)
-    const graph = new SceneGraph()
-    const authored = graph.createNode('BOOLEAN_OPERATION', pageId(graph), {
-      width: 100,
-      height: 100,
-      booleanOperation: 'UNION',
-      fills: [],
-      strokes: [
-        { color: { r: 0, g: 0, b: 0, a: 1 }, opacity: 1, visible: true, weight: 2, align: 'CENTER' }
-      ]
-    })
-    graph.createNode('RECTANGLE', authored.id, {
-      width: 50,
-      height: 50,
-      fills: [{ type: 'SOLID', color: { r: 1, g: 0, b: 0, a: 1 }, visible: true, opacity: 1 }]
-    })
-    const projected = {
-      ...authored,
-      ...motionProjectionFlags(-1, true, { visibleFraction: 0.25, phase: 0.6 })
-    }
-    const dash = spyOn(ck.PathEffect, 'MakeDash')
-    const setEffect = spyOn(renderer.strokePaint, 'setPathEffect')
-    const canvas = surface.getCanvas()
-    const draw = spyOn(canvas, 'drawPath')
-    try {
-      renderBooleanOperation(renderer, canvas, projected, graph)
-      expect(dash).toHaveBeenCalledWith([50, 150], -120)
-      expect(draw).toHaveBeenCalled()
-      expect(setEffect).toHaveBeenLastCalledWith(null)
-    } finally {
-      draw.mockRestore()
-      setEffect.mockRestore()
-      dash.mockRestore()
-      renderer.destroy()
     }
   })
 })

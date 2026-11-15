@@ -1,23 +1,17 @@
 import { hitsConnectorLine } from './connectors/hit'
-import { getWorldMatrix } from './coordinate'
 import type { SceneGraph } from './graph'
-import Matrix from './matrix'
-import { clipsChildren } from './node-defaults'
+import {
+  type HitTestOptions,
+  containsPoint,
+  childrenContainPoint,
+  scopeIncludesPoint
+} from './hit-test/geometry'
 import { hitsShape, strokeReach } from './outline/hit'
 import { paintShows } from './paints/shows'
-import type { Rect } from './primitives'
 import { isAutoLayoutMode } from './types'
-
-/** Host-owned presentation supplies input boundaries without changing authored paints or visibility. */
-export interface HitTestOptions {
-  /** Optional view boundary: ancestors outside it do not clip or hide this scope. */
-  rootId?: string
-  includeChild?: (parent: SceneNode, child: SceneNode) => boolean
-  childClip?: (parent: SceneNode) => Rect | null
-  /** Renderer-owned content can make an unpainted container pickable within its node bounds. */
-  hasOwnContent?: (node: SceneNode) => boolean
-}
 import type { SceneNode, NodeType } from './types'
+export { type HitTestOptions } from './hit-test/geometry'
+export { type DropTargetOptions, hitTestDropTarget } from './hit-test/drop-target'
 
 const CONTAINER_TYPES = new Set<NodeType>([
   'CANVAS',
@@ -30,6 +24,7 @@ const CONTAINER_TYPES = new Set<NodeType>([
   'COMPONENT_SET',
   'INSTANCE'
 ])
+
 const OPAQUE_CONTAINER_TYPES = new Set<NodeType>(['COMPONENT', 'INSTANCE'])
 
 /** Whether a container's own paints show, so its empty area is drawn (`paintShows`). */
@@ -50,107 +45,6 @@ function isTopLevel(graph: SceneGraph, node: SceneNode): boolean {
  */
 function ownsItsEmptyArea(graph: SceneGraph, node: SceneNode): boolean {
   return node.type === 'FRAME' && isAutoLayoutMode(node.layoutMode) && isTopLevel(graph, node)
-}
-
-function hasTransformedAncestor(
-  node: SceneNode,
-  graph: SceneGraph,
-  cache: Map<string, boolean>
-): boolean {
-  const cached = cache.get(node.id)
-  if (cached !== undefined) return cached
-  const parent = node.parentId ? graph.getNode(node.parentId) : undefined
-  const transformed =
-    node.rotation !== 0 ||
-    node.flipX ||
-    node.flipY ||
-    (parent ? hasTransformedAncestor(parent, graph, cache) : false)
-  cache.set(node.id, transformed)
-  return transformed
-}
-
-/** Whether the point lies in the node's box, grown by `pad` canvas units on every side. */
-function containsPoint(
-  px: number,
-  py: number,
-  node: SceneNode,
-  graph: SceneGraph,
-  transformCache: Map<string, boolean>,
-  padOrBounds: number | Rect = 0
-): boolean {
-  const bounds =
-    typeof padOrBounds === 'number'
-      ? {
-          x: -padOrBounds,
-          y: -padOrBounds,
-          width: node.width + padOrBounds * 2,
-          height: node.height + padOrBounds * 2
-        }
-      : padOrBounds
-  if (!hasTransformedAncestor(node, graph, transformCache)) {
-    const absolute = graph.getAbsolutePosition(node.id)
-    return (
-      px >= absolute.x + bounds.x &&
-      px <= absolute.x + bounds.x + bounds.width &&
-      py >= absolute.y + bounds.y &&
-      py <= absolute.y + bounds.y + bounds.height
-    )
-  }
-
-  const m = getWorldMatrix(node, graph)
-
-  const inv = Matrix.invert(m)
-  if (!inv) return false
-
-  const [localX, localY] = Matrix.mapPoints(inv, [px, py])
-  return (
-    localX >= bounds.x &&
-    localX <= bounds.x + bounds.width &&
-    localY >= bounds.y &&
-    localY <= bounds.y + bounds.height
-  )
-}
-
-function childrenContainPoint(
-  graph: SceneGraph,
-  px: number,
-  py: number,
-  parent: SceneNode,
-  transformCache: Map<string, boolean>,
-  options?: HitTestOptions
-): boolean {
-  if (clipsChildren(parent) && !containsPoint(px, py, parent, graph, transformCache)) return false
-  const clip = options?.childClip?.(parent)
-  return (
-    !clip ||
-    (clip.width > 0 &&
-      clip.height > 0 &&
-      containsPoint(px, py, parent, graph, transformCache, clip))
-  )
-}
-
-function scopeIncludesPoint(
-  graph: SceneGraph,
-  px: number,
-  py: number,
-  scopeId: string,
-  transformCache: Map<string, boolean>,
-  options?: HitTestOptions
-): boolean {
-  let node = graph.getNode(scopeId)
-  while (node) {
-    if (!node.visible || node.internalOnly) return false
-    if (node.id === options?.rootId) return true
-    const parent = node.parentId ? graph.getNode(node.parentId) : undefined
-    if (!parent) return options?.rootId === undefined
-    if (
-      options?.includeChild?.(parent, node) === false ||
-      !childrenContainPoint(graph, px, py, parent, transformCache, options)
-    )
-      return false
-    node = parent
-  }
-  return false
 }
 
 /**
@@ -370,6 +264,7 @@ export function hitTestFrame(
   if (options && !scopeIncludesPoint(graph, px, py, scope, transformCache, options)) return null
   return hitTestFrameChildren(graph, px, py, scope, excludeIds, transformCache, options)
 }
+
 /**
  * A container a click looks into by itself, as in Figma: a top-level frame (on the page or in a
  * section) or a section that holds layers, and a component set. On a FigJam board frames stay
@@ -574,95 +469,4 @@ export function hitTestOpenContainer(
 export function isPointInNode(graph: SceneGraph, nodeId: string, px: number, py: number): boolean {
   const node = graph.nodes.get(nodeId)
   return node !== undefined && containsPoint(px, py, node, graph, new Map())
-}
-
-/** Which layers take a drop, and which are only looked through, as in Figma. */
-interface DropRules {
-  takes: (node: SceneNode) => boolean
-  passThrough: ReadonlySet<NodeType>
-}
-
-const LAYER_TARGETS = new Set<NodeType>([
-  'FRAME',
-  'FORM',
-  'LIST',
-  'SECTION',
-  'COMPONENT',
-  'INSTANCE'
-])
-const COMPONENT_TARGETS = new Set<NodeType>(['FRAME', 'SECTION', 'INSTANCE'])
-
-function dropRules(options: DropTargetOptions): DropRules {
-  const { componentSetIds } = options
-  if (!componentSetIds) {
-    return {
-      takes: (node) => LAYER_TARGETS.has(node.type),
-      passThrough: new Set(['GROUP', 'COMPONENT_SET'])
-    }
-  }
-  // Components never go into other components, and a set only takes back its own variants.
-  return {
-    takes: (node) =>
-      COMPONENT_TARGETS.has(node.type) ||
-      (node.type === 'COMPONENT_SET' && componentSetIds.has(node.id)),
-    passThrough: new Set(['GROUP'])
-  }
-}
-
-function dropTargetIn(
-  graph: SceneGraph,
-  px: number,
-  py: number,
-  parent: SceneNode,
-  excludeIds: ReadonlySet<string>,
-  rules: DropRules,
-  transformCache: Map<string, boolean>,
-  options?: HitTestOptions
-): SceneNode | null {
-  if (!childrenContainPoint(graph, px, py, parent, transformCache, options)) return null
-  // A clipped-away part of a child is not under the cursor.
-  if (clipsChildren(parent) && !containsPoint(px, py, parent, graph, transformCache)) return null
-
-  for (let i = parent.childIds.length - 1; i >= 0; i--) {
-    const childId = parent.childIds[i]
-    if (excludeIds.has(childId)) continue
-    const child = graph.nodes.get(childId)
-    if (!child || child.internalOnly || !child.visible || child.locked) continue
-    if (options?.includeChild?.(parent, child) === false) continue
-    const target = rules.takes(child)
-    if (!target && !rules.passThrough.has(child.type)) continue
-
-    const deeper = dropTargetIn(graph, px, py, child, excludeIds, rules, transformCache, options)
-    if (deeper) return deeper
-    if (target && containsPoint(px, py, child, graph, transformCache)) return child
-  }
-
-  return null
-}
-
-export interface DropTargetOptions extends HitTestOptions {
-  /**
-   * Set when the dropped layers are all main components: the component sets they come from.
-   * Components then go only into frames, sections, instances, and those sets.
-   */
-  componentSetIds?: ReadonlySet<string>
-}
-
-/**
- * The topmost unlocked frame, section, component, or instance under the point, in its rotated
- * shape and inside its clipping ancestors. Groups and component sets are looked through but never
- * returned, except that a set takes dropped components; locked layers and their contents are
- * skipped.
- */
-export function hitTestDropTarget(
-  graph: SceneGraph,
-  px: number,
-  py: number,
-  excludeIds: ReadonlySet<string>,
-  scopeId?: string,
-  options: DropTargetOptions = {}
-): SceneNode | null {
-  const scope = graph.nodes.get(scopeId ?? graph.rootId)
-  if (!scope) return null
-  return dropTargetIn(graph, px, py, scope, excludeIds, dropRules(options), new Map(), options)
 }

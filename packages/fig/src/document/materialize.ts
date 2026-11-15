@@ -1,51 +1,28 @@
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { guidToString } from '@open-pencil/kiwi/fig/guid'
-import { generateId, SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { generateId, SceneGraph } from '@open-pencil/scene-graph'
 import { OPEN_PENCIL_PLUGIN_DATA } from '@open-pencil/scene-graph/plugin-data'
-import { remapStyleRunReferences } from '@open-pencil/scene-graph/text'
 
 import type { FigArchiveLimits } from '../archive'
-import {
-  reconcileLiveComponentEdits,
-  syncSourceLayers
-} from '../instance-overrides/live-component-edits'
-import {
-  materializeInstance,
-  type MaterializeInstanceOptions
-} from '../instance-overrides/materialize-instance'
-import type {
-  InstanceOccurrence,
-  InterpretInstanceOptions
-} from '../instance-overrides/occurrence/types'
-import {
-  linkInstanceSourceChildren,
-  mapMaterializedComponentNodes,
-  mapInstanceSourceChildren,
-  type MaterializedComponentOccurrence,
-  reconcileOccurrenceStructure
-} from '../instance-overrides/source-children'
+import { type MaterializeInstanceOptions } from '../instance-overrides/materialize-instance'
+import type { InterpretInstanceOptions } from '../instance-overrides/occurrence/types'
+import { type MaterializedComponentOccurrence } from '../instance-overrides/source-children'
 import { nodeChangeToProps } from '../node-change'
-import { generatedFrameCodec } from '../node-change/generated/codecs'
 import { readNodeChangePluginData } from '../node-change/plugin-data'
 import { figArchiveRecordInfo, type FigArchiveRecordInfo } from '../record-patch'
-import { applyDocumentEffectBindings } from './bindings/effects'
-import { applyDocumentLayoutBindings } from './bindings/layout'
-import { applyDocumentPaintBindings } from './bindings/paint'
 import type { BindingReferenceDiagnostic } from './bindings/references'
-import { applyDocumentValueBindings } from './bindings/values'
 import {
   checkpointComponent,
   type ComponentCheckpoint,
   restoreComponentCheckpoint
 } from './component/checkpoint'
-import { foldVariantPropertyCopies, type PropertyCopies } from './component/links'
-import { linkComponentPropertyValues, resolveVariantPropertyValues } from './component/values'
+import { type PropertyCopies } from './component/links'
 import type { SourceDependencySelector } from './dependency-closure'
 import { restoreImageAliases } from './image-aliases'
 import { loadPageTransaction } from './load-transaction'
+import { mintImportedId, materializeReaderIntoState } from './materialize/pages'
 import { applyDocumentMetadata } from './metadata'
 import { createArchiveDocumentReader, createDocumentReader } from './read'
-import { mergeSavedOrder } from './saved-order'
 import { materializeSourceRecords } from './source-records'
 import {
   materializeVariableResources,
@@ -393,27 +370,6 @@ function watchGraphEdits(graph: SceneGraph, resumed: boolean): { readonly edited
   }
 }
 
-/** Definition types already in the graph; only needed once, or after a resume. */
-function seedDefinitionTypes(graph: SceneGraph): Map<string, string> {
-  const types = new Map<string, string>()
-  for (const node of graph.getAllNodes())
-    for (const definition of node.componentPropertyDefinitions)
-      types.set(definition.id, definition.type)
-  return types
-}
-
-/**
- * The next id the import mints for a layer with no record of its own, such as a copy inside an
- * instance. It skips every GUID the archive's records keep, so a page loaded later still finds
- * its layers' GUIDs free.
- */
-function mintImportedId(state: Pick<AssemblyState, 'nextImportedId' | 'recordIds'>): string {
-  let id: string
-  do id = `0:${state.nextImportedId++}`
-  while (state.recordIds.has(id))
-  return id
-}
-
 /**
  * A graph whose root takes the document record's GUID and whose first page an imported id, and
  * every later entity the production allocator's. The graph keeps its generator for life, and a
@@ -511,31 +467,6 @@ function createAssemblyState(
   return state
 }
 
-/**
- * Syncing an edited graph's new instances copies their component's sizes over the sizes Figma
- * derived for them, such as a field filling its resized instance. Puts the derived sizes back,
- * except along an axis whose component layer was edited live, which syncing rightly carried over:
- * the layer an owning instance maps it to, or its own component.
- */
-function restoreDerivedSizes(
-  graph: SceneGraph,
-  derivedSizes: ReadonlyMap<string, { width: number; height: number }>
-): void {
-  graph.preserveSourceMetadataDuring(() => {
-    for (const [id, size] of derivedSizes) {
-      const node = graph.getNode(id)
-      if (!node) continue
-      const edited = new Set(
-        syncSourceLayers(graph, node).flatMap((layer) => layer.source.editedFields)
-      )
-      const updates: Partial<SceneNode> = {}
-      if (node.width !== size.width && !edited.has('width')) updates.width = size.width
-      if (node.height !== size.height && !edited.has('height')) updates.height = size.height
-      if (Object.keys(updates).length > 0) graph.updateNode(id, updates)
-    }
-  })
-}
-
 /** How a page load joins a graph that earlier loads built. */
 export interface PageLoad {
   /** The graph may hold edits made since the file loaded, which new instances must take. */
@@ -558,245 +489,5 @@ export function materializeReader(
       () => mintImportedId(state)
     )
   )
-  return state
-}
-
-function reportBindingDiagnostics(
-  reader: ReturnType<typeof createDocumentReader>,
-  options: DocumentAssemblyOptions
-): void {
-  for (const diagnostic of reader.bindingDiagnostics) {
-    if (!options.onUnresolvedBinding)
-      throw new Error(`Unresolved binding ${diagnostic.sourceId}: ${diagnostic.field}`)
-    options.onUnresolvedBinding(diagnostic)
-  }
-}
-
-function canvasShellSize(occurrence: InstanceOccurrence) {
-  return {
-    width: occurrence.properties.size?.x ?? 0,
-    height: occurrence.properties.size?.y ?? 0,
-    componentId: null
-  }
-}
-
-function readMaterializationPlan(
-  reader: ReturnType<typeof createDocumentReader>,
-  options: DocumentAssemblyOptions,
-  components: AssemblyState['components'],
-  onProgress: PageLoad['onProgress']
-) {
-  const readOptions = onProgress ? { ...options, onProgress } : options
-  const pages = reader.pages.map((page) => reader.readPage(page.id, readOptions))
-  return { pages, plan: reader.planComponents(pages, readOptions, (id) => components.has(id)) }
-}
-
-function materializeReaderIntoState(
-  reader: ReturnType<typeof createDocumentReader>,
-  blobs: Uint8Array[],
-  options: DocumentAssemblyOptions,
-  state: AssemblyState,
-  previous?: AssemblyState,
-  load: PageLoad = { edited: false }
-) {
-  reportBindingDiagnostics(reader, options)
-  const { edited, onProgress } = load
-  const { plan, pages } = readMaterializationPlan(reader, options, state.components, onProgress)
-  const { graph, sources, components, savedSizeNodes, componentIds, unexpandedInstanceSourceIds } =
-    state
-  const existingNodeIds = new Set(graph.nodes.keys())
-  const layoutScales = new Map<string, number>()
-  /** The sizes Figma derived for this pass's instance layers, as materialized. */
-  const derivedSizes = new Map<string, { width: number; height: number }>()
-  const rememberDerivedSizes = (nodes: ReadonlyMap<InstanceOccurrence, SceneNode>): void => {
-    for (const [occurrence, node] of nodes) {
-      if (occurrence.derivedSize) {
-        savedSizeNodes.add(node.id)
-        derivedSizes.set(node.id, { width: node.width, height: node.height })
-      }
-      if (occurrence.layoutScale !== undefined) layoutScales.set(node.id, occurrence.layoutScale)
-    }
-  }
-  /** A record's layer keeps the record's GUID, unless a layer has it already: a repeated record. */
-  const recordId = ({ sourceId }: InstanceOccurrence): string | undefined =>
-    graph.isEntityIdTaken(sourceId) ? undefined : sourceId
-  /** Generated frames whose records name other layers, linked once the pass has made them. */
-  const linked: Array<{ node: SceneNode; record: NodeChange }> = []
-  const createShells = (occurrence: InstanceOccurrence, parentId: string): void => {
-    const existingId = sources.get(occurrence.sourceId)
-    if (existingId) {
-      if (occurrence.mainComponentId === null)
-        for (const child of occurrence.children) createShells(child, existingId)
-      return
-    }
-    const source = reader.sourceRecord(occurrence.sourceId)
-    if (!source) throw new Error(`Missing authored source ${occurrence.sourceId}`)
-    const converted = nodeChangeToProps(source, blobs, 'source', reader.resolveStyleReference)
-    const { nodeType, ...props } = options.mapNodeProps?.(source, converted) ?? converted
-    if (nodeType === 'DOCUMENT' || nodeType === 'VARIABLE')
-      throw new Error(`Unsupported scene type ${nodeType}`)
-    if (nodeType === 'CANVAS') Object.assign(props, canvasShellSize(occurrence))
-    const id = recordId(occurrence)
-    const node = id
-      ? graph.createNodeWithId(id, nodeType, parentId, props)
-      : graph.createNode(nodeType, parentId, props)
-    sources.set(occurrence.sourceId, node.id)
-    if (node.type === 'COMPONENT') componentIds.set(occurrence.sourceId, node.id)
-    const codec = generatedFrameCodec(node.type)
-    codec?.read(graph, node, occurrence.properties, blobs)
-    if (codec?.link) linked.push({ node, record: occurrence.properties })
-    if (node.type === 'INSTANCE') unexpandedInstanceSourceIds.add(occurrence.sourceId)
-    if (occurrence.mainComponentId === null)
-      for (const child of occurrence.children) createShells(child, node.id)
-  }
-  for (const page of pages) createShells(page, graph.rootId)
-  for (const item of plan) {
-    onProgress?.()
-    if (components.has(item.sourceId)) continue
-    const parentId = sources.get(item.parentSourceId)
-    if (!parentId) throw new Error(`Unmaterialized component parent ${item.parentSourceId}`)
-    const existingNodes = new Map<InstanceOccurrence, SceneNode>()
-    /** Definitions an earlier step built inside this one: they keep the layers they have. */
-    const nested: Array<[InstanceOccurrence, MaterializedComponentOccurrence]> = []
-    const collectExisting = (node: InstanceOccurrence): void => {
-      const id = sources.get(node.sourceId)
-      const existing = id ? graph.getNode(id) : undefined
-      if (existing) existingNodes.set(node, existing)
-      // A definition deleted since it was built is built again, like any missing layer.
-      const component =
-        existing && node.properties.type === 'SYMBOL' ? components.get(node.sourceId) : undefined
-      if (component) nested.push([node, component])
-      else if (node.mainComponentId === null) node.children.forEach(collectExisting)
-    }
-    collectExisting(item.occurrence)
-    const built = materializeInstance(graph, parentId, item.occurrence, componentIds, {
-      blobs,
-      resolveStyleReference: reader.resolveStyleReference,
-      mapNodeProps: options.mapNodeProps,
-      afterMaterializeInstance: options.afterMaterializeInstance,
-      sourceNodes: sources,
-      retainRootSourceMetadata: true,
-      sourceChildren: mapInstanceSourceChildren(item.occurrence, components),
-      existingNodes,
-      recordId
-    })
-    rememberDerivedSizes(built.nodes)
-    // Linking and checkpoints address a nested definition's layers through this tree too.
-    const nodes = new Map(built.nodes)
-    for (const [node, component] of nested) {
-      for (const [occurrence, layer] of mapMaterializedComponentNodes(node, component)) {
-        nodes.set(occurrence, layer)
-      }
-    }
-    const materialized = { root: built.root, nodes }
-    linkInstanceSourceChildren(item.occurrence, materialized, components)
-    components.set(item.sourceId, {
-      occurrence: item.occurrence,
-      materialized
-    })
-    componentIds.set(item.sourceId, materialized.root.id)
-    sources.set(item.sourceId, materialized.root.id)
-    for (const occurrence of materialized.nodes.keys())
-      unexpandedInstanceSourceIds.delete(occurrence.sourceId)
-  }
-  /**
-   * Instances a load into an edited graph must sync with their components, which may have
-   * changed live since the file loaded. Only this page's new instances: syncing a whole component would copy its
-   * sizes over the sizes Figma derived for instances earlier pages already placed.
-   */
-  const resync = new Set<string>()
-  const retainedSourceNode = (sourceId: string): SceneNode | undefined => {
-    const id = sources.get(sourceId)
-    const node = id ? graph.getNode(id) : undefined
-    if (id && !node) throw new Error(`Missing retained instance ${sourceId}`)
-    return node
-  }
-  const populateInstances = (occurrence: InstanceOccurrence): void => {
-    if (occurrence.properties.type === 'SYMBOL') return
-    const parentId = sources.get(occurrence.sourceId)
-    if (!parentId) throw new Error(`Missing source container ${occurrence.sourceId}`)
-    const ordered: string[] = []
-    for (const child of occurrence.children) {
-      if (edited && components.size) reconcileOccurrenceStructure(child, graph, components)
-      if (
-        child.mainComponentId !== null &&
-        (!sources.has(child.sourceId) || unexpandedInstanceSourceIds.has(child.sourceId))
-      ) {
-        const existing = retainedSourceNode(child.sourceId)
-        const materialized = materializeInstance(graph, parentId, child, componentIds, {
-          blobs,
-          resolveStyleReference: reader.resolveStyleReference,
-          mapNodeProps: options.mapNodeProps,
-          afterMaterializeInstance: options.afterMaterializeInstance,
-          sourceNodes: sources,
-          retainRootSourceMetadata: true,
-          sourceChildren: mapInstanceSourceChildren(child, components),
-          existingNodes: existing ? new Map([[child, existing]]) : undefined,
-          recordId
-        })
-        rememberDerivedSizes(materialized.nodes)
-        linkInstanceSourceChildren(child, materialized, components)
-        if (edited) {
-          reconcileLiveComponentEdits(graph, materialized)
-          if (materialized.root.componentId) resync.add(materialized.root.id)
-        }
-        sources.set(child.sourceId, materialized.root.id)
-        unexpandedInstanceSourceIds.delete(child.sourceId)
-      } else if (child.mainComponentId === null && child.properties.type !== 'SYMBOL')
-        populateInstances(child)
-      const id = sources.get(child.sourceId)
-      if (!id) throw new Error(`Missing assembled child ${child.sourceId}`)
-      // A layer moved live to another parent stays there; this only orders what the parent holds.
-      if (graph.getNode(id)?.parentId === parentId) ordered.push(id)
-    }
-    const parent = graph.getNode(parentId)
-    if (parent) parent.childIds = mergeSavedOrder(graph, parent.childIds, ordered, existingNodeIds)
-  }
-  for (const page of pages) populateInstances(page)
-  // Before instances sync, so they bind and assign the set properties their variants' copies
-  // stand for.
-  const componentSources = new Map([...componentIds].map(([source, node]) => [node, source]))
-  foldVariantPropertyCopies(
-    graph,
-    [...graph.nodes.values()].filter((node) => !existingNodeIds.has(node.id)),
-    (variant) => state.propertyCopies(componentSources.get(variant.id) ?? variant.id)
-  )
-  for (const instanceId of resync) graph.syncInstance(instanceId)
-  if (resync.size > 0) restoreDerivedSizes(graph, derivedSizes)
-  // Records name other layers by GUID, so links wait until every layer of the pass exists,
-  // instances and the layers inside them included.
-  const layerOf = (sourceId: string) => sources.get(sourceId)
-  for (const { node, record } of linked) {
-    generatedFrameCodec(node.type)?.link?.(graph, node, record, layerOf)
-  }
-  // Layers and ranges name their styles by the styles' own IDs, which the records' GUIDs are,
-  // so only links to other layers are renamed to the layers this page added.
-  for (const node of graph.getAllNodes()) {
-    if (existingNodeIds.has(node.id) || node.styleRuns.length === 0) continue
-    node.styleRuns = remapStyleRunReferences(node.styleRuns, {
-      variable: (id) => id,
-      style: (id) => id,
-      node: (id) => sources.get(id) ?? id
-    })
-  }
-  // These passes apply to the nodes this page added, not to the whole graph.
-  const materialized = [...graph.nodes.values()].filter((node) => !existingNodeIds.has(node.id))
-  state.definitionTypes ??= seedDefinitionTypes(graph)
-  linkComponentPropertyValues(graph, sources, materialized, state.definitionTypes)
-  graph.preserveSourceMetadataDuring(() => {
-    resolveVariantPropertyValues(graph, materialized)
-    applyDocumentLayoutBindings(graph, savedSizeNodes, materialized, layoutScales)
-    applyDocumentPaintBindings(graph, materialized)
-    applyDocumentEffectBindings(graph, materialized)
-    applyDocumentValueBindings(graph, materialized)
-    options.afterMaterialize?.(
-      graph,
-      sources,
-      options.afterMaterializeSourceFields
-        ? reader.sourceRecordsFor(options.afterMaterializeSourceFields)
-        : reader.sourceRecords,
-      new Set([...sources.values()].filter((id) => !previous || !existingNodeIds.has(id)))
-    )
-  })
   return state
 }

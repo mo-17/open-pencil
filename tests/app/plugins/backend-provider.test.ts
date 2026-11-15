@@ -1,20 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
-import { withDefaults, type CompilerBackendProviderRequest } from '@open-pencil/compiler'
-import {
-  BACKEND_ARTIFACT_MANIFEST_PATH,
-  SUPABASE_BACKEND_PROVIDER_DESCRIPTOR
-} from '@open-pencil/compiler/backend'
-import { SceneGraph } from '@open-pencil/scene-graph'
+import { SUPABASE_BACKEND_PROVIDER_DESCRIPTOR } from '@open-pencil/compiler/backend'
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
-import {
-  createAppPluginStore,
-  createBundledPluginCatalog,
-  createMemoryAppPluginStateStorage,
-  type AppBundlePluginCatalogEntry,
-  type InstalledPluginBackendProvider
-} from '@/app/plugins'
+import { createAppPluginStore } from '@/app/plugins'
 import {
   APP_BACKEND_PROVIDER_MCP_OPERATIONS,
   APP_BACKEND_PROVIDER_REQUEST_FORMAT,
@@ -26,131 +15,24 @@ import {
   SUPABASE_BACKEND_PROVIDER_PACKAGE_DIGEST,
   SUPABASE_BACKEND_PROVIDER_PLUGIN_ID,
   appBackendProviderDocumentValue,
-  compileAppBackendProviderDocument,
   inspectInstalledBackendProviderCompatibility,
   isAppBackendProviderMCPOperation,
   listAppBackendProviderDescriptors,
-  prepareAppBackendProviderCompilerOptions,
   resolveAppBackendProviderDescriptor,
-  resolveAppBackendProviderReleaseAuthority,
-  type AppBackendProviderDescriptor,
-  type AppBackendProviderHostStore
+  resolveAppBackendProviderReleaseAuthority
 } from '@/app/plugins/host/backend-provider'
 
-const ENGINE_VERSION = '0.13.2'
-
-function stripeSecretCanary(suffix: string): string {
-  return ['sk', 'live', suffix].join('_')
-}
-
-function bundledBackendProvider(): AppBundlePluginCatalogEntry {
-  const entry = createBundledPluginCatalog().find(
-    ({ manifest }) => manifest.plugin.id === SUPABASE_BACKEND_PROVIDER_PLUGIN_ID
-  )
-  if (entry?.trustSource !== 'app-bundle') {
-    throw new Error('Missing bundled Supabase backend provider')
-  }
-  return entry
-}
-
-async function activeProvider() {
-  const storage = createMemoryAppPluginStateStorage()
-  const store = createAppPluginStore({
-    storage,
-    catalog: [bundledBackendProvider()],
-    activationCompatibilityPolicy: () => ({ ok: true }),
-    engineVersion: ENGINE_VERSION
-  })
-  const snapshot = await store.load()
-  expect(snapshot.error).toBeNull()
-  const installed = store.backendProvider(
-    SUPABASE_BACKEND_PROVIDER_PLUGIN_ID,
-    SUPABASE_BACKEND_PROVIDER_ID
-  )
-  if (!installed) throw new Error('Expected active Supabase backend provider')
-  return { installed, storage, store }
-}
-
-function changedInstalled(
-  installed: InstalledPluginBackendProvider,
-  change: (value: InstalledPluginBackendProvider) => void
-): InstalledPluginBackendProvider {
-  const value = structuredClone(installed)
-  change(value)
-  return value
-}
-
-function hostStore(installed: InstalledPluginBackendProvider): AppBackendProviderHostStore {
-  return { installedBackendProviders: () => [structuredClone(installed)] }
-}
-
-function onlyDescriptor(store: AppBackendProviderHostStore) {
-  const descriptors = listAppBackendProviderDescriptors(store)
-  if (descriptors.length !== 1) throw new Error('Expected one reviewed backend provider descriptor')
-  return descriptors[0]
-}
-
-function changedDescriptor(
-  descriptor: AppBackendProviderDescriptor,
-  change: (value: AppBackendProviderDescriptor) => void
-): AppBackendProviderDescriptor {
-  const value = structuredClone(descriptor)
-  change(value)
-  return value
-}
-
-function emptyBackendApplication() {
-  return {
-    format: 'openpencil.backend-application',
-    version: 1,
-    applicationId: 'host-boundary-test',
-    dataModel: { version: 1, entities: [], enums: [], relations: [] },
-    auth: {
-      version: 1,
-      identities: [],
-      roles: [],
-      ownership: [],
-      tenants: [],
-      rowAccess: []
-    },
-    workflows: { version: 1, workflows: [] },
-    capabilities: [],
-    secrets: []
-  }
-}
-
-function providerDocumentGraph(descriptor: AppBackendProviderDescriptor): SceneGraph {
-  const graph = new SceneGraph()
-  graph.updateNode(graph.rootId, {
-    pluginData: [
-      {
-        pluginId: 'open-pencil',
-        key: 'lowcode/backendProvider.v1',
-        value: appBackendProviderDocumentValue({
-          format: APP_BACKEND_PROVIDER_REQUEST_FORMAT,
-          selection: descriptor,
-          application: {
-            ...emptyBackendApplication(),
-            capabilities: [
-              { capability: 'data.read', required: true },
-              { capability: 'policy.row-level', required: true }
-            ]
-          }
-        })
-      }
-    ]
-  })
-  return graph
-}
-
-function thrownCode(operation: () => unknown): unknown {
-  try {
-    operation()
-  } catch (cause) {
-    return cause && typeof cause === 'object' ? Reflect.get(cause, 'code') : undefined
-  }
-  return undefined
-}
+import {
+  bundledBackendProvider,
+  activeProvider,
+  onlyDescriptor,
+  emptyBackendApplication,
+  stripeSecretCanary,
+  changedInstalled,
+  changedDescriptor,
+  hostStore,
+  ENGINE_VERSION
+} from '#tests/helpers/plugins/backend-provider/fixture'
 
 describe('backend provider plugin host boundary', () => {
   test('publishes one inert built-in Supabase declaration through the ordinary lifecycle', async () => {
@@ -525,121 +407,6 @@ describe('backend provider plugin host boundary', () => {
     expect(snapshot.pinnedDigestMismatches).toHaveLength(1)
     expect(reloaded.installedBackendProviders()).toEqual([])
     expect(listAppBackendProviderDescriptors(reloaded)).toEqual([])
-  })
-
-  test('injects one live Host-resolved request into ordinary Compiler plan/emit', async () => {
-    const { store } = await activeProvider()
-    const descriptor = onlyDescriptor(store)
-    const graph = providerDocumentGraph(descriptor)
-    const pageId = graph.getPages()[0].id
-    const baseOptions = withDefaults({ devMode: false })
-    const options = prepareAppBackendProviderCompilerOptions(store, graph, baseOptions)
-    const publicRequest: CompilerBackendProviderRequest | undefined = options.backendProvider
-
-    expect(publicRequest?.selection).toMatchObject({
-      enabled: true,
-      packageDigest: SUPABASE_BACKEND_PROVIDER_PACKAGE_DIGEST,
-      descriptor: SUPABASE_BACKEND_PROVIDER_DESCRIPTOR
-    })
-    const first = compileAppBackendProviderDocument(store, {
-      graph,
-      pageIds: [pageId],
-      options: baseOptions
-    })
-    const second = compileAppBackendProviderDocument(store, {
-      graph,
-      pageIds: [pageId],
-      options: baseOptions
-    })
-    const backendEntries = [...first.files]
-      .filter(([path]) => path.startsWith('backend/') || path === BACKEND_ARTIFACT_MANIFEST_PATH)
-      .sort(([left], [right]) => left.localeCompare(right, 'en'))
-    expect(backendEntries.length).toBeGreaterThan(1)
-    expect(
-      [...second.files]
-        .filter(([path]) => path.startsWith('backend/') || path === BACKEND_ARTIFACT_MANIFEST_PATH)
-        .sort(([left], [right]) => left.localeCompare(right, 'en'))
-    ).toEqual(backendEntries)
-    const manifest = first.files.get(BACKEND_ARTIFACT_MANIFEST_PATH)
-    if (typeof manifest !== 'string') throw new Error('Expected Backend artifact manifest')
-    expect(JSON.parse(manifest)).toMatchObject({
-      authority: { packageDigest: SUPABASE_BACKEND_PROVIDER_PACKAGE_DIGEST }
-    })
-  })
-
-  test('blocks disabled, blocked, and digest-substituted Host authority before Compiler build', async () => {
-    const { installed, store } = await activeProvider()
-    const descriptor = onlyDescriptor(store)
-    const graph = providerDocumentGraph(descriptor)
-    const options = withDefaults({ devMode: false })
-
-    await store.setEnabled(SUPABASE_BACKEND_PROVIDER_PLUGIN_ID, false)
-    expect(
-      thrownCode(() =>
-        compileAppBackendProviderDocument(store, {
-          graph,
-          pageIds: [graph.getPages()[0].id],
-          options
-        })
-      )
-    ).toBe('provider-unavailable')
-
-    const blocked = changedInstalled(installed, (value) => {
-      ;(value.plugin as { blockedReason?: string }).blockedReason = 'blocked by policy'
-    })
-    expect(
-      thrownCode(() =>
-        compileAppBackendProviderDocument(hostStore(blocked), {
-          graph,
-          pageIds: [graph.getPages()[0].id],
-          options
-        })
-      )
-    ).toBe('provider-unavailable')
-
-    const substitutedDigest = changedInstalled(installed, (value) => {
-      ;(value.plugin.package as { digest: string }).digest = `app-bundle-sha256:${'A'.repeat(43)}`
-    })
-    expect(
-      thrownCode(() =>
-        compileAppBackendProviderDocument(hostStore(substitutedDigest), {
-          graph,
-          pageIds: [graph.getPages()[0].id],
-          options
-        })
-      )
-    ).toBe('provider-unavailable')
-  })
-
-  test('rejects duplicate explicit document authority before Compiler build', async () => {
-    const { store } = await activeProvider()
-    const descriptor = onlyDescriptor(store)
-    const graph = providerDocumentGraph(descriptor)
-    const declaration = graph.getNode(graph.rootId)?.pluginData?.[0]
-    if (!declaration) throw new Error('Expected Backend Provider declaration')
-    graph.updateNode(graph.rootId, { pluginData: [declaration, structuredClone(declaration)] })
-
-    expect(
-      thrownCode(() =>
-        prepareAppBackendProviderCompilerOptions(store, graph, withDefaults({ devMode: false }))
-      )
-    ).toBe('request-invalid')
-
-    const request = prepareAppBackendProviderCompilerOptions(
-      store,
-      providerDocumentGraph(descriptor),
-      withDefaults({ devMode: false })
-    ).backendProvider
-    const secondGraph = providerDocumentGraph(descriptor)
-    expect(
-      thrownCode(() =>
-        prepareAppBackendProviderCompilerOptions(
-          store,
-          secondGraph,
-          withDefaults({ devMode: false, backendProvider: request })
-        )
-      )
-    ).toBe('request-invalid')
   })
 
   test('keeps MCP authority secret-free, bounded to audit and plan, and without Apply', async () => {

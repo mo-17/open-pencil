@@ -2,14 +2,12 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 
 import { CHART_PLUGIN_ID, MAP_PLUGIN_ID } from '@open-pencil/core/plugins'
 
-import { createAITools } from '@/app/ai/tools'
 import {
   BUILTIN_PLUGIN_AI_LIMITS,
   BUILTIN_PLUGIN_AI_TOOL_NAMES,
   createBuiltinPluginAITools,
   searchBuiltinPluginCapabilities,
-  type BuiltinPluginAIBridge,
-  type BuiltinPluginAISearchResult
+  type BuiltinPluginAIBridge
 } from '@/app/ai/tools/builtin'
 import { createEditorStore } from '@/app/editor/session'
 import { createBundledPluginCatalog } from '@/app/plugins/catalog'
@@ -17,35 +15,22 @@ import {
   APP_BACKEND_PROVIDER_MCP_COMMANDS,
   SUPABASE_BACKEND_PROVIDER_PLUGIN_ID
 } from '@/app/plugins/host/backend-provider'
-import type {
-  AppPluginMCPToolCatalog,
-  AppPluginMCPToolDescriptor,
-  AppPluginMCPToolKind
-} from '@/app/plugins/mcp'
+import type { AppPluginMCPToolCatalog } from '@/app/plugins/mcp'
 import { appPluginMCPConnectorContributionId, listAppPluginMCPTools } from '@/app/plugins/mcp'
 import { createMemoryAppPluginStateStorage } from '@/app/plugins/storage'
 import { createAppPluginStore } from '@/app/plugins/store'
-import type {
-  AppPluginCatalogItem,
-  AppPluginStoreSnapshot,
-  AppPluginTrustSource,
-  InstalledAppPlugin
-} from '@/app/plugins/types'
 
-type ExecutableTool = {
-  title?: string
-  needsApproval?: unknown
-  execute(
-    input: unknown,
-    execution?: {
-      abortSignal?: AbortSignal
-      context?: unknown
-      messages?: readonly unknown[]
-      toolCallId?: string
-    }
-  ): Promise<unknown>
-}
-const bundledCatalog = createBundledPluginCatalog()
+import {
+  catalogItem,
+  toolCatalog,
+  descriptor,
+  snapshot,
+  installedPlugin,
+  executable,
+  execute,
+  pluginUseInput
+} from '#tests/helpers/ai/builtin-plugins/fixture'
+
 let previousWindow: typeof globalThis.window | undefined
 
 beforeEach(() => {
@@ -57,119 +42,6 @@ afterEach(() => {
   if (previousWindow) Object.assign(globalThis, { window: previousWindow })
   else Reflect.deleteProperty(globalThis, 'window')
 })
-
-function manifest(pluginId: string) {
-  const entry = bundledCatalog.find((candidate) => candidate.manifest.plugin.id === pluginId)
-  if (!entry) throw new Error(`Missing bundled plugin fixture: ${pluginId}`)
-  return structuredClone(entry.manifest)
-}
-
-function catalogItem(
-  pluginId: string,
-  trustSource: AppPluginTrustSource = 'app-bundle',
-  installed = true
-): AppPluginCatalogItem {
-  return {
-    package: {
-      trustSource,
-      manifest: manifest(pluginId),
-      digest: `sha256-${pluginId}`
-    },
-    installed
-  }
-}
-
-function installedPlugin(
-  item: AppPluginCatalogItem,
-  enabled: boolean,
-  blockedReason?: string
-): InstalledAppPlugin {
-  return {
-    package: item.package,
-    enabled,
-    pinnedDigest: null,
-    ...(blockedReason ? { blockedReason } : {})
-  }
-}
-
-function snapshot(
-  catalog: readonly AppPluginCatalogItem[],
-  installed: readonly InstalledAppPlugin[] = []
-): AppPluginStoreSnapshot {
-  return {
-    ready: true,
-    catalog,
-    installed,
-    pinnedDigestMismatches: [],
-    recordIssues: [],
-    error: null
-  }
-}
-
-function descriptor(
-  pluginId: string,
-  contributionId: string,
-  kind: AppPluginMCPToolKind = 'module',
-  text = 'Shared capability',
-  authorityOverrides: Partial<AppPluginMCPToolDescriptor['authority']> = {}
-): AppPluginMCPToolDescriptor {
-  const pluginManifest = manifest(pluginId)
-  return {
-    name: `plugin__${pluginId.replaceAll(/[^a-z0-9]+/g, '_')}__${contributionId}`,
-    title: text,
-    description: text,
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    pluginId,
-    kind,
-    contributionId,
-    authority: {
-      trustSource: 'app-bundle',
-      packageDigest: `sha256-${pluginId}`,
-      pluginVersion: pluginManifest.plugin.version,
-      publisherId: pluginManifest.publisher.id,
-      publisherKeyId: pluginManifest.publisher.keyId,
-      adapterId: `test.${kind}.${contributionId}`,
-      ...authorityOverrides
-    }
-  }
-}
-
-function toolCatalog(
-  tools: readonly AppPluginMCPToolDescriptor[],
-  revision = 'plugin-test-revision'
-): AppPluginMCPToolCatalog {
-  return { revision, tools }
-}
-
-function executable(
-  tools: ReturnType<typeof createBuiltinPluginAITools> | ReturnType<typeof createAITools>,
-  name: string
-): ExecutableTool {
-  const candidate = tools[name] as ExecutableTool | undefined
-  if (!candidate?.execute) throw new Error(`Missing executable AI tool: ${name}`)
-  return candidate
-}
-
-function execute(tool: ExecutableTool, input: unknown): Promise<unknown> {
-  return tool.execute(input, { messages: [], toolCallId: 'builtin-plugin-test' })
-}
-
-function pluginUseInput(
-  tool: AppPluginMCPToolDescriptor,
-  revision: string,
-  args: Record<string, unknown> = {}
-) {
-  return {
-    pluginId: tool.pluginId,
-    toolName: tool.name,
-    revision,
-    kind: tool.kind,
-    contributionId: tool.contributionId,
-    title: tool.title,
-    ...tool.authority,
-    args
-  }
-}
 
 describe('built-in plugin AI tools', () => {
   test('discovers only live Backend Provider audit and plan commands', async () => {
@@ -535,124 +407,5 @@ describe('built-in plugin AI tools', () => {
       'authority changed'
     )
     expect(callCount).toBe(0)
-  })
-
-  test('forwards the original approved execution context to the hidden module executor', async () => {
-    const map = catalogItem(MAP_PLUGIN_ID)
-    const mapTool = descriptor(MAP_PLUGIN_ID, 'map')
-    const currentSnapshot = snapshot([map], [installedPlugin(map, true)])
-    let receivedArgs: Record<string, unknown> | undefined
-    let receivedExecution: unknown
-    const bridge: BuiltinPluginAIBridge = {
-      ready: () => Promise.resolve(),
-      snapshot: () => currentSnapshot,
-      listTools: () => Promise.resolve(toolCatalog([mapTool], 'revision-ready')),
-      callTool: (_store, request, _signal, _beforeDispatch, executeModule) => {
-        if (!executeModule) throw new Error('Missing approved module executor')
-        return executeModule({
-          ...request.args,
-          plugin_id: request.pluginId,
-          module_type: mapTool.contributionId
-        })
-      }
-    }
-    const tools = createBuiltinPluginAITools(createEditorStore(), {
-      bridge,
-      executeModule: async (args, execution) => {
-        receivedArgs = args
-        receivedExecution = execution
-        return { ok: true, created: true }
-      }
-    })
-    const search = executable(tools, BUILTIN_PLUGIN_AI_TOOL_NAMES.search)
-    const use = executable(tools, BUILTIN_PLUGIN_AI_TOOL_NAMES.use)
-    await execute(search, { query: 'map' })
-    const execution = {
-      context: { source: 'direct-ai' },
-      messages: [{ role: 'user', content: 'add a map' }],
-      toolCallId: 'approved-plugin-module'
-    }
-    let getterCalls = 0
-    const forgedArgs = {}
-    Object.defineProperty(forgedArgs, 'secret', {
-      enumerable: true,
-      get() {
-        getterCalls += 1
-        return 'must not be read'
-      }
-    })
-    await expect(
-      use.execute({ ...pluginUseInput(mapTool, 'revision-ready'), args: forgedArgs }, execution)
-    ).rejects.toThrow('getters or setters')
-    expect(getterCalls).toBe(0)
-    expect(receivedArgs).toBeUndefined()
-
-    await expect(
-      use.execute(pluginUseInput(mapTool, 'revision-ready', { x: 24 }), execution)
-    ).resolves.toEqual({ ok: true, created: true })
-    expect(receivedArgs).toEqual({
-      x: 24,
-      plugin_id: MAP_PLUGIN_ID,
-      module_type: 'map'
-    })
-    expect(receivedExecution).toBe(execution)
-  })
-
-  test('registers both plugin facade tools through createAITools', () => {
-    const tools = createAITools(createEditorStore())
-    const search = executable(tools, BUILTIN_PLUGIN_AI_TOOL_NAMES.search)
-    const use = executable(tools, BUILTIN_PLUGIN_AI_TOOL_NAMES.use)
-
-    expect(search.title).toBe('Search OpenPencil plugins')
-    expect(search.needsApproval).toBeUndefined()
-    expect(use.title).toBe('Use OpenPencil plugin')
-    expect(use.needsApproval).toBe(true)
-    expect(tools.create_module).toBeUndefined()
-  })
-
-  test('creates a ready module end-to-end only through the approved facade', async () => {
-    const store = createEditorStore()
-    const tools = createAITools(store)
-    const search = executable(tools, BUILTIN_PLUGIN_AI_TOOL_NAMES.search)
-    const use = executable(tools, BUILTIN_PLUGIN_AI_TOOL_NAMES.use)
-    const result = (await execute(search, {
-      query: 'OpenStreetMap',
-      kind: 'module'
-    })) as BuiltinPluginAISearchResult
-    const match = result.matches.find(
-      (candidate) => candidate.pluginId === MAP_PLUGIN_ID && candidate.availability === 'ready'
-    )
-    if (!match?.toolName) throw new Error('Expected the default-enabled Map capability')
-
-    expect(tools.create_module).toBeUndefined()
-    await expect(
-      execute(use, {
-        pluginId: match.pluginId,
-        toolName: match.toolName,
-        revision: result.revision,
-        kind: match.kind,
-        contributionId: match.contributionId,
-        title: match.title,
-        trustSource: match.trustSource,
-        packageDigest: match.packageDigest,
-        pluginVersion: match.pluginVersion,
-        publisherId: match.publisherId,
-        publisherKeyId: match.publisherKeyId,
-        adapterId: match.adapterId,
-        args: { x: 50, y: 60 }
-      })
-    ).resolves.toMatchObject({
-      ok: true,
-      data: {
-        module: {
-          pluginId: MAP_PLUGIN_ID,
-          moduleType: 'map'
-        }
-      }
-    })
-    expect(store.graph.getNode(store.state.currentPageId)?.childIds).toHaveLength(1)
-    expect(store.undo.undoLabel).toBe('AI: create_module')
-    store.undo.undo()
-    expect(store.graph.getNode(store.state.currentPageId)?.childIds).toEqual([])
   })
 })

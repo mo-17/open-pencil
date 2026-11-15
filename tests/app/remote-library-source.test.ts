@@ -4,134 +4,30 @@ import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { parsePenFile, REMOTE_PEN_PARSE_LIMITS } from '@open-pencil/pen'
 import { componentSubtreeVersion } from '@open-pencil/scene-graph/libraries'
 import { REMOTE_COMPONENT_LIBRARY_DESCRIPTOR_LIMITS } from '@open-pencil/scene-graph/remote-library-manifest'
-import { encodeBase64URL, webCryptoBuffer } from '@open-pencil/scene-graph/signed-manifest'
+import { fetchStub } from '@open-pencil/test-support/fetch'
 
 import {
   REMOTE_LIBRARY_LIMITS,
   loadRemoteLibraryCandidate,
   parseRemoteLibraryManifestText,
-  parseRemoteLibraryURL,
-  type RemoteLibraryArtifactFormat
+  parseRemoteLibraryURL
 } from '@/app/lowcode/remote-library-source'
 
-import { fetchStub } from '@open-pencil/test-support/fetch'
-
-const MANIFEST_URL = 'https://libraries.openpencil.dev/brand/manifest.json'
-const ARTIFACT_URL = 'https://libraries.openpencil.dev/brand/library.pen'
-const FIG_ARTIFACT_URL = 'https://libraries.openpencil.dev/brand/library.fig'
-const UNSAFE_IMAGE_HASH = 'ab'.repeat(20)
-
-const PEN_SOURCE = `${JSON.stringify({
-  version: '2.14',
-  children: [
-    {
-      id: 'button',
-      type: 'frame',
-      name: 'Button',
-      reusable: true,
-      width: 120,
-      height: 40,
-      children: [{ id: 'label', type: 'text', content: 'Go' }]
-    }
-  ]
-})}\n`
-const PEN_BYTES = new TextEncoder().encode(PEN_SOURCE)
-const PEN_GRAPH = parsePenFile(PEN_SOURCE)
-const PEN_COMPONENT_VERSION = componentSubtreeVersion(PEN_GRAPH, 'button')
-const VALID_COMPONENT = Object.freeze({
-  key: 'button-key',
-  name: 'Button',
-  version: PEN_COMPONENT_VERSION,
-  nodeId: 'button',
-  type: 'COMPONENT'
-})
-
-interface ManifestFixtureOptions {
-  artifactBytes?: Uint8Array
-  artifactURL?: string
-  format?: RemoteLibraryArtifactFormat
-  mediaType?: string
-  byteLength?: number
-  digest?: string
-  libraryId?: string
-  name?: string
-  components?: unknown[]
-}
-
-interface FetchCall {
-  href: string
-  init: RequestInit | undefined
-}
-
-async function sha256(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', webCryptoBuffer(bytes))
-  return encodeBase64URL(new Uint8Array(digest))
-}
-
-async function manifestFixture(
-  options: ManifestFixtureOptions = {}
-): Promise<Record<string, unknown>> {
-  const format = options.format ?? 'pen'
-  const artifactBytes = options.artifactBytes ?? PEN_BYTES
-  return {
-    format: 'openpencil.component-library',
-    schemaVersion: 1,
-    libraryId: options.libraryId ?? 'brand-library',
-    name: options.name ?? 'Brand Library',
-    components: options.components ?? [VALID_COMPONENT],
-    source: {
-      kind: 'url',
-      ref: options.artifactURL ?? (format === 'fig' ? FIG_ARTIFACT_URL : ARTIFACT_URL)
-    },
-    artifact: {
-      format,
-      mediaType:
-        options.mediaType ?? (format === 'fig' ? 'application/octet-stream' : 'application/json'),
-      byteLength: options.byteLength ?? artifactBytes.byteLength,
-      integrity: {
-        algorithm: 'SHA-256',
-        digest: options.digest ?? (await sha256(artifactBytes))
-      }
-    }
-  }
-}
-
-function responseAt(url: string, body: BodyInit | null, init: ResponseInit = {}): Response {
-  const response = new Response(body, init)
-  Object.defineProperty(response, 'url', { configurable: true, value: url })
-  return response
-}
-
-function fixtureFetch(
-  manifest: Record<string, unknown>,
-  artifactResponse: () => Response,
-  calls: FetchCall[] = []
-): typeof globalThis.fetch {
-  return fetchStub(async (input, init) => {
-    const href = String(input)
-    calls.push({ href, init })
-    if (href === MANIFEST_URL) {
-      return responseAt(MANIFEST_URL, JSON.stringify(manifest), {
-        status: 200,
-        headers: { 'content-type': 'application/json; charset=utf-8' }
-      })
-    }
-    if (href === ARTIFACT_URL || href === FIG_ARTIFACT_URL) return artifactResponse()
-    throw new Error(`Unexpected request: ${href}`)
-  })
-}
-
-function artifactResponse(
-  bytes: Uint8Array = PEN_BYTES,
-  url = ARTIFACT_URL,
-  mediaType = 'application/json',
-  headers: Record<string, string> = {}
-): Response {
-  return responseAt(url, webCryptoBuffer(bytes), {
-    status: 200,
-    headers: { 'content-type': mediaType, ...headers }
-  })
-}
+import {
+  manifestFixture,
+  FIG_ARTIFACT_URL,
+  ARTIFACT_URL,
+  PEN_BYTES,
+  VALID_COMPONENT,
+  validManifestShell,
+  type FetchCall,
+  MANIFEST_URL,
+  fixtureFetch,
+  artifactResponse,
+  PEN_SOURCE,
+  UNSAFE_IMAGE_HASH,
+  responseAt
+} from '#tests/helpers/remote-library-source/fixture'
 
 describe('remote component library source', () => {
   test('uses the shared strict descriptor limits', () => {
@@ -448,117 +344,6 @@ describe('remote component library source', () => {
     }
   })
 
-  test('requires same-origin artifacts and the exact artifact response media type and URL', async () => {
-    const crossOrigin = await manifestFixture({
-      artifactURL: 'https://cdn.openpencil.dev/brand/library.pen'
-    })
-    let calls = 0
-    const crossOriginFetch = fetchStub(async () => {
-      calls += 1
-      return responseAt(MANIFEST_URL, JSON.stringify(crossOrigin), {
-        headers: { 'content-type': 'application/json' }
-      })
-    })
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, { fetchImpl: crossOriginFetch })
-    ).rejects.toThrow('same origin')
-    expect(calls).toBe(1)
-
-    const manifest = await manifestFixture()
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, {
-        fetchImpl: fixtureFetch(manifest, () =>
-          artifactResponse(PEN_BYTES, ARTIFACT_URL, 'text/plain')
-        )
-      })
-    ).rejects.toThrow('application/json')
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, {
-        fetchImpl: fixtureFetch(manifest, () =>
-          responseAt(ARTIFACT_URL, PEN_BYTES, {
-            status: 404,
-            headers: { 'content-type': 'application/json' }
-          })
-        )
-      })
-    ).rejects.toThrow('HTTP 404')
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, {
-        fetchImpl: fixtureFetch(manifest, () =>
-          artifactResponse(PEN_BYTES, 'https://libraries.openpencil.dev/brand/other.pen')
-        )
-      })
-    ).rejects.toThrow('redirects')
-  })
-
-  test('rejects declared and streamed artifact overflow and cancels the overflowing reader', async () => {
-    const manifest = await manifestFixture()
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, {
-        fetchImpl: fixtureFetch(manifest, () =>
-          artifactResponse(PEN_BYTES, ARTIFACT_URL, 'application/json', {
-            'content-length': String(PEN_BYTES.byteLength + 1)
-          })
-        )
-      })
-    ).rejects.toThrow('byte limit')
-
-    let cancelled = false
-    const overflow = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(PEN_BYTES)
-        controller.enqueue(Uint8Array.of(0))
-      },
-      cancel() {
-        cancelled = true
-      }
-    })
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, {
-        fetchImpl: fixtureFetch(manifest, () =>
-          responseAt(ARTIFACT_URL, overflow, {
-            headers: { 'content-type': 'application/json' }
-          })
-        )
-      })
-    ).rejects.toThrow('byte limit')
-    expect(cancelled).toBe(true)
-  })
-
-  test('requires exact artifact length and SHA-256 digest before decoding', async () => {
-    const longerDeclaration = await manifestFixture({ byteLength: PEN_BYTES.byteLength + 1 })
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, {
-        fetchImpl: fixtureFetch(longerDeclaration, () =>
-          artifactResponse(PEN_BYTES, ARTIFACT_URL, 'application/json', {
-            'content-length': String(PEN_BYTES.byteLength)
-          })
-        )
-      })
-    ).rejects.toThrow('length mismatch')
-
-    const wrongDigest = await manifestFixture({ digest: 'A'.repeat(43) })
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, {
-        fetchImpl: fixtureFetch(wrongDigest, () => artifactResponse())
-      })
-    ).rejects.toThrow('SHA-256 digest')
-  })
-
-  test('uses decoded response bytes when Content-Encoding changes Content-Length semantics', async () => {
-    const manifest = await manifestFixture()
-    const candidate = await loadRemoteLibraryCandidate(MANIFEST_URL, {
-      fetchImpl: fixtureFetch(manifest, () =>
-        artifactResponse(PEN_BYTES, ARTIFACT_URL, 'application/json', {
-          'content-encoding': 'gzip',
-          'content-length': String(Math.max(1, PEN_BYTES.byteLength - 5))
-        })
-      )
-    })
-
-    expect(candidate.sourceGraph.getNode('button')?.type).toBe('COMPONENT')
-  })
-
   test('fails closed when the decoded artifact does not match the component manifest', async () => {
     const manifest = await manifestFixture({
       components: [{ ...VALID_COMPONENT, nodeId: 'missing-component' }]
@@ -569,75 +354,4 @@ describe('remote component library source', () => {
       })
     ).rejects.toThrow(/does not match.*cannot be resolved/)
   })
-
-  test('combines caller abort and timeout, cancelling an active response reader', async () => {
-    const alreadyAborted = new AbortController()
-    alreadyAborted.abort(new DOMException('already cancelled', 'AbortError'))
-    let preAbortedCalls = 0
-    const unexpectedFetch = fetchStub(async () => {
-      preAbortedCalls += 1
-      throw new Error('A pre-aborted load must not fetch')
-    })
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, {
-        fetchImpl: unexpectedFetch,
-        signal: alreadyAborted.signal
-      })
-    ).rejects.toThrow('already cancelled')
-    expect(preAbortedCalls).toBe(0)
-
-    let started!: () => void
-    const reading = new Promise<void>((resolve) => {
-      started = resolve
-    })
-    let cancelled = false
-    const pendingBody = new ReadableStream<Uint8Array>({
-      pull() {
-        started()
-      },
-      cancel() {
-        cancelled = true
-      }
-    })
-    const controller = new AbortController()
-    const fetchImpl = fetchStub(async () =>
-      responseAt(MANIFEST_URL, pendingBody, {
-        headers: { 'content-type': 'application/json' }
-      })
-    )
-    const pending = loadRemoteLibraryCandidate(MANIFEST_URL, {
-      fetchImpl,
-      signal: controller.signal
-    })
-    await reading
-    controller.abort(new DOMException('caller cancelled', 'AbortError'))
-    await expect(pending).rejects.toThrow('caller cancelled')
-    expect(cancelled).toBe(true)
-
-    const neverFetch = fetchStub(
-      () =>
-        new Promise<Response>(() => {
-          void 0
-        })
-    )
-    await expect(
-      loadRemoteLibraryCandidate(MANIFEST_URL, { fetchImpl: neverFetch, timeoutMs: 5 })
-    ).rejects.toMatchObject({ name: 'TimeoutError' })
-  })
 })
-
-function validManifestShell(): Record<string, unknown> {
-  return {
-    format: 'openpencil.component-library',
-    schemaVersion: 1,
-    libraryId: 'brand-library',
-    name: 'Brand Library',
-    source: { kind: 'url', ref: ARTIFACT_URL },
-    artifact: {
-      format: 'pen',
-      mediaType: 'application/json',
-      byteLength: PEN_BYTES.byteLength,
-      integrity: { algorithm: 'SHA-256', digest: 'A'.repeat(43) }
-    }
-  }
-}

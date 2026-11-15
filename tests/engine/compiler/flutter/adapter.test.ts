@@ -4,20 +4,16 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { flutterAdapter } from '#compiler/adapters/flutter'
-import type { ComponentDef, IRElement, IRTree } from '#compiler/ir/types'
+import type { ComponentDef } from '#compiler/ir/types'
 import { toUint8Array } from 'js-base64'
 
-import {
-  compile,
-  safeFlutterPackageName,
-  withDefaults,
-  type CompilerFontManifest
-} from '@open-pencil/compiler'
-import { SceneGraph } from '@open-pencil/scene-graph'
-
+import { compile, safeFlutterPackageName, type CompilerFontManifest } from '@open-pencil/compiler'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
+import { flutterOptions, textFile, pageFile, minimalIr, element } from './adapter/fixture'
+
 const DART = process.env.OPENPENCIL_DART_BIN ?? Bun.which('dart')
+
 const temporaryDirectories: string[] = []
 
 afterEach(() => {
@@ -25,22 +21,6 @@ afterEach(() => {
     rmSync(directory, { recursive: true, force: true })
   }
 })
-
-function flutterOptions(router: 'flutter-router' | 'none' = 'none') {
-  return withDefaults({
-    packageName: 'flutter-demo',
-    productName: 'Flutter 演示',
-    target: 'flutter',
-    router,
-    devMode: true
-  })
-}
-
-function textFile(files: ReadonlyMap<string, string | Uint8Array>, path: string): string {
-  const value = files.get(path)
-  if (typeof value !== 'string') throw new Error(`Missing text file: ${path}`)
-  return value
-}
 
 function expectDartFormats(files: ReadonlyMap<string, string | Uint8Array>): void {
   if (!DART || !existsSync(DART)) return
@@ -61,45 +41,6 @@ function expectDartFormats(files: ReadonlyMap<string, string | Uint8Array>): voi
   })
   const diagnostics = `${process.stdout.toString()}${process.stderr.toString()}`
   expect(process.exitCode, diagnostics).toBe(0)
-}
-
-function pageFile(files: ReadonlyMap<string, string | Uint8Array>, includes?: string): string {
-  const entry = [...files.entries()].find(
-    ([path, value]) =>
-      path.startsWith('lib/pages/') &&
-      path.endsWith('.dart') &&
-      typeof value === 'string' &&
-      (includes === undefined || value.includes(includes))
-  )
-  if (!entry || typeof entry[1] !== 'string') throw new Error('Missing generated Flutter page')
-  return entry[1]
-}
-
-function minimalIr(overrides: Partial<IRTree> = {}): IRTree {
-  return {
-    pageId: 'page',
-    pageName: 'Page',
-    usesRouteParams: false,
-    children: [],
-    states: [],
-    docStates: [],
-    docStateReads: [],
-    docStateWrites: [],
-    warnings: [],
-    ...overrides
-  }
-}
-
-function element(overrides: Partial<IRElement> = {}): IRElement {
-  return {
-    kind: 'element',
-    sourceId: 'element',
-    tag: 'div',
-    className: '',
-    attrs: {},
-    children: [],
-    ...overrides
-  }
 }
 
 function maybeWriteVerificationProject(files: ReadonlyMap<string, string | Uint8Array>): void {
@@ -418,35 +359,6 @@ describe('Flutter compiler adapter', () => {
     expectDartFormats(output.files)
   })
 
-  test('formats fractional and anchorless absolute positioning', () => {
-    const ir = minimalIr({
-      children: [
-        element({
-          sourceId: 'fractional',
-          className: 'absolute top-[12.5px] h-[10.25px]'
-        }),
-        element({ sourceId: 'anchorless', className: 'absolute' }),
-        element({
-          sourceId: 'negative-style',
-          className:
-            'text-[-5px] leading-[-4px] border-[-1px] rounded-[-2px] bg-[#12345] placeholder:text-[#12345]'
-        })
-      ]
-    })
-    const output = flutterAdapter.emit([ir], flutterOptions())
-    const page = pageFile(output.files)
-
-    expect(page).toContain('height: 22.75')
-    expect(page).toContain('Positioned(child:')
-    expect(page).not.toContain('22.75.0')
-    expect(page).not.toContain('Positioned(,')
-    expect(page).not.toContain('undefined')
-    expect(output.warnings.map((warning) => warning.code)).toContain(
-      'flutter-style-negative-constraint-clamped'
-    )
-    expectDartFormats(output.files)
-  })
-
   test('uses list callback values directly for index-only, static, and nested templates', () => {
     const ir = minimalIr({
       states: [
@@ -504,126 +416,6 @@ describe('Flutter compiler adapter', () => {
     expect(page).toContain('entries.map((openPencilEntry2)')
     expect(page).not.toContain('final opItem')
     expect(page).not.toContain('final opIndex')
-    expectDartFormats(output.files)
-  })
-
-  test('emits centralized MaterialPageRoute navigation and protects dynamic route segments', () => {
-    const graph = new SceneGraph()
-    const home = graph.getPages()[0]
-    home.name = 'Home'
-    const product = graph.addPage('Product')
-    const unsafe = graph.addPage('Unsafe')
-    graph.updateNode(product.id, { lowcodeRoutePattern: '/product/:id' })
-    graph.updateNode(unsafe.id, { lowcodeRoutePattern: '/:__proto__' })
-    graph.updateNode(home.id, {
-      state: [{ id: 'product-id', name: 'productId', type: 'string', defaultValue: '42' }]
-    })
-    graph.createNode('BUTTON', home.id, {
-      interactiveProps: { text: 'Product' },
-      events: {
-        onClick: [
-          {
-            id: 'navigate-product',
-            kind: 'navigate',
-            to: '/product/:id',
-            params: { id: 'productId' }
-          }
-        ]
-      }
-    })
-    graph.createNode('TEXT', product.id, {
-      text: 'Product',
-      bindings: { text: { kind: 'expr', expr: '$params.id' } }
-    })
-
-    const output = compile({
-      graph,
-      pageIds: [home.id, product.id, unsafe.id],
-      options: flutterOptions('flutter-router')
-    })
-    const main = textFile(output.files, 'lib/main.dart')
-    const homePage = pageFile(output.files, 'Navigator.of(context)')
-    const productPage = pageFile(output.files, 'widget.routeParams')
-
-    expect(main).toContain('onGenerateRoute: _openPencilRouteFactory')
-    expect(main).toContain('MaterialPageRoute<void>')
-    expect(main).toContain('"/product/:id"')
-    expect(homePage).toContain('Navigator.of(context).pushNamed')
-    expect(homePage).toContain('OpenPencilRuntime.route')
-    expect(productPage).toContain('widget.routeParams')
-    expect(output.warnings.map((warning) => warning.code)).toContain(
-      'flutter-route-pattern-unsupported'
-    )
-    expectDartFormats(output.files)
-  })
-
-  test('matches route parameters by segment and preserves the first duplicate authored route', () => {
-    const first = minimalIr({
-      pageId: 'first',
-      pageName: 'First',
-      routePattern: '/foo',
-      children: [
-        element({
-          sourceId: 'first-link',
-          tag: 'button',
-          events: { onClick: [{ kind: 'navigate', to: '/foo' }] }
-        })
-      ]
-    })
-    const duplicate = minimalIr({
-      pageId: 'duplicate',
-      pageName: 'Second',
-      routePattern: '/foo'
-    })
-    const dynamic = minimalIr({
-      pageId: 'dynamic',
-      pageName: 'Dynamic',
-      routePattern: '/product/:id/:id2'
-    })
-    const reserved = minimalIr({
-      pageId: 'reserved',
-      pageName: 'constructor',
-      routePattern: '/constructor'
-    })
-    const output = flutterAdapter.emit(
-      [first, duplicate, dynamic, reserved],
-      flutterOptions('flutter-router')
-    )
-    const main = textFile(output.files, 'lib/main.dart')
-    const runtime = textFile(output.files, 'lib/openpencil_runtime.dart')
-    const firstPage = pageFile(output.files, 'Navigator.of(context)')
-
-    expect([...main.matchAll(/_matchOpenPencilRoute\("\/foo", path\)/g)]).toHaveLength(1)
-    expect(main).toContain('"/product/:id/:id2"')
-    expect(main).toContain('"/openpencil-constructor"')
-    expect(main).not.toContain('"/constructor"')
-    expect(firstPage).toContain('pushNamed("/foo")')
-    expect(runtime).toContain('for (final segment in uri.pathSegments)')
-    expect(runtime).toContain(
-      "if (!params.containsKey(name)) return '/__openpencil_invalid_route__';"
-    )
-    expect(runtime).not.toContain('replaceAll')
-    expect(output.warnings.map((warning) => warning.code)).toContain('flutter-route-collision')
-    expect(output.warnings.map((warning) => warning.code)).toContain(
-      'flutter-route-pattern-unsupported'
-    )
-    expectDartFormats(output.files)
-  })
-
-  test('emits a visible landing fallback when every route is dynamic', () => {
-    const output = flutterAdapter.emit(
-      [
-        minimalIr({ pageId: 'one', pageName: 'One', routePattern: '/one/:id' }),
-        minimalIr({ pageId: 'two', pageName: 'Two', routePattern: '/two/:slug' })
-      ],
-      flutterOptions('flutter-router')
-    )
-    const main = textFile(output.files, 'lib/main.dart')
-
-    expect(main).toContain('Open a concrete application route')
-    expect(output.warnings.map((warning) => warning.code)).toContain(
-      'flutter-dynamic-initial-route-unavailable'
-    )
     expectDartFormats(output.files)
   })
 

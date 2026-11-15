@@ -1,11 +1,107 @@
+/**
+ * Framework-neutral IR. Modules under `ir/` MUST NOT import from
+ * `adapters/**`; the data flow is one-way (SceneGraph → IR → adapter).
+ */
+import type { ExprAst, InputControlConfig } from '@open-pencil/lowcode'
+
+import type { IRComponentRef } from './component'
+import type { IRMotionDriverSpec } from './drivers'
+import type { IREventName, IREventHandler } from './events'
 import type {
-  IRBackendAuthHandler,
-  IRBackendCommandHandler,
-  IRBackendCommandRecoveryHandler,
-  IRBackendRequestHandler,
-  IRBackendClientConfig,
-  IRBackendResourceQuery
-} from './backend-types'
+  IRControlledInput,
+  IRFieldValidation,
+  IRFormResetField,
+  IRFormValidationSummary
+} from './forms'
+import type { IRGeneratedEffect } from './generated-effect'
+import type { IRLayout, IRResponsiveLayout } from './layout'
+import type { IRList } from './list'
+import type { IRMotion, IRMotionScene } from './motion'
+import type { IRPrototypeDecoration } from './prototype'
+export { type IRList, type IRListOrder, type IRListQuery } from './list'
+
+export {
+  type IREventName,
+  type IREventHandler,
+  type ValueUpdateMode,
+  type IRSetStateHandler,
+  type IRNavigateHandler,
+  type IRBackHandler,
+  type IRNavigateParam,
+  type IRSetVariableHandler,
+  type IRAPICallHandler,
+  type IRInvokeServerWorkflowHandler,
+  type IRSupabaseFilter,
+  type IRSupabaseQueryHandler,
+  type IRSupabasePayloadEntry,
+  type IRSupabaseMutationHandler,
+  type IRSupabaseAuthHandler,
+  type IRConditionalHandler,
+  type IRDelayHandler,
+  type IRStopHandler,
+  type IRPlayMotionHandler,
+  type IRStopMotionHandler,
+  type IRToggleMotionHandler,
+  type IRAwaitMotionHandler,
+  type IRToastHandler,
+  type IRConfirmHandler,
+  type IRClipboardHandler,
+  type IRTrackEventHandler,
+  type IRTrackEventProperty,
+  type IRStripeCheckoutHandler,
+  type IRStripeCustomerPortalHandler
+} from './events'
+
+export {
+  type IRComponentRef,
+  type ComponentPropKind,
+  type ComponentRefProp,
+  type ComponentProp,
+  type ComponentDef,
+  type VariantAxis,
+  type VariantCase
+} from './component'
+
+export {
+  type IRStateDecl,
+  type IRDocStateDecl,
+  type IRTree,
+  type IRTranslations,
+  type IRAnalyticsProvider,
+  type IRAnalyticsConsentRegionPreset,
+  type IRAnalyticsConfig,
+  type IRAnalyticsConsentCopy,
+  type IRSupabaseConfig,
+  type IRWarning
+} from './tree'
+
+export {
+  type IRControlledInput,
+  type IRFormResetField,
+  FORM_RESET_FIELD_ATTRIBUTE,
+  type IRFieldValidation,
+  type IRValidationRules,
+  type IRValidationMessages,
+  type IRValidationCustom,
+  type IRValidationAsync,
+  type IRFormValidationSummary
+} from './forms'
+
+export {
+  type IRServerValueSource,
+  type IRServerHeader,
+  type IRServerSupabaseFilter,
+  type IRServerPayloadEntry,
+  type IRServerHttpRequestAction,
+  type IRServerSupabaseQueryAction,
+  type IRServerSupabaseMutationAction,
+  type IRServerConditionAction,
+  type IRServerReturnAction,
+  type IRServerCallWorkflowAction,
+  type IRServerAction,
+  type IRServerWorkflow
+} from './server-actions'
+
 export type {
   IRBackendAuthHandler,
   IRBackendCommandHandler,
@@ -14,18 +110,6 @@ export type {
   IRBackendClientConfig,
   IRBackendResourceQuery
 } from './backend-types'
-/**
- * Framework-neutral IR. Modules under `ir/` MUST NOT import from
- * `adapters/**`; the data flow is one-way (SceneGraph → IR → adapter).
- */
-
-import type { ExprAst, InputControlConfig } from '@open-pencil/lowcode'
-
-import type { IRMotionDriverSpec } from './drivers'
-import type { IRGeneratedEffect } from './generated-effect'
-import type { IRLayout, IRPageViewport, IRResponsiveLayout } from './layout'
-import type { IRMotion, IRMotionScene } from './motion'
-import type { IRPrototypeDecoration, IRPrototypeNode } from './prototype'
 
 export type {
   IRMotionDriver,
@@ -33,8 +117,11 @@ export type {
   IRMotionDriverSource,
   IRMotionDriverSpec
 } from './drivers'
+
 export type { IRGeneratedEffect } from './generated-effect'
+
 export type { IRLayout, IRPageViewport, IRResponsiveLayout } from './layout'
+
 export type {
   IRMotion,
   IRMotionDirection,
@@ -52,6 +139,7 @@ export type {
   IRMotionTrigger,
   IRReducedMotion
 } from './motion'
+
 export type {
   IRPrototypeAction,
   IRPrototypeConnection,
@@ -64,135 +152,6 @@ export type {
 } from './prototype'
 
 export type IRNode = IRElement | IRText | IRExpression | IRConditional | IRList | IRComponentRef
-
-/**
- * Phase 3 §8 — a reference to a reusable component (a Figma COMPONENT master,
- * emitted once as `src/components/<name>.tsx`). Replaces inlining the subtree
- * for the master node itself and every *clean* INSTANCE (one with no overrides);
- * instances that carry overrides fall back to inline emission to stay faithful.
- * `className` carries the ref site's own classes (size/fill/position), which the
- * component applies to its root — so each usage is positioned in its own
- * context while sharing the children subtree.
- */
-export interface IRComponentRef extends IRPrototypeDecoration {
-  kind: 'componentRef'
-  layout?: IRLayout
-  responsiveLayout?: IRResponsiveLayout[]
-  /** SceneNode id of the master/instance this ref was derived from. */
-  sourceId: string
-  /** PascalCase component name (matches the emitted `src/components/<name>.tsx`). */
-  name: string
-  /** Space-separated Tailwind classes for this usage's root (empty when none). */
-  className: string
-  /** Inline style declarations for the usage root, e.g. bound design-token
-   *  colors that cannot be represented as static Tailwind classes. */
-  styleAttr?: IRStyleAttr
-  /** Validated motion behavior applied to this component usage boundary. */
-  motion?: IRMotion
-  /** Validated owner-scoped continuous input mappings. */
-  motionDrivers?: IRMotionDriverSpec
-  /** Emit a stable marker because a reachable driver references this node. */
-  motionDriverMarker?: true
-  /** Root-level low-code events authored on the component master or instance.
-   *  The React adapter forwards these to the emitted component boundary. */
-  events?: Partial<Record<IREventName, IREventHandler[]>>
-  /** The referenced component body owns prototype nodes/targets/transition
-   * keys and therefore needs a unique runtime instance scope. */
-  prototypeBody?: true
-  /** This ref itself lives in a reusable component body, so its child
-   * component scope is derived from the enclosing instance scope. */
-  componentScope?: true
-  /** Phase 3 §8 v2 — text-override prop values this usage passes
-   *  (`<Name title="new" />`). Empty for the master and clean instances (they
-   *  fall back to the component's per-prop defaults). */
-  props: ComponentRefProp[]
-}
-
-/** Phase 3 §8 v2/v3/v4 — which override a component prop carries. `text` feeds a
- *  TEXT node's content (`{prop}`); `className` (Phase 3 §8 v3) replaces a
- *  child's whole className (`className={prop}`); `style` carries inline
- *  CSSProperties for token-bound styles; `variant` (Phase 3 §8 v4) selects a
- *  COMPONENT_SET variant subtree. Only `className` values are Tailwind-safelisted. */
-export type ComponentPropKind = 'text' | 'className' | 'style' | 'variant'
-
-/** Phase 3 §8 v2 — one override value passed at a component usage site. */
-export interface ComponentRefProp {
-  /** Prop name on the component (matches a `ComponentDef.props[].name`). */
-  name: string
-  /** The overridden value (text content, a Tailwind class string, or style declarations). */
-  value: string | Record<string, string>
-  /** Phase 3 §8 v3 — text content vs className (drives safelisting). */
-  kind: ComponentPropKind
-}
-
-/** Phase 3 §8 v2/v3 — a prop slot on a reusable component. Derived from a
- *  `:text` (content) or `:fills` (className) override that at least one
- *  instance carries; the master child's own value is the default so clean
- *  usages render unchanged. */
-export interface ComponentProp {
-  /** Prop name (camel-ish, derived from the master child's layer name). */
-  name: string
-  /** Default value = the master child's text (text) or className (className). */
-  defaultValue: string
-  /** Phase 3 §8 v3 — text content vs className. */
-  kind: ComponentPropKind
-}
-
-/**
- * Phase 3 §8 — a reusable component definition extracted from a COMPONENT
- * master. `children` is the master's subtree IR; the adapter wraps it in a
- * `<div className={className}>` whose class string is supplied per usage.
- */
-export interface ComponentDef {
-  backendClient?: IRBackendClientConfig
-  /** Master COMPONENT node id (the registry key). */
-  componentId: string
-  /** PascalCase React component name. */
-  name: string
-  /** The master's child subtrees (the shared body). Empty for a COMPONENT_SET
-   *  (Phase 3 §8 v4) — its subtrees live per-variant in `variants`. */
-  children: IRNode[]
-  /** Phase 3 §8 v2 — text prop slots (union of `:text` overrides across all
-   *  instances). The adapter emits one optional prop per entry, defaulting to
-   *  the master child's text. Empty when no instance overrides text. */
-  props: ComponentProp[]
-  /** Phase 3 §8 v4 — when set, this component is a COMPONENT_SET: it takes one
-   *  string-union prop per variant axis and switches between `variants`
-   *  subtrees. `children` / `props` are then empty. */
-  variantAxes?: VariantAxis[]
-  /** Phase 3 §8 v4 — one entry per variant (a COMPONENT child of the SET). */
-  variants?: VariantCase[]
-  /** Binary assets referenced by this component body. */
-  assets?: IRAsset[]
-  /** Document-state names read by this component body. */
-  docStateReads?: string[]
-  /** Document-state names written by this component body. */
-  docStateWrites?: string[]
-  /** Component-local validated fields. */
-  validatedFields?: IRFieldValidation[]
-  /** At least one reachable body node participates in prototype runtime
-   * identity. The generated component requires `__opPrototypeScope`. */
-  prototypeBody?: true
-}
-
-/** Phase 3 §8 v4 — one variant axis of a COMPONENT_SET (e.g. `Size`). */
-export interface VariantAxis {
-  /** Sanitized prop name (camel-ish, e.g. `size`). */
-  name: string
-  /** Raw Figma axis name as it appears in variant child names (e.g. `Size`). */
-  rawName: string
-  /** All values this axis takes across the SET's variants (first-seen order). */
-  options: string[]
-  /** Default value (the first variant's value for this axis). */
-  defaultValue: string
-}
-
-/** Phase 3 §8 v4 — a single variant's subtree, keyed by its axis values joined
- *  with `|` in `variantAxes` order (e.g. `Large|Default`). */
-export interface VariantCase {
-  key: string
-  children: IRNode[]
-}
 
 export interface IRElement extends IRPrototypeDecoration {
   kind: 'element'
@@ -359,44 +318,6 @@ export interface IRElement extends IRPrototypeDecoration {
   rawHtml?: string
 }
 
-/** Phase 3 §3.x + §3.v4: descriptor for a controlled form control — both
- *  halves of the two-way binding the adapter emits. `read` is the JS
- *  identifier the value attribute references (already in scope as a
- *  `useState` local or a `useDocState` hoist from the scaffold). `write`
- *  identifies the writer the synthesized `onChange` calls; `targetType`
- *  selects the read attr + coercion + onChange source:
- *   - string  → `value={read}` + `e.target.value` (pass-through)
- *   - number  → finite, complete number drafts write business state; empty or
- *     incomplete DOM text stays local to that input until resolved or reset
- *   - boolean → `checked={read}` + `e.target.checked` (no coerce; §3.v4
- *     CHECKBOX / SWITCH, single mode)
- *   - array   → per-child `checked={read.includes(<opt>)}` + onChange that
- *     toggles `<opt>` in/out of the array (§3.v4 step 8 CHECKBOX group
- *     mode — only meaningful when the parent has `interactiveProps.options`
- *     so we know which option each child represents).
- *  Per-node-type targetType constraint lives in `resolveValueBinding`. */
-export interface IRControlledInput {
-  read: string
-  /** Option leaves validate their parent group's next value without duplicating error markup. */
-  validationKey?: string
-  write: {
-    kind: 'docState' | 'state'
-    name: string
-    targetType: 'string' | 'number' | 'boolean' | 'array'
-  }
-}
-
-/** A FORM restores each writable business state once even when several mounted
- * controls display it. Source ids keep conditional or removed fields out of a
- * reset without depending on translated names or validation rules. */
-export interface IRFormResetField {
-  write: IRControlledInput['write']
-  defaultValue: string | number | boolean | string[]
-  sourceIds: string[]
-}
-
-export const FORM_RESET_FIELD_ATTRIBUTE = 'data-openpencil-form-reset-node'
-
 /** Phase 4 §24.1: a node rendered as an `<img>` (from `interactiveProps.image`).
  *  Exactly one of `srcExpr` / `srcLiteral` is set; `alt` defaults to '' (a valid
  *  decorative-image value). object-fit + aspect-ratio ride the element's
@@ -534,79 +455,6 @@ export interface IRDisplayItem {
   content: string
 }
 
-/** Phase 4 §19: a controlled form field's client-side validation rules, lifted
- *  from `interactiveProps.validation`. The data-driven core rules (required /
- *  pattern / length / numeric range) evaluate in the `validateValue` runtime
- *  helper; `custom` is an expression over doc-state (true ≡ valid) evaluated
- *  inline in the page component; `async` calls a remote custom validator. */
-export interface IRFieldValidation {
-  /** Error-map key + the `onBlur` / `onSubmit` validate argument — the field's
-   *  SceneNode id (unique across the page). */
-  key: string
-  /** The doc-/page-state the controlled field writes; this name is read for the
-   *  field's value at validate time. */
-  stateName: string
-  /** Whether `stateName` is a doc-state (read fresh via `getDocStateSnapshot`,
-   *  dodging the render-snapshot staleness) or a page-state (read from its
-   *  hoisted `useState` local). */
-  stateKind: 'docState' | 'state'
-  /** Data-driven core rules, JSON-serialized into the page's validators map. */
-  rules: IRValidationRules
-  /** Optional custom rule: a boolean expression (true ≡ valid) + its message. */
-  custom?: IRValidationCustom
-  /** Optional asynchronous custom rule, run after core + sync custom pass. */
-  async?: IRValidationAsync
-}
-
-/** Phase 4 §19: the data-driven core validation rules. Each present rule is
- *  checked in order; the first failure's message (custom or default) is shown.
- *  An empty optional field skips every rule except `required`. */
-export interface IRValidationRules {
-  required?: boolean
-  /** Regular-expression source (validated to compile at collect time). */
-  pattern?: string
-  minLength?: number
-  maxLength?: number
-  min?: number
-  max?: number
-  /** Per-rule custom messages; a missing message falls back to a default. */
-  messages?: IRValidationMessages
-}
-
-export interface IRValidationMessages {
-  required?: string
-  pattern?: string
-  minLength?: string
-  maxLength?: string
-  min?: string
-  max?: string
-}
-
-/** Phase 4 §19: a custom validation rule — a boolean expression (over the
- *  field's bound doc-state and other page/doc state; true ≡ valid) plus the
- *  message shown when it fails. */
-export interface IRValidationCustom {
-  ast: ExprAst
-  references: string[]
-  message: string
-}
-
-/** Phase 4 §19 follow-up: asynchronous custom validation against a remote
- *  endpoint. The endpoint returns JSON `{ valid: boolean, message?: string }`.
- *  GET appends `value` as a query param; POST sends `{ value }` JSON. */
-export interface IRValidationAsync {
-  urlLiteral?: string
-  urlAst?: ExprAst
-  method: 'GET' | 'POST'
-  message: string
-}
-
-/** Phase 4 §19 follow-up: FORM-level validation summary metadata, lifted from
- *  `FORM.interactiveProps.validationSummary`. */
-export interface IRFormValidationSummary {
-  title: string
-}
-
 export interface IRText {
   kind: 'text'
   /** Literal text content. Adapters apply framework-specific escaping. When
@@ -691,20 +539,6 @@ export interface IRConditional {
   consequent: IRNode
 }
 
-/** Phase 2 §9: list-rendering directive. Adapter emits
- *  `{(<arrayName>).map((<itemName>, <indexName>) => <template>)}`. Generated
- *  for LIST nodes with a valid array-typed state datasource and at least
- *  one visible child (which becomes the template). */
-export interface IRList {
-  kind: 'list'
-  /** Compiler-owned Backend LIST status; not an authored or persisted setting. */
-  backendResourceId?: string
-  arrayName: string
-  itemName: string
-  indexName: string
-  template: IRNode
-}
-
 /** Phase 4 §18: a file-upload INPUT (Supabase Storage). The adapter emits
  *  `<input type="file">` whose onChange uploads the chosen file to
  *  `storage.from(bucket).upload(path, file, { upsert: true })`. `resultAccess`
@@ -719,686 +553,4 @@ export interface IRUpload {
   resultAccess?: 'private' | 'public-read'
   pathAst?: ExprAst
   accept?: string
-}
-
-/** Phase 4 §17: one ORDER BY clause on a LIST's Supabase query datasource.
- *  A static column + direction (§17.1), or a reactive `columnAst` / `ascendingAst`
- *  expression (§17.3 dynamic sort) — binding a control to the referenced
- *  doc-state lets the user re-sort the list. `columnAst`, when set, supersedes
- *  the static `column`; `ascendingAst` supersedes `ascending`. */
-export interface IRListOrder {
-  column: string
-  columnAst?: ExprAst
-  ascending: boolean
-  ascendingAst?: ExprAst
-}
-
-/** Phase 4 §17: a LIST node bound directly to a Supabase query (Bubble
- *  "repeating group"). The adapter emits a `const [<rowsName>, <setterName>] =
- *  useState([])` + a `useEffect` that runs
- *  `getSupabaseClient().from(table).select(columns)<filters><order><limit>` and
- *  stores the rows; the LIST's `.map()` then iterates `<rowsName>`. The effect
- *  re-runs whenever a reactive value referenced by a filter changes (`deps`),
- *  so binding a control to a filter's doc-state gives live filtering with no
- *  extra wiring. */
-export interface IRListQuery {
-  rowsName: string
-  setterName: string
-  table: string
-  columns: string
-  filters: IRSupabaseFilter[]
-  orderBy: IRListOrder[]
-  limit?: number
-  /** Phase 4 §17.2: offset pagination. When set (together with `limit`), the
-   *  adapter emits `.range(<offset>, <offset> + <limit> - 1)` instead of
-   *  `.limit(<limit>)`. The expression typically references a page-index
-   *  doc-state the user drives with prev/next setState handlers, so paging
-   *  re-runs the fetch (the offset's refs join `deps`). */
-  offsetAst?: ExprAst
-  /** Reactive dependency expressions for the effect's deps array (page-state /
-   *  doc-state value identifiers from filters + offset; `$params` / `$query`
-   *  enter stringified so object identity doesn't re-trigger every render). */
-  deps: string[]
-}
-
-export type IREventName = 'onClick' | 'onChange' | 'onSubmit' | 'onFocus' | 'onBlur'
-
-/** A statement that runs when an event fires. Phase 1 §7.4 widens this
- *  into a discriminated union so the adapter can dispatch on `kind`
- *  exhaustively (and refuse to compile an unknown future kind silently).
- *  Phase 2 §2 lights up the previously-stubbed `setVariable` slot.
- *  Phase 3 §2 adds Supabase {Query,Mutation} for typed DB access. */
-export type IREventHandler =
-  | IRBackendAuthHandler
-  | IRBackendRequestHandler
-  | IRBackendCommandHandler
-  | IRBackendCommandRecoveryHandler
-  | IRSetStateHandler
-  | IRNavigateHandler
-  | IRBackHandler
-  | IRSetVariableHandler
-  | IRAPICallHandler
-  | IRSupabaseQueryHandler
-  | IRSupabaseMutationHandler
-  | IRSupabaseAuthHandler
-  | IRConditionalHandler
-  | IRDelayHandler
-  | IRStopHandler
-  | IRToastHandler
-  | IRConfirmHandler
-  | IRClipboardHandler
-  | IRTrackEventHandler
-  | IRStripeCheckoutHandler
-  | IRStripeCustomerPortalHandler
-  | IRInvokeServerWorkflowHandler
-  | IRPlayMotionHandler
-  | IRStopMotionHandler
-  | IRToggleMotionHandler
-  | IRAwaitMotionHandler
-
-/** Phase 2 §2: 'absolute' = adapter emits `setX(<expr>)`; 'functional' =
- *  adapter emits `setX((prev) => <expr-with-$prev-as-prev>)`. The collector
- *  picks the mode by checking the source expression for `$prev`. */
-export type ValueUpdateMode = 'absolute' | 'functional'
-
-export interface IRSetStateHandler {
-  kind: 'setState'
-  /** Variable name of the state being updated (already resolved from stateId). */
-  stateName: string
-  /** Destination boundary for expressions whose result cannot be statically typed. */
-  validatedType?: IRStateDecl['type']
-  /** Pre-parsed AST for the new-value expression. In functional mode,
-   *  `$prev` has already been rewritten to the chosen parameter name
-   *  (`prev`) so adapters can splice the AST verbatim. */
-  ast: ExprAst
-  /** Identifiers referenced by the expression. In functional mode, the
-   *  reserved `$prev` token is stripped — only real state references
-   *  remain. */
-  references: string[]
-  /** Phase 2 §2: functional vs absolute updater emit form. */
-  mode: ValueUpdateMode
-}
-
-/** Navigate to a route at click time. The collector only emits this when a
- *  router is in scope (multi-page compile); single-page compiles drop the
- *  action with a warning at collect time. */
-export interface IRNavigateHandler {
-  kind: 'navigate'
-  /** Route path, e.g. `/about` or `/product/:id`. Already validated non-empty. */
-  to: string
-  /** Omitted history retains the existing push behavior. */
-  history?: 'push' | 'replace'
-  /** Phase 4 §16.2: resolved values for a dynamic target's route params. Empty /
-   *  absent → plain `navigate(to)`; non-empty → `navigate(generatePath(to, {…}))`. */
-  params?: IRNavigateParam[]
-}
-
-/** Back only traverses history entries established by this application session. */
-export interface IRBackHandler {
-  kind: 'back'
-  /** Concrete internal route used when no trusted application entry precedes this page. */
-  fallback: string
-}
-
-/** Phase 4 §16.2: one resolved `navigate` route param — its name (the `:id`
- *  segment) and the parsed value expression (caller scope). */
-export interface IRNavigateParam {
-  name: string
-  ast: ExprAst
-  references: string[]
-}
-
-/** Phase 2 §2: writes a document-level state value via the lowcode
- *  runtime (`setDocState(name, value)`). Resolved against
- *  `IRTree.docStates`; unknown `docStateName` is dropped with a warning. */
-export interface IRSetVariableHandler {
-  kind: 'setVariable'
-  /** Name of the DocumentStateDef this handler writes to. */
-  docStateName: string
-  ast: ExprAst
-  references: string[]
-  mode: ValueUpdateMode
-}
-
-/** Phase 2 §3: fire an HTTP request and write the parsed JSON response into
- *  a Document State via `setDocState(name, data)`. The adapter emits an
- *  async fetch wrapped in try/catch. Resolved against `IRTree.docStates`;
- *  unknown `docStateName` / empty `url` is dropped with a warning. */
-export interface IRAPICallHandler {
-  kind: 'apiCall'
-  method: 'GET' | 'POST'
-  /** Phase 2 §4: parsed request-URL template (a `kind:'template'` ExprAst).
-   *  A static URL is a degenerate zero-expression template — the adapter
-   *  emits it as a plain double-quoted string, byte-identical to §3. */
-  url: ExprAst
-  /** Validated JSON string for POST requests; undefined for GET. */
-  body?: string
-  /** Name of the DocumentStateDef the response is written to. */
-  docStateName: string
-  /** Phase 3 §10 v9 — name of the DocumentStateDef the caught error is written
-   *  to (parity with the supabase actions); undefined → error not captured. */
-  errorTarget?: string
-  /** Phase 3 §10 v9 — result-branch sub-handlers run after the response is
-   *  stored (success) / on failure. Nested chains lowered through the same
-   *  pipeline so they nest; emitted inside the try success path / catch arm
-   *  where `data` / `err` are fresh locals (no render-snapshot staleness). */
-  onSuccess?: IREventHandler[]
-  onError?: IREventHandler[]
-}
-
-/** Authenticated client invocation of a generated server workflow. The
- *  workflow id and argument names have been matched against the validated
- *  document-level server IR. `resultName` is a success-branch local. */
-export interface IRInvokeServerWorkflowHandler {
-  kind: 'invokeServerWorkflow'
-  workflowId: string
-  args: IRSupabasePayloadEntry[]
-  resultName?: string
-  onSuccess?: IREventHandler[]
-  onError?: IREventHandler[]
-}
-
-/** Phase 3 §2: a single where-clause filter on a Supabase query / mutation.
- *  `ast` is the parsed value expression (same restricted sub-language as
- *  `IRSetStateHandler.ast` / `IRApiCallHandler.url`); adapter emits its JS
- *  value as the second argument to `.eq(column, value)` / `.gt(...)` / etc. */
-export interface IRSupabaseFilter {
-  column: string
-  op: 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'like' | 'in'
-  ast: ExprAst
-  references: string[]
-}
-
-/** Phase 3 §2: typed read against a Supabase table. Adapter emits an
- *  async chain `await getSupabaseClient().from(table).select(columns)
- *  .<filter chain>.<.single()?>` and writes the result into `resultTarget`
- *  (a DocumentStateDef name). Error path writes to `errorTarget` when set. */
-export interface IRSupabaseQueryHandler {
-  kind: 'supabaseQuery'
-  table: string
-  /** Comma-separated column list; adapter emits as a JS string literal.
-   *  Defaults to `'*'` when the source action's `columns` was undefined. */
-  columns: string
-  filters: IRSupabaseFilter[]
-  single: boolean
-  resultTarget: string
-  errorTarget?: string
-  /** Phase 3 §10 v9 — result-branch sub-handlers (success / error). See
-   *  `IRApiCallHandler.onSuccess`; emitted into the `else` / `if (error)` arms. */
-  onSuccess?: IREventHandler[]
-  onError?: IREventHandler[]
-}
-
-/** Phase 3 §3.v2: a single expression-driven payload column. `key` is a
- *  JS identifier (the table column); `ast` is the parsed value expression
- *  (same restricted sub-language as `IRSupabaseFilter.ast`); adapter emits
- *  its JS value as the object-literal value for `<key>:`. */
-export interface IRSupabasePayloadEntry {
-  key: string
-  ast: ExprAst
-  references: string[]
-}
-
-/** Phase 3 §2: typed write against a Supabase table. One of two payload
- *  channels:
- *    - `payloadEntries` (Phase 3 §3.v2) — expression-based, one entry per
- *      column; supports docState / page-state references.
- *    - `payload` (Phase 3 §2) — compact validated JSON literal,
- *      parsed + re-serialised at collect time like `IRApiCallHandler.body`;
- *      spliced verbatim as a JS object literal.
- *  When source `SupabaseMutationAction` carries both, IR collect emits
- *  `action-supabase-mutation-payload-source-conflict` warning and prefers
- *  `payloadEntries` (decision §3.v2.2 #e). `filters` is the update / delete
- *  where-clause; required by collect for those two operations. */
-export interface IRSupabaseMutationHandler {
-  kind: 'supabaseMutation'
-  operation: 'insert' | 'update' | 'delete' | 'upsert'
-  table: string
-  payload?: string
-  payloadEntries?: IRSupabasePayloadEntry[]
-  filters: IRSupabaseFilter[]
-  resultTarget?: string
-  errorTarget?: string
-  /** Phase 3 §10 v9 — result-branch sub-handlers (success / error). See
-   *  `IRApiCallHandler.onSuccess`; emitted into the `else` / `if (error)` arms. */
-  onSuccess?: IREventHandler[]
-  onError?: IREventHandler[]
-}
-
-/** Phase 3 §2.v2: sign a user in / out. Phase 3 §2.v3 adds signUp. Phase 3
- *  §2.v4 adds resetPassword + updatePassword. Adapter emits the matching
- *  `await getSupabaseClient().auth.*` call: signInWithPassword / signUp /
- *  signOut / resetPasswordForEmail(email, { redirectTo: window.location.origin })
- *  / updateUser({ password }). `emailAst` is present for signIn / signUp /
- *  resetPassword; `passwordAst` for signIn / signUp / updatePassword (per-op
- *  gating, decision §2.v4.2 b). No `resultTarget`: `$currentUser` stays synced
- *  via the runtime's `onAuthStateChange` (decision §2.v2.2 e). `errorTarget`
- *  optionally captures the auth error. */
-export interface IRSupabaseAuthHandler {
-  kind: 'supabaseAuth'
-  operation: 'signIn' | 'signOut' | 'signUp' | 'resetPassword' | 'updatePassword'
-  emailAst?: ExprAst
-  passwordAst?: ExprAst
-  references: string[]
-  errorTarget?: string
-}
-
-/** Phase 3 §10: branch a workflow on a runtime condition. `condAst` is the
- *  parsed condition expression (same restricted sub-language as
- *  `IRSetStateHandler.ast`, evaluated for truthiness); the adapter emits
- *  `if (<cond>) { <consequent> } else { <alternate> }`. `consequent` /
- *  `alternate` are nested handler chains lowered through the same pipeline, so
- *  conditions nest. `alternate` is omitted when the source had no falsy branch. */
-export interface IRConditionalHandler {
-  kind: 'condition'
-  condAst: ExprAst
-  /** Identifiers referenced by the condition expression (state / docState). */
-  references: string[]
-  consequent: IREventHandler[]
-  alternate?: IREventHandler[]
-}
-
-/** Phase 3 §10: pause the workflow. Adapter emits
- *  `await new Promise((resolve) => setTimeout(resolve, ms))`, forcing the
- *  enclosing handler to be `async`. `ms` is validated to a finite non-negative
- *  number at collect time. */
-export interface IRDelayHandler {
-  kind: 'delay'
-  ms: number
-}
-
-/** Phase 3 §10: stop the workflow early. Adapter emits `return`. */
-export interface IRStopHandler {
-  kind: 'stop'
-}
-
-/** Start authored motion on every rendered instance of a SceneNode. Omitting
- *  `trackId` asks the runtime to play every track in the target MotionSpec. */
-export interface IRPlayMotionHandler {
-  kind: 'playMotion'
-  targetNodeId: string
-  trackId?: string
-}
-
-/** Cancel/reset programmatic motion on every rendered instance of a SceneNode.
- *  Omitting `trackId` stops every programmatically controlled track. */
-export interface IRStopMotionHandler {
-  kind: 'stopMotion'
-  targetNodeId: string
-  trackId?: string
-}
-
-/** Toggle matching controlled Motion tracks. */
-export interface IRToggleMotionHandler {
-  kind: 'toggleMotion'
-  targetNodeId: string
-  trackId?: string
-}
-
-/** Await matching Motion completion or cancellation before continuing. */
-export interface IRAwaitMotionHandler {
-  kind: 'awaitMotion'
-  targetNodeId: string
-  trackId?: string
-  timeoutMs?: number
-  stopOnTimeout: boolean
-}
-
-/** Phase 3 §10 v2: show a transient toast. The adapter emits
- *  `__opToast(<message>, <variant?>)` against the auto-mounted `<ToastHost/>`
- *  runtime. `ast` is the parsed message expression (same restricted sub-language
- *  as `IRSetStateHandler.ast`, evaluated to a string at runtime); `variant`
- *  selects the severity styling (the second arg is omitted when `info`). */
-export interface IRToastHandler {
-  kind: 'toast'
-  ast: ExprAst
-  /** Identifiers the message expression depends on (state / docState). */
-  references: string[]
-  variant: 'info' | 'success' | 'error'
-  /** Phase 3 §10 v5: screen corner (default 'bottom-right' applied at runtime
-   *  when absent). Mirrors `ToastPosition` from scene-graph, inlined like
-   *  `variant` to keep the IR free of a scene-graph import. */
-  position?:
-    | 'top-left'
-    | 'top-center'
-    | 'top-right'
-    | 'bottom-left'
-    | 'bottom-center'
-    | 'bottom-right'
-  /** Phase 3 §10 v5: auto-dismiss delay in ms (default 3000 applied at runtime
-   *  when absent). */
-  durationMs?: number
-}
-
-/** Phase 3 §10 v3: gate a workflow on a runtime user confirmation. The adapter
- *  emits `if (await __opConfirm(<message>)) { <consequent> } else { <alternate> }`
- *  against the auto-mounted `<ConfirmHost/>` runtime, so confirm is a
- *  `condition` whose predicate is a user choice (the `await` forces the
- *  enclosing handler async). `ast` is the parsed prompt-message expression
- *  (same restricted sub-language as `IRSetStateHandler.ast`); `consequent` /
- *  `alternate` are nested handler chains lowered through the same pipeline, so
- *  confirms nest. `alternate` is omitted when the source had no cancel branch. */
-export interface IRConfirmHandler {
-  kind: 'confirm'
-  ast: ExprAst
-  /** Identifiers the message expression depends on (state / docState). */
-  references: string[]
-  consequent: IREventHandler[]
-  alternate?: IREventHandler[]
-  /** Phase 3 §10 v5: custom button labels (default 'OK' / 'Cancel' applied at
-   *  runtime when absent). Static strings. */
-  confirmLabel?: string
-  cancelLabel?: string
-}
-
-/** Phase 3 §10 v3: copy a value to the clipboard. The adapter emits
- *  `navigator.clipboard.writeText(<value>)` (fire-and-forget, not awaited).
- *  `ast` is the parsed value expression (same restricted sub-language as
- *  `IRSetStateHandler.ast`, evaluated to a string at runtime). */
-export interface IRClipboardHandler {
-  kind: 'clipboard'
-  ast: ExprAst
-  /** Identifiers the value expression depends on (state / docState). */
-  references: string[]
-}
-
-/** Phase 5 §10: send an analytics event through `_lowcode_analytics`.
- *  `eventAst` resolves to the event name; each property value is also a
- *  parsed expression so generated code can pass state/docState values. */
-export interface IRTrackEventHandler {
-  kind: 'trackEvent'
-  eventAst: ExprAst
-  references: string[]
-  properties?: IRTrackEventProperty[]
-}
-
-export type IRTrackEventProperty = IRSupabasePayloadEntry
-
-/** Phase 5 §12: POST to an author-owned checkout endpoint and redirect to the
- * returned Stripe Checkout URL. Payload entries reuse the safe expression-key
- * shape from Supabase mutations; no Stripe secret ever appears in generated
- * client code. `includeAuthToken` lets generated apps attach the current
- * Supabase bearer token to author-owned endpoints when a valid Supabase config
- * exists on the document. */
-export interface IRStripeCheckoutHandler {
-  kind: 'stripeCheckout'
-  endpoint: ExprAst
-  payloadEntries?: IRSupabasePayloadEntry[]
-  includeAuthToken?: boolean
-  errorTarget?: string
-}
-
-/** Phase 5 §12: POST to an author-owned Customer Portal endpoint and redirect
- * to the returned Stripe billing portal URL. Shares the frontend-only redirect
- * contract with checkout; all Stripe secret/customer lookup work is server-side. */
-export interface IRStripeCustomerPortalHandler {
-  kind: 'stripeCustomerPortal'
-  endpoint: ExprAst
-  payloadEntries?: IRSupabasePayloadEntry[]
-  includeAuthToken?: boolean
-  errorTarget?: string
-}
-
-/** A page-level state declaration. Adapter emits `useState(defaultValue)`. */
-export interface IRStateDecl {
-  /** Underlying StateDef id. Adapters do not need it, but it helps debug. */
-  id: string
-  /** Variable name in emitted code (must be a valid JS identifier). */
-  name: string
-  type: 'string' | 'number' | 'boolean' | 'object' | 'array'
-  /** Default value used to seed `useState(...)`. */
-  defaultValue: unknown
-  /** Raw author expression, kept only through collect-time resolution. */
-  computedExpr?: string
-  /** Phase 4 §27.2: read-only derived page state emitted as `useMemo`. */
-  computed?: {
-    ast: ExprAst
-    references: string[]
-  }
-  /** Invalid computed expressions degrade to a read-only default fallback. */
-  computedInvalid?: true
-  /** Phase 4 §27.1: when true on a document-level state, the React runtime
-   *  seeds it from localStorage and writes changes back. Ignored for page
-   *  state. */
-  persist?: boolean
-  /** Optional localStorage key override for persisted document state. */
-  storageKey?: string
-  /** Optional version string; mismatches cause the runtime to ignore old data. */
-  storageVersion?: string
-}
-
-/** Phase 2 §2: a document-level state declaration. Structurally identical to
- *  `IRStateDecl`, but the adapter emits these into the lowcode runtime store
- *  (`src/_lowcode_state.ts`) rather than into per-page `useState` calls. */
-export type IRDocStateDecl = IRStateDecl
-
-export interface IRTree {
-  /** Present only in an enabled application with an authored navigation policy. */
-  applicationGuardsEnabled?: true
-  applicationEnterGuard?: { ast: ExprAst; references: string[]; fallback: string }
-  applicationLeaveConfirm?: { ast: ExprAst; references: string[]; message: string }
-  /** Authored application page recovery only; absent preserves legacy source output. */
-  applicationStateRetention?: 'reset' | 'preserve'
-  /** Present only in explicit application mode; the first selected page owns the landing route. */
-  applicationStart?: true
-  /** Explicit sizing policy only; absent preserves legacy page wrappers. */
-  pageViewport?: IRPageViewport
-  backendClient?: IRBackendClientConfig
-  backendQueries?: IRBackendResourceQuery[]
-  /** SceneNode id of the page (CANVAS) this tree was derived from. */
-  pageId: string
-  /** Page name from the scene graph. Currently unused by the adapter, but
-   *  reserved for multi-page routing in Phase 1. */
-  pageName: string
-  /** Optional Motion authored directly on the page wrapper. */
-  motion?: IRMotion
-  /** Continuous inputs owned by the page wrapper. */
-  motionDrivers?: IRMotionDriverSpec
-  /** Keep the production page wrapper addressable when referenced by a driver. */
-  motionDriverMarker?: true
-  /** Validated page-level choreography with invalid cue references omitted. */
-  motionScene?: IRMotionScene
-  /** Page-wrapper prototype connections and explicit Smart Match identity. */
-  prototype?: IRPrototypeNode
-  transitionKey?: string
-  /** True when another compiled prototype connection targets this page. */
-  prototypeTarget?: true
-  /** Phase 4 §16.1: page-level dynamic route pattern (e.g. `/product/:id`),
-   *  lifted + validated from the page node's `lowcodeRoutePattern`. When set,
-   *  the multi-page router emits `<Route path="<pattern>">` instead of the
-   *  slug-derived path. Undefined ≡ slug-derived route. */
-  routePattern?: string
-  /** Phase 4 §16.1: true when any page expression reads a route parameter via
-   *  `$params.<name>`. The multi-page adapter then emits a
-   *  `const $params = useParams()` hook + the `useParams` import. */
-  usesRouteParams: boolean
-  /** Phase 4 §16.4: true when any page expression reads a query-string param via
-   *  `$query.<name>`. The multi-page adapter then emits a
-   *  `const $query = Object.fromEntries(useSearchParams()[0])` hook + the
-   *  `useSearchParams` import. Optional ≡ false (keeps IRTree stubs valid). */
-  usesQueryParams?: boolean
-  /** Phase 4 §16.3: true when the page is auth-guarded — lifted from the page
-   *  node's `lowcodeRequiresAuth` AND `$currentUser` exists (Supabase configured).
-   *  The multi-page adapter emits a redirect-if-unauthenticated `<Navigate>` at
-   *  the top of the page module. Undefined ≡ public page. */
-  requiresAuth?: boolean
-  /** Phase 4 §16.3: the login route the auth guard redirects to (from the root's
-   *  `lowcodeAuthRedirect`, default `/login`). Set only when `requiresAuth`. */
-  authRedirect?: string
-  /** Top-level children of the page. */
-  children: IRNode[]
-  /** Page-scoped state declarations the adapter must hoist into the component. */
-  states: IRStateDecl[]
-  /** Phase 2 §2: every document-level state declaration; identical across
-   *  every `IRTree` from the same compile. The adapter scaffolds the
-   *  zustand store from this list once. */
-  docStates: IRDocStateDecl[]
-  /** Phase 2 §2: doc-state names this page READS via a `kind: 'docState'`
-   *  binding. Adapter emits one `const x = useDocState('x')` per name at
-   *  the top of the page component so the IRExpression's `ident(x)` AST
-   *  resolves to a real local. */
-  docStateReads: string[]
-  /** Phase 2 §2: doc-state names this page WRITES via a `setVariable`
-   *  action. Adapter imports `setDocState` when this list is non-empty;
-   *  no hook declaration is needed (setDocState is a plain function). */
-  docStateWrites: string[]
-  /** Strictly validated document-level server workflow program. It is lifted
-   *  once from the root and passed through IR so adapters never read SceneGraph. */
-  serverWorkflows?: IRServerWorkflow[]
-  /** Phase 4 §17: LIST nodes on this page bound to a Supabase query datasource.
-   *  The adapter emits one fetch hook (useState + useEffect) per entry, then the
-   *  LIST `.map()` iterates the hook's rows. Empty / absent ≡ no data-bound
-   *  lists (every LIST still binds local array state as before). */
-  listQueries?: IRListQuery[]
-  /** Phase 4 §19: controlled form fields on this page carrying validation rules.
-   *  The adapter emits a `validateValue` import, a page-level errors `useState`,
-   *  a `__validators` map (one entry per field), and `__validateField` /
-   *  `__validateFields` helpers the field `onBlur`s and form `onSubmit`s call.
-   *  Empty / absent ≡ no validated fields (→ byte-identical output). */
-  validatedFields?: IRFieldValidation[]
-  /** Phase 3 §2: connection settings from the root SceneNode, lifted into
-   *  every IRTree from the same compile. Adapter uses this to decide
-   *  whether to emit `_lowcode_supabase.ts` and inject the supabase-js
-   *  dependency. Undefined when the document has no Supabase wiring. */
-  supabaseConfig?: IRSupabaseConfig
-  /** Phase 5 §10: document-level analytics provider config from the root node.
-   *  Undefined when no generated analytics runtime should be emitted. */
-  analyticsConfig?: IRAnalyticsConfig
-  /** Phase 3 §9 v7: document-level translation catalog from the root SceneNode,
-   *  lifted into every IRTree from the same compile. The adapter pre-fills each
-   *  target `locales/<code>.json` from this (missing entries fall back to the
-   *  source string). Keyed by locale code → source message → translated string.
-   *  Undefined when the document has no authored translations. */
-  translations?: IRTranslations
-  /** Warnings raised while collecting the IR (invalid bindings, expressions, etc.). */
-  warnings: IRWarning[]
-  /** Binary assets referenced by this page tree. */
-  assets?: IRAsset[]
-}
-
-/** Phase 3 §9 v7: IR-local mirror of `LowcodeTranslations` from scene-graph, so
- *  the adapter layer never reaches into core. Locale code → (source message
- *  string → translated string). */
-export type IRTranslations = Record<string, Record<string, string>>
-
-export type IRAnalyticsProvider = 'ga4' | 'plausible' | 'posthog'
-export type IRAnalyticsConsentRegionPreset = 'eea'
-
-export interface IRAnalyticsConfig {
-  enabled?: boolean
-  provider: IRAnalyticsProvider
-  id: string
-  endpoint?: string
-  pageViews?: boolean
-  respectDoNotTrack?: boolean
-  consentRequired?: boolean
-  consentRegionPreset?: IRAnalyticsConsentRegionPreset
-  consentAnalyticsDefault?: boolean
-  consentCopy?: IRAnalyticsConsentCopy
-}
-
-export interface IRAnalyticsConsentCopy {
-  bannerText?: string
-  analyticsDescription?: string
-  privacyPolicyUrl?: string
-  privacyPolicyLabel?: string
-}
-
-/** Phase 3 §2: IR-local mirror of `SupabaseConfig` from scene-graph, so the
- *  adapter layer never has to reach into core. `anonKey` remains the serialized
- *  compatibility field for a publishable key or legacy anon JWT; `schema`
- *  defaults to `'public'` at runtime. */
-export interface IRSupabaseConfig {
-  url: string
-  anonKey: string
-  schema?: string
-}
-
-export interface IRWarning {
-  code: string
-  message: string
-  nodeId?: string
-}
-
-export type IRServerValueSource =
-  | { kind: 'env'; name: string }
-  | { kind: 'expr'; ast: ExprAst; references: string[] }
-
-export interface IRServerHeader {
-  name: string
-  value: IRServerValueSource
-}
-
-export interface IRServerSupabaseFilter {
-  column: string
-  op: 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'like' | 'in'
-  value: IRServerValueSource
-}
-
-export interface IRServerPayloadEntry {
-  key: string
-  value: IRServerValueSource
-}
-
-export interface IRServerHttpRequestAction {
-  kind: 'httpRequest'
-  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-  url: IRServerValueSource
-  headers?: IRServerHeader[]
-  body?: IRServerValueSource
-  resultName?: string
-}
-
-export interface IRServerSupabaseQueryAction {
-  kind: 'supabaseQuery'
-  table: string
-  columns: string
-  filters: IRServerSupabaseFilter[]
-  single: boolean
-  resultName: string
-}
-
-export interface IRServerSupabaseMutationAction {
-  kind: 'supabaseMutation'
-  operation: 'insert' | 'update' | 'delete' | 'upsert'
-  table: string
-  payloadEntries?: IRServerPayloadEntry[]
-  filters: IRServerSupabaseFilter[]
-  resultName?: string
-}
-
-export interface IRServerConditionAction {
-  kind: 'condition'
-  condAst: ExprAst
-  references: string[]
-  consequent: IRServerAction[]
-  alternate?: IRServerAction[]
-}
-
-export interface IRServerReturnAction {
-  kind: 'return'
-  valueAst?: ExprAst
-  references: string[]
-  status: number
-}
-
-export interface IRServerCallWorkflowAction {
-  kind: 'callServerWorkflow'
-  workflowId: string
-  args: IRServerPayloadEntry[]
-}
-
-export type IRServerAction =
-  | IRServerHttpRequestAction
-  | IRServerSupabaseQueryAction
-  | IRServerSupabaseMutationAction
-  | IRServerConditionAction
-  | IRServerReturnAction
-  | IRServerCallWorkflowAction
-
-export interface IRServerWorkflow {
-  id: string
-  name: string
-  params: string[]
-  actions: IRServerAction[]
 }

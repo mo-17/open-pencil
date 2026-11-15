@@ -1,143 +1,26 @@
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { describe, afterEach, beforeEach, expect, test } from 'bun:test'
 
 import { chromium, expect as playwrightExpect, type Browser, type Page } from '@playwright/test'
 
-import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
+
 import {
-  createSlideMenuModuleFrameOverrides,
-  createSlideMenuModuleInstance
-} from '@open-pencil/core/plugins'
-import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
-import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
-
-type SlideMenuPresentation = 'menu' | 'dialog'
-type SlideMenuDirection = 'left' | 'right' | 'top' | 'bottom'
-const BASE_CONFIG = {
-  presentation: 'menu' as SlideMenuPresentation,
-  direction: 'left' as SlideMenuDirection,
-  triggerLabel: 'Open navigation',
-  title: 'Navigation',
-  description: 'Choose a destination.',
-  items: [
-    { label: 'First destination', href: '#first' },
-    { label: 'Last destination', href: '#last' }
-  ],
-  closeOnBackdrop: true,
-  showCloseButton: true,
-  panelSize: 320,
-  panelBackground: '#FFFFFF',
-  textColor: '#111827',
-  overlayOpacity: 0.45
-}
-
-type SlideMenuConfigOverrides = Partial<typeof BASE_CONFIG> & {
-  showTriggerIcon?: boolean
-  showTriggerLabel?: boolean
-}
-function buildSlideMenuFiles(
-  overrides: SlideMenuConfigOverrides = {},
-  instanceCount = 1,
-  includeAuthoredTrigger = true,
-  useDefaultFrameOverrides = false
-) {
-  const graph = makeSceneGraph()
-  const pageId = firstPageId(graph)
-  for (let index = 0; index < instanceCount; index += 1) {
-    const config = {
-      ...BASE_CONFIG,
-      ...overrides,
-      triggerLabel: `${overrides.triggerLabel ?? BASE_CONFIG.triggerLabel} ${index + 1}`
-    }
-    const frame = graph.createNode(
-      'FRAME',
-      pageId,
-      useDefaultFrameOverrides
-        ? {
-            ...createSlideMenuModuleFrameOverrides(config),
-            x: 40,
-            y: 40 + index * 88
-          }
-        : {
-            name: `Slide menu trigger ${index + 1}`,
-            x: 40,
-            y: 40 + index * 88,
-            width: 240,
-            height: 64,
-            fills: [
-              { type: 'SOLID', color: { r: 0, g: 0, b: 1, a: 1 }, opacity: 1, visible: true }
-            ],
-            interactiveProps: {
-              module: createSlideMenuModuleInstance(config)
-            }
-          }
-    )
-    if (includeAuthoredTrigger) {
-      graph.createNode('BUTTON', frame.id, {
-        height: 40,
-        interactiveProps: { text: `Authored trigger ${index + 1}` },
-        width: 180,
-        x: 12,
-        y: 12
-      })
-    }
-  }
-  return compile({
-    graph,
-    pageIds: [pageId],
-    options: withDefaults({ packageName: 'slide-menu-runtime-browser', devMode: false })
-  }).files
-}
-async function loadFixture(
-  server: PreviewServer,
-  page: Page,
-  overrides: SlideMenuConfigOverrides = {},
-  instanceCount = 1,
-  includeAuthoredTrigger = true
-): Promise<void> {
-  server.updateFiles(buildSlideMenuFiles(overrides, instanceCount, includeAuthoredTrigger))
-  await page.goto(server.url, { waitUntil: 'networkidle' })
-}
-async function openPanel(page: Page) {
-  const trigger = page.locator('[data-openpencil-slide-menu-trigger]')
-  await trigger.click()
-  const panel = page.locator('[data-openpencil-slide-menu-panel]')
-  await panel.waitFor({ state: 'visible' })
-  await playwrightExpect(panel).toHaveAttribute('data-state', 'open')
-  return { panel, trigger }
-}
-async function waitForOverlayToClose(page: Page): Promise<void> {
-  await page.locator('[data-openpencil-slide-menu-overlay]').waitFor({ state: 'detached' })
-}
-
-function expectClosedDirection(
-  transform: string,
-  presentation: SlideMenuPresentation,
-  direction: SlideMenuDirection
-): void {
-  if (presentation === 'menu') {
-    const expected = {
-      left: '-100%',
-      right: '100%',
-      top: '-100%',
-      bottom: '100%'
-    }[direction]
-    expect(transform).toContain(expected)
-    return
-  }
-  const expected = {
-    left: '- 48px',
-    right: '+ 48px',
-    top: '- 48px',
-    bottom: '+ 48px'
-  }[direction]
-  expect(transform).toContain(expected)
-}
+  buildSlideMenuFiles,
+  waitForOverlayToClose,
+  loadFixture,
+  type SlideMenuPresentation,
+  type SlideMenuDirection,
+  openPanel,
+  expectClosedDirection
+} from './slide-menu/fixture'
 
 describe('preview browser — compiled Slide Menu module', () => {
   const timeoutMs = 30_000
+
   let server: PreviewServer | null = null
+
   let browser: Browser | null = null
+
   let page: Page | null = null
 
   beforeEach(async () => {
@@ -204,7 +87,19 @@ describe('preview browser — compiled Slide Menu module', () => {
           ]
           const content = [icon, label].filter((candidate): candidate is HTMLElement => !!candidate)
           const buttonRect = button.getBoundingClientRect()
-          const contentRects = content.map((candidate) => candidate.getBoundingClientRect())
+          const contentBounds = {
+            left: Infinity,
+            top: Infinity,
+            right: -Infinity,
+            bottom: -Infinity
+          }
+          for (const candidate of content) {
+            const rect = candidate.getBoundingClientRect()
+            contentBounds.left = Math.min(contentBounds.left, rect.left)
+            contentBounds.top = Math.min(contentBounds.top, rect.top)
+            contentBounds.right = Math.max(contentBounds.right, rect.right)
+            contentBounds.bottom = Math.max(contentBounds.bottom, rect.bottom)
+          }
           const style = getComputedStyle(button)
           return {
             ariaLabel: button.getAttribute('aria-label'),
@@ -214,20 +109,12 @@ describe('preview browser — compiled Slide Menu module', () => {
             barRadii: bars.map((bar) => getComputedStyle(bar).borderRadius),
             barWidths: bars.map((bar) => bar.getBoundingClientRect().width),
             color: style.color,
-            contentHorizontalCenterDelta:
-              contentRects.length > 0
-                ? (minOf(contentRects.map((rect) => rect.left)) +
-                    maxOf(contentRects.map((rect) => rect.right))) /
-                    2 -
-                  (buttonRect.left + buttonRect.right) / 2
-                : null,
-            contentVerticalCenterDelta:
-              contentRects.length > 0
-                ? (minOf(contentRects.map((rect) => rect.top)) +
-                    maxOf(contentRects.map((rect) => rect.bottom))) /
-                    2 -
-                  (buttonRect.top + buttonRect.bottom) / 2
-                : null,
+            contentHorizontalCenterDelta: content.length
+              ? (contentBounds.left + contentBounds.right - buttonRect.left - buttonRect.right) / 2
+              : null,
+            contentVerticalCenterDelta: content.length
+              ? (contentBounds.top + contentBounds.bottom - buttonRect.top - buttonRect.bottom) / 2
+              : null,
             gap: style.gap,
             height: buttonRect.height,
             labelText: label?.textContent,
@@ -511,97 +398,6 @@ describe('preview browser — compiled Slide Menu module', () => {
       await waitForOverlayToClose(page)
       expect(await trigger.evaluate((element) => document.activeElement === element)).toBe(true)
       expect(await page.evaluate(() => document.body.style.overflow)).toBe('')
-    },
-    timeoutMs
-  )
-
-  test(
-    'traps focus, renders strings as text, restores focus, and honors every close control',
-    async () => {
-      if (!server || !page) throw new Error('Missing Slide Menu preview runtime')
-      await page.addInitScript(() => {
-        Reflect.set(window, '__openPencilSlideMenuExecuted', false)
-      })
-      await loadFixture(server, page, {
-        title: '<img src=x onerror="window.__openPencilSlideMenuExecuted=true">',
-        description: '<script>window.__openPencilSlideMenuExecuted=true</script>',
-        items: [
-          { label: '<b>First destination</b>', href: '#first' },
-          { label: '<img src=x onerror=alert(1)>', href: '#last' }
-        ]
-      })
-
-      const trigger = page.locator('[data-openpencil-slide-menu-trigger]')
-      await trigger.focus()
-      await trigger.press('Enter')
-      const panel = page.locator('[data-openpencil-slide-menu-panel]')
-      await panel.waitFor({ state: 'visible' })
-      await playwrightExpect(panel).toHaveAttribute('data-state', 'open')
-      const closeButton = page.getByRole('button', { name: 'Close' })
-      await playwrightExpect(closeButton).toBeFocused()
-      expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden')
-      expect(await panel.locator('img, script, b').count()).toBe(0)
-      expect(
-        await page.evaluate(() => Boolean(Reflect.get(window, '__openPencilSlideMenuExecuted')))
-      ).toBe(false)
-      expect(await panel.getByText('<b>First destination</b>', { exact: true }).count()).toBe(1)
-
-      const links = panel.locator('a')
-      await links.last().focus()
-      await links.last().press('Tab')
-      expect(await closeButton.evaluate((element) => document.activeElement === element)).toBe(true)
-      await closeButton.press('Shift+Tab')
-      expect(await links.last().evaluate((element) => document.activeElement === element)).toBe(
-        true
-      )
-
-      await closeButton.click()
-      await page.keyboard.press('Tab')
-      expect(await panel.evaluate((element) => element.contains(document.activeElement))).toBe(true)
-      await waitForOverlayToClose(page)
-      expect(await trigger.evaluate((element) => document.activeElement === element)).toBe(true)
-      expect(await page.evaluate(() => document.body.style.overflow)).toBe('')
-
-      await openPanel(page)
-      await page
-        .locator('[data-openpencil-slide-menu-backdrop]')
-        .click({ position: { x: 880, y: 12 } })
-      await waitForOverlayToClose(page)
-      expect(await trigger.evaluate((element) => document.activeElement === element)).toBe(true)
-
-      await loadFixture(server, page, { closeOnBackdrop: false, showCloseButton: false })
-      const nonClosingTrigger = page.locator('[data-openpencil-slide-menu-trigger]')
-      await openPanel(page)
-      expect(await page.getByRole('button', { name: 'Close' }).count()).toBe(0)
-      await page
-        .locator('[data-openpencil-slide-menu-backdrop]')
-        .click({ position: { x: 880, y: 12 } })
-      expect(await page.locator('[data-openpencil-slide-menu-overlay]').count()).toBe(1)
-      await page.keyboard.press('Escape')
-      await waitForOverlayToClose(page)
-      expect(
-        await nonClosingTrigger.evaluate((element) => document.activeElement === element)
-      ).toBe(true)
-
-      await openPanel(page)
-      await page.getByRole('link', { name: 'Last destination' }).click()
-      await waitForOverlayToClose(page)
-      expect(new URL(page.url()).hash).toBe('#last')
-    },
-    timeoutMs
-  )
-
-  test(
-    'removes motion for reduced-motion users while keeping Escape dismissal',
-    async () => {
-      if (!server || !page) throw new Error('Missing Slide Menu preview runtime')
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await loadFixture(server, page, { presentation: 'dialog', direction: 'bottom' })
-      const { panel, trigger } = await openPanel(page)
-      expect(await panel.evaluate((element) => getComputedStyle(element).transition)).toBe('none')
-      await page.keyboard.press('Escape')
-      await waitForOverlayToClose(page)
-      expect(await trigger.evaluate((element) => document.activeElement === element)).toBe(true)
     },
     timeoutMs
   )

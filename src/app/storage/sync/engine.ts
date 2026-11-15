@@ -1,5 +1,4 @@
 import { IS_BROWSER } from '@open-pencil/core/constants'
-import { minOf } from '@open-pencil/scene-graph/arrays'
 
 import {
   describeDiagnosticError,
@@ -14,7 +13,6 @@ import {
   storageDocumentAuthorityMatches,
   type StorageDocumentBinding,
   storageLocationOf,
-  type StoragePutDocumentResult,
   type StorageRemoteRevision,
   StorageRevisionConflictError,
   StorageUnavailableError
@@ -47,11 +45,13 @@ import { setPendingSyncCount, setSyncUI } from '@/app/storage/sync/status'
 import { type OutboxJob, type OutboxJobType, PARKED_ATTEMPT_AT } from '@/app/storage/sync/types'
 import { emitStorageWorkspaceEvent } from '@/app/storage/workspace/events'
 
+import { recordStorageConflictCopy } from './conflict-copy'
+import { nextSyncWakeDelay, backoffMs } from './retry-timing'
+export { nextSyncWakeDelay } from './retry-timing'
+
+export { conflictCopyIndexName, recordStorageConflictCopy } from './conflict-copy'
+
 const MAX_ATTEMPTS = 8
-const BASE_BACKOFF_MS = 1500
-const MAX_BACKOFF_MS = 60_000
-const MAX_CONFLICT_COPY_NAME_BYTES = 512
-const CONFLICT_COPY_NAME_SUFFIX = ' (preserved conflict copy).fig'
 
 class StorageSyncBlockedError extends Error {
   constructor(message: string) {
@@ -68,8 +68,11 @@ class StorageSyncConflictError extends Error {
 }
 
 let pumping = false
+
 let wakeTimer: ReturnType<typeof setTimeout> | null = null
+
 let onlineBound = false
+
 const providerRetryNotBefore = new Map<string, number>()
 
 function isOnline(): boolean {
@@ -77,86 +80,6 @@ function isOnline(): boolean {
   if (typeof navigator === 'undefined') return true
   const online: unknown = Reflect.get(navigator, 'onLine')
   return online !== false
-}
-
-function backoffMs(attempts: number): number {
-  const exp = Math.min(MAX_BACKOFF_MS, BASE_BACKOFF_MS * 2 ** Math.max(0, attempts - 1))
-  const jitter = Math.floor(
-    exp * 0.2 * ((crypto.getRandomValues(new Uint8Array(1)).at(0) ?? 0) / 255)
-  )
-  return exp + jitter
-}
-
-function truncateUtf8(value: string, maxBytes: number): string {
-  const encoder = new TextEncoder()
-  let output = ''
-  let usedBytes = 0
-  for (const character of value) {
-    const size = encoder.encode(character).byteLength
-    if (usedBytes + size > maxBytes) break
-    output += character
-    usedBytes += size
-  }
-  return output
-}
-
-/** Bounded local label used until Drive reconciliation supplies the provider-owned name. */
-export function conflictCopyIndexName(originalName: string): string {
-  const cleaned = Array.from(originalName.trim(), (character) => {
-    const code = character.charCodeAt(0)
-    return code < 32 || code === 127 || character === '/' || character === '\\' ? '' : character
-  }).join('')
-  const base = (cleaned || 'Untitled').replace(/\.fig$/i, '') || 'Untitled'
-  const suffixBytes = new TextEncoder().encode(CONFLICT_COPY_NAME_SUFFIX).byteLength
-  return `${truncateUtf8(base, MAX_CONFLICT_COPY_NAME_BYTES - suffixBytes)}${CONFLICT_COPY_NAME_SUFFIX}`
-}
-
-type ConflictCopyResult = Extract<StoragePutDocumentResult, { outcome: 'conflict-copy' }>
-
-export async function recordStorageConflictCopy(
-  store: LocalCanvasStore,
-  binding: StorageDocumentBinding,
-  original: Pick<LocalCanvasMeta, 'name'>,
-  result: ConflictCopyResult,
-  now = new Date(),
-  expectedRevision?: number
-): Promise<boolean> {
-  const updatedAt = now.toISOString()
-  const record = await store.recordConflictCopy(
-    binding,
-    {
-      copy: {
-        id: result.conflictDocumentId,
-        providerId: binding.providerId,
-        profileId: binding.profileId,
-        containerId: binding.containerId,
-        authority: binding.authority ?? null,
-        name: conflictCopyIndexName(original.name),
-        updatedAt,
-        syncStatus: 'synced',
-        conflictRevision: null,
-        lastSyncedAt: updatedAt,
-        lastSyncError: null,
-        remoteRevision: result.conflictCopyRevision ?? null,
-        hasFig: false
-      },
-      originalRemoteRevision: result.remoteRevision,
-      originalLastSyncError: `Remote conflict preserved as ${result.conflictDocumentId}`
-    },
-    expectedRevision === undefined
-      ? undefined
-      : {
-          expectedRevision,
-          expectedAuthority: binding.authority ?? null
-        }
-  )
-  return record !== null
-}
-
-export function nextSyncWakeDelay(jobs: OutboxJob[], now = Date.now()): number | null {
-  if (jobs.length === 0) return null
-  const nextAt = minOf(jobs.map((job) => job.nextAttemptAt))
-  return nextAt === PARKED_ATTEMPT_AT ? null : Math.max(250, nextAt - now)
 }
 
 function providerRetryAt(providerId: string, now: number): number {

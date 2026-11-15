@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { isIP } from 'node:net'
-import { dirname, extname, resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 
 import { defineCommand } from 'citty'
 import * as v from 'valibot'
@@ -19,7 +19,6 @@ import {
   type LibraryUpdateCheck
 } from '@open-pencil/scene-graph/libraries'
 import {
-  parseRemoteComponentLibraryDescriptor,
   REMOTE_COMPONENT_LIBRARY_FORMAT,
   REMOTE_COMPONENT_LIBRARY_SCHEMA_VERSION,
   type RemoteComponentLibraryDescriptor
@@ -30,9 +29,19 @@ import { requireFile } from '#cli/app/client'
 import { bold, fmtList, ok, printError } from '#cli/format'
 import { loadDocument, saveDocument } from '#cli/headless'
 
+import {
+  documentFormat,
+  readManifest,
+  writeManifest,
+  readRemoteLibraryDescriptor
+} from './library/manifest'
+
 const MAX_REMOTE_ARTIFACT_BYTES = 64 * 1024 * 1024
+
 const MAX_REMOTE_URL_LENGTH = 2048
+
 const remoteArtifactIO = new IORegistry(BUILTIN_IO_FORMATS)
+
 const SPECIAL_USE_HOST_SUFFIXES = [
   '.alt',
   '.arpa',
@@ -59,47 +68,6 @@ interface RemoteLibraryManifestV1 extends RemoteComponentLibraryDescriptor {
     byteLength: number
     integrity: { algorithm: 'SHA-256'; digest: string }
   }
-}
-
-function documentFormat(file: string): string {
-  const ext = extname(file).slice(1).toLowerCase()
-  return ext || 'fig'
-}
-
-const libraryManifestSchema: v.GenericSchema<unknown, LibraryManifest> = v.object({
-  libraryId: v.string(),
-  name: v.string(),
-  source: v.optional(v.object({ kind: v.picklist(['file', 'url']), ref: v.string() })),
-  components: v.array(
-    v.object({
-      key: v.string(),
-      name: v.string(),
-      version: v.string(),
-      nodeId: v.string(),
-      type: v.picklist(['COMPONENT', 'COMPONENT_SET'])
-    })
-  )
-})
-
-async function readManifest(file: string): Promise<LibraryManifest> {
-  return v.parse(
-    v.pipe(v.string(), v.parseJson(), libraryManifestSchema),
-    await readFile(file, 'utf8')
-  )
-}
-
-async function readRemoteLibraryDescriptor(
-  file: string
-): Promise<RemoteComponentLibraryDescriptor> {
-  const value = JSON.parse(await readFile(file, 'utf8')) as unknown
-  return parseRemoteComponentLibraryDescriptor(value, 'manifest', {
-    allowExtraKeys: true
-  })
-}
-
-async function writeManifest(file: string, manifest: LibraryManifest): Promise<void> {
-  await mkdir(dirname(file), { recursive: true })
-  await writeFile(file, `${JSON.stringify(manifest, null, 2)}\n`)
 }
 
 function remoteArtifactFormat(file: string): RemoteLibraryArtifactFormat {

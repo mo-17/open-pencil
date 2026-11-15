@@ -125,7 +125,6 @@
       "@open-pencil/core/io/motion-export": ["./packages/core/src/io/motion-export/index.ts"],
       "@open-pencil/core/color": ["./packages/core/src/color/index.ts"],
       "@open-pencil/core/bytes": ["./packages/core/src/bytes/index.ts"],
-      "@open-pencil/core/text/direction": ["./packages/core/src/text/direction.ts"],
       "#marketplace/*": ["./packages/marketplace/src/*"],
       "#motion/*": ["./packages/motion/src/*"],
       "#plugin-contracts/*": ["./packages/plugin-contracts/src/*"],

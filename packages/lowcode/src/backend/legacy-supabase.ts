@@ -1,12 +1,10 @@
 import type {
-  ActionDef,
   SceneNode,
   ServerActionDef,
   ServerValueSource,
   ServerWorkflowDef,
   SupabaseFilter,
-  SupabasePayloadEntry,
-  WorkflowDef
+  SupabasePayloadEntry
 } from '@open-pencil/scene-graph'
 import { appendAll } from '@open-pencil/scene-graph/arrays'
 
@@ -14,6 +12,13 @@ import { commandsForSupabaseAction } from '../rls-action-commands'
 import { collectRlsRequirements, type RlsTableRequirement, type SqlCommand } from '../rls-advisor'
 import { validateServerWorkflows } from '../server/workflows'
 import { validateSupabaseConfig } from '../supabase-config'
+import { issue } from './legacy-supabase/diagnostics'
+import {
+  walkServerActions,
+  type LegacyUsage,
+  collectLegacyUsage,
+  inspectClientRequirements
+} from './legacy-supabase/usage'
 import {
   AUTH_POLICY_IR_VERSION,
   BACKEND_APPLICATION_SPEC_VERSION,
@@ -45,12 +50,6 @@ export interface LegacySupabaseLoweringResult {
   diagnostics: BackendDiagnostic[]
 }
 
-interface LegacyUsage {
-  actions: ActionDef[]
-  listQueries: { table: string }[]
-  storageUploads: { bucket: string }[]
-}
-
 type ResourceEntry = Omit<RlsTableRequirement, 'commands' | 'needsWriteWarning' | 'schema'> & {
   schema: string
   commands: Set<SqlCommand>
@@ -63,98 +62,11 @@ interface WorkflowLoweringState {
   secrets: Map<string, BackendSecretRef>
 }
 
-interface LegacyPropertyBag {
-  readonly [key: string]: unknown
-}
-
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]{0,62}$/u
+
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/u
+
 const COMMAND_ORDER: readonly SqlCommand[] = ['SELECT', 'INSERT', 'UPDATE', 'DELETE']
-
-function issue(
-  diagnostics: BackendDiagnostic[],
-  code: string,
-  severity: BackendDiagnostic['severity'],
-  path: string,
-  message: string
-): void {
-  diagnostics.push({ code, severity, path, message })
-}
-
-function propertyBag(value: unknown): LegacyPropertyBag | undefined {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as LegacyPropertyBag)
-    : undefined
-}
-
-function collectLegacyUsage(graph: LegacyBackendGraph): LegacyUsage {
-  const actions: ActionDef[] = []
-  const listQueries: { table: string }[] = []
-  const storageUploads: { bucket: string }[] = []
-  for (const node of graph.getAllNodes()) {
-    for (const chain of Object.values(node.events ?? {})) appendAll(actions, chain)
-    if (node.type === 'LIST') {
-      const props = propertyBag(node.interactiveProps)
-      const source = propertyBag(props?.dataSourceRef)
-      const query = propertyBag(source?.query)
-      if (source?.kind === 'supabaseQuery' && typeof query?.table === 'string') {
-        listQueries.push({ table: query.table })
-      }
-    }
-    if (node.type === 'INPUT') {
-      const props = propertyBag(node.interactiveProps)
-      const upload = propertyBag(props?.upload)
-      if (typeof upload?.bucket === 'string') storageUploads.push({ bucket: upload.bucket })
-    }
-  }
-  return { actions, listQueries, storageUploads }
-}
-
-function walkClientActions(
-  actions: readonly ActionDef[],
-  workflows: ReadonlyMap<string, WorkflowDef>,
-  active: Set<string>,
-  visit: (action: ActionDef) => void
-): void {
-  for (const action of actions) {
-    visit(action)
-    if (action.kind === 'condition' || action.kind === 'confirm') {
-      walkClientActions(action.consequent, workflows, active, visit)
-      walkClientActions(action.alternate ?? [], workflows, active, visit)
-    } else if (action.kind === 'callWorkflow' && action.workflowId) {
-      const workflow = workflows.get(action.workflowId)
-      if (workflow && !active.has(workflow.id)) {
-        active.add(workflow.id)
-        walkClientActions(workflow.actions, workflows, active, visit)
-        active.delete(workflow.id)
-      }
-    } else if (
-      action.kind === 'apiCall' ||
-      action.kind === 'backendRequest' ||
-      action.kind === 'backendCommand' ||
-      action.kind === 'backendCommandRecovery' ||
-      action.kind === 'supabaseQuery' ||
-      action.kind === 'supabaseMutation' ||
-      action.kind === 'invokeServerWorkflow'
-    ) {
-      walkClientActions(action.onSuccess ?? [], workflows, active, visit)
-      walkClientActions(action.onError ?? [], workflows, active, visit)
-    }
-  }
-}
-
-function walkServerActions(
-  actions: readonly ServerActionDef[],
-  visit: (action: ServerActionDef) => void
-): void {
-  for (const action of actions) {
-    visit(action)
-    if (action.kind === 'condition') {
-      walkServerActions(action.consequent, visit)
-      walkServerActions(action.alternate ?? [], visit)
-    }
-  }
-}
 
 function mergeRequirements(
   client: readonly RlsTableRequirement[],
@@ -483,21 +395,6 @@ function validatedServerWorkflows(
     validation.error
   )
   return []
-}
-
-function inspectClientRequirements(
-  root: SceneNode | undefined,
-  usage: LegacyUsage,
-  configured: boolean
-): { usesAuth: boolean; invokesServer: boolean; workflows: ReadonlyMap<string, WorkflowDef> } {
-  const workflows = new Map((root?.lowcodeWorkflows ?? []).map((entry) => [entry.id, entry]))
-  let usesAuth = configured
-  let invokesServer = false
-  walkClientActions(usage.actions, workflows, new Set(), (action) => {
-    if (action.kind === 'supabaseAuth') usesAuth = true
-    if (action.kind === 'invokeServerWorkflow') invokesServer = true
-  })
-  return { usesAuth, invokesServer, workflows }
 }
 
 function normalizedResources(

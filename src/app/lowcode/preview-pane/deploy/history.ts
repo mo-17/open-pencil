@@ -2,12 +2,43 @@ import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 
 import type { DeployEnvironment } from '@open-pencil/core/lowcode-deployment'
-import { detectSupabaseSecretKey } from '@open-pencil/lowcode'
 
 import { readLocalStorageText, writeLocalStorageText } from '@/app/cache'
 
+import {
+  validateDeployRuntimeConfig,
+  deployBuildOptionsSnapshot,
+  deployRuntimeConfigSnapshot
+} from './history/build-config'
+import { objectFields, type UnknownFields } from './history/fields'
+export {
+  deployRuntimeConfigSnapshot,
+  validateDeployRuntimeConfig,
+  deployBuildOptionsSnapshot
+} from './history/build-config'
+
+export {
+  type DeployRollbackDraft,
+  type DeployRollbackSupport,
+  type DeployRollbackContract,
+  type CloudflarePagesTargetMetadata,
+  type VercelProjectTargetMetadata,
+  type NetlifyRollbackTarget,
+  type DeployRollbackResult,
+  deployRollbackDraft,
+  deployDashboardURL,
+  parseCloudflarePagesTarget,
+  parseVercelProjectTarget,
+  deployRollbackContract,
+  deployRollbackContractLabel,
+  deployRollbackContractTitle,
+  restoreNetlifyDeploy
+} from './history/rollback'
+
 export type { DeployEnvironment }
+
 export type DeployHistoryProvider = 'netlify' | 'vercel' | 'cloudflare'
+
 export type DeployHistoryUIKit = 'none' | 'shadcn'
 
 export interface DeployHistoryEntry {
@@ -53,16 +84,6 @@ export interface DeployHistoryCompat {
   schema: 1
 }
 
-export interface DeployRollbackDraft {
-  provider: DeployHistoryProvider
-  environment: DeployEnvironment
-  site?: string
-  uiKit: DeployHistoryUIKit
-  i18nEnabled: boolean
-  locales: string[]
-  runtimeConfig?: DeployRuntimeConfig
-}
-
 export type DeployDocumentIdentity =
   | { kind: 'path'; path: string }
   | {
@@ -83,49 +104,16 @@ export interface DeployTargetPreset {
   updatedAt: string
 }
 
-export type DeployRollbackSupport = 'api-candidate' | 'dashboard-only' | 'unsupported'
-
-export interface DeployRollbackContract {
-  provider: string
-  support: DeployRollbackSupport
-  label: string
-  requiredFields: string[]
-  missingFields: string[]
-  reason?: string
-  dashboardUrl: string | null
-}
-
-export interface CloudflarePagesTargetMetadata {
-  accountId?: string
-  projectName?: string
-  missingFields: string[]
-  reason?: string
-}
-
-export interface VercelProjectTargetMetadata {
-  projectName?: string
-  missingFields: string[]
-  reason?: string
-}
-
-export interface NetlifyRollbackTarget {
-  token: string
-  siteId: string
-  deployId: string
-}
-
-export interface DeployRollbackResult {
-  provider: DeployHistoryProvider
-  deployId: string
-  url?: string
-}
-
 const DEPLOY_HISTORY_KEY = 'open-pencil:lowcode-deploy-history:v1'
+
 const DEPLOY_TARGETS_KEY = 'open-pencil:lowcode-deploy-targets:v1'
+
 const DEPLOY_HISTORY_LIMIT = 8
+
 const DEPLOY_HISTORY_SCHEMA = 1
-const NETLIFY_API = 'https://api.netlify.com/api/v1'
+
 const VOLATILE_SCOPE_PREFIX = 'volatile:'
+
 const volatileStorage = new Map<string, string>()
 
 function storageIdentityValue(
@@ -196,15 +184,6 @@ function writeScopedText(base: string, scope: string | undefined, value: string)
     return
   }
   writeLocalStorageText(key, value)
-}
-
-interface UnknownFields {
-  [key: string]: unknown
-}
-
-function objectFields(value: unknown): UnknownFields | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
-  return value as UnknownFields
 }
 
 function isDeployHistoryEntry(value: unknown): value is DeployHistoryEntry {
@@ -367,109 +346,6 @@ export function saveDeployTargetPreset(
   return writeDeployTargetPresets({ ...presets, [draft.environment]: next }, scope)
 }
 
-export function deployRuntimeConfigSnapshot(
-  config: DeployRuntimeConfig | undefined
-): DeployRuntimeConfig | undefined {
-  const validated = validateDeployRuntimeConfig(config)
-  if (!validated.ok) throw new TypeError(validated.reason)
-  return validated.value
-}
-
-function validateRuntimeSupabaseURL(supabaseURL: string | undefined): string | undefined {
-  if (!supabaseURL) return undefined
-  try {
-    const parsed = new URL(supabaseURL)
-    if (
-      (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') ||
-      parsed.username ||
-      parsed.password
-    ) {
-      return 'Supabase URL must be an HTTP(S) URL without credentials.'
-    }
-  } catch {
-    return 'Supabase URL is invalid.'
-  }
-  return undefined
-}
-
-type RuntimeSupabasePublicKeyValidation =
-  | { ok: true; value: string | undefined }
-  | { ok: false; reason: string }
-
-function trimmedRuntimeValue(value: string | undefined): string | undefined {
-  const trimmed = value?.trim()
-  return trimmed || undefined
-}
-
-function validateRuntimeSupabasePublicKey(
-  config: DeployRuntimeConfig
-): RuntimeSupabasePublicKeyValidation {
-  const publishableKey = trimmedRuntimeValue(config.supabasePublishableKey)
-  const legacyAnonKey = trimmedRuntimeValue(config.supabaseAnonKey)
-  if (
-    (publishableKey && detectSupabaseSecretKey(publishableKey)) ||
-    (legacyAnonKey && detectSupabaseSecretKey(legacyAnonKey))
-  ) {
-    return {
-      ok: false,
-      reason:
-        'Supabase secret/service-role/management keys cannot be saved or sent to a browser build.'
-    }
-  }
-  if (publishableKey && legacyAnonKey && publishableKey !== legacyAnonKey) {
-    return {
-      ok: false,
-      reason: 'Supabase publishable and legacy anon key overrides conflict.'
-    }
-  }
-  return { ok: true, value: publishableKey || legacyAnonKey }
-}
-
-export function validateDeployRuntimeConfig(
-  config: DeployRuntimeConfig | undefined
-): DeployRuntimeConfigValidation {
-  if (!config) return { ok: true, value: undefined }
-  const supabaseURL = trimmedRuntimeValue(config.supabaseUrl)
-  const publicKeyValidation = validateRuntimeSupabasePublicKey(config)
-  if (!publicKeyValidation.ok) return publicKeyValidation
-  const publicKey = publicKeyValidation.value
-  const supabaseSchema = trimmedRuntimeValue(config.supabaseSchema)
-  if (!supabaseURL && !publicKey && !supabaseSchema) return { ok: true, value: undefined }
-  if (!!supabaseURL !== !!publicKey) {
-    return {
-      ok: false,
-      reason: 'Supabase URL and publishable/anon key must be overridden together.'
-    }
-  }
-  const urlError = validateRuntimeSupabaseURL(supabaseURL)
-  if (urlError) return { ok: false, reason: urlError }
-  if (supabaseSchema && !/^[A-Za-z_][A-Za-z0-9_$]{0,62}$/.test(supabaseSchema)) {
-    return {
-      ok: false,
-      reason: 'Supabase schema must be a plain PostgreSQL identifier (up to 63 characters).'
-    }
-  }
-  const value: DeployRuntimeConfig = {
-    ...(supabaseURL ? { supabaseUrl: supabaseURL } : {}),
-    ...(publicKey ? { supabasePublishableKey: publicKey } : {}),
-    ...(supabaseSchema ? { supabaseSchema } : {})
-  }
-  return { ok: true, value }
-}
-
-export function deployBuildOptionsSnapshot(entry: {
-  uiKit?: DeployHistoryUIKit
-  i18nEnabled?: boolean
-  locales?: readonly string[]
-  buildOptions?: DeployBuildOptions
-}): DeployBuildOptions {
-  return {
-    uiKit: entry.buildOptions?.uiKit ?? entry.uiKit ?? 'none',
-    i18nEnabled: entry.buildOptions?.i18nEnabled ?? entry.i18nEnabled ?? false,
-    locales: [...(entry.buildOptions?.locales ?? entry.locales ?? [])]
-  }
-}
-
 export function deployArtifactLabel(entry: {
   provider: string
   environment: DeployEnvironment
@@ -487,186 +363,4 @@ export function deployArtifactLabel(entry: {
     parts.push(options.locales.length > 0 ? `i18n:${options.locales.join(',')}` : 'i18n')
   }
   return parts.join(' · ')
-}
-
-export function deployRollbackDraft(entry: DeployHistoryEntry): DeployRollbackDraft | null {
-  if (
-    entry.provider !== 'netlify' &&
-    entry.provider !== 'vercel' &&
-    entry.provider !== 'cloudflare'
-  ) {
-    return null
-  }
-  const buildOptions = deployBuildOptionsSnapshot(entry)
-  return {
-    provider: entry.provider,
-    environment: entry.environment,
-    site: entry.site,
-    uiKit: buildOptions.uiKit,
-    i18nEnabled: buildOptions.i18nEnabled,
-    locales: buildOptions.locales,
-    runtimeConfig: deployRuntimeConfigSnapshot(entry.runtimeConfig)
-  }
-}
-
-export function deployDashboardURL(
-  entry: Pick<DeployHistoryEntry, 'provider' | 'deployId' | 'site'>
-): string | null {
-  if (entry.provider === 'netlify') {
-    return `https://app.netlify.com/deploys/${encodeURIComponent(entry.deployId)}`
-  }
-  if (entry.provider === 'vercel') {
-    return `https://vercel.com/deployments/${encodeURIComponent(entry.deployId)}`
-  }
-  if (entry.provider === 'cloudflare') {
-    const target = parseCloudflarePagesTarget(entry.site)
-    if (target.accountId && target.projectName) {
-      return `https://dash.cloudflare.com/${encodeURIComponent(target.accountId)}/pages/view/${encodeURIComponent(target.projectName)}/${encodeURIComponent(entry.deployId)}`
-    }
-  }
-  return null
-}
-
-export function parseCloudflarePagesTarget(site?: string): CloudflarePagesTargetMetadata {
-  const raw = site?.trim()
-  if (!raw) {
-    return {
-      missingFields: ['site'],
-      reason: 'Cloudflare rollback needs a site target in account/project format.'
-    }
-  }
-  const parts = raw.split('/')
-  if (parts.length !== 2) {
-    return {
-      missingFields: ['accountId', 'projectName'],
-      reason: 'Cloudflare rollback needs a site target in account/project format.'
-    }
-  }
-  const [accountId, projectName] = parts.map((part) => part.trim())
-  const missingFields = [
-    ...(accountId ? [] : ['accountId']),
-    ...(projectName ? [] : ['projectName'])
-  ]
-  if (missingFields.length > 0) {
-    return {
-      accountId: accountId || undefined,
-      projectName: projectName || undefined,
-      missingFields,
-      reason: 'Cloudflare rollback needs both account id and project name.'
-    }
-  }
-  return { accountId, projectName, missingFields: [] }
-}
-
-export function parseVercelProjectTarget(site?: string): VercelProjectTargetMetadata {
-  const projectName = site?.trim()
-  if (!projectName) {
-    return {
-      missingFields: ['projectName'],
-      reason: 'Vercel rollback needs the project name used for the deployment.'
-    }
-  }
-  return { projectName, missingFields: [] }
-}
-
-export function deployRollbackContract(
-  entry: Pick<DeployHistoryEntry, 'provider' | 'deployId' | 'site'>
-): DeployRollbackContract {
-  const dashboardURL = deployDashboardURL(entry)
-  if (entry.provider === 'netlify') {
-    const hasTarget = typeof entry.site === 'string' && entry.site.trim() !== ''
-    return {
-      provider: 'netlify',
-      support: hasTarget ? 'api-candidate' : 'dashboard-only',
-      label: 'Restore deploy',
-      requiredFields: ['token', 'site', 'deployId'],
-      missingFields: hasTarget ? [] : ['site'],
-      reason: hasTarget ? undefined : 'Netlify restore needs a site id or site slug.',
-      dashboardUrl: dashboardURL
-    }
-  }
-  if (entry.provider === 'cloudflare') {
-    const target = parseCloudflarePagesTarget(entry.site)
-    const hasTarget = target.missingFields.length === 0
-    return {
-      provider: 'cloudflare',
-      support: hasTarget ? 'api-candidate' : 'dashboard-only',
-      label: 'Rollback Pages deployment',
-      requiredFields: ['token', 'accountId', 'projectName', 'deployId'],
-      missingFields: target.missingFields,
-      reason: hasTarget ? undefined : target.reason,
-      dashboardUrl: dashboardURL
-    }
-  }
-  if (entry.provider === 'vercel') {
-    const target = parseVercelProjectTarget(entry.site)
-    const missingFields = [...target.missingFields, 'productionAlias', 'projectOwner']
-    return {
-      provider: 'vercel',
-      support: 'dashboard-only',
-      label: 'Promote deployment',
-      requiredFields: ['token', 'deployId', 'projectName', 'productionAlias', 'projectOwner'],
-      missingFields,
-      reason: `Vercel rollback needs ${missingFields.join(', ')} metadata not stored locally yet.`,
-      dashboardUrl: dashboardURL
-    }
-  }
-  return {
-    provider: entry.provider,
-    support: 'unsupported',
-    label: 'Provider rollback',
-    requiredFields: [],
-    missingFields: [],
-    reason: 'No rollback contract is defined for this provider.',
-    dashboardUrl: dashboardURL
-  }
-}
-
-export function deployRollbackContractLabel(contract: DeployRollbackContract): string {
-  if (contract.support === 'api-candidate') return `${contract.label} API candidate`
-  if (contract.support === 'dashboard-only') {
-    const missing =
-      contract.missingFields.length > 0 ? ` · missing ${contract.missingFields.join(', ')}` : ''
-    return `${contract.label}: dashboard only${missing}`
-  }
-  return 'Rollback unsupported'
-}
-
-export function deployRollbackContractTitle(contract: DeployRollbackContract): string {
-  const missing =
-    contract.missingFields.length > 0 ? ` Missing: ${contract.missingFields.join(', ')}.` : ''
-  return `${contract.reason ?? deployRollbackContractLabel(contract)}${missing}`
-}
-
-export async function restoreNetlifyDeploy(
-  target: NetlifyRollbackTarget,
-  fetcher: typeof fetch = fetch
-): Promise<DeployRollbackResult> {
-  const token = target.token.trim()
-  const siteId = target.siteId.trim()
-  const deployId = target.deployId.trim()
-  if (!token) throw new Error('Netlify rollback requires a token.')
-  if (!siteId) throw new Error('Netlify rollback requires a site id or site slug.')
-  if (!deployId) throw new Error('Netlify rollback requires a deploy id.')
-
-  const res = await fetcher(
-    `${NETLIFY_API}/sites/${encodeURIComponent(siteId)}/deploys/${encodeURIComponent(deployId)}/restore`,
-    { method: 'POST', headers: { Authorization: `Bearer ${token}` } }
-  )
-  if (!res.ok) {
-    const detail = await res.text().catch(() => '')
-    const hint = res.status === 401 ? ' (check your token)' : ''
-    throw new Error(`Netlify rollback failed: ${res.status}${hint}${detail ? ` — ${detail}` : ''}`)
-  }
-  const text = await res.text()
-  const deploy = text ? objectFields(JSON.parse(text)) : null
-  const restoredId = typeof deploy?.id === 'string' ? deploy.id : deployId
-  const url = restoreDeployURL(deploy)
-  return { provider: 'netlify', deployId: restoredId, url }
-}
-
-function restoreDeployURL(deploy: UnknownFields | null): string | undefined {
-  if (typeof deploy?.ssl_url === 'string') return deploy.ssl_url
-  if (typeof deploy?.url === 'string') return deploy.url
-  return undefined
 }

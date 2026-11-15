@@ -2,7 +2,7 @@ import type { ComponentDef, IREventHandler, IRNode, IRTree } from '#compiler/ir/
 import type { CompileWarning, CompilerOptions } from '#compiler/types'
 
 import { sanitizeVueHrefLiteral } from './emit'
-import { SUPPORTED_EVENT_KINDS } from './event-kinds'
+import { SUPPORTED_EVENT_KINDS } from './events/kinds'
 import { collectVueComponentLowcodeUsage, collectVueTreeLowcodeUsage } from './lowcode/usage'
 import { supportsVueModule } from './modules/registry'
 import { normalizeVueSourceLocale } from './project'

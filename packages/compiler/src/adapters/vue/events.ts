@@ -9,13 +9,18 @@ import {
   previewDebugStep
 } from '#compiler/adapters/preview-debug/instrument'
 import type { IRElement, IREventHandler, IREventName, IRUpload } from '#compiler/ir/types'
-import { compact, uniq } from 'es-toolkit'
+import { compact } from 'es-toolkit'
 
-import { inspectLowcodeRouteParameters, lowcodeNavigationPathname } from '@open-pencil/lowcode'
 import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { emitBackendClientEvent } from '../backend-client/events'
-import { SUPPORTED_EVENT_KINDS } from './event-kinds'
+import { SUPPORTED_EVENT_KINDS } from './events/kinds'
+import {
+  controlledOptionValue,
+  controlledWritePrelude,
+  vueNumericDraftValidation
+} from './events/controlled'
+import { emitNavigate } from './events/navigate'
 import { vueControlledEventValue, vueFieldEventLocals } from './html'
 import { emitVueBackendHandler } from './lowcode/backend-actions'
 import {
@@ -29,7 +34,6 @@ import {
   docStateTypeScript,
   escapeAttr,
   safeScript,
-  sanitizeVueRouteTarget,
   scriptExpression,
   scriptJSON,
   withLocalAliases,
@@ -88,99 +92,6 @@ export function emitControlledAttribute(
     attrs: [binding, `@${directive}="${functionName}(${escapeAttr(args)})"`],
     skip: 'onChange'
   }
-}
-
-function controlledWritePrelude(
-  controlled: NonNullable<IRElement['controlled']>,
-  raw: string,
-  fieldValidationKey: string | undefined,
-  context: VueEmitContext
-): string[] {
-  const validationKey = fieldValidationKey ?? controlled.validationKey
-  const numeric = controlled.write.targetType === 'number'
-  // Group toggles read the current array; evaluate before the synchronous Vue
-  // write so validation does not append/remove the option a second time.
-  let nextValue = raw
-  const prelude: string[] = []
-  if (numeric) {
-    nextValue = '__opNextNumber'
-    prelude.push(`const __opNextNumber = ${raw}`)
-  } else if (controlled.validationKey) {
-    nextValue = '__opNextValue'
-    prelude.push(`const __opNextValue = ${raw}`)
-  }
-  const write = controlledWriteStatement(controlled, context, nextValue)
-  const changed = previewDebugStep(context.devMode, 'state', controlled.write.name, 'changed')
-  if (numeric) {
-    prelude.push(
-      context.devMode
-        ? `if (__opNextNumber !== undefined) { ${write}; ${changed} }`
-        : `if (__opNextNumber !== undefined) ${write}`
-    )
-  } else prelude.push(context.devMode ? `${write}; ${changed}` : write)
-  if (validationKey) {
-    const key = vueValidationKeyBinding(context, validationKey)
-    prelude.push(
-      numeric ? vueNumericDraftValidation(key) : `__validateFieldValue(${key}, ${nextValue})`
-    )
-  }
-  return prelude
-}
-
-function vueNumericDraftValidation(key: string): string {
-  const input = '(__opEvent.target as HTMLInputElement)'
-  return `if (${input}.validity.badInput || ${input}.validity.customError) { __fieldErrors.value = { ...__fieldErrors.value, [${key}]: ${input}.validationMessage || 'Invalid number' } } else { __validateFieldValue(${key}, ${input}.value) }`
-}
-
-function controlledWriteStatement(
-  controlled: NonNullable<IRElement['controlled']>,
-  context: VueEmitContext,
-  raw: string
-): string {
-  if (controlled.write.kind === 'docState') {
-    return `__setDocState(${scriptJSON(controlled.write.name)}, ${raw})`
-  }
-  if (!context.writableStateNames.has(controlled.write.name)) {
-    context.warnings.push({
-      code: 'vue-state-write-unavailable',
-      message: `Vue output omitted a write to unavailable page state '${controlled.write.name}'.`
-    })
-    return 'void 0'
-  }
-  return `${context.writableStateNames.get(controlled.write.name)}.value = ${raw}`
-}
-
-function controlledOptionValue(
-  node: IRElement,
-  context: VueEmitContext,
-  locals: readonly VueLocalBinding[]
-): { template: string; script: string } {
-  const value = node.attrs.value
-  context.expressionIndex += 1
-  const name = `__opOption_${context.expressionIndex}`
-  if (typeof value === 'object' && value.kind === 'exprAttr') {
-    const aliases = withLocalAliases(context.identAliases, locals)
-    const script = scriptExpression(value.ast, context.refNames, aliases)
-    if (locals.length === 0) {
-      context.templateBindings.push(`const ${name} = __vueComputed(() => ${script})`)
-      return { template: name, script }
-    }
-    const params = locals.map((local) => `${local.alias}: any`).join(', ')
-    const args = locals.map((local) => local.alias).join(', ')
-    context.templateBindings.push(`const ${name} = (${params}) => ${script}`)
-    return {
-      template: `${name}(${args})`,
-      script
-    }
-  }
-  let literal: string | number | boolean = ''
-  if (typeof value === 'object' && value.kind === 'intlMessage') literal = value.defaultMessage
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    literal = value
-  }
-  const source = scriptJSON(literal)
-  context.templateBindings.push(`const ${name} = ${source}`)
-  return { template: name, script: source }
 }
 
 export function emitEventAttributes(
@@ -627,63 +538,6 @@ function objectLiteral(entries: readonly [string, string | undefined][]): string
   const present = entries.filter((entry): entry is [string, string] => entry[1] !== undefined)
   if (present.length === 0) return ''
   return `{ ${present.map(([key, value]) => `${key}: ${value}`).join(', ')} }`
-}
-
-function emitNavigate(
-  handler: Extract<IREventHandler, { kind: 'navigate' }>,
-  context: VueEmitContext,
-  aliases: ReadonlyMap<string, string>
-): string[] {
-  if (!context.routerAvailable) return []
-  const route = sanitizeVueRouteTarget(handler.to)
-  if (!route) {
-    context.warnings.push({
-      code: 'vue-navigate-target-unsafe',
-      message: `Vue v1 omitted an unsafe navigation target '${handler.to}'.`
-    })
-    return []
-  }
-  const pathname = lowcodeNavigationPathname(route)
-  const suffix = route.slice(pathname.length)
-  const inspected = inspectLowcodeRouteParameters(pathname)
-  const malformed = inspected.issues.filter(
-    (issue) => !issue.startsWith('duplicate route parameter ')
-  )
-  if (malformed.length > 0) {
-    context.warnings.push({
-      code: 'vue-navigate-route-invalid',
-      message: `Vue v1 omitted navigation to '${handler.to}' because its route pattern is invalid: ${malformed.join('; ')}.`
-    })
-    return []
-  }
-  const params = new Map((handler.params ?? []).map((param) => [param.name, param]))
-  const missing = uniq(
-    inspected.parameters.filter((parameter) => !parameter.optional).map(({ name }) => name)
-  ).filter((name) => !params.has(name))
-  if (missing.length > 0) {
-    context.warnings.push({
-      code: 'vue-navigate-param-missing',
-      message: `Vue v1 omitted navigation to '${handler.to}' because route parameter(s) ${missing.join(', ')} have no value.`
-    })
-    return []
-  }
-  if (inspected.parameters.length === 0)
-    return [
-      ...(context.applicationGuards ? ['if (!__opCanNavigate(__opNavigationOrigin)) return'] : []),
-      `await __opRouter.${handler.history === 'replace' ? 'replace' : 'push'}(${scriptJSON(route)})`
-    ]
-  const values = uniq(inspected.parameters.map(({ name }) => name))
-    .filter((name) => params.has(name))
-    .map((name) => {
-      const param = params.get(name) as NonNullable<typeof handler.params>[number]
-      const value = scriptExpression(param.ast, context.refNames, aliases)
-      return `${scriptJSON(name)}: encodeURIComponent(String(${value}))`
-    })
-    .join(', ')
-  return [
-    ...(context.applicationGuards ? ['if (!__opCanNavigate(__opNavigationOrigin)) return'] : []),
-    `{ const __opRouteValues: Record<string, string> = { ${values} }; const __opPath = ${scriptJSON(pathname)}.split('/').flatMap((__opSegment) => { const __opMatch = /^:([A-Za-z_][A-Za-z0-9_]*)(\\?)?$/.exec(__opSegment); if (!__opMatch) return [__opSegment]; if (Object.prototype.hasOwnProperty.call(__opRouteValues, __opMatch[1])) return [__opRouteValues[__opMatch[1]]]; return __opMatch[2] ? [] : [__opSegment] }).join('/'); await __opRouter.${handler.history === 'replace' ? 'replace' : 'push'}(__opPath + ${scriptJSON(suffix)}) }`
-  ]
 }
 
 function supportedHandlers(
