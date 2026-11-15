@@ -20,6 +20,7 @@ import {
  */
 interface ArchiveChanges {
   touched: Set<string>
+  refreshedPaints: Set<string>
   /** Layers an edit changed, as they were before it: the archive's state of them. */
   before: Map<string, SceneNode>
   /** Layers added since the archive opened, which it does not hold. */
@@ -72,6 +73,7 @@ function resourceIdsOf(graph: SceneGraph): Set<string> {
 export function trackArchiveChanges(graph: SceneGraph): void {
   const entry: ArchiveChanges = {
     touched: new Set(),
+    refreshedPaints: new Set(),
     before: new Map(),
     created: new Set(),
     loadedAfterEdits: new Set(),
@@ -87,10 +89,14 @@ export function trackArchiveChanges(graph: SceneGraph): void {
     // Ordinary layout after an edit has an authored before-snapshot. Imported/font
     // hydration is scoped as derived state and does not capture one.
     if (origin === 'derived-layout' && !entry.before.has(id)) return
-    if (edits()) entry.touched.add(id)
+    if (!edits()) return
+    if (origin === 'derived-variable-paint') entry.refreshedPaints.add(id)
+    else entry.touched.add(id)
   }
   const edits = () =>
-    !graph.isApplyingImportedState && !graph.isApplyingDerivedLayout && !graph.isApplyingComponentDerived
+    !graph.isApplyingImportedState &&
+    !graph.isApplyingDerivedLayout &&
+    !graph.isApplyingComponentDerived
   graph.observeNodeChanges({
     before: (node) => {
       if (!edits() || entry.created.has(node.id) || entry.before.has(node.id)) return
@@ -121,6 +127,8 @@ export interface ArchiveChangeSummary {
    * removed; some may be gone since.
    */
   touched: ReadonlySet<string>
+  /** Layers whose bound paints were refreshed without editing the component definition. */
+  refreshedPaints: ReadonlySet<string>
   resourceIds: ReadonlySet<string>
   /** Variables whose value, binding or presence changed. */
   changedVariables: ReadonlySet<string>
@@ -148,6 +156,7 @@ export function archiveChanges(graph: SceneGraph): ArchiveChangeSummary | undefi
   for (const id of entry.variables.keys()) if (!graph.variables.has(id)) changedVariables.add(id)
   return {
     touched: entry.touched,
+    refreshedPaints: entry.refreshedPaints,
     resourceIds: entry.resourceIds,
     changedVariables,
     collectionsChanged: !isEqual(

@@ -20,7 +20,11 @@ import type {
 import type { Color, Matrix, Rect, Vector } from './primitives'
 import type { ShapeWithTextType } from './shape-with-text/kinds'
 
-export type NodeMutationOrigin = 'derived-component-sync' | 'derived-layout' | 'source-hydration'
+export type NodeMutationOrigin =
+  | 'derived-component-sync'
+  | 'derived-layout'
+  | 'derived-variable-paint'
+  | 'source-hydration'
 
 export interface SceneGraphEvents {
   'node:created': (node: SceneNode, origin?: NodeMutationOrigin) => void

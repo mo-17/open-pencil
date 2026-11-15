@@ -297,7 +297,11 @@ export function reconcileVariableBindingUpdates(
 ): Map<string, Partial<SceneNode>> {
   const relaid = new Map<string, Partial<SceneNode>>()
   const nodes = [...scopedNodes(graph, scope)]
-  for (const node of nodes) refreshBoundPaints(graph, node)
+  const refreshPaints = () => {
+    for (const node of nodes) refreshBoundPaints(graph, node)
+  }
+  if (graph.isApplyingImportedState || graph.isApplyingComponentDerived) refreshPaints()
+  else graph.withNodeMutationOrigin('derived-variable-paint', refreshPaints)
   for (const node of nodes) {
     const layoutUpdates = {
       ...resolvedNumericBindings(graph, node),

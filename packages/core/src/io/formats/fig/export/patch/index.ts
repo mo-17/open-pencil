@@ -279,6 +279,9 @@ function planRecords(
   addSetVariants(graph, changes, add)
   addModeChangeUsers(graph, add)
   addComponentInstances(graph, records, add)
+  // A bound paint refresh saves on its own layer. Copies still follow their component and the
+  // variable, so it need not load all pages using that component as an authored edit would.
+  for (const id of changes.refreshedPaints) add(id)
   const replaceVariables = changes.changedVariables.size > 0 || changes.collectionsChanged
   if (replaceVariables) addVariableUsers(graph, changes, add)
   const orderKeys = siblingPositions(graph, records)
