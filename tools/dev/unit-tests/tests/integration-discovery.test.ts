@@ -16,9 +16,12 @@ test('all committed app, integration and package contract suites are assigned ex
   ]) {
     for await (const path of new Bun.Glob(pattern).scan({ cwd: root })) {
       if (
-        !['packages/harness/', 'packages/feedback/', 'packages/cloud/'].some((suite) =>
-          path.startsWith(suite)
-        )
+        ![
+          'packages/harness/',
+          'packages/feedback/',
+          'packages/cloud/',
+          'packages/oxlint-plugin/'
+        ].some((suite) => path.startsWith(suite))
       )
         expected.push(path)
     }

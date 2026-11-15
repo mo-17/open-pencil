@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 
+import {
+  NESTJS_PRESET_LOCK_SOURCE,
+  isReviewedNestJSPresetLockArtifact
+} from '#compiler/backend/nestjs/preset-lock'
+import { NESTJS_PROJECT_PACKAGE } from '#compiler/backend/nestjs/project'
 import { fromUint8Array, toUint8Array } from 'js-base64'
 
 import {
@@ -12,11 +17,6 @@ import {
   type BackendArtifactSource,
   type BackendProviderBundle
 } from '@open-pencil/compiler/backend'
-import {
-  NESTJS_PRESET_LOCK_SOURCE,
-  isReviewedNestJSPresetLockArtifact
-} from '@open-pencil/compiler/backend/nestjs/preset-lock'
-import { NESTJS_PROJECT_PACKAGE } from '@open-pencil/compiler/backend/nestjs/project'
 import {
   containsBackendSecretLikeMaterial,
   parseBackendApplicationSpecV1

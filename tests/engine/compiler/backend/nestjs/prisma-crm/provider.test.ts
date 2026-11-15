@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
 import {
+  isReviewedPrismaCRMPresetLockArtifact,
+  prismaCRMProjectPackage,
+  PRISMA_CRM_PRESET_LOCK_SOURCE
+} from '#compiler/backend/nestjs/prisma-crm/project'
+import { NESTJS_PROJECT_PACKAGE } from '#compiler/backend/nestjs/project'
+
+import {
   NESTJS_BACKEND_PROVIDER_DESCRIPTOR,
   NESTJS_PRISMA_CRM_BACKEND_PROVIDER_DESCRIPTOR,
   createBackendProviderPlan,
@@ -10,12 +17,6 @@ import {
   type BackendCompilationMode,
   type BackendProviderDescriptor
 } from '@open-pencil/compiler/backend'
-import {
-  isReviewedPrismaCRMPresetLockArtifact,
-  prismaCRMProjectPackage,
-  PRISMA_CRM_PRESET_LOCK_SOURCE
-} from '@open-pencil/compiler/backend/nestjs/prisma-crm/project'
-import { NESTJS_PROJECT_PACKAGE } from '@open-pencil/compiler/backend/nestjs/project'
 
 import { prismaCRMApplication } from './helpers'
 

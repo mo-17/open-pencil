@@ -104,12 +104,14 @@ const noCrossPackageSourceImports = createImportSourceRule({
   check: (source, file) => {
     // Browser acceptance uses test-owned probes.
     if (file.includes('/tests/e2e/') && /^\/packages\/[^/]+\/tests\//.test(source)) return false
-    return
-    ((source.includes('/packages/') ||
+    if (
+      source.includes('/packages/') ||
       /^(?:\.\.\/){2,}packages\//.test(source) ||
-      /^(?:\.\.\/)+(?:core|vue|cli|mcp)\/src\//.test(source)) &&
-      `Use workspace package exports or package-local aliases instead of cross-package source import '${source}'.`) ||
-    undeclaredSubpath(source)
+      /^(?:\.\.\/)+(?:core|vue|cli|mcp)\/src\//.test(source)
+    ) {
+      return `Use workspace package exports or package-local aliases instead of cross-package source import '${source}'.`
+    }
+    return undeclaredSubpath(source)
   }
 })
 

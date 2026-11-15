@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { emitNestJSProject } from '@open-pencil/compiler/backend/nestjs/project'
+import { emitNestJSProject } from '#compiler/backend/nestjs/project'
 
 import { nestJSApplication } from './helpers'
 

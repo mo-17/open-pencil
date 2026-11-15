@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   buildReactApplicationNavigation,
   buildVueApplicationNavigation
-} from '@open-pencil/compiler/adapters/application-navigation/source'
+} from '#compiler/adapters/application-navigation/source'
 
 import { asDouble } from '@open-pencil/test-support/doubles'
 

@@ -53,7 +53,7 @@ describe('import boundary rules', () => {
 })
 
 test('browser acceptance can load owner-local probes without exposing package source', async () => {
-  const rule = 'no-cross-package-source-imports'
+  const rule = '@open-pencil/imports/no-cross-package-source'
   const probe = "export const load = () => import('/packages/vue/tests/canvas/playback-probe.ts')"
   const diagnostics = ruleDiagnostics(
     await lintFiles(
@@ -64,7 +64,7 @@ test('browser acceptance can load owner-local probes without exposing package so
         'src/app/canvas/probe.ts': probe,
         'packages/core/src/probe.ts': probe
       },
-      { [`open-pencil/${rule}`]: 'error' }
+      { [rule]: 'error' }
     ),
     rule
   )

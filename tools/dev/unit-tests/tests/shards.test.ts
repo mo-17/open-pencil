@@ -24,7 +24,7 @@ const OWN_SUITES = [
   'packages/oxlint-plugin/'
 ]
 
-async function readPackageManifest() {
+async function readPackageManifest(path = 'package.json') {
   const result = v.safeParse(
     v.pipe(
       v.string(),
@@ -34,9 +34,9 @@ async function readPackageManifest() {
         workspaces: v.optional(v.array(v.string()))
       })
     ),
-    await readFile(resolve(REPO_ROOT, 'package.json'), 'utf8')
+    await readFile(resolve(REPO_ROOT, path), 'utf8')
   )
-  if (!result.success) throw new Error('Invalid root package manifest')
+  if (!result.success) throw new Error(`Invalid package manifest: ${path}`)
   return result.output
 }
 
@@ -254,15 +254,13 @@ test('root unit test scripts select heavy suites explicitly', async () => {
 test('root quality gates own the private Backend Compiler sidecar without building a binary', async () => {
   const packageJSON = await readPackageManifest()
   const scripts = packageJSON.scripts ?? {}
+  const sidecar = await readPackageManifest('packages/backend-compiler-sidecar/package.json')
 
   expect(packageJSON.workspaces).toContain('packages/backend-compiler-sidecar')
   expect(scripts['build:packages']).toContain('@open-pencil/backend-compiler-sidecar build')
   expect(scripts.lint).toContain('@open-pencil/backend-compiler-sidecar lint')
-  for (const script of ['lint:structure', 'format']) {
-    expect(scripts[script]).toContain('packages/backend-compiler-sidecar/src')
-    expect(scripts[script]).toContain('packages/backend-compiler-sidecar/scripts')
-    expect(scripts[script]).toContain('packages/backend-compiler-sidecar/tests')
-  }
+  expect(sidecar.scripts?.lint).toContain('src scripts tests')
+  expect(sidecar.scripts?.build).toContain('--noEmit')
   expect(scripts['test:coverage']).toContain('run.ts all --include-heavy -- --coverage')
   expect(scripts['build:backend-compiler-sidecar']).toBe(
     'bun packages/backend-compiler-sidecar/scripts/build.ts'
@@ -275,13 +273,13 @@ test('root quality gates own the private Backend Compiler sidecar without buildi
 })
 
 test('weekly heavy CI tests lowcode-rebaseline and allows manual group selection', async () => {
-  const workflow = await readFile(resolve(REPO_ROOT, '.github/workflows/heavy-tests.yml'), 'utf8')
+  const workflow = await readFile(resolve(REPO_ROOT, '.github/workflows/ci-heavy.yml'), 'utf8')
 
   expect(workflow).toContain("cron: '17 3 * * 1'")
   expect(workflow).toContain('workflow_dispatch:')
   expect(workflow).toContain('group: heavy-tests-lowcode-rebaseline')
-  expect(workflow).toContain(
-    'uses: actions/checkout@v7\n        with:\n          ref: lowcode-rebaseline'
+  expect(workflow).toMatch(
+    /uses: actions\/checkout@[a-f0-9]{40}(?: #[^\n]+)?\n\s+with:\n\s+ref: lowcode-rebaseline\b/
   )
   expect(workflow).toContain('bun run test:unit:heavy "$TEST_GROUP"')
   expect(workflow).toContain(`TEST_GROUP: \${{ inputs.group || 'all' }}`)
@@ -304,9 +302,8 @@ test('quick and explicit heavy tests partition the full repository suite', async
 test('business template browser suites run only in the Chromium-equipped isolated shard', async () => {
   const app = await listUnitTests('app', { includeHeavy: true })
   const browser = await listUnitTests('compiler-browser', { includeHeavy: true })
-  const crm = 'tests/engine/app/lowcode/backend/business/browser/crm.test.ts'
-  const commerce =
-    'tests/engine/app/lowcode/backend/commerce/operations/browser/runtime-browser.test.ts'
+  const crm = 'tests/app/lowcode/backend/business/browser/crm.test.ts'
+  const commerce = 'tests/app/lowcode/backend/commerce/operations/browser/runtime-browser.test.ts'
   expect(browser).toContain(crm)
   expect(browser).toContain(commerce)
   expect(app).not.toContain(crm)

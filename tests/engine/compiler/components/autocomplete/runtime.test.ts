@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { autocompleteRuntimeSource } from '@open-pencil/compiler/adapters/autocomplete/runtime'
+import { autocompleteRuntimeSource } from '#compiler/adapters/autocomplete/runtime'
 
 import { autocompleteRuntimeFixture } from '#tests/helpers/compiler/components/autocomplete/runtime'
 import { renderAutocompleteSSR } from '#tests/helpers/compiler/components/autocomplete/ssr'

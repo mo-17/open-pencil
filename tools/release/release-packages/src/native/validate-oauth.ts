@@ -1,35 +1,12 @@
-const clientId = process.env.VITE_GOOGLE_DRIVE_CLIENT_ID ?? ''
-if (!/^[A-Za-z0-9_-]{10,200}\.apps\.googleusercontent\.com$/.test(clientId)) {
-  throw new Error('VITE_GOOGLE_DRIVE_CLIENT_ID must be a Google Desktop OAuth client ID')
-}
-const oneDriveClientId = process.env.VITE_ONEDRIVE_CLIENT_ID ?? ''
-if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(oneDriveClientId)) {
-  throw new Error('VITE_ONEDRIVE_CLIENT_ID must be a Microsoft Entra application client ID')
-}
-const origin = process.env.OPENPENCIL_GOOGLE_DRIVE_OAUTH_BROKER_ORIGIN ?? ''
-let parsed
-try {
-  parsed = new URL(origin)
-} catch {
-  throw new Error('OPENPENCIL_GOOGLE_DRIVE_OAUTH_BROKER_ORIGIN must be a canonical HTTPS origin')
-}
-if (
-  parsed.protocol !== 'https:' ||
-  parsed.origin !== origin ||
-  parsed.pathname !== '/' ||
-  parsed.search ||
-  parsed.hash ||
-  parsed.username ||
-  parsed.password
-) {
-  throw new Error('OPENPENCIL_GOOGLE_DRIVE_OAUTH_BROKER_ORIGIN must be a canonical HTTPS origin')
-}
-const requirePublicIdentifier = (name, pattern, description) => {
-  const value = process.env[name] ?? ''
+import { env } from 'node:process'
+
+function requirePublicIdentifier(name: string, pattern: RegExp, description: string): void {
+  const value = env[name] ?? ''
   if (!pattern.test(value)) throw new Error(`${name} must be ${description}`)
 }
-const requireHttpsOrigin = (name) => {
-  const value = process.env[name] ?? ''
+
+function requireHTTPSOrigin(name: string): void {
+  const value = env[name] ?? ''
   let url
   try {
     url = new URL(value)
@@ -48,13 +25,25 @@ const requireHttpsOrigin = (name) => {
     throw new Error(`${name} must be a canonical HTTPS origin`)
   }
 }
+
+requirePublicIdentifier(
+  'VITE_GOOGLE_DRIVE_CLIENT_ID',
+  /^[A-Za-z0-9_-]{10,200}\.apps\.googleusercontent\.com$/,
+  'a Google Desktop OAuth client ID'
+)
+requirePublicIdentifier(
+  'VITE_ONEDRIVE_CLIENT_ID',
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+  'a Microsoft Entra application client ID'
+)
+requireHTTPSOrigin('OPENPENCIL_GOOGLE_DRIVE_OAUTH_BROKER_ORIGIN')
 requirePublicIdentifier(
   'VITE_ALIYUN_DRIVE_CLIENT_ID',
   /^[A-Za-z0-9._~-]{6,200}$/,
   'a public Aliyun Drive OAuth client ID'
 )
-requireHttpsOrigin('OPENPENCIL_ALIYUN_DRIVE_OAUTH_BROKER_ORIGIN')
-const aliyunRedirect = process.env.OPENPENCIL_ALIYUN_DRIVE_REDIRECT_URI ?? ''
+requireHTTPSOrigin('OPENPENCIL_ALIYUN_DRIVE_OAUTH_BROKER_ORIGIN')
+const aliyunRedirect = env.OPENPENCIL_ALIYUN_DRIVE_REDIRECT_URI ?? ''
 let redirect
 try {
   redirect = new URL(aliyunRedirect)
@@ -86,4 +75,4 @@ requirePublicIdentifier(
   /^[A-Za-z0-9_-]{6,128}$/,
   'a public Baidu OAuth App Key'
 )
-requireHttpsOrigin('OPENPENCIL_BAIDU_NETDISK_OAUTH_BROKER_ORIGIN')
+requireHTTPSOrigin('OPENPENCIL_BAIDU_NETDISK_OAUTH_BROKER_ORIGIN')
