@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
 
@@ -76,13 +79,13 @@ describe('unit test runner execution', () => {
     { group: 'motion', files: ['motion.test.ts'] }
   ]
 
-  test('uses argument arrays and executes every planned process once', () => {
+  test('uses argument arrays and executes every planned process once', async () => {
     const commands: string[][] = []
-    const exitCode = runUnitTestPlan(plan, {
+    const exitCode = await runUnitTestPlan(plan, {
       executable: '/test/bun',
-      spawnSync(command) {
+      async runProcess(command) {
         commands.push(command)
-        return { success: true, exitCode: 0 }
+        return 0
       }
     })
 
@@ -100,20 +103,84 @@ describe('unit test runner execution', () => {
     ])
   })
 
-  test('stops immediately after the first failed process', () => {
+  test('stops immediately after the first failed process', async () => {
     const commands: string[][] = []
-    const exitCode = runUnitTestPlan(plan, {
-      spawnSync(command) {
+    const exitCode = await runUnitTestPlan(plan, {
+      async runProcess(command) {
         commands.push(command)
-        return commands.length === 2
-          ? { success: false, exitCode: 23 }
-          : { success: true, exitCode: 0 }
+        return commands.length === 2 ? 23 : 0
       }
     })
 
     expect(exitCode).toBe(23)
     expect(commands).toHaveLength(2)
   })
+})
+
+function runningPIDs(pids: string[]): string[] {
+  const result = spawnSync('ps', ['-p', pids.join(','), '-o', 'pid=,stat='], { encoding: 'utf8' })
+  if (result.error) throw result.error
+  if (result.stderr) throw new Error(result.stderr)
+  return result.stdout
+    .trim()
+    .split('\n')
+    .flatMap((line) => {
+      const [pid, state] = line.trim().split(/\s+/)
+      return pid && state && !state.startsWith('Z') ? [pid] : []
+    })
+}
+
+test.skipIf(process.platform === 'win32').each([
+  ['normal exit', false],
+  ['wall-clock timeout', true]
+] as const)('reaps the ordinary batch and its CLI child after %s', async (_scenario, hangs) => {
+  const directory = await mkdtemp(join(tmpdir(), 'open-pencil-unit-runner-'))
+  try {
+    const file = join(directory, 'batch test.test.ts')
+    const ready = join(directory, 'child-ready')
+    const pidsFile = join(directory, 'pids')
+    const child = `
+        process.on('SIGTERM', () => undefined)
+        await Bun.write(${JSON.stringify(ready)}, String(process.pid))
+        await Bun.sleep(6000)
+      `
+    await writeFile(
+      file,
+      `
+        import { test } from 'bun:test'
+        process.on('SIGTERM', () => undefined)
+        test('fixture', async () => {
+          Bun.spawn([process.execPath, '-e', ${JSON.stringify(child)}], {
+            stdout: 'inherit', stderr: 'inherit'
+          }).unref()
+          const ready = Bun.file(${JSON.stringify(ready)})
+          while (!(await ready.exists())) await Bun.sleep(10)
+          await Bun.write(${JSON.stringify(pidsFile)}, [process.pid, await ready.text()].join(' '))
+          if (${hangs}) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 4000)
+        })
+      `
+    )
+
+    const logs: string[] = []
+    const code = await runUnitTestPlan([{ group: 'compiler', files: [file] }], {
+      timeoutMs: hangs ? 1200 : 3000,
+      killGraceMs: 100,
+      log: (message) => logs.push(message)
+    })
+    expect(code).toBe(hangs ? 124 : 0)
+    expect(logs.length).toBe(hangs ? 1 : 0)
+    const pids = (await readFile(pidsFile, 'utf8')).split(' ')
+    expect(pids).toHaveLength(2)
+    const deadline = performance.now() + 1000
+    let running = runningPIDs(pids)
+    while (running.length > 0 && performance.now() < deadline) {
+      await Bun.sleep(10)
+      running = runningPIDs(pids)
+    }
+    expect(running).toEqual([])
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
 })
 
 test('heavy controls remain separate from forwarded Bun arguments', () => {
@@ -131,16 +198,17 @@ test('heavy controls remain separate from forwarded Bun arguments', () => {
 
 test('heavy-only planning excludes quick files and forwards Bun options exactly', async () => {
   const plan = await buildUnitTestRunPlan('cli', { heavyOnly: true })
-  expect(plan.flatMap((run) => run.files)).toContain('tests/engine/cli/eval.test.ts')
-  expect(plan.flatMap((run) => run.files)).not.toContain('tests/engine/cli/args.test.ts')
+  const files = plan.flatMap((run) => run.files)
+  expect(files).toContain('packages/cli/tests/commands/eval/results.test.ts')
+  expect(files).not.toContain('packages/cli/tests/commands/microfrontend/args.test.ts')
   const commands: string[][] = []
-  runUnitTestPlan([{ group: 'cli', files: ['heavy.test.ts'] }], {
+  await runUnitTestPlan([{ group: 'cli', files: ['heavy.test.ts'] }], {
     executable: '/test/bun',
     bunTestArgs: ['--timeout', '180000'],
     includeHeavy: true,
-    spawnSync(command) {
+    async runProcess(command) {
       commands.push(command)
-      return { success: true, exitCode: 0 }
+      return 0
     }
   })
   expect(commands).toEqual([

@@ -1,0 +1,99 @@
+import { spawn } from 'node:child_process'
+
+const PROCESS_TIMEOUT_MS = 600_000
+const KILL_GRACE_MS = 2_000
+
+export type TestCommand = [executable: string, ...args: string[]]
+
+export interface TestProcessOptions {
+  timeoutMs?: number
+  killGraceMs?: number
+  signal?: AbortSignal
+  log?: (message: string) => void
+}
+
+export function cancellationCode(signal: AbortSignal): number {
+  return signal.reason === 143 ? 143 : 130
+}
+
+export function listenForTestCancellation() {
+  const controller = new AbortController()
+  const interrupt = () => controller.abort(130)
+  const terminate = () => controller.abort(143)
+  // Keep handling repeated signals until the owned process group is gone.
+  process.on('SIGINT', interrupt)
+  process.on('SIGTERM', terminate)
+  return {
+    signal: controller.signal,
+    dispose() {
+      process.removeListener('SIGINT', interrupt)
+      process.removeListener('SIGTERM', terminate)
+    }
+  }
+}
+
+/** The outer deadline can interrupt synchronous work that blocks Bun's own test timers. */
+export function runTestProcess(
+  [executable, ...args]: TestCommand,
+  cwd: string,
+  label: string,
+  includeHeavy: boolean,
+  {
+    timeoutMs = PROCESS_TIMEOUT_MS,
+    killGraceMs = KILL_GRACE_MS,
+    signal,
+    log = console.log
+  }: TestProcessOptions = {}
+): Promise<number> {
+  if (signal?.aborted) return Promise.resolve(cancellationCode(signal))
+  const processGroup = process.platform !== 'win32'
+
+  return new Promise((resolve, reject) => {
+    const child = spawn(executable, args, {
+      cwd,
+      env: { ...process.env, BUN_HEAVY_TESTS: includeHeavy ? 'true' : 'false' },
+      stdio: 'inherit',
+      detached: processGroup
+    })
+    let forcedExit: number | undefined
+    let killTimer: ReturnType<typeof setTimeout> | undefined
+    const kill = (childSignal: NodeJS.Signals) => {
+      try {
+        if (processGroup && child.pid) process.kill(-child.pid, childSignal)
+        else child.kill(childSignal)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error
+      }
+    }
+    const stop = (code: number) => {
+      if (forcedExit !== undefined) return
+      forcedExit = code
+      kill('SIGTERM')
+      killTimer = setTimeout(() => kill('SIGKILL'), killGraceMs)
+    }
+    const deadline = setTimeout(() => {
+      log(`TIMEOUT ${label}: exceeded ${timeoutMs}ms wall-clock limit`)
+      stop(124)
+    }, timeoutMs)
+    const abort = () => {
+      if (signal) stop(cancellationCode(signal))
+    }
+    const cleanup = () => {
+      clearTimeout(deadline)
+      if (killTimer) clearTimeout(killTimer)
+      signal?.removeEventListener('abort', abort)
+      // The test leader can exit while children it launched are still running.
+      if (processGroup) kill('SIGKILL')
+    }
+    child.once('error', (error) => {
+      cleanup()
+      reject(error)
+    })
+    child.once('close', (code, childSignal) => {
+      cleanup()
+      resolve(forcedExit ?? code ?? (childSignal === 'SIGINT' ? 130 : 1))
+    })
+    signal?.addEventListener('abort', abort, { once: true })
+    if (signal?.aborted) abort()
+  })
+}

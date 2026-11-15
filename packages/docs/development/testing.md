@@ -24,6 +24,8 @@ Helpers shared by more than one owner's tests live in the private `@open-pencil/
 
 `test:unit:quick` runs the quick suites through the repository's owner-based process runner. A normal shard shares one Bun process, so module-level state (a `fake-indexeddb/auto` import, an IndexedDB connection left open by `createEditorStore()`, or a patched global) can leak into later files in the same shard. `test:unit:isolated` gives every file its own process and also runs in the weekly Heavy tests workflow. Its `--isolate` flag belongs to the repository runner and does not require Bun's newer test-runner flags. The compiler-browser group always uses per-file processes. Use isolation when a suite passes alone but fails in a shard, and close what a test opens and restore what it patches.
 
+Each batch has a 600-second wall-clock limit and reports exit code 124 on timeout. On macOS and Linux, the runner cleans up the batch's process group when it exits, times out, or is interrupted. Arguments after `--`, including Bun's per-test `--timeout`, still go to Bun.
+
 Run `bun --filter @open-pencil/core build` before unit tests. Files under `tests/` and under `packages/core/tests` resolve `@open-pencil/core` and its subpaths to `packages/core/src` through the root and Core tsconfig path mappings, but other package sources (`packages/dom-css/src`, `packages/mcp/src`, …) use their own tsconfig, where `@open-pencil/core/<subpath>` falls back to the package `exports` and therefore to `dist`. One process can hold both copies; only `packages/vue` maps Core to `src`. Aligning the other package tsconfigs is a packaging change (it affects `tsdown` declaration output), not a test change.
 
 ## Test purpose

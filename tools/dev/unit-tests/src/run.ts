@@ -5,6 +5,12 @@ import { resolve } from 'node:path'
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
 import { appendAll } from '@open-pencil/scene-graph/arrays'
 
+import {
+  cancellationCode,
+  listenForTestCancellation,
+  runTestProcess,
+  type TestProcessOptions
+} from './process'
 import { listHeavyUnitTests, listUnitTests, type UnitTestGroup, unitTestGroupNames } from './shards'
 
 const REPO_ROOT = await resolveWorkspaceRoot(import.meta.dir)
@@ -16,13 +22,11 @@ export interface UnitTestRun {
   files: string[]
 }
 
-type SpawnResult = Pick<Bun.SyncSubprocess, 'success' | 'exitCode'>
-
-export interface UnitTestRunnerDeps {
+export interface UnitTestRunnerDeps extends TestProcessOptions {
   executable?: string
   bunTestArgs?: string[]
   includeHeavy?: boolean
-  spawnSync?: (command: string[]) => SpawnResult
+  runProcess?: typeof runTestProcess
 }
 
 export function parseUnitTestRunArgs(argv: string[]): UnitTestGroup {
@@ -96,36 +100,35 @@ export async function buildUnitTestRunPlan(
   return plan
 }
 
-export function runUnitTestPlan(
+export async function runUnitTestPlan(
   plan: UnitTestRun[],
   {
     executable = process.execPath,
     bunTestArgs = [],
     includeHeavy = false,
-    spawnSync
+    runProcess = runTestProcess,
+    ...processOptions
   }: UnitTestRunnerDeps = {}
-): number {
-  for (const run of plan) {
+): Promise<number> {
+  for (const { group, files } of plan) {
+    if (processOptions.signal?.aborted) return cancellationCode(processOptions.signal)
     // Absolute paths select exact files; bare paths are Bun discovery filters.
-    const result = (spawnSync ?? ((command) => spawnUnitTest(command, includeHeavy)))([
-      executable,
-      'test',
-      ...bunTestArgs,
-      ...(plan.length > 1 ? ['--pass-with-no-tests'] : []),
-      ...run.files.map((file) => resolve(REPO_ROOT, file))
-    ])
-    if (!result.success) return result.exitCode || 1
+    const code = await runProcess(
+      [
+        executable,
+        'test',
+        ...bunTestArgs,
+        ...(plan.length > 1 ? ['--pass-with-no-tests'] : []),
+        ...files.map((file) => resolve(REPO_ROOT, file))
+      ],
+      REPO_ROOT,
+      files.length === 1 ? files[0] : `${group} (${files.length} files)`,
+      includeHeavy,
+      processOptions
+    )
+    if (code !== 0) return code
   }
   return 0
-}
-
-function spawnUnitTest(command: string[], includeHeavy: boolean): SpawnResult {
-  return Bun.spawnSync(command, {
-    cwd: REPO_ROOT,
-    env: { ...process.env, BUN_HEAVY_TESTS: includeHeavy ? 'true' : 'false' },
-    stdout: 'inherit',
-    stderr: 'inherit'
-  })
 }
 
 /**
@@ -156,7 +159,12 @@ if (import.meta.main) {
       coverage: options.bunTestArgs.some((arg) => arg.startsWith('--coverage'))
     })
     if (plan.length > 0) await buildModules(options.group)
-    process.exitCode = runUnitTestPlan(plan, options)
+    const cancellation = listenForTestCancellation()
+    try {
+      process.exitCode = await runUnitTestPlan(plan, { ...options, signal: cancellation.signal })
+    } finally {
+      cancellation.dispose()
+    }
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
     process.exitCode = 1
