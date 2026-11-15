@@ -59,6 +59,7 @@ function createRenderer() {
     auxStroke: deletable<Paint>(),
     opacityPaint: deletable<Paint>(),
     effectLayerPaint: deletable<Paint>(),
+    generatedEffectPaint: deletable<Paint>(),
     chromeFonts: {
       text: deletable<Font>(),
       label: deletable<Font>(),

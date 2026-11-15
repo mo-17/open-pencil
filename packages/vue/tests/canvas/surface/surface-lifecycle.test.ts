@@ -10,12 +10,19 @@ import { createCanvasSurfaceManager, surfaceRecoveryDelayMs } from '#vue/canvas/
 const originalWindow = globalThis.window
 const originalRequestAnimationFrame = globalThis.requestAnimationFrame
 const originalCancelAnimationFrame = globalThis.cancelAnimationFrame
+const originalComputedStyle = Object.getOwnPropertyDescriptor(globalThis, 'getComputedStyle')
+const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
 
 afterEach(() => {
   globalThis.requestAnimationFrame = originalRequestAnimationFrame
   globalThis.cancelAnimationFrame = originalCancelAnimationFrame
   if (originalWindow === undefined) Reflect.deleteProperty(globalThis, 'window')
   else Object.defineProperty(globalThis, 'window', { configurable: true, value: originalWindow })
+  if (originalComputedStyle)
+    Object.defineProperty(globalThis, 'getComputedStyle', originalComputedStyle)
+  else Reflect.deleteProperty(globalThis, 'getComputedStyle')
+  if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument)
+  else Reflect.deleteProperty(globalThis, 'document')
 })
 
 test('surface recovery uses bounded exponential backoff delays', () => {
@@ -33,6 +40,14 @@ function installWindow() {
     configurable: true,
     value: { devicePixelRatio: 1 }
   })
+  Object.defineProperty(globalThis, 'getComputedStyle', {
+    configurable: true,
+    value: () => ({ width: '640px', height: '480px', boxSizing: 'content-box' })
+  })
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  })
 }
 
 function createCanvas() {
@@ -42,6 +57,9 @@ function createCanvas() {
     clientWidth: 640,
     clientHeight: 480,
     dataset: {} as DOMStringMap,
+    style: asDouble<CSSStyleDeclaration>({ width: '', height: '', marginLeft: '', marginTop: '' }),
+    getBoundingClientRect: () =>
+      asDouble<DOMRect>({ left: 0, top: 0, right: 640, bottom: 480, width: 640, height: 480 }),
     getContext: mock(() => null)
   }
   return canvas as HTMLCanvasElement
@@ -68,6 +86,10 @@ function createRenderer(name: string, events: string[]): FakeRenderer {
     hasLastGoodFrame: false,
     images: asDouble<SkiaRenderer['images']>({ previews: { setDecoder: mock() } }),
     performanceMode: 'balanced',
+    tiledScene: asDouble<SkiaRenderer['tiledScene']>({
+      setMemory: mock(),
+      visibleTilesRendered: 0
+    }),
     tiledScenePending: false,
     tiledSceneCovered: true,
     tiledSceneBackgroundPending: false,
@@ -258,7 +280,7 @@ test('performance mode changes update the live renderer without recreating its s
   manager.destroy()
 })
 
-test('page presentation waits for retained content and accepts the live-render fallback', () => {
+test('editor presentation waits for retained content and accepts the live-render fallback', () => {
   installWindow()
   const events: string[] = []
   const canvas = createCanvas()
@@ -287,15 +309,14 @@ test('page presentation waits for retained content and accepts the live-render f
   expect(manager.createSurface(canvas)).toBe(true)
   renderer.tiledSceneCovered = false
   renderer.tiledScenePending = true
-  renderer.tiledScenePending = true
   expect(manager.renderNow()).toBe(true)
-  expect(onPresented).not.toHaveBeenCalled()
-  expect(canvas.dataset.renderPending).toBe('1')
-  expect(canvas.dataset.sceneVersion).toBeUndefined()
+  expect(editor.reportPresented).not.toHaveBeenCalled()
+  expect(onPresented).toHaveBeenCalledWith({ renderVersion: 8, sceneVersion: 5 })
 
   renderer.tiledSceneCovered = true
   renderer.tiledScenePending = false
   expect(manager.renderNow()).toBe(true)
+  expect(editor.reportPresented).toHaveBeenCalledWith({ renderVersion: 8, sceneVersion: 5 })
   expect(onPresented).toHaveBeenLastCalledWith({ renderVersion: 8, sceneVersion: 5 })
   expect(canvas.dataset.renderPending).toBe('0')
   expect(canvas.dataset.renderVersion).toBe('8')

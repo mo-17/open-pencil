@@ -1,6 +1,6 @@
 {
   "name": "@open-pencil/motion",
-  "version": "0.17.0-beta.2",
+  "version": "0.17.0-beta.4",
   "description": "Framework-agnostic deterministic Motion planning, sampling, projection, and continuous-driver primitives for OpenPencil.",
   "license": "MIT",
   "repository": {

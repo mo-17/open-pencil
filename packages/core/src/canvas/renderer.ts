@@ -126,7 +126,7 @@ export class SkiaRenderer {
   }
 
   recoverLastGoodFrame(layer: RenderPipeline.RenderLayer = 'full'): boolean {
-    return RenderPipeline.recoverLastGoodFrame(this, layer)
+    return RendererState.recoverLastGoodFrame(this, layer)
   }
 
   transferLastGoodFrameTo(target: SkiaRenderer): boolean {

@@ -76,3 +76,32 @@ export function summarizeStructuredCompileDiagnostics(
   const warningCount = items.length - errorCount
   return { items, errorCount, warningCount, total: items.length }
 }
+
+export function onlyMotionWarnings(warnings: readonly CompileWarning[]): CompileWarning[] {
+  return warnings.filter((warning) => warning.code.startsWith('motion-'))
+}
+
+export function diagnosticWarnings(diagnostics: readonly PreviewDiagnostic[]): CompileWarning[] {
+  return diagnostics
+    .filter((diagnostic) => diagnostic.severity === 'warning')
+    .map((diagnostic) => ({
+      code: diagnostic.code,
+      message: diagnostic.message,
+      ...(diagnostic.nodeId ? { nodeId: diagnostic.nodeId } : {})
+    }))
+}
+
+export function normalizedDiagnostics(
+  diagnostics: readonly PreviewDiagnostic[],
+  fallbackError?: string
+): PreviewDiagnostic[] {
+  const output = diagnostics.map((diagnostic) => ({ ...diagnostic }))
+  if (fallbackError && !output.some((diagnostic) => diagnostic.severity === 'error')) {
+    output.unshift({
+      code: 'preview-build-failed',
+      severity: 'error',
+      message: fallbackError
+    })
+  }
+  return output
+}

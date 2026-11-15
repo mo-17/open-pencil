@@ -1,4 +1,5 @@
 export { getMotionExportCapabilities, motionExportUnavailableReason } from './capabilities'
-export { createMotionPNGSequenceManifest, exportGraphMotion, planGraphMotionExport } from './export'
+export { exportGraphMotion, planGraphMotionExport } from './export'
+export { createMotionPNGSequenceManifest } from './manifest'
 export { planMotionFrames } from './planner'
 export * from './types'

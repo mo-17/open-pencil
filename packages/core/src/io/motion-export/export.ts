@@ -17,6 +17,7 @@ import {
 import { computeContentBounds, headlessRenderNodes } from '#core/io/formats/raster'
 
 import { motionExportUnavailableReason, resolveMotionAnimationEncoders } from './capabilities'
+import { createMotionPNGSequenceManifest } from './manifest'
 import { planMotionFrames } from './planner'
 import {
   MOTION_EXPORT_LIMITS,
@@ -31,7 +32,6 @@ import {
   type MotionGraphExportPlan,
   type MotionGraphExportSource,
   type PlanGraphMotionExportOptions,
-  type MotionPNGSequenceManifest,
   type MotionRenderedFrame
 } from './types'
 
@@ -472,35 +472,6 @@ function assertEncodedSignature(encoder: MotionAnimationEncoder, bytes: Uint8Arr
   else valid = bytes.length >= 12 && hasPrefix(bytes, [0x66, 0x74, 0x79, 0x70], 4)
   if (!valid) {
     throw new Error(`${encoder.format} encoder returned data without the expected file signature`)
-  }
-}
-
-export function createMotionPNGSequenceManifest(
-  plan: ReturnType<typeof planMotionFrames>,
-  frames: readonly MotionRenderedFrame[]
-): MotionPNGSequenceManifest {
-  return {
-    version: 1,
-    format: 'png-sequence',
-    fps: plan.fps,
-    timebase: plan.timebase,
-    sourceDurationUs: plan.sourceDurationUs,
-    totalDurationUs: plan.totalDurationUs,
-    loops: plan.loops,
-    width: plan.width,
-    height: plan.height,
-    pixelWidth: plan.pixelWidth,
-    pixelHeight: plan.pixelHeight,
-    frameCount: plan.frameCount,
-    frames: frames.map((frame) => ({
-      index: frame.index,
-      file: frame.fileName,
-      timestampUs: frame.timestampUs,
-      durationUs: frame.durationUs,
-      loopIndex: frame.loopIndex,
-      localTimeUs: frame.localTimeUs,
-      byteLength: frame.byteLength
-    }))
   }
 }
 

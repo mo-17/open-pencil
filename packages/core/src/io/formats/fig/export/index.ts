@@ -35,6 +35,7 @@ import {
 import { originalFigArchive } from '#core/kiwi/fig/session/original-archive'
 
 import { compressFigCanvas } from './compress'
+import { figFileExtras, type FigFileExtrasOptions } from './extras'
 import { remapExportedFigmaNodeReferences } from './metadata'
 import { archiveImagesNamedForFigma, writePatchedFigFile } from './patch'
 import { withFigExportRuntime } from './runtime'
@@ -42,8 +43,6 @@ import {
   exportSchema,
   figExportRecordOptions,
   type FigExportSetup,
-  figFileExtras,
-  type FigFileExtrasOptions,
   type KiwiNodeChange,
   prepareFigExport
 } from './setup'

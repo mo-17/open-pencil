@@ -11,6 +11,7 @@ import { changesShaping } from '#core/canvas/text/paragraph/inputs'
 import { TextPreparationCache } from '#core/canvas/text/preparation/cache'
 
 import { createTextFontState } from './fonts'
+import type { RenderLayer } from './pipeline'
 
 export interface NodeFlash {
   nodeId: string
@@ -159,6 +160,47 @@ export function clearDocumentCaches(r: SkiaRenderer): void {
   r.recoveryFrame = null
   r.renderCacheGraph = null
   r.renderCachePageId = null
+}
+
+/** Re-present only a frame whose drawing and surface flush both completed. */
+export function recoverLastGoodFrame(r: SkiaRenderer, layer: RenderLayer = 'full'): boolean {
+  try {
+    const canvas = r.surface.getCanvas()
+    const saved = canvas.getSaveCount()
+    try {
+      canvas.clear(
+        layer === 'overlays'
+          ? r.ck.TRANSPARENT
+          : r.ck.Color4f(r.pageColor.r, r.pageColor.g, r.pageColor.b, 1)
+      )
+      if (layer === 'overlays') {
+        r.surface.flush()
+        return false
+      }
+      const frame = r.recoveryFrame
+      if (frame && frame.pageId === r.pageId && frame.graph === r.renderCacheGraph) {
+        canvas.drawImageRectOptions(
+          frame.image,
+          r.ck.LTRBRect(0, 0, frame.image.width(), frame.image.height()),
+          r.ck.LTRBRect(0, 0, r.viewportWidth * r.dpr, r.viewportHeight * r.dpr),
+          r.ck.FilterMode.Linear,
+          r.ck.MipmapMode.None,
+          null
+        )
+      } else if (r.wholeScene.picture && r.wholeScene.pageId === r.pageId) {
+        canvas.scale(r.dpr, r.dpr)
+        canvas.translate(r.panX, r.panY)
+        canvas.scale(r.zoom, r.zoom)
+        canvas.drawPicture(r.wholeScene.picture)
+      } else return false
+      r.surface.flush()
+      return true
+    } finally {
+      canvas.restoreToCount(saved)
+    }
+  } catch {
+    return false
+  }
 }
 
 /** Moves only an already flushed viewport image; the original renderer relinquishes ownership. */

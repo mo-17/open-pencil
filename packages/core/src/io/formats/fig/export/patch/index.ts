@@ -30,12 +30,11 @@ import {
 } from '@open-pencil/scene-graph/variables'
 
 import { figCompressionLevel } from '#core/io/formats/fig/compression'
+import { figFileExtras, type FigFileExtrasOptions } from '#core/io/formats/fig/export/extras'
 import {
   exportSchema,
   figExportRecordOptions,
   type FigExportSetup,
-  figFileExtras,
-  type FigFileExtrasOptions,
   type KiwiNodeChange,
   prepareFigExport
 } from '#core/io/formats/fig/export/setup'

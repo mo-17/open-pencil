@@ -9,7 +9,6 @@ import {
   type AIProviderID
 } from '@open-pencil/core/constants'
 
-import { isRemoteMCPServerId, MAX_REMOTE_MCP_SERVERS_PER_MODEL } from '@/app/ai/mcp/types'
 import {
   readAIModelSettingsStorage,
   readLegacyAIModelStorage,
@@ -20,7 +19,6 @@ import {
   THINKING_LEVELS,
   type AIModelCapability,
   type AIModelConnection,
-  type AIModelFeaturePolicy,
   type AIModelProfile,
   type AIModelProfileDraft,
   type AIModelProfileId,
@@ -31,6 +29,12 @@ import {
   type ResolvedAIModelRole,
   type ThinkingLevel
 } from '@/app/ai/models/types'
+
+import {
+  cloneFeaturePolicy,
+  createDefaultAIModelFeaturePolicy,
+  parseFeaturePolicy
+} from './feature-policy'
 
 const LEGACY_CONNECTION_ID = 'connection-default'
 const LEGACY_MODEL_ID: AIModelProfileId = 'model-default'
@@ -83,40 +87,6 @@ function normalizedMaxOutputTokens(value: unknown): number {
   return v.parse(maxOutputTokensSchema, value)
 }
 
-export function createDefaultAIModelFeaturePolicy(): AIModelFeaturePolicy {
-  return {
-    webSearch: { enabled: false },
-    codeExecution: { enabled: false },
-    mcpServerIds: []
-  }
-}
-
-function parseFeatureEnabled(value: unknown): boolean {
-  return v.is(v.record(v.string(), v.unknown()), value) && value.enabled === true
-}
-
-function parseFeaturePolicy(value: unknown): AIModelFeaturePolicy {
-  if (!v.is(v.record(v.string(), v.unknown()), value)) return createDefaultAIModelFeaturePolicy()
-  const mcpServerIds = Array.isArray(value.mcpServerIds)
-    ? uniq(value.mcpServerIds.filter(isRemoteMCPServerId)).slice(
-        0,
-        MAX_REMOTE_MCP_SERVERS_PER_MODEL
-      )
-    : []
-  return {
-    webSearch: { enabled: parseFeatureEnabled(value.webSearch) },
-    codeExecution: { enabled: parseFeatureEnabled(value.codeExecution) },
-    mcpServerIds
-  }
-}
-
-function cloneFeaturePolicy(policy: AIModelFeaturePolicy): AIModelFeaturePolicy {
-  return {
-    webSearch: { ...policy.webSearch },
-    codeExecution: { ...policy.codeExecution },
-    mcpServerIds: [...policy.mcpServerIds]
-  }
-}
 const capabilitySchema = v.picklist(['tools', 'vision'])
 
 const profileSchema = v.object({

@@ -6,9 +6,9 @@ import {
   modelSettingsSnapshot,
   parseAIModelSettings,
   replaceAIModelSettings,
-  saveModelProfileDraft
-} from '@/app/ai/models/store'
-import type { AIModelSettings } from '@/app/ai/models/types'
+  saveModelProfileDraft,
+  type AIModelSettings
+} from '@/app/ai/models'
 import { OPENPENCIL_AI_PROVIDER } from '@/app/ai/providers/openpencil/provider'
 
 const WORKSPACE_A = '11111111-1111-4111-8111-111111111111'

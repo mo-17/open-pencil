@@ -7,9 +7,10 @@
     "/src/app/plugins/host/marketplace.ts",
     "/tests/helpers/settings/plugins/marketplace-export-probe.ts"
   ],
-  "ignoreDependencies": ["cloudflare", "@better-auth/core"],
+  "ignoreDependencies": ["cloudflare"],
   "ignoreBinaries": [
     "open",
+    "ps",
     "python3",
     "tauri-wd",
     "tests/helpers/compiler/components/templates/compile-fig.ts"

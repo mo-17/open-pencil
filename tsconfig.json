@@ -25,6 +25,7 @@
       "#core/*": ["./packages/core/src/*"],
       "#fig/*": ["./packages/fig/src/*"],
       "#cli/*": ["./packages/cli/src/*"],
+      "#cloud-tests/*": ["./packages/cloud/tests/*"],
       "#mcp/*": ["./packages/mcp/src/*"],
       "@open-pencil/harness": ["./packages/harness/src/index.ts"],
       "#feedback/*": ["./packages/feedback/src/*"],

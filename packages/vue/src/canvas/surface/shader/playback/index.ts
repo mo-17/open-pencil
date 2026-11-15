@@ -9,7 +9,6 @@ import {
   type ShaderFrameStatus
 } from '@open-pencil/core'
 import type { SkiaRenderer } from '@open-pencil/core/canvas'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 import {
   readShaderPaints,
@@ -22,13 +21,12 @@ import { canDrawShaders } from '#vue/canvas/surface/shader/rasterizer'
 
 import { initializationQueue, untilAborted } from './queue'
 import { type ContentPresetFactory, type PlayerRenderer, playerResources } from './renderer'
+import { shaderScreenSize } from './size'
 import { isCurrentInput, type PlaybackSource, shadersOnPage } from './sources'
 
 /** At most four content textures play; other layers retain their saved frames. */
 const MAX_CONTENT_PLAYERS = 4
 
-/** The longest side a playing shader is drawn at, however large it is on screen. */
-const MAX_PLAY_EDGE = 1024
 /**
  * How long a frame may spend drawing shaders and handing them to the canvas. A browser where
  * that is slow, such as Safari, which copies each WebGPU canvas into WebGL synchronously, draws
@@ -179,21 +177,6 @@ export function useShaderPlayback(options: {
     markDirty()
     retired.push(player)
     if (!stepping) release()
-  }
-
-  /** How many pixels a shader painted over `bounds` covers on screen, at most. */
-  function screenSize(
-    bounds: Rect[],
-    input?: PlaybackSource['input']
-  ): { width: number; height: number } {
-    const scale = getView().zoom * (window.devicePixelRatio || 1)
-    const width = (input?.width ?? maxOf(bounds.map((rect) => rect.width))) * scale
-    const height = (input?.height ?? maxOf(bounds.map((rect) => rect.height))) * scale
-    const fit = Math.min(1, MAX_PLAY_EDGE / Math.max(width, height, 1))
-    return {
-      width: Math.max(1, Math.round(width * fit)),
-      height: Math.max(1, Math.round(height * fit))
-    }
   }
 
   function onScreen(bounds: Rect[]): boolean {
@@ -361,7 +344,11 @@ export function useShaderPlayback(options: {
   function syncPlayer(hash: string, shader: PlaybackSource) {
     if (failed.get(hash) !== shader.key) failed.delete(hash)
     const visible = onScreen(shader.bounds)
-    const size = screenSize(shader.bounds, shader.input)
+    const size = shaderScreenSize(
+      shader.bounds,
+      getView().zoom * (window.devicePixelRatio || 1),
+      shader.input
+    )
     const existing = players.get(hash)
     if (
       existing &&

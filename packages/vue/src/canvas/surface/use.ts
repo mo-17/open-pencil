@@ -1,5 +1,5 @@
-import { useElementSize } from '@vueuse/core'
-import { type Ref, watch } from 'vue'
+import { useDocumentVisibility, useElementSize } from '@vueuse/core'
+import { onMounted, onScopeDispose, type Ref, watch } from 'vue'
 
 import type { CanvasKit } from '@open-pencil/canvaskit'
 import type { Editor } from '@open-pencil/core'
@@ -8,11 +8,10 @@ import {
   normalizeCanvasPerformanceMode
 } from '@open-pencil/core/canvas'
 
-import {
-  createCanvasSurfaceManager,
-  useCanvasSurfaceLifecycle
-} from '#vue/canvas/surface/lifecycle'
+import { useCanvasKitLoader } from '#vue/canvas/surface/kit-loader'
+import { createCanvasSurfaceManager } from '#vue/canvas/surface/lifecycle'
 import { createCanvasHitTests, createRulerVisibility } from '#vue/canvas/surface/overlays'
+import { useCanvasResizeObserver } from '#vue/canvas/surface/resize-observer'
 import { useShaderPlayback } from '#vue/canvas/surface/shader/playback'
 import type { UseCanvasOptions } from '#vue/canvas/surface/types'
 
@@ -99,4 +98,57 @@ export function useCanvas(
     hitTestIssueMarker,
     hitTestStatusLabel
   }
+}
+
+function useCanvasSurfaceLifecycle({
+  canvasRef,
+  surface,
+  setCanvasKit,
+  getCanvasKitValue,
+  lifecycle,
+  onReady,
+  onFailed
+}: {
+  canvasRef: Ref<HTMLCanvasElement | null>
+  surface: ReturnType<typeof createCanvasSurfaceManager>
+  setCanvasKit: (ck: CanvasKit | null) => void
+  getCanvasKitValue: () => CanvasKit | null
+  lifecycle: { destroyed: boolean }
+  onReady?: () => void
+  onFailed?: (error: unknown) => void
+}) {
+  useCanvasKitLoader({
+    canvasRef,
+    lifecycle,
+    setCanvasKit,
+    createSurface: surface.createSurface,
+    loadFonts: () => surface.getRenderer()?.loadFonts(surface.renderNow),
+    renderNow: surface.renderNow,
+    onReady,
+    onFailed
+  })
+
+  const { cancelResize } = useCanvasResizeObserver({
+    canvasRef,
+    getCanvasKitValue,
+    resizeCanvas: surface.resizeCanvas
+  })
+
+  onMounted(() => {
+    const canvas = canvasRef.value
+    canvas?.addEventListener('webglcontextlost', surface.handleContextLost)
+    canvas?.addEventListener('webglcontextrestored', surface.handleContextRestored)
+  })
+
+  // A hidden page draws nothing, so its tiles shrink to what it showed last until it is back.
+  watch(useDocumentVisibility(), () => surface.applyTileMemory())
+
+  onScopeDispose(() => {
+    lifecycle.destroyed = true
+    cancelResize()
+    const canvas = canvasRef.value
+    canvas?.removeEventListener('webglcontextlost', surface.handleContextLost)
+    canvas?.removeEventListener('webglcontextrestored', surface.handleContextRestored)
+    surface.destroy()
+  })
 }

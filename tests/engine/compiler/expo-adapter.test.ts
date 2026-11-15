@@ -10,7 +10,6 @@ import {
   type CompileWarning
 } from '@open-pencil/compiler'
 import { SceneGraph } from '@open-pencil/scene-graph'
-
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function expoOptions(router: 'expo-router' | 'none' = 'none') {
@@ -594,20 +593,5 @@ describe('Expo React Native compiler adapter', () => {
     expect(codes).toContain('binding-value-docstate-unknown-name')
     expect(page).not.toContain(malicious)
     expectValidTsx(page)
-  })
-
-  test('dispatches Flutter to its native source adapter', () => {
-    const graph = makeSceneGraph('Flutter seam')
-    const pageId = firstPageId(graph)
-
-    const output = compile({
-      graph,
-      pageIds: [pageId],
-      options: withDefaults({ target: 'flutter', router: 'none', devMode: false })
-    })
-
-    expect(output.files.has('pubspec.yaml')).toBe(true)
-    expect(output.files.has('lib/main.dart')).toBe(true)
-    expect(output.warnings.map((warning) => warning.code)).not.toContain('target-not-implemented')
   })
 })

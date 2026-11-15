@@ -280,6 +280,7 @@
     "vee-validate": "5.0.0-beta.0",
     "vue": "^3.5.43",
     "vue-router": "^5.3.1",
+    "vue-stream-markdown": "2.0.0-beta.5",
     "y-indexeddb": "^9.0.12",
     "y-protocols": "^1.0.7",
     "yaml": "^2.9.0",

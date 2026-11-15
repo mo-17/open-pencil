@@ -12,6 +12,11 @@ import { appPluginStoreSnapshot } from '@/app/plugins/app'
 
 import { watchPreviewBackendProvider, watchPreviewLoginRoute } from './backend-provider-watch'
 import {
+  diagnosticWarnings,
+  normalizedDiagnostics,
+  onlyMotionWarnings
+} from './compile-diagnostics'
+import {
   createPreviewCompileScheduler,
   createPreviewCompileSchedulerState,
   DEFAULT_PREVIEW_REFRESH_POLICY,
@@ -41,6 +46,7 @@ import { watchPreviewSaveSync } from './save-sync'
 import { watchPreviewSourceChanges } from './source-invalidations'
 import { createPreviewSourcePreparation } from './source-preparation'
 
+export { onlyMotionWarnings } from './compile-diagnostics'
 export { parsePreviewSidecarReady, type PreviewSidecarReady } from './sidecar-ready'
 
 const NOOP = (): void => undefined
@@ -118,35 +124,6 @@ interface UseCompileOnChangeResult {
   forceRecompile: () => void
   markRuntimeReady: (channelId: string) => boolean
   reportRuntimeError: (channelId: string, message: string) => boolean
-}
-
-export function onlyMotionWarnings(warnings: readonly CompileWarning[]): CompileWarning[] {
-  return warnings.filter((warning) => warning.code.startsWith('motion-'))
-}
-
-function diagnosticWarnings(diagnostics: readonly PreviewDiagnostic[]): CompileWarning[] {
-  return diagnostics
-    .filter((diagnostic) => diagnostic.severity === 'warning')
-    .map((diagnostic) => ({
-      code: diagnostic.code,
-      message: diagnostic.message,
-      ...(diagnostic.nodeId ? { nodeId: diagnostic.nodeId } : {})
-    }))
-}
-
-function normalizedDiagnostics(
-  diagnostics: readonly PreviewDiagnostic[],
-  fallbackError?: string
-): PreviewDiagnostic[] {
-  const output = diagnostics.map((diagnostic) => ({ ...diagnostic }))
-  if (fallbackError && !output.some((diagnostic) => diagnostic.severity === 'error')) {
-    output.unshift({
-      code: 'preview-build-failed',
-      severity: 'error',
-      message: fallbackError
-    })
-  }
-  return output
 }
 
 /**
