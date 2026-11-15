@@ -48,12 +48,7 @@ jobs:
           packages: 'true'
           lfs: 'true'
       - name: Install motion export test dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
-          command -v ffmpeg
-          command -v ffprobe
-
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg && command -v ffmpeg && command -v ffprobe
 
       - name: Heavy fixture unit tests
         shell: bash

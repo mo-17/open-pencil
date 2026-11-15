@@ -396,20 +396,10 @@ jobs:
         run: bun --filter @open-pencil/scene-graph build
 
       - name: Install Chromium and ffprobe
-        run: |
-          bunx playwright install --with-deps chromium
-          sudo apt-get install -y --no-install-recommends ffmpeg
+        run: bunx playwright install --with-deps chromium && sudo apt-get install -y --no-install-recommends ffmpeg
 
       - name: Run P2 Motion browser tests
-        run: |
-          bunx playwright test \
-            tests/e2e/properties/motion-panel.spec.ts \
-            tests/e2e/properties/motion-path-editor.spec.ts \
-            tests/e2e/export/basic.spec.ts \
-            --project=openpencil \
-            --workers=1 \
-            --timeout=30000 \
-            --trace=retain-on-failure
+        run: bunx playwright test tests/e2e/properties/motion-panel.spec.ts tests/e2e/properties/motion-path-editor.spec.ts tests/e2e/export/basic.spec.ts --project=openpencil --workers=1 --timeout=30000 --trace=retain-on-failure
         env:
           OPENPENCIL_MCP_SOCKET: ${{ runner.temp }}/open-pencil-motion-e2e.sock
           OPENPENCIL_MCP_DISCOVERY_PATH: ${{ runner.temp }}/open-pencil-motion-e2e.json
@@ -439,13 +429,7 @@ jobs:
           workspaces: desktop -> target
 
       - name: Install Tauri test dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libappindicator3-dev \
-            librsvg2-dev \
-            patchelf
+        run: bash tools/ci/native-contracts/install-dependencies.sh
 
       - name: Run desktop unit tests
         run: cargo test --manifest-path desktop/Cargo.toml --locked

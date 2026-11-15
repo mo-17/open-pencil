@@ -15,6 +15,8 @@ import {
 } from '#codepen-sidecar/scripts/build'
 import * as v from 'valibot'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 describe('CodePen sidecar packaging contract', () => {
   test('covers exactly the five desktop release targets', () => {
     expect(CODEPEN_SIDECAR_TARGETS).toEqual({
@@ -171,21 +173,50 @@ describe('CodePen sidecar packaging contract', () => {
   })
 
   test('Tauri bundles and permits only the zero-argument sidecar identity', () => {
-    const config = JSON.parse(readFileSync('desktop/tauri.conf.json', 'utf8'))
+    const config = v.parse(
+      v.pipe(
+        v.string(),
+        v.parseJson(),
+        v.looseObject({
+          bundle: v.looseObject({ externalBin: v.array(v.string()) }),
+          build: v.looseObject({
+            beforeBuildCommand: v.string(),
+            beforeBundleCommand: v.string()
+          })
+        })
+      ),
+      readFileSync(repoPath('desktop/tauri.conf.json'), 'utf8')
+    )
     expect(config.bundle.externalBin).toEqual(['binaries/openpencil-codepen-sidecar'])
     expect(config.build.beforeBuildCommand).toContain('bun run build:codepen-sidecar')
     expect(config.build.beforeBundleCommand).toBe('bun run build:codepen-sidecar --verify-only')
 
-    const capability = JSON.parse(readFileSync('desktop/capabilities/default.json', 'utf8'))
+    const capability = v.parse(
+      v.pipe(
+        v.string(),
+        v.parseJson(),
+        v.looseObject({
+          permissions: v.array(
+            v.union([
+              v.string(),
+              v.looseObject({
+                identifier: v.string(),
+                allow: v.optional(v.array(v.looseObject({ name: v.optional(v.string()) })))
+              })
+            ])
+          )
+        })
+      ),
+      readFileSync(repoPath('desktop/capabilities/host-processes.json'), 'utf8')
+    )
     const spawn = capability.permissions.find(
-      (permission: unknown) =>
-        typeof permission === 'object' &&
-        permission !== null &&
-        (permission as { identifier?: unknown }).identifier === 'shell:allow-spawn'
+      (permission) =>
+        typeof permission === 'object' && permission.identifier === 'shell:allow-spawn'
     )
-    const sidecar = spawn.allow.find(
-      (entry: { name?: string }) => entry.name === 'binaries/openpencil-codepen-sidecar'
-    )
+    const sidecar =
+      typeof spawn === 'object'
+        ? spawn.allow?.find((entry) => entry.name === 'binaries/openpencil-codepen-sidecar')
+        : undefined
     expect(sidecar).toEqual({
       name: 'binaries/openpencil-codepen-sidecar',
       sidecar: true,
@@ -194,10 +225,22 @@ describe('CodePen sidecar packaging contract', () => {
   })
 
   test('release CI builds every target and smokes every native runner', () => {
-    const workflow = readFileSync('.github/workflows/build.yml', 'utf8')
+    const workflow = readFileSync(repoPath('.github/workflows/build.yml'), 'utf8')
+    const windows = readFileSync(
+      repoPath('tools/release/release-packages/src/native/verify-windows-bun.sh'),
+      'utf8'
+    )
+    const build = readFileSync(
+      repoPath('tools/release/release-packages/src/native/build-codepen-sidecar.sh'),
+      'utf8'
+    )
+    const signed = readFileSync(
+      repoPath('tools/release/release-packages/src/native/verify-signed-codepen.sh'),
+      'utf8'
+    )
     const rootManifest = v.parse(
       v.pipe(v.string(), v.parseJson(), v.looseObject({ packageManager: v.string() })),
-      readFileSync('package.json', 'utf8')
+      readFileSync(repoPath('package.json'), 'utf8')
     )
     const bunVersion = rootManifest.packageManager.replace(/^bun@/, '')
     for (const [target, config] of Object.entries(CODEPEN_SIDECAR_TARGETS)) {
@@ -220,36 +263,40 @@ describe('CodePen sidecar packaging contract', () => {
       'bunExecutableSha256: ee42e8757c6dce6d60435f079942960e56941c1783b77b7b72d3bb75c8677859'
     )
     expect(workflow).toContain('name: Verify native Windows Bun runtime')
-    expect(workflow).toContain('test "$(bun -p \'process.platform\')" = "win32"')
-    expect(workflow).toContain('test "$actual_sha256" = "$EXPECTED_BUN_SHA256"')
-    expect(workflow).toContain('sidecar_args+=(--native-runtime)')
+    expect(windows).toContain('test "$(bun -p \'process.platform\')" = "win32"')
+    expect(windows).toContain('test "$actual_sha256" = "$EXPECTED_BUN_SHA256"')
+    expect(build).toContain('sidecar_args+=(--native-runtime)')
     expect(workflow).toContain('name: Smoke CodePen sidecar protocol')
     expect(workflow).toContain('if: matrix.nativeSmoke')
     expect(workflow).toContain('name: Verify signed macOS CodePen sidecar')
-    expect(workflow).toContain('codesign --verify --deep --strict')
-    expect(workflow).toContain('--binary="$sidecar_path"')
+    expect(signed).toContain('codesign --verify --deep --strict')
+    expect(signed).toContain('--binary="$sidecar_path"')
     expect(workflow).toContain("OPENPENCIL_CODEPEN_SIDECAR_PREBUILT: '1'")
   })
 
   test('release CI retries only an incomplete target runtime cache entry', () => {
-    const workflow = readFileSync('.github/workflows/build.yml', 'utf8')
+    const workflow = readFileSync(repoPath('.github/workflows/build.yml'), 'utf8')
+    const script = readFileSync(
+      repoPath('tools/release/release-packages/src/native/build-codepen-sidecar.sh'),
+      'utf8'
+    )
     const dollar = '$'
     expect(workflow).toContain('shell: bash')
     expect(workflow).toContain(
       `CODEPEN_BUN_RUNTIME_CACHE_NAME: ${dollar}{{ matrix.bunRuntimeCache }}`
     )
-    expect(workflow).toContain(
+    expect(script).toContain(
       `expected_error="Failed to extract executable for '${dollar}{CODEPEN_BUN_RUNTIME_CACHE_NAME}-v${dollar}{bun_version}'. The download may be incomplete."`
     )
-    expect(workflow).toContain('grep -Fq -- "$expected_error" "$build_log"')
-    expect(workflow).toContain(
+    expect(script).toContain('grep -Fq -- "$expected_error" "$build_log"')
+    expect(script).toContain(
       `cache_entry="$HOME/.bun/install/cache/${dollar}{CODEPEN_BUN_RUNTIME_CACHE_NAME}-v${dollar}{bun_version}"`
     )
-    expect(workflow).toContain('rm -rf -- "$cache_entry"')
-    expect(workflow).not.toContain('rm -rf -- "$HOME/.bun/install/cache"')
-    expect(workflow).toContain(`bun run build:codepen-sidecar "${dollar}{sidecar_args[@]}"`)
-    expect(workflow).toContain(
-      `bun run build:codepen-sidecar --target=${dollar}{{ matrix.target }} --verify-only`
+    expect(script).toContain('rm -rf -- "$cache_entry"')
+    expect(script).not.toContain('rm -rf -- "$HOME/.bun/install/cache"')
+    expect(script).toContain(`bun run build:codepen-sidecar "${dollar}{sidecar_args[@]}"`)
+    expect(script).toContain(
+      `bun run build:codepen-sidecar "--target=\${OPENPENCIL_BUILD_TARGET}" --verify-only`
     )
   })
 
@@ -260,13 +307,10 @@ describe('CodePen sidecar packaging contract', () => {
         v.parseJson(),
         v.looseObject({ scripts: v.record(v.string(), v.string()) })
       ),
-      readFileSync('package.json', 'utf8')
+      readFileSync(repoPath('package.json'), 'utf8')
     )
-    for (const script of ['lint:structure', 'format']) {
-      expect(packageJSON.scripts[script]).toContain('packages/codepen-sidecar/src')
-      expect(packageJSON.scripts[script]).toContain('packages/codepen-sidecar/scripts')
-      expect(packageJSON.scripts[script]).toContain('packages/codepen-sidecar/tests')
-    }
+    expect(packageJSON.scripts['lint:structure']).toMatch(/\s\.$/)
+    expect(packageJSON.scripts.format).toMatch(/\s\.$/)
     expect(packageJSON.scripts.lint).toContain('@open-pencil/codepen-sidecar lint')
     const sidecarPackageJSON = v.parse(
       v.pipe(
@@ -274,14 +318,14 @@ describe('CodePen sidecar packaging contract', () => {
         v.parseJson(),
         v.looseObject({ scripts: v.record(v.string(), v.string()) })
       ),
-      readFileSync('packages/codepen-sidecar/package.json', 'utf8')
+      readFileSync(repoPath('packages/codepen-sidecar/package.json'), 'utf8')
     )
     for (const path of ['src', 'scripts', 'tests']) {
       expect(sidecarPackageJSON.scripts.lint).toContain(path)
     }
     expect(packageJSON.scripts['build:packages']).toContain('@open-pencil/codepen-sidecar')
     expect(packageJSON.scripts['test:unit']).toContain('tools/dev/unit-tests/src/run.ts')
-    const unitTestGroups = readFileSync('tools/dev/unit-tests/src/shards.ts', 'utf8')
+    const unitTestGroups = readFileSync(repoPath('tools/dev/unit-tests/src/shards.ts'), 'utf8')
     expect(unitTestGroups).toContain("'packages/codepen-sidecar/tests'")
     expect(packageJSON.scripts['test:coverage']).toContain('tools/dev/unit-tests/src/run.ts')
     expect(packageJSON.scripts['test:coverage']).toContain('--coverage')

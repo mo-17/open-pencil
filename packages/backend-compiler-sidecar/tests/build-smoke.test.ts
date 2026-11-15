@@ -89,17 +89,19 @@ async function writeSyntheticCandidate(
 
 describe('Backend Compiler sidecar candidate build contract', () => {
   test('keeps the release matrix candidate-only while building every declared target', async () => {
-    const workflow = await readFile(
-      join(await resolveWorkspaceRoot(import.meta.dir), '.github/workflows/build.yml'),
-      'utf8'
-    )
+    const root = await resolveWorkspaceRoot(import.meta.dir)
+    const workflow = await readFile(join(root, '.github/workflows/build.yml'), 'utf8')
     for (const target of Object.keys(BACKEND_COMPILER_SIDECAR_TARGETS)) {
       expect(workflow).toContain(`target: ${target}`)
     }
     expect(workflow).toContain('Build and verify Backend Compiler sidecar candidate')
-    expect(workflow).toContain(`bun run build:backend-compiler-sidecar "\${sidecar_args[@]}"`)
-    expect(workflow).toContain(
-      `bun run build:backend-compiler-sidecar --target=\${{ matrix.target }} --verify-only`
+    const buildScript = 'tools/release/release-packages/src/native/build-backend-sidecar.sh'
+    expect(workflow).toContain(`run: bash .pipeline/${buildScript}`)
+    expect(workflow).toContain(`run: bash ${buildScript}`)
+    const script = await readFile(join(root, buildScript), 'utf8')
+    expect(script).toContain(`bun run build:backend-compiler-sidecar "\${sidecar_args[@]}"`)
+    expect(script).toContain(
+      `bun run build:backend-compiler-sidecar "--target=\${OPENPENCIL_BUILD_TARGET}" --verify-only`
     )
     expect(workflow).toContain('Smoke Backend Compiler sidecar candidate protocol')
     expect(workflow).toContain(

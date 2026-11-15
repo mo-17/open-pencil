@@ -12,9 +12,9 @@ const WORKSPACE_ROOT = await resolveWorkspaceRoot(import.meta.dir)
 
 const WORKFLOW_PATH = join(WORKSPACE_ROOT, '.github/workflows/build.yml')
 const UNSIGNED_TAURI_CONFIG_PATH = join(WORKSPACE_ROOT, 'desktop/tauri.unsigned.conf.json')
-const APP_WORKFLOW_PATH = join(WORKSPACE_ROOT, '.github/workflows/app.yml')
-const DOCS_WORKFLOW_PATH = join(WORKSPACE_ROOT, '.github/workflows/docs.yml')
-const SETUP_BUN_ACTION_PATH = join(WORKSPACE_ROOT, '.github/actions/setup-bun/action.yml')
+const APP_WORKFLOW_PATH = join(WORKSPACE_ROOT, '.github/workflows/deploy-app.yml')
+const DOCS_WORKFLOW_PATH = join(WORKSPACE_ROOT, '.github/workflows/deploy-docs.yml')
+const SETUP_BUN_ACTION_PATH = join(WORKSPACE_ROOT, '.github/actions/setup/workspace/action.yml')
 const PACKAGE_ROOT_PATH = join(WORKSPACE_ROOT, 'tools/checks/package-quality/src/packages.ts')
 const PACKAGE_SMOKE_PATH = join(WORKSPACE_ROOT, 'tools/checks/package-quality/src/smoke.ts')
 const NON_NPM_JOB_GATE =
@@ -30,19 +30,15 @@ function job(workflow: string, name: string, nextName?: string): string {
   return workflow.slice(start, end)
 }
 
-function namedRunBlock(workflow: string, name: string): string {
+function namedWorkflowScript(workflow: string, name: string): string {
   const stepStart = workflow.indexOf(`      - name: ${name}\n`)
   if (stepStart === -1) throw new Error(`Workflow step not found: ${name}`)
-  const marker = '        run: |\n'
-  const runStart = workflow.indexOf(marker, stepStart)
-  if (runStart === -1) throw new Error(`Workflow run block not found: ${name}`)
-  const contentStart = runStart + marker.length
-  const nextStep = workflow.indexOf('\n      - ', contentStart)
-  const content = workflow.slice(contentStart, nextStep === -1 ? workflow.length : nextStep)
-  return content
-    .split('\n')
-    .map((line) => (line.startsWith('          ') ? line.slice(10) : line))
-    .join('\n')
+  const remainder = workflow.slice(stepStart + 1)
+  const nextStep = remainder.indexOf('\n      - ')
+  const step = nextStep === -1 ? remainder : remainder.slice(0, nextStep)
+  const script = /^        run: bash (?:\.pipeline\/)?(tools\/[^ \n]+\.sh)$/m.exec(step)?.[1]
+  if (!script) throw new Error(`Workflow script not found: ${name}`)
+  return readFileSync(join(WORKSPACE_ROOT, script), 'utf8')
 }
 
 function namedStep(workflow: string, name: string, nextName?: string): string {
@@ -75,7 +71,10 @@ describe('npm release workflow', () => {
 
     for (const path of [APP_WORKFLOW_PATH, DOCS_WORKFLOW_PATH]) {
       const deployWorkflow = readFileSync(path, 'utf8')
-      const deploy = job(deployWorkflow, 'deploy')
+      const deploy =
+        path === APP_WORKFLOW_PATH
+          ? job(deployWorkflow, 'deploy')
+          : job(deployWorkflow, 'build', 'posters')
       expect(deployWorkflow).toContain('workflow_dispatch:')
       if (path === APP_WORKFLOW_PATH) expect(deployWorkflow).toMatch(/- ['"]v\*['"]/)
       else expect(deployWorkflow).toContain('types: [published]')
@@ -172,7 +171,7 @@ describe('npm release workflow', () => {
       'Install dependencies (Linux)',
       'Verify native Windows Bun runtime'
     )
-    const run = namedRunBlock(build, 'Install dependencies (Linux)')
+    const run = namedWorkflowScript(build, 'Install dependencies (Linux)')
     const dollar = '$'
 
     expect(install).toContain("if: startsWith(matrix.platform, 'ubuntu')")
@@ -215,8 +214,11 @@ describe('npm release workflow', () => {
     expect(publish).toContain(
       'permissions:\n      contents: read\n      id-token: write\n    steps:'
     )
-    expect(publish).not.toContain('./.github/actions/setup-bun')
-    expect(publish).not.toContain('actions/checkout')
+    expect(publish).not.toContain('./.github/actions/setup/workspace')
+    expect(publish).toContain(CHECKOUT_ACTION)
+    expect(publish).toContain(`ref: \${{ github.workflow_sha }}`)
+    expect(publish).toContain('path: .pipeline')
+    expect(publish).toContain('persist-credentials: false')
     expect(publish).toContain('node-version: 24.19.0')
   })
 
@@ -229,6 +231,8 @@ describe('npm release workflow', () => {
     const packIndex = prepare.indexOf('name: Pack and audit release tarballs')
     const smokeIndex = prepare.indexOf('name: Smoke audited npm tarball consumers')
     const uploadIndex = prepare.indexOf('name: Upload audited npm release artifact')
+    const validate = namedWorkflowScript(prepare, 'Validate prepared package metadata')
+    const pack = namedWorkflowScript(prepare, 'Pack and audit release tarballs')
 
     expect(buildIndex).toBeGreaterThan(-1)
     expect(buildIndex).toBeLessThan(prepareIndex)
@@ -240,27 +244,29 @@ describe('npm release workflow', () => {
     expect(prepare).toContain('run: bun run build:packages')
     expect(prepare).toContain('bun tools/release/release-packages/src/prepare-publish-dirs.ts')
     expect(prepare).toContain(
-      "uses: ./.github/actions/setup-bun\n        with:\n          cache: 'false'"
+      "uses: ./.github/actions/setup/workspace\n        with:\n          cache: 'false'"
     )
     expect(prepare).toContain('OPENPENCIL_PACKAGE_ROOT: .publish')
-    expect(prepare).toContain('bun tools/checks/package-quality/src/checks/metadata.ts')
-    expect(prepare).toContain('bun tools/checks/package-quality/src/checks/publint.ts')
-    expect(prepare).toContain('bun tools/checks/package-quality/src/checks/attw.ts')
+    expect(validate).toContain('bun tools/checks/package-quality/src/checks/metadata.ts')
+    expect(validate).toContain('bun tools/checks/package-quality/src/checks/publint.ts')
+    expect(validate).toContain('bun tools/checks/package-quality/src/checks/attw.ts')
     expect(prepare).toContain('bun tools/checks/package-quality/src/smoke.ts')
-    expect(prepare).toContain('bun tools/release/release-packages/src/validate-tarballs.ts')
+    expect(pack).toContain('bun tools/release/release-packages/src/validate-tarballs.ts')
     expect(prepare).toContain('OPENPENCIL_PACKAGE_TARBALL_ROOT: npm-release')
     expect(prepare).toContain('name: Smoke audited npm tarball consumers')
     expect(prepare).toContain('actions/upload-artifact@v4')
     expect(prepare).toContain('compression-level: 0')
-    expect(prepare).toContain(
+    expect(pack).toContain(
       'shasum -a 512 npm-release/release-plan.json npm-release/*.tgz > npm-release/SHA512SUMS'
     )
-    expect(prepare).toContain(`printf 'digest=%s\\n' "$release_digest" >> "$GITHUB_OUTPUT"`)
+    expect(pack).toContain(`printf 'digest=%s\\n' "$release_digest" >> "$GITHUB_OUTPUT"`)
     expect(prepare).not.toContain('npm view')
 
     const setupBunAction = readFileSync(SETUP_BUN_ACTION_PATH, 'utf8')
     const dollar = '$'
-    expect(setupBunAction).toContain('cache:\n    description: Restore the Bun package cache')
+    expect(setupBunAction).toContain(
+      'cache:\n    description: Restore and save the Bun package cache.'
+    )
     expect(setupBunAction).toContain("if: inputs.cache == 'true'")
     expect(setupBunAction).toContain('bun-download-url:')
     expect(setupBunAction).toContain("if: inputs.bun-download-url != ''")
@@ -273,22 +279,27 @@ describe('npm release workflow', () => {
     const prepare = job(workflow, 'prepare-npm', 'publish-npm')
     const publish = job(workflow, 'publish-npm')
 
-    expect(prepare).toContain(`export RELEASE_VERSION="\${GITHUB_REF_NAME#v}"`)
-    expect(prepare).toContain("require('./.publish/release-plan.json').packages")
-    expect(prepare).toContain('item.version !== plan.version')
-    expect(prepare).toContain('npm pack --pack-destination "$root_dir/npm-release"')
-    expect(prepare).not.toContain('publish_packages="')
-    expect(prepare).toContain('Release plan must publish MCP before CLI')
-    expect(prepare).toMatch(
+    const validate = namedWorkflowScript(prepare, 'Validate prepared package metadata')
+    const pack = namedWorkflowScript(prepare, 'Pack and audit release tarballs')
+    const verify = namedWorkflowScript(publish, 'Verify downloaded release artifact')
+    const release = namedWorkflowScript(publish, 'Publish packages to npm')
+
+    expect(validate).toContain(`export RELEASE_VERSION="\${GITHUB_REF_NAME#v}"`)
+    expect(pack).toContain("require('./.publish/release-plan.json').packages")
+    expect(validate).toContain('item.version !== plan.version')
+    expect(pack).toContain('npm pack --pack-destination "$root_dir/npm-release"')
+    expect(pack).not.toContain('publish_packages="')
+    expect(validate).toContain('Release plan must publish MCP before CLI')
+    expect(validate).toMatch(
       /Release plan must publish \$\{dependencyName\} before \$\{item\.name\}/
     )
-    expect(publish).toContain("require('./npm-release/release-plan.json').packages")
-    expect(publish).not.toContain('publish_packages="')
-    expect(publish).toContain('shasum -a 512 -c npm-release/SHA512SUMS')
+    expect(release).toContain("require('./npm-release/release-plan.json').packages")
+    expect(release).not.toContain('publish_packages="')
+    expect(verify).toContain('shasum -a 512 -c npm-release/SHA512SUMS')
     expect(publish).toMatch(
       /EXPECTED_RELEASE_DIGEST: \$\{\{ needs\.prepare-npm\.outputs\.release_digest \}\}/
     )
-    expect(publish).toContain('Downloaded npm release artifact digest does not match')
+    expect(verify).toContain('Downloaded npm release artifact digest does not match')
     expect(publish).toContain('actions/download-artifact@v4')
   })
 
@@ -350,20 +361,21 @@ describe('npm release workflow', () => {
     const workflow = readFileSync(WORKFLOW_PATH, 'utf8')
     const publish = job(workflow, 'publish-npm')
     const publishStepIndex = publish.indexOf('name: Publish packages to npm')
+    const script = namedWorkflowScript(publish, 'Publish packages to npm')
 
     expect(workflow.match(/\$\{\{ secrets\.NPM_TOKEN \}\}/g)).toHaveLength(1)
     expect(publish.slice(0, publishStepIndex)).not.toContain('secrets.NPM_TOKEN')
     expect(publish).toMatch(/NPM_BOOTSTRAP_TOKEN: \$\{\{ secrets\.NPM_TOKEN \}\}/)
-    expect(publish).toContain('export NODE_AUTH_TOKEN="$NPM_BOOTSTRAP_TOKEN"')
-    expect(publish).toContain('npm whoami --registry "$NPM_REGISTRY" >/dev/null')
-    expect(publish).toContain('Using npm Trusted Publishing (OIDC)')
-    expect(publish).toContain('elif [[ "$output" == *"E404"* ]]')
-    expect(publish).toContain('npm registry lookup failed')
-    expect(publish).toContain('differs from the audited tarball')
-    expect(publish).toMatch(
+    expect(script).toContain('export NODE_AUTH_TOKEN="$NPM_BOOTSTRAP_TOKEN"')
+    expect(script).toContain('npm whoami --registry "$NPM_REGISTRY" >/dev/null')
+    expect(script).toContain('Using npm Trusted Publishing (OIDC)')
+    expect(script).toContain('elif [[ "$output" == *"E404"* ]]')
+    expect(script).toContain('npm registry lookup failed')
+    expect(script).toContain('differs from the audited tarball')
+    expect(script).toMatch(
       /npm publish "\.\/\$\{tarball\}" --access public --provenance --tag latest --registry "\$NPM_REGISTRY"/
     )
-    expect(publish).not.toMatch(
+    expect(script).not.toMatch(
       /(?:echo|printf)[^\n]*\$(?:\{)?(?:NPM_BOOTSTRAP_TOKEN|NODE_AUTH_TOKEN)/
     )
   })
@@ -378,13 +390,13 @@ describe('npm release workflow', () => {
     expect(setupNodeIndex).toBeGreaterThan(-1)
     expect(setupNodeIndex).toBeLessThan(versionGateIndex)
     expect(versionGateIndex).toBeLessThan(publishStepIndex)
-    expect(publish).toContain('npm_version=$(npm --version)')
-    expect(publish).toContain('NPM_VERSION="$npm_version" node')
-    expect(publish).toContain('const match = /^(\\d+)\\.(\\d+)\\.(\\d+)$/.exec(raw)')
-    expect(publish).toContain('Trusted Publishing requires npm >=11.5.1')
+    const gate = namedWorkflowScript(workflow, 'Verify npm Trusted Publishing support')
+    expect(gate).toContain('npm_version=$(npm --version)')
+    expect(gate).toContain('NPM_VERSION="$npm_version" node')
+    expect(gate).toContain('const match = /^(\\d+)\\.(\\d+)\\.(\\d+)$/.exec(raw)')
+    expect(gate).toContain('Trusted Publishing requires npm >=11.5.1')
     expect(publish.slice(versionGateIndex, publishStepIndex)).not.toContain('secrets.NPM_TOKEN')
 
-    const gate = namedRunBlock(workflow, 'Verify npm Trusted Publishing support')
     const runGate = (version: string) =>
       spawnSync('bash', ['-c', `npm() { printf '%s\\n' "$FAKE_NPM_VERSION"; }\n${gate}`], {
         encoding: 'utf8',
@@ -416,11 +428,11 @@ describe('npm release workflow', () => {
     expect(build).toContain('permissions:\n      contents: read')
     expect(prepare).toContain('permissions:\n      contents: read')
     expect(publish).toContain('permissions:\n      contents: read\n      id-token: write')
-    expect(workflow.match(new RegExp(CHECKOUT_ACTION, 'g'))).toHaveLength(9)
-    expect(workflow.match(new RegExp(SETUP_NODE_ACTION, 'g'))).toHaveLength(5)
+    expect(workflow.match(new RegExp(CHECKOUT_ACTION, 'g'))).toHaveLength(10)
+    expect(workflow.match(new RegExp(SETUP_NODE_ACTION, 'g'))).toHaveLength(2)
     expect(workflow).not.toContain('actions/checkout@v7')
     expect(workflow).not.toContain('actions/setup-node@v7')
-    expect(workflow.match(/node-version: 24\.19\.0/g)).toHaveLength(5)
+    expect(workflow.match(/node-version: 24\.19\.0/g)).toHaveLength(2)
     expect(workflow.match(/test "\$\(node --version\)" = "v24\.19\.0"/g)).toHaveLength(2)
 
     expect(build.match(/appleSigning: true/g)).toHaveLength(2)
@@ -460,10 +472,9 @@ describe('npm release workflow', () => {
     expect(build).toContain(
       'run: bun test tests/engine/marketplace && bun --filter @open-pencil/marketplace build'
     )
-    expect(setupBunAction.match(/bun-version: 1\.4\.2/g)).toHaveLength(2)
-    expect(setupBunAction).toContain('run: test "$(bun --version)" = "1.4.2"')
+    expect(setupBunAction.match(/uses: oven-sh\/setup-bun@/g)).toHaveLength(2)
     expect(setupBunAction).toContain(
-      `key: bun-1.4.2-${dollar}{{ inputs.cache-scope }}-${dollar}{{ runner.os }}-${dollar}{{ runner.arch }}-`
+      `key: bun-${dollar}{{ inputs.cache-scope }}-${dollar}{{ runner.os }}-${dollar}{{ runner.arch }}-`
     )
   })
 })
