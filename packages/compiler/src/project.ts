@@ -1,6 +1,7 @@
 import { compact } from 'es-toolkit'
 
 import { validateLowcodeCustomCSS, validateLowcodeHeadMeta } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import type { CompilerOptions, HTMLMetadata, LowcodeThemeSwitchPosition } from './types'
 
@@ -168,7 +169,7 @@ export function buildMetadataTags(metadata: HTMLMetadata | undefined): string {
     lines.push(`    <link rel="canonical" href="${escapeHTML(canonicalURL)}" />`)
     lines.push(metaTag('property', 'og:url', canonicalURL))
   }
-  lines.push(...customHeadTags(metadata))
+  appendAll(lines, customHeadTags(metadata))
   if (lines.length === 0) return ''
   return `${lines.join('\n')}\n`
 }

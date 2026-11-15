@@ -1,6 +1,9 @@
 import { describe, expect, mock, spyOn, test } from 'bun:test'
 
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { ModuleCanvasAdapterRegistry, renderChartModulePreview } from '#core/canvas/modules'
@@ -9,8 +12,6 @@ import { renderShapeUncached } from '#core/canvas/scene'
 import { createChartModuleFrameOverrides } from '#core/plugins/chart'
 import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
-
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 import { createMockCanvas, createMockRenderer } from '../effects/helpers'
@@ -106,7 +107,7 @@ describe('chart module canvas preview', () => {
     const spy = spyOn(h.renderer, 'buildParagraph').mockImplementation((node, color, options) => {
       const paragraph = build(node, color, options)
       shaped.push(node.text)
-      missing.push(...missingGlyphCharacters(node.text, paragraph.getShapedLines()))
+      appendAll(missing, missingGlyphCharacters(node.text, paragraph.getShapedLines()))
       return paragraph
     })
     try {

@@ -987,7 +987,7 @@ function changeServerWorkflow(id: string): void {
     <div
       v-if="action.kind === 'trackEvent'"
       data-test-id="lowcode-action-track-event-properties"
-      class="flex flex-col gap-1 pl-1"
+      class="flex flex-col gap-1 ps-1"
     >
       <Tip v-if="!analyticsConfigured" :label="panels.lowcodeAnalyticsConfigureProviderHint">
         <p
@@ -1057,7 +1057,7 @@ function changeServerWorkflow(id: string): void {
     <div
       v-if="action.kind === 'stripeCheckout' || action.kind === 'stripeCustomerPortal'"
       data-test-id="lowcode-action-stripe-payload"
-      class="flex flex-col gap-1 pl-1"
+      class="flex flex-col gap-1 ps-1"
     >
       <p class="rounded border border-border bg-panel px-2 py-1 text-[0.625rem] text-muted">
         {{ panels.lowcodeActionStripeServerSecretHint }}
@@ -1154,7 +1154,7 @@ function changeServerWorkflow(id: string): void {
         class="min-w-0 rounded border border-border bg-input px-2 py-1 font-mono text-xs text-surface outline-none focus:border-accent"
         @change="patch({ columns: ($event.target as HTMLInputElement).value })"
       />
-      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
+      <label class="flex items-center gap-1 ps-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="action.single ?? false"
@@ -1169,7 +1169,7 @@ function changeServerWorkflow(id: string): void {
       <p
         v-if="errors.payloadSourceConflict"
         data-test-id="lowcode-action-supabase-payload-source-conflict"
-        class="pl-1 text-[0.625rem] text-warning"
+        class="ps-1 text-[0.625rem] text-warning"
       >
         {{ panels.lowcodeActionSupabasePayloadSourceConflict }}
       </p>
@@ -1186,7 +1186,7 @@ function changeServerWorkflow(id: string): void {
         ]"
         @change="patch({ payloadJson: ($event.target as HTMLInputElement).value })"
       />
-      <div class="flex flex-col gap-1 pl-1">
+      <div class="flex flex-col gap-1 ps-1">
         <label v-if="(action.payloadEntries?.length ?? 0) > 0" class="text-[0.625rem] text-muted">
           {{ panels.lowcodeActionSupabasePayloadEntries }}
         </label>
@@ -1244,7 +1244,7 @@ function changeServerWorkflow(id: string): void {
     </template>
 
     <template v-if="action.kind === 'supabaseQuery' || action.kind === 'supabaseMutation'">
-      <div class="flex flex-col gap-1 pl-1">
+      <div class="flex flex-col gap-1 ps-1">
         <div
           v-for="(filter, i) in action.filters ?? []"
           :key="i"
@@ -1340,7 +1340,7 @@ function changeServerWorkflow(id: string): void {
         action.kind === 'supabaseMutation' ||
         action.kind === 'invokeServerWorkflow'
       "
-      class="flex flex-col gap-1 border-l border-border pl-2"
+      class="flex flex-col gap-1 border-s border-border ps-2"
     >
       <label class="text-[0.625rem] text-muted">on success</label>
       <ActionList
@@ -1373,7 +1373,7 @@ function changeServerWorkflow(id: string): void {
     <!-- §10 v10 control-flow branches: condition / confirm -->
     <div
       v-if="action.kind === 'condition' || action.kind === 'confirm'"
-      class="flex flex-col gap-1 border-l border-border pl-2"
+      class="flex flex-col gap-1 border-s border-border ps-2"
     >
       <label class="text-[0.625rem] text-muted">{{
         action.kind === 'confirm' ? 'on confirm' : 'then'
@@ -1410,7 +1410,7 @@ function changeServerWorkflow(id: string): void {
     <div
       v-if="action.kind === 'invokeServerWorkflow'"
       data-test-id="lowcode-action-server-workflow-args"
-      class="flex flex-col gap-1 border-l border-border pl-2"
+      class="flex flex-col gap-1 border-s border-border ps-2"
     >
       <p class="text-[0.625rem] text-muted">
         Arguments are caller-scope expressions. Server secrets remain environment references in the
@@ -1467,7 +1467,7 @@ function changeServerWorkflow(id: string): void {
         <p
           v-if="errors.argErrors?.has(entry.key)"
           data-test-id="lowcode-action-server-workflow-arg-error"
-          class="pl-1 text-[0.625rem] text-error"
+          class="ps-1 text-[0.625rem] text-error"
         >
           {{ entry.key }}: {{ errors.argErrors?.get(entry.key) }}
         </p>
@@ -1487,7 +1487,7 @@ function changeServerWorkflow(id: string): void {
     <div
       v-if="action.kind === 'callWorkflow' && callWorkflowArgs.length > 0"
       data-test-id="lowcode-action-workflow-args"
-      class="flex flex-col gap-1 border-l border-border pl-2"
+      class="flex flex-col gap-1 border-s border-border ps-2"
     >
       <label class="text-[0.625rem] text-muted">arguments</label>
       <div v-for="arg in callWorkflowArgs" :key="arg.name" class="flex flex-col gap-0.5">
@@ -1512,7 +1512,7 @@ function changeServerWorkflow(id: string): void {
         <p
           v-if="errors.argErrors?.has(arg.name)"
           data-test-id="lowcode-action-workflow-arg-error"
-          class="pl-1 text-[0.625rem] text-error"
+          class="ps-1 text-[0.625rem] text-error"
         >
           {{ arg.name }}: {{ errors.argErrors?.get(arg.name) }}
         </p>
@@ -1522,7 +1522,7 @@ function changeServerWorkflow(id: string): void {
     <p
       v-if="errors.workflow"
       data-test-id="lowcode-action-workflow-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       workflow: {{ errors.workflow }}
     </p>
@@ -1530,7 +1530,7 @@ function changeServerWorkflow(id: string): void {
     <p
       v-if="errors.resultName"
       data-test-id="lowcode-action-server-workflow-result-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       result: {{ errors.resultName }}
     </p>
@@ -1538,7 +1538,7 @@ function changeServerWorkflow(id: string): void {
     <p
       v-if="errors.track"
       data-test-id="lowcode-action-motion-track-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       track: {{ errors.track }}
     </p>
@@ -1546,119 +1546,119 @@ function changeServerWorkflow(id: string): void {
     <p
       v-if="errors.email"
       data-test-id="lowcode-action-auth-email-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       email: {{ errors.email }}
     </p>
     <p
       v-if="errors.password"
       data-test-id="lowcode-action-auth-password-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       password: {{ errors.password }}
     </p>
     <p
       v-if="action.kind === 'supabaseAuth'"
       data-test-id="lowcode-action-auth-current-user-hint"
-      class="pl-1 text-[0.625rem] text-muted"
+      class="ps-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionAuthCurrentUserHint }}
     </p>
     <p
       v-if="action.kind === 'supabaseAuth' && action.operation === 'signUp'"
       data-test-id="lowcode-action-auth-signup-note"
-      class="pl-1 text-[0.625rem] text-muted"
+      class="ps-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionAuthSignUpNote }}
     </p>
     <p
       v-if="action.kind === 'supabaseAuth' && action.operation === 'resetPassword'"
       data-test-id="lowcode-action-auth-reset-note"
-      class="pl-1 text-[0.625rem] text-muted"
+      class="ps-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionAuthResetNote }}
     </p>
     <p
       v-if="action.kind === 'supabaseAuth' && action.operation === 'updatePassword'"
       data-test-id="lowcode-action-auth-update-note"
-      class="pl-1 text-[0.625rem] text-muted"
+      class="ps-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionAuthUpdateNote }}
     </p>
     <p
       v-if="errors.target"
       data-test-id="lowcode-action-target-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       target: {{ errors.target }}
     </p>
     <p
       v-if="errors.table"
       data-test-id="lowcode-action-table-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       table: {{ errors.table }}
     </p>
     <p
       v-if="errors.payload"
       data-test-id="lowcode-action-payload-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       payload: {{ errors.payload }}
     </p>
     <p
       v-if="errors.url"
       data-test-id="lowcode-action-url-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       url: {{ errors.url }}
     </p>
     <p
       v-if="action.kind === 'apiCall' && !errors.url"
       data-test-id="lowcode-action-api-url-hint"
-      class="pl-1 text-[0.625rem] text-muted"
+      class="ps-1 text-[0.625rem] text-muted"
     >
       {{ panels.lowcodeActionApiUrlHint }}
     </p>
     <p
       v-if="errors.body"
       data-test-id="lowcode-action-body-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       body: {{ errors.body }}
     </p>
     <p
       v-if="errors.expr"
       data-test-id="lowcode-action-expr-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       expression: {{ errors.expr }}
     </p>
     <p
       v-if="errors.condExpr"
       data-test-id="lowcode-action-cond-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       condition: {{ errors.condExpr }}
     </p>
     <p
       v-if="errors.message"
       data-test-id="lowcode-action-message-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       message: {{ errors.message }}
     </p>
     <p
       v-if="errors.ms"
       data-test-id="lowcode-action-ms-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       delay: {{ errors.ms }}
     </p>
     <p
       v-if="errors.to"
       data-test-id="lowcode-action-to-error"
-      class="pl-1 text-[0.625rem] text-error"
+      class="ps-1 text-[0.625rem] text-error"
     >
       to: {{ errors.to }}
     </p>

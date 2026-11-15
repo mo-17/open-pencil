@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 
+import { generatedEffect } from '#core-tests/helpers/generated-effect'
+
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { RenderChunkIndex } from '#core/canvas/renderer/chunks'
-
-import { generatedEffect } from '#tests/helpers/generated-effect'
 
 function graphWithNodes(count: number): { graph: SceneGraph; pageId: string } {
   const graph = new SceneGraph()

@@ -15,6 +15,6 @@ export const inspectorFilter = {
     input: 'min-w-0 flex-1 bg-transparent text-xs text-surface outline-none placeholder:text-muted',
     icon: 'size-3.5 shrink-0',
     clear:
-      '-mr-1 flex size-6 shrink-0 items-center justify-center rounded text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent'
+      '-me-1 flex size-6 shrink-0 items-center justify-center rounded text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent'
   }
 } as const

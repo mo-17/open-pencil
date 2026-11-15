@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import { DEFAULT_COMPILER_PREVIEW_POPOUT_CONTROLS } from '@/app/lowcode/preview-pane/popout/controls'
 import {
   createCompilerPreviewPopoutController,
@@ -472,7 +474,7 @@ describe('compiler preview popout session', () => {
   })
 
   test('PreviewPane immediately maps plugin command availability to the session gate', async () => {
-    const source = await Bun.file('src/app/lowcode/preview-pane/PreviewPane.vue').text()
+    const source = await Bun.file(repoPath('src/app/lowcode/preview-pane/PreviewPane.vue')).text()
 
     expect(source).toContain('void setCompilerPreviewPopoutDisabled(command === null)')
     expect(source).toMatch(
@@ -482,7 +484,7 @@ describe('compiler preview popout session', () => {
   })
 
   test('PreviewPane queues request synchronization while native open is busy', async () => {
-    const source = await Bun.file('src/app/lowcode/preview-pane/PreviewPane.vue').text()
+    const source = await Bun.file(repoPath('src/app/lowcode/preview-pane/PreviewPane.vue')).text()
     const synchronizationWatch = source.match(
       /watch\(\s*\[(\s*status\s*,[^\]]+)\],\s*\(\)\s*=>\s*\{([\s\S]*?)\n\s*\},\s*\{\s*flush:\s*'post'\s*\}\s*\)/
     )

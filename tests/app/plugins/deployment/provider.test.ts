@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import type { EditorStore } from '@/app/editor/active-store'
 import {
@@ -89,7 +90,7 @@ async function errorCode(promise: Promise<unknown>): Promise<string | undefined>
 describe('reviewed deployment plugin wrappers', () => {
   test('keeps tokens DOM-owned and executes the immutable reviewed UI snapshot', async () => {
     const source = await Bun.file(
-      'src/components/settings/plugins/PluginDeploymentControls.vue'
+      repoPath('src/components/settings/plugins/PluginDeploymentControls.vue')
     ).text()
     expect(source).toContain('name="deployment-token"')
     expect(source).toContain('type="password"')

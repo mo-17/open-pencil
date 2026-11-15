@@ -11,6 +11,8 @@ import type {
   IRStateDecl
 } from '#compiler/ir/types'
 
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import {
   emitMiniProgramCSSDeclarations,
   escapeMiniProgramMarkupAttribute,
@@ -218,8 +220,9 @@ function emitElementAttributes(
   }
   emitStaticAttributes(node.attrs, tag, attributes)
   emitControlledAttribute(node.controlled, node.sourceId, environment, attributes)
-  attributes.push(
-    ...emitEventAttributes(node.sourceId, node.events, node.controlled, tag, environment)
+  appendAll(
+    attributes,
+    emitEventAttributes(node.sourceId, node.events, node.controlled, tag, environment)
   )
   return attributes.length > 0 ? ` ${attributes.join(' ')}` : ''
 }
@@ -228,8 +231,9 @@ function emitBoundaryAttributes(node: IRComponentRef, environment: WechatNodeEnv
   const attributes: string[] = []
   const styleClass = registerClassStyle(node.sourceId, node.className, node.styleAttr, environment)
   if (styleClass) attributes.push(`class="${styleClass}"`)
-  attributes.push(
-    ...emitEventAttributes(node.sourceId, node.events, undefined, 'view', environment)
+  appendAll(
+    attributes,
+    emitEventAttributes(node.sourceId, node.events, undefined, 'view', environment)
   )
   return attributes.length > 0 ? ` ${attributes.join(' ')}` : ''
 }

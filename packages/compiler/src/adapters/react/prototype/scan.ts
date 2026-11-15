@@ -8,6 +8,8 @@ import type {
 } from '#compiler/ir/types'
 import type { CompileWarning } from '#compiler/types'
 
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import { easingCSS } from '../motion/key'
 import type { PagePathInfo } from '../route-paths'
 import { buildPrototypeRuntime } from './runtime'
@@ -39,8 +41,9 @@ export function buildPrototypePlan(
     const pageKeys: string[] = []
     if (info.ir.transitionKey) pageKeys.push(info.ir.transitionKey)
     if (info.ir.prototype) {
-      connections.push(
-        ...lowerConnections(
+      appendAll(
+        connections,
+        lowerConnections(
           info.ir.prototype.connections,
           info.pageId,
           info.pageId,
@@ -165,8 +168,9 @@ function collectNodeConnections(
   scope: string | undefined
 ): void {
   if (node.prototype) {
-    ctx.connections.push(
-      ...lowerConnections(
+    appendAll(
+      ctx.connections,
+      lowerConnections(
         node.prototype.connections,
         sourceNodeId,
         ctx.pageId,

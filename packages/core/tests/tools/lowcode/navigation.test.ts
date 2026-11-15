@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import { createEditor } from '@open-pencil/core'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import type { NavigationAuditResult } from '@open-pencil/lowcode'
 import { SceneGraph } from '@open-pencil/scene-graph'
-
-import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string }
 

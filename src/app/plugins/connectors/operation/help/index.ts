@@ -5,6 +5,7 @@ import type {
   PluginParameterSchemaType,
   PluginParameterSchemaV2
 } from '@open-pencil/plugin-contracts'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { Locale } from '@open-pencil/vue'
 
 import { REVIEWED_EXTERNAL_SERVICE_CATALOG } from '@/app/plugins/connectors/services'
@@ -89,7 +90,7 @@ function constraintTokens(
     tokens.push(`${prefix}${name}=${value}`)
   }
   if (schema.type === 'array') {
-    tokens.push(...constraintTokens(schema.items, fieldBounds(schema.items), `${prefix}items.`))
+    appendAll(tokens, constraintTokens(schema.items, fieldBounds(schema.items), `${prefix}items.`))
   }
   return Object.freeze(tokens)
 }

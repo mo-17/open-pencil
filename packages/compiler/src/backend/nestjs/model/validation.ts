@@ -5,6 +5,7 @@ import type {
   DataFieldIR,
   DataModelIR
 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { nestJSDiagnostic } from '.'
 import { nestJSEnum, nestJSValidTemporalLiteral } from '../schema/fields'
@@ -119,8 +120,9 @@ function entityDiagnostics(
   ) {
     reject('NestJS v1 requires one non-null UUID primary key with a generated UUID default.')
   }
-  diagnostics.push(
-    ...entity.fields.flatMap((field) => fieldDiagnostics(field, key?.id, path, model))
+  appendAll(
+    diagnostics,
+    entity.fields.flatMap((field) => fieldDiagnostics(field, key?.id, path, model))
   )
   return diagnostics
 }

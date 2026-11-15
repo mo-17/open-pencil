@@ -1,3 +1,5 @@
+import { maxOf } from '@open-pencil/scene-graph/arrays'
+
 import type { PaginationModuleConfigV1 } from '#core/plugins/pagination'
 
 import { clampPaginationPage, paginationItems, paginationPageCount } from './pages'
@@ -84,7 +86,7 @@ export function paginationLayout(
     if (firstLast && available < buttonSize * 4 + gap * 4 + minimumText) firstLast = false
     const navigation = firstLast ? 4 : 2
     if (available < minimumText + navigation * (24 + gap)) summaryText = `${page}\n/ ${pageCount}`
-    const longestLine = Math.max(...summaryText.split('\n').map((line) => line.length))
+    const longestLine = maxOf(summaryText.split('\n').map((line) => line.length))
     const minimumSummary =
       longestLine * 10 * PAGINATION_LAYOUT.digitWidth + PAGINATION_LAYOUT.horizontalPadding
     const reservedText = Math.min(

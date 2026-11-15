@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Browser bundling and final Prefill auditing share one trust boundary. */
 import { Buffer } from 'node:buffer'
 import { posix } from 'node:path'
 
@@ -6,6 +5,8 @@ import { compileScript, compileStyle, parse } from '#vue-compiler-sfc-browser'
 import { compile as compileTailwind } from 'tailwindcss'
 
 import { findCodePenSecretKinds } from '@open-pencil/lowcode'
+/* eslint-disable max-lines -- Browser bundling and final Prefill auditing share one trust boundary. */
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   CodePenCSSAssetError,
@@ -538,8 +539,9 @@ export async function createCodePenSidecarShowcase(
   const bundle = await buildBrowserBundle(files)
   const specifiers = externalSpecifiers(bundle.js)
   const { imports, diagnostics } = importMapAndDiagnostics(request, specifiers)
-  diagnostics.push(
-    ...projectPolicyDiagnostics({
+  appendAll(
+    diagnostics,
+    projectPolicyDiagnostics({
       bundleJavaScript: bundle.js,
       routingStatus: prepared.routingStatus,
       serverArtifactsOmitted

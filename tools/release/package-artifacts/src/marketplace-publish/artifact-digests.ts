@@ -8,6 +8,7 @@ import {
   parseMarketplacePublicationHandoffBytes,
   type MarketplaceStateV1
 } from '@open-pencil/marketplace'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 export function publicationArtifactDigests(state: MarketplaceStateV1, publicBaseURL: string) {
   const digestFromURL = (value: string) => {
@@ -34,10 +35,10 @@ export function publicationArtifactDigests(state: MarketplaceStateV1, publicBase
   }
   const previous = state.publications.at(-1)
   if (!previous) throw new Error('Previous publication evidence is required')
-  digests.push(
+  appendAll(digests, [
     previous.snapshotArtifactDigest,
     ...previous.catalogs.map((entry) => entry.artifactDigest)
-  )
+  ])
   if (previous.runtimeIndexArtifactDigest) digests.push(previous.runtimeIndexArtifactDigest)
   return uniq(digests).sort()
 }

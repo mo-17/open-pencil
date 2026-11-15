@@ -1,3 +1,4 @@
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { resolveNodeLayoutDirection } from '@open-pencil/scene-graph/text/direction'
 import { computeLayout as computeBoxes, type LayoutNode } from '@open-pencil/taffy'
 
@@ -459,7 +460,7 @@ class MotionLayoutPreviewGraph {
       if (!node) continue
       node.derivedLayout = null
       if (node.type === 'INSTANCE' && node.source.format === 'fig' && nodeId !== rootId) continue
-      stack.push(...node.childIds)
+      appendAll(stack, node.childIds)
     }
   }
 

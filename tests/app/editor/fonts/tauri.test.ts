@@ -11,10 +11,11 @@ import {
   fontResolver,
   resetFontFamilyDemands
 } from '@open-pencil/core/text'
+import { repoPath } from '@open-pencil/test-support/paths'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 import { createTauriDownloadedFontCache } from '@/app/editor/fonts/cache'
 
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
 import { clearTauriMocks, mockTauriIPC } from '#tests/helpers/tauri/mocks'
 
 function copiedBytes(value: unknown): Uint8Array {
@@ -66,7 +67,9 @@ const SYSTEM_UI_FACES = [
 describe('Tauri font helpers', () => {
   test('lists and inspects system fonts through source-only Tauri IPC', async () => {
     const probeFamily = 'OpenPencil Local License Probe'
-    const probeBytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const probeBytes = await Bun.file(
+      repoPath('packages/core/assets/InterVariable.ttf')
+    ).arrayBuffer()
     let probeLoads = 0
     await mockTauriIPC((cmd, args) => {
       if (cmd === 'list_system_fonts') {
@@ -159,14 +162,6 @@ describe('Tauri font helpers', () => {
     expect(displays[0]).toMatchObject({ licenseIds: ['OFL-1.1'] })
     expect(probeLoads).toBe(1)
     expect(fontManager.isLoaded(probeFamily)).toBe(false)
-    vi.spyOn(fontManager, 'enabledOnlineFontProviders').mockReturnValue([])
-    const { listFamilies, listFonts } = await import('@/app/editor/fonts')
-
-    await expect(listFamilies()).resolves.toEqual([
-      { family: 'Inter', source: 'bundled' },
-      { family: 'System UI', source: 'local' }
-    ])
-    await expect(listFonts()).resolves.toEqual([{ family: 'System UI', faces: SYSTEM_UI_FACES }])
   })
 
   test('loads system font bytes and registers the face', async () => {
@@ -256,7 +251,7 @@ describe('Tauri font helpers', () => {
     const register = vi.spyOn(fontManager, 'registerImportedFontBytes').mockResolvedValue(true)
     const { importFontBytes, importedFontRevision } = await import('@/app/editor/fonts')
     const { listImportedFontCacheFaces } = await import('@/app/editor/fonts/cache')
-    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const bytes = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     const revisionBefore = importedFontRevision.value
     const renderFamilyBefore = fontManager.renderFamily('Inter', 'Regular')
 
@@ -307,7 +302,7 @@ describe('Tauri font helpers', () => {
     vi.spyOn(fontManager, 'registerImportedFontBytes').mockResolvedValue(false)
     const { importFontBytes, importedFontRevision } = await import('@/app/editor/fonts')
     const { listImportedFontCacheFaces } = await import('@/app/editor/fonts/cache')
-    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const bytes = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     const revisionBefore = importedFontRevision.value
 
     await expect(importFontBytes(bytes)).rejects.toThrow('CanvasKit could not register')

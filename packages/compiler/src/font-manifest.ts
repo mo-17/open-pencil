@@ -8,6 +8,7 @@ import {
   requiredNodeFontFaces
 } from '@open-pencil/core/text'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { normalizeFontFamily, parseFontStyle } from '@open-pencil/scene-graph/font-style'
 
 import { exactArrayBuffer } from './bytes'
@@ -288,8 +289,8 @@ export function applyCompilerFontManifest(
       css + fontCSS(validFaces, requested.families, manifest.fallbackFamilies ?? [])
     )
   }
-  warnings.push(...fontResolutionWarnings(requested.faces, validFaces))
-  warnings.push(...fontLicenseWarnings(validFaces))
+  appendAll(warnings, fontResolutionWarnings(requested.faces, validFaces))
+  appendAll(warnings, fontLicenseWarnings(validFaces))
   return warnings
 }
 
@@ -333,8 +334,8 @@ export function applyExpoCompilerFontManifest(
     addExpoFontDependency(files)
   }
   const requested = requestedFaces(graph, pageIds)
-  warnings.push(...nativeFontResolutionWarnings(requested.faces, nativeFaces))
-  warnings.push(...fontLicenseWarnings(nativeFaces))
+  appendAll(warnings, nativeFontResolutionWarnings(requested.faces, nativeFaces))
+  appendAll(warnings, fontLicenseWarnings(nativeFaces))
   return warnings
 }
 
@@ -368,8 +369,8 @@ export function applyFlutterCompilerFontManifest(
     })
   }
   const requested = requestedFaces(graph, pageIds)
-  warnings.push(...flutterFontResolutionWarnings(requested.faces, []))
-  warnings.push(...fontLicenseWarnings(collected.faces))
+  appendAll(warnings, flutterFontResolutionWarnings(requested.faces, []))
+  appendAll(warnings, fontLicenseWarnings(collected.faces))
   return warnings
 }
 
@@ -396,7 +397,7 @@ export function applyMiniProgramCompilerFontManifest(
       message: `${targetLabel} source export omitted ${face.family} ${fontWeightValue(face.weight)} ${face.style} because v1 does not bundle custom font bytes; authored family names remain available for manual platform configuration`
     })
   }
-  warnings.push(...fontResolutionWarnings(requestedFaces(graph, pageIds).faces, []))
+  appendAll(warnings, fontResolutionWarnings(requestedFaces(graph, pageIds).faces, []))
   return warnings
 }
 

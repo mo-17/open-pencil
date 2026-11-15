@@ -6,6 +6,7 @@ import {
   parsePreviewLocalBackendConnection,
   type PreviewLocalBackendConnection
 } from '@open-pencil/compiler/preview-local-backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 const DIGEST = 'A'.repeat(43)
 const INPUT = {
@@ -276,8 +277,9 @@ describe('live VFS with a fixed local NestJS backend', () => {
         contractResponse(response)
         return
       }
-      validators.push(
-        ...['if-none-match', 'if-modified-since', 'if-range'].map((name) => {
+      appendAll(
+        validators,
+        ['if-none-match', 'if-modified-since', 'if-range'].map((name) => {
           const value = request.headers[name]
           return Array.isArray(value) ? value.join(',') : value
         })

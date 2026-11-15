@@ -5,7 +5,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuPortal,
-  DropdownMenuRoot,
   DropdownMenuTrigger
 } from 'reka-ui'
 import { tv } from 'tailwind-variants'
@@ -29,6 +28,7 @@ import {
 } from '@/app/plugins/localization'
 import { useActionToast } from '@/app/shell/toast/action'
 import type { ToolbarUI } from '@/components/toolbar/types'
+import AppDropdownMenuRoot from '@/components/ui/menu/AppDropdownMenuRoot.vue'
 import { menu, useMenuUI } from '@/components/ui/menu/menu'
 import MenuScrollArea from '@/components/ui/menu/MenuScrollArea.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
@@ -102,7 +102,7 @@ async function addModule(module: InstalledPluginModule): Promise<void> {
 
 <template>
   <Tip v-if="modules.length > 0" :label="dialogs.settingsPlugins">
-    <DropdownMenuRoot>
+    <AppDropdownMenuRoot>
       <DropdownMenuTrigger as-child>
         <ToolbarButton
           :data-test-id="`toolbar-plugin-modules${mobile ? '-mobile' : ''}`"
@@ -138,6 +138,6 @@ async function addModule(module: InstalledPluginModule): Promise<void> {
           </MenuScrollArea>
         </DropdownMenuContent>
       </DropdownMenuPortal>
-    </DropdownMenuRoot>
+    </AppDropdownMenuRoot>
   </Tip>
 </template>

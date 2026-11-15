@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import { DEFAULT_COMPILER_PREVIEW_POPOUT_CONTROLS } from '@/app/lowcode/preview-pane/popout/controls'
 import {
   createCompilerPreviewPopoutShellController,
@@ -241,7 +243,7 @@ describe('compiler preview popout document boundary', () => {
   test('keeps the wrapper local and the compiler document sandboxed', async () => {
     const [html, main] = await Promise.all([
       Bun.file('preview-popout.html').text(),
-      Bun.file('src/app/lowcode/preview-popout/main.ts').text()
+      Bun.file(repoPath('src/app/lowcode/preview-popout/main.ts')).text()
     ])
 
     expect(html).toContain(

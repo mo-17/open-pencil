@@ -1,3 +1,4 @@
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   canonicalManifestBytes,
   digestCanonicalManifest
@@ -211,10 +212,10 @@ export function parseBackendApplicationSpecV2(
   const applicationId = id(source.applicationId, '$.applicationId', context)
   const common = parseBackendApplicationSpecV1(legacyCommonInput(source))
   if (!common.ok) {
-    context.diagnostics.push(...common.diagnostics)
+    appendAll(context.diagnostics, common.diagnostics)
     return { ok: false, diagnostics: context.diagnostics }
   }
-  context.diagnostics.push(...common.diagnostics)
+  appendAll(context.diagnostics, common.diagnostics)
   if (
     common.value.auth.rowAccess.some(
       (policy) => policy.conditions !== undefined || policy.principal.kind === 'related-member'
@@ -298,7 +299,7 @@ export function parseBackendApplicationSpecV2(
     capabilities: sorted(capabilities, (entry) => entry.capability),
     secrets: common.value.secrets
   }
-  context.diagnostics.push(...validateBackendCapabilityDeclarationsV2(normalized))
+  appendAll(context.diagnostics, validateBackendCapabilityDeclarationsV2(normalized))
   if (context.diagnostics.some((entry) => entry.severity === 'error')) {
     return { ok: false, diagnostics: context.diagnostics }
   }

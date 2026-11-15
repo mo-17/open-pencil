@@ -110,6 +110,7 @@ const ARGS: Record<string, (t: Targets, f: Fixture) => Record<string, unknown>> 
   set_variable: (_t, f) => ({ id: f.variables.color, mode: f.variables.mode, value: '#00ff00' }),
   set_text: (t) => ({ id: t.text, text: 'Changed text' }),
   set_font: (t) => ({ id: t.text, family: 'Inter', style: 'Regular', size: 20 }),
+  set_font_range: (t) => ({ id: t.text, start: 0, end: 5, size: 22, color: '#ff0000' }),
   set_text_range: (t) => ({ id: t.text, start: 0, end: 5, size: 22, color: '#ff0000' }),
   set_text_properties: (t) => ({
     id: t.text,

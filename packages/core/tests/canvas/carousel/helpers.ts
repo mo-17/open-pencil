@@ -1,9 +1,10 @@
-import { initCanvasKit } from '#cli/headless'
-import { SkiaRenderer } from '#core/canvas/renderer'
-import { fontManager } from '#core/text/font/manager'
-
+import { initCanvasKit } from '@open-pencil/core/io'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { expectDefined } from '@open-pencil/test-support/assert'
 import { repoPath } from '@open-pencil/test-support/paths'
+
+import { SkiaRenderer } from '#core/canvas/renderer'
+import { fontManager } from '#core/text/font/manager'
 
 export async function carouselPixelHarness() {
   const ck = await initCanvasKit()
@@ -65,7 +66,8 @@ export async function carouselPixelHarness() {
     rgb,
     save,
     dispose() {
-      fontManager.getCJKFallbackFamilies().splice(0, Infinity, ...previousFallbacks)
+      fontManager.getCJKFallbackFamilies().length = 0
+      appendAll(fontManager.getCJKFallbackFamilies(), previousFallbacks)
       renderer.destroy()
       typeface.delete()
     }

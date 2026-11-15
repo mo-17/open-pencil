@@ -6,13 +6,14 @@
 
 /** Appends every item of `items` to `target`, in order. */
 export function appendAll<T>(target: T[], items: Iterable<T>): void {
-  for (const item of items) target.push(item)
+  for (const item of items === target ? target.slice() : items) target.push(item)
 }
 
 /** Inserts every item of `items` into `target` before `index`, in order, as `splice` would. */
 export function insertAll<T>(target: T[], index: number, items: Iterable<T>): void {
+  const inserted = items === target ? target.slice() : items
   const tail = target.splice(index)
-  appendAll(target, items)
+  appendAll(target, inserted)
   appendAll(target, tail)
 }
 
@@ -21,7 +22,7 @@ export function maxOf(values: Iterable<number>): number {
   let largest = -Infinity
   for (const value of values) {
     if (Number.isNaN(value)) return Number.NaN
-    if (value > largest) largest = value
+    if (value > largest || (Object.is(value, 0) && Object.is(largest, -0))) largest = value
   }
   return largest
 }
@@ -31,7 +32,7 @@ export function minOf(values: Iterable<number>): number {
   let smallest = Infinity
   for (const value of values) {
     if (Number.isNaN(value)) return Number.NaN
-    if (value < smallest) smallest = value
+    if (value < smallest || (Object.is(value, -0) && Object.is(smallest, 0))) smallest = value
   }
   return smallest
 }

@@ -10,8 +10,6 @@ import {
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { repoPath } from '@open-pencil/test-support/paths'
 
-import { repoPath } from '@open-pencil/test-support/paths'
-
 function pageId(graph: SceneGraph): string {
   return graph.getPages()[0].id
 }

@@ -26,6 +26,6 @@ function openLink(): void {
     @click="openLink"
   >
     <slot />
-    <icon-lucide-external-link class="ml-0.5 inline size-3 align-text-bottom" aria-hidden="true" />
+    <icon-lucide-external-link class="ms-0.5 inline size-3 align-text-bottom" aria-hidden="true" />
   </button>
 </template>

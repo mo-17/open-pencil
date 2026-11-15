@@ -387,7 +387,7 @@ async function handleClearChat(): Promise<void> {
           color="error"
           variant="ghost"
           size="xs"
-          :ui="{ base: 'ml-auto shrink-0' }"
+          :ui="{ base: 'ms-auto shrink-0' }"
           :disabled="acpSessionInteractionBusy"
           @click="handleClearChat"
         >

@@ -1,3 +1,5 @@
+import { maxOf } from '@open-pencil/scene-graph/arrays'
+
 import type { OrgChartCard, OrgChartItem, OrgChartLayout, OrgChartModuleConfigV1 } from './types'
 
 export const ORG_CHART_LAYOUT = Object.freeze({
@@ -84,7 +86,7 @@ export function orgChartLayout(
     place(root, rootOffset, 0)
     rootOffset += (spans.get(root.id) ?? breadth) + style.siblingGap
   }
-  const maxDepth = Math.max(0, ...cards.map((card) => card.depth))
+  const maxDepth = maxOf([0, ...cards.map((card) => card.depth)])
   let contentWidth =
     style.padding * 2 +
     (horizontal ? (maxDepth + 1) * depthSize + maxDepth * style.levelGap : totalBreadth)

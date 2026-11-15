@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import { createPluginExportResultData } from '@/app/plugins/host/export-result'
 import {
   appPluginExportSessionSnapshot,
@@ -150,8 +152,12 @@ describe('plugin export session', () => {
   })
 
   test('keeps progress, cancellation, and plugin lifecycle guards visible in Settings', async () => {
-    const panel = await Bun.file('src/components/settings/plugins/PluginsPanel.vue').text()
-    const result = await Bun.file('src/components/settings/plugins/PluginExporterResult.vue').text()
+    const panel = await Bun.file(
+      repoPath('src/components/settings/plugins/PluginsPanel.vue')
+    ).text()
+    const result = await Bun.file(
+      repoPath('src/components/settings/plugins/PluginExporterResult.vue')
+    ).text()
 
     expect(panel).toContain('appPluginExportSessionSnapshot')
     expect(panel).toContain('cancelAppPluginExport(pluginId(plugin))')

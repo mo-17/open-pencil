@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
-import { pixelLength } from '@open-pencil/scene-graph/text'
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
 
-import { getTool, setupToolTest } from '#tests/helpers/tools'
+import { pixelLength } from '@open-pencil/scene-graph/text'
 
 interface TypographyResult {
   totalTextNodes: number

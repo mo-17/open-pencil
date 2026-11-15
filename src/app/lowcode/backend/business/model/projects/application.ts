@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { projectMemberCommands } from './members'
@@ -11,9 +12,10 @@ export function createProjectTaskApplication(
 ) {
   const application = createBusinessBase(applicationId, authentication, [PROJECT_ROLE])
   const entities = createProjectEntities(application)
-  application.commands?.commands.push(
-    ...projectMemberCommands(entities),
-    ...projectTaskCommands(entities)
-  )
+  if (application.commands)
+    appendAll(application.commands.commands, [
+      ...projectMemberCommands(entities),
+      ...projectTaskCommands(entities)
+    ])
   return finishBusinessApplication(application)
 }

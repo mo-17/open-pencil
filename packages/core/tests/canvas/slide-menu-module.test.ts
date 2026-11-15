@@ -1,5 +1,13 @@
 import { describe, expect, mock, test } from 'bun:test'
 
+import {
+  rectValues,
+  canvasMock,
+  createMockCanvas,
+  createMockRenderer
+} from '#core-tests/canvas/effects/helpers'
+import { asDouble, asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
@@ -16,14 +24,6 @@ import {
   createSlideMenuModuleInstance,
   type SlideMenuModuleConfig
 } from '#core/plugins/slide-menu'
-
-import {
-  rectValues,
-  canvasMock,
-  createMockCanvas,
-  createMockRenderer
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asDouble, asCanvas } from '#tests/engine/render/canvas/helpers'
 
 import { moduleTextRenderer, paragraphText } from './modules/helpers'
 

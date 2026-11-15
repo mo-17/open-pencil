@@ -150,7 +150,7 @@ const problemCount = computed(() => {
             data-test-id="ai-popout-toggle"
             :aria-label="aiPopoutLabel"
             :aria-pressed="aiPopoutOpen"
-            class="ml-auto flex size-7 shrink-0 items-center justify-center rounded text-muted outline-none transition-colors hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+            class="ms-auto flex size-7 shrink-0 items-center justify-center rounded text-muted outline-none transition-colors hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
             :class="aiPopoutOpen ? 'bg-hover text-surface' : undefined"
             :disabled="!aiPopoutReady"
             @click="openOrFocusAIPopout"

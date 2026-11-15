@@ -169,7 +169,7 @@ function onIndexNameChange(event: Event): void {
         <p
           v-if="!hasAnyArraySource"
           data-test-id="lowcode-list-no-arrays"
-          class="pl-1 text-[0.625rem] text-warning"
+          class="ps-1 text-[0.625rem] text-warning"
         >
           {{ panels.lowcodeListNoArrayStates }}
         </p>
@@ -198,7 +198,7 @@ function onIndexNameChange(event: Event): void {
           <p
             v-if="itemNameError"
             data-test-id="lowcode-list-item-name-error"
-            class="pl-1 text-[0.625rem] text-error"
+            class="ps-1 text-[0.625rem] text-error"
           >
             {{ itemNameError }}
           </p>
@@ -221,14 +221,14 @@ function onIndexNameChange(event: Event): void {
           <p
             v-if="indexNameError"
             data-test-id="lowcode-list-index-name-error"
-            class="pl-1 text-[0.625rem] text-error"
+            class="ps-1 text-[0.625rem] text-error"
           >
             {{ indexNameError }}
           </p>
         </div>
       </div>
 
-      <p class="pl-1 text-[0.625rem] text-muted">{{ panels.lowcodeListTemplateHint }}</p>
+      <p class="ps-1 text-[0.625rem] text-muted">{{ panels.lowcodeListTemplateHint }}</p>
     </div>
   </div>
 </template>

@@ -19,6 +19,7 @@ import {
   type BackendApplicationSpecV1,
   type DataFieldIR
 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { nestJSApplication } from './helpers'
 
@@ -490,9 +491,12 @@ describe('NestJS provider supported subset and artifact replay', () => {
       },
       { id: 'reference', name: 'reference', type: 'uuid', nullable: true }
     ]
-    application.dataModel.entities[0].fields.push(...additions)
+    appendAll(application.dataModel.entities[0].fields, additions)
     const resource = api(application).resources[0]
-    resource.readFields.push(...additions.map((entry) => entry.id))
+    appendAll(
+      resource.readFields,
+      additions.map((entry) => entry.id)
+    )
     resource.updateFields = ['title', ...additions.map((entry) => entry.id)]
     acceptedEmission(acceptedPlan(normalized(application)))
   })

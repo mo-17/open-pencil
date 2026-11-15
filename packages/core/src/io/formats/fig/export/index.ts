@@ -64,7 +64,7 @@ function createCompatibleFigProjection(graph: SceneGraph): CompatibleFigProjecti
   for (const node of graph.getAllNodes()) {
     const plan = projectLowcodeNodeForFigma(node, graph.getChildren(node.id))
     if (!plan) continue
-    nodes.push(...plan.allNodes)
+    appendAll(nodes, plan.allNodes)
     for (const projectedNode of plan.allNodes) plansByNodeId.set(projectedNode.id, plan)
   }
 

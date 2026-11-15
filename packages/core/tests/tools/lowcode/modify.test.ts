@@ -1,12 +1,12 @@
 /* eslint-disable max-lines -- public lowcode mutation boundary coverage stays grouped by tool */
 import { describe, expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import { createEditor } from '@open-pencil/core'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { SceneGraph } from '@open-pencil/scene-graph'
-
 import { expectDefined } from '@open-pencil/test-support/assert'
-import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 type Result<T = undefined> = { ok: true; data?: T } | { ok: false; error: string }
 

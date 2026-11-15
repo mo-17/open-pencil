@@ -5,6 +5,7 @@ import {
   type BackendApplicationSpecV1,
   type BackendReleaseProviderAuthorityV1
 } from '@open-pencil/lowcode/backend'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 
 import {
   createSupabaseStorageIsolationVerification,
@@ -352,7 +353,7 @@ describe('Supabase Storage live isolation verifier', () => {
     })
     expect(inspections).toBe(2)
     expect(probes).toHaveLength(12)
-    expect(Math.max(...probes.map((probe) => probe.content?.byteLength ?? 0))).toBe(32)
+    expect(maxOf(probes.map((probe) => probe.content?.byteLength ?? 0))).toBe(32)
   })
 
   test('records a potentially created object when the transport becomes ambiguous', async () => {

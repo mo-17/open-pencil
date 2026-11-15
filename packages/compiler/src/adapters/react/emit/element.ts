@@ -29,6 +29,7 @@ import { moduleContentNodes } from '#compiler/modules/content-slots'
 import { compact } from 'es-toolkit'
 
 import { collectReferences, emitExpression } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { VALIDATION_ERROR_CLASS, VALIDATION_INVALID_FIELD_CLASS } from '../lowcode/validation'
 import { requireReactModuleAdapter } from '../modules/registry'
@@ -796,14 +797,15 @@ function formatAttrs(
   // §18: a file-upload INPUT emits `type="file"` + an onChange that uploads to
   // Supabase Storage and preserves the bucket's private/public-read result
   // semantics. It's uncontrolled, so collect leaves `controlled` undefined here.
-  if (upload) parts.push(...uploadAttrParts(upload))
+  if (upload) appendAll(parts, uploadAttrParts(upload))
   // §24.1: an image node emits `src` (literal URL or a bound expression) + alt.
-  if (image) parts.push(...imageAttrParts(image))
+  if (image) appendAll(parts, imageAttrParts(image))
   // §25: a linked element emits `<a href target rel>` attrs.
-  if (link) parts.push(...linkAttrParts(link))
+  if (link) appendAll(parts, linkAttrParts(link))
   if (controlled)
-    parts.push(
-      ...controlledAttrParts(
+    appendAll(
+      parts,
+      controlledAttrParts(
         controlled,
         attrs,
         events?.onChange,
@@ -814,11 +816,13 @@ function formatAttrs(
     )
   // §19: a validated field gets `aria-invalid` + an `onBlur` that validates it.
   if (validationKey !== undefined)
-    parts.push(
-      ...validationFieldParts(validationKey, events?.onBlur, controlled, validationScopeMarker)
+    appendAll(
+      parts,
+      validationFieldParts(validationKey, events?.onBlur, controlled, validationScopeMarker)
     )
-  parts.push(
-    ...eventAttrParts(events, formValidationKeys, {
+  appendAll(
+    parts,
+    eventAttrParts(events, formValidationKeys, {
       skip: eventSkipSet(controlled, validationKey),
       requestSourceId,
       mountedOnly: formValidationMountedOnly,
@@ -1395,7 +1399,7 @@ function componentRefAttrs(
   const attrs: string[] = []
   if (node.className) attrs.push(`className="${escapeAttr(node.className)}"`)
   if (node.styleAttr) attrs.push(`style={${formatStyleAttr(node.styleAttr.declarations)}}`)
-  attrs.push(...node.props.map(componentRefPropAttr))
+  appendAll(attrs, node.props.map(componentRefPropAttr))
   const rootEvents = componentRefRootEventsAttr(node.events, node.sourceId, devMode)
   if (rootEvents) attrs.push(rootEvents)
   if (node.motion) {
@@ -1414,7 +1418,7 @@ function componentRefAttrs(
         : `__opPrototypeScope="${escapeAttr(node.sourceId)}"`
     )
   }
-  attrs.push(...componentRefPrototypeAttrs(node))
+  appendAll(attrs, componentRefPrototypeAttrs(node))
   if (devMode) attrs.push(`data-node-id="${node.sourceId}"`)
   return attrs.length > 0 ? ` ${attrs.join(' ')}` : ''
 }

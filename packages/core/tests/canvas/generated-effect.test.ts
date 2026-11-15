@@ -1,13 +1,13 @@
 import { describe, expect, mock, test } from 'bun:test'
 
+import { asRenderer, asCanvas } from '#core-tests/canvas/helpers'
+import { generatedEffect } from '#core-tests/helpers/generated-effect'
+
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { drawGeneratedEffect } from '#core/canvas/generated-effect'
 import { headlessRenderNodes } from '#core/io/formats/raster/headless'
-
-import { asRenderer, asCanvas } from '#tests/engine/render/canvas/helpers'
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { generatedEffect } from '#tests/helpers/generated-effect'
 
 function mockCalls(fn: ReturnType<typeof mock>): unknown[][] {
   return (fn as { mock: { calls: unknown[][] } }).mock.calls

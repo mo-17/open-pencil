@@ -1,11 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import zhDialogs from '#vue/i18n/locales/zh-cn/dialogs.json'
 import { dialogMessageDefaults } from '#vue/i18n/messages/dialogs'
 
 describe('third-party plugin package review settings', () => {
   test('gates publisher installation and update while preserving app-bundle direct actions', async () => {
-    const panel = await Bun.file('src/components/settings/plugins/PluginsPanel.vue').text()
+    const panel = await Bun.file(
+      repoPath('src/components/settings/plugins/PluginsPanel.vue')
+    ).text()
 
     expect(panel).toContain(
       "import PluginPackageReviewDialog from './PluginPackageReviewDialog.vue'"
@@ -23,8 +27,10 @@ describe('third-party plugin package review settings', () => {
   })
 
   test('rechecks the exact package and catalog authority before dispatch', async () => {
-    const panel = await Bun.file('src/components/settings/plugins/PluginsPanel.vue').text()
-    const authoritySource = await Bun.file('src/app/plugins/review-authority.ts').text()
+    const panel = await Bun.file(
+      repoPath('src/components/settings/plugins/PluginsPanel.vue')
+    ).text()
+    const authoritySource = await Bun.file(repoPath('src/app/plugins/review-authority.ts')).text()
 
     for (const field of [
       'manifest.plugin.id',
@@ -47,7 +53,7 @@ describe('third-party plugin package review settings', () => {
 
   test('shows exact authority, V2 contracts, busy feedback, inline errors, and focus recovery', async () => {
     const source = await Bun.file(
-      'src/components/settings/plugins/PluginPackageReviewDialog.vue'
+      repoPath('src/components/settings/plugins/PluginPackageReviewDialog.vue')
     ).text()
 
     expect(source).toContain('<AppAlertDialogRoot')
@@ -62,7 +68,9 @@ describe('third-party plugin package review settings', () => {
     expect(source).toContain('!catalogAuthorizationCurrent()')
     expect(source).not.toContain('<AlertDialogAction')
 
-    const panel = await Bun.file('src/components/settings/plugins/PluginsPanel.vue').text()
+    const panel = await Bun.file(
+      repoPath('src/components/settings/plugins/PluginsPanel.vue')
+    ).text()
     expect(panel).toContain('returnFocus?.isConnected')
     expect(panel).toContain('returnFocus.focus()')
     expect(panel).toContain('return reason')

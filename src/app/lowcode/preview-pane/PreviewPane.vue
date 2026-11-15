@@ -6,7 +6,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuPortal,
-  DropdownMenuRoot,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from 'reka-ui'
@@ -41,6 +40,7 @@ import { openSettingsDialog } from '@/app/settings/dialog'
 import { previewToolbarLayout } from '@/app/settings/preview-toolbar-layout'
 import { FOCUSED_TEXT_EDIT_EVENT } from '@/app/shell/commands/focused'
 import { openExternalLink, toast } from '@/app/shell/ui'
+import AppDropdownMenuRoot from '@/components/ui/menu/AppDropdownMenuRoot.vue'
 import { menuItem, useMenuUI } from '@/components/ui/menu/menu'
 import Tip from '@/components/ui/overlay/Tip.vue'
 
@@ -1390,7 +1390,7 @@ onBeforeUnmount(() => {
     data-test-id="lowcode-preview-pane"
     :data-preview-status="status.kind"
     :data-preview-host="hostKind ?? undefined"
-    class="flex min-w-0 flex-1 flex-col overflow-hidden border-l border-border bg-panel"
+    class="flex min-w-0 flex-1 flex-col overflow-hidden border-s border-border bg-panel"
     :class="{ hidden: !embeddedVisible }"
   >
     <div
@@ -1442,7 +1442,7 @@ onBeforeUnmount(() => {
         </Tip>
 
         <div
-          class="ml-auto flex min-w-0 max-w-full shrink-0 flex-wrap items-center justify-end gap-1"
+          class="ms-auto flex min-w-0 max-w-full shrink-0 flex-wrap items-center justify-end gap-1"
         >
           <Tip v-if="showInlineTarget" :label="codeMessages.previewFramework">
             <label class="flex shrink-0 items-center gap-1 text-xs text-muted">
@@ -1565,7 +1565,7 @@ onBeforeUnmount(() => {
             </button>
           </Tip>
 
-          <DropdownMenuRoot>
+          <AppDropdownMenuRoot>
             <DropdownMenuTrigger as-child>
               <button
                 type="button"
@@ -1576,7 +1576,7 @@ onBeforeUnmount(() => {
                 <icon-lucide-ellipsis class="size-3.5" />
                 <span
                   v-if="!showDiagnosticsInline && diagnosticSummary.total > 0"
-                  class="absolute -mt-5 ml-5 min-w-3 rounded-full bg-warning px-0.5 text-center text-[0.5rem] leading-3 text-black"
+                  class="absolute -mt-5 ms-5 min-w-3 rounded-full bg-warning px-0.5 text-center text-[0.5rem] leading-3 text-black"
                 >
                   {{ diagnosticSummary.total }}
                 </span>
@@ -1666,7 +1666,7 @@ onBeforeUnmount(() => {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenuPortal>
-          </DropdownMenuRoot>
+          </AppDropdownMenuRoot>
 
           <Tip :label="codeMessages.previewClose">
             <button
@@ -2074,7 +2074,7 @@ onBeforeUnmount(() => {
         </ul>
         <table
           v-if="motionDebugStatus === 'ready' && visibleMotionDebugEntries.length"
-          class="w-full table-fixed border-collapse text-left"
+          class="w-full table-fixed border-collapse text-start"
           aria-label="Motion runtime tracks"
         >
           <thead class="text-muted">

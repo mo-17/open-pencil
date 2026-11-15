@@ -1,5 +1,7 @@
 import jsep from 'jsep'
 
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 /**
  * Arithmetic expression evaluator for the `calc` tool.
  *
@@ -198,8 +200,9 @@ function validateBudget(tree: jsep.Expression, limits?: CalcEvaluationLimits): v
       const call = node as jsep.CallExpression
       if (limits.maxFunctionArgs !== undefined && call.arguments.length > limits.maxFunctionArgs)
         throw new CalcSyntaxError('Function has too many arguments')
-      pending.push(
-        ...call.arguments.map((argument): [jsep.Expression, number] => [argument, depth + 1])
+      appendAll(
+        pending,
+        call.arguments.map((argument): [jsep.Expression, number] => [argument, depth + 1])
       )
     } else if (node.type === 'BinaryExpression') {
       const binary = node as jsep.BinaryExpression

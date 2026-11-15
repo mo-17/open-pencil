@@ -106,7 +106,7 @@ export function mediaWav(): string {
   text(36, 'data')
   view.setUint32(40, 24, true)
   bytes.fill(127, 44)
-  return String.fromCharCode(...bytes)
+  return Array.from(bytes, (byte) => String.fromCharCode(byte)).join('')
 }
 
 export function vueMediaFixture(devMode = true, target: 'react' | 'vue' = 'vue') {

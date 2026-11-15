@@ -147,7 +147,7 @@ function setScopes(value: string): void {
       <label
         v-for="algorithm in ['RS256', 'ES256'] as const"
         :key="algorithm"
-        class="mr-3 text-xs text-muted"
+        class="me-3 text-xs text-muted"
       >
         <input
           type="checkbox"

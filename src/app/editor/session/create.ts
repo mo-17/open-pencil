@@ -39,7 +39,7 @@ import {
 import { notificationMessages } from '@/app/i18n/notifications'
 import { createDeferred } from '@/app/runtime/deferred'
 import { toast } from '@/app/shell/ui'
-import { IS_TAURI } from '@/constants'
+import { IS_BROWSER, IS_TAURI } from '@/constants'
 
 export { EDITOR_TOOLS as TOOLS, TOOL_SHORTCUTS } from '@open-pencil/core'
 export type { EditorToolDef as ToolDef, Tool } from '@open-pencil/core'
@@ -68,8 +68,8 @@ function buildEditorStore(initialGraph?: SceneGraph) {
       return viewportSize.width > 0 && viewportSize.height > 0
         ? viewportSize
         : {
-            width: typeof window === 'undefined' ? 1920 : window.innerWidth,
-            height: typeof window === 'undefined' ? 1080 : window.innerHeight
+            width: IS_BROWSER ? window.innerWidth : 1920,
+            height: IS_BROWSER ? window.innerHeight : 1080
           }
     }
   })

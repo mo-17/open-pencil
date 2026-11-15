@@ -62,7 +62,7 @@ function formatBytes(bytes: number): string {
     role="group"
     :aria-label="accessibleName"
     class="relative overflow-hidden rounded-lg border border-border bg-panel-field"
-    :class="compact ? 'w-44' : 'flex min-w-0 items-center gap-2 p-1.5 pr-8'"
+    :class="compact ? 'w-44' : 'flex min-w-0 items-center gap-2 p-1.5 pe-8'"
   >
     <div
       class="flex shrink-0 items-center justify-center overflow-hidden rounded bg-canvas text-muted"
@@ -94,7 +94,7 @@ function formatBytes(bytes: number): string {
       type="button"
       data-test-id="chat-attachment-remove"
       :aria-label="removeLabel || dialogs.removeImageReference({ name: accessibleName })"
-      class="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded text-muted hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
+      class="absolute top-1.5 inset-e-1.5 flex size-5 items-center justify-center rounded text-muted hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
       @click="emit('remove')"
     >
       <icon-lucide-x class="size-3" aria-hidden="true" />

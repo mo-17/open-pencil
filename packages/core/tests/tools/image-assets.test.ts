@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
 import { toUint8Array } from 'js-base64'
 
 import type { Fill } from '@open-pencil/scene-graph'
@@ -7,8 +8,6 @@ import {
   IMAGE_INSPECTION_LIMITS,
   inspectImageBytes
 } from '@open-pencil/scene-graph/image-inspection'
-
-import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 const PNG_BYTES = new Uint8Array(
   Buffer.from(

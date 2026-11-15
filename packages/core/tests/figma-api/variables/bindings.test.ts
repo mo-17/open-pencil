@@ -8,8 +8,6 @@ import { getNodeOrThrow } from '@open-pencil/test-support/assert'
 
 import { nodeProxyToJSON } from '#core/figma-api/serialization'
 
-import { FigmaAPI } from '#core/figma-api/index'
-import { nodeProxyToJSON } from '#core/figma-api/serialization'
 function pageId(graph: SceneGraph): string {
   return graph.getPages()[0].id
 }

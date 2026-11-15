@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { inventoryCatalogCommands } from './catalog'
@@ -13,10 +14,11 @@ export function createInventoryApplication(
 ) {
   const application = createBusinessBase(applicationId, authentication, INVENTORY_ROLES)
   const entities = createInventoryEntities(application)
-  application.commands?.commands.push(
-    ...inventoryCatalogCommands(entities),
-    ...inventoryPurchaseCommands(entities),
-    ...inventoryStockCommands(entities)
-  )
+  if (application.commands)
+    appendAll(application.commands.commands, [
+      ...inventoryCatalogCommands(entities),
+      ...inventoryPurchaseCommands(entities),
+      ...inventoryStockCommands(entities)
+    ])
   return finishBusinessApplication(application)
 }

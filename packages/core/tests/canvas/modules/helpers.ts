@@ -1,7 +1,6 @@
 import { mock } from 'bun:test'
 
-import type { Canvas, Paragraph } from 'canvaskit-wasm'
-
+import type { Canvas, Paragraph } from '@open-pencil/canvaskit'
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import type { SkiaRenderer } from '#core/canvas/renderer'

@@ -4,9 +4,8 @@ import * as Y from 'yjs'
 
 import { decodeNodeFromYjs, encodeNodeForYjs } from '@open-pencil/collab/node-codec'
 import { createInstanceOverrideState } from '@open-pencil/scene-graph/instances/overrides'
-
 import { expectDefined } from '@open-pencil/test-support/assert'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function roundTripEncodedFields(fields: Record<string, unknown>) {
   const host = new Y.Doc()

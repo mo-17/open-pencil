@@ -9,6 +9,7 @@ import type {
 } from '#compiler/ir/types'
 
 import { emitExpression } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import * as miniProgramShared from '../miniprogram-shared'
 import { buildMpxPageConfig } from './project'
@@ -199,10 +200,10 @@ function renderElement(node: IRElement, level: number, context: MpxTemplateConte
     const source = mpxImageSource(node, context)
     if (source) attributes.push(`src="${escapeMiniProgramMarkupAttribute(source)}"`)
   }
-  attributes.push(...staticAttributes(node))
+  appendAll(attributes, staticAttributes(node))
   const model = mpxModel(node, context)
   if (model) attributes.push(model)
-  attributes.push(...eventBindings(node, context))
+  appendAll(attributes, eventBindings(node, context))
   const attributeSource = attributes.length ? ` ${attributes.join(' ')}` : ''
   const indentation = '  '.repeat(level)
   if (tag === 'image' || tag === 'input' || tag === 'textarea') {
@@ -314,7 +315,7 @@ function registerMethod(
   const parameters = new Set<string>()
   for (const handler of handlers) {
     const emitted = eventStatement(handler, sourceId, context, parameters)
-    if (emitted) body.push(...emitted)
+    if (emitted) appendAll(body, emitted)
   }
   if (!body.length) return undefined
   const method = { body, parameters: [...parameters] }

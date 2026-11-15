@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
+import { PopoverContent, PopoverPortal, PopoverTrigger } from 'reka-ui'
 
 import { useCodeMessages } from '@open-pencil/vue'
 
+import AppPopoverRoot from '@/components/ui/overlay/AppPopoverRoot.vue'
 import { usePopoverUI } from '@/components/ui/overlay/popover'
 
 import type { PreviewRefreshPolicy } from './compile-scheduler'
@@ -36,7 +37,7 @@ const popoverUI = usePopoverUI({
 </script>
 
 <template>
-  <PopoverRoot>
+  <AppPopoverRoot>
     <PopoverTrigger as-child>
       <button
         type="button"
@@ -149,5 +150,5 @@ const popoverUI = usePopoverUI({
         </label>
       </PopoverContent>
     </PopoverPortal>
-  </PopoverRoot>
+  </AppPopoverRoot>
 </template>

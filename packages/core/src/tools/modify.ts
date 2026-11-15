@@ -38,5 +38,5 @@ export {
 } from './modify/team-motion'
 export { setFill, setImageFill, setStroke } from './modify/paint'
 export { setBlend } from './modify/state'
-export { setFont, setFontRange, setText, setTextProperties } from './modify/text'
+export { setFont, setFontRange, setText, setTextProperties, setTextRange } from './modify/text'
 export { updateNode } from './modify/update'

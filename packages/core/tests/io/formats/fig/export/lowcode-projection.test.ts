@@ -5,6 +5,8 @@ import * as v from 'valibot'
 import { parseFigBuffer } from '@open-pencil/fig'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { NodeType, SceneNode } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { parseColor } from '#core/color'
 import { figFormat } from '#core/io/formats'
@@ -22,8 +24,6 @@ import {
 } from '#core/kiwi/fig/node-change/figma-projection'
 import { LOWCODE_NODE_TYPE_KEY } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
 import { fontManager } from '#core/text/font/manager'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 type ParsedFig = ReturnType<typeof parseFigBuffer>
 type RawNodeChange = ParsedFig['nodeChanges'][number]
@@ -516,7 +516,7 @@ describe('Figma-compatible lowcode visual projection', () => {
     const family = 'ProjectionLatinOnly'
     const label = '整理行囊 128'
     const latinOnlyFont = await Bun.file(
-      'tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf'
+      repoPath('tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf')
     ).arrayBuffer()
     await fontManager.markLoaded(family, 'Regular', latinOnlyFont)
 

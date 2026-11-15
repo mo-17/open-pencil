@@ -6,6 +6,7 @@ import { unzipSync } from 'fflate'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { fontManager } from '@open-pencil/core/text'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import {
   createAppPluginStore,
@@ -299,7 +300,7 @@ describe('Vue source project plugin exporter', () => {
       fontFamily: 'Inter',
       fontWeight: 400
     })
-    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const bytes = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     await fontManager.markLoaded('Inter', 'Regular', bytes)
 
     const manifest = await resolveVueSourceFontManifestWithoutNetwork(source, [page.id])

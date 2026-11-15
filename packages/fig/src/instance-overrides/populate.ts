@@ -1,4 +1,5 @@
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 /**
  * Populate empty INSTANCE nodes from their source components.
@@ -17,7 +18,7 @@ function collectSubtreeIds(graph: SceneGraph, rootIds: Iterable<string>): Set<st
     if (result.has(id)) continue
     result.add(id)
     const node = graph.getNode(id)
-    if (node) queue.push(...node.childIds)
+    if (node) appendAll(queue, node.childIds)
   }
   return result
 }
@@ -105,7 +106,7 @@ export function populateInstances(
     ensurePopulated(nodeId)
     const node = graph.getNode(nodeId)
     if (!node) continue
-    queue.push(...node.childIds)
+    appendAll(queue, node.childIds)
   }
   return collectSubtreeIds(graph, rootIds)
 }

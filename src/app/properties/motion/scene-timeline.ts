@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
 import {
   cloneMotionSceneSpec,
   MOTION_SCENE_LIMITS,
@@ -412,8 +413,8 @@ export function translateMotionSceneCues(
   const sequence = scene.sequences[sequenceIndex(scene, sequenceId)]
   const selected = sequence.cues.filter((cue) => cueIds.has(cue.id))
   if (selected.length === 0) return scene
-  const earliest = Math.min(...selected.map(({ startMs }) => startMs))
-  const latest = Math.max(...selected.map(({ startMs }) => startMs))
+  const earliest = minOf(selected.map(({ startMs }) => startMs))
+  const latest = maxOf(selected.map(({ startMs }) => startMs))
   const boundedDelta = Math.min(
     MOTION_SCENE_LIMITS.timeMs.max - latest,
     Math.max(-earliest, Number.isFinite(deltaMs) ? deltaMs : 0)

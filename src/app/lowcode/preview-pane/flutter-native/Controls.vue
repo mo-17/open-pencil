@@ -35,7 +35,7 @@ const phaseLabel = computed(
     <summary class="cursor-pointer text-surface">
       {{ messages.flutterPreview }}
       <span
-        class="ml-2 text-muted"
+        class="ms-2 text-muted"
         data-test-id="flutter-preview-phase"
         :data-phase="state.phase"
         >{{ phaseLabel }}</span

@@ -1,6 +1,8 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import { createDropdownMenuModuleFrameOverrides } from '#core/plugins/dropdown-menu'
 import { createSlideMenuModuleFrameOverrides } from '#core/plugins/slide-menu'
@@ -9,8 +11,6 @@ import { createUploadButtonModuleFrameOverrides } from '#core/plugins/upload-but
 import { fontManager } from '#core/text/font/manager'
 import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { fontResolver, missingGlyphCharacters } from '#core/text/resolver'
-
-import { expectDefined, expectModuleInstance } from '#tests/helpers/assert'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 

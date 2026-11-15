@@ -1,4 +1,5 @@
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { readModuleDataInitial } from '#core/canvas/module-data'
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
@@ -62,7 +63,7 @@ export function dataGridTextNode(node: SceneNode, graph?: SceneGraph): SceneNode
   const labels = visible.headerRows
     ? config.data.columns.map((_, index) => dataGridHeaderText(config, index))
     : []
-  for (const row of visible.rows) labels.push(...row.cells.map(dataGridCellText))
+  for (const row of visible.rows) appendAll(labels, row.cells.map(dataGridCellText))
   if (unavailable) labels.push(dataGridUnavailableText(node))
   if (visible.footerHeight > 0) labels.push(dataGridSummaryText(config))
   return moduleLabelTextNode(

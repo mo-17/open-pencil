@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs'
 
 import { expect, test, type Page } from '@playwright/test'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import { CanvasHelper } from '#tests/helpers/canvas'
 import { openAppMenu } from '#tests/helpers/menu'
 
-const fixture = readFileSync('tests/fixtures/gold-preview.fig')
+const fixture = readFileSync(repoPath('tests/fixtures/gold-preview.fig'))
 
 const remoteObjectPaths = [
   '/designs/open_pencil_storage/canvases/remote-1.fig',

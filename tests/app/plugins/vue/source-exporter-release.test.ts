@@ -16,6 +16,7 @@ import * as v from 'valibot'
 
 import { compile } from '@open-pencil/compiler'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import {
   exportCurrentDocumentAsVueSource,
@@ -87,7 +88,7 @@ describe('Vue source project release archive', () => {
       fontWeight: 400
     })
     const font = new Uint8Array(
-      await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+      await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     )
     let archive: Uint8Array | undefined
     const dependencies: VueSourceExporterDependencies = {

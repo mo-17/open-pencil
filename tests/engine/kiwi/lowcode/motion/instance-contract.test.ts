@@ -10,9 +10,9 @@ import type {
   MotionSpec,
   PrototypeSpecV1
 } from '@open-pencil/scene-graph/motion'
-
 import { expectDefined } from '@open-pencil/test-support/assert'
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
+
 import { generatedEffect } from '#tests/helpers/generated-effect'
 
 function scene(targetNodeId: string): MotionSceneSpec {

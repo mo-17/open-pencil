@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createChipModuleFrameOverrides } from '#core/plugins/chip'
 import { collectGraphFontRequirements } from '#core/text/requirements/collect'
@@ -53,7 +54,7 @@ test('chip canvas paints selection, disabled state, removal icons and offline Ch
   const spy = spyOn(h.renderer, 'buildParagraph').mockImplementation((label, color, options) => {
     const paragraph = build(label, color, options)
     labels.push(label.text)
-    missing.push(...missingGlyphCharacters(label.text, paragraph.getShapedLines()))
+    appendAll(missing, missingGlyphCharacters(label.text, paragraph.getShapedLines()))
     return paragraph
   })
   try {

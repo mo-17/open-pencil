@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { APPROVALS_ROLES } from './fields'
@@ -12,9 +13,10 @@ export function createApprovalsApplication(
 ) {
   const application = createBusinessBase(applicationId, authentication, APPROVALS_ROLES)
   const entities = createApprovalEntities(application)
-  application.commands?.commands.push(
-    ...approvalRequestCommands(entities),
-    ...approvalTransitionCommands(entities)
-  )
+  if (application.commands)
+    appendAll(application.commands.commands, [
+      ...approvalRequestCommands(entities),
+      ...approvalTransitionCommands(entities)
+    ])
   return finishBusinessApplication(application)
 }

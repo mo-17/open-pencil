@@ -96,7 +96,7 @@ const result = computed(() => exportResult(data))
           class="rounded border border-warning/25 bg-warning/5 px-2 py-1 text-[0.5625rem] text-surface"
         >
           <span class="font-mono font-medium text-warning">{{ warning.code }}</span>
-          <span v-if="warning.nodeId" class="ml-1 break-all font-mono text-muted">
+          <span v-if="warning.nodeId" class="ms-1 break-all font-mono text-muted">
             {{ warning.nodeId }}
           </span>
           <p class="mt-0.5 break-words text-muted">{{ warning.message }}</p>

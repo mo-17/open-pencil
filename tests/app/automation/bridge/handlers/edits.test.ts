@@ -81,7 +81,7 @@ describe('eval beside a tool call', () => {
         document_id: tab.id,
         code: "figma.currentPage.findOne((node) => node.name === 'Card').name = 'Renamed'"
       },
-      cancel.signal
+      { signal: cancel.signal }
     )
     const next = request('eval', {
       document_id: tab.id,

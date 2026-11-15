@@ -4,8 +4,7 @@ import * as Y from 'yjs'
 
 import { syncNodePropsToYMap, yNodeToProps } from '@open-pencil/collab'
 import type { SceneNode } from '@open-pencil/scene-graph'
-
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 /**
  * Phase 3 §4.1 — collab Yjs sync must round-trip every object-valued node

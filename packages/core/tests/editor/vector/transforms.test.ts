@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 
-import { expectDefined, getNodeOrThrow } from '@open-pencil/test-support/assert'
-
 import { createEditor } from '@open-pencil/core'
 import { computeHandleVisibleVertices, regenerateFillGeometry } from '@open-pencil/core/vector'
 import { SceneGraph, type VectorNetwork } from '@open-pencil/scene-graph'

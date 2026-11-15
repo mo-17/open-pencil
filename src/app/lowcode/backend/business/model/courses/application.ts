@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { courseCatalogCommands } from './catalog'
@@ -14,9 +15,10 @@ export function createCoursesApplication(
     'course-student'
   ])
   const entities = createCourseEntities(application)
-  application.commands?.commands.push(
-    ...courseCatalogCommands(entities),
-    ...courseLearningCommands(entities)
-  )
+  if (application.commands)
+    appendAll(application.commands.commands, [
+      ...courseCatalogCommands(entities),
+      ...courseLearningCommands(entities)
+    ])
   return finishBusinessApplication(application)
 }

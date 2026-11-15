@@ -1,11 +1,11 @@
 import { describe, expect, mock, test } from 'bun:test'
 
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
 import { renderShapeUncached } from '#core/canvas/scene'
 import { renderSwitchContent, withSwitchSurface } from '#core/canvas/switch'
-
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 import { createMockCanvas, createMockRenderer, mockCalls } from './effects/helpers'
 

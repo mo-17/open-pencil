@@ -1,5 +1,13 @@
 import { describe, expect, mock, test } from 'bun:test'
 
+import {
+  canvasMock,
+  createMockCanvas,
+  createMockRenderer
+} from '#core-tests/canvas/effects/helpers'
+import { asCanvas, textLayoutDouble } from '#core-tests/canvas/helpers'
+import { paragraphText } from '#core-tests/canvas/modules/helpers'
+
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
@@ -13,14 +21,6 @@ import {
   createDataGridModuleInstance,
   type DataGridModuleConfigV1
 } from '#core/plugins/data-grid'
-
-import {
-  canvasMock,
-  createMockCanvas,
-  createMockRenderer
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asCanvas, textLayoutDouble } from '#tests/engine/render/canvas/helpers'
-import { paragraphText } from '#tests/engine/render/canvas/modules/helpers'
 
 const CONFIG: DataGridModuleConfigV1 = {
   data: {

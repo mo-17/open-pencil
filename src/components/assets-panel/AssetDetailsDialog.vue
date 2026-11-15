@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="grid min-h-0 grid-cols-[16.25rem_1fr] gap-0">
-      <div class="border-r border-border p-4">
+      <div class="border-e border-border p-4">
         <div
           data-test-id="asset-details-preview"
           class="flex h-36 items-center justify-center overflow-hidden rounded-lg border border-border bg-canvas/60"

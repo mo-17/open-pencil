@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { assetCatalogCommands, assetLifecycleCommands } from './catalog'
@@ -13,13 +14,14 @@ export function createAssetsApplication(
 ) {
   const application = createBusinessBase(applicationId, authentication, ASSET_ROLES)
   const entities = createAssetEntities(application)
-  application.commands?.commands.push(
-    ...assetCatalogCommands(entities),
-    ...assetRequestCommands(entities),
-    ...assetWithdrawCommands(entities),
-    ...assetIssueCommands(entities),
-    assetReturnCommand(entities),
-    ...assetLifecycleCommands(entities)
-  )
+  if (application.commands)
+    appendAll(application.commands.commands, [
+      ...assetCatalogCommands(entities),
+      ...assetRequestCommands(entities),
+      ...assetWithdrawCommands(entities),
+      ...assetIssueCommands(entities),
+      assetReturnCommand(entities),
+      ...assetLifecycleCommands(entities)
+    ])
   return finishBusinessApplication(application)
 }

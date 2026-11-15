@@ -123,7 +123,7 @@ async function removeToken(index: number): Promise<void> {
       >
         {{ panels.lowcodeUploadAcceptAdd }}
       </button>
-      <span class="ml-auto text-[0.625rem] text-muted">
+      <span class="ms-auto text-[0.625rem] text-muted">
         {{
           panels.lowcodeUploadAcceptCount({
             count: draft.length,

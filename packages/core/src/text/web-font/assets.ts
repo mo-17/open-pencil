@@ -1,6 +1,7 @@
 import type { RemoteFontSource, ResolveFontResult } from 'unifont'
 
 import type { WebFontFaceAsset, WebFontFaceRequest } from '@open-pencil/dom-css/export'
+import { appendAll, minOf } from '@open-pencil/scene-graph/arrays'
 
 import { WEB_FONT_LICENSE_POLICIES } from '#core/text/font/license/display'
 import {
@@ -131,7 +132,7 @@ function resolvedRemoteFaces(result: ResolveFontResult): ResolvedRemoteFace[] {
     return source ? [{ source, face, priority: face.meta?.priority ?? 0 }] : []
   })
   if (candidates.length === 0) return []
-  const preferredPriority = Math.min(...candidates.map(({ priority }) => priority))
+  const preferredPriority = minOf(candidates.map(({ priority }) => priority))
   const seen = new Set<string>()
   const faces: ResolvedRemoteFace[] = []
   for (const candidate of candidates) {
@@ -281,7 +282,7 @@ export async function exportWebFontFaceAssets({
         seenAssets
       )
       if (downloaded.length === 0) continue
-      assets.push(...downloaded)
+      appendAll(assets, downloaded)
       break
     }
   }

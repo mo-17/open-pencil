@@ -1264,13 +1264,13 @@ const heldPendingPackageReview = useHeldContent(pendingPackageReview)
       <label class="relative block">
         <span class="sr-only">{{ dialogs.pluginDiscoverSearch }}</span>
         <icon-lucide-search
-          class="pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted"
+          class="pointer-events-none absolute inset-s-2.5 top-1/2 size-3 -translate-y-1/2 text-muted"
         />
         <input
           v-model="discoverQuery"
           type="search"
           maxlength="256"
-          class="h-8 w-full rounded border border-border bg-panel-field pl-7 pr-2 text-[0.625rem] text-surface outline-none placeholder:text-muted focus:border-accent"
+          class="h-8 w-full rounded border border-border bg-panel-field ps-7 pe-2 text-[0.625rem] text-surface outline-none placeholder:text-muted focus:border-accent"
           :placeholder="dialogs.pluginDiscoverSearchPlaceholder"
           data-test-id="plugin-discover-search"
         />
@@ -1937,9 +1937,9 @@ const heldPendingPackageReview = useHeldContent(pendingPackageReview)
               >
                 <icon-lucide-library
                   v-if="isEffectPickLibrary(plugin, contribution)"
-                  class="mr-1 inline size-3"
+                  class="me-1 inline size-3"
                 />
-                <icon-lucide-plus v-else class="mr-1 inline size-3" />
+                <icon-lucide-plus v-else class="me-1 inline size-3" />
                 {{
                   isEffectPickLibrary(plugin, contribution)
                     ? panels.effectPickBrowseLibrary
@@ -1990,7 +1990,7 @@ const heldPendingPackageReview = useHeldContent(pendingPackageReview)
                 v-test-id="`plugin-command-${pluginId(plugin)}-${contribution.commandId}`"
                 @click="runCommand(plugin, contribution)"
               >
-                <icon-lucide-clipboard-copy class="mr-1 inline size-3" />
+                <icon-lucide-clipboard-copy class="me-1 inline size-3" />
                 {{
                   contributionDisplayName(
                     pluginId(plugin),
@@ -2025,7 +2025,7 @@ const heldPendingPackageReview = useHeldContent(pendingPackageReview)
                 v-test-id="`plugin-exporter-${pluginId(plugin)}-${contribution.exporterId}`"
                 @click="runExporter(plugin, contribution)"
               >
-                <icon-lucide-package-open class="mr-1 inline size-3" />
+                <icon-lucide-package-open class="me-1 inline size-3" />
                 {{
                   contributionDisplayName(
                     pluginId(plugin),
@@ -2096,7 +2096,7 @@ const heldPendingPackageReview = useHeldContent(pendingPackageReview)
             </button>
             <button
               type="button"
-              class="ml-auto rounded px-2 py-1 text-[0.625rem] text-error hover:bg-error/10 disabled:opacity-50"
+              class="ms-auto rounded px-2 py-1 text-[0.625rem] text-error hover:bg-error/10 disabled:opacity-50"
               :disabled="
                 busyPluginId === pluginId(plugin) ||
                 isDeploymentPluginSessionActive(pluginId(plugin)) ||

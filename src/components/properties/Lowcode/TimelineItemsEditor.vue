@@ -54,7 +54,7 @@ const textFields = computed(
     data-test-id="timeline-items-editor"
   >
     <p class="text-[0.625rem] leading-relaxed text-muted">{{ text.hint }}</p>
-    <span class="text-right text-[0.5625rem] text-muted">{{ copy.count(draft.length, 24) }}</span>
+    <span class="text-end text-[0.5625rem] text-muted">{{ copy.count(draft.length, 24) }}</span>
     <div class="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="(item, index) in draft"

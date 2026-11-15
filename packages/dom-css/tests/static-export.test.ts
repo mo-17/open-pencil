@@ -9,6 +9,7 @@ import type { DesignDocument, DesignElement, DesignNode } from '#dom-css/types'
 import { parseFragment } from 'parse5'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 test('image button URL and label serialization cannot create attributes or executable JSX', () => {
   const graph = new SceneGraph(),
@@ -23,7 +24,7 @@ test('image button URL and label serialization cannot create attributes or execu
     const pending = [...parseFragment(html).childNodes]
     const images: Array<Record<string, string>> = []
     for (const node of pending) {
-      if ('childNodes' in node) pending.push(...node.childNodes)
+      if ('childNodes' in node) appendAll(pending, node.childNodes)
       if (!('attrs' in node)) continue
       expect(node.attrs.some((attribute) => attribute.name.toLowerCase().startsWith('on'))).toBe(
         false

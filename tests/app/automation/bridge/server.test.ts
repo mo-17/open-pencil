@@ -112,8 +112,8 @@ describe('automation bridge calls', () => {
   test('closing a connection cancels the calls that came over it', async () => {
     const signals: AbortSignal[] = []
     const handlers = spyOn(handlersModule, 'createAutomationCommandHandlers').mockReturnValue({
-      handleRequest: (_store, _command, _args, signal) => {
-        if (signal) signals.push(signal)
+      handleRequest: (_store, _command, _args, context) => {
+        if (context?.signal) signals.push(context.signal)
         return pending()
       },
       handleTargetCommand: pending

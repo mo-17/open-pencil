@@ -7,6 +7,7 @@ import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { PluginDataEntry, SceneNode } from '@open-pencil/scene-graph'
 import type { MotionDriverSpecV1, PrototypeSpecV1 } from '@open-pencil/scene-graph/motion'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import {
   extractLowcodeAndPluginData,
@@ -15,8 +16,6 @@ import {
   LOWCODE_TRANSITION_KEY,
   serializeLowcodeFields
 } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
-
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 
 function drivers(targetNodeId = '0:10'): MotionDriverSpecV1 {
   return {

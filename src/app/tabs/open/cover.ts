@@ -9,20 +9,22 @@ import { cacheRecentFileCover, loadCachedRecentFileThumbnail } from '@/app/recen
 const coverThumbnailListeners = new WeakMap<EditorStore, () => void>()
 
 async function cacheOpenedFigCover(path: string, store: EditorStore): Promise<void> {
+  const graph = store.graph
   if (await loadCachedRecentFileThumbnail(path)) return
   // A document without a page has no cover, so it never waits for a renderer, and a cover page
   // not shown is not loaded: showing it caches the cover then.
-  const thumbnailPageId = figThumbnailPageId(store.graph.getPages())
+  const thumbnailPageId = figThumbnailPageId(graph.getPages())
   if (!thumbnailPageId || thumbnailPageId !== store.state.currentPageId) return
-  for (let attempt = 0; attempt < 240 && !store.renderer; attempt++) {
+  for (let attempt = 0; attempt < 240 && !store.renderer && graph === store.graph; attempt++) {
     await promiseTimeout(250)
   }
+  if (graph !== store.graph || thumbnailPageId !== store.state.currentPageId) return
   const renderer = store.renderer
   if (!renderer) {
     console.warn('[Recent files] Thumbnail skipped because the renderer was unavailable')
     return
   }
-  if (!(await cacheRecentFileCover(path, store.graph, renderer))) {
+  if (!(await cacheRecentFileCover(path, graph, renderer))) {
     console.warn('[Recent files] Thumbnail skipped because its page was empty')
   }
 }

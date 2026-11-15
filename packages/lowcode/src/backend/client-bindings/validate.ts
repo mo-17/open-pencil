@@ -1,4 +1,5 @@
 import type { DocumentStateDef } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type {
   BackendAuthAction,
   BackendCommandAction,
@@ -158,7 +159,7 @@ export function validateBackendClientAction(
           invalid('$.payloadEntries', 'Provide exactly the declared command parameters.')
         )
     }
-    diagnostics.push(
+    appendAll(diagnostics, [
       ...targetDiagnostics(
         value.idempotencyKeyTarget,
         'string',
@@ -166,7 +167,7 @@ export function validateBackendClientAction(
         '$.idempotencyKeyTarget'
       ),
       ...targetDiagnostics(value.resultTarget, 'object', documentStates, '$.resultTarget')
-    )
+    ])
     if (
       value.idempotencyKeyTarget === value.errorTarget ||
       value.idempotencyKeyTarget === value.resultTarget
@@ -177,7 +178,7 @@ export function validateBackendClientAction(
     return diagnostics
   }
   const resource = application.httpApi?.resources.find((entry) => entry.id === value.resourceId)
-  diagnostics.push(
+  appendAll(diagnostics, [
     ...resourceDiagnostics(application, value.resourceId, value.operation, value.limit),
     ...payloadDiagnostics(application, value, resource),
     ...queryDiagnostics(value, resource),
@@ -188,7 +189,7 @@ export function validateBackendClientAction(
       '$.resultTarget'
     ),
     ...targetDiagnostics(value.cursorTarget, 'string', documentStates, '$.cursorTarget')
-  )
+  ])
   return diagnostics
 }
 

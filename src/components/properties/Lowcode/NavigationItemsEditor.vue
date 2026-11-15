@@ -64,7 +64,7 @@ const statuses = computed(() =>
     <p class="text-[0.625rem] leading-relaxed text-muted">
       {{ draft.kind === 'stepper' ? text.stepperHint : text.breadcrumbHint }}
     </p>
-    <span class="text-right text-[0.5625rem] text-muted">{{ copy.count(rows.length, 12) }}</span>
+    <span class="text-end text-[0.5625rem] text-muted">{{ copy.count(rows.length, 12) }}</span>
     <div class="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="(item, index) in rows"
@@ -83,7 +83,7 @@ const statuses = computed(() =>
             :variant="draft.currentIndex === index ? 'solid' : 'outline'"
             :aria-pressed="draft.currentIndex === index"
             data-test-id="navigation-current-item"
-            class="mr-auto"
+            class="me-auto"
             @click="edit({ kind: 'current', index })"
             >{{ text.current }}</AppButton
           >

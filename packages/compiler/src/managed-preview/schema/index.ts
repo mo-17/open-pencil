@@ -4,6 +4,7 @@ import { nestJSEnum } from '#compiler/backend/nestjs/schema/fields'
 import { nestJSConstraintName } from '#compiler/backend/nestjs/schema/names'
 
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { managedModelCatalog } from './catalog'
 
@@ -52,6 +53,6 @@ export function managedSchema(application: BackendApplicationSpecV1) {
     ...(extended ? { catalog: managedModelCatalog(application, entity, index === 0) } : {})
   }))
   if (application.commands?.commands.length) tables.push(managedCommandLedgerSchema())
-  if (application.commerce) tables.push(...managedCommerceLedgerSchemas())
+  if (application.commerce) appendAll(tables, managedCommerceLedgerSchemas())
   return tables
 }

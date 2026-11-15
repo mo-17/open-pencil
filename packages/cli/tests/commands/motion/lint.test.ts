@@ -6,9 +6,9 @@ import { join } from 'node:path'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { heavy } from '@open-pencil/test-support/heavy'
 
 import { cliSourcePath } from '#tests/helpers/paths'
-import { heavy } from '#tests/helpers/test-utils'
 
 setDefaultTimeout(30_000)
 

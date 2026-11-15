@@ -4,11 +4,10 @@ import { exportFigFile } from '@open-pencil/core/io'
 import { parseFigBuffer } from '@open-pencil/fig'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import { importNodeChanges } from '#core/kiwi/fig/import'
 import { deserializeSceneGraph, serializeSceneGraph } from '#core/kiwi/fig/parse/transfer'
-
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 
 setDefaultTimeout(30_000)
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
+import { PopoverContent, PopoverPortal, PopoverTrigger } from 'reka-ui'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { useSceneComputed } from '@open-pencil/vue'
@@ -10,6 +10,7 @@ import {
   useEditorStore
 } from '@/app/editor/active-store'
 import { openExternalLink } from '@/app/shell/ui'
+import AppPopoverRoot from '@/components/ui/overlay/AppPopoverRoot.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 
 const { iconOnly = false, showIcon = false } = defineProps<{
@@ -308,7 +309,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <PopoverRoot :open="open" @update:open="setOpen">
+  <AppPopoverRoot :open="open" @update:open="setOpen">
     <PopoverTrigger as-child>
       <button
         type="button"
@@ -523,7 +524,7 @@ onBeforeUnmount(() => {
           </span>
           <button
             type="button"
-            class="ml-1 text-accent underline"
+            class="ms-1 text-accent underline"
             @click="openDeployed(status.url)"
           >
             open static site
@@ -547,7 +548,7 @@ onBeforeUnmount(() => {
           <p class="mt-1 break-all font-mono text-[0.625rem]">
             Artifact: {{ status.result.serverDeployment.artifactDirectory }}
           </p>
-          <ol class="mt-1 list-decimal space-y-1 pl-4">
+          <ol class="mt-1 list-decimal space-y-1 ps-4">
             <li v-for="command in status.result.serverDeployment.commands" :key="command">
               <code class="select-all break-all text-[0.625rem] text-surface">{{ command }}</code>
             </li>
@@ -567,7 +568,7 @@ onBeforeUnmount(() => {
           data-test-id="lowcode-deploy-runtime-audit"
         >
           <div class="font-medium text-surface">Runtime preflight</div>
-          <ul class="mt-1 list-disc space-y-0.5 pl-4">
+          <ul class="mt-1 list-disc space-y-0.5 ps-4">
             <li
               v-for="issue in runtimeAudit.issues"
               :key="issue.code"
@@ -595,7 +596,7 @@ onBeforeUnmount(() => {
                 <span>· {{ entry.provider }}</span>
                 <button
                   type="button"
-                  class="ml-auto text-accent underline"
+                  class="ms-auto text-accent underline"
                   @click="openDeployed(entry.url)"
                 >
                   open
@@ -628,7 +629,7 @@ onBeforeUnmount(() => {
                 <button
                   v-if="deployRollbackDraft(entry)"
                   type="button"
-                  class="ml-1 text-accent underline"
+                  class="ms-1 text-accent underline"
                   data-test-id="lowcode-deploy-history-redeploy"
                   @click="restoreForRollback(entry)"
                 >
@@ -652,5 +653,5 @@ onBeforeUnmount(() => {
         </div>
       </PopoverContent>
     </PopoverPortal>
-  </PopoverRoot>
+  </AppPopoverRoot>
 </template>

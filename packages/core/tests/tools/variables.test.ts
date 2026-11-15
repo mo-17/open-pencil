@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
-import type { ToolResult } from '#tests/helpers/tools'
-import { getTool, setupToolTest } from '#tests/helpers/tools'
+import type { ToolResult } from '#core-tests/helpers/tools'
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
 
 function createGradientRect() {
   const { figma, graph } = setupToolTest()

@@ -8,6 +8,7 @@ import type {
   SceneNode,
   WorkflowDef
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { parseExpression } from './expression'
 import {
@@ -265,7 +266,10 @@ function auditPage(
     const node = graph.getNode(entry.nodeId)
     if (!node) continue
     const descendantsInForm = entry.inForm || node.type === 'FORM'
-    stack.push(...node.childIds.map((nodeId) => ({ nodeId, inForm: descendantsInForm })))
+    appendAll(
+      stack,
+      node.childIds.map((nodeId) => ({ nodeId, inForm: descendantsInForm }))
+    )
     if (node.type === 'BUTTON' && !entry.inForm && !hasConfiguredButtonInteraction(node)) {
       const button = { pageId: page.id, nodeId: node.id, name: node.name }
       noEventButtons.push(button)

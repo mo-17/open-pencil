@@ -54,7 +54,7 @@ const mode = computed(() => {
           class="size-3.5 shrink-0"
         />
         <icon-lucide-layout-grid v-else class="size-3.5 shrink-0" />
-        <span class="min-w-0 text-left">{{ option.label }}</span>
+        <span class="min-w-0 text-start">{{ option.label }}</span>
       </template>
     </SegmentedControl>
   </div>

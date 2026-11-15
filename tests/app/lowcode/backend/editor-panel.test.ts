@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
 import { BACKEND_LIMITS } from '@open-pencil/lowcode/backend'
+import { repoPath } from '@open-pencil/test-support/paths'
+import { createTestRenderer, hostNode } from '@open-pencil/test-support/vue/renderer'
 
 import { createEmptyBackendApplication } from '@/app/lowcode/backend/document'
 import {
@@ -10,13 +12,15 @@ import {
 } from '@/app/lowcode/backend/draft'
 import { useBackendWorkflowSteps } from '@/app/lowcode/backend/use-backend-workflow-steps'
 
-import { createTestRenderer, hostNode } from '#tests/helpers/vue/renderer'
-
 describe('visual Backend editor component boundary', () => {
   test('mounts at the document-level Design panel and uses the atomic document adapter', async () => {
-    const source = await Bun.file('src/components/properties/Lowcode/BackendEditorPanel.vue').text()
-    const controller = await Bun.file('src/app/lowcode/backend/use-backend-editor.ts').text()
-    const designPanel = await Bun.file('src/components/DesignPanel.vue').text()
+    const source = await Bun.file(
+      repoPath('src/components/properties/Lowcode/BackendEditorPanel.vue')
+    ).text()
+    const controller = await Bun.file(
+      repoPath('src/app/lowcode/backend/use-backend-editor.ts')
+    ).text()
+    const designPanel = await Bun.file(repoPath('src/components/DesignPanel.vue')).text()
 
     expect(designPanel).toContain(
       "import BackendEditorPanel from './properties/Lowcode/BackendEditorPanel.vue'"
@@ -37,7 +41,9 @@ describe('visual Backend editor component boundary', () => {
   })
 
   test('exposes every P1 declaration surface and canonical migration risk', async () => {
-    const source = await Bun.file('src/components/properties/Lowcode/BackendEditorPanel.vue').text()
+    const source = await Bun.file(
+      repoPath('src/components/properties/Lowcode/BackendEditorPanel.vue')
+    ).text()
     const componentSources = await Promise.all(
       [
         'BackendDataModelEditor.vue',
@@ -46,10 +52,10 @@ describe('visual Backend editor component boundary', () => {
         'BackendWorkflowEditor.vue',
         'BackendWorkflowStepsEditor.vue',
         'BackendMigrationDiff.vue'
-      ].map((name) => Bun.file(`src/app/lowcode/backend/components/${name}`).text())
+      ].map((name) => Bun.file(repoPath(`src/app/lowcode/backend/components/${name}`)).text())
     )
     const stepController = await Bun.file(
-      'src/app/lowcode/backend/use-backend-workflow-steps.ts'
+      repoPath('src/app/lowcode/backend/use-backend-workflow-steps.ts')
     ).text()
     const combined = [source, ...componentSources, stepController].join('\n')
 
@@ -241,10 +247,10 @@ describe('visual Backend editor component boundary', () => {
         'BackendSecurityEditor.vue',
         'BackendStorageEditor.vue',
         'BackendWorkflowEditor.vue'
-      ].map((name) => Bun.file(`src/app/lowcode/backend/components/${name}`).text())
+      ].map((name) => Bun.file(repoPath(`src/app/lowcode/backend/components/${name}`)).text())
     )
     const combined = sources.join('\n')
-    const documentAdapter = await Bun.file('src/app/lowcode/backend/document.ts').text()
+    const documentAdapter = await Bun.file(repoPath('src/app/lowcode/backend/document.ts')).text()
 
     expect(combined).toContain('BACKEND_LIMITS.maxEntities')
     expect(combined).toContain('BACKEND_LIMITS.maxStorageBuckets')

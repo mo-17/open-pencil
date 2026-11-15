@@ -6,6 +6,7 @@ import {
   type PluginManifestPayloadV1,
   type PluginManifestPayloadV2
 } from '@open-pencil/plugin-contracts'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import {
   AIRTABLE_RECORDS_CONNECTOR_CONTRACT,
@@ -368,7 +369,7 @@ describe('plugin connector settings controls model', () => {
 
   test('keeps secrets out of Vue reactive state and does not access the resolver', async () => {
     const source = await Bun.file(
-      'src/components/settings/plugins/PluginConnectorControls.vue'
+      repoPath('src/components/settings/plugins/PluginConnectorControls.vue')
     ).text()
     expect(source).toContain('type="password"')
     expect(source).not.toContain('v-model')

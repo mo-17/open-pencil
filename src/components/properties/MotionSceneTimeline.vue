@@ -24,7 +24,7 @@ const scene = provideMotionSceneTimelineView()
       class="mt-2 rounded border border-warning/40 bg-warning/10 px-2 py-1.5 text-[0.5625rem] leading-4 text-warning"
     >
       <div class="font-medium">{{ scene.panels.motionSceneIssues }}</div>
-      <ul class="list-disc pl-3.5">
+      <ul class="list-disc ps-3.5">
         <li v-for="issue in scene.plannerIssues" :key="`${issue.cueId}:${issue.code}`">
           {{ scene.issueLabel(issue) }}
         </li>

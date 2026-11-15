@@ -60,6 +60,7 @@ import {
   type SupabaseConfig,
   type WorkflowDef
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
 import { colorToHex8 } from '@open-pencil/scene-graph/color'
 import { remapLowcodeMotionActionTargets } from '@open-pencil/scene-graph/copy'
@@ -863,8 +864,9 @@ function hasFormOwnedFieldCandidate(
       warnUnexpandedFormComponent(child, ctx, nextPath)
       continue
     }
-    pending.push(
-      ...descendants.map((descendant) => ({ child: descendant, depth: entry.depth + 1 }))
+    appendAll(
+      pending,
+      descendants.map((descendant) => ({ child: descendant, depth: entry.depth + 1 }))
     )
   }
   return found
@@ -929,8 +931,9 @@ function shouldInlineImplicitSubmitComponent(
       return true
     }
     const descendantsInsideForm = entry.insideAuthoredForm || entry.child.type === 'FORM'
-    stack.push(
-      ...ctx.graph
+    appendAll(
+      stack,
+      ctx.graph
         .getChildren(entry.child.id)
         .map((child) => ({ child, insideAuthoredForm: descendantsInsideForm }))
     )
@@ -3120,7 +3123,7 @@ function imageFillClasses(fill: Fill, assetPath: string): string {
   } else if (fill.imageScaleMode === 'TILE') {
     classes.push('bg-auto', 'bg-repeat')
   } else if (fill.imageScaleMode === 'CROP' && fill.imageTransform) {
-    classes.push(...cropImageTransformClasses(fill.imageTransform))
+    appendAll(classes, cropImageTransformClasses(fill.imageTransform))
   } else {
     classes.push('bg-cover', 'bg-no-repeat')
   }
@@ -3954,11 +3957,11 @@ function collectValidationKeys(nodes: readonly IRNode[]): string[] {
       if (n.validation) keys.push(n.validation.key)
       for (const field of n.module?.valueFields ?? [])
         if (field.validation) keys.push(field.validation.key)
-      keys.push(...collectValidationKeys(formOwnedChildren(n)))
+      appendAll(keys, collectValidationKeys(formOwnedChildren(n)))
     } else if (n.kind === 'conditional') {
-      keys.push(...collectValidationKeys([n.consequent]))
+      appendAll(keys, collectValidationKeys([n.consequent]))
     } else if (n.kind === 'list') {
-      keys.push(...collectValidationKeys([n.template]))
+      appendAll(keys, collectValidationKeys([n.template]))
     }
   }
   return keys
@@ -4267,7 +4270,7 @@ function resolveListOffset(
   }
   const resolved = resolveReactiveExpr(node, src, 'list-query-offset', ctx)
   if (resolved === null) return null
-  references.push(...resolved.references)
+  appendAll(references, resolved.references)
   return resolved.ast
 }
 
@@ -4358,7 +4361,7 @@ function resolveListOrder(
       const resolved = resolveReactiveExpr(node, columnExpr, 'list-query-order', ctx)
       if (resolved === null) return null
       columnAst = resolved.ast
-      references.push(...resolved.references)
+      appendAll(references, resolved.references)
     } else if (column === '') {
       continue
     }
@@ -4368,7 +4371,7 @@ function resolveListOrder(
       const resolved = resolveReactiveExpr(node, ascendingExpr, 'list-query-order', ctx)
       if (resolved === null) return null
       ascendingAst = resolved.ast
-      references.push(...resolved.references)
+      appendAll(references, resolved.references)
     }
     orders.push({ column, columnAst, ascending: o.ascending !== false, ascendingAst })
   }

@@ -3,6 +3,7 @@ import type { IRModule, IRStateDecl, IRWarning } from '#compiler/ir/types'
 import { moduleDataField } from '@open-pencil/core/plugins'
 import { collectReferences, type ExprAst } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode, StateDef } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { moduleStateTarget } from './state-targets'
 
@@ -78,7 +79,7 @@ function unsupportedComputedRead(ast: ExprAst, ctx: DataBindingContext): boolean
     if (computedDocs.has(name)) return true
     const state = pages.get(name)
     if (state?.computedInvalid) return true
-    if (state?.computed) pending.push(...state.computed.references)
+    if (state?.computed) appendAll(pending, state.computed.references)
   }
   return false
 }

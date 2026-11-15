@@ -6,6 +6,7 @@ import {
   type BackendDiagnostic
 } from '@open-pencil/lowcode/backend'
 import type { ActionDef, SceneNode, DocumentStateDef, SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { BackendDraftOperationError } from '@/app/lowcode/backend/draft'
 
@@ -23,7 +24,7 @@ export function validateBackendTemplatePages(ctx: {
       entry.kind === 'backendCommand' ||
       entry.kind === 'backendCommandRecovery'
     )
-      diagnostics.push(...validateBackendClientAction(ctx.application, entry, ctx.docStates))
+      appendAll(diagnostics, validateBackendClientAction(ctx.application, entry, ctx.docStates))
     if ('consequent' in entry) entry.consequent.forEach(action)
     if ('alternate' in entry) entry.alternate?.forEach(action)
     if ('onSuccess' in entry) entry.onSuccess?.forEach(action)
@@ -36,10 +37,11 @@ export function validateBackendTemplatePages(ctx: {
     const source = node.interactiveProps?.dataSourceRef
     if (source) {
       const parsed = parseBackendResourceDataSource(source)
-      diagnostics.push(
-        ...(parsed.ok
+      appendAll(
+        diagnostics,
+        parsed.ok
           ? validateBackendResourceDataSource(ctx.application, parsed.value, ctx.docStates)
-          : parsed.diagnostics)
+          : parsed.diagnostics
       )
     }
     for (const child of ctx.editor.graph.getChildren(node.id)) visit(child)

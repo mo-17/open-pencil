@@ -1,12 +1,11 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
-import { initCanvasKit } from '#cli/headless'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 let ck: Awaited<ReturnType<typeof initCanvasKit>>
 beforeAll(async () => {

@@ -327,7 +327,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
+      <label class="flex items-center gap-1 ps-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="enabledDraft"
@@ -336,7 +336,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
         />
         {{ panels.lowcodeAnalyticsEnabled }}
       </label>
-      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
+      <label class="flex items-center gap-1 ps-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="pageViewsDraft"
@@ -345,7 +345,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
         />
         {{ panels.lowcodeAnalyticsTrackPageViews }}
       </label>
-      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
+      <label class="flex items-center gap-1 ps-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="respectDoNotTrackDraft"
@@ -355,7 +355,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
         {{ panels.lowcodeAnalyticsRespectDnt }}
       </label>
       <label class="grid gap-1 text-[0.6875rem] text-muted">
-        <span class="pl-1">{{ panels.lowcodeAnalyticsConsentPreset }}</span>
+        <span class="ps-1">{{ panels.lowcodeAnalyticsConsentPreset }}</span>
         <select
           :value="consentRegionPresetDraft"
           :aria-label="panels.lowcodeAnalyticsConsentPreset"
@@ -371,7 +371,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
           <option value="eea">{{ panels.lowcodeAnalyticsConsentEea }}</option>
         </select>
       </label>
-      <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
+      <label class="flex items-center gap-1 ps-1 text-[0.6875rem] text-muted">
         <input
           type="checkbox"
           :checked="consentRequiredDraft"
@@ -388,7 +388,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
         <label class="text-[0.625rem] uppercase tracking-normal text-muted">
           {{ panels.lowcodeAnalyticsConsentCopy }}
         </label>
-        <label class="flex items-center gap-1 pl-1 text-[0.6875rem] text-muted">
+        <label class="flex items-center gap-1 ps-1 text-[0.6875rem] text-muted">
           <input
             type="checkbox"
             :checked="consentAnalyticsDefaultDraft"
@@ -462,7 +462,7 @@ function effectiveConsentAnalyticsDefault(config: AnalyticsConfig | undefined): 
           target="_blank"
           rel="noreferrer"
           data-test-id="lowcode-analytics-provider-docs"
-          class="ml-1 text-accent hover:underline"
+          class="ms-1 text-accent hover:underline"
         >
           {{ panels.lowcodeAnalyticsDocs }}
         </a>

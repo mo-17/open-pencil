@@ -10,6 +10,7 @@ import type {
 import { compact } from 'es-toolkit'
 
 import { emitExpression } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   emitMiniProgramCSSDeclarations,
@@ -183,10 +184,10 @@ function emitElement(node: IRElement, depth: number, context: TemplateContext): 
   const attrs = className ? [`class="${className}"`] : []
   const imageSource = tag === 'image' ? resolveImageSource(node, context) : undefined
   if (imageSource) attrs.push(`src="${escapeMiniProgramMarkupAttribute(imageSource)}"`)
-  attrs.push(...emitStaticAttributes(node))
+  appendAll(attrs, emitStaticAttributes(node))
   const model = emitModelDirective(node, context)
   if (model) attrs.push(model)
-  attrs.push(...emitEventDirectives(node, context))
+  appendAll(attrs, emitEventDirectives(node, context))
   const joined = attrs.length ? ` ${attrs.join(' ')}` : ''
   if (tag === 'image' || tag === 'input' || tag === 'textarea') {
     return `${'  '.repeat(depth)}<${tag}${joined} />`

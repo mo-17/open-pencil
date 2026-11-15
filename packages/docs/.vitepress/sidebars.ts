@@ -132,7 +132,7 @@ export const docsSidebar = (
       // English only until translated; locales link to the canonical page.
       { text: 'Coding Agents', link: '/user-guide/coding-agents' },
       { text: 'Models and Providers', link: '/user-guide/models-and-providers' },
-      { text: 'BYOK Compatibility', link: '/user-guide/byok-provider-compatibility' },
+      { text: 'BYOK Compatibility', link: '/user-guide/byok-provider-results' },
       { text: prog.collaboration, link: `${prefix}/user-guide/collaboration` }
     ]
   },

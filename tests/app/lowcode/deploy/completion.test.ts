@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import type { DeployCLIResult } from '@/app/lowcode/preview-pane/deploy/command'
 import { auditDeployRuntime } from '@/app/lowcode/preview-pane/deploy/runtime-preflight'
@@ -72,7 +73,9 @@ describe('legacy desktop deploy completion', () => {
   })
 
   test('renders partial deployment separately from complete application success', async () => {
-    const source = await Bun.file('src/app/lowcode/preview-pane/DeployControls.vue').text()
+    const source = await Bun.file(
+      repoPath('src/app/lowcode/preview-pane/DeployControls.vue')
+    ).text()
     expect(source).toContain("status.kind === 'frontend-deployed'")
     expect(source).toContain('data-test-id="lowcode-deploy-frontend-only"')
     expect(source).toContain('Static frontend deployed — backend verification required.')
@@ -80,7 +83,7 @@ describe('legacy desktop deploy completion', () => {
   })
 
   test('wires the legacy Desktop path through live Backend Provider build checks', async () => {
-    const source = await Bun.file('src/app/lowcode/preview-pane/deploy/use.ts').text()
+    const source = await Bun.file(repoPath('src/app/lowcode/preview-pane/deploy/use.ts')).text()
     expect(source).toContain('prepareAppBackendProviderDocumentBuild')
     expect(source).toContain('backendProviderDeclared: backendBuild !== null')
     expect(source).toContain('sameBackendBuild(backendBuild, dispatchBackendBuild)')

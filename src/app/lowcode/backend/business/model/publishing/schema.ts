@@ -1,4 +1,5 @@
 import type { BackendApplicationSpecV1, DataEntityIR } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { addBusinessUsers } from '../directory'
 import {
@@ -33,10 +34,11 @@ export function createPublishingEntities(
         models: catalog(application, `${prefix}_models`)
       }
     : undefined
-  automotive?.models.fields.push(
-    businessField('brand_id', 'uuid'),
-    ...['brand_title', 'segment', 'energy_type'].map((field) => businessField(field, 'string'))
-  )
+  if (automotive)
+    appendAll(automotive.models.fields, [
+      businessField('brand_id', 'uuid'),
+      ...['brand_title', 'segment', 'energy_type'].map((field) => businessField(field, 'string'))
+    ])
   businessEnum(application, `${prefix}-article-status`, ['draft', 'published'])
   const articles = addBusinessEntity(application, `${prefix}_articles`, [
     businessField('category_id', 'uuid'),

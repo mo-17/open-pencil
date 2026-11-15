@@ -19,6 +19,7 @@ import { fontManager } from '@open-pencil/core/text'
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef, Fill, SceneNode, WorkflowDef } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
 await fontManager.loadFont('Inter', 'Regular')
@@ -74,7 +75,7 @@ function deepText(rootId: string): SceneNode {
     const n = stack.pop()
     if (!n) continue
     if (n.type === 'TEXT') return n
-    stack.push(...graph.getChildren(n.id))
+    appendAll(stack, graph.getChildren(n.id))
   }
   throw new Error('no TEXT descendant')
 }

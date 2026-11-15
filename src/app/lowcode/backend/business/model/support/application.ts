@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { supportCommands } from './commands'
@@ -10,6 +11,6 @@ export function createSupportApplication(
 ) {
   const application = createBusinessBase(applicationId, authentication, SUPPORT_ROLES)
   const entities = createSupportEntities(application)
-  application.commands?.commands.push(...supportCommands(entities))
+  if (application.commands) appendAll(application.commands.commands, supportCommands(entities))
   return finishBusinessApplication(application)
 }

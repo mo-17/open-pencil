@@ -1,5 +1,6 @@
 import type { ResolvedLowcodeApplicationShell } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { getAbsolutePosition } from '@open-pencil/scene-graph/coordinate'
 
 import type { IRLayout, IRNode, IRTree, IRWarning } from '../types'
@@ -35,7 +36,7 @@ export function collectApplicationShellSources(graph: SceneGraph, frameNodeId: s
         )
       )
     }
-    pending.push(...node.childIds)
+    appendAll(pending, node.childIds)
     if (node.type === 'INSTANCE' && node.componentId) {
       pending.push(node.componentId)
       const master = graph.getNode(node.componentId)

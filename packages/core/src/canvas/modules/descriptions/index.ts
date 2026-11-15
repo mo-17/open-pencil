@@ -1,6 +1,6 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 
 import {
   configureModulePreviewPaint,
@@ -116,7 +116,7 @@ export function renderDescriptionsModulePreview(
           let top = 0
           for (let start = 0; start < cells.length; start += columns) {
             const row = cells.slice(start, start + columns),
-              height = Math.max(...row.map((cell) => cell.height))
+              height = maxOf(row.map((cell) => cell.height))
             for (const [column, cell] of row.entries()) {
               paintCell(renderer, canvas, config, cell, column * cellWidth, top, cellWidth, height)
             }

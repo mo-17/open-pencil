@@ -1,5 +1,7 @@
 import type { IRLayout, IRNode, IRPageViewport } from '#compiler/ir/types'
 
+import { maxOf } from '@open-pencil/scene-graph/arrays'
+
 import { walkNativeNodes } from '../native-shared'
 import type { FlutterStyle, FlutterWarningSink } from './types'
 import { emitFlutterWrap } from './wrap'
@@ -193,20 +195,20 @@ export function emitAdaptiveFlutterChildren(
   if (positioned) {
     const absoluteNodes = shown.filter((node) => flutterNodeLayout(node)?.position === 'absolute')
     const flowNodes = shown.filter((node) => flutterNodeLayout(node)?.position !== 'absolute')
-    const height = Math.max(
+    const height = maxOf([
       1,
       ...absoluteNodes.map((node) => {
         const layout = flutterNodeLayout(node)
         return layout ? layout.y + layout.height : 1
       })
-    )
-    const width = Math.max(
+    ])
+    const width = maxOf([
       1,
       ...shown.map((node) => {
         const layout = flutterNodeLayout(node)
         return layout ? layout.x + layout.width : 1
       })
-    )
+    ])
     const positionedChildren = absoluteNodes.map(emit)
     if (!flowNodes.length)
       return `OpenPencilStack(naturalWidth: ${width}, minimumHeight: ${height}, children: [${positionedChildren.join(', ')}])`

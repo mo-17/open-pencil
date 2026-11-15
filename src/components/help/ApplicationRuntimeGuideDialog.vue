@@ -94,7 +94,7 @@ function scrollToHeading(index: number): void {
 
     <div class="flex min-h-0 flex-1">
       <nav
-        class="hidden w-60 shrink-0 overflow-y-auto border-r border-border bg-panel-secondary p-3 md:block"
+        class="hidden w-60 shrink-0 overflow-y-auto border-e border-border bg-panel-secondary p-3 md:block"
         :aria-label="dialogs.applicationRuntimeGuideContents"
       >
         <p class="mb-2 text-[0.625rem] font-semibold tracking-wide text-muted uppercase">
@@ -104,8 +104,8 @@ function scrollToHeading(index: number): void {
           v-for="(heading, index) in guideHeadings"
           :key="`${heading.depth}-${heading.title}`"
           type="button"
-          class="block w-full rounded py-1 pr-2 text-left text-[0.6875rem] leading-4 text-muted hover:bg-hover hover:text-surface"
-          :class="heading.depth === 3 ? 'pl-5' : 'pl-2 font-medium'"
+          class="block w-full rounded py-1 pe-2 text-start text-[0.6875rem] leading-4 text-muted hover:bg-hover hover:text-surface"
+          :class="heading.depth === 3 ? 'ps-5' : 'ps-2 font-medium'"
           @click="scrollToHeading(index)"
         >
           {{ heading.title }}

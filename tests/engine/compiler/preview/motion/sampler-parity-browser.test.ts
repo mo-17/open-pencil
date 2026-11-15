@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- one real-browser parity fixture covers CSS, WAAPI, nesting, a11y and cleanup */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 
 import { chromium, type Browser, type Locator, type Page } from '@playwright/test'
@@ -7,9 +6,10 @@ import { fromUint8Array } from 'js-base64'
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
 import { sampleMotionSpec, type MotionVisualState } from '@open-pencil/motion'
+/* eslint-disable max-lines -- one real-browser parity fixture covers CSS, WAAPI, nesting, a11y and cleanup */
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
 import type { MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
-
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 interface ParityFixture {
@@ -1650,10 +1650,10 @@ function expectedNestedRect(
   )
   const xs = corners.map((point) => point.x)
   const ys = corners.map((point) => point.y)
-  const minX = Math.min(...xs)
-  const maxX = Math.max(...xs)
-  const minY = Math.min(...ys)
-  const maxY = Math.max(...ys)
+  const minX = minOf(xs)
+  const maxX = maxOf(xs)
+  const minY = minOf(ys)
+  const maxY = maxOf(ys)
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
 }
 
@@ -1667,10 +1667,10 @@ function expectedSingleRect(rect: RectSnapshot, visual: MotionVisualState): Rect
   ].map((point) => transformPoint(point, origin, visual))
   const xs = corners.map((point) => point.x)
   const ys = corners.map((point) => point.y)
-  const minX = Math.min(...xs)
-  const maxX = Math.max(...xs)
-  const minY = Math.min(...ys)
-  const maxY = Math.max(...ys)
+  const minX = minOf(xs)
+  const maxX = maxOf(xs)
+  const minY = minOf(ys)
+  const maxY = maxOf(ys)
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
 }
 

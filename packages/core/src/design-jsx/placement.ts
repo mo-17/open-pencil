@@ -1,5 +1,6 @@
 import type { RenderResult } from '@open-pencil/design-jsx'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { minOf } from '@open-pencil/scene-graph/arrays'
 
 import { findPageId } from '#core/io/subgraph'
 import { layoutAuthoredNodes } from '#core/layout'
@@ -142,7 +143,7 @@ export function applyRenderPlacement(
   const remainingCount = parent.childIds.filter(
     (id) => !rootIds.has(id) && id !== placement.replaceId
   ).length
-  const currentFirstIndex = Math.min(...ids.map((id) => parent.childIds.indexOf(id)))
+  const currentFirstIndex = minOf(ids.map((id) => parent.childIds.indexOf(id)))
   const requestedIndex = validatedInsertIndex(placement.insertIndex) ?? currentFirstIndex
   const targetIndex = Math.min(requestedIndex, remainingCount)
 

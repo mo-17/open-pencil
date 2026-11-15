@@ -181,7 +181,7 @@ function removeItem(index: number): void {
       >
         {{ addLabel }}
       </button>
-      <span data-test-id="tabs-item-count" class="ml-auto text-[0.5625rem] text-muted">
+      <span data-test-id="tabs-item-count" class="ms-auto text-[0.5625rem] text-muted">
         {{
           countLabel
             ? countLabel(draft.length, TABS_MODULE_LIMITS.tabsMax)
@@ -205,7 +205,7 @@ function removeItem(index: number): void {
             type="button"
             data-test-id="tabs-remove-item"
             :disabled="draft.length <= TABS_MODULE_LIMITS.tabsMin"
-            class="ml-auto rounded border border-transparent px-1.5 py-0.5 text-[0.5625rem] text-muted hover:border-border hover:bg-hover disabled:cursor-not-allowed disabled:opacity-30"
+            class="ms-auto rounded border border-transparent px-1.5 py-0.5 text-[0.5625rem] text-muted hover:border-border hover:bg-hover disabled:cursor-not-allowed disabled:opacity-30"
             @click="removeItem(index)"
           >
             {{ removeLabel }}

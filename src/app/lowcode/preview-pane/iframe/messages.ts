@@ -1,6 +1,7 @@
-/* oxlint-disable eslint/max-lines -- Preview protocol parsers intentionally share one exact-shape boundary. */
 import * as v from 'valibot'
 
+/* oxlint-disable eslint/max-lines -- Preview protocol parsers intentionally share one exact-shape boundary. */
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 import { parseRuntimeDebugBatch, type RuntimeDebugBatch } from '../runtime-debug/protocol'
@@ -402,7 +403,7 @@ function estimatePortableValue(value: unknown): number | null {
         const values = readDenseArray(current)
         if (!values) return null
         bytes += values.length * 8
-        pending.push(...values)
+        appendAll(pending, values)
       } else {
         const data = readDataProperties(current)
         if (!data) return null

@@ -1,11 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import zhDialogs from '#vue/i18n/locales/zh-cn/dialogs.json'
 import { dialogMessageDefaults } from '#vue/i18n/messages/dialogs'
 
 describe('third-party plugin AI authorization settings', () => {
   test('renders only inside publisher-signed installed plugin cards', async () => {
-    const panel = await Bun.file('src/components/settings/plugins/PluginsPanel.vue').text()
+    const panel = await Bun.file(
+      repoPath('src/components/settings/plugins/PluginsPanel.vue')
+    ).text()
 
     expect(panel).toContain("import PluginAIAccessControls from './PluginAIAccessControls.vue'")
     expect(panel).toContain('<PluginAIAccessControls')
@@ -14,7 +18,7 @@ describe('third-party plugin AI authorization settings', () => {
 
   test('uses the global session grant manager and exact contribution authority', async () => {
     const source = await Bun.file(
-      'src/components/settings/plugins/PluginAIAccessControls.vue'
+      repoPath('src/components/settings/plugins/PluginAIAccessControls.vue')
     ).text()
 
     expect(source).toContain('appPluginAIAuthorizationSnapshot')
@@ -44,7 +48,7 @@ describe('third-party plugin AI authorization settings', () => {
 
   test('requires an exact alert-dialog review and explains both safety boundaries', async () => {
     const source = await Bun.file(
-      'src/components/settings/plugins/PluginAIAccessControls.vue'
+      repoPath('src/components/settings/plugins/PluginAIAccessControls.vue')
     ).text()
 
     expect(source).toContain('<AppAlertDialogRoot')

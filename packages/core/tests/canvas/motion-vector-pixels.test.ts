@@ -1,16 +1,15 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
-import type { CanvasKit } from 'canvaskit-wasm'
+import { expectRgbaPixels } from '#core-tests/canvas/helpers'
 
+import type { CanvasKit } from '@open-pencil/canvaskit'
 import { SkiaRenderer } from '@open-pencil/core/canvas'
+import { initCanvasKit } from '@open-pencil/core/io'
 import type { MotionVisualState } from '@open-pencil/motion'
 import { SceneGraph } from '@open-pencil/scene-graph'
-
-import { initCanvasKit } from '#cli/headless'
-import { renderNode } from '#core/canvas/scene'
-
-import { expectRgbaPixels } from '#tests/engine/render/canvas/helpers'
 import { expectDefined } from '@open-pencil/test-support/assert'
+
+import { renderNode } from '#core/canvas/scene'
 
 let ck: CanvasKit
 

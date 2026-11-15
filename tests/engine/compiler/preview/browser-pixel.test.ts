@@ -7,7 +7,6 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
 import type { RGBAImage as PNGImage } from '@open-pencil/core/io/formats/raster'
 import type { SceneGraph } from '@open-pencil/scene-graph'
-
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const SVG_GREEN = new TextEncoder().encode(
@@ -470,5 +469,7 @@ function readU32(bytes: Uint8Array, offset: number): number {
 }
 
 function ascii(bytes: Uint8Array, offset: number, length: number): string {
-  return String.fromCharCode(...bytes.slice(offset, offset + length))
+  return Array.from(bytes.slice(offset, offset + length), (byte) => String.fromCharCode(byte)).join(
+    ''
+  )
 }

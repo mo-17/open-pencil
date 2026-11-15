@@ -1,6 +1,7 @@
-/* oxlint-disable eslint/max-lines -- One controller owns atomic selection, preview, undo, and collaborative presence while visual controls remain split. */
 import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from 'vue'
 
+/* oxlint-disable eslint/max-lines -- One controller owns atomic selection, preview, undo, and collaborative presence while visual controls remain split. */
+import { minOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_LIMITS,
   upgradeMotionSpecV3,
@@ -296,11 +297,11 @@ export function useMotionTimelineEditor(nodeId: () => string, motion: () => Moti
     const nearestIndex = track.keyframes.reduce((nearest, keyframe, index) => {
       const nearestFrame = track.keyframes.at(nearest)
       if (!nearestFrame) return index
-      const distance = Math.min(
-        ...motionKeyframeTimes(track, keyframe).map((time) => Math.abs(time - playheadMs.value))
+      const distance = minOf(
+        motionKeyframeTimes(track, keyframe).map((time) => Math.abs(time - playheadMs.value))
       )
-      const nearestDistance = Math.min(
-        ...motionKeyframeTimes(track, nearestFrame).map((time) => Math.abs(time - playheadMs.value))
+      const nearestDistance = minOf(
+        motionKeyframeTimes(track, nearestFrame).map((time) => Math.abs(time - playheadMs.value))
       )
       return distance < nearestDistance ? index : nearest
     }, 0)

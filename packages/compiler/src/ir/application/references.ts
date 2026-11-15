@@ -6,6 +6,7 @@ import {
   validateLowcodeApplicationStartRoute
 } from '@open-pencil/lowcode'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   motionDriverNodeReferences,
   validateMotionDriverSpec,
@@ -85,7 +86,7 @@ export function applicationReferenceWarnings(
       }
     }
   }
-  warnings.push(...applicationRouteWarnings(graph, trees, routes))
+  appendAll(warnings, applicationRouteWarnings(graph, trees, routes))
   return warnings
 }
 

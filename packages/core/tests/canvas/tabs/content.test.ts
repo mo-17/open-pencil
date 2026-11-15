@@ -1,15 +1,14 @@
 import { expect, mock, test } from 'bun:test'
 
-import type { TypefaceFontProvider } from 'canvaskit-wasm'
+import { asDouble, asCanvas, textLayoutDouble } from '#core-tests/canvas/helpers'
 
+import type { TypefaceFontProvider } from '@open-pencil/canvaskit'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
 import { renderTabsModulePreview } from '#core/canvas/modules/tabs'
 import { RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { resolveTabsContent } from '#core/plugins/content/tabs'
 import { createTabsModuleFrameOverrides } from '#core/plugins/tabs'
-
-import { asDouble, asCanvas, textLayoutDouble } from '#tests/engine/render/canvas/helpers'
 
 import { createMockCanvas, createMockRenderer } from '../effects/helpers'
 

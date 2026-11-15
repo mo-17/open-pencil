@@ -44,7 +44,8 @@ import {
   setFont,
   setFontRange,
   setImageFill,
-  setMinMax
+  setMinMax,
+  setTextRange
 } from '#core/tools/modify'
 import {
   auditFontRendering,
@@ -56,6 +57,7 @@ import {
   getPageTree,
   insertLibraryComponent,
   listAvailableFonts,
+  listFonts,
   listLibraries,
   listPages,
   getBounds,
@@ -124,6 +126,7 @@ export const EXTENDED_TOOLS: ToolDef[] = [
   setStatus,
   getFontStatus,
   listAvailableFonts,
+  listFonts,
   checkFont,
   auditFontRendering,
   // Create (advanced)
@@ -149,6 +152,7 @@ export const EXTENDED_TOOLS: ToolDef[] = [
   setConstraints,
   setMinMax,
   setFontRange,
+  setTextRange,
   setBlend,
   setImageFill,
   publishComponent,

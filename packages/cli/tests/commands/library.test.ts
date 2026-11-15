@@ -12,10 +12,10 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { LibraryManifest } from '@open-pencil/scene-graph/libraries'
 import { REMOTE_COMPONENT_LIBRARY_DESCRIPTOR_LIMITS } from '@open-pencil/scene-graph/remote-library-manifest'
+import { heavy } from '@open-pencil/test-support/heavy'
 
 import { parseCLILibraryManifest } from '#tests/helpers/cli/reports'
 import { cliSourcePath } from '#tests/helpers/paths'
-import { heavy } from '#tests/helpers/test-utils'
 
 setDefaultTimeout(30_000)
 

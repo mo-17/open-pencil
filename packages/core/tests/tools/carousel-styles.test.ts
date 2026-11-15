@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import {
   CAROUSEL_STYLE_DEFAULTS,
   CAROUSEL_NAVIGATION_DEFAULTS,
   createCarouselModuleInstance,
   resolveCarouselModule
 } from '@open-pencil/core/plugins'
-
-import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 test('public module tools read legacy carousel inertly and upgrade only a validated explicit edit', () => {
   const { figma, graph } = setupToolTest()

@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import { renderSkeletonModulePreview } from '#core/canvas/modules/skeleton'
 import { skeletonPreviewGeometry } from '#core/canvas/modules/skeleton/geometry'
@@ -9,8 +10,6 @@ import {
   createSkeletonModuleFrameOverrides,
   SKELETON_MODULE_DEFAULT_CONFIG
 } from '#core/plugins/skeleton'
-
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 

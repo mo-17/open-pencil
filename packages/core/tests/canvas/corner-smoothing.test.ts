@@ -1,11 +1,11 @@
 import { describe, expect, mock, test } from 'bun:test'
 
+import { canvasMock } from '#core-tests/canvas/effects/helpers'
+
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { drawNodeFill } from '#core/canvas/fills'
 import { makeSmoothRRectPath } from '#core/canvas/shapes'
-
-import { canvasMock } from '#tests/engine/render/canvas/effects/helpers'
 
 import { asCanvas, asRenderer } from './helpers'
 

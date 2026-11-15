@@ -1,11 +1,10 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
+import { initCanvasKit } from '@open-pencil/core/io'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
-import { SceneGraph } from '@open-pencil/scene-graph'
-
 import { SkiaRenderer } from '#core/canvas'
-import { initCanvasKit } from '#core/io/formats/raster/headless'
 
 function expectRgbaPixels(value: Uint8Array | Float32Array | null, label: string): Uint8Array {
   if (!(value instanceof Uint8Array)) throw new TypeError(label)

@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test'
 
 import { compile, withDefaults, type CompilerFontManifest } from '@open-pencil/compiler'
 import { pixelLength } from '@open-pencil/scene-graph/text'
-
-import { fontBytesWithFsType } from '#tests/helpers/font-fixtures'
+import { fontBytesWithFsType } from '@open-pencil/test-support/fonts/fixtures'
+import { repoPath } from '@open-pencil/test-support/paths'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 function compileFontFixture(manifest: CompilerFontManifest) {
@@ -84,7 +84,7 @@ describe('compiler font manifest', () => {
 
   test('omits restricted embedding bytes even when caller evidence is missing', async () => {
     const path = 'src/assets/fonts/bebas-neue-700-normal.ttf'
-    const source = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const source = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     const out = compileFontFixture({
       faces: [
         {

@@ -618,7 +618,7 @@ onScopeDispose(() => {
         <div class="flex items-center gap-1 px-1.5 py-1">
           <button
             type="button"
-            class="min-w-0 flex-1 truncate text-left font-mono text-[0.6875rem] text-surface"
+            class="min-w-0 flex-1 truncate text-start font-mono text-[0.6875rem] text-surface"
             :aria-expanded="expandedTables.has(table.name)"
             @click="toggleTable(table.name)"
           >
@@ -872,7 +872,7 @@ onScopeDispose(() => {
           <p class="text-[0.625rem] text-warning">
             {{ panels.lowcodeSupabaseBackendReviewBlockers }}
           </p>
-          <ul class="mt-0.5 flex list-disc flex-col gap-0.5 pl-4 text-[0.5625rem] text-muted">
+          <ul class="mt-0.5 flex list-disc flex-col gap-0.5 ps-4 text-[0.5625rem] text-muted">
             <li
               v-for="blocker in backendReview.result.value.artifact.inspectedReview.manifest
                 .blockers"

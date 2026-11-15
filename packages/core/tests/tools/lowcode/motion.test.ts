@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import { createEditor } from '@open-pencil/core'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { CORE_TOOLS } from '@open-pencil/core/tools'
@@ -17,8 +19,6 @@ import type {
   MotionRead,
   MotionSceneRead
 } from '#core/tools/read'
-
-import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string }
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { getTool, setupToolTest } from '#tests/helpers/tools'
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
 
 function update(figma: ReturnType<typeof setupToolTest>['figma'], id: string, patch: unknown) {
   return getTool('update_lowcode_node').execute(figma, { id, patch_json: JSON.stringify(patch) })

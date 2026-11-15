@@ -64,7 +64,7 @@ const deleteLabel = computed(() =>
   >
     <button
       type="button"
-      class="block w-full text-left disabled:cursor-not-allowed disabled:opacity-60"
+      class="block w-full text-start disabled:cursor-not-allowed disabled:opacity-60"
       :data-document-id="document.id"
       :aria-label="accessibleLabel"
       :disabled="busy || disabled"
@@ -77,7 +77,7 @@ const deleteLabel = computed(() =>
         <div class="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-hover/70" />
         <span
           v-if="preservedCopy"
-          class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full border border-warning/30 bg-canvas/85 px-1.5 py-0.5 text-[0.5rem] font-medium text-warning backdrop-blur"
+          class="absolute inset-s-2 top-2 inline-flex items-center gap-1 rounded-full border border-warning/30 bg-canvas/85 px-1.5 py-0.5 text-[0.5rem] font-medium text-warning backdrop-blur"
         >
           <icon-lucide-copy-check class="size-2.5" />
           {{ dialogs.storageStatusConflict }}
@@ -89,7 +89,7 @@ const deleteLabel = computed(() =>
           <icon-lucide-file-pen-line class="size-5" />
         </div>
         <span
-          class="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full border border-border/60 bg-canvas/85 px-1.5 py-0.5 text-[0.5rem] font-medium text-muted backdrop-blur data-[status=synced]:text-success data-[status=conflict]:text-warning data-[status=error]:text-error"
+          class="absolute inset-e-2 top-2 inline-flex items-center gap-1 rounded-full border border-border/60 bg-canvas/85 px-1.5 py-0.5 text-[0.5rem] font-medium text-muted backdrop-blur data-[status=synced]:text-success data-[status=conflict]:text-warning data-[status=error]:text-error"
           :data-status="syncStatus"
         >
           <icon-lucide-loader-circle v-if="boundedProgress != null" class="size-2.5 animate-spin" />
@@ -112,7 +112,7 @@ const deleteLabel = computed(() =>
           />
         </div>
       </div>
-      <div class="border-t border-border p-3 pr-10">
+      <div class="border-t border-border p-3 pe-10">
         <p class="truncate text-xs font-medium text-surface">{{ document.name }}</p>
         <p class="mt-1 text-[0.5625rem] text-muted">
           {{ new Date(document.updatedAt).toLocaleString() }}
@@ -121,7 +121,7 @@ const deleteLabel = computed(() =>
     </button>
     <button
       type="button"
-      class="absolute bottom-2 right-2 flex size-7 items-center justify-center rounded-md text-muted opacity-70 transition-colors hover:bg-error/10 hover:text-error focus-visible:bg-error/10 focus-visible:text-error focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-error disabled:cursor-wait disabled:opacity-40"
+      class="absolute bottom-2 inset-e-2 flex size-7 items-center justify-center rounded-md text-muted opacity-70 transition-colors hover:bg-error/10 hover:text-error focus-visible:bg-error/10 focus-visible:text-error focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-error disabled:cursor-wait disabled:opacity-40"
       :aria-label="deleteLabel"
       :disabled="busy || disabled"
       data-test-id="storage-delete-document"

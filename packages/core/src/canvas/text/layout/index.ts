@@ -9,6 +9,7 @@ import type {
   RectWithDirection,
   ShapedLine
 } from '@open-pencil/canvaskit'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 
 import { blockCaretRect } from '#core/canvas/text/layout/caret'
 import { type BlockDrawing, blockDrawing, drawBlock } from '#core/canvas/text/layout/drawing'
@@ -322,10 +323,10 @@ export class TextLayout {
 
   /** Intrinsic width across text blocks, including their list indentation. */
   getMaxIntrinsicWidth(): number {
-    return Math.max(
+    return maxOf([
       0,
       ...this.visibleBlocks().map((block) => block.inset + block.paragraph.getMaxIntrinsicWidth())
-    )
+    ])
   }
 
   /** Native alphabetic baseline, positioned within the full text layout. */

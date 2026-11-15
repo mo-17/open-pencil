@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import { CORE_TOOLS } from '@open-pencil/core/tools'
 import type { ServerWorkflowDef } from '@open-pencil/scene-graph'
 
 import { serializeLowcodeFields } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
-
-import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 type Result<T> = { ok: true; data?: T } | { ok: false; error: string }
 

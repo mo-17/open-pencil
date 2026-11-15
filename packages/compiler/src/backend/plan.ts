@@ -7,6 +7,7 @@ import {
   validateBackendCapabilityDeclarations
 } from '@open-pencil/lowcode/backend'
 import type { BackendDiagnostic } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { JSONValue } from '@open-pencil/scene-graph/primitives'
 
 import type { CompilerTarget } from '../types'
@@ -197,8 +198,9 @@ export function createBackendProviderPlan(
   )
 
   const bundleValidate = resolved.value.bundle.validate
-  diagnostics.push(
-    ...collectProviderValidationDiagnostics(
+  appendAll(
+    diagnostics,
+    collectProviderValidationDiagnostics(
       bundleValidate ? () => bundleValidate(context) : undefined,
       '$.bundle.validate',
       'backend-provider-bundle-validation-failed',
@@ -224,8 +226,9 @@ export function createBackendProviderPlan(
       continue
     }
     const adapterValidate = adapter.validate
-    diagnostics.push(
-      ...collectProviderValidationDiagnostics(
+    appendAll(
+      diagnostics,
+      collectProviderValidationDiagnostics(
         adapterValidate ? () => adapterValidate(context) : undefined,
         `$.${slot}.validate`,
         'backend-provider-adapter-validation-failed',

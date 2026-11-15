@@ -4,9 +4,6 @@ import { parseFigBuffer } from '@open-pencil/fig'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
-import { parseFigBuffer } from '@open-pencil/fig'
-import { SceneGraph } from '@open-pencil/scene-graph'
-
 import { createEditor } from '#core/editor/create'
 import { FigmaAPI } from '#core/figma-api'
 import { exportFigFile, parseFigFile } from '#core/io/formats/fig'

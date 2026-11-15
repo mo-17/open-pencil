@@ -1,13 +1,11 @@
 import { beforeAll, expect, mock, test } from 'bun:test'
 
-import type { Path } from 'canvaskit-wasm'
+import { expectRgbaPixels, asDouble } from '#core-tests/canvas/helpers'
 
+import type { Path } from '@open-pencil/canvaskit'
 import { SkiaRenderer } from '@open-pencil/core/canvas'
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
-
-import { initCanvasKit } from '#cli/headless'
-
-import { expectRgbaPixels, asDouble } from '#tests/engine/render/canvas/helpers'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
 let ck: Awaited<ReturnType<typeof initCanvasKit>>

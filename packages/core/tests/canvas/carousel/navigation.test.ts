@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
 
 import {
   createCarouselModuleFrameOverrides,
@@ -123,8 +124,8 @@ test('real Carousel pixels place arrows, reserve the pagination lane, and move t
         if (paginationStyle === 'numbers') {
           expect(rgb(data, selectedCenter, 193)).toEqual([96, 165, 250])
           const colored = numberPixels(data)
-          expect(Math.min(...colored)).toBeGreaterThanOrEqual(left)
-          expect(Math.max(...colored)).toBeLessThan(320 - right)
+          expect(minOf(colored)).toBeGreaterThanOrEqual(left)
+          expect(maxOf(colored)).toBeLessThan(320 - right)
           await save(`arrows-${arrowPosition}`)
         }
       }

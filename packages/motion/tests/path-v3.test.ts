@@ -6,6 +6,7 @@ import {
   sampleMotionPath,
   sampleMotionSpec
 } from '@open-pencil/motion'
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_LIMITS,
   cloneMotionPath,
@@ -131,7 +132,7 @@ describe('MotionSpec v3 cubic paths', () => {
     const chordLengths = samples
       .slice(1)
       .map((point, index) => Math.hypot(point.x - samples[index].x, point.y - samples[index].y))
-    expect(Math.max(...chordLengths) / Math.min(...chordLengths)).toBeLessThan(1.08)
+    expect(maxOf(chordLengths) / minOf(chordLengths)).toBeLessThan(1.08)
   })
 
   test('uses arc-length boundaries across cubic segments and handles zero-length paths', () => {

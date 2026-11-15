@@ -1,3 +1,5 @@
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
+
 import type { ChartModuleConfigV1 } from '#core/plugins/chart'
 
 import { addChartText, addHiddenChartLabels, CHART_AXIS_COLOR, chartNumber } from './primitives'
@@ -28,8 +30,8 @@ export function buildCartesianChart(config: ChartModuleConfigV1, model: ChartLay
     top = inset + topBand
   const bottom = Math.max(top, height - inset - labelBand - negativeValueBand)
   const plotHeight = bottom - top
-  const min = Math.min(0, ...config.values),
-    max = Math.max(0, ...config.values)
+  const min = minOf([0, ...config.values]),
+    max = maxOf([0, ...config.values])
   const lower = min === max ? -1 : min,
     upper = min === max ? 1 : max
   const y = (v: number) => chartNumber(top + ((upper - v) / (upper - lower)) * plotHeight)

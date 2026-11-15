@@ -1,7 +1,14 @@
 import { describe, expect, mock, test } from 'bun:test'
 
-import type { Canvas } from 'canvaskit-wasm'
+import {
+  canvasMock,
+  createMockCanvas,
+  createMockRenderer,
+  type MockCanvasPath
+} from '#core-tests/canvas/effects/helpers'
+import { asDouble, asCanvas } from '#core-tests/canvas/helpers'
 
+import type { Canvas } from '@open-pencil/canvaskit'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
@@ -17,14 +24,6 @@ import {
   createUploadButtonModuleInstance,
   type UploadButtonModuleConfig
 } from '#core/plugins/upload-button'
-
-import {
-  canvasMock,
-  createMockCanvas,
-  createMockRenderer,
-  type MockCanvasPath
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asDouble, asCanvas } from '#tests/engine/render/canvas/helpers'
 
 import { moduleTextRenderer, paragraphText } from './modules/helpers'
 

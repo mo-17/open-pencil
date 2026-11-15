@@ -56,6 +56,7 @@ import type {
   SupabaseConfig,
   WorkflowDef
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   remapMotionDriverNodeReferences,
   remapMotionSceneNodeReferences,
@@ -325,8 +326,8 @@ export function serializeLowcodeFields(node: SceneNode): PluginDataEntry[] {
   if (node.layoutMode === 'FREE') {
     entries.push(makeEntry(LOWCODE_FREE_LAYOUT_KEY, true))
   }
-  entries.push(...serializeGridLayout(node))
-  entries.push(...serializeDocumentConfigFields(node))
+  appendAll(entries, serializeGridLayout(node))
+  appendAll(entries, serializeDocumentConfigFields(node))
   // Round-trip fix: persist FILL axis sizing the vendored StackSize enum can't
   // hold. Only the FILL axes are written; if neither is FILL no entry is
   // emitted, keeping legacy .fig output byte-identical.
@@ -370,20 +371,20 @@ export function serializeLowcodeFields(node: SceneNode): PluginDataEntry[] {
       entries.push(makeEntry(LOWCODE_SERVER_WORKFLOWS_KEY, validated.workflows))
     }
   }
-  entries.push(...serializeLibraryFields(node))
+  appendAll(entries, serializeLibraryFields(node))
   // Phase 4 §16.x: routing (§16.1 route pattern) + auth-guard (§16.3 requiresAuth
   // / authRedirect) fields — grouped out to keep this function under the
   // complexity limit. Appended last so legacy .fig output stays byte-identical.
-  entries.push(...serializeRoutingAuthFields(node))
-  entries.push(...serializeMotionFields(node))
-  entries.push(...serializeMotionSceneFields(node))
-  entries.push(...serializeMotionDriverFields(node))
-  entries.push(...serializePrototypeFields(node))
-  entries.push(...serializeTransitionKeyField(node))
-  entries.push(...serializeGeneratedEffectField(node))
-  if (LOWCODE_NODE_TYPES.has(node.type)) entries.push(...serializeControlTypography(node))
-  entries.push(...serializePageViewport(node))
-  entries.push(...serializeApplicationFields(node))
+  appendAll(entries, serializeRoutingAuthFields(node))
+  appendAll(entries, serializeMotionFields(node))
+  appendAll(entries, serializeMotionSceneFields(node))
+  appendAll(entries, serializeMotionDriverFields(node))
+  appendAll(entries, serializePrototypeFields(node))
+  appendAll(entries, serializeTransitionKeyField(node))
+  appendAll(entries, serializeGeneratedEffectField(node))
+  if (LOWCODE_NODE_TYPES.has(node.type)) appendAll(entries, serializeControlTypography(node))
+  appendAll(entries, serializePageViewport(node))
+  appendAll(entries, serializeApplicationFields(node))
   return entries
 }
 
@@ -770,7 +771,7 @@ function instanceComponentReferenceMap(
       const source = graph.getNode(child.componentId)?.source.id
       if (source) references.set(source, child.id)
     }
-    queue.push(...child.childIds)
+    appendAll(queue, child.childIds)
   }
   return references
 }
@@ -1419,7 +1420,10 @@ function resolveSharedMotionCandidates(
     return
   }
   if (!inertPrivateMotion && signatures.size === 1 && privateSignature === sharedSignature) return
-  result.pluginData.push(...candidates.map(({ entry }) => archiveSharedMotionEntry(entry)))
+  appendAll(
+    result.pluginData,
+    candidates.map(({ entry }) => archiveSharedMotionEntry(entry))
+  )
   console.warn(
     '[lowcode] shared Figma Motion data conflicts with the private canonical value; archiving it as inert private plugin data'
   )

@@ -210,7 +210,7 @@ function sharedGroups(values: readonly MotionPresetLibraryItem[]): MotionPresetG
     </button>
   </div>
 
-  <div class="mt-1.5 max-h-72 space-y-2 overflow-y-auto pr-0.5">
+  <div class="mt-1.5 max-h-72 space-y-2 overflow-y-auto pe-0.5">
     <section
       v-for="group in groups"
       :key="group.id"

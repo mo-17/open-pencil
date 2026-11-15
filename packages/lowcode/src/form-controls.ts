@@ -7,6 +7,7 @@ import type {
   StateDef,
   StateValueType
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   ECMASCRIPT_RESERVED_IDENTIFIERS,
@@ -396,7 +397,7 @@ function* scopedNodes(graph: SceneGraph, scope: SceneNode): Iterable<SceneNode> 
     if (!node) continue
     if (node.type === 'COMPONENT' || node.type === 'COMPONENT_SET') continue
     yield node
-    stack.push(...node.childIds.toReversed())
+    appendAll(stack, node.childIds.toReversed())
   }
 }
 

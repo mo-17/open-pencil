@@ -13,9 +13,7 @@ import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { FigmaAPI } from '#core/figma-api'
-import { exportFigFile } from '#core/io'
 import { parseFigFileViaWorker } from '#core/io/formats/fig/read'
-import { initCodec } from '#core/kiwi'
 import {
   createFigPopulationWorker,
   releaseFigPopulationWorker

@@ -83,7 +83,7 @@ async function retrySnapshot(): Promise<void> {
         v-if="save.phase === 'failed'"
         type="button"
         data-test-id="document-save-retry"
-        class="ml-2 rounded px-1 text-accent hover:underline"
+        class="ms-2 rounded px-1 text-accent hover:underline"
         @click="retrySave"
       >
         {{ recovery.retrySave }}
@@ -102,7 +102,7 @@ async function retrySnapshot(): Promise<void> {
           v-if="snapshot.phase === 'failed'"
           type="button"
           data-test-id="document-recovery-retry"
-          class="ml-2 rounded px-1 text-accent hover:underline"
+          class="ms-2 rounded px-1 text-accent hover:underline"
           @click="retrySnapshot"
         >
           {{ recovery.retrySnapshot }}

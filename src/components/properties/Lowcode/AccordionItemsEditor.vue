@@ -49,7 +49,7 @@ const { draft, invalid, restore, beginInput, input, commit, edit } = useAccordio
     <p class="text-[0.625rem] leading-relaxed text-muted">
       {{ panels.lowcodeAccordionInitialHint }}
     </p>
-    <span data-test-id="accordion-item-count" class="text-right text-[0.5625rem] text-muted">
+    <span data-test-id="accordion-item-count" class="text-end text-[0.5625rem] text-muted">
       {{ copy.count(draft.items.length, ACCORDION_MODULE_LIMITS.itemsMax) }}
     </span>
     <div class="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
@@ -63,7 +63,7 @@ const { draft, invalid, restore, beginInput, input, commit, edit } = useAccordio
           {{ copy.item(index + 1) }}
         </legend>
         <div class="mb-2 flex items-center gap-1">
-          <label class="mr-auto flex items-center gap-2 text-[0.625rem] text-surface">
+          <label class="me-auto flex items-center gap-2 text-[0.625rem] text-surface">
             <AppCheckbox
               :model-value="draft.initialOpenIndexes.includes(index)"
               :ariaLabel="panels.lowcodeAccordionInitialOpen"

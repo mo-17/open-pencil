@@ -48,7 +48,7 @@ function severityClass(severity: 'error' | 'warning' | 'info'): string {
           })
         }}
       </p>
-      <ol class="mt-2 max-h-64 space-y-1.5 overflow-y-auto pr-1">
+      <ol class="mt-2 max-h-64 space-y-1.5 overflow-y-auto pe-1">
         <li
           v-for="(issue, index) in report.issues"
           :key="`${issue.ruleId}:${issue.nodeId}:${index}`"
@@ -75,7 +75,7 @@ function severityClass(severity: 'error' | 'warning' | 'info'): string {
 
     <details v-if="report.notEvaluated.length" class="mt-2 text-[0.5625rem] text-muted">
       <summary class="cursor-pointer">{{ dialogs.pluginAccessibilityReportNotEvaluated }}</summary>
-      <ul class="mt-1 list-disc space-y-0.5 pl-4">
+      <ul class="mt-1 list-disc space-y-0.5 ps-4">
         <li v-for="item in report.notEvaluated" :key="item">{{ item }}</li>
       </ul>
     </details>

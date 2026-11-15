@@ -1,5 +1,7 @@
 import { expect, mock, test } from 'bun:test'
 
+import { asRenderer } from '#core-tests/canvas/helpers'
+
 import {
   CANVAS_PERFORMANCE_MODES,
   DEFAULT_CANVAS_PERFORMANCE_MODE,
@@ -7,8 +9,6 @@ import {
   canvasPerformanceProfile,
   normalizeCanvasPerformanceMode
 } from '#core/canvas'
-
-import { asRenderer } from '#tests/engine/render/canvas/helpers'
 
 test('canvas performance modes normalize untrusted preferences to balanced', () => {
   expect(CANVAS_PERFORMANCE_MODES).toEqual(['resource-saving', 'balanced', 'smooth'])

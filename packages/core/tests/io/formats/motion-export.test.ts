@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
+import { generatedEffect } from '#core-tests/helpers/generated-effect'
+
 import { getCanvasKit } from '@open-pencil/core/canvaskit'
 import {
   exportGraphMotion,
@@ -12,9 +14,7 @@ import {
 } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
-
 import { expectDefined } from '@open-pencil/test-support/assert'
-import { generatedEffect } from '#tests/helpers/generated-effect'
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const
 

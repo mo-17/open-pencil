@@ -4,6 +4,7 @@ import type {
   VariableCollection,
   VariableValue
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { colorToHex } from '@open-pencil/scene-graph/color'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
@@ -227,15 +228,15 @@ export function buildDesignTokenThemeCSS(graph: SceneGraph): string {
   for (const collection of collections) {
     const vars = sortedVariables(collection, variables)
     if (vars.length === 0) continue
-    runtimeAliasVariables.push(...vars)
+    appendAll(runtimeAliasVariables, vars)
     appendCollectionThemeLines(graph, collection, vars, rootLines, modeLines)
   }
 
   if (rootLines.length > 0) {
     blocks.push('/* OpenPencil design tokens */')
     blocks.push(':root {')
-    blocks.push(...rootLines)
-    blocks.push(...lowcodeRuntimeThemeAliases(runtimeAliasVariables, graph))
+    appendAll(blocks, rootLines)
+    appendAll(blocks, lowcodeRuntimeThemeAliases(runtimeAliasVariables, graph))
     blocks.push('}')
   }
 
@@ -243,7 +244,7 @@ export function buildDesignTokenThemeCSS(graph: SceneGraph): string {
     if (entry.lines.length === 0) continue
     blocks.push('')
     blocks.push(`${modeSelector(entry.name)} {`)
-    blocks.push(...entry.lines)
+    appendAll(blocks, entry.lines)
     blocks.push('}')
   }
 

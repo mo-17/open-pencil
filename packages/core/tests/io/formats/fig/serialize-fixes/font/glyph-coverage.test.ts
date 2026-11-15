@@ -3,8 +3,8 @@ import { describe, expect, test } from 'bun:test'
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { fontManager } from '@open-pencil/core/text'
 import { SceneGraph } from '@open-pencil/scene-graph'
-
 import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { pageId } from '../helpers'
 
@@ -21,8 +21,12 @@ const CN = '你好世界'
 
 // Arabic font stands in for any Latin-only font (Inter etc.) — it has no CJK
 // glyphs, so 你好世界 maps entirely to `.notdef`.
-const arabicBytes = await Bun.file('tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf').arrayBuffer()
-const scBytes = await Bun.file('tests/fixtures/fonts/NotoSansSC-Regular.ttf').arrayBuffer()
+const arabicBytes = await Bun.file(
+  repoPath('tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf')
+).arrayBuffer()
+const scBytes = await Bun.file(
+  repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')
+).arrayBuffer()
 
 fontManager.markLoaded('CoverageLatin', 'Regular', arabicBytes)
 fontManager.markLoaded('CoverageCJK', 'Regular', scBytes)

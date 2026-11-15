@@ -1,16 +1,17 @@
 import { expect, test } from 'bun:test'
 
 import { SkiaRenderer } from '@open-pencil/core/canvas'
+import { initCanvasKit } from '@open-pencil/core/io'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 import { pixelLength } from '@open-pencil/scene-graph/text'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
-import { initCanvasKit } from '#cli/headless'
 import { buildParagraph } from '#core/canvas/text'
 import { fontManager } from '#core/text/font/manager'
 import { fontFaceDemand, fontResolver, missingGlyphCharacters } from '#core/text/resolver'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 function textNode(family: string, fontWeight: number, italic = false): SceneNode {
   return createDefaultNode(() => 'imported-font', 'TEXT', {
@@ -76,9 +77,15 @@ test('renders the resolver-selected imported synthetic face without overriding e
   arabicFallbacks.splice(0)
 
   try {
-    const imported = await Bun.file('tests/fixtures/fonts/NotoSansSC-Regular.ttf').arrayBuffer()
-    const exactBold = await Bun.file('packages/core/assets/Inter-SemiBold.ttf').arrayBuffer()
-    const exactItalic = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const imported = await Bun.file(
+      repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')
+    ).arrayBuffer()
+    const exactBold = await Bun.file(
+      repoPath('packages/core/assets/Inter-SemiBold.ttf')
+    ).arrayBuffer()
+    const exactItalic = await Bun.file(
+      repoPath('packages/core/assets/InterVariable.ttf')
+    ).arrayBuffer()
     expect(await fontManager.registerImportedFontBytes(syntheticFamily, 'Regular', imported)).toBe(
       true
     )
@@ -127,8 +134,10 @@ test('renders the resolver-selected imported synthetic face without overriding e
         importedRenderFamilies.delete(key)
       }
     }
-    cjkFallbacks.splice(0, Infinity, ...previousCJKFallbacks)
-    arabicFallbacks.splice(0, Infinity, ...previousArabicFallbacks)
+    cjkFallbacks.length = 0
+    appendAll(cjkFallbacks, previousCJKFallbacks)
+    arabicFallbacks.length = 0
+    appendAll(arabicFallbacks, previousArabicFallbacks)
     fontManager.setDownloadedFontCache(previousCache)
     fontManager.setHostFontLoader(previousHostLoader)
     fontManager.setOnlineFontProviders({

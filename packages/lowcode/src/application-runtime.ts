@@ -7,6 +7,7 @@ import type {
   SupabaseConfig,
   WorkflowDef
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { commandsForSupabaseAction } from './rls-action-commands'
 import {
@@ -169,7 +170,7 @@ function collectNodeClientUsage(
   usage: Omit<CollectedClientUsage, 'usesSupabase'>
 ): void {
   for (const chain of Object.values(node.events ?? {})) {
-    usage.actions.push(...chain)
+    appendAll(usage.actions, chain)
   }
   const props = node.interactiveProps
   if (node.type === 'LIST') {

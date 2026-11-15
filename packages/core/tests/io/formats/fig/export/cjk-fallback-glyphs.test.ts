@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { parseFigBuffer } from '@open-pencil/fig'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { exportFigFileWithOptions } from '#core/io/formats/fig/export'
 import { FIGMA_CJK_PROJECTION_FONT } from '#core/io/formats/fig/projection-fonts'
@@ -12,7 +13,9 @@ const LATIN_ONLY_FAMILY = 'ArchiveLatinOnly'
 
 describe('Figma-compatible CJK derived glyphs', () => {
   beforeAll(async () => {
-    const bytes = await Bun.file('tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf').arrayBuffer()
+    const bytes = await Bun.file(
+      repoPath('tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf')
+    ).arrayBuffer()
     await fontManager.markLoaded(LATIN_ONLY_FAMILY, 'Regular', bytes)
   })
 

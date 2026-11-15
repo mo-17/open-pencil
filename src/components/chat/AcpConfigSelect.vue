@@ -58,7 +58,7 @@ async function updateValue(value: string) {
     :disabled="disabled || acpConfigUpdating"
     :ui="{
       trigger:
-        'min-w-0 max-w-32 gap-1 rounded border-none bg-transparent px-1.5 py-0.5 text-[10px] text-muted disabled:opacity-50',
+        'min-w-0 max-w-32 gap-1 rounded border-none bg-transparent px-1.5 py-0.5 text-[0.625rem] text-muted disabled:opacity-50',
       content: 'max-h-64',
       item: 'max-w-72'
     }"

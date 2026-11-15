@@ -1,6 +1,10 @@
 import { describe, expect, spyOn, test } from 'bun:test'
 
+import { canvasMock, createMockCanvas } from '#core-tests/canvas/effects/helpers'
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { renderRichTextModulePreview, richTextPreviewLines } from '#core/canvas/modules'
@@ -12,9 +16,6 @@ import {
 } from '#core/plugins/rich-text'
 import { collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
-
-import { canvasMock, createMockCanvas } from '#tests/engine/render/canvas/effects/helpers'
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 import { carouselPixelHarness } from './carousel/helpers'
 import { moduleTextRenderer, paragraphText } from './modules/helpers'
@@ -141,7 +142,7 @@ test('RichText Canvas preflights and shapes authored CJK text at the configured 
   const spy = spyOn(h.renderer, 'buildParagraph').mockImplementation((label, color, options) => {
     const paragraph = build(label, color, options)
     shaped.push(label)
-    missing.push(...missingGlyphCharacters(label.text, paragraph.getShapedLines()))
+    appendAll(missing, missingGlyphCharacters(label.text, paragraph.getShapedLines()))
     return paragraph
   })
   try {

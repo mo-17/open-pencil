@@ -162,7 +162,7 @@ function hasMark(inline: RichTextInlineV1, type: RichTextSimpleMarkTypeV1): bool
       data-test-id="rich-text-add-first-inline"
       @click="addInline()"
     >
-      <icon-lucide-plus class="mr-1 inline size-3" />
+      <icon-lucide-plus class="me-1 inline size-3" />
       {{ panels.lowcodeRichTextAddInline }}
     </button>
 

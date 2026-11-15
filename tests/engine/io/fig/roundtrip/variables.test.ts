@@ -10,12 +10,11 @@ import {
 import { initCodec, type NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { Color } from '@open-pencil/scene-graph/primitives'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { parseFixture } from '@open-pencil/test-support/fig/fixtures'
+import { runsHeavyTests } from '@open-pencil/test-support/heavy'
 
 import { importNodeChanges } from '#core/kiwi/fig/import'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { parseFixture } from '#tests/helpers/fig/fixtures'
-import { runsHeavyTests } from '#tests/helpers/test-utils'
 
 import { canvas, doc, node } from '../import/legacy/helpers'
 

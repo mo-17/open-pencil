@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { effectScope, nextTick, ref } from 'vue'
 
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { useSupabaseBackendStagingVerification } from '@/app/lowcode/supabase/backend/staging-verification'
 import type { AppBackendProviderDocumentGraph } from '@/app/plugins/host/backend-provider'
@@ -242,7 +243,7 @@ describe('Supabase staging capability verification composable', () => {
     scope.stop()
 
     const component = await Bun.file(
-      'src/components/properties/Lowcode/SupabaseBackendStagingVerification.vue'
+      repoPath('src/components/properties/Lowcode/SupabaseBackendStagingVerification.vue')
     ).text()
     for (const testId of [
       'lowcode-supabase-backend-capability-edge-token',

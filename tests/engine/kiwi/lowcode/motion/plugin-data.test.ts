@@ -24,6 +24,7 @@ import {
   OPEN_PENCIL_PLUGIN_ID,
   OPEN_PENCIL_PLUGIN_DATA
 } from '@open-pencil/scene-graph/plugin-data'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import {
   extractLowcodeAndPluginData,
@@ -33,7 +34,6 @@ import {
   serializeLowcodeFields
 } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
 
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 import { advancedMotionSpec } from '#tests/helpers/motion/v3-advanced'
 
 const validMotion = (): MotionSpec =>

@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { renderDateRangeModulePreview } from '#core/canvas/modules/date-range'
 import { dateRangeTextNode } from '#core/canvas/modules/date-range/text'
@@ -37,7 +38,7 @@ test('offline date range paints native-style values, Chinese labels and stacked 
     spy = spyOn(h.renderer, 'buildParagraph').mockImplementation((label, color, options) => {
       const paragraph = build(label, color, options)
       texts.push(label.text)
-      missing.push(...missingGlyphCharacters(label.text, paragraph.getShapedLines()))
+      appendAll(missing, missingGlyphCharacters(label.text, paragraph.getShapedLines()))
       return paragraph
     })
   try {

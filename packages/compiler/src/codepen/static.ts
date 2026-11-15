@@ -93,7 +93,11 @@ function readUint32BE(bytes: Uint8Array, offset: number): number {
 }
 
 function ascii(bytes: Uint8Array, offset: number, length: number): string {
-  return String.fromCharCode(...bytes.subarray(offset, offset + length))
+  let value = ''
+  for (const byte of bytes.subarray(offset, offset + length)) {
+    value += String.fromCharCode(byte)
+  }
+  return value
 }
 
 function exactPNGContainer(bytes: Uint8Array): boolean {

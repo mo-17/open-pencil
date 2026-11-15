@@ -13,6 +13,7 @@ import type {
 import { compact } from 'es-toolkit'
 
 import { lowcodeNavigationPathname } from '@open-pencil/lowcode'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 
 import {
   isNativeSwitch as isSwitch,
@@ -730,7 +731,7 @@ function emitChildrenLayout(
   const absolute = nodes.some(nodeIsPositioned)
   const children = nodes.map((node) => emitNode(node, environment))
   if (absolute) {
-    const height = Math.max(1, ...nodes.map(estimatedBottom))
+    const height = maxOf([1, ...nodes.map(estimatedBottom)])
     return `SizedBox(
   width: double.infinity,
   height: ${dartDouble(height)},

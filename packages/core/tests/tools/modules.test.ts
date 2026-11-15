@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import {
   CHART_MODULE_TYPE,
   CHART_PLUGIN_ID,
   MAP_MODULE_TYPE,
   MAP_PLUGIN_ID
 } from '@open-pencil/core/plugins'
-
-import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string }
 

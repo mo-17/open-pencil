@@ -1,16 +1,14 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 
 import type { CanvasKit, TypefaceFontProvider } from '@open-pencil/canvaskit'
-import { FontManager, fontManager } from '@open-pencil/core/text'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 import { isTextPictureCurrent } from '#core/canvas/renderer/fonts'
 import { nodeFontReadiness } from '#core/canvas/text'
 import { FontManager, fontManager } from '#core/text/font/manager'
 import { fontFaceDemand, fontResolver } from '#core/text/resolver'
 import { WEB_FONT_PROVIDER_IDS } from '#core/text/web-font/resolver'
-
-import { asDouble } from '@open-pencil/test-support/doubles'
 
 const bundledFetchRestorers: Array<() => void> = []
 afterEach(() => {

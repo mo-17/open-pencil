@@ -1,6 +1,7 @@
 import { quoteIdentifier, quoteLiteral } from '#compiler/backend/supabase/v2/sql/primitives'
 
 import type { BackendApplicationSpecV2, BackendRealtimeEvent } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   resolvedSupabasePrivateRealtimeSubscriptionsV2,
@@ -61,10 +62,14 @@ function operationSQL(
     '    END IF;'
   ]
   if (operation !== 'update') {
-    lines.push(...sendSQL(subscription, operation, guardRow), '    RETURN NULL;', '  END IF;')
+    appendAll(lines, [
+      ...sendSQL(subscription, operation, guardRow),
+      '    RETURN NULL;',
+      '  END IF;'
+    ])
     return lines
   }
-  lines.push(
+  appendAll(lines, [
     `    IF OLD.${quoteIdentifier(subscription.ownerField)} IS NULL THEN`,
     "      RAISE EXCEPTION 'OpenPencil Realtime owner identity must not be null' USING ERRCODE = '23502';",
     '    END IF;',
@@ -76,7 +81,7 @@ function operationSQL(
     '    END IF;',
     '    RETURN NULL;',
     '  END IF;'
-  )
+  ])
   return lines
 }
 

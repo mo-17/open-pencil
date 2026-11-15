@@ -1,11 +1,10 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test'
 
-import { parseFixture, VALID_NODE_TYPES } from '@open-pencil/test-support/fig/fixtures'
-import { collectAllNodes } from '#core-tests/helpers/fig/traversal'
-import { heavy } from '#core-tests/helpers/test-utils'
-
 import { populateFigPage } from '@open-pencil/core/io/formats/fig'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { parseFixture, VALID_NODE_TYPES } from '@open-pencil/test-support/fig/fixtures'
+import { collectAllNodes } from '@open-pencil/test-support/fig/traversal'
+import { heavy } from '@open-pencil/test-support/heavy'
 
 import { releaseFigPopulationWorker } from '#core/kiwi/fig/population/client'
 

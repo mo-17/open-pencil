@@ -1,5 +1,7 @@
 import type { IRElement, IRStyleAttr } from '#compiler/ir/types'
 
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import { vueFormResetAttribute } from '../form-reset'
 import {
   emitControlledAttribute,
@@ -154,8 +156,8 @@ export function emitVueElementAttributes(
     !node.upload
   )
     attrs.push('type="number"')
-  if (controlled) attrs.push(...controlled.attrs)
-  attrs.push(...emitValidationEventAttributes(node, context, locals))
+  if (controlled) appendAll(attrs, controlled.attrs)
+  appendAll(attrs, emitValidationEventAttributes(node, context, locals))
   const skippedEvents = new Set<string>()
   if (controlled) skippedEvents.add(controlled.skip)
   if (node.upload) skippedEvents.add('onChange')
@@ -171,8 +173,9 @@ export function emitVueElementAttributes(
     attrs.push(
       vueFormResetAttribute(node.formResetFields ?? [], node.formValidationKeys ?? [], context)
     )
-  attrs.push(
-    ...emitEventAttributes(
+  appendAll(
+    attrs,
+    emitEventAttributes(
       node.events,
       context,
       node.sourceId,

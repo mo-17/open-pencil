@@ -102,7 +102,7 @@ function importBrowserFile(event: Event): void {
           <span>{{ parameter.id }}</span>
           <input
             type="number"
-            class="rounded border border-border bg-input px-1.5 py-1 text-right"
+            class="rounded border border-border bg-input px-1.5 py-1 text-end"
             :min="parameter.min"
             :max="parameter.max"
             :value="recipe.parameters.value[parameter.id]"

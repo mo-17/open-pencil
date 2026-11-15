@@ -14,6 +14,7 @@ import {
   importLibraryComponent,
   type LibraryManifest
 } from '@open-pencil/scene-graph/libraries'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import {
   extractLowcodeAndPluginData,
@@ -22,8 +23,6 @@ import {
   LOWCODE_LIBRARY_COMPONENT_KEY,
   serializeLowcodeFields
 } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
-
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 
 setDefaultTimeout(30_000)
 

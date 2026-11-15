@@ -20,6 +20,7 @@ import {
   type MotionVisualState
 } from '@open-pencil/motion'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   type MotionEasing,
   type MotionChannels,
@@ -758,7 +759,7 @@ function sampledPathOffsets(
   })
   const crossings: PathProgressCrossing[] = []
   for (const progress of track.path ? motionPathBoundaryProgresses(track.path) : []) {
-    crossings.push(...findPathProgressOffsets(progress, coarse, plan, durationMs))
+    appendAll(crossings, findPathProgressOffsets(progress, coarse, plan, durationMs))
   }
   const uniqueCrossings = [
     ...new Map(

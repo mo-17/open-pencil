@@ -1,4 +1,5 @@
 /* oxlint-disable eslint/max-lines -- The bounded native codec stays cohesive so inspection, import, ownership verification, and diff share one fail-closed schema. */
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   type MotionEasing,
   type MotionKeyframe,
@@ -421,7 +422,7 @@ function analyzeSnapshot(value: unknown): SnapshotAnalysis {
   }
 
   const imported = motionFromNative(native)
-  diagnostics.push(...imported.diagnostics)
+  appendAll(diagnostics, imported.diagnostics)
   const supported =
     imported.motion !== null && !diagnostics.some((entry) => entry.severity === 'error')
   const source: FigmaNativeMotionImportSource =

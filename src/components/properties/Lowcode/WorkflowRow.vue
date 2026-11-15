@@ -198,7 +198,7 @@ function setParamOptional(index: number, optional: boolean): void {
       </button>
     </div>
 
-    <div class="flex flex-col gap-1 border-l border-border pl-2">
+    <div class="flex flex-col gap-1 border-s border-border ps-2">
       <div class="flex items-center justify-between">
         <label class="text-[0.625rem] text-muted">{{ panels.lowcodeWorkflowParameters }}</label>
         <button
@@ -262,14 +262,14 @@ function setParamOptional(index: number, optional: boolean): void {
         <p
           v-if="paramErrors.has(i)"
           data-test-id="lowcode-workflow-param-error"
-          class="pl-1 text-[0.625rem] text-error"
+          class="ps-1 text-[0.625rem] text-error"
         >
           {{ paramErrors.get(i) }}
         </p>
       </div>
     </div>
 
-    <div class="flex flex-col gap-1 border-l border-border pl-2">
+    <div class="flex flex-col gap-1 border-s border-border ps-2">
       <label class="text-[0.625rem] text-muted">{{ panels.lowcodeWorkflowActions }}</label>
       <ActionList
         :actions="workflow.actions"

@@ -56,7 +56,7 @@ const {
           v-if="manifestSourceURL(row.libraryId)"
           type="button"
           data-test-id="lowcode-library-check"
-          class="rounded px-2 py-1 text-left text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
+          class="rounded px-2 py-1 text-start text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
           :disabled="isMutationBusy"
           :aria-label="panels.lowcodeLibrariesCheckAria({ libraryName: row.libraryName })"
           @click="checkLibrary(row.libraryId)"
@@ -71,7 +71,7 @@ const {
         <button
           type="button"
           data-test-id="lowcode-library-accept"
-          class="rounded px-2 py-1 text-left text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
+          class="rounded px-2 py-1 text-start text-[0.6875rem] text-muted hover:bg-hover hover:text-surface disabled:cursor-not-allowed disabled:opacity-40"
           :disabled="!canAccept(row)"
           :aria-label="panels.lowcodeLibrariesAcceptUpdateAria({ componentKey: row.componentKey })"
           @click="acceptUpdate(row.componentKey)"

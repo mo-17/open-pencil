@@ -1,20 +1,19 @@
 import { describe, expect, mock, test } from 'bun:test'
 
-import type { Canvas } from 'canvaskit-wasm'
+import { expectRgbaPixels, asCanvas } from '#core-tests/canvas/helpers'
 
+import type { Canvas } from '@open-pencil/canvaskit'
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 import { pixelLength } from '@open-pencil/scene-graph/text'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
-import { initCanvasKit } from '#cli/headless'
 import { buttonLabelTextNode } from '#core/canvas/lowcode'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { renderShapeUncached } from '#core/canvas/scene'
 import { fontManager } from '#core/text/font/manager'
-
-import { expectRgbaPixels, asCanvas } from '#tests/engine/render/canvas/helpers'
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 import { createMockCanvas, createMockRenderer, mockCalls } from './effects/helpers'
 

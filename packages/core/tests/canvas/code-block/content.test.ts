@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { renderCodeBlockModulePreview } from '#core/canvas/modules/code-block'
 import { createCodeBlockModuleFrameOverrides } from '#core/plugins/code-block'
@@ -32,7 +33,7 @@ test('CodeBlock shapes Chinese source, its authored title and Copy label, with n
       const draw = paragraph.draw.bind(paragraph)
       paragraph.draw = (canvas, x, y) => {
         painted.push({ text: label.text, y, height: paragraph.getHeight() })
-        missing.push(...missingGlyphCharacters(label.text, paragraph.getShapedLines()))
+        appendAll(missing, missingGlyphCharacters(label.text, paragraph.getShapedLines()))
         draw(canvas, x, y)
       }
       return paragraph

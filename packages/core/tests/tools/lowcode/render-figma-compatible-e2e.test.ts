@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { renderJSX } from '@open-pencil/core/design-jsx'
 import { exportFigFileWithOptions, parseFigFile } from '@open-pencil/core/io'
@@ -7,8 +9,6 @@ import { CORE_TOOLS } from '@open-pencil/core/tools'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { NodeType, SceneNode } from '@open-pencil/scene-graph'
-
-import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 const LOWCODE_TYPES = new Set<NodeType>([
   'BUTTON',

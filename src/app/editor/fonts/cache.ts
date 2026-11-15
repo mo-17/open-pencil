@@ -8,8 +8,8 @@ import {
   type ImportedFontFormat,
   type ImportedFontInspection
 } from '@open-pencil/core/text'
-import { styleToWeight } from '@open-pencil/scene-graph/font-style'
 import { maxOf } from '@open-pencil/scene-graph/arrays'
+import { styleToWeight } from '@open-pencil/scene-graph/font-style'
 
 import {
   readCacheBytes,
@@ -319,12 +319,12 @@ export async function stageImportedFontCache(
 
       const manifest = await readManifest()
       previous = manifest.entries[key]
-      const latestTimestamp = Math.max(
+      const latestTimestamp = maxOf([
         0,
         ...Object.values(manifest.entries).flatMap((entry) =>
           entry && Number.isFinite(entry.updatedAt) ? [entry.updatedAt] : []
         )
-      )
+      ])
       const updatedAt = Math.max(Date.now(), latestTimestamp + 1)
       written = {
         family: inspection.family,

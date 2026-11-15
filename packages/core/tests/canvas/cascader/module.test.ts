@@ -1,12 +1,11 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import { renderCascaderModulePreview } from '#core/canvas/modules/cascader'
 import { cascaderTextNode } from '#core/canvas/modules/cascader/text'
 import { createCascaderModuleFrameOverrides } from '#core/plugins/cascader'
-
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 

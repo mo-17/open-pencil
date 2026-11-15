@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { getTool, setupToolTest } from '#tests/helpers/tools'
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
 
 type Result = { ok: true; data?: unknown } | { ok: false; error: string }
 

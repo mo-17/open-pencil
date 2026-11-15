@@ -15,6 +15,7 @@ import type {
 import { compact } from 'es-toolkit'
 
 import { emitExpression } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   isNativeSwitch as isSwitch,
@@ -284,12 +285,12 @@ function emitVariantContent(
     lines.push(
       `${pad}${index === 0 ? 'if' : 'else if'} (__variantKey === ${JSON.stringify(variant.key)}) {`
     )
-    lines.push(...emitVariantFragment(variant.children, indent, environment))
+    appendAll(lines, emitVariantFragment(variant.children, indent, environment))
     lines.push(`${pad}}`)
   }
   const fallback = definition.variants?.[0]
   lines.push(`${pad}else {`)
-  lines.push(...emitVariantFragment(fallback?.children ?? [], indent, environment))
+  appendAll(lines, emitVariantFragment(fallback?.children ?? [], indent, environment))
   lines.push(`${pad}}`)
   return lines.join('\n')
 }
@@ -741,7 +742,7 @@ function emitTextInput(
   if (node.tag === 'textarea') attrs.push('multiline')
   if (node.attrs.type === 'number') attrs.push('keyboardType="numeric"')
   if (node.attrs.disabled === true) attrs.push('editable={false}')
-  if (node.controlled) attrs.push(...controlledTextAttrs(node.controlled))
+  if (node.controlled) appendAll(attrs, controlledTextAttrs(node.controlled))
   else if (defaultValue !== undefined) {
     attrs.push(`defaultValue=${JSON.stringify(defaultValue)}`)
   }

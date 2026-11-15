@@ -3,6 +3,7 @@ import {
   type BackendApplicationSpecV1,
   type BackendHttpAPIOIDCAuthenticationIRV1
 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import {
@@ -29,9 +30,10 @@ export function createFoodOrderingApplication(
     managerRoleId: FOOD_ORDERING_MANAGER_ROLE,
     entities: foodOrderingEntityReferences(entities)
   }
-  application.commands?.commands.push(
-    ...foodMenuCommands(entities),
-    ...foodOrderingCommandDefinitions(application)
-  )
+  if (application.commands)
+    appendAll(application.commands.commands, [
+      ...foodMenuCommands(entities),
+      ...foodOrderingCommandDefinitions(application)
+    ])
   return finishBusinessApplication(application)
 }

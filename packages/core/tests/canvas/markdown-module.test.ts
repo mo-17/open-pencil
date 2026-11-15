@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { markdownTextNode, renderMarkdownModulePreview } from '#core/canvas/modules/markdown'
 import {
@@ -21,7 +22,7 @@ test('Markdown canvas shapes Chinese headings, list copy and literal fenced code
   const spy = spyOn(h.renderer, 'buildParagraph').mockImplementation((node, color, options) => {
     const paragraph = build(node, color, options)
     shaped.push(node)
-    missing.push(...missingGlyphCharacters(node.text, paragraph.getShapedLines()))
+    appendAll(missing, missingGlyphCharacters(node.text, paragraph.getShapedLines()))
     return paragraph
   })
   try {

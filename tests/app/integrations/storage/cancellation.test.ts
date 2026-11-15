@@ -9,9 +9,6 @@ import { createStorageFetch, storageFetch } from '@/app/integrations/storage/s3/
 import { MemoryCredentialStore } from '@/app/settings/credentials/memory'
 import { createCredentialServices } from '@/app/settings/credentials/services'
 
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { fetchStub } from '@open-pencil/test-support/fetch'
-
 test('mid-stream cancellation discards partial bytes and stops progress', async () => {
   const abort = new AbortController()
   const progress: number[] = []

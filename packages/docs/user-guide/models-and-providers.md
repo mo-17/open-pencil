@@ -41,4 +41,4 @@ Each step of a reply sends the conversation and the tool descriptions again, so 
 
 In the browser, keys are kept in encrypted browser storage so you don't enter them again; Settings can keep them for the session only instead. The desktop app uses your system's credential store. A key stored in the browser can still be used by scripts running on the page, so prefer scoped keys with spending limits where the provider offers them.
 
-See [BYOK compatibility measurements](./byok-provider-compatibility) for dated browser and model results.
+See [BYOK compatibility measurements](./byok-provider-results) for dated browser and model results.

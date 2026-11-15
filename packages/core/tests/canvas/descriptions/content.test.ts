@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { renderDescriptionsModulePreview } from '#core/canvas/modules/descriptions'
 import { descriptionsTextNode } from '#core/canvas/modules/descriptions/text'
@@ -35,7 +36,7 @@ test.each(['horizontal', 'vertical'] as const)(
     const spy = spyOn(h.renderer, 'buildParagraph').mockImplementation((label, color, options) => {
       const paragraph = build(label, color, options)
       shaped.push(label.text)
-      missing.push(...missingGlyphCharacters(label.text, paragraph.getShapedLines()))
+      appendAll(missing, missingGlyphCharacters(label.text, paragraph.getShapedLines()))
       for (const block of paragraph.blocks) texts.set(block.paragraph, label.text)
       return paragraph
     })

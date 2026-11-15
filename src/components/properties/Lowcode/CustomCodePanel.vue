@@ -388,7 +388,7 @@ function clearAll(): void {
       <div class="mb-1 font-medium text-surface">
         {{ panels.lowcodeCustomCodeDeployCspChecks }}
       </div>
-      <ul class="list-disc space-y-1 pl-4">
+      <ul class="list-disc space-y-1 ps-4">
         <li v-for="risk in localizedCspRisks" :key="risk.id">
           <span class="font-medium text-surface">{{ risk.title }}</span>
           <span class="block">{{ risk.detail }}</span>

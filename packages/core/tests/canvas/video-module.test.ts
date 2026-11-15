@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
+import {
+  canvasMock,
+  createMockCanvas,
+  createMockRenderer
+} from '#core-tests/canvas/effects/helpers'
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
@@ -10,13 +17,6 @@ import {
   createVideoModuleInstance,
   type VideoModuleConfigV1
 } from '#core/plugins/video'
-
-import {
-  canvasMock,
-  createMockCanvas,
-  createMockRenderer
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 function videoFrame(overrides: Partial<SceneNode> = {}): SceneNode {
   return createDefaultNode(() => 'video-1', 'FRAME', {

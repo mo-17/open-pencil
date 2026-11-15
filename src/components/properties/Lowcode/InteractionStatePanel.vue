@@ -223,7 +223,7 @@ function setCornerRadius(event: Event): void {
         <span class="block truncate">{{ state }}</span>
         <span
           v-if="overrides[state]"
-          class="absolute right-0.5 top-0.5 size-1 rounded-full bg-current"
+          class="absolute inset-e-0.5 top-0.5 size-1 rounded-full bg-current"
           aria-hidden="true"
         />
       </button>

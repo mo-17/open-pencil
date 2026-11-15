@@ -1,8 +1,11 @@
 import { expect, spyOn, test } from 'bun:test'
 
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
-import { initCanvasKit } from '#cli/headless'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import {
@@ -12,9 +15,6 @@ import {
 import { fontManager } from '#core/text/font/manager'
 import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 function fixture(fontSize = 20) {
   const graph = new SceneGraph()
@@ -202,7 +202,8 @@ test('real CanvasKit shapes Chinese and mixed DataGrid labels using the existing
   } finally {
     draw.mockRestore()
     build.mockRestore()
-    fontManager.getCJKFallbackFamilies().splice(0, Infinity, ...previousFallbacks)
+    fontManager.getCJKFallbackFamilies().length = 0
+    appendAll(fontManager.getCJKFallbackFamilies(), previousFallbacks)
     renderer.destroy()
     typeface.delete()
   }

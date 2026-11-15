@@ -63,11 +63,11 @@ function onChange(event: Event): void {
     <p
       v-if="exprError"
       data-test-id="lowcode-render-condition-error"
-      class="mt-1 pl-1 text-[0.625rem] text-error"
+      class="mt-1 ps-1 text-[0.625rem] text-error"
     >
       {{ exprError }}
     </p>
-    <p v-else class="mt-1 pl-1 text-[0.625rem] text-muted">
+    <p v-else class="mt-1 ps-1 text-[0.625rem] text-muted">
       {{ panels.lowcodeRenderConditionHint }}
     </p>
   </div>

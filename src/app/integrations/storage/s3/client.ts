@@ -1,3 +1,5 @@
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import { normalizeEndpoint, resolveS3Region } from './endpoint'
 
 export { normalizeEndpoint, resolveS3Region } from './endpoint'
@@ -497,7 +499,7 @@ export async function listObjects(
     const xml = await res.text()
     assertS3ListObjectsXML(xml)
     const parsed = parseListObjectsV2Page(xml)
-    all.push(...parsed.objects)
+    appendAll(all, parsed.objects)
     assertS3ListPagination(parsed.isTruncated, parsed.nextContinuationToken)
     if (!parsed.isTruncated) break
     if (page === 49) {

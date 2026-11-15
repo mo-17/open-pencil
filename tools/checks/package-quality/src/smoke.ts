@@ -15,6 +15,7 @@ import * as v from 'valibot'
 
 import { parsePackageManifest, type PackageManifest } from '@open-pencil/package-artifacts-tools'
 import { inspectTarball } from '@open-pencil/package-artifacts-tools/tarball'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   publicPackageDirs,
@@ -515,7 +516,7 @@ try {
           .join('\n')
       )
     }
-    patternExports.push(...(await collectPatternExportChecks(tarball, inspection)))
+    appendAll(patternExports, await collectPatternExportChecks(tarball, inspection))
     const contents = run(['tar', '-tf', tarball])
     const entries = new Set(contents.split('\n'))
     const typePaths = [

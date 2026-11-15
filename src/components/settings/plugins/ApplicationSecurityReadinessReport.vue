@@ -190,7 +190,7 @@ function statusTone(
 
     <details class="mt-2 text-muted">
       <summary class="cursor-pointer text-surface">{{ copy.notEvaluated }}</summary>
-      <ul class="mt-1 list-disc space-y-0.5 pl-4">
+      <ul class="mt-1 list-disc space-y-0.5 ps-4">
         <li v-for="item in report.notEvaluated" :key="item">{{ item }}</li>
       </ul>
     </details>

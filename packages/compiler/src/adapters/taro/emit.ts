@@ -11,6 +11,7 @@ import type {
 import { compact } from 'es-toolkit'
 
 import { emitExpression } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   emitMiniProgramCSSDeclarations,
@@ -489,7 +490,7 @@ function emitElementAttributes(
   if (className) attrs.push(`className=${JSON.stringify(className)}`)
   appendStaticAttrs(attrs, node, component, ctx)
   const eventAttributes = emitTaroEventAttributes(node, component, ctx)
-  attrs.push(...eventAttributes)
+  appendAll(attrs, eventAttributes)
   const imageSource = emitImageSource(node, ctx)
   if (imageSource) attrs.push(imageSource)
   return attrs.join(' ')

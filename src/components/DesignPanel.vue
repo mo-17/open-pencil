@@ -681,7 +681,7 @@ const freeStyle = useSceneComputed(() =>
             <button
               type="button"
               data-test-id="design-go-to-component"
-              class="rounded bg-component/10 px-2 py-1 text-left text-[0.6875rem] text-component hover:bg-component/20"
+              class="rounded bg-component/10 px-2 py-1 text-start text-[0.6875rem] text-component hover:bg-component/20"
               @click="goToMainComponent.run()"
             >
               {{ panels.goToMainComponent }}
@@ -689,7 +689,7 @@ const freeStyle = useSceneComputed(() =>
             <button
               type="button"
               data-test-id="design-detach-instance"
-              class="rounded px-2 py-1 text-left text-[0.6875rem] text-muted hover:bg-hover"
+              class="rounded px-2 py-1 text-start text-[0.6875rem] text-muted hover:bg-hover"
               @click="detachInstance.run()"
             >
               {{ detachInstance.label }}

@@ -16,10 +16,11 @@ import {
   resolvePreviewNativeCommand
 } from '@/app/lowcode/preview-pane/host/native-command'
 import { buildMicrofrontendExportArgs } from '@/app/lowcode/preview-pane/microfrontend-export/command'
-import { resolvePlatformCommand, resolveScopedCommand } from '@/app/tauri/command'
-
-import { repoPath } from '@open-pencil/test-support/paths'
+import {
   platformCommandEnv,
+  resolvePlatformCommand,
+  resolveScopedCommand
+} from '@/app/tauri/command'
 
 const WINDOWS_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0'

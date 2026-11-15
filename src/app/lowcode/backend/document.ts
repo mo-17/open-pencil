@@ -12,6 +12,7 @@ import {
   type DataModelIR
 } from '@open-pencil/lowcode/backend'
 import type { PluginDataEntry, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   APP_BACKEND_PROVIDER_DOCUMENT_KEY,
@@ -139,8 +140,9 @@ export function validateBackendApplicationDraft(
     NESTJS_PRISMA_CRM_BACKEND_PROVIDER_BUNDLE
   ].find((bundle) => bundle.descriptor.providerId === descriptor?.providerId)
   if (descriptor && providerBundle) {
-    diagnostics.push(
-      ...providerBundle.validate({
+    appendAll(
+      diagnostics,
+      providerBundle.validate({
         application: parsed.value,
         selection: {
           descriptor: { ...descriptor, outputs: descriptor.outputKinds },

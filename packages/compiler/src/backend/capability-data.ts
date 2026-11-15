@@ -1,6 +1,7 @@
 import type { CompilerTarget } from '#compiler/types'
 
 import type { BackendDiagnostic } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { hasBackendErrors, sortBackendDiagnostics } from './diagnostics'
 
@@ -32,7 +33,7 @@ export function recordCapabilityDecision<C extends string, S extends string, R e
     readonly diagnostics: readonly BackendDiagnostic[]
   }
 ): void {
-  diagnostics.push(...resolution.diagnostics)
+  appendAll(diagnostics, resolution.diagnostics)
   decisions.push(
     Object.freeze({
       capability,
@@ -61,7 +62,7 @@ export function negotiateProviderCapabilities<Requirements, Bundle, Mode, Decisi
   | Readonly<{ ok: true; decisions: Decisions }>
   | Readonly<{ ok: false; diagnostics: readonly BackendDiagnostic[] }> {
   const negotiation = negotiate({ requirements, bundle, target, mode })
-  diagnostics.push(...negotiation.diagnostics)
+  appendAll(diagnostics, negotiation.diagnostics)
   if (hasBackendErrors(diagnostics))
     return { ok: false, diagnostics: sortBackendDiagnostics(diagnostics) }
   return { ok: true, decisions: negotiation.decisions }

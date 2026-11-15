@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { effectScope, nextTick, ref, type EffectScope } from 'vue'
 
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import type { SupabaseSchemaCatalog } from '@/app/lowcode/supabase/schema-catalog'
 import {
@@ -254,10 +255,10 @@ describe('Supabase schema inspector state', () => {
 describe('Supabase schema inspector component', () => {
   test('uses an uncontrolled password field and clears its DOM value', async () => {
     const source = await Bun.file(
-      'src/components/properties/Lowcode/SupabaseSchemaInspector.vue'
+      repoPath('src/components/properties/Lowcode/SupabaseSchemaInspector.vue')
     ).text()
     const parentSource = await Bun.file(
-      'src/components/properties/Lowcode/SupabaseConfigPanel.vue'
+      repoPath('src/components/properties/Lowcode/SupabaseConfigPanel.vue')
     ).text()
     const passwordInputs = [...source.matchAll(/<input\b[\s\S]*?\/>/gu)]
       .map((match) => match[0])

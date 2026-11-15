@@ -1,6 +1,7 @@
 import { withDefaults } from '@open-pencil/compiler'
 import { createEditor } from '@open-pencil/core'
 import type { DataFieldIR, DataModelIR } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createCommerceApplication } from '@/app/lowcode/backend/commerce/application'
 import { createMerchantCommerceApplication } from '@/app/lowcode/backend/commerce/merchant/application'
@@ -82,8 +83,8 @@ export async function starterPresentationFixture(
   })()
   if (!application.httpApi?.browserClient) throw new Error('Missing browser client')
   if (kind === 'notes' && notesFields) {
-    application.dataModel.enums.push(...(notesFields.enums ?? []))
-    application.dataModel.entities[0].fields.push(...notesFields.fields)
+    appendAll(application.dataModel.enums, notesFields.enums ?? [])
+    appendAll(application.dataModel.entities[0].fields, notesFields.fields)
     for (const field of notesFields.fields) {
       application.httpApi.resources[0].readFields.push(field.id)
       application.httpApi.resources[0].createFields?.push(field.id)

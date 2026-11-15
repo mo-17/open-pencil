@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 
 import * as v from 'valibot'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import { saveExportedFile } from '@/app/document/export/files'
 import { watchTauriFile } from '@/app/document/io/watch/targets'
 import {
@@ -22,7 +24,7 @@ describe('Tauri file actions', () => {
   test('permits metadata reads for restored recent local files', () => {
     const capability = v.parse(
       v.pipe(v.string(), v.parseJson(), v.object({ permissions: v.array(v.unknown()) })),
-      readFileSync('desktop/capabilities/default.json', 'utf8')
+      readFileSync(repoPath('desktop/capabilities/default.json'), 'utf8')
     )
 
     expect(capability.permissions).toContainEqual({

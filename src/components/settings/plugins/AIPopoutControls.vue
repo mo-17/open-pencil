@@ -70,7 +70,7 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
       </div>
 
       <div
-        class="ml-3 flex min-h-7 items-center justify-between gap-3 rounded border-l border-border pl-2 pr-1.5"
+        class="ms-3 flex min-h-7 items-center justify-between gap-3 rounded border-s border-border ps-2 pe-1.5"
       >
         <span class="text-[0.625rem] text-muted">
           {{ dialogs.pluginAIPopoutFocusEditor }}
@@ -84,7 +84,7 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
       </div>
 
       <div
-        class="ml-3 flex min-h-7 items-center justify-between gap-3 rounded border-l border-border pl-2 pr-1.5"
+        class="ms-3 flex min-h-7 items-center justify-between gap-3 rounded border-s border-border ps-2 pe-1.5"
       >
         <span class="text-[0.625rem] text-muted">
           {{ dialogs.pluginAIPopoutAlwaysOnTop }}
@@ -98,7 +98,7 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
       </div>
 
       <div
-        class="ml-3 flex min-h-7 items-center justify-between gap-3 rounded border-l border-border pl-2 pr-1.5"
+        class="ms-3 flex min-h-7 items-center justify-between gap-3 rounded border-s border-border ps-2 pe-1.5"
       >
         <span class="text-[0.625rem] text-muted">
           {{ dialogs.pluginAIPopoutClearChat }}
@@ -112,7 +112,7 @@ const childControlsDisabled = computed(() => disabled || !toolbar.value)
       </div>
 
       <div
-        class="ml-3 flex min-h-7 items-center justify-between gap-3 rounded border-l border-border pl-2 pr-1.5"
+        class="ms-3 flex min-h-7 items-center justify-between gap-3 rounded border-s border-border ps-2 pe-1.5"
       >
         <span class="text-[0.625rem] text-muted">
           {{ dialogs.pluginAIPopoutSettings }}

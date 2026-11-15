@@ -7,8 +7,8 @@ import {
   fontFamilyLicenseDisplayForCatalog,
   fontFamilyLicenseDisplayFromAssessments
 } from '@open-pencil/core/text'
-
-import { fontBytesWithFsType } from '#tests/helpers/font-fixtures'
+import { fontBytesWithFsType } from '@open-pencil/test-support/fonts/fixtures'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 describe('font family license display', () => {
   test('marks only complete reviewed bundled catalog families as free', () => {
@@ -124,7 +124,7 @@ describe('font family license display', () => {
   })
 
   test('maps OS/2 restricted embedding to a paid embedding-license display', async () => {
-    const source = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const source = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     const bytes = fontBytesWithFsType(source, 0x0002)
     const assessment = await assessFontLicenseBytes(
       'OpenPencil Restricted Embedding Fixture',

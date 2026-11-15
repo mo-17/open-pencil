@@ -96,7 +96,7 @@ function prepareCsv(): void {
       >
         Prepare CSV text
       </button>
-      <span class="ml-auto text-[0.5625rem] text-muted">
+      <span class="ms-auto text-[0.5625rem] text-muted">
         {{ modelValue.rows.length }} rows · {{ modelValue.columns.length }} columns
       </span>
     </div>

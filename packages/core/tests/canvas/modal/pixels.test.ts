@@ -1,16 +1,16 @@
 import { expect, spyOn, test } from 'bun:test'
 
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
-import { initCanvasKit } from '#cli/headless'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { createModalModuleFrameOverrides } from '#core/plugins/modal'
 import { fontManager } from '#core/text/font/manager'
 import { missingGlyphCharacters } from '#core/text/resolver'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 test('real Modal trigger shapes Chinese, hides mapped and unmapped content, and matches retained output', async () => {
   const graph = new SceneGraph()
@@ -136,7 +136,8 @@ test('real Modal trigger shapes Chinese, hides mapped and unmapped content, and 
     ])
   } finally {
     build.mockRestore()
-    fontManager.getCJKFallbackFamilies().splice(0, Infinity, ...previousFallbacks)
+    fontManager.getCJKFallbackFamilies().length = 0
+    appendAll(fontManager.getCJKFallbackFamilies(), previousFallbacks)
     renderer.destroy()
   }
 })

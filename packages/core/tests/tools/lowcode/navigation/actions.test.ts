@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
 
-import { expectRecord } from '#tests/helpers/assert'
-import { getTool, setupToolTest } from '#tests/helpers/tools'
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
+import { expectRecord } from '@open-pencil/test-support/assert'
 
 test('mutation tool retains explicit navigation history and Back fallback inside branches', () => {
   const { figma, graph } = setupToolTest()

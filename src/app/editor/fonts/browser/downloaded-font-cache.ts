@@ -1,4 +1,5 @@
 import type { DownloadedFontCache } from '@open-pencil/core/text'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 
 import type { DownloadedFontCacheSummary } from '@/app/editor/fonts/cache'
 import { openIdb, reqToPromise, txDone } from '@/app/storage/idb'
@@ -143,7 +144,11 @@ async function cacheKey(identity: CacheIdentity): Promise<string> {
 }
 
 function ascii(bytes: Uint8Array, offset: number, length: number): string {
-  return String.fromCharCode(...bytes.subarray(offset, offset + length))
+  let value = ''
+  for (const byte of bytes.subarray(offset, offset + length)) {
+    value += String.fromCharCode(byte)
+  }
+  return value
 }
 
 function hasValidFontStructure(data: ArrayBuffer): boolean {
@@ -414,7 +419,7 @@ export function createBrowserDownloadedFontCache(
       return {
         count: valid.length,
         byteLength: valid.reduce((sum, entry) => sum + entry.byteLength, 0),
-        updatedAt: valid.length > 0 ? Math.max(...valid.map((entry) => entry.lastAccessedAt)) : null
+        updatedAt: valid.length > 0 ? maxOf(valid.map((entry) => entry.lastAccessedAt)) : null
       }
     },
 

@@ -95,7 +95,7 @@ const toolbarOptions = computed<
           class="flex h-14 overflow-hidden rounded border border-border bg-panel p-1.5"
           aria-hidden="true"
         >
-          <span class="mr-1.5 w-5 shrink-0 rounded-sm bg-muted/15" />
+          <span class="me-1.5 w-5 shrink-0 rounded-sm bg-muted/15" />
           <span class="flex min-w-0 flex-1 flex-col gap-1">
             <span
               v-for="index in option.value === 'focused' ? 3 : 5"

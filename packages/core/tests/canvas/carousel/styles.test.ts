@@ -1,15 +1,16 @@
 import { expect, mock, test } from 'bun:test'
 
+import { asDouble } from '#core-tests/canvas/helpers'
+
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import {
   createCarouselModuleFrameOverrides,
   type CarouselModuleConfigV2
 } from '#core/plugins/carousel'
 import { collectGraphFontRequirements } from '#core/text/requirements/collect'
-
-import { asDouble } from '#tests/engine/render/canvas/helpers'
-import { expectModuleInstance, expectDefined } from '#tests/helpers/assert'
 
 import { carouselPixelHarness } from './helpers'
 

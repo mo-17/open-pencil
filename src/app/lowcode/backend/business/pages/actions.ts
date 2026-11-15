@@ -1,3 +1,5 @@
+import { maxOf } from '@open-pencil/scene-graph/arrays'
+
 import type { BusinessActionDefinition } from '../types'
 import { createBusinessCommand, renderBusinessCommandFeedback } from './commands'
 import { businessActionConditionExpression } from './conditions'
@@ -129,7 +131,7 @@ export function renderBusinessActions(
         }
       )
   }
-  const panelY = screen.reserve(Math.max(...actions.map((entry) => entry.height)) + 48)
+  const panelY = screen.reserve(maxOf(actions.map((entry) => entry.height)) + 48)
   for (const { definition, inputs, command, available, reviewOnly, height } of actions) {
     const panel = ctx.layout.shape(
       'FRAME',

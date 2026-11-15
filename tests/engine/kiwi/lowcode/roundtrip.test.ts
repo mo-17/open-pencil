@@ -4,7 +4,9 @@ import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { createMapModuleInstance } from '@open-pencil/core/plugins'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type SceneNode, type ActionDef } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import {
   createBackendProviderDocumentRequest,
@@ -23,8 +25,6 @@ import {
   listAppBackendProviderDescriptors,
   type AppBackendProviderDescriptor
 } from '@/app/plugins/host/backend-provider'
-
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 
 setDefaultTimeout(30_000)
 
@@ -1252,7 +1252,7 @@ describe('lowcode-roundtrip — .fig export → parse preserves lowcode fields (
         deepLabel = n
         break
       }
-      stack.push(...graph.getChildren(n.id))
+      appendAll(stack, graph.getChildren(n.id))
     }
     if (!deepLabel) throw new Error('no deep label')
     graph.updateNode(deepLabel.id, { text: 'DEEP' })

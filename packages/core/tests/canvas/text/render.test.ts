@@ -1,5 +1,6 @@
 import { describe, expect, mock, spyOn, test } from 'bun:test'
 
+import { canvasMock } from '#core-tests/canvas/effects/helpers'
 import { asDouble, attachFontProvider, expectRgbaPixels } from '#core-tests/canvas/helpers'
 
 import { SkiaRenderer as SkiaRendererClass } from '@open-pencil/core/canvas'

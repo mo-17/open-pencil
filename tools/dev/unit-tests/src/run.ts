@@ -3,6 +3,7 @@
 import { resolve } from 'node:path'
 
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { listHeavyUnitTests, listUnitTests, type UnitTestGroup, unitTestGroupNames } from './shards'
 
@@ -77,12 +78,18 @@ export async function buildUnitTestRunPlan(
       options.includeHeavy || options.heavyOnly ? await listHeavyUnitTests(currentGroup) : []
     const files = [...lightFiles, ...heavyFiles]
     if (options.isolate || currentGroup === 'compiler-browser') {
-      plan.push(...files.map((file) => ({ group: currentGroup, files: [file] })))
+      appendAll(
+        plan,
+        files.map((file) => ({ group: currentGroup, files: [file] }))
+      )
     } else if (options.coverage) {
       if (files.length > 0) plan.push({ group: currentGroup, files })
     } else {
       if (lightFiles.length > 0) plan.push({ group: currentGroup, files: lightFiles })
-      plan.push(...heavyFiles.map((file) => ({ group: currentGroup, files: [file] })))
+      appendAll(
+        plan,
+        heavyFiles.map((file) => ({ group: currentGroup, files: [file] }))
+      )
     }
   }
 

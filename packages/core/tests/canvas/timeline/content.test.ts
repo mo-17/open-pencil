@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { renderTimelineModulePreview } from '#core/canvas/modules/timeline'
 import { timelineTextNode } from '#core/canvas/modules/timeline/text'
@@ -45,7 +46,7 @@ test('Timeline canvas renders distinct status markers and preflights all authore
   const spy = spyOn(h.renderer, 'buildParagraph').mockImplementation((label, color, options) => {
     const paragraph = build(label, color, options)
     labels.push(label.text)
-    missing.push(...missingGlyphCharacters(label.text, paragraph.getShapedLines()))
+    appendAll(missing, missingGlyphCharacters(label.text, paragraph.getShapedLines()))
     return paragraph
   })
   try {

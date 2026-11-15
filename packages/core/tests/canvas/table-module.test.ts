@@ -1,5 +1,8 @@
 import { describe, expect, mock, test } from 'bun:test'
 
+import { canvasMock, createMockCanvas } from '#core-tests/canvas/effects/helpers'
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
@@ -10,9 +13,6 @@ import {
   createTableModuleInstance,
   type TableModuleConfigV1
 } from '#core/plugins/table'
-
-import { canvasMock, createMockCanvas } from '#tests/engine/render/canvas/effects/helpers'
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 import { moduleTextRenderer, paragraphText } from './modules/helpers'
 

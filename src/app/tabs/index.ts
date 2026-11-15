@@ -1,13 +1,9 @@
-import { createEventHook, promiseTimeout } from '@vueuse/core'
+import { createEventHook } from '@vueuse/core'
 import { computed, shallowRef, triggerRef } from 'vue'
 
 import { createDocumentGraph } from '@open-pencil/core'
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
-import {
-  figThumbnailPageId,
-  populateFigPage,
-  readFigSource
-} from '@open-pencil/core/io/formats/fig'
+import { readFigSource } from '@open-pencil/core/io/formats/fig'
 import { computeAllLayouts } from '@open-pencil/core/layout'
 import { prepareGraphFonts } from '@open-pencil/core/text'
 import { type DocumentKind, type SceneGraph } from '@open-pencil/scene-graph'
@@ -50,8 +46,6 @@ import {
   type StorageTransferOptions
 } from '@/app/integrations/storage'
 import {
-  cacheRecentFileCover,
-  loadCachedRecentFileThumbnail,
   rememberDocumentView,
   rememberedDocumentView,
   rememberRecentStorageDocument
@@ -64,6 +58,11 @@ import { getLocalCanvasStore } from '@/app/storage/local-store'
 import { withStorageProfileMutationLease } from '@/app/storage/mutation-drain'
 import { seedStorageCanvasFromRemote } from '@/app/storage/sync/persist'
 import { createFileOpenCoordinator } from '@/app/tabs/open/coordinator'
+import {
+  forgetOpenedFigCover,
+  refreshOpenedFigCover,
+  watchOpenedFigCover
+} from '@/app/tabs/open/cover'
 import {
   exactArrayBuffer,
   isDeferredOpenFile,
@@ -86,7 +85,6 @@ export interface Tab {
 
 const io = new IORegistry(BUILTIN_IO_FORMATS)
 const fileOpenCoordinator = createFileOpenCoordinator()
-const coverThumbnailListeners = new WeakMap<EditorStore, () => void>()
 const openingPreviousTabIds = new WeakMap<EditorStore, string>()
 const openingStorageBindings = new WeakMap<
   EditorStore,
@@ -246,8 +244,7 @@ export function switchAdjacentTab(step: 1 | -1): void {
 }
 
 function disposeTabStore(store: EditorStore): void {
-  coverThumbnailListeners.get(store)?.()
-  coverThumbnailListeners.delete(store)
+  forgetOpenedFigCover(store)
   store.preparationController.dispose()
   store.dispose()
 }
@@ -288,8 +285,7 @@ export async function closeTab(tabId: string, unsaved?: 'save' | 'discard'): Pro
     const previousTabId = openingPreviousTabIds.get(closingTab.store)
     openingPreviousTabIds.delete(closingTab.store)
     openingStorageBindings.delete(closingTab.store)
-    coverThumbnailListeners.get(closingTab.store)?.()
-    coverThumbnailListeners.delete(closingTab.store)
+    forgetOpenedFigCover(closingTab.store)
     closingTab.store.preparationController.dispose()
     closingTab.store.dispose()
     tabsRef.value = tabsRef.value.filter((t) => t.id !== tabId)
@@ -378,6 +374,7 @@ function reusableTabStore(): OpeningTab {
     current?.kind === 'document' &&
     current.store.state.documentName === 'Untitled' &&
     !current.store.undo.canUndo &&
+    !current.store.hasUnsavedChanges() &&
     current.store.getStorageBinding() === null &&
     source?.path === null &&
     source.handle === null
@@ -418,17 +415,12 @@ async function prepareFigGraphForTab(
   imported: SceneGraph,
   signal?: AbortSignal
 ): Promise<SceneGraph> {
-  const firstPageId = imported.getPages()[0]?.id
-  // Each page is laid out once its text's fonts are prepared, never in a face it would lose.
-  const layOut = async (pageId: string) => {
-    await prepareGraphFonts(imported, [pageId], { loadFont, signal })
-    imported.applyDerivedLayoutDuring(() => computeAllLayouts(imported, pageId))
-  }
-  if (firstPageId) await layOut(firstPageId)
-  const thumbnailPageId = figThumbnailPageId(imported.getPages())
-  if (thumbnailPageId && thumbnailPageId !== firstPageId) {
-    populateFigPage(imported, thumbnailPageId)
-    await layOut(thumbnailPageId)
+  const firstPage = imported.getPages()[0]
+  if (firstPage) {
+    await prepareGraphFonts(imported, [firstPage.id], { loadFont, signal })
+    if (firstPage.source.format !== 'fig') {
+      imported.applyDerivedLayoutDuring(() => computeAllLayouts(imported, firstPage.id))
+    }
   }
   return imported
 }
@@ -502,38 +494,6 @@ async function showImportedGraph(
     }
   })
   load?.signal.throwIfAborted()
-}
-
-async function cacheOpenedFigCover(path: string, store: EditorStore): Promise<void> {
-  if (await loadCachedRecentFileThumbnail(path)) return
-  // A document without a page has no cover, so it never waits for a renderer.
-  if (!figThumbnailPageId(store.graph.getPages())) return
-  for (let attempt = 0; attempt < 240 && !store.renderer; attempt++) {
-    await promiseTimeout(250)
-  }
-  const renderer = store.renderer
-  if (!renderer) {
-    console.warn('[Recent files] Thumbnail skipped because the renderer was unavailable')
-    return
-  }
-  if (!(await cacheRecentFileCover(path, store.graph, renderer))) {
-    console.warn('[Recent files] Thumbnail skipped because its page was empty')
-  }
-}
-
-function watchOpenedFigCover(path: string, store: EditorStore): void {
-  coverThumbnailListeners.get(store)?.()
-  const thumbnailPageId = figThumbnailPageId(store.graph.getPages())
-  if (!thumbnailPageId) return
-  coverThumbnailListeners.set(
-    store,
-    store.onEditorEvent('page:changed', (pageId) => {
-      if (pageId !== thumbnailPageId) return
-      void cacheOpenedFigCover(path, store).catch((error) => {
-        console.warn('[Recent files] Failed to cache the thumbnail', error)
-      })
-    })
-  )
 }
 
 function storageOpenPath(binding: StorageDocumentBindingInput): string {
@@ -640,9 +600,7 @@ async function decideDocumentOpen(
       switchTab(existing.id)
       if (identity.path && isFigArchiveName(identity.path)) {
         watchOpenedFigCover(identity.path, existing.store)
-        void cacheOpenedFigCover(identity.path, existing.store).catch((error) => {
-          console.warn('[Recent files] Failed to cache the Cover thumbnail', error)
-        })
+        refreshOpenedFigCover(identity.path, existing.store)
       }
       return {
         kind: 'existing' as const,
@@ -961,11 +919,7 @@ export async function openFileInNewTab(
       },
       load
     )
-    if (isFig && path) {
-      void cacheOpenedFigCover(path, store).catch((error) => {
-        console.warn('[Recent files] Failed to cache the thumbnail', error)
-      })
-    }
+    if (isFig && path) refreshOpenedFigCover(path, store)
   })
 }
 

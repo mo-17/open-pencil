@@ -1,19 +1,18 @@
 import { describe, expect, test } from 'bun:test'
 
-import type { CanvasKit, TypefaceFontProvider } from 'canvaskit-wasm'
-
+import type { CanvasKit, TypefaceFontProvider } from '@open-pencil/canvaskit'
+import { initCanvasKit } from '@open-pencil/core/io'
 import {
   FontManager,
   MAX_IMPORTED_FONT_BYTES,
   inspectImportedFontBytes,
   missingGlyphCharacters
 } from '@open-pencil/core/text'
-
-import { initCanvasKit } from '#cli/headless'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 describe('imported font files', () => {
   test('reads the internal face identity and reviewed license from valid bytes', async () => {
-    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const bytes = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
 
     const inspection = await inspectImportedFontBytes(bytes)
 
@@ -41,7 +40,7 @@ describe('imported font files', () => {
   })
 
   test('registers the inspected bytes once for CanvasKit and exposes byte-identical shards', async () => {
-    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const bytes = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     const manager = new FontManager()
     const registrations: Array<{ family: string; bytes: ArrayBuffer }> = []
     const provider = {
@@ -72,8 +71,10 @@ describe('imported font files', () => {
     const provider = ck.TypefaceFontProvider.Make()
     const manager = new FontManager()
     manager.attachProvider(ck, provider)
-    const system = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
-    const imported = await Bun.file('tests/fixtures/fonts/NotoSansSC-Regular.ttf').arrayBuffer()
+    const system = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
+    const imported = await Bun.file(
+      repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')
+    ).arrayBuffer()
 
     try {
       manager.markLoaded('Imported Replacement', 'Regular', system)

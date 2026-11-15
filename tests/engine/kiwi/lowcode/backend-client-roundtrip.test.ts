@@ -7,6 +7,7 @@ import { exportFigFile } from '@open-pencil/core/io/formats/fig'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef } from '@open-pencil/scene-graph'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import {
   createBackendProviderDocumentRequest,
@@ -24,8 +25,6 @@ import {
   compileAppBackendProviderDocument,
   listAppBackendProviderDescriptors
 } from '@/app/plugins/host/backend-provider'
-
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 
 async function fixture() {
   const graph = new SceneGraph()

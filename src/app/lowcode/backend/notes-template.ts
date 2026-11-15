@@ -9,6 +9,7 @@ import type {
   DataFieldIR
 } from '@open-pencil/lowcode/backend'
 import type { ActionDef, DocumentStateDef, SceneNode, StateDef } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import type { AppBackendProviderDescriptor } from '@/app/plugins/host/backend-provider'
 
@@ -225,8 +226,9 @@ export function createPersonalNotesPages(
       ? validateBackendClientAction(application, action, docStates)
       : []
   )
-  diagnostics.push(
-    ...validateBackendResourceDataSource(
+  appendAll(
+    diagnostics,
+    validateBackendResourceDataSource(
       application,
       {
         kind: 'backendResource',

@@ -44,7 +44,7 @@ function renderedGeneration(event: Event): number {
     class="flex flex-col gap-2"
   >
     <p class="text-[0.625rem] leading-relaxed text-muted">{{ copy.hint }}</p>
-    <span class="text-right text-[0.5625rem] text-muted">{{ rows.length }}/64</span>
+    <span class="text-end text-[0.5625rem] text-muted">{{ rows.length }}/64</span>
     <div class="flex max-h-[28rem] flex-col gap-2 overflow-y-auto">
       <div
         v-for="(row, index) in rows"

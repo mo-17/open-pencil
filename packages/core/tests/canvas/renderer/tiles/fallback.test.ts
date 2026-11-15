@@ -1,12 +1,12 @@
 import { beforeAll, expect, spyOn, test } from 'bun:test'
 
-import { expectDefined } from '@open-pencil/test-support/assert'
-import type { CanvasKit } from 'canvaskit-wasm'
-
+import type { CanvasKit } from '@open-pencil/canvaskit'
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { SkiaRenderer } from '#core/canvas'
-import { initCanvasKit } from '#core/io/formats/raster/headless'
 
 let ck: CanvasKit
 beforeAll(async () => {
@@ -97,7 +97,7 @@ test('wide HiDPI views allocate bounded tiles rather than a viewport-sized backi
     for (let frame = 0; frame < 128 && sizes.length === 0; frame++)
       renderer.render(graph, new Set(), {}, 1, 'scene')
     expect(sizes.length).toBeGreaterThan(0)
-    expect(Math.max(...sizes)).toBeLessThanOrEqual(512)
+    expect(maxOf(sizes)).toBeLessThanOrEqual(512)
   } finally {
     allocate.mockRestore()
     renderer.destroy()

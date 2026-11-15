@@ -7,13 +7,14 @@ import { exportFigFile } from '@open-pencil/core/io/formats/fig'
 import { fontManager } from '@open-pencil/core/text'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { lineHeightPixels } from '@open-pencil/scene-graph/text'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { initCanvasKit } from '#cli/headless'
 
-import { expectDefined } from '@open-pencil/test-support/assert'
 import { componentTemplateFixture } from '#tests/helpers/compiler/components/templates/fixture'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 let ck: Awaited<ReturnType<typeof initCanvasKit>>
 beforeAll(async () => {
@@ -76,7 +77,8 @@ test.each(['zh-CN', 'en'])(
       const importedRoot = expectDefined(imported.getChildren(imported.getPages()[0].id)[0])
       expectCascaderTextFits(imported, importedRoot.id, renderer)
     } finally {
-      fontManager.getCJKFallbackFamilies().splice(0, Infinity, ...previousFallbacks)
+      fontManager.getCJKFallbackFamilies().length = 0
+      appendAll(fontManager.getCJKFallbackFamilies(), previousFallbacks)
       renderer.destroy()
       editor.dispose()
     }

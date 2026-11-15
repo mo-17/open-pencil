@@ -10,8 +10,8 @@ import {
   WEB_FONT_PROVIDER_IDS,
   webFontSubsetsForText
 } from '@open-pencil/core/text'
-
-import { fontBytesWithFsType } from '#tests/helpers/font-fixtures'
+import { fontBytesWithFsType } from '@open-pencil/test-support/fonts/fixtures'
+import { repoPath } from '@open-pencil/test-support/paths'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 describe('resolveCompilerWebFonts', () => {
@@ -75,7 +75,7 @@ describe('resolveCompilerWebFonts', () => {
   })
 
   test('resolves an exact packaged font without an online provider or prior retained bytes', async () => {
-    const bytes = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const bytes = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     const key = 'Inter|Regular'
     const loadedFamilies = Reflect.get(fontManager, 'loadedFamilies') as Map<string, ArrayBuffer>
     const supplementalFamilyData = Reflect.get(fontManager, 'supplementalFamilyData') as Map<
@@ -267,7 +267,7 @@ describe('resolveCompilerWebFonts', () => {
     const style = 'Regular'
     const key = `${family}|${style}`
     const demand = fontFaceDemand(family, style)
-    const source = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const source = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
     const restricted = fontBytesWithFsType(source, 0x0002)
     const loadedFamilies = Reflect.get(fontManager, 'loadedFamilies') as Map<string, ArrayBuffer>
     const supplementalFamilyData = Reflect.get(fontManager, 'supplementalFamilyData') as Map<
@@ -312,8 +312,10 @@ describe('resolveCompilerWebFonts', () => {
     const style = 'Regular'
     const key = `${family}|${style}`
     const demand = fontFaceDemand(family, style)
-    const system = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
-    const imported = await Bun.file('packages/core/assets/Inter-SemiBold.ttf').arrayBuffer()
+    const system = await Bun.file(repoPath('packages/core/assets/InterVariable.ttf')).arrayBuffer()
+    const imported = await Bun.file(
+      repoPath('packages/core/assets/Inter-SemiBold.ttf')
+    ).arrayBuffer()
     const loadedFamilies = Reflect.get(fontManager, 'loadedFamilies') as Map<string, ArrayBuffer>
     const supplementalFamilyData = Reflect.get(fontManager, 'supplementalFamilyData') as Map<
       string,

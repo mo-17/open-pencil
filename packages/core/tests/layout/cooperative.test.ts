@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
+import { autoFrame, pageId, rect } from '#core-tests/helpers/layout'
+
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import {
@@ -10,8 +12,6 @@ import {
   layoutTimeSliceMsForPriority,
   setDefaultLayoutTimeSliceMs
 } from '#core/layout'
-
-import { autoFrame, pageId, rect } from '#tests/helpers/layout'
 
 function geometry(graph: SceneGraph, frameId: string) {
   return graph.getChildren(frameId).map(({ x, y, width, height }) => ({ x, y, width, height }))

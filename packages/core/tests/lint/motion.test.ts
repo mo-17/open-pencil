@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 
+import { generatedEffect } from '#core-tests/helpers/generated-effect'
+
 import { allRules, createLinter, presets, type LintConfig } from '@open-pencil/core/lint'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
-
-import { generatedEffect } from '#tests/helpers/generated-effect'
 
 const MOTION_RULE_IDS = [
   'motion-reduced-motion',

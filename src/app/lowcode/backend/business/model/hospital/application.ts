@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { hospitalAppointmentCommands } from './appointments'
@@ -14,11 +15,12 @@ export function createHospitalApplication(
 ) {
   const application = createBusinessBase(applicationId, authentication, HOSPITAL_ROLES)
   const entities = createHospitalEntities(application)
-  application.commands?.commands.push(
-    ...hospitalCatalogCommands(entities),
-    ...hospitalSlotCommands(entities),
-    ...hospitalPatientCommands(entities),
-    ...hospitalAppointmentCommands(entities)
-  )
+  if (application.commands)
+    appendAll(application.commands.commands, [
+      ...hospitalCatalogCommands(entities),
+      ...hospitalSlotCommands(entities),
+      ...hospitalPatientCommands(entities),
+      ...hospitalAppointmentCommands(entities)
+    ])
   return finishBusinessApplication(application)
 }

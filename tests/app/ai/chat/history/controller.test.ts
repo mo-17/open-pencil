@@ -1,10 +1,11 @@
 import { expect, test } from 'bun:test'
 
-import 'fake-indexeddb/auto'
 import type { ChatStatus, UIMessage } from 'ai'
+import 'fake-indexeddb/auto'
 import { reactive } from 'vue'
 
 import type { ACPAgentID } from '@open-pencil/core/constants'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { createConversationHistory } from '@/app/ai/chat/history/controller'

@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
 import { SkiaRenderer } from '@open-pencil/core/canvas'
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
-import { initCanvasKit } from '#cli/headless'
 import {
   canObserveFontReadiness,
   isNodeFontLoaded,
@@ -12,8 +14,6 @@ import {
 } from '#core/canvas/text'
 import { fontManager } from '#core/text/font/manager'
 import { fontCoverageDemand, fontResolver } from '#core/text/resolver'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 describe('canvas text font readiness', () => {
   test('requires the exact requested font weight before rendering text', async () => {
@@ -64,7 +64,9 @@ describe('font readiness retries', () => {
     const surface = expectDefined(ck.MakeSurface(200, 50), 'CanvasKit surface')
     const fontProvider = ck.TypefaceFontProvider.Make()
     fontManager.attachProvider(ck, fontProvider)
-    const interData = await Bun.file('packages/core/assets/InterVariable.ttf').arrayBuffer()
+    const interData = await Bun.file(
+      repoPath('packages/core/assets/InterVariable.ttf')
+    ).arrayBuffer()
     await fontManager.markLoaded('Inter', 'Regular', interData)
     const renderer = new SkiaRenderer(ck, surface)
     renderer.fontsLoaded = true

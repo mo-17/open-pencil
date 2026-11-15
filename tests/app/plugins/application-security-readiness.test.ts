@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { parsePluginObjectParameterValue } from '@open-pencil/plugin-contracts'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import type { EditorStore } from '@/app/editor/active-store'
 import {
@@ -18,8 +19,10 @@ function editorFor(graph: SceneGraph): EditorStore {
 describe('application security readiness plugin', () => {
   test('renders the structured findings in the installed plugin settings panel', async () => {
     const [panel, report] = await Promise.all([
-      Bun.file('src/components/settings/plugins/PluginsPanel.vue').text(),
-      Bun.file('src/components/settings/plugins/ApplicationSecurityReadinessReport.vue').text()
+      Bun.file(repoPath('src/components/settings/plugins/PluginsPanel.vue')).text(),
+      Bun.file(
+        repoPath('src/components/settings/plugins/ApplicationSecurityReadinessReport.vue')
+      ).text()
     ])
     expect(panel).toContain('ApplicationSecurityReadinessReport')
     expect(panel).toContain('data-test-id="plugin-host-action-result"')

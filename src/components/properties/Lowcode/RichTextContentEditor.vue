@@ -278,7 +278,7 @@ function deleteListItem(index: number, itemIndex: number): void {
           data-test-id="rich-text-add-list-item"
           @click="addListItem(index)"
         >
-          <icon-lucide-plus class="mr-1 inline size-3" />
+          <icon-lucide-plus class="me-1 inline size-3" />
           {{ panels.lowcodeRichTextAddListItem }}
         </button>
       </div>
@@ -302,7 +302,7 @@ function deleteListItem(index: number, itemIndex: number): void {
         data-test-id="rich-text-add-block"
         @click="addBlock"
       >
-        <icon-lucide-plus class="mr-1 inline size-3" />
+        <icon-lucide-plus class="me-1 inline size-3" />
         {{ panels.lowcodeRichTextAddBlock }}
       </button>
     </div>

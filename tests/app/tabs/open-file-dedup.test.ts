@@ -37,8 +37,6 @@ import {
 } from '@/app/tabs'
 import { fileIdentitiesMatch, findTabByFileIdentity } from '@/app/tabs/open/identity'
 
-import { expectDefined } from '@open-pencil/test-support/assert'
-
 function storageAdapter(
   overrides: Partial<storageModule.StorageAdapter>
 ): storageModule.StorageAdapter {

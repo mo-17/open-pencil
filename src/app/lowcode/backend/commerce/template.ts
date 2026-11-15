@@ -4,6 +4,7 @@ import {
 } from '@open-pencil/lowcode/backend'
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 import type { ActionDef } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import type { AppBackendProviderDescriptor } from '@/app/plugins/host/backend-provider'
 
@@ -216,8 +217,9 @@ export function createCommercePages(
     cancelRecovery.acknowledge,
     ...(merchant?.actions ?? [])
   ].flatMap((action) => validateBackendClientAction(application, action, docStates))
-  diagnostics.push(
-    ...[
+  appendAll(
+    diagnostics,
+    [
       productSource,
       ...(storeProductSource ? [storeProductSource] : []),
       orderSource,

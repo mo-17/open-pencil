@@ -4,6 +4,7 @@ import {
   parseBackendApplicationSpecV1,
   type BackendApplicationSpecV1
 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { commandApplication, required } from '../commands/fixture'
 
@@ -34,7 +35,7 @@ function boundedApplication(): BackendApplicationSpecV1 {
       command.return = { resultName: 'inventory', fields: ['id', 'stock'] }
       return command
     })
-    application.commands.commands.push(...commands)
+    appendAll(application.commands.commands, commands)
     application.modules.modules.push({
       id: 'module-' + index,
       name: 'Module ' + index,
@@ -69,7 +70,7 @@ test('rejects empty, oversized and malformed module manifests instead of using t
     },
     (app: BackendApplicationSpecV1) => {
       const modules = required(app.modules).modules
-      modules.push(...structuredClone(modules), structuredClone(modules[0]))
+      appendAll(modules, [...structuredClone(modules), structuredClone(modules[0])])
     },
     (app: BackendApplicationSpecV1) => {
       required(app.modules).modules[0].id = '../module'

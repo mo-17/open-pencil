@@ -17,6 +17,7 @@ import {
   resolveLowcodeApplicationPages,
   resolveLowcodeApplicationShell
 } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { chooseTauriExportPath, writeTauriExportFile } from '@/app/document/export/files'
 import {
@@ -313,8 +314,9 @@ export async function runSourceProjectExport<TEditor extends SourceExporterEdito
     ...fontPolicy.warnings,
     ...compiled.warnings
   ]
-  report.issues.push(
-    ...[...fontPolicy.warnings, ...compiled.warnings]
+  appendAll(
+    report.issues,
+    [...fontPolicy.warnings, ...compiled.warnings]
       .slice(0, MAX_SOURCE_PREFLIGHT_ISSUES)
       .map((warning) => ({
         code: warning.code,

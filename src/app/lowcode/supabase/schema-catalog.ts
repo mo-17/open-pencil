@@ -1,4 +1,6 @@
 import { compact } from 'es-toolkit/array'
+
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 export const SUPABASE_SCHEMA_CATALOG_VERSION = 1 as const
 
 export const SUPABASE_SCHEMA_CATALOG_LIMITS = Object.freeze({
@@ -358,7 +360,7 @@ function parseTable(name: string, value: unknown): SupabaseSchemaTable | null {
       ...(format ? { format } : {}),
       ...(description ? { description } : {})
     })
-    relations.push(...propertyRelations(columnName, property))
+    appendAll(relations, propertyRelations(columnName, property))
   }
   columns.sort((left, right) => left.name.localeCompare(right.name))
   const columnNames = new Set(columns.map((column) => column.name))

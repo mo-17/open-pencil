@@ -27,6 +27,7 @@ import type {
 import { uniq, compact } from 'es-toolkit'
 
 import { compactLowcodeHeadMetadata } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   hasApplicationGuards,
@@ -236,8 +237,9 @@ export const reactAdapter: FrameworkAdapter = {
     }
     const kit = resolveUIKit(options)
     if (kit)
-      output.warnings.push(
-        ...collectKitWarnings(
+      appendAll(
+        output.warnings,
+        collectKitWarnings(
           [...irs.flatMap((ir) => ir.children), ...components.flatMap(componentBodyNodes)],
           kit
         )
@@ -378,10 +380,10 @@ function stripComponentNavigateForSinglePage(components: readonly ComponentDef[]
   const warnings: CompileWarning[] = []
   const stripped = components.map((def) => {
     const childResult = stripNavigateFromNodesForSinglePage(def.children)
-    warnings.push(...childResult.warnings)
+    appendAll(warnings, childResult.warnings)
     const variants = def.variants?.map((variant) => {
       const result = stripNavigateFromNodesForSinglePage(variant.children)
-      warnings.push(...result.warnings)
+      appendAll(warnings, result.warnings)
       return result.nodes === variant.children ? variant : { ...variant, children: result.nodes }
     })
     const variantsUnchanged =
@@ -451,7 +453,7 @@ function emitSinglePage(
   const reachable = reachableComponents([cleaned], allComponents)
   const componentStrip = stripComponentNavigateForSinglePage(reachable)
   const components = componentStrip.components
-  warnings.push(...componentStrip.warnings)
+  appendAll(warnings, componentStrip.warnings)
   const moduleProject = collectReactModuleProject([cleaned.children], components)
   const motion = buildMotionPlan([cleaned], components, options.devMode)
   const generatedEffect = buildGeneratedEffectPlan([cleaned], components)

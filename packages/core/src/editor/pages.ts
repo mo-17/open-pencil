@@ -347,21 +347,8 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
       if (previousPageId !== pageId) ctx.emitEditorEvent('page:changed', pageId, previousPageId)
 
       pageViewportStore.restorePageViewport(pageId)
-      const worker = populationWorker()
-      const workerGeneration = populationWorkerGeneration
-      const workerResult = worker ? await worker.populate(pageId) : null
-      if (
-        workerGeneration !== populationWorkerGeneration ||
-        switchGeneration !== pageSwitchGeneration ||
-        !isCurrentSwitch()
-      ) {
-        return
-      }
-      if (workerResult === null) {
-        worker?.terminate()
-        populationWorkerInstance = undefined
-        if (isReaderPagePending(switchGraph, pageId)) recoverReaderPage(switchGraph, pageId)
-      }
+      const populated = await populatePage(pageId, switchGeneration, signal)
+      if (populated === null || !isCurrentSwitch()) return
 
       const childIds = switchGraph.getChildren(pageId).map((node) => node.id)
       const toLoad = fontManager.collectFontKeys(switchGraph, childIds)
@@ -372,7 +359,9 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
       // A .fig archive already carries Figma's resolved geometry. Re-running Yoga here is both
       // redundant and harmful: fallback font metrics can move imported nodes before their exact
       // faces are ready, while hundreds of reactive graph writes stall the editor shell.
-      if (page.source.format !== 'fig') await computeAllLayoutsAsync(switchGraph, pageId, signal)
+      await layoutPreparedPage(switchGraph, page, populated, { signal })
+      if (!isCurrentSwitch()) return
+      await drawing?.drawPageShaderFrames(pageId, { signal })
       if (!isCurrentSwitch()) return
       ctx.requestRender('page-navigation')
 
@@ -621,8 +610,7 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
   }
 
   async function switchPage(pageId: string, options: SwitchPageOptions = {}): Promise<void> {
-    if (!options.signal && !options.onProgress && ctx.getRenderer())
-      return switchPageLegacy(pageId)
+    if (!options.signal && !options.onProgress) return switchPageLegacy(pageId)
     const prepared = await preparePage(pageId, options)
     if (prepared) commitPageSwitch(prepared)
   }

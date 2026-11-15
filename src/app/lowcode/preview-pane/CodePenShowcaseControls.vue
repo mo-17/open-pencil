@@ -267,7 +267,7 @@ defineExpose({ openShowcase })
             <span v-if="status.code" class="font-mono">{{ status.code }} — </span
             >{{ status.message }}
           </p>
-          <ul v-if="visibleErrorDiagnostics.length" class="mt-2 list-disc space-y-1 pl-4">
+          <ul v-if="visibleErrorDiagnostics.length" class="mt-2 list-disc space-y-1 ps-4">
             <li
               v-for="(diagnostic, index) in visibleErrorDiagnostics"
               :key="`${diagnostic.code}:${index}`"
@@ -293,7 +293,7 @@ defineExpose({ openShowcase })
             <summary class="cursor-pointer select-none font-medium text-surface">
               Adapter notices ({{ result.diagnostics.length }})
             </summary>
-            <ul class="mt-2 list-disc space-y-1 pl-4">
+            <ul class="mt-2 list-disc space-y-1 ps-4">
               <li
                 v-for="(diagnostic, index) in visibleSidecarNotices"
                 :key="`${diagnostic.code}:${index}`"
@@ -309,7 +309,7 @@ defineExpose({ openShowcase })
             <summary class="cursor-pointer select-none font-medium text-surface">
               Compiler warnings ({{ result.warnings.length }})
             </summary>
-            <ul class="mt-2 list-disc space-y-1 pl-4">
+            <ul class="mt-2 list-disc space-y-1 ps-4">
               <li
                 v-for="(warning, index) in visibleCompilerWarnings"
                 :key="`${warning.code}:${index}`"

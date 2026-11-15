@@ -1,13 +1,12 @@
 import { beforeAll, expect, spyOn, test } from 'bun:test'
 
-import { expectDefined } from '@open-pencil/test-support/assert'
-import type { CanvasKit } from 'canvaskit-wasm'
-
+import type { CanvasKit } from '@open-pencil/canvaskit'
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { SkiaRenderer } from '#core/canvas'
 import { render } from '#core/canvas/renderer/pipeline'
-import { initCanvasKit } from '#core/io/formats/raster/headless'
 
 let ck: CanvasKit
 beforeAll(async () => {

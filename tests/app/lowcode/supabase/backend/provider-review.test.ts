@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { effectScope, nextTick, ref } from 'vue'
 
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { useSupabaseBackendProviderReview } from '@/app/lowcode/supabase/backend/provider-review'
 import type { AppBackendProviderDocumentGraph } from '@/app/plugins/host/backend-provider'
@@ -43,7 +44,7 @@ const RESULT: DesktopSupabaseBackendReviewResult = {
 describe('Supabase Backend Provider review composable', () => {
   test('keeps Review non-mutating and exposes Apply only in the separate staging section', async () => {
     const source = await Bun.file(
-      'src/components/properties/Lowcode/SupabaseSchemaInspector.vue'
+      repoPath('src/components/properties/Lowcode/SupabaseSchemaInspector.vue')
     ).text()
     const reviewStart = source.indexOf('data-test-id="lowcode-supabase-backend-review"')
     const stagingStart = source.indexOf('data-test-id="lowcode-supabase-backend-staging-release"')

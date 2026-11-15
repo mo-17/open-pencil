@@ -198,9 +198,12 @@ describe('local-first storage persistence', () => {
         dependencies
       )
     ).resolves.toEqual({ revision: 1 })
+  })
+
   test('stores a saved Blob with its preview, read from the ranges it needs', async () => {
     const store = createMemoryLocalCanvasStore()
     const fixture = readFileSync(repoPath('tests/fixtures/gold-preview.fig'))
+    const locator = { providerId: 'cloud', documentId: 'canvas-blob' } as const
     const fig = new Blob([fixture])
     const slice = vi.spyOn(fig, 'slice')
 
@@ -209,9 +212,9 @@ describe('local-first storage persistence', () => {
       { store, enqueueCanvas: () => Promise.resolve() }
     )
 
-    expect(await store.readFig('canvas-blob')).toEqual(new Uint8Array(fixture))
-    expect((await store.getMeta('canvas-blob'))?.figSize).toBe(fixture.byteLength)
-    expect((await store.readThumb('canvas-blob'))?.subarray(0, 4)).toEqual(
+    expect(await store.readFig(locator)).toEqual(new Uint8Array(fixture))
+    expect((await store.getMeta(locator))?.figSize).toBe(fixture.byteLength)
+    expect((await store.readThumb(locator))?.subarray(0, 4)).toEqual(
       new Uint8Array([0x89, 0x50, 0x4e, 0x47])
     )
     expect(slice).toHaveBeenCalled()

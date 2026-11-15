@@ -290,7 +290,7 @@ function handleSubmit(submittedText: string, afterWork = false) {
           >
             <p
               data-test-id="chat-attachment-target"
-              class="ml-auto min-w-0 truncate text-[0.5625rem] text-muted"
+              class="ms-auto min-w-0 truncate text-[0.5625rem] text-muted"
             >
               {{ dialogs.imagesSentTo({ target: attachmentTarget }) }}
             </p>

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, type Mock, spyOn, test } from 'bun:test'
 
 import { nextTick } from 'vue'
 
@@ -18,6 +18,9 @@ import type { EditorStore } from '@/app/editor/session'
 import { closeTab, createTab } from '@/app/tabs'
 
 import { cloudDiscoveryFixture } from '#tests/helpers/cloud/discovery'
+
+let fetchMock: Mock<typeof fetch> | undefined
+
 function tab(options: { stored?: boolean } = {}) {
   const calls = { saves: 0, readOnly: [] as boolean[] }
   const store = asDouble<EditorStore>({

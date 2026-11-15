@@ -8,7 +8,7 @@ import {
   createSlideMenuModuleFrameOverrides,
   createSlideMenuModuleInstance
 } from '@open-pencil/core/plugins'
-
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 type SlideMenuPresentation = 'menu' | 'dialog'
@@ -216,15 +216,15 @@ describe('preview browser — compiled Slide Menu module', () => {
             color: style.color,
             contentHorizontalCenterDelta:
               contentRects.length > 0
-                ? (Math.min(...contentRects.map((rect) => rect.left)) +
-                    Math.max(...contentRects.map((rect) => rect.right))) /
+                ? (minOf(contentRects.map((rect) => rect.left)) +
+                    maxOf(contentRects.map((rect) => rect.right))) /
                     2 -
                   (buttonRect.left + buttonRect.right) / 2
                 : null,
             contentVerticalCenterDelta:
               contentRects.length > 0
-                ? (Math.min(...contentRects.map((rect) => rect.top)) +
-                    Math.max(...contentRects.map((rect) => rect.bottom))) /
+                ? (minOf(contentRects.map((rect) => rect.top)) +
+                    maxOf(contentRects.map((rect) => rect.bottom))) /
                     2 -
                   (buttonRect.top + buttonRect.bottom) / 2
                 : null,

@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import {
   BUNDLED_FONT_LICENSE_MANIFEST,
   buildBundledFontRedistributionNotice,
   fontManager
 } from '@open-pencil/core/text'
-
-import { getTool, setupToolTest } from '#tests/helpers/tools'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 interface FontLicenseAuditResult {
   error?: string
@@ -48,17 +49,19 @@ async function digest(bytes: ArrayBuffer): Promise<string> {
 describe('bundled font license manifest', () => {
   test('matches every shipped font artifact and the shipped OFL text', async () => {
     for (const face of BUNDLED_FONT_LICENSE_MANIFEST.fonts) {
-      const bytes = await Bun.file(`packages/core/assets${face.assetPath}`).arrayBuffer()
+      const bytes = await Bun.file(repoPath(`packages/core/assets${face.assetPath}`)).arrayBuffer()
       expect(await digest(bytes)).toBe(face.sha256)
       expect(BUNDLED_FONT_LICENSE_MANIFEST.licenses[face.licenseId]).toBeDefined()
     }
 
     for (const license of Object.values(BUNDLED_FONT_LICENSE_MANIFEST.licenses)) {
-      const bytes = await Bun.file(`packages/core/assets/${license.textPath}`).arrayBuffer()
+      const bytes = await Bun.file(
+        repoPath(`packages/core/assets/${license.textPath}`)
+      ).arrayBuffer()
       expect(await digest(bytes)).toBe(license.textSha256)
     }
 
-    const webNotice = await Bun.file('public/FONT-LICENSES.txt').text()
+    const webNotice = await Bun.file(repoPath('public/FONT-LICENSES.txt')).text()
     expect(webNotice).toContain('SIL OPEN FONT LICENSE Version 1.1')
     for (const copyright of new Set(
       BUNDLED_FONT_LICENSE_MANIFEST.fonts.map((face) => face.copyright)

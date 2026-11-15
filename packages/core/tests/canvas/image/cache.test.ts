@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test'
 
-import type { Image as CKImage } from 'canvaskit-wasm'
+import type { Image as CKImage } from '@open-pencil/canvaskit'
 
 import {
   beginDecodedImageCacheFrame,

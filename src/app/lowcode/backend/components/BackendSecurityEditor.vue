@@ -636,7 +636,7 @@ function changeRowAccessEntity(intent: AuthRowAccessIntentIR, entityId: string):
           ><button
             type="button"
             :aria-label="panels.lowcodeBackendRemoveRule"
-            class="ml-auto text-muted hover:text-error"
+            class="ms-auto text-muted hover:text-error"
             @click="run(() => removeBackendRowAccess(application, intent.id))"
           >
             ×

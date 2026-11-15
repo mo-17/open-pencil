@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { COMMUNITY_ROLES } from './fields'
@@ -13,11 +14,12 @@ export function createCommunityApplication(
 ) {
   const application = createBusinessBase(applicationId, authentication, COMMUNITY_ROLES)
   const entities = createCommunityEntities(application)
-  application.commands?.commands.push(
-    ...communityPostCommands(entities),
-    ...communityReplyCommands(entities),
-    ...communityFollowCommands(entities),
-    ...communityReportCommands(entities)
-  )
+  if (application.commands)
+    appendAll(application.commands.commands, [
+      ...communityPostCommands(entities),
+      ...communityReplyCommands(entities),
+      ...communityFollowCommands(entities),
+      ...communityReportCommands(entities)
+    ])
   return finishBusinessApplication(application)
 }

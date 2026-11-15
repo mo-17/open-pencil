@@ -171,7 +171,7 @@ async function deleteEntry(index: number): Promise<void> {
       >
         {{ panels.lowcodeDropdownMenuAddSeparator }}
       </button>
-      <span class="ml-auto text-[0.5625rem] text-muted">
+      <span class="ms-auto text-[0.5625rem] text-muted">
         {{
           panels.lowcodeDropdownMenuEntryCount({
             count: draft.length,
@@ -285,7 +285,7 @@ async function deleteEntry(index: number): Promise<void> {
                 data-test-id="dropdown-menu-delete-entry"
                 :disabled="!canDelete(index)"
                 :aria-label="panels.lowcodeDropdownMenuDeleteEntry({ item: index + 1 })"
-                class="ml-auto rounded border border-border px-1.5 py-1 text-[0.5625rem] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
+                class="ms-auto rounded border border-border px-1.5 py-1 text-[0.5625rem] text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
                 @click="deleteEntry(index)"
               >
                 {{ panels.lowcodeDropdownMenuDelete }}

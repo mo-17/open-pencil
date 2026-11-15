@@ -4,6 +4,7 @@ import {
   resolveMotionTrackIterations,
   splitMotionEasing
 } from '@open-pencil/motion'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_LIMITS,
   type MotionColor,
@@ -506,13 +507,13 @@ export function setMotionKeyframeEasing(
 }
 
 export function motionTimelineDuration(spec: MotionSpec): number {
-  return Math.max(
+  return maxOf([
     1,
     ...spec.tracks.map((track) => {
       const iterations = timelineIterations(track)
       return (track.timing.delayMs ?? 0) + track.timing.durationMs * iterations
     })
-  )
+  ])
 }
 
 function timelineIterations(track: MotionTrack): number {

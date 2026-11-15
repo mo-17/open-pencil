@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { refAutoReset, useClipboard } from '@vueuse/core'
-import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
+import { PopoverContent, PopoverPortal, PopoverTrigger } from 'reka-ui'
 import { computed, ref } from 'vue'
 
 import { useI18n } from '@open-pencil/vue'
@@ -11,6 +11,7 @@ import type {
   ACPSessionStatus
 } from '@/app/ai/chat/session'
 import { useButtonUI } from '@/components/ui/button/button'
+import AppPopoverRoot from '@/components/ui/overlay/AppPopoverRoot.vue'
 import { usePopoverUI } from '@/components/ui/overlay/popover'
 import Tip from '@/components/ui/overlay/Tip.vue'
 
@@ -224,7 +225,7 @@ async function copySessionId(sessionId: string): Promise<void> {
 </script>
 
 <template>
-  <PopoverRoot v-model:open="popoverOpen" @update:open="setPopoverOpen">
+  <AppPopoverRoot v-model:open="popoverOpen" @update:open="setPopoverOpen">
     <PopoverTrigger
       type="button"
       data-test-id="acp-session-control-trigger"
@@ -425,7 +426,7 @@ async function copySessionId(sessionId: string): Promise<void> {
               :disabled="disabled"
               @click="requestRefresh"
             >
-              <icon-lucide-refresh-cw aria-hidden="true" class="mr-1 size-3" />
+              <icon-lucide-refresh-cw aria-hidden="true" class="me-1 size-3" />
               {{ dialogs.aiSessionRetry }}
             </button>
           </div>
@@ -513,7 +514,7 @@ async function copySessionId(sessionId: string): Promise<void> {
                             type="button"
                             data-test-id="acp-session-copy-history"
                             :aria-label="dialogs.aiSessionCopyId"
-                            class="ml-auto flex size-7 shrink-0 items-center justify-center rounded text-muted hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
+                            class="ms-auto flex size-7 shrink-0 items-center justify-center rounded text-muted hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
                             @click="copySessionId(item.sessionId)"
                           >
                             <icon-lucide-check
@@ -536,7 +537,7 @@ async function copySessionId(sessionId: string): Promise<void> {
                       :aria-label="dialogs.aiSessionResumeNamed({ title: sessionLabel(item) })"
                       @click="requestResume(item)"
                     >
-                      <icon-lucide-rotate-ccw aria-hidden="true" class="mr-1 size-3" />
+                      <icon-lucide-rotate-ccw aria-hidden="true" class="me-1 size-3" />
                       {{ dialogs.aiSessionResume }}
                     </button>
                   </div>
@@ -582,5 +583,5 @@ async function copySessionId(sessionId: string): Promise<void> {
         </div>
       </PopoverContent>
     </PopoverPortal>
-  </PopoverRoot>
+  </AppPopoverRoot>
 </template>

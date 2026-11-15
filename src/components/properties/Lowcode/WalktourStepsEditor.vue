@@ -76,7 +76,7 @@ function eventVersion(event: Event) {
     :aria-label="p.lowcodeModuleWalktourSteps"
   >
     <p class="text-[0.625rem] leading-relaxed text-muted">{{ p.lowcodeWalktourEditorHint }}</p>
-    <span class="text-right text-[0.625rem] text-muted">{{ rows.length }} / 12</span>
+    <span class="text-end text-[0.625rem] text-muted">{{ rows.length }} / 12</span>
     <div class="flex max-h-[28rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="(row, index) in rows"

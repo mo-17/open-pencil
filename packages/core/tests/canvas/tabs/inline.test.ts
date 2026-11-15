@@ -1,19 +1,18 @@
 import { expect, spyOn, test } from 'bun:test'
 
-import type { LineMetrics } from 'canvaskit-wasm'
-
+import type { LineMetrics } from '@open-pencil/canvaskit'
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
-import { initCanvasKit } from '#cli/headless'
 import { renderTabsModulePreview } from '#core/canvas/modules/tabs'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { tabsPreviewGeometry } from '#core/plugins/content/tabs'
 import { createTabsModuleFrameOverrides, resolveTabsModule } from '#core/plugins/tabs'
 import { fontManager } from '#core/text/font/manager'
 import { missingGlyphCharacters } from '#core/text/resolver'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 const FIRST_CONTENT =
   '第一行 First line\n第二行 Mixed 中文内容，需要按正文宽度自动换行并保留文本。\n第三行 Final line'
@@ -188,7 +187,8 @@ test('Tabs inline panels preserve multiline CJK text, wrap within their viewport
     }
   } finally {
     build.mockRestore()
-    fontManager.getCJKFallbackFamilies().splice(0, Infinity, ...previousFallbacks)
+    fontManager.getCJKFallbackFamilies().length = 0
+    appendAll(fontManager.getCJKFallbackFamilies(), previousFallbacks)
     renderer.destroy()
     typeface.delete()
   }

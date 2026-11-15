@@ -56,7 +56,7 @@ const counts = computed(() => {
   <div
     v-if="counts.length"
     role="status"
-    class="pointer-events-none absolute bottom-7 left-7 z-10 flex max-w-[min(32rem,80%)] flex-wrap gap-1"
+    class="pointer-events-none absolute bottom-7 inset-s-7 z-10 flex max-w-[min(32rem,80%)] flex-wrap gap-1"
     data-property="shader-preview-status"
   >
     <AppBadge
@@ -64,7 +64,7 @@ const counts = computed(() => {
       :key="item.phase"
       :data-playback="item.phase"
       :tone="['limited', 'missing', 'unsupported'].includes(item.phase) ? 'warning' : 'neutral'"
-      :ui="{ base: 'px-2 py-1 text-[10px] leading-normal' }"
+      :ui="{ base: 'px-2 py-1 text-[0.625rem] leading-normal' }"
     >
       {{ panels.shader }} · {{ item.label }} · {{ item.count }}
     </AppBadge>

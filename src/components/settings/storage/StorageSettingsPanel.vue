@@ -322,7 +322,7 @@ watch(
         :key="item.id"
         type="button"
         role="radio"
-        class="relative rounded-lg border border-border bg-panel/30 p-3 text-left transition-colors hover:bg-hover data-[state=active]:border-accent/60 data-[state=active]:bg-accent/5"
+        class="relative rounded-lg border border-border bg-panel/30 p-3 text-start transition-colors hover:bg-hover data-[state=active]:border-accent/60 data-[state=active]:bg-accent/5"
         :aria-checked="item.id === activeStorageProviderID"
         :tabindex="item.id === activeStorageProviderID ? 0 : -1"
         :data-provider-id="item.id"
@@ -347,7 +347,7 @@ watch(
           }}</span>
           <span
             v-if="item.id === 'google-drive'"
-            class="ml-auto rounded-full bg-accent/10 px-1.5 py-0.5 text-[0.5rem] font-medium text-accent"
+            class="ms-auto rounded-full bg-accent/10 px-1.5 py-0.5 text-[0.5rem] font-medium text-accent"
           >
             {{ dialogs.storageRecommended }}
           </span>

@@ -1,5 +1,7 @@
 import { expect, mock, test } from 'bun:test'
 
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
@@ -8,8 +10,6 @@ import { chartDataProjection } from '#core/canvas/modules/chart/data'
 import { chartTextNode } from '#core/canvas/modules/chart/text'
 import { createChartModuleFrameOverrides, CHART_MODULE_DEFAULT_CONFIG } from '#core/plugins/chart'
 import { collectGraphFontRequirements } from '#core/text/requirements/collect'
-
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 import { createMockCanvas, createMockRenderer } from '../effects/helpers'
 

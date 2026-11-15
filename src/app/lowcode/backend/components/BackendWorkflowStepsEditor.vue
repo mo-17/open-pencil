@@ -343,8 +343,8 @@ const {
             :key="branch"
             data-slot="workflow-branch"
             :data-branch="branch"
-            class="min-w-0 border-l border-border"
-            :class="depth < 2 ? 'pl-1' : ''"
+            class="min-w-0 border-s border-border"
+            :class="depth < 2 ? 'ps-1' : ''"
           >
             <p class="text-[0.5625rem] text-muted">
               {{
@@ -501,7 +501,7 @@ const {
         data-command="add-workflow-step"
         :data-step-kind="kind"
         :disabled="!canAddStep(workflow, kind)"
-        class="min-w-0 max-w-full rounded px-1 text-left text-[0.5625rem] break-words whitespace-normal text-muted hover:bg-hover disabled:opacity-40"
+        class="min-w-0 max-w-full rounded px-1 text-start text-[0.5625rem] break-words whitespace-normal text-muted hover:bg-hover disabled:opacity-40"
         @click="addStep(workflow, kind)"
       >
         {{ stepLabel(kind) }}

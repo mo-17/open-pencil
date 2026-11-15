@@ -10,6 +10,7 @@ import {
 import { renderNodesToImage } from '@open-pencil/core/io/formats/raster'
 import { computeAllLayoutsAsync } from '@open-pencil/core/layout'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { inspectImageBytes } from '@open-pencil/scene-graph/image-inspection'
 
 import type { EditorStore } from '@/app/editor/active-store'
@@ -58,7 +59,7 @@ function viewportFrame(graph: SceneGraph, pageId: string, viewport: AIVisualView
     const node = graph.getNode(id)
     if (!node) continue
     if (isViewportFrame(node, viewport)) matches.push(node)
-    queue.push(...node.childIds)
+    appendAll(queue, node.childIds)
   }
   matches.sort((left, right) => frameScore(right, viewport) - frameScore(left, viewport))
   const first = matches.at(0)

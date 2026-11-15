@@ -1,3 +1,5 @@
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import { diagnostic, type BackendValidationContext } from '../validation-helpers'
 import { backendModuleReferencedEntities, type BackendModuleReferences } from './dependencies'
 import type { BackendModuleDefinitionIR, BackendModuleIRV1 } from './types'
@@ -71,8 +73,9 @@ function validateCommercePartition(
 ): void {
   if (!application.commerce) return
   const owners = Object.values(application.commerce.entities).map((id) => entities.get(id))
-  owners.push(
-    ...(application.commands?.commands ?? [])
+  appendAll(
+    owners,
+    (application.commands?.commands ?? [])
       .filter((command) => command.commerceOperation)
       .map((command) => commands.get(command.id))
   )
@@ -140,8 +143,9 @@ export function validateBackendModules(
   validateCommercePartition(application, entities, commands, context)
   if (application.foodOrdering) {
     const owners = Object.values(application.foodOrdering.entities).map((id) => entities.get(id))
-    owners.push(
-      ...(application.commands?.commands ?? [])
+    appendAll(
+      owners,
+      (application.commands?.commands ?? [])
         .filter((command) => command.foodOrderingOperation)
         .map((command) => commands.get(command.id))
     )

@@ -1,7 +1,15 @@
 import { describe, expect, mock, test } from 'bun:test'
 
+import {
+  canvasMock,
+  createMockCanvas,
+  createMockRenderer
+} from '#core-tests/canvas/effects/helpers'
+import { asDouble, asCanvas } from '#core-tests/canvas/helpers'
+
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import {
   ACCORDION_MODULE_CANVAS_ADAPTER,
@@ -36,14 +44,6 @@ import { createMarkdownModuleFrameOverrides } from '#core/plugins/markdown'
 import { createPDFViewerModuleFrameOverrides } from '#core/plugins/pdf-viewer'
 import { createQrBarcodeModuleFrameOverrides } from '#core/plugins/qr-barcode'
 import { createTabsModuleFrameOverrides } from '#core/plugins/tabs'
-
-import {
-  canvasMock,
-  createMockCanvas,
-  createMockRenderer
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asDouble, asCanvas } from '#tests/engine/render/canvas/helpers'
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 function rendererWithFont() {
   let fontSize = 11

@@ -432,7 +432,7 @@ function updateOption(key: string, index: number, value: string): void {
           + {{ panels.lowcodeInteractiveOptionAdd }}
         </button>
       </div>
-      <p v-if="field.hintKey" class="pl-0.5 text-[0.625rem] text-muted">{{ t(field.hintKey) }}</p>
+      <p v-if="field.hintKey" class="ps-0.5 text-[0.625rem] text-muted">{{ t(field.hintKey) }}</p>
     </div>
 
     <p

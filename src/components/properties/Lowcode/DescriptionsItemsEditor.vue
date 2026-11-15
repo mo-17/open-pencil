@@ -47,7 +47,7 @@ function rendered(event: Event): number {
     :aria-label="p.lowcodeModuleDescriptionsItems"
   >
     <p class="text-[0.625rem] leading-relaxed text-muted">{{ p.lowcodeDescriptionsEditorHint }}</p>
-    <span class="text-right text-[0.5625rem] text-muted">{{ rows.length }}/24</span>
+    <span class="text-end text-[0.5625rem] text-muted">{{ rows.length }}/24</span>
     <div class="flex max-h-[28rem] flex-col gap-2 overflow-y-auto">
       <div
         v-for="(row, index) in renderedRows"

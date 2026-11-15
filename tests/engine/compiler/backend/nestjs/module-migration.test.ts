@@ -6,6 +6,8 @@ import {
   deriveBackendApplicationCapabilities,
   type BackendApplicationSpecV1
 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { composeBusinessModules } from '@/app/lowcode/backend/business/composition'
 import { createBusinessApplication } from '@/app/lowcode/backend/business/model'
@@ -13,7 +15,6 @@ import { createCommerceOperationsApplication } from '@/app/lowcode/backend/comme
 import { createNestJSNotesApplication } from '@/app/lowcode/backend/nestjs-draft'
 
 import { ESTABLISHED_BUSINESS_KINDS } from '#tests/app/lowcode/backend/business/composition/helpers'
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 const authentication = {
   kind: 'oidc-pkce' as const,
@@ -267,9 +268,9 @@ describe('strictly additive managed module migrations', () => {
     if (!crm || !support || !to.modules) throw new Error('Missing modules')
     reduceCRMCommands(from)
     reduceCRMCommands(to)
-    crm.entityIds.push(...support.entityIds)
-    crm.resourceIds.push(...support.resourceIds)
-    crm.commandIds.push(...support.commandIds)
+    appendAll(crm.entityIds, support.entityIds)
+    appendAll(crm.resourceIds, support.resourceIds)
+    appendAll(crm.commandIds, support.commandIds)
     to.modules.modules = to.modules.modules.filter((entry) => entry !== support)
     await blocked(from, to, 'backend-local-migration-module-schema-change-blocked')
   })

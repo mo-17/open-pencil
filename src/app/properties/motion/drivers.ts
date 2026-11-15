@@ -4,6 +4,7 @@ import {
   type MotionDriverSourceGraph
 } from '@open-pencil/motion'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   cloneMotionDriverSpec,
   parseMotionDriverSpec,
@@ -61,7 +62,7 @@ export function collectMotionDriverNodes(
   const owner = graph.getNode(ownerNodeId)
   if (!owner) return []
   const nodes: SceneNode[] = [owner]
-  for (const node of nodes) nodes.push(...graph.getChildren(node.id))
+  for (const node of nodes) appendAll(nodes, graph.getChildren(node.id))
   return nodes
 }
 

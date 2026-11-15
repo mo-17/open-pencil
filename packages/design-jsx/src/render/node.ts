@@ -1,6 +1,7 @@
 import { omitBy, range } from 'es-toolkit'
 
 import type { NodeType, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { parseColor } from '@open-pencil/scene-graph/color'
 
 import { throwIfAborted, yieldToHost } from '../async-work'
@@ -383,7 +384,7 @@ async function renderNodeContent<Artwork>(
   const node = graph.createNode(nodeType, parentId, overrides)
   context?.created.push(node.id)
   if (prepared) {
-    context?.warnings.push(...(prepared.warnings ?? []))
+    if (context && prepared.warnings) appendAll(context.warnings, prepared.warnings)
     graph.updateNode(node.id, {
       ...prepared.props,
       ...(prepared.props.interactiveProps

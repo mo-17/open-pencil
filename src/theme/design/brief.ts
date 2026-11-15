@@ -7,6 +7,6 @@ export const designBrief = {
     hint: 'text-[0.6875rem] leading-relaxed text-muted',
     label: 'text-xs font-medium text-surface',
     footer: 'flex flex-wrap items-center gap-2',
-    status: 'mr-auto text-xs text-muted'
+    status: 'me-auto text-xs text-muted'
   }
 } as const

@@ -8,6 +8,7 @@ import type {
   SupabasePayloadEntry,
   WorkflowDef
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { commandsForSupabaseAction } from '../rls-action-commands'
 import { collectRlsRequirements, type RlsTableRequirement, type SqlCommand } from '../rls-advisor'
@@ -91,7 +92,7 @@ function collectLegacyUsage(graph: LegacyBackendGraph): LegacyUsage {
   const listQueries: { table: string }[] = []
   const storageUploads: { bucket: string }[] = []
   for (const node of graph.getAllNodes()) {
-    for (const chain of Object.values(node.events ?? {})) actions.push(...chain)
+    for (const chain of Object.values(node.events ?? {})) appendAll(actions, chain)
     if (node.type === 'LIST') {
       const props = propertyBag(node.interactiveProps)
       const source = propertyBag(props?.dataSourceRef)
@@ -678,7 +679,7 @@ export function lowerLegacySupabaseApplication(
     secrets: [...secrets.values()].sort((left, right) => left.name.localeCompare(right.name, 'en'))
   }
   const parsed = parseBackendApplicationSpecV1(spec)
-  diagnostics.push(...parsed.diagnostics)
+  appendAll(diagnostics, parsed.diagnostics)
   return {
     ok: diagnostics.every((entry) => entry.severity !== 'error'),
     spec: parsed.ok ? parsed.value : spec,

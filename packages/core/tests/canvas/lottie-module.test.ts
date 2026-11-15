@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
+import {
+  canvasMock,
+  createMockCanvas,
+  createMockRenderer
+} from '#core-tests/canvas/effects/helpers'
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
@@ -14,13 +21,6 @@ import {
   createLottieModuleInstance,
   type LottieModuleConfigV1
 } from '#core/plugins/lottie'
-
-import {
-  canvasMock,
-  createMockCanvas,
-  createMockRenderer
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 function lottieFrame(overrides: Partial<SceneNode> = {}): SceneNode {
   return createDefaultNode(() => 'lottie-1', 'FRAME', {

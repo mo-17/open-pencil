@@ -1,4 +1,5 @@
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   canonicalManifestBytes,
   digestCanonicalManifest,
@@ -75,7 +76,7 @@ function assertFiniteSnapshotNumbers(value: unknown): void {
     if (!current || typeof current !== 'object' || ArrayBuffer.isView(current)) continue
     if (visited.has(current)) continue
     visited.add(current)
-    pending.push(...Object.values(current))
+    appendAll(pending, Object.values(current))
   }
 }
 

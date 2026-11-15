@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test'
 
-import { initCanvasKit } from '#cli/headless'
+import { initCanvasKit } from '@open-pencil/core/io'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { render } from '#core/canvas/renderer/pipeline'
 import { createEditor } from '#core/editor/create'
 import { createTabsModuleFrameOverrides } from '#core/plugins/tabs'
 import { fontManager } from '#core/text/font/manager'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 test('temporary Tabs pixels change only in the editor and restore cached authored output', async () => {
   const editor = createEditor()

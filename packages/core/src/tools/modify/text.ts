@@ -178,7 +178,7 @@ export const setFontRange = defineTool({
     const { start, end } = args
     if (!args.family && !args.size && !args.style && !args.variations && !args.color) {
       return {
-        error: 'set_text_range needs at least one of family, size, style, variations, or color'
+        error: 'The font range needs at least one of family, size, style, variations, or color'
       }
     }
     // The range methods reject an empty range or one past the text, before changing anything.
@@ -203,6 +203,9 @@ export const setFontRange = defineTool({
     return { id: args.id, range: { start, end } }
   }
 })
+
+/** Also accepts the upstream name for this range tool. */
+export const setTextRange = { ...setFontRange, name: 'set_text_range' }
 
 export const setTextProperties = defineTool({
   name: 'set_text_properties',

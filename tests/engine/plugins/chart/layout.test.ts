@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test'
 
+import { minOf } from '@open-pencil/scene-graph/arrays'
+
 import {
   buildChartLayout,
   createChartModuleInstance,
@@ -150,9 +152,7 @@ test('Negative values stay below their geometry and above the separate category 
               model.circles[index].strokeWidth / 2
         const label = valueLabels[index]
         expect(label.y).toBeGreaterThan(endpoint)
-        expect(label.y + label.height).toBeLessThanOrEqual(
-          Math.min(...categories.map((item) => item.y))
-        )
+        expect(label.y + label.height).toBeLessThanOrEqual(minOf(categories.map((item) => item.y)))
       }
       checkBounds(model)
     }

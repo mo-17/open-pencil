@@ -7,6 +7,7 @@ import { motionToken } from '#compiler/adapters/react/motion/key'
 import type { IRAttrValue, IRControlledInput, IRElement, IRNode } from '#compiler/ir/types'
 
 import { emitExpression } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import type { KitEmitCtx, UIKitAdapter, UIKitMapping } from '../types'
 import { controlAttrParts, nativeControlFallbackReason } from './control-attrs'
@@ -465,8 +466,8 @@ function rootAttrParts(node: IRElement, ctx: KitEmitCtx): string[] {
     parts.push(`data-op-motion-drivers="${motionDriverToken(node.motionDrivers)}"`)
     parts.push('data-op-motion-scope')
   }
-  if (node.controlKind) parts.push(...controlAttrParts(node, ctx))
-  parts.push(...validationRootAttrParts(node))
+  if (node.controlKind) appendAll(parts, controlAttrParts(node, ctx))
+  appendAll(parts, validationRootAttrParts(node))
   return parts
 }
 
@@ -570,7 +571,7 @@ function optionGroupLists(
     const option = optionLeafFromLabel(child.template)
     if (!option) continue
     const idExpr = `${JSON.stringify(node.sourceId)} + "-" + ${child.indexName}`
-    rows.push(
+    appendAll(rows, [
       `${i1}{(${child.arrayName}).map((${child.itemName}, ${child.indexName}) => (`,
       ...emitDynamicOptionRow(
         renderControl(option, idExpr, controlPad),
@@ -581,7 +582,7 @@ function optionGroupLists(
         ctx
       ),
       `${i1}))}`
-    )
+    ])
   }
   return rows
 }
@@ -591,7 +592,7 @@ function optionGroupLists(
 function emitRadioGroup(node: IRElement, ctx: KitEmitCtx): string {
   const { pad, i1, i2, options, controlled, rootParts } = optionGroupBase(node, ctx)
   const defaultValue = controlled ? undefined : options.find((o) => o.defaultChecked)?.value
-  rootParts.push(...valueBindingParts(controlled, defaultValue, ctx, node.validation?.key))
+  appendAll(rootParts, valueBindingParts(controlled, defaultValue, ctx, node.validation?.key))
   const rows = options.flatMap((o, i) => {
     const id = `${node.sourceId}-${i}`
     const control = `${i2}<RadioGroupItem ${selectItemValueAttr(o, ctx)} id="${ctx.escapeAttr(id)}" />`

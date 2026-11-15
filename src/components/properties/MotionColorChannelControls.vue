@@ -56,7 +56,7 @@ function onToggle(event: Event): void {
         />
         {{ label }}
       </label>
-      <div v-if="color" class="grid grid-cols-2 gap-1.5 pl-[1.125rem]">
+      <div v-if="color" class="grid grid-cols-2 gap-1.5 ps-[1.125rem]">
         <NumberField
           v-for="component in components"
           :key="component"

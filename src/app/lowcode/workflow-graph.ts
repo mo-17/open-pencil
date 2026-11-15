@@ -1,5 +1,6 @@
 import { validateExpression } from '@open-pencil/lowcode'
 import type { ActionDef, EventName, SceneNode, WorkflowDef } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 export interface WorkflowGraphEdge {
   fromId: string
@@ -208,7 +209,8 @@ function collectCalls(
         actionPath,
         actionKind: action.kind
       })
-      if (target) callArgIssues.push(...callWorkflowArgIssues(action, workflow, target, actionPath))
+      if (target)
+        appendAll(callArgIssues, callWorkflowArgIssues(action, workflow, target, actionPath))
     }
     for (const [branchName, branch] of actionBranches(action)) {
       actionCount += collectCalls(

@@ -142,14 +142,14 @@ const { valueErrors, nameErrors, addState, removeState, renameState, changeType,
         <p
           v-if="nameErrors.has(state.id)"
           data-test-id="lowcode-state-name-error"
-          class="pl-1 text-[0.625rem] text-error"
+          class="ps-1 text-[0.625rem] text-error"
         >
           {{ nameErrors.get(state.id) }}
         </p>
         <p
           v-if="valueErrors.has(state.id)"
           data-test-id="lowcode-state-default-error"
-          class="pl-1 text-[0.625rem] text-error"
+          class="ps-1 text-[0.625rem] text-error"
         >
           {{ valueErrors.get(state.id) }}
         </p>

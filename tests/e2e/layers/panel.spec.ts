@@ -1,3 +1,5 @@
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
+
 import { expect, test, useEditorSetup } from '#tests/e2e/fixtures'
 
 const editor = useEditorSetup('/demo')
@@ -68,10 +70,10 @@ async function drawRectanglesInsideCanvas(
   if (!bounds) throw new Error('The layer fixture canvas has no visible bounds')
   expect(rectangles.length).toBeGreaterThan(0)
   const inset = 16
-  const minX = Math.min(...rectangles.map(([x]) => x))
-  const minY = Math.min(...rectangles.map(([, y]) => y))
-  const maxX = Math.max(...rectangles.map(([x, , width]) => x + width))
-  const maxY = Math.max(...rectangles.map(([, y, , height]) => y + height))
+  const minX = minOf(rectangles.map(([x]) => x))
+  const minY = minOf(rectangles.map(([, y]) => y))
+  const maxX = maxOf(rectangles.map(([x, , width]) => x + width))
+  const maxY = maxOf(rectangles.map(([, y, , height]) => y + height))
   expect(bounds.width).toBeGreaterThanOrEqual(maxX - minX + inset * 2)
   expect(bounds.height).toBeGreaterThanOrEqual(maxY - minY + inset * 2)
   const offsetX = Math.min(0, bounds.width - maxX - inset)

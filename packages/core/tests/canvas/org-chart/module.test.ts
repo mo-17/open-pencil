@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import { renderOrgChartModulePreview } from '#core/canvas/modules/org-chart'
 import { orgChartTextNode } from '#core/canvas/modules/org-chart/text'
@@ -13,8 +14,6 @@ import {
   collectGraphFontRequirements,
   requiredNodeFontFaces
 } from '#core/text/requirements/collect'
-
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 

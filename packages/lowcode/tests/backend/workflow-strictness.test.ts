@@ -5,6 +5,7 @@ import {
   type BackendApplicationSpecV1,
   type BackendSecretRef
 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { backendApplicationFixture } from './fixture'
 
@@ -422,7 +423,7 @@ describe('Backend workflow application strictness', () => {
       ])
     )
 
-    application.secrets.push(...names.map(environmentSecret))
+    appendAll(application.secrets, names.map(environmentSecret))
     const declared = parseBackendApplicationSpecV1(application)
     expect(declared.ok).toBe(true)
     if (declared.ok) expect(declared.diagnostics).toEqual([])

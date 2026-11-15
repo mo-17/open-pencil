@@ -110,7 +110,7 @@ onBeforeUnmount(stopPreview)
     <div class="flex min-w-0 items-start gap-1">
       <button
         type="button"
-        class="min-w-0 flex-1 rounded text-left outline-none focus-visible:ring-1 focus-visible:ring-accent"
+        class="min-w-0 flex-1 rounded text-start outline-none focus-visible:ring-1 focus-visible:ring-accent"
         :aria-label="panels.motionPresetApplyNamed({ name: displayName })"
         :aria-pressed="selected"
         data-slot="motion-preset-action"

@@ -116,15 +116,15 @@ bootstrap().catch(() => {
 function moduleSource(application: BackendApplicationSpecV1): string {
   const resources = application.httpApi?.resources
   if (!resources) throw new TypeError('NestJS runtime requires an HTTP API declaration.')
-  const imports = resources.map(
+  let imports = resources.map(
     (resource, index) =>
       `import { Resource${index}Module } from './resources/${resource.id}.module.js'`
   )
-  const modules = resources.map((_, index) => `Resource${index}Module`)
+  let modules = resources.map((_, index) => `Resource${index}Module`)
   if (application.modules) {
     const business = nestJSBusinessModuleImports(application)
-    imports.splice(0, imports.length, ...business.imports)
-    modules.splice(0, modules.length, ...business.modules)
+    imports = business.imports
+    modules = business.modules
   } else if (application.commands?.commands.length) {
     imports.push("import { CommandModule } from './command.module.js'")
     modules.push('CommandModule')

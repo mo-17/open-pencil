@@ -305,7 +305,7 @@ function assistantFileDetail(file: AssistantFilePresentation): string {
               v-else-if="file.openUrl"
               type="button"
               data-test-id="chat-assistant-file-link"
-              class="flex w-full items-center gap-2 rounded-lg border border-border bg-panel-field px-2 py-2 text-left hover:bg-hover focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
+              class="flex w-full items-center gap-2 rounded-lg border border-border bg-panel-field px-2 py-2 text-start hover:bg-hover focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
               @click="openSafeExternalURL(file.openUrl)"
             >
               <icon-lucide-file class="size-4 shrink-0 text-muted" aria-hidden="true" />
@@ -316,7 +316,7 @@ function assistantFileDetail(file: AssistantFilePresentation): string {
                 <span class="block truncate text-[0.5625rem] text-muted">{{ file.mediaType }}</span>
               </span>
               <icon-lucide-external-link
-                class="ml-auto size-3 shrink-0 text-muted"
+                class="ms-auto size-3 shrink-0 text-muted"
                 aria-hidden="true"
               />
             </button>
@@ -364,7 +364,7 @@ function assistantFileDetail(file: AssistantFilePresentation): string {
                 v-if="source.kind === 'url'"
                 type="button"
                 data-test-id="chat-source-link"
-                class="flex w-full items-center gap-2 rounded px-1.5 py-1 text-left hover:bg-hover focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
+                class="flex w-full items-center gap-2 rounded px-1.5 py-1 text-start hover:bg-hover focus-visible:ring-1 focus-visible:ring-accent focus-visible:outline-none"
                 @click="openSafeExternalURL(source.url)"
               >
                 <span

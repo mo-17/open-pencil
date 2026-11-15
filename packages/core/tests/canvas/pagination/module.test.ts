@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import { renderPaginationModulePreview } from '#core/canvas/modules/pagination'
 import { paginationTextNode } from '#core/canvas/modules/pagination/text'
@@ -9,8 +10,6 @@ import {
   PAGINATION_MODULE_DEFAULT_CONFIG,
   paginationLayout
 } from '#core/plugins/pagination'
-
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 

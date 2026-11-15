@@ -12,6 +12,8 @@ import type { ComponentDef, IRElement, IRNode, IRTree } from '#compiler/ir/types
 import type { CompilerOptions } from '#compiler/types'
 import { compact } from 'es-toolkit'
 
+import { appendAll, insertAll } from '@open-pencil/scene-graph/arrays'
+
 import { emitVueBackendListStatus } from '../backend-client/list-status'
 import { emitVueBackendPageRuntime } from '../backend-client/lists'
 import { nodesHaveBackHandler } from '../react/ir-walk'
@@ -80,10 +82,10 @@ function appendVueContextRuntime(
   validatedFields: Parameters<typeof buildVueValidationGlue>[0],
   context: VueEmitContext
 ): void {
-  scriptLines.push(...buildVueValidationGlue(validatedFields, context))
-  scriptLines.push(...context.templateBindings)
+  appendAll(scriptLines, buildVueValidationGlue(validatedFields, context))
+  appendAll(scriptLines, context.templateBindings)
   if (context.safeHrefRequired) scriptLines.push(SAFE_HREF_RUNTIME)
-  scriptLines.push(...context.eventFunctions)
+  appendAll(scriptLines, context.eventFunctions)
 }
 
 function vueControlImports(
@@ -108,7 +110,7 @@ function appendVueFeatureImports(
   moduleImports: string,
   lowcode: VueLowcodeUsage
 ): void {
-  scriptLines.push(...vueControlImports(nodes, componentDirectory, libraryDirectory))
+  appendAll(scriptLines, vueControlImports(nodes, componentDirectory, libraryDirectory))
   if (moduleImports) scriptLines.push(moduleImports)
   if (lowcode.toast) scriptLines.push(`import { __opToast } from '../lowcode-toast'`)
   if (lowcode.confirm) scriptLines.push(`import { __opConfirm } from '../lowcode-confirm'`)
@@ -251,7 +253,7 @@ export function buildVuePageModule(
       `import { invokeServerWorkflow as __opInvokeServerWorkflow } from '../lowcode-server'`
     )
   }
-  scriptLines.push(...vueStyleAssetImportLines(context))
+  appendAll(scriptLines, vueStyleAssetImportLines(context))
   if (docImport) scriptLines.push(docImport)
   if (routerAvailable) {
     scriptLines.push('const __opRouter = __useRouter()', 'const __opRoute = __useRoute()')
@@ -288,15 +290,15 @@ export function buildVuePageModule(
       `__opUseApplicationLeave(${scriptJSON(ir.pageId)}, () => ({ ${ir.states.map((state) => `${scriptJSON(state.name)}: ${identAliases.get(state.name)}.value`).join(', ')} }))`
     )
   if (requestGateActive) {
-    scriptLines.push(...buildVueRequestGateRuntime(requestDebounceActive))
+    appendAll(scriptLines, buildVueRequestGateRuntime(requestDebounceActive))
   }
   for (const query of ir.listQueries ?? []) {
     scriptLines.push(emitVueListQueryRuntime(query, context, ir.requiresAuth === true))
   }
   if (ir.requiresAuth && routerAvailable && currentUser && supabaseAvailable) {
-    scriptLines.push(...buildVueAuthGuardRuntime(currentUser, ir.authRedirect ?? '/login'))
+    appendAll(scriptLines, buildVueAuthGuardRuntime(currentUser, ir.authRedirect ?? '/login'))
   }
-  scriptLines.push(...emitVueBackendPageRuntime(ir, context, routerAvailable, currentUser))
+  appendAll(scriptLines, emitVueBackendPageRuntime(ir, context, routerAvailable, currentUser))
   appendVueContextRuntime(scriptLines, validatedFields, context)
   if (pageViewport)
     scriptLines.push(`const __opPageViewport = ${scriptJSON(pageViewport)} as const`)
@@ -486,7 +488,7 @@ export function buildVueComponentModule(
     )
   }
   if (requestGateActive) {
-    scriptLines.push(...buildVueRequestGateRuntime(requestDebounceActive))
+    appendAll(scriptLines, buildVueRequestGateRuntime(requestDebounceActive))
   }
 
   let template: string
@@ -514,7 +516,7 @@ export function buildVueComponentModule(
   } else {
     template = emitNodes(definition.children, context, 2, [])
   }
-  scriptLines.splice(1, 0, ...vueStyleAssetImportLines(context))
+  insertAll(scriptLines, 1, vueStyleAssetImportLines(context))
   appendVueContextRuntime(scriptLines, validatedFields, context)
   return {
     source: `<script setup lang="ts">
@@ -629,7 +631,7 @@ function emitNode(
           attrs.push(`:${propName}="${escapeAttr(scriptJSON(prop.value))}"`)
         }
       }
-      attrs.push(...emitEventAttributes(node.events, context, node.sourceId, locals))
+      appendAll(attrs, emitEventAttributes(node.events, context, node.sourceId, locals))
       const component = context.componentAliases.get(node.name) ?? node.name
       return `${pad}<${component}${attrs.length ? ` ${attrs.join(' ')}` : ''} />\n`
     }

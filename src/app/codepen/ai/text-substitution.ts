@@ -1,4 +1,5 @@
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 const TEXT_TOKEN = /\[\[OPENPENCIL_CODEPEN_TEXT_\d{4}\]\]/g
 const TEXT_TOKEN_PREFIX = '[[OPENPENCIL_CODEPEN_TEXT_'
@@ -74,6 +75,6 @@ export function substituteCodePenEvidenceText(
     const node = graph.getNode(id)
     if (!node) continue
     substituteNodeText(graph, node, resolveTextToken)
-    pending.push(...node.childIds)
+    appendAll(pending, node.childIds)
   }
 }

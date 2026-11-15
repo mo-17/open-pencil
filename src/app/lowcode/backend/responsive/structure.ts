@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
 
 import type { NotesTemplateEditor } from '../notes-template'
 
@@ -43,10 +44,10 @@ export function groupTemplateNodes(
       throw new Error('Template groups cannot cross parent or form boundaries.')
     return node
   })
-  const x = Math.min(...nodes.map((node) => node.x))
-  const y = Math.min(...nodes.map((node) => node.y))
-  const width = Math.max(...nodes.map((node) => node.x + node.width)) - x
-  const height = Math.max(...nodes.map((node) => node.y + node.height)) - y
+  const x = minOf(nodes.map((node) => node.x))
+  const y = minOf(nodes.map((node) => node.y))
+  const width = maxOf(nodes.map((node) => node.x + node.width)) - x
+  const height = maxOf(nodes.map((node) => node.y + node.height)) - y
   const positions = nodes.map((node) => ({
     id: node.id,
     x: node.x,
@@ -54,7 +55,7 @@ export function groupTemplateNodes(
     source: structuredClone(node.source)
   }))
   const siblings = editor.graph.getChildren(parentId).map((node) => node.id)
-  const first = Math.min(...childIds.map((id) => siblings.indexOf(id)))
+  const first = minOf(childIds.map((id) => siblings.indexOf(id)))
   const group = editor.createShape('FRAME', x, y, width, height, parentId, name, {
     layoutMode: 'NONE',
     fills: [],

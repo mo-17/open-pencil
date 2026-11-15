@@ -1,3 +1,5 @@
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import { inferStateExpressionType } from '../state-values'
 import { registerDocStateReads, unknownIdentifiers } from './expression-scope'
 export {
@@ -433,7 +435,7 @@ function resolveBranch(actions: ActionDef[], ctx: ResolveCtx): IREventHandler[] 
   const out: IREventHandler[] = []
   for (const action of actions) {
     if (action.kind === 'callWorkflow') {
-      out.push(...expandWorkflow(action, ctx))
+      appendAll(out, expandWorkflow(action, ctx))
       continue
     }
     const handler = dispatchAction(action, ctx)
@@ -2278,7 +2280,7 @@ function resolveSupabaseAuth(
     )
     if (email === null) return null
     emailAst = email.ast
-    references.push(...email.references)
+    appendAll(references, email.references)
   }
   if (needsPassword) {
     const password = resolveAuthCredential(
@@ -2295,7 +2297,7 @@ function resolveSupabaseAuth(
     )
     if (password === null) return null
     passwordAst = password.ast
-    references.push(...password.references)
+    appendAll(references, password.references)
   }
   return { kind: 'supabaseAuth', operation: op, emailAst, passwordAst, references, errorTarget }
 }

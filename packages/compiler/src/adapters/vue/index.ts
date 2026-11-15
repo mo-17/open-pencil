@@ -18,6 +18,8 @@ import type { ComponentDef, IRNode, IRTree } from '#compiler/ir/types'
 import { buildOpenPencilMicrofrontendTypes } from '#compiler/microfrontend/runtime'
 import type { CompileWarning, CompilerOptions, HTMLMetadata } from '#compiler/types'
 
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import {
   hasApplicationGuards,
   APPLICATION_GUARDS_FILE,
@@ -214,7 +216,7 @@ function emitVueProject(
       serverWorkflow: supabaseConfig !== undefined && serverWorkflows.length > 0
     })
     files.set(`src/components/${definition.name}.vue`, emitted.source)
-    warnings.push(...emitted.warnings)
+    appendAll(warnings, emitted.warnings)
   }
   for (const info of infos) {
     const emitted = buildVuePageModule(info.ir, options, router, {
@@ -223,7 +225,7 @@ function emitVueProject(
       serverWorkflow: supabaseConfig !== undefined && serverWorkflows.length > 0
     })
     files.set(`src/pages/${info.slug}.vue`, emitted.source)
-    warnings.push(...emitted.warnings)
+    appendAll(warnings, emitted.warnings)
   }
 
   const firstComponent = infos[0]?.component ?? 'PageIndex'

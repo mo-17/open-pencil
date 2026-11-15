@@ -1,7 +1,13 @@
 import { describe, expect, mock, test } from 'bun:test'
 
-import type { TypefaceFontProvider } from 'canvaskit-wasm'
+import {
+  canvasMock,
+  createMockCanvas,
+  createMockRenderer
+} from '#core-tests/canvas/effects/helpers'
+import { asDouble, asCanvas, textLayoutDouble } from '#core-tests/canvas/helpers'
 
+import type { TypefaceFontProvider } from '@open-pencil/canvaskit'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
@@ -15,13 +21,6 @@ import {
   createCarouselModuleInstance,
   type CarouselModuleConfigV1
 } from '#core/plugins/carousel'
-
-import {
-  canvasMock,
-  createMockCanvas,
-  createMockRenderer
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asDouble, asCanvas, textLayoutDouble } from '#tests/engine/render/canvas/helpers'
 
 const CONFIG: CarouselModuleConfigV1 = {
   label: 'Featured projects',

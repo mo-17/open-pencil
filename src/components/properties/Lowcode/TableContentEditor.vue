@@ -133,7 +133,7 @@ function deleteRow(index: number): void {
       >
         {{ panels.lowcodeTableAddRow }}
       </button>
-      <span class="ml-auto text-[0.5625rem] text-muted">
+      <span class="ms-auto text-[0.5625rem] text-muted">
         {{
           panels.lowcodeTableSize({
             rows: draft.rows.length,
@@ -152,7 +152,7 @@ function deleteRow(index: number): void {
             <th
               v-for="(_column, columnIndex) in draft.columns"
               :key="`header-${columnIndex}`"
-              class="min-w-28 border-b border-r border-border p-1 align-top last:border-r-0"
+              class="min-w-28 border-b border-e border-border p-1 align-top last:border-e-0"
             >
               <div class="flex items-center gap-1">
                 <input
@@ -185,7 +185,7 @@ function deleteRow(index: number): void {
             <td
               v-for="(_cell, columnIndex) in row"
               :key="`cell-${rowIndex}-${columnIndex}`"
-              class="min-w-28 border-b border-r border-border p-1 last:border-r-0"
+              class="min-w-28 border-b border-e border-border p-1 last:border-e-0"
             >
               <input
                 :value="row[columnIndex]"
@@ -216,7 +216,7 @@ function deleteRow(index: number): void {
       </table>
     </div>
 
-    <div class="text-right text-[0.5625rem] text-muted" data-test-id="table-text-length">
+    <div class="text-end text-[0.5625rem] text-muted" data-test-id="table-text-length">
       {{ panels.lowcodeTableTextLength({ count: textLength, max: TABLE_MODULE_LIMITS.totalText }) }}
     </div>
     <p v-if="errorMessage" data-test-id="table-content-error" class="text-[0.625rem] text-error">

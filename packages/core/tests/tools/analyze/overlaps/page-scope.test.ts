@@ -5,7 +5,6 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import {
   analyzeOverlaps,
-  type AnalyzeOverlapsResult,
   computeOverlaps,
   findPageId,
   type AnalyzeOverlapsResult

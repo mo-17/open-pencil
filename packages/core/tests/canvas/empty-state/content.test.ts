@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { renderEmptyStateModulePreview } from '#core/canvas/modules/empty-state'
 import { emptyStateTextNode } from '#core/canvas/modules/empty-state/text'
@@ -28,7 +29,7 @@ test('Empty State canvas preflights Chinese title and description and paints a r
   const spy = spyOn(h.renderer, 'buildParagraph').mockImplementation((label, color, options) => {
     const paragraph = build(label, color, options)
     shaped.push({ text: label.text, size: label.fontSize, weight: label.fontWeight })
-    missing.push(...missingGlyphCharacters(label.text, paragraph.getShapedLines()))
+    appendAll(missing, missingGlyphCharacters(label.text, paragraph.getShapedLines()))
     return paragraph
   })
   try {

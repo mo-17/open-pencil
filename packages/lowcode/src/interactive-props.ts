@@ -1,4 +1,5 @@
 import type { NodeType } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { parseBackendResourceDataSource } from './backend/client-bindings/shape'
 import { validateColorInputProps } from './color-input'
@@ -536,13 +537,14 @@ export function validateInteractiveProps(
       )
     const source = parseBackendResourceDataSource(value.dataSourceRef)
     if (!source.ok)
-      issues.push(
-        ...source.diagnostics.map((entry) =>
+      appendAll(
+        issues,
+        source.diagnostics.map((entry) =>
           error(entry.code, 'interactiveProps.dataSourceRef' + entry.path.slice(1), entry.message)
         )
       )
   }
-  issues.push(...knownPropTypeIssues(nodeType, value))
+  appendAll(issues, knownPropTypeIssues(nodeType, value))
   if (
     nodeType === 'INPUT' &&
     value.inputType === 'number' &&
@@ -574,7 +576,7 @@ export function validateInteractiveProps(
     const issue = validationSummaryIssue(value.validationSummary)
     if (issue) issues.push(issue)
   }
-  if (nodeType === 'INPUT') issues.push(...inputPropertyIssues(value))
-  if (nodeType === 'DATEPICKER') issues.push(...datePickerIssues(value))
+  if (nodeType === 'INPUT') appendAll(issues, inputPropertyIssues(value))
+  if (nodeType === 'DATEPICKER') appendAll(issues, datePickerIssues(value))
   return issues
 }

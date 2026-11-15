@@ -12,6 +12,7 @@ import {
   type FormControlBindingStatus
 } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode, StateDef, StateValueType } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { inspectFormSubmission } from './submission'
 import type { FormOverview, FormOverviewField } from './types'
@@ -184,10 +185,10 @@ function inspectDescendants(
     const node = graph.getNode(id)
     if (!node || ['FORM', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE'].includes(node.type)) continue
     if (FIELD_TYPES.has(node.type) || moduleValueFields(node).length)
-      fields.push(...inspectField(node))
+      appendAll(fields, inspectField(node))
     if (node.type === 'BUTTON' && node.events?.onClick?.length)
       clickButtons.push({ id: node.id, name: node.name, actionId: node.events.onClick[0].id })
-    pending.push(...[...node.childIds].reverse())
+    appendAll(pending, [...node.childIds].reverse())
   }
   return {
     fields,

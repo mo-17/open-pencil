@@ -5,6 +5,7 @@ import {
   type PluginConnectorOperationV1,
   type PluginManifestPayloadV2
 } from '@open-pencil/plugin-contracts'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import {
   createConnectorMutationAttemptId,
@@ -287,7 +288,7 @@ describe('plugin connector operation runner model', () => {
 
   test('keeps JSON DOM-owned and re-resolves, confirms, and aborts through host APIs', async () => {
     const source = await Bun.file(
-      'src/components/settings/plugins/PluginConnectorOperationRunner.vue'
+      repoPath('src/components/settings/plugins/PluginConnectorOperationRunner.vue')
     ).text()
     expect(source).toContain('<textarea')
     expect(source).toContain(':maxlength="operation.contract.parameters.maxBytes"')

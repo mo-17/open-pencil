@@ -4,6 +4,7 @@ import type { ComponentProp, VariantAxis } from '#compiler/ir/types'
 
 import { LOWCODE_GENERATED_RUNTIME_IDENTIFIERS } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { parseVariantName } from '@open-pencil/scene-graph/variant-name'
 
 export const COMPONENT_FIXED_PROP_NAMES = [
@@ -268,7 +269,7 @@ function componentBodyUsesPrototype(
     if (runtimeNodeIds.has(node.id) || (node.componentId && runtimeNodeIds.has(node.componentId))) {
       return true
     }
-    stack.push(...graph.getChildren(node.id))
+    appendAll(stack, graph.getChildren(node.id))
   }
   return false
 }
@@ -311,7 +312,7 @@ function descendantsOf(graph: SceneGraph, parentId: string): SceneNode[] {
     const node = stack.pop()
     if (!node) continue
     out.push(node)
-    stack.push(...graph.getChildren(node.id))
+    appendAll(stack, graph.getChildren(node.id))
   }
   return out
 }

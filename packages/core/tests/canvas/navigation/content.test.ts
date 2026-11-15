@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBreadcrumbModuleFrameOverrides } from '#core/plugins/breadcrumb'
 import { createStepperModuleFrameOverrides } from '#core/plugins/stepper'
@@ -45,7 +46,7 @@ test('navigation canvas shapes Chinese labels, draws state markers and clips nar
   const spy = spyOn(h.renderer, 'buildParagraph').mockImplementation((label, color, options) => {
     const paragraph = original(label, color, options)
     shaped.push(label.text)
-    missing.push(...missingGlyphCharacters(label.text, paragraph.getShapedLines()))
+    appendAll(missing, missingGlyphCharacters(label.text, paragraph.getShapedLines()))
     return paragraph
   })
   try {

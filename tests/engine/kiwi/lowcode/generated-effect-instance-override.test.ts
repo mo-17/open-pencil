@@ -4,11 +4,11 @@ import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import { reapplyInstanceOverrides } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
 
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 import { generatedEffect } from '#tests/helpers/generated-effect'
 
 function named(graph: SceneGraph, name: string): SceneNode {

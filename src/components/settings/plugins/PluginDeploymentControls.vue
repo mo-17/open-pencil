@@ -571,7 +571,7 @@ onBeforeUnmount(() => {
         <p v-if="!configured" class="mt-2 text-warning" role="status">
           {{ copy.credentialRequired }}
         </p>
-        <ul class="mt-2 list-disc space-y-1 pl-4 text-[0.6875rem] text-muted">
+        <ul class="mt-2 list-disc space-y-1 ps-4 text-[0.6875rem] text-muted">
           <li v-for="item in pendingPlan.sideEffects" :key="item">{{ item }}</li>
         </ul>
       </AppDialogBody>

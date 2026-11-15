@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import type { ConnectorAuditEvent } from '@/app/plugins/connectors/audit'
 import {
   ConnectorOutcomeUnknownNoticeStore,
@@ -92,9 +94,11 @@ describe('connector outcome-unknown notice store', () => {
 
   test('renders from the global session store outside installed plugin cards', async () => {
     const component = await Bun.file(
-      'src/components/settings/plugins/PluginConnectorOutcomeUnknownNotices.vue'
+      repoPath('src/components/settings/plugins/PluginConnectorOutcomeUnknownNotices.vue')
     ).text()
-    const panel = await Bun.file('src/components/settings/plugins/PluginsPanel.vue').text()
+    const panel = await Bun.file(
+      repoPath('src/components/settings/plugins/PluginsPanel.vue')
+    ).text()
     expect(component).toContain('appConnectorOutcomeUnknownNotices.subscribe')
     expect(component).toContain('appConnectorOutcomeUnknownNotices.dismiss(notice.id)')
     expect(component).not.toContain('parameter')

@@ -276,7 +276,7 @@ function onToggleSides(nodes: readonly SceneNode[]) {
             @update:model-value="actions.patch(0, { weight: $event })"
           />
         </Tip>
-        <div class="ml-auto flex shrink-0 items-center gap-1.5">
+        <div class="ms-auto flex shrink-0 items-center gap-1.5">
           <StrokeSettingsPopover
             v-if="advancedActive"
             :stroke="items[0]"

@@ -1,14 +1,13 @@
 import { beforeAll, expect, test } from 'bun:test'
 
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
-import { initCanvasKit } from '#cli/headless'
 import { renderDatePickerContent } from '#core/canvas/datepicker'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { fontManager } from '#core/text/font/manager'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 let ck: Awaited<ReturnType<typeof initCanvasKit>>
 let font: ArrayBuffer

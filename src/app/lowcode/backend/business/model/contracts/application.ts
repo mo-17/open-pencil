@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { contractCompletionCommands } from './completion'
@@ -15,12 +16,13 @@ export function createContractsApplication(
 ) {
   const app = createBusinessBase(applicationId, authentication, CONTRACTS_ROLES)
   const entities = createContractEntities(app)
-  app.commands?.commands.push(
-    ...contractPartyCommands(entities),
-    ...quoteCommands(entities),
-    confirmQuoteContract(entities),
-    ...contractDeliveryCommands(entities),
-    ...contractCompletionCommands(entities)
-  )
+  if (app.commands)
+    appendAll(app.commands.commands, [
+      ...contractPartyCommands(entities),
+      ...quoteCommands(entities),
+      confirmQuoteContract(entities),
+      ...contractDeliveryCommands(entities),
+      ...contractCompletionCommands(entities)
+    ])
   return finishBusinessApplication(app)
 }

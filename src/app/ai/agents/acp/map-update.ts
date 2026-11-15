@@ -1,6 +1,7 @@
 import type { SessionUpdate, ToolCall, ToolCallUpdate } from '@agentclientprotocol/sdk/unstable'
 import type { UIMessageChunk } from 'ai'
 
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import { normalizeOwnToolReport, textFromContent } from './events'
@@ -314,7 +315,7 @@ export function createACPUpdateMapper(baseId: string): ACPUpdateMapper {
     if (!textStarted) phase = nextPhase
     const result = mapUpdate(update, textId, textStarted)
     textStarted = result.textStarted
-    chunks.push(...result.chunks)
+    appendAll(chunks, result.chunks)
     return chunks
   }
 
@@ -342,7 +343,7 @@ export function createACPUpdateMapper(baseId: string): ACPUpdateMapper {
       closeReasoning(chunks)
       closeText(chunks)
     }
-    chunks.push(...toolChunks)
+    appendAll(chunks, toolChunks)
     return chunks
   }
 

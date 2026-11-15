@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
+import { PopoverContent, PopoverPortal, PopoverTrigger } from 'reka-ui'
 import { computed, ref, type ComponentPublicInstance } from 'vue'
 
 import { useI18n } from '@open-pencil/vue'
@@ -8,6 +8,7 @@ import type {
   DesignPanelContext,
   DesignPanelWorkspace
 } from '@/app/settings/design-panel-workspace'
+import AppPopoverRoot from '@/components/ui/overlay/AppPopoverRoot.vue'
 import { usePopoverUI } from '@/components/ui/overlay/popover'
 import AppSwitch from '@/components/ui/toggle/AppSwitch.vue'
 
@@ -139,7 +140,7 @@ defineExpose({ focusStudioConfig })
       />
     </div>
 
-    <PopoverRoot v-else-if="workspace === 'studio'" v-model:open="studioOpen">
+    <AppPopoverRoot v-else-if="workspace === 'studio'" v-model:open="studioOpen">
       <PopoverTrigger
         :ref="setStudioConfigTrigger"
         type="button"
@@ -242,6 +243,6 @@ defineExpose({ focusStudioConfig })
           </div>
         </PopoverContent>
       </PopoverPortal>
-    </PopoverRoot>
+    </AppPopoverRoot>
   </div>
 </template>

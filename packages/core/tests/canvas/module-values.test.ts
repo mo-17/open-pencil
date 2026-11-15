@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { controlDesignDependencies } from '#core/canvas/control-state'
 import { renderDateRangeModulePreview } from '#core/canvas/modules/date-range'
@@ -27,7 +28,7 @@ async function valueHarness() {
     (label, color, options) => {
       const paragraph = build(label, color, options)
       texts.push(label.text)
-      missing.push(...missingGlyphCharacters(label.text, paragraph.getShapedLines()))
+      appendAll(missing, missingGlyphCharacters(label.text, paragraph.getShapedLines()))
       return paragraph
     }
   )

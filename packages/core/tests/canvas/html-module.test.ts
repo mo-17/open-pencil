@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test'
 
+import {
+  canvasMock,
+  createMockCanvas,
+  createMockRenderer
+} from '#core-tests/canvas/effects/helpers'
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { htmlPreviewText, renderHTMLModulePreview } from '#core/canvas/modules'
 import { renderShapeUncached } from '#core/canvas/scene'
 import { createHTMLModuleFrameOverrides } from '#core/plugins/html'
-
-import {
-  canvasMock,
-  createMockCanvas,
-  createMockRenderer
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 function htmlFrame(overrides: Partial<SceneNode> = {}): SceneNode {
   return createDefaultNode(() => 'html-1', 'FRAME', {

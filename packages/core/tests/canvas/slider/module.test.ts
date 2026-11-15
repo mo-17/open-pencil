@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import { renderSliderModulePreview } from '#core/canvas/modules/slider'
 import { sliderPreviewGeometry } from '#core/canvas/modules/slider/geometry'
@@ -9,8 +10,6 @@ import {
   SLIDER_MODULE_DEFAULT_CONFIG,
   createSliderModuleFrameOverrides
 } from '#core/plugins/slider'
-
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 

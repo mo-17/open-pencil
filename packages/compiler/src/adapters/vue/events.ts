@@ -12,6 +12,7 @@ import type { IRElement, IREventHandler, IREventName, IRUpload } from '#compiler
 import { compact, uniq } from 'es-toolkit'
 
 import { inspectLowcodeRouteParameters, lowcodeNavigationPathname } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { emitBackendClientEvent } from '../backend-client/events'
 import { SUPPORTED_EVENT_KINDS } from './event-kinds'
@@ -424,7 +425,7 @@ function emitHandlerList(
       ';' +
       (state ? previewDebugStep(context.devMode, 'state', state, 'changed') : '')
     if (context.devMode) lines.push(previewDebugAction(statement, handler.kind, true))
-    else lines.push(...body)
+    else appendAll(lines, body)
   }
   return lines
 }

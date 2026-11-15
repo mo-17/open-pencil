@@ -1,4 +1,5 @@
 import type { ActionDef, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
@@ -59,7 +60,7 @@ function pageActions(graph: SceneGraph, page: SceneNode): ActionDef[] {
   const actions = Object.values(page.events ?? {})
     .flat()
     .flatMap(nestedActions)
-  for (const child of graph.getChildren(page.id)) actions.push(...pageActions(graph, child))
+  for (const child of graph.getChildren(page.id)) appendAll(actions, pageActions(graph, child))
   return actions
 }
 

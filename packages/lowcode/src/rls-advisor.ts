@@ -1,3 +1,4 @@
+import type { ActionDef, WorkflowDef } from '@open-pencil/scene-graph'
 /**
  * Phase 3 §3.v8 — Supabase RLS policy advisor (static, usage-driven).
  *
@@ -24,7 +25,7 @@
  * does NOT auto-generate ownership predicates; see §2 decision (j) for the
  * "no RLS = wide open" security warning this comment echoes.
  */
-import type { ActionDef, WorkflowDef } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { commandsForSupabaseAction } from './rls-action-commands'
 
@@ -87,14 +88,14 @@ function flattenActions(
   const out: ActionDef[] = []
   for (const action of actions) {
     if (action.kind === 'condition' || action.kind === 'confirm') {
-      out.push(...flattenActions(action.consequent, workflows, seen))
-      out.push(...flattenActions(action.alternate ?? [], workflows, seen))
+      appendAll(out, flattenActions(action.consequent, workflows, seen))
+      appendAll(out, flattenActions(action.alternate ?? [], workflows, seen))
     } else if (action.kind === 'callWorkflow') {
       const id = action.workflowId
       const wf = typeof id === 'string' ? workflows.get(id) : undefined
       if (wf && !seen.has(wf.id)) {
         seen.add(wf.id)
-        out.push(...flattenActions(wf.actions, workflows, seen))
+        appendAll(out, flattenActions(wf.actions, workflows, seen))
         seen.delete(wf.id)
       }
     } else {
@@ -108,8 +109,8 @@ function flattenActions(
         action.kind === 'supabaseMutation' ||
         action.kind === 'invokeServerWorkflow'
       ) {
-        out.push(...flattenActions(action.onSuccess ?? [], workflows, seen))
-        out.push(...flattenActions(action.onError ?? [], workflows, seen))
+        appendAll(out, flattenActions(action.onSuccess ?? [], workflows, seen))
+        appendAll(out, flattenActions(action.onError ?? [], workflows, seen))
       }
     }
   }

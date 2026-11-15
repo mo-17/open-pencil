@@ -94,7 +94,7 @@ function deleteItem(index: number): void {
       >
         {{ panels.lowcodeSlideMenuAddItem }}
       </button>
-      <span class="ml-auto text-[0.5625rem] text-muted">
+      <span class="ms-auto text-[0.5625rem] text-muted">
         {{
           panels.lowcodeSlideMenuItemCount({
             count: draft.length,
@@ -119,7 +119,7 @@ function deleteItem(index: number): void {
             type="button"
             data-test-id="slide-menu-delete-item"
             :aria-label="panels.lowcodeSlideMenuDeleteItem({ item: index + 1 })"
-            class="ml-auto rounded px-1 text-xs text-muted hover:bg-hover"
+            class="ms-auto rounded px-1 text-xs text-muted hover:bg-hover"
             @click="deleteItem(index)"
           >
             ×

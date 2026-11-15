@@ -1,3 +1,4 @@
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_PRESET_IDS,
   MOTION_PRESET_REGISTRY,
@@ -34,7 +35,7 @@ function itemTiming(preset: UserMotionPreset['motion']): {
     trigger: triggers.size === 1 ? preset.tracks[0]?.trigger : 'mixed',
     durationMs:
       preset.tracks.length > 0
-        ? Math.max(...preset.tracks.map((track) => track.timing.durationMs))
+        ? maxOf(preset.tracks.map((track) => track.timing.durationMs))
         : undefined
   }
 }

@@ -4,10 +4,10 @@ import { buildFontDigestMap } from '@open-pencil/core/io/formats/fig'
 import { fontManager } from '@open-pencil/core/text'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { buildDerivedTextDataV4 } from '#core/text/derived-text/clipboard'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 describe('clipboard derived text export', () => {
   test('builds richer v4 derivedTextData from shaped text + glyph outlines', async () => {
@@ -150,7 +150,9 @@ describe('clipboard derived text export', () => {
   test('omits an incomplete glyph cache when the font cannot cover Chinese text', async () => {
     await initCodec()
 
-    const font = await Bun.file('tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf').arrayBuffer()
+    const font = await Bun.file(
+      repoPath('tests/fixtures/fonts/NotoNaskhArabic-Regular.ttf')
+    ).arrayBuffer()
     await fontManager.markLoaded('Clipboard Latin Only', 'Regular', font)
 
     const graph = new SceneGraph()

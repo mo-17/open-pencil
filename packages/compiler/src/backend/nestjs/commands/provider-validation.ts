@@ -5,6 +5,7 @@ import type {
   BackendDiagnostic,
   DataFieldIR
 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { NESTJS_COMMERCE_RESERVED_NAMES } from '../commerce/ledger'
 import { nestJSDiagnostic } from '../model'
@@ -93,8 +94,9 @@ export function validateNestJSCommands(application: BackendApplicationSpecV1): B
         'Command paths cannot use the reserved /_openpencil preview namespace.'
       )
     )
-  diagnostics.push(
-    ...commands.flatMap((command) => commandTemporalDiagnostics(application, command))
+  appendAll(
+    diagnostics,
+    commands.flatMap((command) => commandTemporalDiagnostics(application, command))
   )
   return diagnostics
 }

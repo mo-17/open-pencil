@@ -5,6 +5,7 @@ import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { GUID } from '@open-pencil/scene-graph/primitives'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import { importNodeChanges } from '#core/kiwi/fig/import'
 import {
@@ -20,8 +21,6 @@ import {
   LOWCODE_INTERACTIVE_PROPS_KEY,
   LOWCODE_NODE_TYPE_KEY
 } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
-
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 
 type ProjectionNode = Pick<NodeChange, 'pluginData' | 'textData' | 'type'>
 

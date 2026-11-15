@@ -12,6 +12,7 @@ import type {
   DeclarativeExporterContributionV2,
   PluginConnectorOperationV1
 } from '@open-pencil/plugin-contracts'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { JSONObject, JSONValue } from '@open-pencil/scene-graph/primitives'
 import { canonicalManifestValue } from '@open-pencil/scene-graph/signed-manifest'
 
@@ -602,7 +603,7 @@ function activeCandidates(
       value: exporter
     })
   }
-  candidates.push(...activeConnectorCandidates(store, options))
+  appendAll(candidates, activeConnectorCandidates(store, options))
   candidates.sort((left, right) => left.identity.localeCompare(right.identity))
   if (candidates.length > PLUGIN_MCP_LIMITS.maxTools) {
     throw new Error(`Enabled plugin MCP tools exceed the ${PLUGIN_MCP_LIMITS.maxTools} tool limit`)

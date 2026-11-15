@@ -12,7 +12,7 @@ export const componentTemplates = {
     details: 'mt-2 text-[0.6875rem] leading-4 text-muted',
     summary:
       'cursor-pointer rounded text-surface outline-none focus-visible:ring-1 focus-visible:ring-accent',
-    limitations: 'mt-1 list-disc space-y-1 pl-4',
+    limitations: 'mt-1 list-disc space-y-1 ps-4',
     actions: 'mt-2 flex flex-col gap-2',
     star: 'size-3.5 data-[selected=true]:fill-current'
   }

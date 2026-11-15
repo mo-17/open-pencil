@@ -7,14 +7,13 @@ import { exportFigFile } from '@open-pencil/core/io/formats/fig'
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import {
   LOWCODE_GRID_LAYOUT_KEY,
   serializeGridLayout
 } from '#core/kiwi/fig/node-change/grid-layout-plugin-data'
 import { extractImportedLowcodeProps } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
-
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
 
 function fixture() {
   const graph = new SceneGraph()

@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { publishingArticleCommands } from './articles'
@@ -14,10 +15,11 @@ export function createPublishingApplication(
 ) {
   const application = createBusinessBase(applicationId, authentication, profile.roles)
   const entities = createPublishingEntities(application, profile)
-  application.commands?.commands.push(
-    ...publishingCatalogCommands(profile, entities),
-    ...publishingArticleCommands(profile, entities),
-    ...publishingBookmarkCommands(profile, entities)
-  )
+  if (application.commands)
+    appendAll(application.commands.commands, [
+      ...publishingCatalogCommands(profile, entities),
+      ...publishingArticleCommands(profile, entities),
+      ...publishingBookmarkCommands(profile, entities)
+    ])
   return finishBusinessApplication(application)
 }

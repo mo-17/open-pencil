@@ -7,6 +7,7 @@ import type {
   SceneGraph,
   SceneNode
 } from '@open-pencil/scene-graph'
+import { insertAll } from '@open-pencil/scene-graph/arrays'
 
 import { validateLowcodeApplicationGuardRoutes } from './application-mode/guard-routes'
 import {
@@ -229,7 +230,7 @@ export function resolveLowcodeApplicationPages(
         root.id,
         'Start page is not a valid requested application page.'
       )
-    else if (index > 0) pages.unshift(...pages.splice(index, 1))
+    else if (index > 0) insertAll(pages, 0, pages.splice(index, 1))
   }
   if (pages.length === 0)
     warn(

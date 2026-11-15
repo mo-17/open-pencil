@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- strict batch parsing, chain verification, and CAS binding form one fail-closed contract */
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   canonicalManifestBytes,
   digestCanonicalManifest
@@ -283,7 +284,7 @@ function assertSecretFreeVerifiedEvents(
     ...trustedAnchor.priorSegmentOpenAttemptIds
   ]
   for (const event of events) {
-    strings.push(
+    appendAll(strings, [
       event.eventId,
       event.operationId,
       event.attemptId,
@@ -294,7 +295,7 @@ function assertSecretFreeVerifiedEvents(
       event.stableErrorCode,
       event.traceId,
       ...event.remoteOperationIds
-    )
+    ])
   }
   if (strings.some((entry) => entry !== null && containsBackendSecretLikeMaterial(entry))) {
     throw new TypeError('Operational event sink batch must be secret-free')

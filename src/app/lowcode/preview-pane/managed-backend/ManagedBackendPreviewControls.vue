@@ -258,7 +258,7 @@ async function prepare() {
         class="cursor-pointer rounded py-3 text-xs font-medium text-surface focus-visible:ring-2 focus-visible:ring-accent"
       >
         {{ text.settings }}
-        <span class="float-right font-normal text-muted">{{
+        <span class="float-end font-normal text-muted">{{
           configurationReady ? text.configured : text.required
         }}</span>
       </summary>
@@ -293,7 +293,7 @@ async function prepare() {
       <summary
         class="cursor-pointer rounded py-3 text-xs font-medium text-surface focus-visible:ring-2 focus-visible:ring-accent"
       >
-        {{ text.log }}<span v-if="logs.length" class="ml-2 text-muted">{{ logs.length }}</span>
+        {{ text.log }}<span v-if="logs.length" class="ms-2 text-muted">{{ logs.length }}</span>
       </summary>
       <ol
         v-if="logs.length"

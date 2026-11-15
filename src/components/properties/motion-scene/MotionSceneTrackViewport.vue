@@ -23,7 +23,7 @@ const scene = useMotionSceneTimelineView()
         <span
           v-for="tick in scene.timelineTicks"
           :key="tick"
-          class="pointer-events-none absolute inset-y-0 border-l border-border/80 pl-1 text-[0.5rem] tabular-nums text-muted"
+          class="pointer-events-none absolute inset-y-0 border-s border-border/80 ps-1 text-[0.5rem] tabular-nums text-muted"
           :style="{ left: scene.timePosition(tick) }"
         >
           {{ scene.formatTime(tick) }}
@@ -33,7 +33,7 @@ const scene = useMotionSceneTimelineView()
       <div
         v-for="marker in scene.currentSequence?.markers ?? []"
         :key="marker.id"
-        class="pointer-events-none absolute inset-y-0 z-10 border-l border-dashed border-warning/70"
+        class="pointer-events-none absolute inset-y-0 z-10 border-s border-dashed border-warning/70"
         :style="scene.markerStyle(marker)"
       >
         <span class="absolute top-0 -translate-x-1/2 text-[0.5rem] text-warning">◆</span>
@@ -58,7 +58,7 @@ const scene = useMotionSceneTimelineView()
         <div v-for="cue in scene.currentSequence.cues" :key="cue.id" class="relative h-6">
           <button
             type="button"
-            class="absolute inset-y-0 min-w-4 touch-none truncate rounded border px-1.5 text-left text-[0.5625rem] outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            class="absolute inset-y-0 min-w-4 touch-none truncate rounded border px-1.5 text-start text-[0.5625rem] outline-none focus-visible:ring-1 focus-visible:ring-accent"
             :class="[
               scene.selectedCueIds.has(cue.id)
                 ? 'border-accent bg-accent/25 text-surface'
@@ -107,7 +107,7 @@ const scene = useMotionSceneTimelineView()
       @input="scene.onPlayheadInput"
       @keydown.stop
     />
-    <span class="w-14 text-right text-[0.5625rem] tabular-nums text-muted">
+    <span class="w-14 text-end text-[0.5625rem] tabular-nums text-muted">
       {{ scene.formatTime(scene.visiblePlayheadMs) }}
     </span>
     <IconButton
@@ -154,7 +154,7 @@ const scene = useMotionSceneTimelineView()
         @input="scene.onZoomInput"
         @keydown.stop
       />
-      <span class="w-7 text-right tabular-nums">{{ scene.zoom.toFixed(2) }}×</span>
+      <span class="w-7 text-end tabular-nums">{{ scene.zoom.toFixed(2) }}×</span>
     </label>
   </div>
 
@@ -174,7 +174,7 @@ const scene = useMotionSceneTimelineView()
       </button>
       <button
         type="button"
-        class="rounded-r px-1 py-0.5 hover:bg-error/10 hover:text-error focus-visible:ring-1 focus-visible:ring-error"
+        class="rounded-e px-1 py-0.5 hover:bg-error/10 hover:text-error focus-visible:ring-1 focus-visible:ring-error"
         :aria-label="scene.panels.motionSceneRemoveMarker"
         @click="scene.deleteMarker(marker.id)"
       >

@@ -1,14 +1,14 @@
 import { expect, mock, spyOn, test } from 'bun:test'
 
+import { asDouble } from '#core-tests/canvas/helpers'
+
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { createCarouselModuleFrameOverrides } from '#core/plugins/carousel'
 import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
-
-import { asDouble } from '#tests/engine/render/canvas/helpers'
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { carouselPixelHarness } from './helpers'
 

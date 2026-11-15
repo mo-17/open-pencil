@@ -4,6 +4,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import ts from 'typescript'
 
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 const RUNTIME_SOURCE_EXTENSIONS = new Set([
   '.cjs',
   '.cts',
@@ -150,7 +152,7 @@ export async function validatePackageResourceReferences(packageRoot: string): Pr
   for (const sourcePath of (await runtimeSourceFiles(packageRoot)).sort()) {
     const sourceLabel = relative(packageRoot, sourcePath)
     const collected = collectResourceReferences(sourceLabel, await readFile(sourcePath, 'utf8'))
-    failures.push(...collected.failures)
+    appendAll(failures, collected.failures)
 
     for (const reference of collected.references) {
       let targetURL: URL

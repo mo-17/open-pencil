@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, type Mock, spyOn, test } from 'bun:test'
 
 import { fetchStub } from '@open-pencil/test-support/fetch'
 
@@ -6,6 +6,9 @@ import { cloudOfficialListed, checkCloudAvailability } from '@/app/cloud/availab
 import { OFFICIAL_CLOUD_URL } from '@/constants'
 
 import { cloudDiscoveryFixture } from '#tests/helpers/cloud/discovery'
+
+let fetchMock: Mock<typeof fetch> | undefined
+
 const EDITOR = 'https://app.example.com/'
 
 function officialServer(answer: () => Response) {

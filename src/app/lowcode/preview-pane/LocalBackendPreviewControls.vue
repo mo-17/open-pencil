@@ -4,7 +4,6 @@ import {
   DialogContent,
   DialogDescription,
   DialogPortal,
-  DialogRoot,
   DialogTitle,
   DialogTrigger
 } from 'reka-ui'
@@ -12,6 +11,8 @@ import { computed, ref, watch } from 'vue'
 
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
 import { useI18n } from '@open-pencil/vue'
+
+import AppDialogRoot from '@/components/ui/dialog/AppDialogRoot.vue'
 
 import BackendPreviewCopyValue from './backend-controls/BackendPreviewCopyValue.vue'
 import { backendPreviewCopy } from './backend-controls/copy'
@@ -100,7 +101,7 @@ watch(
 </script>
 
 <template>
-  <DialogRoot v-model:open="panelOpen" :modal="false">
+  <AppDialogRoot v-model:open="panelOpen" :modal="false">
     <DialogTrigger as-child>
       <button
         type="button"
@@ -119,7 +120,7 @@ watch(
     </DialogTrigger>
     <DialogPortal>
       <DialogContent
-        class="fixed inset-y-0 right-0 z-[120] flex w-[min(30rem,100vw)] flex-col border-l border-border bg-panel text-surface shadow-xl outline-none"
+        class="fixed inset-y-0 inset-e-0 z-[120] flex w-[min(30rem,100vw)] flex-col border-s border-border bg-panel text-surface shadow-xl outline-none"
         data-test-id="lowcode-preview-local-backend-settings"
         @interact-outside.prevent
       >
@@ -275,5 +276,5 @@ watch(
         </div>
       </DialogContent>
     </DialogPortal>
-  </DialogRoot>
+  </AppDialogRoot>
 </template>

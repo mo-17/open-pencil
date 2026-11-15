@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { LAYOUT_AFFECTING_KEYS } from '@open-pencil/scene-graph/fields'
 import { GLYPH_AFFECTING_KEYS } from '@open-pencil/scene-graph/text/picture'
 
@@ -21,7 +22,7 @@ export function preservesImportedInstanceLayout(graph: LayoutGraph, node: SceneN
       )
     )
       return false
-    pending.push(...current.childIds)
+    appendAll(pending, current.childIds)
     if (current.type === 'INSTANCE' && current.componentId) pending.push(current.componentId)
   }
   return true

@@ -1,4 +1,5 @@
 import { findCodePenSecretKinds } from '@open-pencil/lowcode'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import type { PreviewFiles } from '../vfs'
 import type { CodePenShowcaseDiagnostic, CodePenShowcaseOptions } from './types'
@@ -28,8 +29,9 @@ export function auditCodePenSourceSecrets(files: PreviewFiles): CodePenShowcaseD
   const diagnostics: CodePenShowcaseDiagnostic[] = []
   const entries = [...files].sort(([left], [right]) => comparePath(left, right))
   for (const [path, content] of entries) {
-    diagnostics.push(
-      ...sourceSecrets(path, typeof content === 'string' ? content : binaryDecoder.decode(content))
+    appendAll(
+      diagnostics,
+      sourceSecrets(path, typeof content === 'string' ? content : binaryDecoder.decode(content))
     )
   }
   return diagnostics

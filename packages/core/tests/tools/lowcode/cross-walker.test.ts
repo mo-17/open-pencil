@@ -1,14 +1,14 @@
 import { beforeAll, describe, expect, test } from 'bun:test'
 
+import { ALL_TOOLS, getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { collectTree } from '@open-pencil/compiler/ir/collect/tree'
 import { createEditor } from '@open-pencil/core'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type DocumentStateDef, type StateDef } from '@open-pencil/scene-graph'
-
-import { expectRecord } from '#tests/helpers/assert'
-import { ALL_TOOLS, getTool, setupToolTest } from '#tests/helpers/tools'
+import { expectRecord } from '@open-pencil/test-support/assert'
 
 type Result<T = undefined> = { ok: true; data?: T } | { ok: false; error: string }
 

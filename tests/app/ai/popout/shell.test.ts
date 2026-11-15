@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test'
 
 import { encode, fromUint8Array } from 'js-base64'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import { createAIPopoutController, type AIPopoutView } from '@/app/ai-popout/controller'
 import {
   installAIPopoutReceiver,
@@ -165,7 +167,7 @@ describe('AI popout document boundary', () => {
   test('uses a local, script-only wrapper without a second AI runtime', async () => {
     const [html, main] = await Promise.all([
       Bun.file('ai-popout.html').text(),
-      Bun.file('src/app/ai-popout/main.ts').text()
+      Bun.file(repoPath('src/app/ai-popout/main.ts')).text()
     ])
 
     expect(html).toContain("default-src 'none'")

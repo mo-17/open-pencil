@@ -4,10 +4,10 @@ export default {
     categoryItem: 'flex-none px-3',
     body: 'grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_minmax(17rem,0.85fr)] md:overflow-hidden',
     list: 'min-w-0 space-y-3 p-4 md:overflow-y-auto',
-    card: 'flex w-full cursor-pointer flex-col gap-2 rounded-lg border border-border bg-panel-field p-4 text-left text-surface transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[selected=true]:border-accent data-[selected=true]:bg-accent/5',
+    card: 'flex w-full cursor-pointer flex-col gap-2 rounded-lg border border-border bg-panel-field p-4 text-start text-surface transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[selected=true]:border-accent data-[selected=true]:bg-accent/5',
     icon: 'flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-panel text-accent',
     detail:
-      'min-w-0 space-y-5 border-t border-border bg-panel p-4 md:overflow-y-auto md:border-t-0 md:border-l',
+      'min-w-0 space-y-5 border-t border-border bg-panel p-4 md:overflow-y-auto md:border-t-0 md:border-s',
     heading: 'text-[0.6875rem] font-semibold text-muted',
     paragraph: 'text-xs leading-relaxed text-muted',
     tags: 'flex flex-wrap gap-1.5',

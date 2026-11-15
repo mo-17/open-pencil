@@ -4,6 +4,7 @@ import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from 'vue'
 
 import { prepareMotionScenePlan, type MotionScenePlanIssue } from '@open-pencil/motion'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_SCENE_LIMITS,
   type MotionSceneCue,
@@ -213,11 +214,11 @@ export function useMotionSceneTimelineEditor() {
 
   const timelineDurationMs = computed(() => {
     const sequence = currentSequence.value
-    const cueEnd = Math.max(
+    const cueEnd = maxOf([
       0,
       ...(sequence?.cues.map((cue) => cue.startMs + cueDurationMs(cue)) ?? [])
-    )
-    const markerEnd = Math.max(0, ...(sequence?.markers?.map(({ timeMs }) => timeMs) ?? []))
+    ])
+    const markerEnd = maxOf([0, ...(sequence?.markers?.map(({ timeMs }) => timeMs) ?? [])])
     const extent = Math.max(
       MIN_TIMELINE_DURATION_MS,
       scenePlan.value?.durationMs ?? 0,

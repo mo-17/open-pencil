@@ -21,6 +21,7 @@ import type {
   SupabaseConfig,
   WorkflowDef
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import type { EditorStore } from '@/app/editor/active-store'
@@ -687,7 +688,7 @@ async function sanitizeEventActions(
       break
     }
     eventCount += 1
-    actions.push(...(await sanitizeActions(events[eventName], state, signal)))
+    appendAll(actions, await sanitizeActions(events[eventName], state, signal))
   }
   return actions
 }

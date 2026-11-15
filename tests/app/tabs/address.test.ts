@@ -3,6 +3,8 @@ import { describe, expect, test } from 'bun:test'
 import { tabAddressFor, tabHashFor } from '@/app/tabs/address'
 
 const roomId = 'abcdefghijklmnopqrstuvwxyz012345'
+const roomKey = 'k'.repeat(48)
+const room = { roomId, roomKey }
 const cloudRoomId = 'cloud:1413785f-37aa-4935-8bfb-e2cd81a035cf:0'
 const home = { path: '/', query: {} }
 const document = { path: '/documents/1413785f-37aa-4935-8bfb-e2cd81a035cf', query: {} }

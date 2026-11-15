@@ -9,6 +9,7 @@ import { managedSchema } from '#compiler/managed-preview/schema'
 
 import { planNestJSLocalPreviewMigration } from '@open-pencil/compiler/backend'
 import type { BackendApplicationSpecV1, DataFieldIR } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { browserApplication } from '../browser-client/helpers'
 import {
@@ -51,9 +52,12 @@ function temporalApplication() {
       default: { kind: 'generated', generator: 'created-at' }
     }
   ]
-  application.dataModel.entities[0].fields.push(...fields)
+  appendAll(application.dataModel.entities[0].fields, fields)
   const resource = application.httpApi.resources[0]
-  resource.readFields.push(...fields.map((field) => field.id))
+  appendAll(
+    resource.readFields,
+    fields.map((field) => field.id)
+  )
   resource.createFields?.push('state', 'due', 'scheduled')
   resource.updateFields?.push('state', 'due', 'scheduled')
   return application

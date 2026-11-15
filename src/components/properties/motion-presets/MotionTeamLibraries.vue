@@ -64,7 +64,7 @@ onBeforeUnmount(stopPreview)
   <div class="mt-2 border-t border-border pt-2" data-test-id="motion-team-libraries">
     <button
       type="button"
-      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-left text-[0.625rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
+      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-start text-[0.625rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
       :aria-expanded="open"
       data-test-id="motion-team-toggle"
       @click="open = !open"
@@ -137,7 +137,7 @@ onBeforeUnmount(stopPreview)
               :min="token.min"
               :max="token.max"
               :disabled="disabled || Boolean(busyId)"
-              class="w-20 rounded border border-border bg-panel px-1 py-0.5 text-right text-[0.5625rem] text-surface"
+              class="w-20 rounded border border-border bg-panel px-1 py-0.5 text-end text-[0.5625rem] text-surface"
             />
           </label>
         </div>

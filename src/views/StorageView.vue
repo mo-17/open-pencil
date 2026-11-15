@@ -1099,7 +1099,7 @@ const heldDeleteCandidate = useHeldContent(deleteCandidate)
           {{ provider.label }} · {{ activeStorageProfileID }}
         </p>
       </div>
-      <div class="ml-auto flex gap-2">
+      <div class="ms-auto flex gap-2">
         <input
           v-if="desktopApp && provider.supportsLocalFigImport"
           ref="uploadInput"

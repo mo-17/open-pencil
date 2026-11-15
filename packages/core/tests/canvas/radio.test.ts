@@ -1,12 +1,12 @@
 import { describe, expect, mock, test } from 'bun:test'
 
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
 import { radioDesignValue, renderRadioContent } from '#core/canvas/radio'
 import { RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { renderShapeUncached } from '#core/canvas/scene'
-
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 import { createMockCanvas, createMockRenderer, mockCalls } from './effects/helpers'
 

@@ -8,6 +8,8 @@ import { remark } from 'remark'
 import remarkFrontmatter from 'remark-frontmatter'
 import { remove } from 'unist-util-remove'
 
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 export interface LlmSidebarItem {
   text?: string
   link?: string
@@ -258,7 +260,7 @@ function collectSidebarRoutes(items: readonly LlmSidebarItem[], inheritedBase = 
     const base = item.base ?? inheritedBase
     const route = resolveSidebarLink(item, inheritedBase)
     if (route) routes.push(route)
-    if (item.items) routes.push(...collectSidebarRoutes(item.items, base))
+    if (item.items) appendAll(routes, collectSidebarRoutes(item.items, base))
   }
   return routes
 }

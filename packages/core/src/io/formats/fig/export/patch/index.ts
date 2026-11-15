@@ -420,8 +420,9 @@ function baselineDocumentRecord(
   const pluginData = (record.pluginData ?? []).filter(
     ({ pluginID, key, value }) => !isImageAliasesEntry({ pluginId: pluginID, key, value })
   )
-  pluginData.push(
-    ...savedAliases.map(({ pluginId, key, value }) => ({ pluginID: pluginId, key, value }))
+  appendAll(
+    pluginData,
+    savedAliases.map(({ pluginId, key, value }) => ({ pluginID: pluginId, key, value }))
   )
   if (pluginData.length > 0) record.pluginData = pluginData
   else delete record.pluginData

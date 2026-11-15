@@ -21,10 +21,10 @@ function collabEditor(store: {
     refreshDocumentSettings: () => undefined
   }
 }
-import type { EditorStore } from '@/app/editor/active-store'
-
 import { asDouble } from '@open-pencil/test-support/doubles'
-import { firstPageId, makeSceneGraph } from '#tests/helpers/scene'
+import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
+
+import type { EditorStore } from '@/app/editor/active-store'
 
 /**
  * Phase 3 §4.5 — docState collaboration conflict detection.

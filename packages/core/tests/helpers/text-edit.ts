@@ -40,7 +40,7 @@ export function setupTextEdit() {
     },
     getTextEditor: () => textEditor,
     getRenderer: () => null,
-    getRenderers: () => [],
+    getRenderers: () => new Set(),
     runLayoutForNode: () => undefined,
     runMutationWithLayout: async (operation) => ({ result: await operation(), relayout: noop }),
     getCk: () => null,

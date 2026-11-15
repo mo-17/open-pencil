@@ -4,6 +4,7 @@ import type {
   BackendCommandStepIR,
   BackendCommandValueIR
 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   businessAssert,
@@ -241,5 +242,8 @@ export function addContentCommands(
       event: 'unpublished'
     }
   ]
-  commands.push(...transitions.map((transition) => transitionCommand(model, transition)))
+  appendAll(
+    commands,
+    transitions.map((transition) => transitionCommand(model, transition))
+  )
 }

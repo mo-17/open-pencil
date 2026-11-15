@@ -1,10 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 describe('Backend Storage visual editor boundary', () => {
   test('is a first-class tab with bounded bucket and path-policy controls', async () => {
-    const panel = await Bun.file('src/components/properties/Lowcode/BackendEditorPanel.vue').text()
+    const panel = await Bun.file(
+      repoPath('src/components/properties/Lowcode/BackendEditorPanel.vue')
+    ).text()
     const source = await Bun.file(
-      'src/app/lowcode/backend/components/BackendStorageEditor.vue'
+      repoPath('src/app/lowcode/backend/components/BackendStorageEditor.vue')
     ).text()
 
     expect(panel).toContain('import BackendStorageEditor from')
@@ -35,9 +39,9 @@ describe('Backend Storage visual editor boundary', () => {
 
   test('keeps credentials out, arms destructive edits, and relies on canonical validation', async () => {
     const source = await Bun.file(
-      'src/app/lowcode/backend/components/BackendStorageEditor.vue'
+      repoPath('src/app/lowcode/backend/components/BackendStorageEditor.vue')
     ).text()
-    const documentAdapter = await Bun.file('src/app/lowcode/backend/document.ts').text()
+    const documentAdapter = await Bun.file(repoPath('src/app/lowcode/backend/document.ts')).text()
 
     expect(source).toContain('armedRemoval')
     expect(source).toContain('This Storage path prefix already exists.')
@@ -54,7 +58,7 @@ describe('Backend Storage visual editor boundary', () => {
 
   test('configures complete tenant membership without stale field bindings', async () => {
     const source = await Bun.file(
-      'src/app/lowcode/backend/components/BackendSecurityEditor.vue'
+      repoPath('src/app/lowcode/backend/components/BackendSecurityEditor.vue')
     ).text()
 
     for (const testId of [

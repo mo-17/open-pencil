@@ -1,5 +1,3 @@
-import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
-
 import { describe, expect, test } from 'bun:test'
 
 import { reactive } from 'vue'
@@ -8,6 +6,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import { colorToFill } from '@open-pencil/scene-graph/color'
 import { createShapeWithText } from '@open-pencil/scene-graph/generated'
 import { withIcon } from '@open-pencil/scene-graph/icons'
+import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
 import { createRect, firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 import {
   buildLayerTreeModel,
@@ -227,6 +226,17 @@ describe('layer tree model', () => {
     expect(patchLayerNode(layerNode, updated)).toBe(false)
   })
 })
+
+function moduleInstance(overrides: Partial<ModuleInstanceV1> = {}): ModuleInstanceV1 {
+  return {
+    version: 1,
+    pluginId: 'open-pencil.tabs',
+    moduleType: 'tabs',
+    configVersion: 1,
+    config: {},
+    ...overrides
+  }
+}
 
 describe('module presentation', () => {
   test('projects only a frame module identity without changing scene data or its parent', () => {

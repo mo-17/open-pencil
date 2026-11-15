@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test'
 
+import { canvasMock, createMockCanvas } from '#core-tests/canvas/effects/helpers'
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { createEditor } from '@open-pencil/core'
 import { createSlideMenuModuleFrameOverrides } from '@open-pencil/core/plugins'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import { renderSlideMenuModulePreview } from '#core/canvas/modules'
 import { RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { modalHidesContent, resolveModalContent } from '#core/plugins/content/modal'
 import { collectGraphFontRequirements } from '#core/text/requirements/collect'
-
-import { canvasMock, createMockCanvas } from '#tests/engine/render/canvas/effects/helpers'
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 import { moduleTextRenderer, paragraphText } from '../modules/helpers'
 

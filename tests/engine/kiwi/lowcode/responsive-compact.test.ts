@@ -5,8 +5,7 @@ import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type ResponsiveOverrides } from '@open-pencil/scene-graph'
 import { pixelLength } from '@open-pencil/scene-graph/text'
-
-import { uint8ArrayToArrayBuffer } from '#tests/helpers/fig/fixtures'
+import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 describe('compact responsive .fig contract', () => {
   beforeAll(async () => {

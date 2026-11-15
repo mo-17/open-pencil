@@ -27,6 +27,7 @@ import {
   type StateOverride,
   type Stroke
 } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { normalizeFontFamily } from '@open-pencil/scene-graph/font-style'
 import { layoutSizingInParent } from '@open-pencil/scene-graph/layout'
 import { formatTextLength } from '@open-pencil/scene-graph/text'
@@ -796,7 +797,7 @@ export function collectLayoutPrimitiveClasses(node: SceneNode): string[] {
   if (typeof cfg.position === 'string' && LAYOUT_POSITIONS.has(cfg.position)) {
     classes.push(cfg.position)
   }
-  classes.push(...offsetClasses(cfg))
+  appendAll(classes, offsetClasses(cfg))
   pushOverflow(classes, 'overflow', cfg.overflow)
   pushOverflow(classes, 'overflow-x', cfg.overflowX)
   pushOverflow(classes, 'overflow-y', cfg.overflowY)
@@ -977,7 +978,7 @@ function collectVariantClasses<V extends string>(
     for (const cls of tailwindClassesFromStyle(styleDelta(baseStyle, variantStyle, resetMap))) {
       out.push(`${variant}:${cls}`)
     }
-    if (extra) out.push(...extra(variant, override, variantStyle))
+    if (extra) appendAll(out, extra(variant, override, variantStyle))
   }
   return out
 }
@@ -1011,17 +1012,17 @@ export function collectTailwindClasses(
 
   const extraClasses: string[] = []
 
-  if (ctx.isGrid) extraClasses.push(...collectGridClasses(node))
-  if (ctx.parentIsGrid) extraClasses.push(...collectGridPositionClasses(node))
+  if (ctx.isGrid) appendAll(extraClasses, collectGridClasses(node))
+  if (ctx.parentIsGrid) appendAll(extraClasses, collectGridPositionClasses(node))
   if (node.layoutDirection === 'RTL') extraClasses.push('[direction:rtl]')
   if (node.type === 'TEXT' && resolveNodeTextDirection(node) === 'RTL')
     extraClasses.push('[direction:rtl]')
-  extraClasses.push(...collectShapeExtraClasses(node))
-  extraClasses.push(...collectBlendModeClasses(node))
-  extraClasses.push(...collectTextInputExtraClasses(node))
+  appendAll(extraClasses, collectShapeExtraClasses(node))
+  appendAll(extraClasses, collectBlendModeClasses(node))
+  appendAll(extraClasses, collectTextInputExtraClasses(node))
   // Phase 4 §24.2: a gradient fill → `bg-[linear-gradient(...)]` arbitrary value
   // (twirl can't express it; mirrors the clip-path bypass).
-  extraClasses.push(...collectGradientClasses(node))
+  appendAll(extraClasses, collectGradientClasses(node))
 
   const combined = tailwindClassesFromStyle(style)
 

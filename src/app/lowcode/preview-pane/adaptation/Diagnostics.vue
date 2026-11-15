@@ -71,7 +71,7 @@ const status = computed(() =>
       <li v-for="(item, index) in items" :key="`${item.nodeId}:${item.kind}:${index}`">
         <button
           type="button"
-          class="flex w-full items-start gap-2 rounded px-2 py-1.5 text-left outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent"
+          class="flex w-full items-start gap-2 rounded px-2 py-1.5 text-start outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent"
           :aria-label="`${messages.previewAdaptationLocateNode}: ${item.nodeName}`"
           :data-node-id="item.nodeId"
           :data-diagnostic-kind="item.kind"

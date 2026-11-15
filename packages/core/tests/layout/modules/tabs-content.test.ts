@@ -1,13 +1,12 @@
 import { expect, test } from 'bun:test'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import { createEditor } from '#core/editor/create'
 import { computeAllLayouts, computeAllLayoutsAsync, computeLayout } from '#core/layout'
 import { createLayoutRunner } from '#core/layout/mutations'
 import { createTabsModuleFrameOverrides } from '#core/plugins/tabs'
-
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 function fixture(parentId?: string, existingGraph?: SceneGraph) {
   const graph = existingGraph ?? new SceneGraph()

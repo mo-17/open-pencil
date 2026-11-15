@@ -20,7 +20,7 @@ export default {
     list: 'list-inside list-disc space-y-1.5 text-xs leading-relaxed text-muted',
     actions: 'flex flex-wrap gap-2',
     pages: 'grid grid-cols-1 gap-2 sm:grid-cols-2',
-    page: 'min-w-0 justify-start text-left',
+    page: 'min-w-0 justify-start text-start',
     pageText: 'min-w-0 whitespace-normal break-words',
     path: 'block break-all font-mono text-[0.625rem] text-muted'
   }

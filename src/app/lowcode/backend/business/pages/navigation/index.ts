@@ -1,4 +1,5 @@
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
 import type { BusinessTemplateEditor } from '@/app/lowcode/backend/business/types'
@@ -75,7 +76,7 @@ function markedAddition(
   const entries = navigation.filter((entry) => !marker.knownKeys.includes(entry.key))
   const columns = node.width >= 600 ? 3 : 1
   const startY =
-    Math.max(0, ...graph.getChildren(node.id).map((child) => child.y + child.height)) + 12
+    maxOf([0, ...graph.getChildren(node.id).map((child) => child.y + child.height)]) + 12
   const height = startY + Math.ceil(entries.length / columns) * 56
   const absolute = graph.getAbsoluteBounds(node.id)
   if (
@@ -111,13 +112,13 @@ export function prepareBusinessNavigation(
     const marked = markedAddition(graph, page, applicationId, navigation)
     if (marked) return marked
     const pageBounds = graph.getAbsoluteBounds(page.id)
-    const bottom = Math.max(
+    const bottom = maxOf([
       page.height,
       ...descendants(graph, page.id).map((node) => {
         const rect = graph.getAbsoluteBounds(node.id)
         return rect.y + rect.height - pageBounds.y
       })
-    )
+    ])
     const width = Math.max(120, page.width - 48)
     const columns = width >= 600 ? 3 : 1
     return {

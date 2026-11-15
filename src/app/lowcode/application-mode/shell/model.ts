@@ -5,6 +5,7 @@ import {
   validateLowcodeApplication
 } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { applicationDocumentEditable, applicationRawEntry } from '../model'
 import type { ApplicationModeEditor, ApplicationModeOption } from '../types'
@@ -45,7 +46,7 @@ export function applicationShellSlotOptions(
     visited.add(node.id)
     if (lowcodeApplicationShellSlotEligible(graph, frameNodeId, node.id))
       options.push({ value: node.id, label: slotLabel(graph, frameNodeId, node) })
-    stack.push(...graph.getChildren(node.id).reverse())
+    appendAll(stack, graph.getChildren(node.id).reverse())
   }
   return options
 }

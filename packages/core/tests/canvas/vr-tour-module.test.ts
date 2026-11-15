@@ -1,5 +1,12 @@
 import { expect, mock, spyOn, test } from 'bun:test'
 
+import {
+  canvasMock,
+  createMockCanvas,
+  createMockRenderer
+} from '#core-tests/canvas/effects/helpers'
+import { asCanvas, textLayoutDouble } from '#core-tests/canvas/helpers'
+
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
@@ -11,13 +18,6 @@ import {
   createVRTourModuleFrameOverrides,
   createVRTourSampleScenes
 } from '#core/plugins/vr-tour'
-
-import {
-  canvasMock,
-  createMockCanvas,
-  createMockRenderer
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asCanvas, textLayoutDouble } from '#tests/engine/render/canvas/helpers'
 
 function frame(overrides: Partial<SceneNode> = {}) {
   return createDefaultNode(() => 'tour-1', 'FRAME', {

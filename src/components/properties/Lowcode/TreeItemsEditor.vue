@@ -56,7 +56,7 @@ function version(event: Event) {
     class="flex min-w-0 flex-col gap-2"
   >
     <p class="text-[0.625rem] leading-relaxed text-muted">{{ text.hint }}</p>
-    <span class="text-right text-[0.625rem] text-muted">{{ rows.length }} / 128</span>
+    <span class="text-end text-[0.625rem] text-muted">{{ rows.length }} / 128</span>
     <div class="flex max-h-[32rem] flex-col gap-2 overflow-y-auto">
       <fieldset
         v-for="row in rows"

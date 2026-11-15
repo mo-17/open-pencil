@@ -1,5 +1,10 @@
 import { spyOn, describe, expect, mock, test } from 'bun:test'
 
+import { canvasMock } from '#core-tests/canvas/effects/helpers'
+import { asRenderer, asCanvas } from '#core-tests/canvas/helpers'
+import { fixed, gridFrame, rect } from '#core-tests/helpers/layout'
+
+import { initCanvasKit } from '@open-pencil/core/io'
 import type { MotionVisualState } from '@open-pencil/motion'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import Matrix from '@open-pencil/scene-graph/matrix'
@@ -19,13 +24,8 @@ import {
 import { renderNode } from '#core/canvas/scene'
 import { createTextCaches } from '#core/canvas/text/caches'
 import { TextPreparationCache } from '#core/canvas/text/preparation/cache'
-import { initCanvasKit } from '#core/io/formats/raster/headless'
 import { renderNodesToSVG } from '#core/io/formats/svg'
 import { computeMotionLayoutPreview, setTextMeasurer } from '#core/layout'
-
-import { canvasMock } from '#tests/engine/render/canvas/effects/helpers'
-import { asRenderer, asCanvas } from '#tests/engine/render/canvas/helpers'
-import { fixed, gridFrame, rect } from '#tests/helpers/layout'
 
 function pageId(graph: SceneGraph) {
   return graph.getPages()[0].id

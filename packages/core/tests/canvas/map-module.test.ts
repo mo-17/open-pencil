@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
+import { asCanvas } from '#core-tests/canvas/helpers'
+
 import { createMapModuleFrameOverrides } from '@open-pencil/core/plugins'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { renderMapModulePreview } from '#core/canvas/lowcode'
 import { renderShapeUncached } from '#core/canvas/scene'
-
-import { asCanvas } from '#tests/engine/render/canvas/helpers'
 
 import { createMockCanvas, createMockRenderer } from './effects/helpers'
 

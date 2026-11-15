@@ -4,7 +4,6 @@ import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { registerComponentCatalog } from '@open-pencil/core/tools'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { SceneGraph } from '@open-pencil/scene-graph'
 import { getComponents, insertLibraryComponent, listLibraries } from '#core/tools/read'
 
 function catalog() {

@@ -40,7 +40,7 @@ function acceptJSON(): void {
   <div class="mt-2 border-t border-border pt-2" data-test-id="motion-shared-libraries">
     <button
       type="button"
-      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-left text-[0.625rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
+      class="flex w-full items-center justify-between rounded px-1.5 py-1 text-start text-[0.625rem] text-muted outline-none hover:bg-hover hover:text-surface focus-visible:ring-1 focus-visible:ring-accent"
       data-test-id="motion-shared-toggle"
       :aria-expanded="open"
       @click="open = !open"

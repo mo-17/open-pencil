@@ -176,7 +176,7 @@ function onDocStateChange(event: Event): void {
       <p
         v-if="exprError"
         data-test-id="lowcode-text-binding-expr-error"
-        class="pl-1 text-[0.625rem] text-error"
+        class="ps-1 text-[0.625rem] text-error"
       >
         {{ exprError }}
       </p>

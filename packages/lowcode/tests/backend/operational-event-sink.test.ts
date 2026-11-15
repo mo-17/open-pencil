@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- bounded sink fixtures and strict tamper cases share one contract boundary */
 import { describe, expect, test } from 'bun:test'
 
 import {
@@ -30,6 +29,8 @@ import {
   type BackendOperationalEventV1
 } from '#lowcode/backend/release/operational-event'
 
+/* eslint-disable max-lines -- bounded sink fixtures and strict tamper cases share one contract boundary */
+import { maxOf } from '@open-pencil/scene-graph/arrays'
 import {
   canonicalManifestBytes,
   digestCanonicalManifest
@@ -340,9 +341,7 @@ describe('provider-neutral operational event sink batch and CAS proposal', () =>
 
     const aggregate = await boundedSegment(256, 1_100)
     expect(
-      Math.max(
-        ...aggregate.events.map((event) => canonicalBackendOperationalEventBytes(event).length)
-      )
+      maxOf(aggregate.events.map((event) => canonicalBackendOperationalEventBytes(event).length))
     ).toBeLessThan(BACKEND_OPERATIONAL_EVENT_SINK_MAX_EVENT_CANONICAL_BYTES)
     expect(canonicalManifestBytes(aggregate.events).byteLength).toBeGreaterThan(
       BACKEND_OPERATIONAL_EVENT_SINK_MAX_CANONICAL_BYTES

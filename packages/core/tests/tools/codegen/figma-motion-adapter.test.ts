@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
+
 import { CORE_TOOLS, EXTENDED_TOOLS } from '@open-pencil/core/tools'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
-
-import { getTool, setupToolTest } from '#tests/helpers/tools'
 
 const motion: MotionSpec = {
   version: 1,

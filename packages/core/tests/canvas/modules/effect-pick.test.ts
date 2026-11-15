@@ -1,14 +1,15 @@
 import { describe, expect, spyOn, test } from 'bun:test'
 
-import { expectDefined } from '@open-pencil/test-support/assert'
 import { repoPath } from '#core-tests/helpers/paths'
-import type { CanvasKit, Image, Surface } from 'canvaskit-wasm'
 
+import type { CanvasKit, Image, Surface } from '@open-pencil/canvaskit'
+import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll, maxOf } from '@open-pencil/scene-graph/arrays'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { renderModulePreview } from '#core/canvas/modules/registry'
 import { SkiaRenderer } from '#core/canvas/renderer'
-import { initCanvasKit } from '#core/io/formats/raster/headless'
 import {
   EFFECT_PICK_CATALOG,
   createEffectPickModuleFrameOverrides
@@ -163,9 +164,9 @@ describe('EffectPick static canvas content', () => {
     const ck = await initCanvasKit()
     const entries = expansionEntries()
     const surfaceWidth =
-      Math.ceil(Math.max(...entries.map((entry) => entry.defaultSize.width))) + RASTER_PADDING * 2
+      Math.ceil(maxOf(entries.map((entry) => entry.defaultSize.width))) + RASTER_PADDING * 2
     const surfaceHeight =
-      Math.ceil(Math.max(...entries.map((entry) => entry.defaultSize.height))) + RASTER_PADDING * 2
+      Math.ceil(maxOf(entries.map((entry) => entry.defaultSize.height))) + RASTER_PADDING * 2
     const surface = expectDefined(ck.MakeSurface(surfaceWidth, surfaceHeight))
     const renderer = new SkiaRenderer(ck, surface)
     const canvas = surface.getCanvas()
@@ -345,7 +346,8 @@ describe('EffectPick static canvas content', () => {
     } finally {
       draw.mockRestore()
       build.mockRestore()
-      fontManager.getCJKFallbackFamilies().splice(0, Infinity, ...previousFallbacks)
+      fontManager.getCJKFallbackFamilies().length = 0
+      appendAll(fontManager.getCJKFallbackFamilies(), previousFallbacks)
       renderer.destroy()
     }
   })

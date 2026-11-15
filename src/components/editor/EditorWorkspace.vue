@@ -307,7 +307,7 @@ const { pending: roomPending } = useRoomActions()
         <template #default="{ isCollapsed, collapse, expand }">
           <div
             v-if="isCollapsed"
-            class="flex min-w-0 flex-1 flex-col items-center border-l border-border bg-panel pt-2"
+            class="flex min-w-0 flex-1 flex-col items-center border-s border-border bg-panel pt-2"
           >
             <IconButton
               label="Open compiler preview"

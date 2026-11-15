@@ -243,7 +243,7 @@ function selectKeyframeFromClick(
     >
       <button
         type="button"
-        class="h-6 w-[4.5rem] shrink-0 truncate rounded px-1.5 text-left text-[0.625rem]"
+        class="h-6 w-[4.5rem] shrink-0 truncate rounded px-1.5 text-start text-[0.625rem]"
         :class="
           track.id === selectedTrackId
             ? 'bg-accent/15 text-surface'
@@ -319,7 +319,7 @@ function selectKeyframeFromClick(
       @input="onPlayheadInput"
       @keydown.stop
     />
-    <span class="w-[4.125rem] text-right text-[0.625rem] tabular-nums text-muted">
+    <span class="w-[4.125rem] text-end text-[0.625rem] tabular-nums text-muted">
       {{ Math.round(playheadMs) }} / {{ Math.round(timelineDuration) }} ms
     </span>
   </div>

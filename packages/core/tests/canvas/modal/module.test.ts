@@ -1,7 +1,13 @@
 import { describe, expect, mock, test } from 'bun:test'
 
-import type { Paragraph, TypefaceFontProvider } from 'canvaskit-wasm'
+import {
+  rectValues,
+  createMockCanvas,
+  createMockRenderer
+} from '#core-tests/canvas/effects/helpers'
+import { asDouble, asCanvas, textLayoutDouble } from '#core-tests/canvas/helpers'
 
+import type { Paragraph, TypefaceFontProvider } from '@open-pencil/canvaskit'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
@@ -14,13 +20,6 @@ import {
   createModalModuleInstance,
   type ModalModuleConfig
 } from '#core/plugins/modal'
-
-import {
-  rectValues,
-  createMockCanvas,
-  createMockRenderer
-} from '#tests/engine/render/canvas/effects/helpers'
-import { asDouble, asCanvas, textLayoutDouble } from '#tests/engine/render/canvas/helpers'
 
 const CONFIG: ModalModuleConfig = {
   triggerLabel: 'Open modal',

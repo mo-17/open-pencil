@@ -12,7 +12,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import { pixelLength } from '@open-pencil/scene-graph/text'
 import { expectDefined } from '@open-pencil/test-support/assert'
 import { heavy, HEAVY_TEST_TIMEOUT_MS } from '@open-pencil/test-support/heavy'
-import { FIXTURES } from '@open-pencil/test-support/paths'
+import { FIXTURES, uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 const INTER_ASSETS = corePackagePath('assets')
 

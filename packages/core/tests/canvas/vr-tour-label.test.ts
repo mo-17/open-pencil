@@ -1,15 +1,15 @@
 import { expect, spyOn, test } from 'bun:test'
 
+import { initCanvasKit } from '@open-pencil/core/io'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { repoPath } from '@open-pencil/test-support/paths'
 
-import { initCanvasKit } from '#cli/headless'
 import { drawVRTourLabel, vrTourLabelTextNode } from '#core/canvas/modules/vr-tour-label'
 import { SkiaRenderer } from '#core/canvas/renderer'
 import { fontManager } from '#core/text/font/manager'
 import { missingGlyphCharacters } from '#core/text/resolver'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 test('transient VR text shares the host ID without mutating the graph or retaining glyph caches', () => {
   const host = createDefaultNode(() => 'actual-module', 'FRAME', { name: 'VR module' })
@@ -101,7 +101,8 @@ test('VR Chinese labels shape real CJK glyphs with the existing offline Noto fal
     expect(renderer.nodePictures.size).toBe(0)
   } finally {
     draw.mockRestore()
-    fontManager.getCJKFallbackFamilies().splice(0, Infinity, ...previousFallbacks)
+    fontManager.getCJKFallbackFamilies().length = 0
+    appendAll(fontManager.getCJKFallbackFamilies(), previousFallbacks)
     renderer.destroy()
     typeface.delete()
   }

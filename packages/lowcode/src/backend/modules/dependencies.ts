@@ -1,3 +1,5 @@
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import type { BackendCommandDefinitionIR } from '../commands/types'
 import type { AuthRowAccessIntentIR, BackendApplicationSpecV1 } from '../types'
 import type { BackendModuleDefinitionIR } from './types'
@@ -31,23 +33,23 @@ function commandEntities(
 ): string[] {
   const entities = command.steps.flatMap((step) => (step.kind === 'assert' ? [] : [step.entityId]))
   if (command.commerceOperation && application.commerce)
-    entities.push(...Object.values(application.commerce.entities))
+    appendAll(entities, Object.values(application.commerce.entities))
   if (command.foodOrderingOperation && application.foodOrdering)
-    entities.push(...Object.values(application.foodOrdering.entities))
+    appendAll(entities, Object.values(application.foodOrdering.entities))
   const access = command.access
   if (access.kind === 'row-policy') {
     entities.push(access.entityId)
     for (const policy of application.auth.rowAccess)
       if (access.policyIds.includes(policy.id))
-        entities.push(...policyEntities(policy, application))
+        appendAll(entities, policyEntities(policy, application))
   }
   if (access.kind === 'tenant-member') {
     const tenant = application.auth.tenants.find((entry) => entry.id === access.tenantId)
     if (tenant)
-      entities.push(
+      appendAll(entities, [
         tenant.entityId,
         ...(tenant.membershipEntityId ? [tenant.membershipEntityId] : [])
-      )
+      ])
   }
   return entities
 }

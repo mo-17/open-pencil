@@ -1,4 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { crmCommands } from './commands'
@@ -10,6 +11,6 @@ export function createCRMApplication(
 ) {
   const application = createBusinessBase(applicationId, authentication, [CRM_MANAGER_ROLE])
   const entities = createCRMEntities(application)
-  application.commands?.commands.push(...crmCommands(entities))
+  if (application.commands) appendAll(application.commands.commands, crmCommands(entities))
   return finishBusinessApplication(application)
 }

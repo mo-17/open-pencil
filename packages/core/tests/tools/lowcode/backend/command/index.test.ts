@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { getTool, setupToolTest } from '#tests/helpers/tools'
+import { getTool, setupToolTest } from '#core-tests/helpers/tools'
 
 function action() {
   return {

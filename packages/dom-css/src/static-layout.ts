@@ -1,3 +1,5 @@
+import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
+
 import type { DesignDocument, DesignElement, DesignNode, DesignStyleDeclaration } from './types'
 
 export interface StaticDocumentBounds {
@@ -61,10 +63,10 @@ export function staticDocumentBounds(document: DesignDocument): StaticDocumentBo
   const bounds = document.children
     .map(nodeBounds)
     .filter((value): value is StaticDocumentBounds => value !== undefined)
-  const minX = bounds.length > 0 ? Math.min(...bounds.map((bound) => bound.minX)) : 0
-  const minY = bounds.length > 0 ? Math.min(...bounds.map((bound) => bound.minY)) : 0
-  const maxX = bounds.length > 0 ? Math.max(...bounds.map((bound) => bound.minX + bound.width)) : 1
-  const maxY = bounds.length > 0 ? Math.max(...bounds.map((bound) => bound.minY + bound.height)) : 1
+  const minX = bounds.length > 0 ? minOf(bounds.map((bound) => bound.minX)) : 0
+  const minY = bounds.length > 0 ? minOf(bounds.map((bound) => bound.minY)) : 0
+  const maxX = bounds.length > 0 ? maxOf(bounds.map((bound) => bound.minX + bound.width)) : 1
+  const maxY = bounds.length > 0 ? maxOf(bounds.map((bound) => bound.minY + bound.height)) : 1
   return { minX, minY, width: Math.max(1, maxX - minX), height: Math.max(1, maxY - minY) }
 }
 

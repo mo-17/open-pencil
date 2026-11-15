@@ -10,6 +10,7 @@ import {
   type RichTextParagraphV1,
   type RichTextSimpleMarkTypeV1
 } from '@open-pencil/core/plugins'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 /** Safe editor operations shared by the Rich Text property surface and its tests. */
 export type RichTextEditorBlockKind =
@@ -56,7 +57,7 @@ function blockInlines(block: RichTextBlockV1): RichTextInlineV1[] {
   if (isChildrenBlock(block)) return cloneInlines(block.children)
   const children: RichTextInlineV1[] = []
   block.items.forEach((item, index) => {
-    children.push(...cloneInlines(item.children))
+    appendAll(children, cloneInlines(item.children))
     if (index < block.items.length - 1) children.push(createRichTextInline('\n'))
   })
   return children.length > 0 ? children : [createRichTextInline()]

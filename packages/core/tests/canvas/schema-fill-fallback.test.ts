@@ -1,12 +1,12 @@
 import { describe, expect, mock, test } from 'bun:test'
 
+import { canvasMock } from '#core-tests/canvas/effects/helpers'
+
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { Fill } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { applyFill } from '#core/canvas/fills'
-
-import { canvasMock } from '#tests/engine/render/canvas/effects/helpers'
 
 import { asRenderer } from './helpers'
 

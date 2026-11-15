@@ -1,3 +1,5 @@
+import { appendAll } from '@open-pencil/scene-graph/arrays'
+
 import { credentialKey } from '@/app/settings/credentials/reference'
 import type {
   CredentialManager,
@@ -90,13 +92,14 @@ export class ConnectorCredentialReadinessRegistry {
       offset += CONNECTOR_CREDENTIAL_READINESS_LIMITS.batchSize
     ) {
       const batch = source.slice(offset, offset + CONNECTOR_CREDENTIAL_READINESS_LIMITS.batchSize)
-      observations.push(
-        ...(await Promise.all(
+      appendAll(
+        observations,
+        await Promise.all(
           batch.map(async (reference) => ({
             reference,
             status: await boundedCredentialStatus(manager, reference)
           }))
-        ))
+        )
       )
       if (generation !== this.#observationGeneration) return false
     }

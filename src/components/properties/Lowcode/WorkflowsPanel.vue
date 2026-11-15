@@ -822,7 +822,7 @@ function containingPageId(node: SceneNode): string | undefined {
     <div
       v-if="workflows.length > 0"
       data-test-id="lowcode-workflow-graph-summary"
-      class="mb-1 flex flex-col gap-1 border-l border-border pl-2 text-[0.625rem]"
+      class="mb-1 flex flex-col gap-1 border-s border-border ps-2 text-[0.625rem]"
     >
       <div class="flex items-center justify-between gap-2">
         <p class="text-muted">
@@ -895,7 +895,7 @@ function containingPageId(node: SceneNode): string | undefined {
         v-if="graphDetailsOpen"
         ref="graphMapRoot"
         data-test-id="lowcode-workflow-graph-map"
-        class="@container/workflow-map flex flex-col gap-1 border-l border-border pl-2 text-muted"
+        class="@container/workflow-map flex flex-col gap-1 border-s border-border ps-2 text-muted"
         @keydown="handleGraphMapKeydown"
       >
         <div class="flex flex-wrap items-center justify-between gap-1">
@@ -990,7 +990,7 @@ function containingPageId(node: SceneNode): string | undefined {
             <span class="min-w-0">
               <span
                 data-test-id="lowcode-workflow-graph-map-issue-type"
-                class="mr-1 rounded bg-error/10 px-1 text-error"
+                class="me-1 rounded bg-error/10 px-1 text-error"
               >
                 {{ graphMapIssueTypeLabel(issue) }}
               </span>
@@ -1080,7 +1080,7 @@ function containingPageId(node: SceneNode): string | undefined {
                     type="button"
                     data-test-id="lowcode-workflow-graph-map-node-jump"
                     :aria-label="graphMapNodeJumpLabel(node.name)"
-                    class="flex max-w-full flex-col gap-0.5 rounded text-left hover:text-surface focus:bg-hover focus:text-surface"
+                    class="flex max-w-full flex-col gap-0.5 rounded text-start hover:text-surface focus:bg-hover focus:text-surface"
                     @click="jumpToWorkflow(node.id)"
                     @keydown.enter.prevent="jumpToWorkflow(node.id)"
                     @keydown.space.prevent="jumpToWorkflow(node.id)"
@@ -1151,7 +1151,7 @@ function containingPageId(node: SceneNode): string | undefined {
                   :id="graphMapSourceListId(node.id)"
                   data-test-id="lowcode-workflow-graph-map-node-entrypoint-list"
                   :aria-label="graphMapAdditionalSourcesLabel(node.name)"
-                  class="ml-1 flex flex-col gap-0.5 border-l border-border pl-1"
+                  class="ms-1 flex flex-col gap-0.5 border-s border-border ps-1"
                   @keydown.escape.stop.prevent="collapseGraphMapSources(node.id, $event)"
                 >
                   <li
@@ -1248,7 +1248,7 @@ function containingPageId(node: SceneNode): string | undefined {
                     <span class="text-[0.5625rem] uppercase text-muted/80">
                       {{ panels.lowcodeWorkflowGraphFrom + ' ' }}
                     </span>
-                    <span class="ml-1">{{ edge.fromName }}</span>
+                    <span class="ms-1">{{ edge.fromName }}</span>
                   </span>
                   <span
                     data-test-id="lowcode-workflow-graph-map-edge-arrow"
@@ -1260,12 +1260,12 @@ function containingPageId(node: SceneNode): string | undefined {
                     <span class="text-[0.5625rem] uppercase text-muted/80">
                       {{ panels.lowcodeWorkflowGraphTo + ' ' }}
                     </span>
-                    <span class="ml-1">{{ graphMapEdgeTargetLabel(edge) }}</span>
+                    <span class="ms-1">{{ graphMapEdgeTargetLabel(edge) }}</span>
                     <Tip v-if="!edge.toName" :label="graphMapMissingEdgeLabel(edge)">
                       <span
                         data-test-id="lowcode-workflow-graph-map-edge-missing"
                         :aria-label="graphMapMissingEdgeLabel(edge)"
-                        class="ml-1 rounded bg-error/10 px-1 text-error"
+                        class="ms-1 rounded bg-error/10 px-1 text-error"
                       >
                         {{ ' ' + panels.lowcodeWorkflowGraphMissing }}
                       </span>
@@ -1346,7 +1346,7 @@ function containingPageId(node: SceneNode): string | undefined {
           v-for="node in workflowGraph.nodes"
           :key="node.id"
           data-test-id="lowcode-workflow-graph-node"
-          class="flex flex-col gap-1 border-l border-border pl-2"
+          class="flex flex-col gap-1 border-s border-border ps-2"
         >
           <div class="flex items-center justify-between gap-2">
             <span class="min-w-0">
@@ -1361,7 +1361,7 @@ function containingPageId(node: SceneNode): string | undefined {
               {{ panels.lowcodeWorkflowJump }}
             </button>
           </div>
-          <div class="flex flex-col gap-0.5 pl-1">
+          <div class="flex flex-col gap-0.5 ps-1">
             <span class="text-[0.5625rem] uppercase text-muted/80">
               {{ panels.lowcodeWorkflowGraphEntries }}
             </span>
@@ -1391,7 +1391,7 @@ function containingPageId(node: SceneNode): string | undefined {
               </li>
             </ul>
           </div>
-          <div class="flex flex-col gap-0.5 pl-1">
+          <div class="flex flex-col gap-0.5 ps-1">
             <span class="text-[0.5625rem] uppercase text-muted/80">
               {{ panels.lowcodeWorkflowGraphCallsOut }}
             </span>
@@ -1424,7 +1424,7 @@ function containingPageId(node: SceneNode): string | undefined {
               </li>
             </ul>
           </div>
-          <div class="flex flex-col gap-0.5 pl-1">
+          <div class="flex flex-col gap-0.5 ps-1">
             <span class="text-[0.5625rem] uppercase text-muted/80">
               {{ panels.lowcodeWorkflowGraphCalledBy }}
             </span>

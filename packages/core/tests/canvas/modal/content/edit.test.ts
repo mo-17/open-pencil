@@ -2,15 +2,14 @@ import { beforeAll, expect, test } from 'bun:test'
 
 import { createEditor } from '@open-pencil/core'
 import { createSceneGeometry } from '@open-pencil/core/geometry'
+import { initCanvasKit } from '@open-pencil/core/io'
 import { createModalModuleFrameOverrides } from '@open-pencil/core/plugins'
 import type { Fill } from '@open-pencil/scene-graph'
 import type { Color } from '@open-pencil/scene-graph/primitives'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
-import { initCanvasKit } from '#cli/headless'
 import { SkiaRenderer } from '#core/canvas'
 import { renderFromEditorState } from '#core/canvas/renderer/pipeline'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 let ck: Awaited<ReturnType<typeof initCanvasKit>>
 beforeAll(async () => {
