@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
 
-import * as progress from '#core/plugins/progress'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
-import { expectModuleInstance } from '#tests/helpers/assert'
+import * as progress from '#core/plugins/progress'
 
 test('Progress defaults are independent FRAME module data and preserve a genuine zero', () => {
   const first = progress.createProgressModuleInstance({ value: 0 })

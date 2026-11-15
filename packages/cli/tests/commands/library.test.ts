@@ -4,6 +4,8 @@ import { mkdir, rm, truncate, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { CLI_ENTRY } from '#cli-tests/helpers/paths'
+import { parseCLILibraryManifest } from '#cli-tests/helpers/reports'
 import * as v from 'valibot'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
@@ -14,12 +16,9 @@ import type { LibraryManifest } from '@open-pencil/scene-graph/libraries'
 import { REMOTE_COMPONENT_LIBRARY_DESCRIPTOR_LIMITS } from '@open-pencil/scene-graph/remote-library-manifest'
 import { heavy } from '@open-pencil/test-support/heavy'
 
-import { parseCLILibraryManifest } from '#tests/helpers/cli/reports'
-import { cliSourcePath } from '#tests/helpers/paths'
-
 setDefaultTimeout(30_000)
 
-const CLI = cliSourcePath('index.ts')
+const CLI = CLI_ENTRY
 const io = new IORegistry(BUILTIN_IO_FORMATS)
 const UNSAFE_IMAGE_HASH = 'ab'.repeat(20)
 const UNSAFE_IMAGE_FIG_HASH = '7037807198c22a7d2b0807371d763779a84fdfcf'

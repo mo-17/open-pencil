@@ -28,6 +28,7 @@ import type { MotionAnimationExportResult, MotionExportProgress } from '#core/io
 import type { ModuleDefinition } from '#core/plugins'
 
 import { legacyToolInput } from './legacy-schema'
+import { numericInput } from './number'
 
 export type ParamType = 'string' | 'number' | 'boolean' | 'color' | 'string[]' | 'object' | 'array'
 
@@ -388,16 +389,7 @@ export const optionalPositionInputs = {
 /** Reuse a native number schema for both numeric and numeric-string agent inputs. */
 export function toolNumber(schema: v.GenericSchema<number, number> = v.number()) {
   const finite = v.pipe(schema, v.finite())
-  const input = v.union([
-    finite,
-    v.pipe(
-      v.string(),
-      v.regex(/\S/, 'Expected a nonblank numeric string'),
-      v.description(v.getDescription(schema) ?? 'Numeric value'),
-      v.transform(Number),
-      finite
-    )
-  ])
+  const input = numericInput(schema, finite)
   toolNumberSchemas.set(input, finite)
   return input
 }

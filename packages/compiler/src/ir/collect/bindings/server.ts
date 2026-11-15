@@ -19,7 +19,7 @@ import {
 import type { ActionDef, EventName, SceneNode } from '@open-pencil/scene-graph'
 
 import { registerDocStateReads, unknownIdentifiers } from '../expression-scope'
-import type { ResolveCtx } from './context'
+import type { PayloadExpressionScope, ResolveCtx } from './context'
 import { checkExprRefs, resolveDocStateTarget } from './targets'
 
 export function resolveInvokeServerWorkflow(
@@ -290,17 +290,15 @@ export function resolveStripeRedirect(
     })
     return null
   }
-  const payloadEntries = resolveStripeRedirectPayloadEntries(
+  const payloadEntries = resolveStripeRedirectPayloadEntries(action, kind, {
     node,
     eventName,
-    action,
-    kind,
     states,
     inScope,
     docStates,
     docStateReads,
     warnings
-  )
+  })
   if (payloadEntries === null) return null
   const errorTarget =
     action.errorTarget === undefined
@@ -318,15 +316,9 @@ export function resolveStripeRedirect(
 }
 
 function resolveStripeRedirectPayloadEntries(
-  node: SceneNode,
-  eventName: EventName,
   action: StripeRedirectAction,
   kind: StripeRedirectAction['kind'],
-  states: Map<string, IRStateDecl>,
-  inScope: ReadonlySet<string>,
-  docStates: ReadonlyMap<string, IRDocStateDecl>,
-  docStateReads: Set<string> | undefined,
-  warnings: IRWarning[]
+  { node, eventName, states, inScope, docStates, docStateReads, warnings }: PayloadExpressionScope
 ): IRSupabasePayloadEntry[] | null {
   const code = stripeRedirectCode(kind)
   const out: IRSupabasePayloadEntry[] = []

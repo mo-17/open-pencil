@@ -1,9 +1,10 @@
-import { compile, withDefaults } from '@open-pencil/compiler'
 import {
   createTimelineModuleFrameOverrides,
   createTimelineModuleInstance
 } from '@open-pencil/core/plugins'
 import { SceneGraph } from '@open-pencil/scene-graph'
+
+import { compileFixtureVariant } from '#tests/helpers/compiler/compile-fixture'
 
 export function timelineFixture(target: 'react' | 'vue', lifecycle = false) {
   const graph = new SceneGraph(),
@@ -43,13 +44,7 @@ export function timelineFixture(target: 'react' | 'vue', lifecycle = false) {
     width: 640,
     height: 640
   })
-  const result = compile({
-    graph,
-    pageIds: [page.id],
-    options: withDefaults({ target, router: 'none', devMode: false })
-  })
-  if (lifecycle) addLifecycle(result.files, target)
-  return result
+  return compileFixtureVariant(graph, page.id, target, lifecycle, addLifecycle)
 }
 
 function addLifecycle(files: Map<string, string | Uint8Array>, target: 'react' | 'vue') {

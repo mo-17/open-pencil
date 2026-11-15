@@ -5,15 +5,7 @@ import type {
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
 import {
-  createAppPluginStore,
-  createBundledPluginCatalog,
-  createMemoryAppPluginStateStorage,
-  type AppBundlePluginCatalogEntry
-} from '@/app/plugins'
-import {
   APP_BACKEND_PROVIDER_REQUEST_FORMAT,
-  SUPABASE_BACKEND_PROVIDER_PLUGIN_ID,
-  listAppBackendProviderDescriptors,
   prepareAppBackendProviderBuild,
   type AppBackendProviderDocumentGraph,
   type PreparedAppBackendProviderBuild
@@ -29,6 +21,9 @@ import {
 } from '@/app/plugins/host/deployment/desktop/supabase/backend/staging/verification'
 import type { DesktopSupabaseBackendTarget } from '@/app/plugins/host/deployment/desktop/supabase/backend/target'
 import type { SupabaseBackendReleaseReviewArtifactV1 } from '@/app/plugins/host/deployment/supabase/backend-release'
+
+import { backendApplicationV1 } from '#tests/helpers/compiler/backend/application-fixture'
+import { loadBundledSupabaseProvider } from '#tests/helpers/plugins/deployment/supabase/provider-fixture'
 
 export const PROJECT_REF = 'enekobitnhobuiuamvqj'
 export const PROJECT_URL = `https://${PROJECT_REF}.supabase.co`
@@ -57,47 +52,14 @@ function asFixture<T>(value: object): T {
   return value as T
 }
 
-function bundledBackendProvider(): AppBundlePluginCatalogEntry {
-  const entry = createBundledPluginCatalog().find(
-    ({ manifest }) => manifest.plugin.id === SUPABASE_BACKEND_PROVIDER_PLUGIN_ID
-  )
-  if (entry?.trustSource !== 'app-bundle') throw new Error('Missing bundled Supabase provider')
-  return entry
-}
-
 function application(): BackendApplicationSpecV1 {
-  return {
-    format: 'openpencil.backend-application',
-    version: 1,
-    applicationId: 'staging-capability-test',
-    dataModel: { version: 1, entities: [], enums: [], relations: [] },
-    auth: {
-      version: 1,
-      identities: [],
-      roles: [],
-      ownership: [],
-      tenants: [],
-      rowAccess: []
-    },
-    workflows: { version: 1, workflows: [] },
-    capabilities: [],
-    secrets: []
-  }
+  return backendApplicationV1('staging-capability-test')
 }
 
 async function preparedBuild(
   target: DesktopSupabaseBackendTarget = 'react'
 ): Promise<PreparedAppBackendProviderBuild> {
-  const store = createAppPluginStore({
-    storage: createMemoryAppPluginStateStorage(),
-    catalog: [bundledBackendProvider()],
-    activationCompatibilityPolicy: () => ({ ok: true }),
-    engineVersion: '0.15.0'
-  })
-  const loaded = await store.load()
-  if (loaded.error) throw loaded.error
-  const descriptor = listAppBackendProviderDescriptors(store)[0]
-  if (!descriptor) throw new Error('Missing active Supabase provider')
+  const { store, descriptor } = await loadBundledSupabaseProvider()
   return prepareAppBackendProviderBuild(
     store,
     {

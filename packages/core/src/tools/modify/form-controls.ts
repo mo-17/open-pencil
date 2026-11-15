@@ -1,15 +1,16 @@
-import { graphOf } from '#core/figma-api'
 import {
   FORM_VALUE_BINDING_MAX_REPAIRS,
   planValidatedFormValueBindings,
   type FormControlsAudit
 } from '@open-pencil/lowcode'
 
+import { graphOf } from '#core/figma-api'
 import type { FigmaAPI } from '#core/figma-api'
 import { moduleValueFields } from '#core/plugins/value-controls'
 import { defineTool } from '#core/tools/schema'
 
 import { updateLowcodeNodes } from './lowcode'
+import { checkExpectedSceneVersion } from './lowcode/validation'
 
 type EnsureResult =
   | {
@@ -24,10 +25,6 @@ type EnsureResult =
   | { ok: false; error: string }
 
 type UpdateResult = { ok: true; data: { updated: number } } | { ok: false; error: string }
-
-function fail(error: string): EnsureResult {
-  return { ok: false, error }
-}
 
 function scopeId(figma: FigmaAPI, requested?: string): string {
   return requested ?? figma.currentPage.id
@@ -52,14 +49,8 @@ export const ensureFormValueBindings = defineTool({
     }
   },
   execute: (figma, { scope_id, dry_run, expected_scene_version }, ctx): EnsureResult => {
-    if (expected_scene_version !== undefined) {
-      if (!ctx?.editor) return fail('expected_scene_version requires an editor-backed MCP host')
-      if (ctx.editor.state.sceneVersion !== expected_scene_version) {
-        return fail(
-          `Scene version conflict: expected ${expected_scene_version}, current ${ctx.editor.state.sceneVersion}`
-        )
-      }
-    }
+    const version = checkExpectedSceneVersion(expected_scene_version, ctx)
+    if (!version.ok) return version
 
     const planned = planValidatedFormValueBindings(graphOf(figma), scopeId(figma, scope_id), {
       moduleFields: moduleValueFields

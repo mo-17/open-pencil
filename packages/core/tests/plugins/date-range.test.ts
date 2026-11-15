@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test'
 
+import { expectModuleInstance } from '@open-pencil/test-support/module'
+
 import {
   createDateRangeModuleFrameOverrides,
   createDateRangeModuleInstance,
   resolveDateRangeModule
 } from '#core/plugins/date-range'
-
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 test('date range preserves empty and partial values in a portable strict FRAME contract', () => {
   const empty = createDateRangeModuleInstance(),

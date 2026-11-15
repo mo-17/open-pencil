@@ -16,6 +16,7 @@ const MAX_STYLE_LENGTH = 128
 const MAX_CHARACTERS = 16_384
 const SHA256 = /^[a-f\d]{64}$/u
 const textEncoder = new TextEncoder()
+const textDecoder = new TextDecoder()
 
 interface CacheIdentity {
   family: string
@@ -143,19 +144,11 @@ async function cacheKey(identity: CacheIdentity): Promise<string> {
   return `font:v1:${digest}`
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
-  let value = ''
-  for (const byte of bytes.subarray(offset, offset + length)) {
-    value += String.fromCharCode(byte)
-  }
-  return value
-}
-
 function hasValidFontStructure(data: ArrayBuffer): boolean {
   if (data.byteLength < 12) return false
   const bytes = new Uint8Array(data)
   const view = new DataView(data)
-  const signature = ascii(bytes, 0, 4)
+  const signature = textDecoder.decode(bytes.subarray(0, 4))
 
   if (signature === 'wOFF') {
     if (data.byteLength < 44 || view.getUint32(8) !== data.byteLength) return false

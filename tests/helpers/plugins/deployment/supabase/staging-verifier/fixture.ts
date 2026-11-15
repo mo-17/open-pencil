@@ -1,8 +1,7 @@
 import {
   createSupabaseInspectedMigrationReview,
   createSupabaseInspectedMigrationSnapshot,
-  type BackendCapabilityDecision,
-  type CreateSupabaseInspectedMigrationSnapshotInputV1
+  type BackendCapabilityDecision
 } from '@open-pencil/compiler/backend'
 import type {
   BackendApplicationSpecV1,
@@ -13,6 +12,13 @@ import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifes
 import type { SupabaseEdgeFunctionReleaseReceipt } from '@/app/plugins/host/deployment/supabase/edge-function-release'
 import { type SupabaseStagingVerificationInput } from '@/app/plugins/host/deployment/supabase/staging-verifier'
 import type { SupabaseStorageIsolationReceipt } from '@/app/plugins/host/deployment/supabase/storage-isolation-verifier'
+
+import {
+  backendApplicationV1,
+  backendDataModel
+} from '#tests/helpers/compiler/backend/application-fixture'
+
+import { emptyCatalogSnapshot } from '../catalog-fixture'
 
 export const NOW = '2026-09-02T02:00:00.000Z'
 
@@ -61,64 +67,11 @@ export const PROVIDER: BackendReleaseProviderAuthorityV1 = {
   outputKinds: ['database-schema', 'migration-plan']
 }
 
-const COVERAGE = {
-  schemas: 'complete',
-  tables: 'complete',
-  columns: 'complete',
-  enums: 'complete',
-  constraints: 'complete',
-  indexes: 'complete',
-  sequences: 'complete',
-  views: 'complete',
-  functions: 'complete',
-  roles: 'complete',
-  roleMemberships: 'complete',
-  rls: 'complete',
-  policies: 'complete',
-  storageBuckets: 'complete',
-  storagePolicies: 'complete',
-  privileges: 'complete'
-} as const
-
-function emptySnapshot(): CreateSupabaseInspectedMigrationSnapshotInputV1 {
-  return {
-    provenance: {
-      projectRef: 'enekobitnhobuiuamvqj',
-      accountId: 'org-123',
-      querySchemaVersion: 'catalog-v1',
-      databaseRole: 'postgres',
-      observedAt: NOW,
-      completeness: 'complete',
-      truncated: false
-    },
-    currentModel: { version: 1, entities: [], enums: [], relations: [] },
-    coverage: COVERAGE,
-    objects: [],
-    columns: [],
-    constraints: [],
-    indexes: [],
-    roles: [
-      { roleName: 'postgres', superuser: true, bypassRls: true, inherit: true },
-      { roleName: 'anon', superuser: false, bypassRls: false, inherit: true },
-      { roleName: 'authenticated', superuser: false, bypassRls: false, inherit: true }
-    ],
-    roleMemberships: [],
-    policies: [],
-    storageBuckets: [],
-    storagePolicies: [],
-    privileges: [],
-    defaultPrivileges: []
-  }
-}
-
 export function application(withTable = false): BackendApplicationSpecV1 {
   return {
-    format: 'openpencil.backend-application',
-    version: 1,
-    applicationId: 'staging-verifier',
-    dataModel: {
-      version: 1,
-      entities: withTable
+    ...backendApplicationV1('staging-verifier'),
+    dataModel: backendDataModel(
+      withTable
         ? [
             {
               id: 'tasks',
@@ -129,14 +82,8 @@ export function application(withTable = false): BackendApplicationSpecV1 {
               indexes: []
             }
           ]
-        : [],
-      enums: [],
-      relations: []
-    },
-    auth: { version: 1, identities: [], roles: [], ownership: [], tenants: [], rowAccess: [] },
-    workflows: { version: 1, workflows: [] },
-    capabilities: [],
-    secrets: []
+        : []
+    )
   }
 }
 
@@ -325,7 +272,9 @@ export async function verificationInputFor(
   app: BackendApplicationSpecV1,
   overrides: Partial<SupabaseStagingVerificationInput> = {}
 ): Promise<SupabaseStagingVerificationInput> {
-  const snapshot = await createSupabaseInspectedMigrationSnapshot(emptySnapshot())
+  const snapshot = await createSupabaseInspectedMigrationSnapshot(
+    emptyCatalogSnapshot('enekobitnhobuiuamvqj', 'org-123', NOW)
+  )
   const reviewed = await createSupabaseInspectedMigrationReview({
     application: app,
     snapshot,

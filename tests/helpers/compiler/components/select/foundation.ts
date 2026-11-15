@@ -1,6 +1,8 @@
-import { compile, withDefaults } from '@open-pencil/compiler'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { colorToFill } from '@open-pencil/scene-graph/color'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+
+import { compileSelectFixture, SELECT_FIXTURE_LAYOUT } from './compile'
 
 export function selectFoundationFixture(target: 'react' | 'vue', shadcn = false) {
   const graph = new SceneGraph()
@@ -33,16 +35,9 @@ export function selectFoundationFixture(target: 'react' | 'vue', shadcn = false)
     ]
   })
   const root = graph.createNode('FRAME', pageId, {
-    width: 480,
+    ...SELECT_FIXTURE_LAYOUT,
     height: 1040,
-    layoutMode: 'VERTICAL',
-    primaryAxisSizing: 'FIXED',
-    counterAxisSizing: 'FIXED',
-    paddingTop: 20,
-    paddingLeft: 20,
-    paddingRight: 20,
-    itemSpacing: 12,
-    fills: [{ type: 'SOLID', color: { r: 1, g: 1, b: 1, a: 1 }, visible: true, opacity: 1 }]
+    fills: [colorToFill('#ffffff')]
   })
   const options = [
     { label: 'Ready', value: 'ready' },
@@ -133,17 +128,5 @@ export function selectFoundationFixture(target: 'react' | 'vue', shadcn = false)
       text: { kind: 'expr', expr: '"Selected[" + choice + "] Dynamic[" + dynamic + "]"' }
     }
   })
-  const output = compile({
-    graph,
-    pageIds: [pageId],
-    options: withDefaults({
-      target,
-      ...(shadcn ? { uiKit: 'shadcn' } : {}),
-      devMode: false,
-      router: 'none'
-    })
-  })
-  const unexpected = output.warnings.filter(({ code }) => code !== 'ui-kit-native-control-fallback')
-  if (unexpected.length) throw new Error(JSON.stringify(unexpected))
-  return { files: [...output.files], warnings: output.warnings }
+  return compileSelectFixture(graph, pageId, target, shadcn)
 }

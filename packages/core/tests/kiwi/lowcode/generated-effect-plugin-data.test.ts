@@ -6,15 +6,14 @@ import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { PluginDataEntry, SceneNode } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
+import { generatedEffect } from '@open-pencil/test-support/motion/generated-effect'
 
 import {
   extractLowcodeAndPluginData,
   LOWCODE_GENERATED_EFFECT_KEY,
   serializeLowcodeFields
 } from '#core/kiwi/fig/node-change/lowcode/plugin-data'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
-import { generatedEffect } from '#tests/helpers/generated-effect'
 
 function makeNode(fields: Partial<SceneNode> = {}): SceneNode {
   return { type: 'RECTANGLE', pluginData: [] as PluginDataEntry[], ...fields } as SceneNode

@@ -6,7 +6,7 @@ import type {
 } from '#compiler/ir/types'
 
 import type { ActionDef, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { validateMotionSpec } from '@open-pencil/scene-graph/motion'
+import { containingMotionPageId, validateMotionSpec } from '@open-pencil/scene-graph/motion'
 
 import type { ResolveCtx } from './context'
 
@@ -93,8 +93,8 @@ function warnMotionActionTarget(
     })
     return
   }
-  const sourcePageId = containingPageId(ctx.node, ctx.graph)
-  const targetPageId = containingPageId(target, ctx.graph)
+  const sourcePageId = containingMotionPageId(ctx.node, (id) => ctx.graph?.getNode(id))
+  const targetPageId = containingMotionPageId(target, (id) => ctx.graph?.getNode(id))
   if (
     sourcePageId &&
     targetPageId !== sourcePageId &&
@@ -145,17 +145,6 @@ function motionActionCode(
   if (kind === 'stopMotion') return 'stop-motion'
   if (kind === 'toggleMotion') return 'toggle-motion'
   return 'await-motion'
-}
-
-function containingPageId(node: SceneNode, graph: Pick<SceneGraph, 'getNode'>): string | undefined {
-  const visited = new Set<string>()
-  let current: SceneNode | undefined = node
-  while (current && !visited.has(current.id)) {
-    if (current.type === 'CANVAS') return current.id
-    visited.add(current.id)
-    current = current.parentId ? graph.getNode(current.parentId) : undefined
-  }
-  return undefined
 }
 
 /** A clean INSTANCE renders its source component subtree locally even though

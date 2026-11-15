@@ -1,9 +1,10 @@
-import { compile, withDefaults } from '@open-pencil/compiler'
 import {
   createDateRangeModuleFrameOverrides,
   createDateRangeModuleInstance
 } from '@open-pencil/core/plugins'
 import { SceneGraph } from '@open-pencil/scene-graph'
+
+import { compileFixtureVariant } from '#tests/helpers/compiler/compile-fixture'
 
 export function dateRangeFixture(target: 'react' | 'vue', lifecycle = false) {
   const graph = new SceneGraph(),
@@ -35,13 +36,7 @@ export function dateRangeFixture(target: 'react' | 'vue', lifecycle = false) {
       interactiveProps: { ...frame.interactiveProps, lang: index < 3 ? 'zh-CN' : 'en' }
     })
   })
-  const result = compile({
-    graph,
-    pageIds: [page.id],
-    options: withDefaults({ target, router: 'none', devMode: false })
-  })
-  if (lifecycle) addLifecycle(result.files, target)
-  return result
+  return compileFixtureVariant(graph, page.id, target, lifecycle, addLifecycle)
 }
 function addLifecycle(files: Map<string, string | Uint8Array>, target: 'react' | 'vue') {
   const base = JSON.stringify(

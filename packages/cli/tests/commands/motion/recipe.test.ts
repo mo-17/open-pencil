@@ -9,9 +9,8 @@ import * as v from 'valibot'
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { MOTION_RECIPE_FORMAT, type MotionRecipe } from '@open-pencil/scene-graph/motion'
-
 import { expectDefined } from '@open-pencil/test-support/assert'
-import { runOpenPencilCLI } from '#tests/helpers/cli'
+import { runCLI as runOpenPencilCLI } from '@open-pencil/test-support/cli'
 
 const temporaryDirectories: string[] = []
 const io = new IORegistry(BUILTIN_IO_FORMATS)

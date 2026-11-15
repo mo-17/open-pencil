@@ -127,6 +127,7 @@
     "@noble/hashes": "^2.4.0",
     "@open-pencil/core": "workspace:*",
     "@open-pencil/dom-css": "workspace:*",
+    "@open-pencil/emit": "workspace:*",
     "@open-pencil/lowcode": "workspace:*",
     "@open-pencil/motion": "workspace:*",
     "@open-pencil/motion-runtime": "workspace:*",

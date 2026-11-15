@@ -31,3 +31,8 @@ export interface ResolveCtx {
   /** Phase 3 §10 v4: ids of workflows currently being expanded (cycle guard). */
   workflowStack: string[]
 }
+
+export type PayloadExpressionScope = Pick<
+  ResolveCtx,
+  'node' | 'eventName' | 'states' | 'inScope' | 'docStates' | 'docStateReads' | 'warnings'
+>

@@ -1,5 +1,8 @@
+import { omit } from 'es-toolkit'
+
+import { BASE_BOUNDED_KEYFRAME_FIELDS, V2_BOUNDED_KEYFRAME_FIELDS } from '../keyframe-fields'
 import type { MotionStaggerDirection, MotionStaggerRhythm } from '../stagger'
-import { MOTION_LIMITS, type MotionSpec, type MotionValidationIssue } from '../types'
+import type { MotionSpec, MotionValidationIssue } from '../types'
 
 export const MOTION_RECIPE_FORMAT = 'openpencil-motion-recipe' as const
 export const MOTION_RECIPE_VERSION = 1 as const
@@ -18,32 +21,8 @@ export const MOTION_RECIPE_LIMITS = Object.freeze({
 })
 
 export const MOTION_RECIPE_KEYFRAME_FIELD_LIMITS = {
-  opacity: MOTION_LIMITS.opacity,
-  x: MOTION_LIMITS.translate,
-  y: MOTION_LIMITS.translate,
-  scaleX: MOTION_LIMITS.scale,
-  scaleY: MOTION_LIMITS.scale,
-  rotate: MOTION_LIMITS.rotate,
-  originX: MOTION_LIMITS.normalized,
-  originY: MOTION_LIMITS.normalized,
-  width: MOTION_LIMITS.dimension,
-  height: MOTION_LIMITS.dimension,
-  cornerRadius: MOTION_LIMITS.cornerRadius,
-  strokeWidth: MOTION_LIMITS.strokeWidth,
-  blur: MOTION_LIMITS.blur,
-  shadowX: MOTION_LIMITS.shadowOffset,
-  shadowY: MOTION_LIMITS.shadowOffset,
-  shadowBlur: MOTION_LIMITS.blur,
-  shadowSpread: MOTION_LIMITS.shadowSpread,
-  pathProgress: MOTION_LIMITS.normalized,
-  trimOffset: MOTION_LIMITS.trimOffset,
-  gap: MOTION_LIMITS.layout,
-  rowGap: MOTION_LIMITS.layout,
-  columnGap: MOTION_LIMITS.layout,
-  paddingTop: MOTION_LIMITS.layout,
-  paddingRight: MOTION_LIMITS.layout,
-  paddingBottom: MOTION_LIMITS.layout,
-  paddingLeft: MOTION_LIMITS.layout
+  ...BASE_BOUNDED_KEYFRAME_FIELDS,
+  ...omit(V2_BOUNDED_KEYFRAME_FIELDS, ['trimStart', 'trimEnd'])
 } as const
 
 export type MotionRecipeKeyframeField = keyof typeof MOTION_RECIPE_KEYFRAME_FIELD_LIMITS

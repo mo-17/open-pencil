@@ -1,3 +1,10 @@
+import {
+  BASE_BOUNDED_KEYFRAME_FIELDS,
+  V1_KEYFRAME_CHANNELS,
+  V2_BOUNDED_KEYFRAME_FIELDS,
+  V2_KEYFRAME_CHANNELS,
+  V3_ADVANCED_KEYFRAME_CHANNELS
+} from '../keyframe-fields'
 import { MOTION_LIMITS, type MotionKeyframe, type MotionSpec } from '../types'
 import {
   parsePaintTargets,
@@ -10,99 +17,13 @@ import {
 import { parseMotionEasing } from './easing'
 import { boundedNumber, parseColor, invalid, strictRecord, required, safeId } from './primitives'
 
-const V1_KEYFRAME_KEYS = [
-  'offset',
-  'opacity',
-  'x',
-  'y',
-  'scaleX',
-  'scaleY',
-  'rotate',
-  'easing'
-] as const
-
-const V2_KEYFRAME_KEYS = [
-  ...V1_KEYFRAME_KEYS,
-  'originX',
-  'originY',
-  'width',
-  'height',
-  'cornerRadius',
-  'fillColor',
-  'strokeColor',
-  'strokeWidth',
-  'blur',
-  'shadowX',
-  'shadowY',
-  'shadowBlur',
-  'shadowSpread',
-  'shadowColor',
-  'pathProgress',
-  'trimStart',
-  'trimEnd',
-  'trimOffset',
-  'gap',
-  'rowGap',
-  'columnGap',
-  'paddingTop',
-  'paddingRight',
-  'paddingBottom',
-  'paddingLeft'
-] as const
-
-const V3_ADVANCED_KEYFRAME_KEYS = [
-  'paints',
-  'gradientStops',
-  'effects',
-  'cornerRadii',
-  'textReveal',
-  'fontAxes',
-  'vectorMorph'
-] as const
-
-const V3_KEYFRAME_KEYS = ['id', ...V2_KEYFRAME_KEYS, ...V3_ADVANCED_KEYFRAME_KEYS] as const
-
-const BASE_BOUNDED_KEYFRAME_FIELDS = {
-  opacity: MOTION_LIMITS.opacity,
-  x: MOTION_LIMITS.translate,
-  y: MOTION_LIMITS.translate,
-  scaleX: MOTION_LIMITS.scale,
-  scaleY: MOTION_LIMITS.scale,
-  rotate: MOTION_LIMITS.rotate
-} as const
-
-const V2_BOUNDED_KEYFRAME_FIELDS = {
-  originX: MOTION_LIMITS.normalized,
-  originY: MOTION_LIMITS.normalized,
-  width: MOTION_LIMITS.dimension,
-  height: MOTION_LIMITS.dimension,
-  cornerRadius: MOTION_LIMITS.cornerRadius,
-  strokeWidth: MOTION_LIMITS.strokeWidth,
-  blur: MOTION_LIMITS.blur,
-  shadowX: MOTION_LIMITS.shadowOffset,
-  shadowY: MOTION_LIMITS.shadowOffset,
-  shadowBlur: MOTION_LIMITS.blur,
-  shadowSpread: MOTION_LIMITS.shadowSpread,
-  pathProgress: MOTION_LIMITS.normalized,
-  trimStart: MOTION_LIMITS.normalized,
-  trimEnd: MOTION_LIMITS.normalized,
-  trimOffset: MOTION_LIMITS.trimOffset,
-  gap: MOTION_LIMITS.layout,
-  rowGap: MOTION_LIMITS.layout,
-  columnGap: MOTION_LIMITS.layout,
-  paddingTop: MOTION_LIMITS.layout,
-  paddingRight: MOTION_LIMITS.layout,
-  paddingBottom: MOTION_LIMITS.layout,
-  paddingLeft: MOTION_LIMITS.layout
-} as const
+const V1_KEYFRAME_KEYS = ['offset', ...V1_KEYFRAME_CHANNELS, 'easing'] as const
+const V2_KEYFRAME_KEYS = [...V1_KEYFRAME_KEYS, ...V2_KEYFRAME_CHANNELS] as const
+const V3_KEYFRAME_KEYS = ['id', ...V2_KEYFRAME_KEYS, ...V3_ADVANCED_KEYFRAME_CHANNELS] as const
 
 type BoundedKeyframeField =
   | keyof typeof BASE_BOUNDED_KEYFRAME_FIELDS
   | keyof typeof V2_BOUNDED_KEYFRAME_FIELDS
-
-const V2_CHANNEL_KEYS = V2_KEYFRAME_KEYS.filter(
-  (key) => !V1_KEYFRAME_KEYS.includes(key as (typeof V1_KEYFRAME_KEYS)[number])
-) as ReadonlyArray<Exclude<(typeof V2_KEYFRAME_KEYS)[number], (typeof V1_KEYFRAME_KEYS)[number]>>
 
 function parseBoundedKeyframeFields(
   record: Record<string, unknown>,
@@ -237,7 +158,9 @@ function validateTrackKeyframes(
   }
   if (version !== 1) {
     const channelKeys =
-      version === 3 ? [...V2_CHANNEL_KEYS, ...V3_ADVANCED_KEYFRAME_KEYS] : V2_CHANNEL_KEYS
+      version === 3
+        ? [...V2_KEYFRAME_CHANNELS, ...V3_ADVANCED_KEYFRAME_CHANNELS]
+        : V2_KEYFRAME_CHANNELS
     for (const field of channelKeys) {
       const authored = keyframes.filter((keyframe) => keyframe[field] !== undefined).length
       if (authored > 0 && authored !== keyframes.length) {
@@ -270,7 +193,7 @@ function validateTrackKeyframes(
 function validateMatchingSignatures(
   keyframes: readonly MotionKeyframe[],
   path: string,
-  field: (typeof V3_ADVANCED_KEYFRAME_KEYS)[number],
+  field: (typeof V3_ADVANCED_KEYFRAME_CHANNELS)[number],
   signature: (keyframe: MotionKeyframe) => string | undefined
 ): void {
   const expected = signature(keyframes[0])

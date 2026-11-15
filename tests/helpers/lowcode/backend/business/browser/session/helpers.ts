@@ -1,12 +1,6 @@
 import { afterAll, beforeAll, expect } from 'bun:test'
 
-import {
-  chromium,
-  expect as browserExpect,
-  type Browser,
-  type BrowserContext,
-  type Page
-} from '@playwright/test'
+import { chromium, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 import { createPreviewServer } from '@open-pencil/compiler/dev-server'
 
@@ -125,20 +119,7 @@ export async function withBusinessBrowser(
   }
 }
 
-export async function submitBusinessAction(page: Page, label: string): Promise<void> {
-  // Keep the generated request throttle; advance the isolated browser clock instead.
-  await page.clock.fastForward(350)
-  await page.getByRole('button', { name: label, exact: true }).last().click()
-  await browserExpect(
-    page.getByText('Submit this request? ' + label, { exact: true })
-  ).toBeVisible()
-  await page.getByRole('button', { name: label, exact: true }).last().click()
-}
-
-export async function finishBusinessRequest(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Finish reviewed request', exact: true }).click()
-  await page.getByRole('button', { name: /^(OK|Confirm)$/u }).click()
-  await browserExpect(
-    page.getByRole('button', { name: 'Finish reviewed request', exact: true })
-  ).toHaveCount(0)
-}
+export {
+  submitBusinessAction,
+  finishBusinessRequest
+} from '#tests/helpers/lowcode/backend/business/browser/actions'

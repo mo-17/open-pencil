@@ -19,6 +19,7 @@ import {
   type PluginManifestPayloadV1,
   type VerifiedPluginPackage
 } from '@open-pencil/plugin-contracts'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
 import { ALIYUN_DRIVE_STORAGE_PLUGIN_ID } from '@/app/integrations/storage/aliyun-drive/config'
 import { BAIDU_NETDISK_STORAGE_PLUGIN_ID } from '@/app/integrations/storage/baidu-netdisk/config'
@@ -41,7 +42,6 @@ import { SUPABASE_BACKEND_PROVIDER_PLUGIN_ID } from '@/app/plugins/host/backend-
 import { AI_POPOUT_PLUGIN_ID, COMPILER_PREVIEW_POPOUT_PLUGIN_ID } from '@/app/plugins/host/ids'
 import { NESTJS_BACKEND_PROVIDER_PLUGIN_ID } from '@/app/plugins/host/nestjs/backend-provider'
 
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
 import { expectRecord } from '#tests/helpers/assert'
 
 const ENGINE_VERSION = '0.13.2'

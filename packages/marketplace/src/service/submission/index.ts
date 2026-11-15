@@ -1,21 +1,16 @@
-import { parseVersionedPluginManifest } from '@open-pencil/plugin-contracts'
-
 import { MARKETPLACE_REQUEST_AUTH_LIMITS } from '#marketplace/auth'
 import { assertMarketplaceImpactAuthority } from '#marketplace/impact'
 import { MarketplacePublisherMutationTerminalError } from '#marketplace/publisher/idempotency'
 import { assertActiveMarketplacePublisherMutationAuthority } from '#marketplace/repository'
 import {
-  parseMarketplaceIdentity,
-  parseMarketplaceReason,
-  type MarketplaceSubmissionV1
-} from '#marketplace/types'
-import {
   currentTime,
   normalizedContext,
-  artifactURL,
   isolatedPublisherMutationAuthority
 } from '#marketplace/service/common'
-import type { CreateMarketplaceServiceOptions, MarketplaceService } from '#marketplace/service/contracts'
+import type {
+  CreateMarketplaceServiceOptions,
+  MarketplaceService
+} from '#marketplace/service/contracts'
 import {
   type PublisherMutationExecutionContext,
   executePublisherRegistration,
@@ -27,7 +22,16 @@ import {
   unsupportedPublisherMutation
 } from '#marketplace/service/publisher/mutation'
 import {
+  parseMarketplaceIdentity,
+  parseMarketplaceReason,
+  type MarketplaceSubmissionV1
+} from '#marketplace/types'
+
+import { parseVersionedPluginManifest } from '@open-pencil/plugin-contracts'
+
+import {
   prepareSubmission,
+  preparedSubmissionRecord,
   persistPreparedSubmissionArtifacts,
   verifySubmissionArtifacts
 } from './artifacts'
@@ -65,19 +69,11 @@ export function marketplaceSubmissionMethods(
           throw new Error('Publisher trust changed while the submission was being verified')
         }
         const submission = await transaction.createSubmission(
-          {
-            id: parseMarketplaceIdentity(input.id, 'submission id'),
-            publisherId: prepared.validation.publisherId,
-            coordinate: prepared.validation.coordinate,
-            manifestDigest: prepared.validation.manifestDigest,
-            artifactDigest: prepared.validation.artifactDigest,
-            manifestUrl: artifactURL(publicBaseURL, prepared.validation.artifactDigest),
-            listing: prepared.listing,
-            listingDigest: prepared.validation.listingDigest,
-            runtimeCoordinate: prepared.runtimeCoordinate,
-            signingKeyId: prepared.validation.signingKeyId,
-            authenticatedRequestKeyId: prepared.validation.authenticatedRequestKeyId
-          },
+          preparedSubmissionRecord(
+            prepared,
+            publicBaseURL,
+            parseMarketplaceIdentity(input.id, 'submission id')
+          ),
           mutationContext
         )
         await transaction.transitionSubmission(submission.id, 'awaiting_review', mutationContext)
@@ -196,19 +192,7 @@ export function marketplaceSubmissionMethods(
       )
       return options.repository.transaction(async (transaction) => {
         const revised = await transaction.reviseSubmission(
-          {
-            id: submissionId,
-            publisherId,
-            coordinate: prepared.validation.coordinate,
-            manifestDigest: prepared.validation.manifestDigest,
-            artifactDigest: prepared.validation.artifactDigest,
-            manifestUrl: artifactURL(publicBaseURL, prepared.validation.artifactDigest),
-            listing: prepared.listing,
-            listingDigest: prepared.validation.listingDigest,
-            runtimeCoordinate: prepared.runtimeCoordinate,
-            signingKeyId: prepared.validation.signingKeyId,
-            authenticatedRequestKeyId: prepared.validation.authenticatedRequestKeyId
-          },
+          preparedSubmissionRecord(prepared, publicBaseURL, submissionId, publisherId),
           input.expectedRevision,
           mutationContext
         )

@@ -54,7 +54,7 @@ const NOTHING: VisualBounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 }
  * translation and before its rotation and flips, so the subtree is measured through its
  * orientation matrix, and the viewport through the world matrix without it.
  */
-function nodeLayerBounds(
+export function nodeLayerBounds(
   r: SkiaRenderer,
   graph: SceneGraph,
   node: SceneNode,

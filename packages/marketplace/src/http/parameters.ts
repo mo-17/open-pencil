@@ -1,6 +1,14 @@
+import {
+  parseMarketplaceControlListQuery,
+  type MarketplaceControlFilterRule
+} from '#marketplace/control-contract'
 import { type MarketplaceImpactRequest } from '#marketplace/impact'
 import { MARKETPLACE_PUBLIC_AUDIT_PAGE_LIMITS } from '#marketplace/service'
-import { parseMarketplaceReason } from '#marketplace/types'
+import {
+  parseMarketplaceReason,
+  MARKETPLACE_RELEASE_CHANNELS,
+  MARKETPLACE_SUBMISSION_STATUSES
+} from '#marketplace/types'
 import { type Context } from 'hono'
 
 import { parseSha256Base64URL } from '@open-pencil/scene-graph/signed-manifest'
@@ -122,6 +130,43 @@ export function enumQueryFilter<const Value extends string>(
   const matched = values.find((candidate) => candidate === value)
   if (!matched) throw new TypeError(`${path} is not supported`)
   return matched
+}
+
+export function createdListQuery<const Filter extends string>(
+  context: Context,
+  filters: Record<Filter, MarketplaceControlFilterRule>
+) {
+  return parseMarketplaceControlListQuery(new URL(context.req.url).search, {
+    sorts: ['created'],
+    defaultSort: 'created',
+    filters
+  })
+}
+
+export function releaseCoordinateFilters(
+  filters: { channel?: string; pluginId?: string },
+  resource: 'submission' | 'release'
+) {
+  return {
+    ...(filters.channel
+      ? {
+          channel: enumQueryFilter(
+            filters.channel,
+            MARKETPLACE_RELEASE_CHANNELS,
+            `${resource} channel filter`
+          )
+        }
+      : {}),
+    ...(filters.pluginId ? { pluginId: filters.pluginId } : {})
+  }
+}
+
+export function submissionStatusFilter(status: string | undefined) {
+  return status
+    ? {
+        status: enumQueryFilter(status, MARKETPLACE_SUBMISSION_STATUSES, 'submission status filter')
+      }
+    : {}
 }
 
 export function impactRequest(value: unknown): MarketplaceImpactRequest {

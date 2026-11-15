@@ -1,5 +1,3 @@
-import { graphOf } from '#core/figma-api/graph'
-
 import { uniq } from 'es-toolkit/array'
 import * as v from 'valibot'
 
@@ -8,6 +6,7 @@ import { parseFontStyle, standardStyleName } from '@open-pencil/scene-graph/font
 
 import { DEFAULT_FONT_FAMILY } from '#core/constants'
 import type { FigmaAPI } from '#core/figma-api'
+import { graphOf } from '#core/figma-api/graph'
 import { OpenPencilAPI } from '#core/openpencil-api'
 import { fontManager } from '#core/text/font/manager'
 import { lowcodeTextProjection, type LowcodeTextContentKind } from '#core/text/lowcode'
@@ -292,6 +291,10 @@ export const checkFont = defineTool({
     inspectNodeFontRendering(figma, args.id, args.expected_family, args.expected_style)
 })
 
+const fontListInputSchema = v.strictObject({
+  family: v.optional(v.pipe(v.string(), v.description('Filter by family name (substring)')))
+})
+
 export const getFontStatus = defineTool({
   name: 'get_font_status',
   description:
@@ -300,9 +303,7 @@ export const getFontStatus = defineTool({
     'loaded, and affected nodes.',
   execution: { kind: 'sync', mutation: 'none' },
   exposure: { webmcp: false },
-  input: v.strictObject({
-    family: v.optional(v.pipe(v.string(), v.description('Filter by family name (substring)')))
-  }),
+  input: fontListInputSchema,
   execute: (figma, { family }) => {
     const status = new OpenPencilAPI(figma).getFontStatus()
     if (!family) return status
@@ -319,9 +320,7 @@ export const listFonts = defineTool({
     'List fonts used by TEXT and visible lowcode BUTTON/INPUT/TEXTAREA content in the current page.',
   execution: { kind: 'sync', mutation: 'none' },
   exposure: { webmcp: false },
-  input: v.strictObject({
-    family: v.optional(v.pipe(v.string(), v.description('Filter by family name (substring)')))
-  }),
+  input: fontListInputSchema,
   execute: (figma, args) => {
     const fonts = new Map<string, Set<number>>()
     const page = figma.currentPage

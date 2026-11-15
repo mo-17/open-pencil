@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { requireBuiltWorkspacePackages } from '#cli-tests/helpers/paths'
-import { runCLI } from '#cli-tests/helpers/run'
 
+import { runCLI } from '@open-pencil/test-support/cli'
 import { heavy } from '@open-pencil/test-support/heavy'
 import { repoPath } from '@open-pencil/test-support/paths'
 requireBuiltWorkspacePackages()

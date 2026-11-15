@@ -145,9 +145,13 @@ export function collectComponents(
         props: dedupeProps(meta.propSlots),
         variantAxes: variantMeta.axes,
         variants,
-        ...(meta.prototypeBody ? { prototypeBody: true as const } : {}),
-        ...(assets.size > 0 ? { assets: [...assets.values()] } : {}),
-        ...componentLowcodeUsage(docStateReads, docStateWrites, validatedFields)
+        ...componentBodyMetadata(
+          meta.prototypeBody,
+          assets,
+          docStateReads,
+          docStateWrites,
+          validatedFields
+        )
       })
       continue
     }
@@ -159,9 +163,13 @@ export function collectComponents(
       name: meta.name,
       children: collectChildSubtree(graph, componentId, ctx),
       props,
-      ...(meta.prototypeBody ? { prototypeBody: true as const } : {}),
-      ...(assets.size > 0 ? { assets: [...assets.values()] } : {}),
-      ...componentLowcodeUsage(docStateReads, docStateWrites, validatedFields)
+      ...componentBodyMetadata(
+        meta.prototypeBody,
+        assets,
+        docStateReads,
+        docStateWrites,
+        validatedFields
+      )
     })
   }
   attachBackendClient(defs, backendApplication)
@@ -179,12 +187,19 @@ function componentGeneratedLocalNames(meta: ComponentMeta): Set<string> {
   return names
 }
 
-function componentLowcodeUsage(
+function componentBodyMetadata(
+  prototypeBody: boolean,
+  assets: ReadonlyMap<string, IRAsset>,
   docStateReads: ReadonlySet<string>,
   docStateWrites: ReadonlySet<string>,
   validatedFields: readonly IRFieldValidation[]
-): Pick<ComponentDef, 'docStateReads' | 'docStateWrites' | 'validatedFields'> {
+): Pick<
+  ComponentDef,
+  'prototypeBody' | 'assets' | 'docStateReads' | 'docStateWrites' | 'validatedFields'
+> {
   return {
+    ...(prototypeBody ? { prototypeBody: true } : {}),
+    ...(assets.size > 0 ? { assets: [...assets.values()] } : {}),
     ...(docStateReads.size > 0 ? { docStateReads: [...docStateReads] } : {}),
     ...(docStateWrites.size > 0 ? { docStateWrites: [...docStateWrites] } : {}),
     ...(validatedFields.length > 0 ? { validatedFields: [...validatedFields] } : {})

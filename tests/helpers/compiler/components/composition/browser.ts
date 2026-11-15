@@ -1,11 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
-import { expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import * as v from 'valibot'
 
-import type { PreviewServer } from '@open-pencil/compiler/dev-server'
+import { withComponentTemplateFiles } from '#tests/helpers/compiler/components/templates/browser'
 
 export async function withCompositionPreview(
   page: Page,
@@ -29,20 +27,5 @@ export async function withCompositionPreview(
   const files = new Map(
     v.parse(v.pipe(v.string(), v.parseJson(), v.array(v.tuple([v.string(), v.string()]))), emitted)
   )
-  const { createPreviewServer } = await import(
-    pathToFileURL(join(process.cwd(), 'packages/compiler/dist/dev-server.mjs')).href
-  )
-  const server: PreviewServer = await createPreviewServer({ target, initialFiles: files })
-  const errors: string[] = []
-  const onError = (error: Error) => errors.push(error.message)
-  page.on('pageerror', onError)
-  try {
-    await page.goto(server.url, { waitUntil: 'networkidle' })
-    await run()
-    expect(errors).toEqual([])
-  } finally {
-    page.off('pageerror', onError)
-    await page.goto('about:blank')
-    await server.close()
-  }
+  await withComponentTemplateFiles(page, target, files, run)
 }

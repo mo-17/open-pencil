@@ -1,9 +1,10 @@
-import { compile, withDefaults } from '@open-pencil/compiler'
 import {
   createEmptyStateModuleFrameOverrides,
   createEmptyStateModuleInstance
 } from '@open-pencil/core/plugins'
 import { SceneGraph } from '@open-pencil/scene-graph'
+
+import { compileFixtureVariant } from '#tests/helpers/compiler/compile-fixture'
 
 export function emptyStateFixture(target: 'react' | 'vue', replacement = false) {
   const graph = new SceneGraph(),
@@ -18,13 +19,7 @@ export function emptyStateFixture(target: 'react' | 'vue', replacement = false) 
     width: 320,
     height: 280
   })
-  const result = compile({
-    graph,
-    pageIds: [page.id],
-    options: withDefaults({ target, router: 'none', devMode: false })
-  })
-  if (replacement) replaceApplication(result.files, target)
-  return result
+  return compileFixtureVariant(graph, page.id, target, replacement, replaceApplication)
 }
 
 function replaceApplication(files: Map<string, string | Uint8Array>, target: 'react' | 'vue') {

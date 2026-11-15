@@ -311,24 +311,11 @@ async function createAbsentVerification(
   review: SupabaseBackfillWriteBarrierReviewEnvelopeV1,
   serverVersionNum: string
 ): Promise<SupabaseBackfillWriteBarrierVerificationV1> {
-  const transport: SupabaseBackfillWriteBarrierVerificationHostTransportV1 = {
-    async getProjectAuthority(request) {
-      return {
-        projectRef: request.projectRef,
-        organizationId: request.accountId,
-        grantGeneration: request.grantGeneration
-      }
-    },
-    async runReadOnlyWriteBarrierVerificationQuery(request) {
-      return verificationResponse(request, review, serverVersionNum, 'absent')
-    }
-  }
-  return verifySupabaseBackfillWriteBarrierV1({
-    review,
-    readCurrentCompilerInput: () => input,
-    readCurrentAuthority: () => AUTHORITY,
-    transport
-  })
+  return createBackfillWriteBarrierVerificationFixture(
+    { input, review },
+    'absent',
+    serverVersionNum
+  )
 }
 
 export async function createBackfillWriteBarrierVerificationFixture(

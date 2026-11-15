@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
 
-import * as skeleton from '#core/plugins/skeleton'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
-import { expectModuleInstance } from '#tests/helpers/assert'
+import * as skeleton from '#core/plugins/skeleton'
 
 test('Skeleton is independent bounded FRAME data, without request or progress authority', () => {
   const first = skeleton.createSkeletonModuleInstance(),

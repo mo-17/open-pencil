@@ -264,6 +264,21 @@ export function createChatLifecycle(
     return true
   }
 
+  function resetChatRuntimeState(): void {
+    state.chatInitializationGeneration++
+    state.pendingChatInitialization = null
+    state.acpTransportGeneration++
+    state.acpConfigUpdateGeneration++
+    state.activeACPSessionBinding = null
+    state.acpSessionRestoreNotice.value = null
+    resetACPSessionState()
+    state.chat = null
+    state.currentChatStore = null
+    state.transportDirty = false
+    state.acpConfigOptions.value = []
+    state.acpConfigUpdating.value = false
+  }
+
   async function resetChat(options: { preserveACPSession?: boolean } = {}): Promise<void> {
     state.failure.value = null
     const resetStore = getActiveEditorStore()
@@ -279,18 +294,7 @@ export function createChatLifecycle(
     }
     void stopChatInstance(state.chat)
     state.currentChatMessages.delete(resetStore)
-    state.chatInitializationGeneration++
-    state.pendingChatInitialization = null
-    state.acpTransportGeneration++
-    state.acpConfigUpdateGeneration++
-    state.activeACPSessionBinding = null
-    state.acpSessionRestoreNotice.value = null
-    resetACPSessionState()
-    state.chat = null
-    state.currentChatStore = null
-    state.transportDirty = false
-    state.acpConfigOptions.value = []
-    state.acpConfigUpdating.value = false
+    resetChatRuntimeState()
     const bindingPromise =
       !knownBinding && isACPProvider.value && state.acpSessionPersistence
         ? state.acpSessionPersistence.resolve(resetStore, expectedProviderID)
@@ -328,18 +332,7 @@ export function createChatLifecycle(
         .then(() => discardedChat.stop())
         .catch(() => undefined)
     }
-    state.chatInitializationGeneration++
-    state.pendingChatInitialization = null
-    state.acpTransportGeneration++
-    state.acpConfigUpdateGeneration++
-    state.activeACPSessionBinding = null
-    state.acpSessionRestoreNotice.value = null
-    resetACPSessionState()
-    state.chat = null
-    state.currentChatStore = null
-    state.transportDirty = false
-    state.acpConfigOptions.value = []
-    state.acpConfigUpdating.value = false
+    resetChatRuntimeState()
     await Promise.all([forceDetachACPTransport(), forceDetachModelRuntime()])
     state.sessionRevision.value++
   }

@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { requireBuiltWorkspacePackages } from '#cli-tests/helpers/paths'
-import { runCLI } from '#cli-tests/helpers/run'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import type { DocumentFontStatus } from '@open-pencil/core/text'
+import { runCLI } from '@open-pencil/test-support/cli'
 import { heavy } from '@open-pencil/test-support/heavy'
 import { repoPath } from '@open-pencil/test-support/paths'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
@@ -48,8 +48,13 @@ heavy('fonts CLI', () => {
     expect(exitCode).toBe(0)
     const data: DocumentFontStatus = JSON.parse(stdout)
     expect(data.faithful).toBe(false)
-    expect(data.issues.length).toBeGreaterThan(0)
-    expect(data.issues.every((face) => face.status === 'unresolved')).toBe(true)
+    expect(data.issues).toContainEqual(
+      expect.objectContaining({
+        family: 'Definitely Missing Font',
+        status: 'substituted',
+        substituteFamily: 'Inter'
+      })
+    )
   })
   test('uses the standard human-readable formatter', async () => {
     const { stdout, stderr, exitCode } = await runCLI(['fonts', GOLD])

@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { figThumbnailSize } from '#cli-tests/helpers/fig'
-import { runCLI } from '#cli-tests/helpers/run'
 
 import { getTextMeasurer } from '@open-pencil/core/layout'
+import { runCLI } from '@open-pencil/test-support/cli'
 
 import { loadDocument, measureDocumentText } from '#cli/headless'
 

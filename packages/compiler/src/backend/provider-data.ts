@@ -93,6 +93,40 @@ export function providerRegistryErrorDetails(diagnostics: readonly BackendDiagno
   }
 }
 
+export function indexTrustedProviderBundles<Bundle extends { descriptor: { adapterId: string } }>(
+  bundles: readonly Bundle[],
+  normalize: (bundle: Bundle) => {
+    bundle?: Bundle
+    diagnostics: readonly BackendDiagnostic[]
+  },
+  version: ProviderVersion
+) {
+  const byAdapterId = new Map<string, Bundle>()
+  const diagnostics: BackendDiagnostic[] = []
+  for (const source of bundles) {
+    const { bundle, diagnostics: rejected } = normalize(source)
+    if (!bundle) {
+      for (const diagnostic of rejected) diagnostics.push(diagnostic)
+      continue
+    }
+    const { adapterId } = bundle.descriptor
+    if (byAdapterId.has(adapterId)) {
+      const label = version === 2 ? 'Trusted Backend Provider V2' : 'Trusted Backend Provider'
+      diagnostics.push(
+        providerContractDiagnostic(
+          version,
+          'registry-adapter-duplicate',
+          '$.adapterId',
+          `${label} adapter "${adapterId}" is registered more than once.`
+        )
+      )
+      continue
+    }
+    byAdapterId.set(adapterId, bundle)
+  }
+  return { byAdapterId, diagnostics }
+}
+
 export function listProviderDescriptors<T extends { readonly adapterId: string }>(
   bundles: Iterable<{ readonly descriptor: T }>
 ): readonly T[] {

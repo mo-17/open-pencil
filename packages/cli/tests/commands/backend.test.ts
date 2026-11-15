@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import { parseCLISourceMigrationLedger } from '#cli-tests/helpers/reports'
 import * as v from 'valibot'
 
 import { SUPABASE_BACKEND_PROVIDER_DESCRIPTOR } from '@open-pencil/compiler/backend'
@@ -22,9 +23,7 @@ import {
   type StagedMigrationExecutionPlanV1
 } from '@open-pencil/lowcode/backend'
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
-
-import { runOpenPencilCLI } from '#tests/helpers/cli'
-import { parseCLISourceMigrationLedger } from '#tests/helpers/cli/reports'
+import { runCLI as runOpenPencilCLI } from '@open-pencil/test-support/cli'
 
 const temporaryDirectories: string[] = []
 

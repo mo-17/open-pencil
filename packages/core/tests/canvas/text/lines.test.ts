@@ -126,8 +126,8 @@ describe('lines of mixed sizes', () => {
       height: fontSize * 1.5
     })
     try {
-      const paragraph = expectDefined(layout.blocks.at(0), 'label paragraph').paragraph
-      expect(layout.getAlphabeticBaseline()).toBe(paragraph.getAlphabeticBaseline())
+      const { paragraph, y } = expectDefined(layout.blocks.at(0), 'label paragraph')
+      expect(layout.getAlphabeticBaseline()).toBe(y + paragraph.getAlphabeticBaseline())
       const raster = (draw: (canvas: Canvas) => void) => {
         const surface = expectDefined(ck.MakeSurface(SURFACE_WIDTH, 96), 'label surface')
         try {

@@ -1,11 +1,14 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
 import type { CompilerOutput } from '@open-pencil/compiler'
 
-import { compilerTypecheckTool } from '#tests/helpers/compiler/typecheck'
+import {
+  compilerTypecheckTool,
+  linkCompilerFixtureDependency
+} from '#tests/helpers/compiler/typecheck'
 
 export function typeCheckDataModules(output: CompilerOutput, target: 'react' | 'vue'): void {
   const directory = mkdtempSync(join(tmpdir(), 'openpencil-data-grid-types-'))
@@ -18,10 +21,7 @@ export function typeCheckDataModules(output: CompilerOutput, target: 'react' | '
       const installed = ['packages/compiler', '.']
         .map((workspace) => resolve(workspace, 'node_modules', dependency))
         .find(existsSync)
-      if (!installed) throw new Error('Missing workspace test dependency: ' + dependency)
-      const destination = join(directory, 'node_modules', dependency)
-      mkdirSync(dirname(destination), { recursive: true })
-      symlinkSync(installed, destination, 'dir')
+      linkCompilerFixtureDependency(directory, dependency, installed)
     }
     for (const [path, content] of output.files) {
       const destination = join(directory, path)

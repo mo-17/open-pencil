@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test'
 
+import { expectModuleInstance } from '@open-pencil/test-support/module'
+
 import {
   SLIDER_MODULE_DEFAULT_CONFIG,
   createSliderModuleFrameOverrides,
@@ -8,8 +10,6 @@ import {
   resolveSliderModule,
   sliderInitialValues
 } from '#core/plugins/slider'
-
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 test('Slider is a portable FRAME module with isolated default configuration', () => {
   const first = createSliderModuleInstance()

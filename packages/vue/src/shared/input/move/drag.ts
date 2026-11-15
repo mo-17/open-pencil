@@ -169,6 +169,16 @@ function contentMoveDelta(editor: Editor, parentId: string, dx: number, dy: numb
     : { x: dx, y: dy }
 }
 
+function movePosition(
+  editor: Editor,
+  original: Vector & { parentId: string },
+  dx: number,
+  dy: number
+): Vector {
+  const local = contentMoveDelta(editor, original.parentId, dx, dy)
+  return { x: original.x + local.x, y: original.y + local.y }
+}
+
 /**
  * Keeps a move in the auto layout the layers started in while they stay close to it; returns
  * whether it did. Once they leave, the move goes on as a free drag.
@@ -259,8 +269,7 @@ export function handleMoveMove(
   d.appliedDy = dy
 
   for (const [id, orig] of d.originals) {
-    const local = contentMoveDelta(editor, orig.parentId, dx, dy)
-    previewMove(editor, id, { x: orig.x + local.x, y: orig.y + local.y }, orig)
+    previewMove(editor, id, movePosition(editor, orig, dx, dy), orig)
   }
 
   editor.setDropTarget(dropTarget?.id ?? null)
@@ -299,7 +308,7 @@ function landingsOf(d: DragMove, editor: Editor): Landings {
   return new Map(
     [...d.originals].map(([id, orig]) => [
       id,
-      landingOf(editor, id, { x: orig.x + d.appliedDx, y: orig.y + d.appliedDy })
+      landingOf(editor, id, movePosition(editor, orig, d.appliedDx, d.appliedDy))
     ])
   )
 }

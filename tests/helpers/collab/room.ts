@@ -1,5 +1,4 @@
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { WebSocketServer, type WebSocket } from 'ws'
 
 import { CanvasHelper } from '#tests/helpers/canvas'
 
@@ -8,89 +7,7 @@ export const ROOM_ID = 'e2ecollaborationroom000000000000'
 /** A second room, for a peer in two rooms at once. */
 export const SECOND_ROOM_ID = 'e2ecollaborationroom111111111111'
 
-export type { TestRelay } from './test-relay'
-import type { TestRelay } from './test-relay'
-
-/** The sender of a relayed frame; frames that are not JSON are still forwarded. */
-function senderOf(text: string): string | undefined {
-  try {
-    const message: unknown = JSON.parse(text)
-    return typeof message === 'object' && message !== null && 'senderId' in message
-      ? String(message.senderId)
-      : undefined
-  } catch {
-    return undefined
-  }
-}
-
-export async function startRelay(): Promise<TestRelay> {
-  const rooms = new Map<string, Set<WebSocket>>()
-  const sockets = new Map<WebSocket, { room: Set<WebSocket>; peerId: string | null }>()
-  const queuedMessages: Array<{ sender: WebSocket; room: Set<WebSocket>; text: string }> = []
-  let paused = false
-  const server = new WebSocketServer({ host: '127.0.0.1', port: 0 })
-  server.on('connection', (socket, request) => {
-    const roomId = new URL(request.url ?? '/', 'ws://127.0.0.1').searchParams.get('roomId') ?? ''
-    let room = rooms.get(roomId)
-    if (!room) {
-      room = new Set()
-      rooms.set(roomId, room)
-    }
-    room.add(socket)
-    sockets.set(socket, { room, peerId: null })
-    socket.on('message', (data) => {
-      const text = data.toString()
-      const state = sockets.get(socket)
-      const senderId = senderOf(text)
-      if (state && senderId) state.peerId = senderId
-      if (paused) {
-        queuedMessages.push({ sender: socket, room, text })
-        return
-      }
-      for (const peer of room) {
-        if (peer !== socket && peer.readyState === peer.OPEN) peer.send(text)
-      }
-    })
-    socket.on('close', () => {
-      const state = sockets.get(socket)
-      room?.delete(socket)
-      sockets.delete(socket)
-      if (!state?.peerId) return
-      const leave = JSON.stringify({ type: 'leave', senderId: state.peerId })
-      for (const peer of state.room) if (peer.readyState === peer.OPEN) peer.send(leave)
-    })
-  })
-  await new Promise<void>((resolve, reject) => {
-    server.once('listening', () => resolve())
-    server.once('error', reject)
-  })
-  const address = server.address()
-  if (typeof address === 'string' || address === null) throw new Error('Test relay unavailable')
-  return {
-    url: `ws://127.0.0.1:${address.port}`,
-    pause: () => {
-      paused = true
-    },
-    resume: () => {
-      paused = false
-      for (const message of queuedMessages.splice(0)) {
-        for (const peer of message.room) {
-          if (peer !== message.sender && peer.readyState === peer.OPEN) peer.send(message.text)
-        }
-      }
-    },
-    queuedCount: () => queuedMessages.length,
-    close: async () => {
-      for (const room of rooms.values()) for (const socket of room) socket.terminate()
-      await new Promise<void>((resolve, reject) => {
-        server.close((error) => {
-          if (error) reject(error)
-          else resolve()
-        })
-      })
-    }
-  }
-}
+export { startRelay, type TestRelay } from './test-relay'
 
 export type Peer = {
   context: BrowserContext
@@ -163,10 +80,10 @@ export async function share(peer: Peer, roomId = ROOM_ID) {
   }, roomId)
   await expect
     .poll(() =>
-      peer.page.evaluate((id) => {
+      peer.page.evaluate((path) => {
         const key = new URLSearchParams(location.hash.slice(1)).get('k')
-        return location.pathname === `/share/${id}` && key !== null && /^[a-z0-9]{48}$/.test(key)
-      }, roomId)
+        return location.pathname === path && key !== null && /^[a-z0-9]{48}$/.test(key)
+      }, roomLinkPath(roomId))
     )
     .toBe(true)
   const url = new URL(peer.page.url())

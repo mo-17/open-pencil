@@ -26,13 +26,15 @@ async function fixture(options: { missingAsset?: boolean; moduleFails?: boolean 
       name: '@fixture/patterns',
       version: '1.0.0',
       type: 'module',
-      files: ['node-assets', 'bun-assets', 'dist', 'src'],
+      files: ['node-assets', 'bun-assets', 'dist', 'src', 'types'],
       exports: {
         './assets/*': { bun: './bun-assets/*', default: './node-assets/*' },
-        './run/*': { bun: './src/*.ts', default: './dist/*.js' }
+        './run/*': { bun: './src/*.ts', default: './dist/*.js' },
+        './types/*': './types/*'
       }
     }),
     'node-assets/value.txt': 'Node resource bytes',
+    'types/probe.d.ts': 'export declare const ready: boolean',
     'src/probe.ts': options.moduleFails
       ? "throw new Error('pattern module executed')"
       : 'export const ready = true',
@@ -63,7 +65,8 @@ test('checks every concrete pattern export with each runtime condition and packe
   const checks = await collectPatternExportChecks(tarball)
   expect(checks.map(({ specifier }) => specifier)).toEqual([
     '@fixture/patterns/assets/value.txt',
-    '@fixture/patterns/run/probe'
+    '@fixture/patterns/run/probe',
+    '@fixture/patterns/types/probe.d.ts'
   ])
   expect(checks[0]?.targets.map(({ path }) => path)).toEqual([
     'bun-assets/value.txt',
@@ -72,6 +75,7 @@ test('checks every concrete pattern export with each runtime condition and packe
   expect(checks[0]?.targets.map(({ sha256 }) => sha256)[0]).not.toBe(
     checks[0]?.targets.map(({ sha256 }) => sha256)[1]
   )
+  expect(checks[2]?.targets[0]?.module).toBe(false)
   await verifyPatternExports(checks, consumer)
 })
 

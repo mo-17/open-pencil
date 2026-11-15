@@ -14,6 +14,7 @@ import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { PluginDataEntry } from '@open-pencil/scene-graph'
 import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/scene-graph/plugin-data'
+import { advancedMotionSpec } from '@open-pencil/test-support/motion/v3-advanced'
 import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 import {
@@ -22,8 +23,6 @@ import {
   LOWCODE_MOTION_SCENE_KEY,
   serializeLowcodeFields
 } from '#core/kiwi/fig/node-change/lowcode/plugin-data'
-
-import { advancedMotionSpec } from '#tests/helpers/motion/v3-advanced'
 
 import {
   makeNode,

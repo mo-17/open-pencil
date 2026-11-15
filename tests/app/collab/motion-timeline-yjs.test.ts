@@ -18,8 +18,7 @@ import {
   validateMotionSpec,
   type MotionSpec
 } from '@open-pencil/scene-graph/motion'
-
-import { advancedMotionSpec } from '#tests/helpers/motion/v3-advanced'
+import { advancedMotionSpec } from '@open-pencil/test-support/motion/v3-advanced'
 
 function source(): MotionSpec {
   return {

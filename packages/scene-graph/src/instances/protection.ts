@@ -5,11 +5,7 @@ import type { SceneGraph } from '../graph'
 import type { SceneNode } from '../types'
 import { effectBindingTarget, paintBindingTarget } from '../variables/fields'
 import { ownsSelfFillField } from './main-component'
-import {
-  bindingOverrideField,
-  overriddenBindingField,
-  type InstanceOverrideState
-} from './overrides'
+import { bindingOverrideField, overriddenBindingField } from './overrides'
 
 /** Protection for a copy that keeps nothing of its own. */
 export const NOTHING_PROTECTED = (_field: string): boolean => false
@@ -88,13 +84,7 @@ export function enclosingInstanceOverrideFields(graph: SceneGraph, node: SceneNo
 }
 
 /** The fields a copy keeps: its own overrides and those of every instance around it. */
-export function childBindingProtection(
-  graph: SceneGraph,
-  child: SceneNode,
-  overrides: InstanceOverrideState
-) {
-  const fields = enclosingInstanceOverrideFields(graph, child)
-  fields.push(new Set(overrides.descendants.get(child.id)?.keys()))
+export function childBindingProtection(child: SceneNode, fields: ReadonlySet<string>[]) {
   if (child.instanceOverrides.self.size === 0 && fields.every((scope) => scope.size === 0)) {
     return NOTHING_PROTECTED
   }

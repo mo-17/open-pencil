@@ -13,8 +13,9 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import { runCLI } from '#cli-tests/helpers/run'
 import * as v from 'valibot'
+
+import { runCLI } from '@open-pencil/test-support/cli'
 
 setDefaultTimeout(60_000)
 

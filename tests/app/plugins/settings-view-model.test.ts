@@ -12,6 +12,10 @@ import {
   digestCanonicalManifest,
   exportEd25519PublicKeyPem
 } from '@open-pencil/scene-graph/signed-manifest'
+import {
+  pluginConnectorContract,
+  pluginPayloadV2
+} from '@open-pencil/test-support/plugins/manifest'
 
 import {
   GOOGLE_DRIVE_STORAGE_PLUGIN_ID,
@@ -56,8 +60,6 @@ import {
   pluginMarketplaceListingViews,
   pluginV2ContractSummaries
 } from '@/app/plugins/settings-view-model'
-
-import { pluginConnectorContract, pluginPayloadV2 } from '#tests/helpers/plugins/helpers'
 
 const ROOT_KEY_ID = 'marketplace.root.2026'
 const PLUGIN_ID = 'open-pencil.map'

@@ -1,4 +1,33 @@
 import {
+  artifactDigestFromURL,
+  inspectMarketplaceArtifact,
+  type MarketplaceArtifactStore
+} from '#marketplace/artifacts'
+import { findActiveMarketplacePublisherKey } from '#marketplace/publisher/trust'
+import {
+  activePublisherKey,
+  publicListing,
+  encoder,
+  artifactURL
+} from '#marketplace/service/common'
+import type {
+  MarketplaceSubmissionValidationV1,
+  CreateMarketplaceServiceOptions,
+  SubmitMarketplacePluginInput
+} from '#marketplace/service/contracts'
+import {
+  MARKETPLACE_RELEASE_CHANNELS,
+  parseMarketplaceSubmission,
+  parseMarketplaceIdentity,
+  marketplaceListingDigest,
+  parseMarketplaceReleaseCoordinate,
+  parseMarketplaceTimestamp,
+  type MarketplaceListingMetadataV1,
+  type MarketplaceStateV1,
+  type MarketplaceSubmissionV1
+} from '#marketplace/types'
+
+import {
   parsePluginRuntimePackageBytes,
   parseVersionedPluginManifest,
   parseVersionedPluginPackageBytes,
@@ -12,30 +41,7 @@ import {
   type SignedPluginRuntimePackageV1,
   type VerifiedPluginRuntimePackage
 } from '@open-pencil/plugin-contracts'
-import {
-  importEd25519PublicKeyPem,
-  parseSha256Base64URL
-} from '@open-pencil/scene-graph/signed-manifest'
-
-import { inspectMarketplaceArtifact, type MarketplaceArtifactStore } from '#marketplace/artifacts'
-import { findActiveMarketplacePublisherKey } from '#marketplace/publisher/trust'
-import {
-  MARKETPLACE_RELEASE_CHANNELS,
-  parseMarketplaceSubmission,
-  parseMarketplaceIdentity,
-  marketplaceListingDigest,
-  parseMarketplaceReleaseCoordinate,
-  parseMarketplaceTimestamp,
-  type MarketplaceListingMetadataV1,
-  type MarketplaceStateV1,
-  type MarketplaceSubmissionV1
-} from '#marketplace/types'
-import { activePublisherKey, publicListing, encoder, artifactURL } from '#marketplace/service/common'
-import type {
-  MarketplaceSubmissionValidationV1,
-  CreateMarketplaceServiceOptions,
-  SubmitMarketplacePluginInput
-} from '#marketplace/service/contracts'
+import { importEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
 
 export interface PreparedMarketplaceSubmission {
   readonly validation: MarketplaceSubmissionValidationV1
@@ -44,6 +50,28 @@ export interface PreparedMarketplaceSubmission {
   readonly listing: MarketplaceListingMetadataV1
   readonly runtimeCoordinate: MarketplaceSubmissionV1['runtimeCoordinate']
   readonly signingPublicKeyPem: string
+}
+
+export function preparedSubmissionRecord(
+  prepared: PreparedMarketplaceSubmission,
+  publicBaseURL: string,
+  id: string,
+  publisherId = prepared.validation.publisherId
+) {
+  const { validation } = prepared
+  return {
+    id,
+    publisherId,
+    coordinate: validation.coordinate,
+    manifestDigest: validation.manifestDigest,
+    artifactDigest: validation.artifactDigest,
+    manifestUrl: artifactURL(publicBaseURL, validation.artifactDigest),
+    listing: prepared.listing,
+    listingDigest: validation.listingDigest,
+    runtimeCoordinate: prepared.runtimeCoordinate,
+    signingKeyId: validation.signingKeyId,
+    authenticatedRequestKeyId: validation.authenticatedRequestKeyId
+  }
 }
 
 export async function prepareSubmission(
@@ -180,18 +208,6 @@ export async function persistPreparedSubmissionArtifacts(
       throw new Error('Marketplace artifact store changed the validated runtime digest')
     }
   }
-}
-
-function artifactDigestFromURL(value: string, publicBaseURL: string): string {
-  const prefix = artifactURL(publicBaseURL, '')
-  if (!value.startsWith(prefix)) {
-    throw new Error('Runtime package URL is not owned by this marketplace artifact store')
-  }
-  const suffix = value.slice(prefix.length)
-  if (suffix.includes('/') || suffix.includes('?')) {
-    throw new Error('Runtime package URL must be an immutable marketplace artifact URL')
-  }
-  return parseSha256Base64URL(suffix, 'runtime package artifact digest')
 }
 
 interface VerifiedMarketplaceSubmissionManifestArtifact {

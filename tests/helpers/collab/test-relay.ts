@@ -1,3 +1,4 @@
+import * as v from 'valibot'
 import { WebSocketServer, type WebSocket } from 'ws'
 
 export type TestRelay = {
@@ -13,6 +14,8 @@ type QueuedRelayMessage = {
   room: Set<WebSocket>
   text: string
 }
+
+const relaySenderSchema = v.pipe(v.string(), v.parseJson(), v.object({ senderId: v.string() }))
 
 export async function startRelay(): Promise<TestRelay> {
   const rooms = new Map<string, Set<WebSocket>>()
@@ -34,17 +37,11 @@ export async function startRelay(): Promise<TestRelay> {
       if (Array.isArray(data)) text = Buffer.concat(data).toString('utf8')
       else if (data instanceof ArrayBuffer) text = Buffer.from(data).toString('utf8')
       else text = data.toString('utf8')
-      const message: unknown = JSON.parse(text)
+      const message = v.safeParse(relaySenderSchema, text)
       const state = sockets.get(socket)
-      if (
-        state &&
-        message &&
-        typeof message === 'object' &&
-        'senderId' in message &&
-        typeof message.senderId === 'string' &&
-        message.senderId
-      )
-        state.peerId = message.senderId
+      if (state && message.success && message.output.senderId) {
+        state.peerId = message.output.senderId
+      }
       if (paused) {
         queuedMessages.push({ sender: socket, room, text })
         return

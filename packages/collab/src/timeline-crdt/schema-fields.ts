@@ -1,6 +1,6 @@
 import type * as Y from 'yjs'
 
-import { type MotionKeyframe, type MotionTrack } from '@open-pencil/scene-graph/motion'
+import { MOTION_KEYFRAME_CHANNELS, type MotionTrack } from '@open-pencil/scene-graph/motion'
 
 export const MOTION_TIMELINE_CRDT_LIMITS = Object.freeze({
   maxStoredTimelineNodes: 256,
@@ -19,46 +19,7 @@ export type YRecord = Y.Map<unknown>
 
 export type YRecordMap = Y.Map<YRecord>
 
-export const KEYFRAME_CHANNELS = [
-  'opacity',
-  'x',
-  'y',
-  'scaleX',
-  'scaleY',
-  'rotate',
-  'originX',
-  'originY',
-  'width',
-  'height',
-  'cornerRadius',
-  'fillColor',
-  'strokeColor',
-  'strokeWidth',
-  'blur',
-  'shadowX',
-  'shadowY',
-  'shadowBlur',
-  'shadowSpread',
-  'shadowColor',
-  'pathProgress',
-  'trimStart',
-  'trimEnd',
-  'trimOffset',
-  'gap',
-  'rowGap',
-  'columnGap',
-  'paddingTop',
-  'paddingRight',
-  'paddingBottom',
-  'paddingLeft',
-  'paints',
-  'gradientStops',
-  'effects',
-  'cornerRadii',
-  'textReveal',
-  'fontAxes',
-  'vectorMorph'
-] as const satisfies readonly (keyof MotionKeyframe)[]
+export const KEYFRAME_CHANNELS = MOTION_KEYFRAME_CHANNELS
 
 export const TRACK_VALUE_KEYS = [
   'name',

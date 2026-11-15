@@ -1,6 +1,8 @@
-import { compile, withDefaults } from '@open-pencil/compiler'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { colorToFill } from '@open-pencil/scene-graph/color'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+
+import { compileSelectFixture, SELECT_FIXTURE_LAYOUT } from './compile'
 
 function cityLabel(index: number): string {
   if (index === 42) return '北京 Beijing'
@@ -36,16 +38,9 @@ export function selectSearchVirtualGraph() {
   })
   const form = graph.createNode('FORM', pageId, {
     name: 'Select runtime form',
-    width: 480,
+    ...SELECT_FIXTURE_LAYOUT,
     height: 1000,
-    layoutMode: 'VERTICAL',
-    primaryAxisSizing: 'FIXED',
-    counterAxisSizing: 'FIXED',
-    paddingTop: 20,
-    paddingLeft: 20,
-    paddingRight: 20,
-    itemSpacing: 12,
-    fills: [{ type: 'SOLID', color: { r: 1, g: 1, b: 1, a: 1 }, visible: true, opacity: 1 }]
+    fills: [colorToFill('#ffffff')]
   })
   const addSelect = (name: string, props: JSONObject) =>
     graph.createNode('SELECT', form.id, {
@@ -172,19 +167,7 @@ export function selectSearchVirtualGraph() {
 
 export function selectSearchVirtualFixture(target: 'react' | 'vue', shadcn = false) {
   const { graph, pageId } = selectSearchVirtualGraph()
-  const output = compile({
-    graph,
-    pageIds: [pageId],
-    options: withDefaults({
-      target,
-      ...(shadcn ? { uiKit: 'shadcn' } : {}),
-      devMode: false,
-      router: 'none'
-    })
-  })
-  const unexpected = output.warnings.filter(({ code }) => code !== 'ui-kit-native-control-fallback')
-  if (unexpected.length) throw new Error(JSON.stringify(unexpected))
-  return { files: [...output.files], warnings: output.warnings }
+  return compileSelectFixture(graph, pageId, target, shadcn)
 }
 
 /** Standard generated-component prop coverage, not editor disabled-binding support. */

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
 
-import * as avatar from '#core/plugins/avatar'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
-import { expectModuleInstance } from '#tests/helpers/assert'
+import * as avatar from '#core/plugins/avatar'
 
 test('Avatar produces independent strict FRAME config and readable Unicode initials', () => {
   const first = avatar.createAvatarModuleInstance(),

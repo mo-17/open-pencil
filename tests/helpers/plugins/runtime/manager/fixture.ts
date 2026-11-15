@@ -11,6 +11,7 @@ import {
   type PluginRuntimePackagePayloadV1,
   type VerifiedIndexedPluginRuntimePackage
 } from '@open-pencil/plugin-contracts'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
 import type { AppPluginMarketplaceAuthority } from '@/app/plugins'
 import {
@@ -21,8 +22,6 @@ import {
   type PluginRuntimeAuditAction,
   type PluginRuntimePolicyStorage
 } from '@/app/plugins/runtime'
-
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
 
 export const MARKETPLACE_AUTHORITY: AppPluginMarketplaceAuthority = Object.freeze({
   sourceId: 'source:runtime',

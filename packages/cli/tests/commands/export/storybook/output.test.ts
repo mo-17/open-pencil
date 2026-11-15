@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { CLI_ENTRY } from '#cli-tests/helpers/paths'
-import { runCLI } from '#cli-tests/helpers/run'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
+import { runCLI } from '@open-pencil/test-support/cli'
 import { makeSceneGraph } from '@open-pencil/test-support/scene' /** A Storybook export without font files, which come from the network these tests leave out. */
 const STORYBOOK_EXPORT = ['--format', 'storybook', '--fonts', 'none']
 

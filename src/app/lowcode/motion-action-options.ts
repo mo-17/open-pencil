@@ -1,5 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { validateMotionSpec } from '@open-pencil/scene-graph/motion'
+import { containingMotionPageId, validateMotionSpec } from '@open-pencil/scene-graph/motion'
 
 export interface MotionActionTrackOption {
   id: string
@@ -40,20 +40,6 @@ function hasInstanceAncestor(node: SceneNode, nodesById: ReadonlyMap<string, Sce
   return false
 }
 
-function containingPageId(
-  node: SceneNode,
-  nodesById: ReadonlyMap<string, SceneNode>
-): string | undefined {
-  const visited = new Set<string>()
-  let current: SceneNode | undefined = node
-  while (current && !visited.has(current.id)) {
-    if (current.type === 'CANVAS') return current.id
-    visited.add(current.id)
-    current = current.parentId ? nodesById.get(current.parentId) : undefined
-  }
-  return undefined
-}
-
 /**
  * Build action-picker options from the current graph snapshot. Invalid or
  * absent MotionSpec values never become selectable, while `nodeIds` retains
@@ -80,7 +66,10 @@ export function collectMotionActionOptions(
       unsupportedTargetIds.add(node.id)
       continue
     }
-    if (options.pageId && containingPageId(node, nodesById) !== options.pageId) {
+    if (
+      options.pageId &&
+      containingMotionPageId(node, (id) => nodesById.get(id)) !== options.pageId
+    ) {
       outOfScopeTargetIds.add(node.id)
       continue
     }

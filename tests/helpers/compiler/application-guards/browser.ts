@@ -2,16 +2,13 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 
 import { expect, type Page } from '@playwright/test'
 import * as v from 'valibot'
 
-import type { PreviewServer } from '@open-pencil/compiler/dev-server'
-
 import { repoPath } from '@open-pencil/test-support/paths'
 
-import { withModuleFormCleanup } from '../components/form-module/lifecycle'
 import { withComponentTemplateFiles } from '../components/templates/browser'
 
 function routerDependency(name: string): string {
@@ -70,32 +67,7 @@ export async function withApplicationGuardsFiles(
     // Match the server's two explicit dependency roots, including cached router artifacts.
     await mkdir(join(root, 'packages/compiler'), { recursive: true })
     await symlink(resolve('node_modules'), join(root, 'packages/compiler/node_modules'), 'dir')
-    const { createPreviewServer } = await import(
-      pathToFileURL(join(process.cwd(), 'packages/compiler/dist/dev-server.mjs')).href
-    )
-    const server: PreviewServer = await createPreviewServer({
-      target,
-      initialFiles: files,
-      fsRoot: root
-    })
-    const errors: string[] = []
-    const capture = (error: Error) => errors.push(error.message)
-    page.on('pageerror', capture)
-    try {
-      await withModuleFormCleanup(
-        async () => {
-          await page.goto(server.url, { waitUntil: 'networkidle' })
-          await run()
-          expect(errors).toEqual([])
-        },
-        async () => {
-          if (!page.isClosed()) await page.goto('about:blank')
-        },
-        () => server.close()
-      )
-    } finally {
-      page.off('pageerror', capture)
-    }
+    await withComponentTemplateFiles(page, target, files, run, root)
   } finally {
     await rm(root, { recursive: true, force: true })
   }

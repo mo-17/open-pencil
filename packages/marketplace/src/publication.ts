@@ -31,10 +31,10 @@ import { validateModuleIdentity } from '@open-pencil/scene-graph/module'
 import {
   compareStableSemver,
   importEd25519PublicKeyPem,
-  parseSha256Base64URL,
   stableSemverParts
 } from '@open-pencil/scene-graph/signed-manifest'
 
+import { artifactDigestFromURL, marketplaceArtifactURL as artifactURL } from './artifacts'
 import type { MarketplaceArtifact, MarketplaceArtifactStore } from './artifacts'
 import { suspendedMarketplaceReleaseKeys } from './moderation'
 import type {
@@ -154,22 +154,6 @@ function baseURL(value: string): string {
 
 function publicURL(base: string, path: string): string {
   return new URL(path.replace(/^\//, ''), base).href
-}
-
-function artifactURL(base: string, digest: string): string {
-  return publicURL(base, `/v1/artifacts/${digest}`)
-}
-
-function artifactDigestFromURL(value: string, base: string): string {
-  const prefix = publicURL(base, '/v1/artifacts/')
-  if (!value.startsWith(prefix)) {
-    throw new Error('Runtime package URL is not owned by this marketplace artifact store')
-  }
-  const suffix = value.slice(prefix.length)
-  if (suffix.includes('/') || suffix.includes('?')) {
-    throw new Error('Runtime package URL must be an immutable marketplace artifact URL')
-  }
-  return parseSha256Base64URL(suffix, 'runtime package artifact digest')
 }
 
 function currentPublicationSequence(state: MarketplaceStateV1): number {

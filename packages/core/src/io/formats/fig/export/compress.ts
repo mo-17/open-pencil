@@ -45,7 +45,7 @@ export async function buildFigCanvas(parts: FigCanvasParts): Promise<Uint8Array>
 
 function buildInWorker(parts: FigCanvasParts): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })
+    const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
     worker.onmessage = (event: MessageEvent<CompressResult>) => {
       if (event.data instanceof Uint8Array) resolve(event.data)
       else reject(new Error(event.data.error))

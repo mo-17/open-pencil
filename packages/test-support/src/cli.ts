@@ -1,4 +1,6 @@
-import { CLI_ENTRY } from '#cli-tests/helpers/paths'
+import { repoPath } from './paths'
+
+const CLI_ENTRY = repoPath('packages/cli/src/index.ts')
 
 export interface CLIResult {
   stdout: string

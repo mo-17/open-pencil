@@ -20,6 +20,7 @@ import type { BackendArtifactManifestV1 } from '@open-pencil/compiler/backend'
 import { exportFigFileWithOptions } from '@open-pencil/core/io/formats/fig'
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import type { EditorStore } from '@/app/editor/active-store'
 import { createDeployCLIRunner } from '@/app/lowcode/preview-pane/deploy/runner'
@@ -44,11 +45,14 @@ import { createAppPluginStore } from '@/app/plugins/store'
 import { loadDocument } from '#cli/headless'
 
 import {
+  backendApplicationV1,
+  backendDataModel
+} from '#tests/helpers/compiler/backend/application-fixture'
+import {
   backendArtifactManifestSchema,
   hostReportSchema,
   providerObservationSchema
 } from '#tests/helpers/lowcode/deploy/backend-handoff'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 const ROOT = repoPath('.')
 const READY_PREFIX = 'OPENPENCIL_BACKEND_READY '
@@ -352,27 +356,17 @@ class BunShellCommand {
 
 function application(): BackendApplicationSpecV1 {
   return {
-    format: 'openpencil.backend-application',
-    version: 1,
-    applicationId: 'reviewed-handoff-application',
-    dataModel: {
-      version: 1,
-      entities: [
-        {
-          id: 'reviewed_notes',
-          name: 'reviewed_notes',
-          management: 'managed',
-          fields: [{ id: 'id', name: 'id', type: 'uuid', nullable: false }],
-          primaryKey: { fields: ['id'] }
-        }
-      ],
-      enums: [],
-      relations: []
-    },
-    auth: { version: 1, identities: [], roles: [], ownership: [], tenants: [], rowAccess: [] },
-    workflows: { version: 1, workflows: [] },
-    capabilities: [{ capability: 'migrations.schema', required: true }],
-    secrets: []
+    ...backendApplicationV1('reviewed-handoff-application'),
+    dataModel: backendDataModel([
+      {
+        id: 'reviewed_notes',
+        name: 'reviewed_notes',
+        management: 'managed',
+        fields: [{ id: 'id', name: 'id', type: 'uuid', nullable: false }],
+        primaryKey: { fields: ['id'] }
+      }
+    ]),
+    capabilities: [{ capability: 'migrations.schema', required: true }]
   }
 }
 

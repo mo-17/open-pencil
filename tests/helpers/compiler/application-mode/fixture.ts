@@ -1,5 +1,6 @@
-import { compile, withDefaults } from '@open-pencil/compiler'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+
+import { compileFixtureApplication } from '../compile-fixture'
 
 /** The same document exercises design mode, editor setup and generated runtimes. */
 export function applicationModeFixture(enabled = false) {
@@ -116,20 +117,9 @@ export function applicationModeFixture(enabled = false) {
 
 export function compileApplicationModeFixture(target: 'react' | 'vue' | 'flutter') {
   const { graph } = applicationModeFixture(true)
-  const routers = {
-    react: 'react-router-v6',
-    vue: 'vue-router-v4',
-    flutter: 'flutter-router'
-  } as const
-  return compile({
-    graph,
-    pageIds: graph.getPages().map((page) => page.id),
-    options: withDefaults({
-      target,
-      router: routers[target],
-      devMode: true,
-      packageName: 'openpencil_application_acceptance',
-      productName: 'Application mode acceptance'
-    })
+  return compileFixtureApplication(graph, target, {
+    devMode: true,
+    packageName: 'openpencil_application_acceptance',
+    productName: 'Application mode acceptance'
   })
 }

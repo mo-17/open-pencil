@@ -4,15 +4,15 @@ import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { CLI_ENTRY } from '#cli-tests/helpers/paths'
+
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { heavy } from '@open-pencil/test-support/heavy'
 
-import { cliSourcePath } from '#tests/helpers/paths'
-
 setDefaultTimeout(30_000)
 
-const CLI = cliSourcePath('index.ts')
+const CLI = CLI_ENTRY
 
 /**
  * Phase 3 §9 v13 — the `compile` / `build` CLI commands expose `--i18n`,

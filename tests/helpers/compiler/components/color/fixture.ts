@@ -1,50 +1,17 @@
 import { compile, withDefaults } from '@open-pencil/compiler'
-import { SceneGraph } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+
+import { createBoundInputForm } from '../bound-input-form'
 
 export function colorInputGraph() {
-  const graph = new SceneGraph(),
-    page = graph.getPages()[0]
-  graph.updateNode(page.id, {
-    state: [
-      { id: 'color', name: 'color', type: 'string', defaultValue: '#2563eb' },
-      { id: 'submits', name: 'submits', type: 'number', defaultValue: 0 }
-    ]
-  })
-  graph.updateNode(graph.rootId, {
-    lowcodeDocumentState: [
-      { id: 'docColor', name: 'docColor', type: 'string', defaultValue: '#ea580c' }
-    ]
-  })
-  const form = graph.createNode('FORM', page.id, {
+  const { graph, page, form, field } = createBoundInputForm({
+    inputType: 'color',
     name: 'Color form',
-    width: 340,
-    height: 650,
-    layoutMode: 'VERTICAL',
-    itemSpacing: 12,
-    paddingLeft: 12,
-    paddingTop: 12,
-    events: {
-      onSubmit: [
-        {
-          id: 'fixture-action-1',
-          kind: 'setState',
-          targetStateId: 'submits',
-          valueExpr: 'submits + 1'
-        }
-      ]
-    }
+    primaryState: 'color',
+    initialValue: '#2563eb',
+    savedStateID: 'docColor',
+    savedState: 'docColor',
+    savedValue: '#ea580c'
   })
-  const field = (label: string, props: JSONObject) =>
-    graph.createNode('INPUT', form.id, {
-      name: label,
-      width: 300,
-      height: 44,
-      paddingLeft: 12,
-      paddingRight: 12,
-      fontSize: 16,
-      interactiveProps: { inputType: 'color', ariaLabel: label, ...props }
-    })
   const color = field('Primary color', {
     validation: {
       required: true,

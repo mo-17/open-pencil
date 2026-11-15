@@ -1,11 +1,7 @@
 import * as Y from 'yjs'
 
-import { createYjsGraphSync, registerYjsObservers } from '@open-pencil/collab'
-import {
-  syncMotionSpecToYMap,
-  type MotionTimelineConflict
-} from '@open-pencil/collab/motion-timeline-yjs'
-import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { syncMotionSpecToYMap } from '@open-pencil/collab/motion-timeline-yjs'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   ensureMotionTimelineIds,
   type MotionDriverSpecV1,
@@ -15,10 +11,11 @@ import {
 } from '@open-pencil/scene-graph/motion'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
-import { collabEditor, followRoomPages } from '@/app/collab/editor'
-import { createEditorStore } from '@/app/editor/session'
-
-import { connectYDocs } from '#tests/helpers/yjs'
+import {
+  withSyncedStores as withGraphStores,
+  type SyncedStores,
+  type SyncedStoreOptions
+} from './synced-stores'
 
 export function firstPage(graph: SceneGraph): SceneNode {
   return expectDefined(graph.getPages()[0], 'first page')
@@ -93,130 +90,16 @@ export function addStoredTimeline(
   syncMotionSpecToYMap(motion, value)
 }
 
-type SyncedStores = ReturnType<typeof createSyncedStores>
-
-type SyncedStoreOptions = {
-  hostDoc?: Y.Doc
-  peerDoc?: Y.Doc
-  connectImmediately?: boolean
-  followPages?: boolean
+function motionMaps(stores: SyncedStores) {
+  return Object.assign(stores, {
+    hostMotions: stores.hostDoc.getMap<Y.Map<unknown>>('motionTimelines'),
+    peerMotions: stores.peerDoc.getMap<Y.Map<unknown>>('motionTimelines')
+  })
 }
 
-function createSyncedStores(options: SyncedStoreOptions = {}) {
-  const hostStore = createEditorStore(new SceneGraph())
-  const peerStore = createEditorStore(new SceneGraph())
-  const hostDoc = options.hostDoc ?? new Y.Doc()
-  const peerDoc = options.peerDoc ?? new Y.Doc()
-  const hostNodes = hostDoc.getMap<Y.Map<unknown>>('nodes')
-  const peerNodes = peerDoc.getMap<Y.Map<unknown>>('nodes')
-  const hostImages = hostDoc.getMap<Uint8Array>('images')
-  const peerImages = peerDoc.getMap<Uint8Array>('images')
-  const hostMotions = hostDoc.getMap<Y.Map<unknown>>('motionTimelines')
-  const peerMotions = peerDoc.getMap<Y.Map<unknown>>('motionTimelines')
-  let hostSuppressYjsEvents = false
-  let peerSuppressYjsEvents = false
-  let hostSuppressGraphSync = false
-  let peerSuppressGraphSync = false
-  const hostMotionConflicts: MotionTimelineConflict[] = []
-  const peerMotionConflicts: MotionTimelineConflict[] = []
-
-  const followHostPages = followRoomPages(hostStore)
-  const hostSync = createYjsGraphSync({
-    onApplied: () => {
-      if (options.followPages) followHostPages()
-    },
-    getEditor: () => collabEditor(hostStore),
-    getYdoc: () => hostDoc,
-    getYnodes: () => hostNodes,
-    getYimages: () => hostImages,
-    getYmotions: () => hostMotions,
-    getSuppressYjsEvents: () => hostSuppressYjsEvents,
-    setSuppressYjsEvents: (value) => {
-      hostSuppressYjsEvents = value
-    },
-    getMotionConflictHandler: () => (conflict) => hostMotionConflicts.push(conflict)
-  })
-  const followPeerPages = followRoomPages(peerStore)
-  const peerSync = createYjsGraphSync({
-    onApplied: () => {
-      if (options.followPages) followPeerPages()
-    },
-    getEditor: () => collabEditor(peerStore),
-    getYdoc: () => peerDoc,
-    getYnodes: () => peerNodes,
-    getYimages: () => peerImages,
-    getYmotions: () => peerMotions,
-    getSuppressYjsEvents: () => peerSuppressYjsEvents,
-    setSuppressYjsEvents: (value) => {
-      peerSuppressYjsEvents = value
-    },
-    getMotionConflictHandler: () => (conflict) => peerMotionConflicts.push(conflict)
-  })
-
-  registerYjsObservers({
-    editor: collabEditor(hostStore),
-    ynodes: hostNodes,
-    yimages: hostImages,
-    ymotions: hostMotions,
-    getSuppressYjsEvents: () => hostSuppressYjsEvents,
-    setSuppressGraphSync: (value) => {
-      hostSuppressGraphSync = value
-    },
-    applyYjsToGraph: hostSync.applyYjsToGraph,
-    applyYjsMotionToGraph: hostSync.applyYjsMotionToGraph
-  })
-  registerYjsObservers({
-    editor: collabEditor(peerStore),
-    ynodes: peerNodes,
-    yimages: peerImages,
-    ymotions: peerMotions,
-    getSuppressYjsEvents: () => peerSuppressYjsEvents,
-    setSuppressGraphSync: (value) => {
-      peerSuppressGraphSync = value
-    },
-    applyYjsToGraph: peerSync.applyYjsToGraph,
-    applyYjsMotionToGraph: peerSync.applyYjsMotionToGraph
-  })
-
-  const disconnectYDocs =
-    options.connectImmediately === false ? undefined : connectYDocs(hostDoc, peerDoc)
-
-  return {
-    hostStore,
-    peerStore,
-    hostDoc,
-    peerDoc,
-    hostSync,
-    peerSync,
-    hostNodes,
-    hostMotions,
-    peerMotions,
-    hostMotionConflicts,
-    peerMotionConflicts,
-    get hostSuppressGraphSync() {
-      return hostSuppressGraphSync
-    },
-    get peerSuppressGraphSync() {
-      return peerSuppressGraphSync
-    },
-    cleanup: () => {
-      hostStore.preparationController.dispose()
-      peerStore.preparationController.dispose()
-      disconnectYDocs?.()
-      hostDoc.destroy()
-      peerDoc.destroy()
-    }
-  }
-}
-
-export async function withSyncedStores(
-  run: (stores: SyncedStores) => void | Promise<void>,
+export function withSyncedStores(
+  run: (stores: ReturnType<typeof motionMaps>) => void | Promise<void>,
   options: SyncedStoreOptions = {}
 ) {
-  const stores = createSyncedStores(options)
-  try {
-    await run(stores)
-  } finally {
-    stores.cleanup()
-  }
+  return withGraphStores((stores) => run(motionMaps(stores)), { ...options, motionTimelines: true })
 }

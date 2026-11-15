@@ -10,7 +10,10 @@ import {
   stringValue,
   positiveSafeIntegerValue
 } from '#marketplace/http/body'
-import type { CreateMarketplaceHttpAppOptions } from '#marketplace/http/contracts'
+import type {
+  MarketplaceHttpRecord,
+  CreateMarketplaceHttpAppOptions
+} from '#marketplace/http/contracts'
 import { publisherMutation } from '#marketplace/http/mutations'
 import {
   publisherMutationResponse,
@@ -23,6 +26,14 @@ import { parseRegisterMarketplacePublisherKeyInput } from '#marketplace/types'
 import type { Hono } from 'hono'
 
 import { importEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
+
+function submissionArtifacts(source: MarketplaceHttpRecord) {
+  return {
+    manifest: source.manifest,
+    listing: source.listing as never,
+    ...(Object.hasOwn(source, 'runtimePackage') ? { runtimePackage: source.runtimePackage } : {})
+  }
+}
 
 export function registerPublisherMutations(
   app: Hono,
@@ -138,9 +149,7 @@ export function registerPublisherMutations(
       id: stringValue(source.id, 'submission id'),
       publisherId: stringValue(source.publisherId, 'submission publisher id'),
       channel: channel(stringValue(source.channel, 'submission channel')),
-      manifest: source.manifest,
-      listing: source.listing as never,
-      ...(Object.hasOwn(source, 'runtimePackage') ? { runtimePackage: source.runtimePackage } : {})
+      ...submissionArtifacts(source)
     }
     const authenticated = await authenticatePublisherMutation(
       context,
@@ -181,9 +190,7 @@ export function registerPublisherMutations(
       id: stringValue(source.id, 'submission id'),
       publisherId: authenticated.publisherId,
       channel: channel(stringValue(source.channel, 'submission channel')),
-      manifest: source.manifest,
-      listing: source.listing as never,
-      ...(Object.hasOwn(source, 'runtimePackage') ? { runtimePackage: source.runtimePackage } : {}),
+      ...submissionArtifacts(source),
       authenticatedRequestKeyId: authenticated.keyId
     })
     return privateJSON(
@@ -208,9 +215,7 @@ export function registerPublisherMutations(
         source.expectedRevision,
         'submission expectedRevision'
       ),
-      manifest: source.manifest,
-      listing: source.listing as never,
-      ...(Object.hasOwn(source, 'runtimePackage') ? { runtimePackage: source.runtimePackage } : {})
+      ...submissionArtifacts(source)
     }
     const authenticated = await authenticatePublisherMutation(
       context,

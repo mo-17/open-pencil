@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { avatarImageFill, AVATAR_PNG } from '@open-pencil/test-support/canvas/avatar'
 
 import { renderAvatarModulePreview } from '#core/canvas/modules/avatar'
 import { avatarPreviewGeometry } from '#core/canvas/modules/avatar/geometry'
@@ -10,8 +11,6 @@ import {
   createAvatarModuleFrameOverrides,
   AVATAR_MODULE_DEFAULT_CONFIG
 } from '#core/plugins/avatar'
-
-import { avatarImageFill, AVATAR_PNG } from '#tests/helpers/compiler/modules/avatar/fixture'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 

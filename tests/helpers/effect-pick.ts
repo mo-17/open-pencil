@@ -2,14 +2,26 @@ import type { Page } from '@playwright/test'
 
 import { createEffectPickModuleFrameOverrides } from '@open-pencil/core/plugins'
 import type * as EffectPickPlugin from '@open-pencil/core/plugins'
-import type { FontManager } from '@open-pencil/core/text'
 import type * as SceneGraphModule from '@open-pencil/scene-graph/module'
 
+import type { EditorStore } from '@/app/editor/session'
 import type * as EffectPickPreview from '@/app/effect-pick/preview'
 
 import { CanvasHelper } from '#tests/helpers/canvas'
 import { mockFontsource } from '#tests/helpers/fonts/fontsource'
 import { trackFontModuleResources } from '#tests/helpers/fonts/runtime'
+import { loadInputFonts } from '#tests/helpers/plugins/input-components'
+
+interface EffectScene {
+  store: EditorStore
+  readModuleInstance: typeof SceneGraphModule.readModuleInstance
+}
+
+interface EffectSceneArgs {
+  rootId: string
+  bytes: number[]
+  text: string
+}
 
 /** User workflow driver plus a narrow document probe for the EffectPick integration. */
 export class EffectPickDriver {
@@ -51,16 +63,28 @@ export class EffectPickDriver {
     return this.page.frameLocator('iframe[aria-label="Effect playground"]')
   }
 
-  async selectedConfig() {
-    return this.page.evaluate(async () => {
+  private async withEffectScene<T>(
+    run: (scene: EffectScene, args: EffectSceneArgs) => T | Promise<T>,
+    args: Partial<EffectSceneArgs> = {}
+  ): Promise<T> {
+    const scene = await this.page.evaluateHandle(async () => {
       const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
       const { readModuleInstance }: typeof SceneGraphModule = await import(
         /* @vite-ignore */ moduleURL
       )
+      const store = window.openPencil?.getStore?.()
+      if (!store) throw new Error('Editor test API is unavailable')
+      return { store, readModuleInstance }
+    })
+    try {
+      return await scene.evaluate(run, { rootId: '', bytes: [], text: '', ...args })
+    } finally {
+      await scene.dispose()
+    }
+  }
 
-      if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-      const store = window.openPencil.getStore()
+  async selectedConfig() {
+    return this.withEffectScene(({ store, readModuleInstance }) => {
       const id = [...store.state.selectedIds][0]
       const module = id
         ? readModuleInstance(store.graph.getNode(id)?.interactiveProps?.module)
@@ -70,15 +94,7 @@ export class EffectPickDriver {
   }
 
   async effectCount() {
-    return this.page.evaluate(async () => {
-      const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
-      const { readModuleInstance }: typeof SceneGraphModule = await import(
-        /* @vite-ignore */ moduleURL
-      )
-
-      if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-      const store = window.openPencil.getStore()
+    return this.withEffectScene(({ store, readModuleInstance }) => {
       return store.graph
         .getChildren(store.state.currentPageId)
         .filter(
@@ -92,9 +108,8 @@ export class EffectPickDriver {
   async resizeSelected(width: number, height: number) {
     await this.page.evaluate(
       ({ width, height }) => {
-        if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-        const store = window.openPencil.getStore()
+        const store = window.openPencil?.getStore?.()
+        if (!store) throw new Error('Editor test API is unavailable')
         const id = [...store.state.selectedIds][0]
         if (!id) throw new Error('EffectPick resize target is missing')
         store.graph.updateNode(id, { width, height })
@@ -107,9 +122,8 @@ export class EffectPickDriver {
 
   async selectedSize() {
     return this.page.evaluate(() => {
-      if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-      const store = window.openPencil.getStore()
+      const store = window.openPencil?.getStore?.()
+      if (!store) throw new Error('Editor test API is unavailable')
       const id = [...store.state.selectedIds][0]
       const node = id ? store.graph.getNode(id) : null
       return node
@@ -176,19 +190,10 @@ export class EffectPickDriver {
       ...createEffectPickModuleFrameOverrides({ effectId, text }),
       ...bounds
     }))
+    await loadInputFonts(this.page)
     const ids = await this.page.evaluate(async (examples) => {
-      if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-      const store = window.openPencil.getStore()
-      const moduleURL = '/@id/@open-pencil/core/text'
-      if (!moduleURL) throw new Error('Font manager module not observed')
-      const { fontManager } = (await import(/* @vite-ignore */ moduleURL)) as {
-        fontManager: FontManager
-      }
-      const response = await fetch('/tests/fixtures/fonts/NotoSansSC-Regular.ttf')
-      if (!response.ok) throw new Error('Local CJK fixture unavailable')
-      await fontManager.markLoaded('Noto Sans SC', 'Regular', await response.arrayBuffer())
-      fontManager.setCJKFallbackFamily('Noto Sans SC')
+      const store = window.openPencil?.getStore?.()
+      if (!store) throw new Error('Editor test API is unavailable')
       const root = store.graph.createNode('FRAME', store.state.currentPageId, {
         name: 'EffectPick static previews',
         width: 704,
@@ -215,31 +220,24 @@ export class EffectPickDriver {
   }
 
   async canvasImage(rootId: string) {
-    return this.page.evaluate(async (rootId) => {
-      const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
-      const { readModuleInstance }: typeof SceneGraphModule = await import(
-        /* @vite-ignore */ moduleURL
-      )
-
-      if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-      const store = window.openPencil.getStore()
-      const root = store.graph.getNode(rootId)
-      if (!root) throw new Error('EffectPick visual root disappeared')
-      const before = store.graph.getChildren(root.id).map((node) => ({
-        id: node.id,
-        childIds: [...node.childIds],
-        module: structuredClone(readModuleInstance(node.interactiveProps?.module))
-      }))
-      const png = await store.renderExportImage([rootId], 1, 'PNG')
-      if (!png) throw new Error('EffectPick PNG export unavailable')
-      const after = store.graph.getChildren(root.id).map((node) => ({
-        id: node.id,
-        childIds: [...node.childIds],
-        module: structuredClone(readModuleInstance(node.interactiveProps?.module))
-      }))
-      return { image: Array.from(png), before, after }
-    }, rootId)
+    return this.withEffectScene(
+      async ({ store, readModuleInstance }, { rootId }) => {
+        const root = store.graph.getNode(rootId)
+        if (!root) throw new Error('EffectPick visual root disappeared')
+        const snapshot = () =>
+          store.graph.getChildren(root.id).map((node) => ({
+            id: node.id,
+            childIds: [...node.childIds],
+            module: structuredClone(readModuleInstance(node.interactiveProps?.module))
+          }))
+        const before = snapshot()
+        const png = await store.renderExportImage([rootId], 1, 'PNG')
+        if (!png) throw new Error('EffectPick PNG export unavailable')
+        const after = snapshot()
+        return { image: Array.from(png), before, after }
+      },
+      { rootId }
+    )
   }
 
   async updateCanvasFixture(ids: { root: string; modules: string[] }) {
@@ -250,9 +248,8 @@ export class EffectPickDriver {
     })
     await this.page.evaluate(
       async ({ ids, updated }) => {
-        if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-        const store = window.openPencil.getStore()
+        const store = window.openPencil?.getStore?.()
+        if (!store) throw new Error('Editor test API is unavailable')
         const id = ids.modules[1]
         if (!id) throw new Error('EffectPick update target is missing')
         store.graph.updateNode(id, {
@@ -262,7 +259,7 @@ export class EffectPickDriver {
         })
         await store.loadFontsForNodes([ids.root])
         store.requestRender()
-        await window.openPencil.test?.navigation?.waitForSettlement()
+        await window.openPencil?.test?.navigation?.waitForSettlement()
       },
       { ids, updated }
     )
@@ -273,27 +270,22 @@ export class EffectPickDriver {
   }
 
   async reopen(bytes: number[]) {
-    await this.page.evaluate(async (data) => {
-      const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
-      const { readModuleInstance }: typeof SceneGraphModule = await import(
-        /* @vite-ignore */ moduleURL
-      )
-
-      if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-      const store = window.openPencil.getStore()
-      await store.openFigFile(new File([new Uint8Array(data)], 'effectpick.fig'))
-      const node = store.graph
-        .getChildren(store.state.currentPageId)
-        .find(
-          (candidate) =>
-            readModuleInstance(candidate.interactiveProps?.module)?.pluginId ===
-            'open-pencil.effect-pick'
-        )
-      if (!node) throw new Error('Saved EffectPick module was not reopened')
-      store.select([node.id])
-      store.requestRender()
-    }, bytes)
+    await this.withEffectScene(
+      async ({ store, readModuleInstance }, { bytes: data }) => {
+        await store.openFigFile(new File([new Uint8Array(data)], 'effectpick.fig'))
+        const node = store.graph
+          .getChildren(store.state.currentPageId)
+          .find(
+            (candidate) =>
+              readModuleInstance(candidate.interactiveProps?.module)?.pluginId ===
+              'open-pencil.effect-pick'
+          )
+        if (!node) throw new Error('Saved EffectPick module was not reopened')
+        store.select([node.id])
+        store.requestRender()
+      },
+      { bytes }
+    )
     await this.canvas.waitForRender()
   }
 
@@ -336,55 +328,50 @@ export class EffectPickDriver {
   }
 
   async addBrowserStateAction(text = 'Run browser effect') {
-    await this.page.evaluate(async (text) => {
-      const moduleURL = new URL('/@id/@open-pencil/scene-graph/module', window.location.origin).href
-      const { readModuleInstance }: typeof SceneGraphModule = await import(
-        /* @vite-ignore */ moduleURL
-      )
-
-      if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-
-      const store = window.openPencil.getStore()
-      const id = [...store.state.selectedIds][0]
-      const node = id ? store.graph.getNode(id) : null
-      const module = readModuleInstance(node?.interactiveProps?.module)
-      if (!node || !module) throw new Error('EffectPick action target is missing')
-      store.graph.updateNode(store.graph.rootId, {
-        lowcodeDocumentState: [
-          { id: 'effect-browser-clicks', name: 'effectClicks', type: 'number', defaultValue: 0 }
-        ]
-      })
-      store.graph.updateNode(node.id, {
-        x: 20,
-        y: 20,
-        interactiveProps: {
-          ...node.interactiveProps,
-          module: {
-            ...module,
-            config: { ...module.config, text }
-          }
-        },
-        events: {
-          onClick: [
-            {
-              id: 'effect-browser-click',
-              kind: 'setVariable',
-              targetName: 'effectClicks',
-              valueExpr: '$prev + 1'
-            }
+    await this.withEffectScene(
+      ({ store, readModuleInstance }, { text }) => {
+        const id = [...store.state.selectedIds][0]
+        const node = id ? store.graph.getNode(id) : null
+        const module = readModuleInstance(node?.interactiveProps?.module)
+        if (!node || !module) throw new Error('EffectPick action target is missing')
+        store.graph.updateNode(store.graph.rootId, {
+          lowcodeDocumentState: [
+            { id: 'effect-browser-clicks', name: 'effectClicks', type: 'number', defaultValue: 0 }
           ]
-        }
-      })
-      store.graph.createNode('TEXT', store.state.currentPageId, {
-        name: 'Browser EffectPick result',
-        text: 'Browser effect clicks: 0',
-        x: 20,
-        y: 240,
-        width: 320,
-        height: 40,
-        bindings: { text: { kind: 'expr', expr: '"Browser effect clicks: " + effectClicks' } }
-      })
-      store.requestRender()
-    }, text)
+        })
+        store.graph.updateNode(node.id, {
+          x: 20,
+          y: 20,
+          interactiveProps: {
+            ...node.interactiveProps,
+            module: {
+              ...module,
+              config: { ...module.config, text }
+            }
+          },
+          events: {
+            onClick: [
+              {
+                id: 'effect-browser-click',
+                kind: 'setVariable',
+                targetName: 'effectClicks',
+                valueExpr: '$prev + 1'
+              }
+            ]
+          }
+        })
+        store.graph.createNode('TEXT', store.state.currentPageId, {
+          name: 'Browser EffectPick result',
+          text: 'Browser effect clicks: 0',
+          x: 20,
+          y: 240,
+          width: 320,
+          height: 40,
+          bindings: { text: { kind: 'expr', expr: '"Browser effect clicks: " + effectClicks' } }
+        })
+        store.requestRender()
+      },
+      { text }
+    )
   }
 }

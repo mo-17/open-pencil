@@ -1,3 +1,4 @@
+import type { SceneNode } from '../types'
 import { createMotionContractValidationHelpers } from './contract-validation'
 import type { MotionValidationIssue } from './types'
 import { assertMotionPortableValue, MotionIssueValidationError } from './validation/helpers'
@@ -277,4 +278,19 @@ export function remapMotionSceneNodeIds(
   remap: ReadonlyMap<string, string>
 ): MotionSceneSpec {
   return remapMotionSceneNodeReferences(value, (nodeId) => remap.get(nodeId))
+}
+
+/** Resolve the page of a motion target without trusting a partially loaded parent chain. */
+export function containingMotionPageId(
+  node: SceneNode,
+  readNode: (id: string) => SceneNode | undefined
+): string | undefined {
+  const visited = new Set<string>()
+  let current: SceneNode | undefined = node
+  while (current && !visited.has(current.id)) {
+    if (current.type === 'CANVAS') return current.id
+    visited.add(current.id)
+    current = current.parentId ? readNode(current.parentId) : undefined
+  }
+  return undefined
 }

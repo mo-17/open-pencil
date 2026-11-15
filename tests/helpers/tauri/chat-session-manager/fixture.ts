@@ -2,16 +2,12 @@ import type { UIMessage } from 'ai'
 
 import type { getActiveEditorStore } from '@/app/editor/active-store'
 
+import { waitForCondition } from '#tests/helpers/wait-for-condition'
+
 export type EditorStore = ReturnType<typeof getActiveEditorStore>
 
-export async function waitFor(check: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    if (check()) return
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 0)
-    })
-  }
-  throw new Error('Timed out waiting for the ACP request')
+export function waitFor(check: () => boolean): Promise<void> {
+  return waitForCondition(check, 'Timed out waiting for the ACP request')
 }
 
 export function neverSettles(): Promise<void> {

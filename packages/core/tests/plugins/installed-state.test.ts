@@ -10,13 +10,13 @@ import {
   setPluginEnabled
 } from '@open-pencil/core/plugins'
 import { signPluginManifest, verifyPluginPackage } from '@open-pencil/plugin-contracts'
-
 import {
   pluginBackendProviderContribution,
   pluginConnectorContract,
   pluginPayload,
   pluginStorageProviderContribution
-} from '#tests/helpers/plugins/helpers'
+} from '@open-pencil/test-support/plugins/manifest'
+
 import { keys, verified, verifiedV2 } from './installed-state/fixture'
 
 describe('installed plugin state', () => {

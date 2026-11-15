@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from 'bun:test'
+import { beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { join } from 'node:path'
 
 import type { ShapedText } from '@open-pencil/fig/node-change'
@@ -15,9 +15,11 @@ import { EMOJI_METRICS_FAMILY } from '#core/text/emoji'
 import {
   getGlyphOutlineMetricsSync,
   glyphOutlineSourceSync,
+  shardOutlineSources,
   shapedAdvancesSync
 } from '#core/text/font/glyphs'
 import { fontManager } from '#core/text/font/manager'
+import { WebFontResolver } from '#core/text/web-font/resolver'
 
 const testFont = (name: string) => join(FIXTURES, 'fonts', name)
 
@@ -459,9 +461,16 @@ describe('saved outlines use the same font file as the paragraph', () => {
     const family = 'Outline Coverage Shards'
     const cjk = await Bun.file(testFont('NotoSansCJK-Test.otf')).arrayBuffer()
     const latin = expectDefined(await fontManager.fetchBundledFont('/InterVariable.ttf'))
-    await fontManager.markLoaded(family, 'Regular', cjk)
-    const expected = expectDefined(glyphOutlineSourceSync(family, 'Regular'))
-    await fontManager.markLoaded(family, 'Regular', latin)
+    const load = spyOn(WebFontResolver.prototype, 'fetchFont').mockResolvedValue({
+      buffers: [latin, cjk],
+      provider: 'google'
+    })
+    try {
+      expect(await fontManager.loadRemoteFont(family, 'Regular', '你好')).toBe(latin)
+    } finally {
+      load.mockRestore()
+    }
+    const expected = expectDefined(shardOutlineSources(family, 'Regular')[0])
     const fallbacks = [
       fontManager.getCJKFallbackFamilies(),
       fontManager.getArabicFallbackFamilies()

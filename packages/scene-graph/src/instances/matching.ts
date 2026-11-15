@@ -2,12 +2,7 @@
 import type { SceneGraph } from '../graph'
 import type { SceneNode } from '../types'
 import type { InstanceSyncContext } from './copies'
-import {
-  copiedComponentLayerId,
-  hasInstanceOverride,
-  setInstanceOverride,
-  type InstanceOverrideState
-} from './overrides'
+import { hasInstanceOverride, setInstanceOverride } from './overrides'
 
 /** Links a copy to the component layer it matched, reporting each changed node and its owner. */
 function linkMatchedChild(
@@ -76,26 +71,5 @@ export function matchFallbackChildren(
     instChildMap.set(compChildId, match)
     usedInstChildIds.add(match.id)
     linkMatchedChild(graph, context, instParentId, match, compChildId)
-  }
-}
-
-/** Children already linked to a component child by sourceComponentId or componentId. */
-export function matchLinkedChildren(
-  graph: SceneGraph,
-  instParent: SceneNode,
-  instParentId: string,
-  overrides: InstanceOverrideState,
-  compChildIdSet: ReadonlySet<string>,
-  instChildMap: Map<string, SceneNode>,
-  usedInstChildIds: Set<string>
-): void {
-  for (const childId of instParent.childIds) {
-    const child = graph.nodes.get(childId)
-    if (!child) continue
-    const mappedComponentId = copiedComponentLayerId(overrides, instParentId, child)
-    if (mappedComponentId && compChildIdSet.has(mappedComponentId)) {
-      instChildMap.set(mappedComponentId, child)
-      usedInstChildIds.add(child.id)
-    }
   }
 }

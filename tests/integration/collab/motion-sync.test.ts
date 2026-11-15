@@ -8,6 +8,7 @@ import {
   type MotionSpec
 } from '@open-pencil/scene-graph/motion'
 import { expectDefined, getNodeOrThrow } from '@open-pencil/test-support/assert'
+import { generatedEffect } from '@open-pencil/test-support/motion/generated-effect'
 
 import {
   withSyncedStores,
@@ -17,7 +18,6 @@ import {
   motionDrivers,
   prototype
 } from '#tests/helpers/collab/yjs-graph-sync'
-import { generatedEffect } from '#tests/helpers/generated-effect'
 
 describe('collab yjs Motion synchronization', () => {
   test('optional motion fields are deleted from Yjs and both peer graphs', async () => {

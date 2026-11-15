@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { generatedEffect } from '@open-pencil/test-support/motion/generated-effect'
 
 import { createCanvasRenderLoop } from '#vue/canvas/surface/render-loop'
-
-import { generatedEffect } from '#tests/helpers/generated-effect'
 
 import { createFrameScheduler, createEditor, createReducedMotionQuery } from './fixture'
 

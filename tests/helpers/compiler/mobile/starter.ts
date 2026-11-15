@@ -1,12 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
-import { expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import * as v from 'valibot'
 
-import type { PreviewServer } from '@open-pencil/compiler/dev-server'
-
+import { browserFileEntriesSchema } from '#tests/helpers/compiler/browser-files'
+import {
+  openGeneratedRoute,
+  withCompilerPreviewServer
+} from '#tests/helpers/compiler/browser-preview'
 import type {
   NotesFixtureFields,
   StarterPresentationKind
@@ -44,7 +45,7 @@ export async function withMobileStarter(
       v.string(),
       v.parseJson(),
       v.looseObject({
-        files: v.array(v.tuple([v.string(), v.string()])),
+        files: browserFileEntriesSchema,
         paths: v.record(v.string(), v.string()),
         apiBasePath: v.string()
       })
@@ -58,32 +59,21 @@ export async function withMobileStarter(
       { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
     )
   )
-  const { createPreviewServer } = await import(
-    pathToFileURL(join(process.cwd(), 'packages/compiler/dist/dev-server.mjs')).href
-  )
-  const server: PreviewServer = await createPreviewServer({
+  await withCompilerPreviewServer(
+    page,
     target,
-    initialFiles: new Map(fixture.files)
-  })
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  try {
-    await page.clock.install()
-    await run({
-      base: fixture.apiBasePath,
-      paths: fixture.paths,
-      open: async (key) => {
-        if (!fixture.paths[key]) throw new Error('Missing generated starter route')
-        const url = new URL(fixture.paths[key], server.url).href
-        await page.route(url, async (route) =>
-          route.fulfill({ response: await route.fetch({ url: server.url }) })
-        )
-        await page.goto(url)
-      }
-    })
-    expect(errors).toEqual([])
-  } finally {
-    await page.close()
-    await server.close()
-  }
+    new Map(fixture.files),
+    async (server) => {
+      await page.clock.install()
+      await run({
+        base: fixture.apiBasePath,
+        paths: fixture.paths,
+        open: async (key) => {
+          if (!fixture.paths[key]) throw new Error('Missing generated starter route')
+          await openGeneratedRoute(page, server.url, fixture.paths[key])
+        }
+      })
+    },
+    { closePage: true }
+  )
 }

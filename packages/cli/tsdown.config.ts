@@ -14,6 +14,8 @@ export default defineConfig(
     treeshake: false,
     hash: true,
     chunks: 'default',
+    // Preserve stack locations without embedding workspace imports from bundled sources.
+    outputOptions: { sourcemapExcludeSources: true },
     // The MCP server ships inside the CLI; Core and CanvasKit are the CLI's dependencies.
     alwaysBundle: [
       '@open-pencil/compiler',

@@ -1,58 +1,71 @@
-/* eslint-disable max-lines -- Canonical Supabase V2 fixtures share one selection and trust-boundary helper. */
 import {
   SUPABASE_BACKEND_PROVIDER_DESCRIPTOR_V2,
   type BackendProviderBundleV2
 } from '@open-pencil/compiler'
 import type { BackendApplicationSpecV2 } from '@open-pencil/lowcode/backend'
 
+import {
+  backendApplicationV2,
+  requiredCapabilities,
+  backendDataModel
+} from '#tests/helpers/compiler/backend/application-fixture'
+
 export const SUPABASE_V2_TEST_PACKAGE_DIGEST = `sha256:${'A'.repeat(43)}`
+
+type TaskField = BackendApplicationSpecV2['dataModel']['entities'][number]['fields'][number]
+type TaskAccessOperation =
+  BackendApplicationSpecV2['auth']['rowAccess'][number]['operations'][number]
+
+function taskModel(extraFields: TaskField[] = []) {
+  return backendDataModel([
+    {
+      id: 'tasks',
+      name: 'tasks',
+      management: 'managed',
+      fields: [
+        {
+          id: 'task-id',
+          name: 'id',
+          type: 'uuid',
+          nullable: false,
+          default: { kind: 'generated', generator: 'uuid' }
+        },
+        { id: 'task-owner-id', name: 'owner_id', type: 'uuid', nullable: false },
+        ...extraFields,
+        { id: 'task-title', name: 'title', type: 'string', nullable: false }
+      ],
+      primaryKey: { fields: ['task-id'] }
+    }
+  ])
+}
+
+function taskOwnerAuth(
+  id: string,
+  operations: TaskAccessOperation[]
+): BackendApplicationSpecV2['auth'] {
+  return {
+    version: 1,
+    identities: [{ id: 'supabase-user', kind: 'user' }],
+    roles: [],
+    ownership: [{ id: 'task-owner', entityId: 'tasks', identityFieldId: 'task-owner-id' }],
+    tenants: [],
+    rowAccess: [
+      {
+        id,
+        entityId: 'tasks',
+        effect: 'allow',
+        operations,
+        principal: { kind: 'owner', ownershipId: 'task-owner' }
+      }
+    ]
+  }
+}
 
 export function supabasePrivateRealtimeApplicationV2(): BackendApplicationSpecV2 {
   return {
-    format: 'openpencil.backend-application',
-    version: 2,
-    applicationId: 'test.supabase-private-realtime',
-    dataModel: {
-      version: 1,
-      entities: [
-        {
-          id: 'tasks',
-          name: 'tasks',
-          management: 'managed',
-          fields: [
-            {
-              id: 'task-id',
-              name: 'id',
-              type: 'uuid',
-              nullable: false,
-              default: { kind: 'generated', generator: 'uuid' }
-            },
-            { id: 'task-owner-id', name: 'owner_id', type: 'uuid', nullable: false },
-            { id: 'task-title', name: 'title', type: 'string', nullable: false }
-          ],
-          primaryKey: { fields: ['task-id'] }
-        }
-      ],
-      enums: [],
-      relations: []
-    },
-    auth: {
-      version: 1,
-      identities: [{ id: 'supabase-user', kind: 'user' }],
-      roles: [],
-      ownership: [{ id: 'task-owner', entityId: 'tasks', identityFieldId: 'task-owner-id' }],
-      tenants: [],
-      rowAccess: [
-        {
-          id: 'task-owner-select',
-          entityId: 'tasks',
-          effect: 'allow',
-          operations: ['select'],
-          principal: { kind: 'owner', ownershipId: 'task-owner' }
-        }
-      ]
-    },
-    workflows: { version: 1, workflows: [] },
+    ...backendApplicationV2('test.supabase-private-realtime'),
+    dataModel: taskModel(),
+    auth: taskOwnerAuth('task-owner-select', ['select']),
     realtime: {
       version: 1,
       subscriptions: [
@@ -65,82 +78,30 @@ export function supabasePrivateRealtimeApplicationV2(): BackendApplicationSpecV2
         }
       ]
     },
-    transactions: { version: 1, transactions: [] },
-    dataMigrations: { version: 1, migrations: [] },
-    automations: {
-      version: 1,
-      queues: [],
-      webhookDestinations: [],
-      automations: [],
-      telemetry: { logs: false, metrics: false, traces: false, auditEvents: false },
-      driftDetection: { enabled: false }
-    },
-    capabilities: [
-      { capability: 'auth.identity', required: true },
-      { capability: 'events.data-change', required: true },
-      { capability: 'migrations.schema', required: true },
-      { capability: 'policy.row-level', required: true },
-      { capability: 'realtime.subscribe', required: true }
-    ],
-    secrets: []
+    capabilities: requiredCapabilities([
+      'auth.identity',
+      'events.data-change',
+      'migrations.schema',
+      'policy.row-level',
+      'realtime.subscribe'
+    ])
   }
 }
 
 export function supabaseAtomicTransactionApplicationV2(): BackendApplicationSpecV2 {
   return {
-    format: 'openpencil.backend-application',
-    version: 2,
-    applicationId: 'test.supabase-atomic-transaction',
-    dataModel: {
-      version: 1,
-      entities: [
-        {
-          id: 'tasks',
-          name: 'tasks',
-          management: 'managed',
-          fields: [
-            {
-              id: 'task-id',
-              name: 'id',
-              type: 'uuid',
-              nullable: false,
-              default: { kind: 'generated', generator: 'uuid' }
-            },
-            { id: 'task-owner-id', name: 'owner_id', type: 'uuid', nullable: false },
-            { id: 'task-score', name: 'score', type: 'number', nullable: true },
-            {
-              id: 'task-version',
-              name: 'version',
-              type: 'integer',
-              nullable: false,
-              default: { kind: 'literal', value: 0 }
-            },
-            { id: 'task-title', name: 'title', type: 'string', nullable: false }
-          ],
-          primaryKey: { fields: ['task-id'] }
-        }
-      ],
-      enums: [],
-      relations: []
-    },
-    auth: {
-      version: 1,
-      identities: [{ id: 'supabase-user', kind: 'user' }],
-      roles: [],
-      ownership: [{ id: 'task-owner', entityId: 'tasks', identityFieldId: 'task-owner-id' }],
-      tenants: [],
-      rowAccess: [
-        {
-          id: 'task-owner-select-update',
-          entityId: 'tasks',
-          effect: 'allow',
-          operations: ['select', 'update'],
-          principal: { kind: 'owner', ownershipId: 'task-owner' }
-        }
-      ]
-    },
-    workflows: { version: 1, workflows: [] },
-    realtime: { version: 1, subscriptions: [] },
+    ...backendApplicationV2('test.supabase-atomic-transaction'),
+    dataModel: taskModel([
+      { id: 'task-score', name: 'score', type: 'number', nullable: true },
+      {
+        id: 'task-version',
+        name: 'version',
+        type: 'integer',
+        nullable: false,
+        default: { kind: 'literal', value: 0 }
+      }
+    ]),
+    auth: taskOwnerAuth('task-owner-select-update', ['select', 'update']),
     transactions: {
       version: 1,
       transactions: [
@@ -229,72 +190,44 @@ export function supabaseAtomicTransactionApplicationV2(): BackendApplicationSpec
         }
       ]
     },
-    dataMigrations: { version: 1, migrations: [] },
-    automations: {
-      version: 1,
-      queues: [],
-      webhookDestinations: [],
-      automations: [],
-      telemetry: { logs: false, metrics: false, traces: false, auditEvents: false },
-      driftDetection: { enabled: false }
-    },
-    capabilities: [
-      { capability: 'auth.identity', required: true },
-      { capability: 'data.read', required: true },
-      { capability: 'data.write', required: true },
-      { capability: 'migrations.schema', required: true },
-      { capability: 'policy.row-level', required: true },
-      { capability: 'transactions.atomic', required: true }
-    ],
-    secrets: []
+    capabilities: requiredCapabilities([
+      'auth.identity',
+      'data.read',
+      'data.write',
+      'migrations.schema',
+      'policy.row-level',
+      'transactions.atomic'
+    ])
   }
 }
 
 export function supabaseBackfillApplicationV2(): BackendApplicationSpecV2 {
   return {
-    format: 'openpencil.backend-application',
-    version: 2,
-    applicationId: 'test.supabase-receipt-backfill',
-    dataModel: {
-      version: 1,
-      entities: [
-        {
-          id: 'accounts',
-          name: 'accounts',
-          management: 'managed',
-          fields: [
-            {
-              id: 'account-id',
-              name: 'id',
-              type: 'integer',
-              nullable: false,
-              default: { kind: 'generated', generator: 'identity' }
-            },
-            {
-              id: 'account-status',
-              name: 'status',
-              type: 'string',
-              nullable: false,
-              default: { kind: 'literal', value: 'pending' }
-            }
-          ],
-          primaryKey: { fields: ['account-id'] }
-        }
-      ],
-      enums: [],
-      relations: []
-    },
-    auth: {
-      version: 1,
-      identities: [],
-      roles: [],
-      ownership: [],
-      tenants: [],
-      rowAccess: []
-    },
-    workflows: { version: 1, workflows: [] },
-    realtime: { version: 1, subscriptions: [] },
-    transactions: { version: 1, transactions: [] },
+    ...backendApplicationV2('test.supabase-receipt-backfill'),
+    dataModel: backendDataModel([
+      {
+        id: 'accounts',
+        name: 'accounts',
+        management: 'managed',
+        fields: [
+          {
+            id: 'account-id',
+            name: 'id',
+            type: 'integer',
+            nullable: false,
+            default: { kind: 'generated', generator: 'identity' }
+          },
+          {
+            id: 'account-status',
+            name: 'status',
+            type: 'string',
+            nullable: false,
+            default: { kind: 'literal', value: 'pending' }
+          }
+        ],
+        primaryKey: { fields: ['account-id'] }
+      }
+    ]),
     dataMigrations: {
       version: 1,
       migrations: [
@@ -315,20 +248,11 @@ export function supabaseBackfillApplicationV2(): BackendApplicationSpecV2 {
         }
       ]
     },
-    automations: {
-      version: 1,
-      queues: [],
-      webhookDestinations: [],
-      automations: [],
-      telemetry: { logs: false, metrics: false, traces: false, auditEvents: false },
-      driftDetection: { enabled: false }
-    },
-    capabilities: [
-      { capability: 'migrations.backfill', required: true },
-      { capability: 'migrations.data', required: true },
-      { capability: 'migrations.schema', required: true }
-    ],
-    secrets: []
+    capabilities: requiredCapabilities([
+      'migrations.backfill',
+      'migrations.data',
+      'migrations.schema'
+    ])
   }
 }
 
@@ -350,37 +274,25 @@ export function supabaseAutomationApplicationV2(): BackendApplicationSpecV2 {
     idempotencyHeaderName: 'Idempotency-Key' as const
   }
   return {
-    format: 'openpencil.backend-application',
-    version: 2,
-    applicationId: 'test.supabase-automations',
-    dataModel: {
-      version: 1,
-      entities: [
-        {
-          id: 'events',
-          name: 'events',
-          management: 'managed',
-          fields: [
-            {
-              id: 'event-id',
-              name: 'id',
-              type: 'uuid',
-              nullable: false,
-              default: { kind: 'generated', generator: 'uuid' }
-            },
-            { id: 'event-kind', name: 'kind', type: 'string', nullable: false }
-          ],
-          primaryKey: { fields: ['event-id'] }
-        }
-      ],
-      enums: [],
-      relations: []
-    },
-    auth: { version: 1, identities: [], roles: [], ownership: [], tenants: [], rowAccess: [] },
-    workflows: { version: 1, workflows: [] },
-    realtime: { version: 1, subscriptions: [] },
-    transactions: { version: 1, transactions: [] },
-    dataMigrations: { version: 1, migrations: [] },
+    ...backendApplicationV2('test.supabase-automations'),
+    dataModel: backendDataModel([
+      {
+        id: 'events',
+        name: 'events',
+        management: 'managed',
+        fields: [
+          {
+            id: 'event-id',
+            name: 'id',
+            type: 'uuid',
+            nullable: false,
+            default: { kind: 'generated', generator: 'uuid' }
+          },
+          { id: 'event-kind', name: 'kind', type: 'string', nullable: false }
+        ],
+        primaryKey: { fields: ['event-id'] }
+      }
+    ]),
     automations: {
       version: 1,
       queues: [
@@ -488,18 +400,18 @@ export function supabaseAutomationApplicationV2(): BackendApplicationSpecV2 {
       telemetry: { logs: false, metrics: false, traces: false, auditEvents: false },
       driftDetection: { enabled: false }
     },
-    capabilities: [
-      { capability: 'jobs.schedule', required: true },
-      { capability: 'migrations.schema', required: true },
-      { capability: 'queues.consume', required: true },
-      { capability: 'queues.publish', required: true },
-      { capability: 'server.functions', required: true },
-      { capability: 'webhooks.deliver', required: true },
-      { capability: 'webhooks.receive', required: true },
-      { capability: 'workflows.durable-execution', required: true },
-      { capability: 'workflows.idempotency', required: true },
-      { capability: 'workflows.retry', required: true }
-    ],
+    capabilities: requiredCapabilities([
+      'jobs.schedule',
+      'migrations.schema',
+      'queues.consume',
+      'queues.publish',
+      'server.functions',
+      'webhooks.deliver',
+      'webhooks.receive',
+      'workflows.durable-execution',
+      'workflows.idempotency',
+      'workflows.retry'
+    ]),
     secrets: [
       {
         kind: 'credential',
@@ -556,22 +468,15 @@ export function supabaseObservabilityApplicationV2(): BackendApplicationSpecV2 {
       driftDetection: { enabled: true, scheduleAutomationId: 'schema-drift-check' }
     },
     capabilities: [
-      { capability: 'audit.events', required: true },
-      { capability: 'drift.detect', required: true },
-      { capability: 'jobs.schedule', required: true },
-      { capability: 'migrations.schema', required: true },
-      { capability: 'observability.logs', required: true },
-      { capability: 'observability.metrics', required: true },
-      { capability: 'observability.traces', required: true },
-      { capability: 'queues.consume', required: true },
-      { capability: 'queues.publish', required: true },
-      { capability: 'server.functions', required: true },
-      { capability: 'webhooks.deliver', required: true },
-      { capability: 'webhooks.receive', required: true },
-      { capability: 'workflows.durable-execution', required: true },
-      { capability: 'workflows.idempotency', required: true },
-      { capability: 'workflows.retry', required: true }
-    ],
+      ...application.capabilities,
+      ...requiredCapabilities([
+        'audit.events',
+        'drift.detect',
+        'observability.logs',
+        'observability.metrics',
+        'observability.traces'
+      ] as const)
+    ].sort((left, right) => left.capability.localeCompare(right.capability)),
     secrets: application.secrets
   }
 }

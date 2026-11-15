@@ -146,15 +146,7 @@ export function fakeACPTransportFactory(
           openedPublished = true
           transportOptions.onSessionOpened?.(opened)
         }
-        return new ReadableStream<UIMessageChunk>({
-          start(controller) {
-            controller.enqueue({ type: 'start' })
-            controller.enqueue({ type: 'start-step' })
-            controller.enqueue({ type: 'finish-step' })
-            controller.enqueue({ type: 'finish', finishReason: 'stop' })
-            controller.close()
-          }
-        })
+        return completedChatStream()
       },
       async reconnectToStream() {
         return null
@@ -219,15 +211,7 @@ function plannedACPTransportFactory(
             ...(setup.restoreError ? { restoreError: setup.restoreError } : {})
           })
         }
-        return new ReadableStream<UIMessageChunk>({
-          start(controller) {
-            controller.enqueue({ type: 'start' })
-            controller.enqueue({ type: 'start-step' })
-            controller.enqueue({ type: 'finish-step' })
-            controller.enqueue({ type: 'finish', finishReason: 'stop' })
-            controller.close()
-          }
-        })
+        return completedChatStream()
       },
       async reconnectToStream() {
         return null
@@ -279,14 +263,15 @@ export async function waitForStoredSession(
   throw new Error(`Timed out waiting for stored ACP session ${expected}`)
 }
 
-export async function waitForCondition(check: () => boolean, message: string): Promise<void> {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    if (check()) return
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 0)
-    })
+export { waitForCondition } from '#tests/helpers/wait-for-condition'
+
+function configuredACPFixture(role: ResolvedAIModelRole) {
+  return {
+    isConfigured: computed(() => true),
+    isACPProvider: computed(() => true),
+    providerID: ref(role.connection.providerID),
+    credentialsReady: Promise.resolve()
   }
-  throw new Error(message)
 }
 
 export function createPersistentManager(options: {
@@ -298,10 +283,7 @@ export function createPersistentManager(options: {
   configurationContext?: unknown
 }) {
   return createChatSessionManager({
-    isConfigured: computed(() => true),
-    isACPProvider: computed(() => true),
-    providerID: ref(options.role.connection.providerID),
-    credentialsReady: Promise.resolve(),
+    ...configuredACPFixture(options.role),
     getActiveEditorStore: () => options.store,
     createACPTransportFactory: fakeACPTransportFactory(options.starts, {
       resumePersisted: options.resumePersisted
@@ -320,10 +302,7 @@ export function createPlannedManager(options: {
   sessionStore?: AISessionStore
 }) {
   return createChatSessionManager({
-    isConfigured: computed(() => true),
-    isACPProvider: computed(() => true),
-    providerID: ref(options.role.connection.providerID),
-    credentialsReady: Promise.resolve(),
+    ...configuredACPFixture(options.role),
     getActiveEditorStore: options.getStore,
     createACPTransportFactory: plannedACPTransportFactory(options.plans, options.records),
     acpSessionStore: options.sessionStore,
@@ -339,4 +318,16 @@ export async function sendPrompt(
   if (!chat) throw new Error('Missing chat')
   await chat.sendMessage({ text })
   return chat
+}
+
+function completedChatStream() {
+  return new ReadableStream<UIMessageChunk>({
+    start(controller) {
+      controller.enqueue({ type: 'start' })
+      controller.enqueue({ type: 'start-step' })
+      controller.enqueue({ type: 'finish-step' })
+      controller.enqueue({ type: 'finish', finishReason: 'stop' })
+      controller.close()
+    }
+  })
 }

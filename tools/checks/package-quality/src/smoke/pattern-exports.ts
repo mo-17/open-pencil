@@ -3,7 +3,11 @@ import { createHash } from 'node:crypto'
 import dedent from 'dedent'
 import { escapeRegExp } from 'es-toolkit'
 
-import { collectExportTargets, runCommand } from '@open-pencil/package-artifacts-tools'
+import {
+  collectExportTargets,
+  isDeclarationPath,
+  runCommand
+} from '@open-pencil/package-artifacts-tools'
 import {
   inspectTarball,
   readTarball,
@@ -29,6 +33,10 @@ function targetPattern(target: string): RegExp {
   return new RegExp(
     `^${escaped.map((segment, index) => (index === 0 ? segment : `${index === 1 ? '(.*)' : '\\1'}${segment}`)).join('')}$`
   )
+}
+
+function isRuntimeModule(path: string): boolean {
+  return /\.[cm]?[jt]sx?$/.test(path) && !isDeclarationPath(path)
 }
 
 /** Enumerate only actual archive entries, retaining every condition's target and hash. */
@@ -74,7 +82,7 @@ export async function collectPatternExportChecks(
         if (!check.targets.some((candidate) => candidate.path === path)) {
           check.targets.push({
             path,
-            module: /\.[cm]?[jt]sx?$/.test(path),
+            module: isRuntimeModule(path),
             sha256: createHash('sha256').update(bytes).digest('hex')
           })
         }

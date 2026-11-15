@@ -1,5 +1,5 @@
-import * as nativePluginDialogModule from '@tauri-apps/plugin-dialog'
-import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
+import { open as openNativeFile } from '@tauri-apps/plugin-dialog'
+import { readTextFile, stat } from '@tauri-apps/plugin-fs'
 
 import { saveExportedFile } from '@/app/document/export/files'
 import { downloadBlob } from '@/app/document/io/browser'
@@ -35,11 +35,7 @@ export async function chooseTauriMotionLibraryFile(
   maxJSONBytes: number
 ): Promise<string | null> {
   if (!isTauri()) return null
-  const [{ open }, { readTextFile, stat }] = await Promise.all([
-    Promise.resolve(nativePluginDialogModule),
-    Promise.resolve(nativePluginFsModule)
-  ])
-  const path = await open({
+  const path = await openNativeFile({
     multiple: false,
     directory: false,
     filters: [{ name: motionLibraryLabel(kind), extensions: ['json'] }]

@@ -53,9 +53,7 @@ export function baseURL(value: string): string {
   return parsed.href
 }
 
-export function artifactURL(publicBaseURL: string, digest: string): string {
-  return new URL(`v1/artifacts/${digest}`, publicBaseURL).href
-}
+export { marketplaceArtifactURL as artifactURL } from '#marketplace/artifacts'
 
 function assertCategory(value: string, index: number): void {
   const reason = validateModuleIdentity(value, `marketplace listing category ${index}`)

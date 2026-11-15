@@ -2,13 +2,12 @@ import { describe, expect, test } from 'bun:test'
 
 import { signPluginManifest, verifyPluginPackage } from '@open-pencil/plugin-contracts'
 import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
 import {
   createMemoryPluginRuntimePolicyStorage,
   createPluginRuntimeManager
 } from '@/app/plugins/runtime'
-
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
 
 import {
   keys,

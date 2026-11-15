@@ -108,9 +108,11 @@ describe('library definition updates', () => {
     const source = await reopened(library().graph)
     const doc = await document(source)
     const saved = await reopened(doc.graph)
-    const definition = saved.getNode(doc.componentId)
-    expect(definition?.libraryLayerId).toBeTruthy()
-    expect(saved.getChildren(doc.componentId).every((node) => node.libraryLayerId)).toBe(true)
+    const direct = [...saved.getAllNodes()].find((node) => node.name === 'Save')
+    const definition = direct?.componentId ? saved.getNode(direct.componentId) : undefined
+    if (!definition) throw new Error('Expected the saved instance to have a library definition')
+    expect(definition.libraryLayerId).toBeTruthy()
+    expect(saved.getChildren(definition.id).every((node) => node.libraryLayerId)).toBe(true)
 
     const button = [...source.getAllNodes()].find((node) => node.componentKey === 'button')
     // A revision follows what a layer draws, not its name, so the rename comes with a new radius.
@@ -118,7 +120,6 @@ describe('library definition updates', () => {
     source.updateNode(button?.id ?? '', { cornerRadius: 12 })
     updateLibraryDefinitions(saved, await revisionOf(source))
 
-    const direct = [...saved.getAllNodes()].find((node) => node.name === 'Save')
     expect(layer(saved, direct?.id ?? '', 'Caption').text).toBe('Save')
   })
 

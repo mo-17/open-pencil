@@ -64,7 +64,7 @@ export function concreteImportSpecifiers(manifest: PackageManifest): string[] {
   })
 }
 
-function isDeclarationPath(value: string): boolean {
+export function isDeclarationPath(value: string): boolean {
   return /\.d\.[cm]?ts$/.test(value)
 }
 

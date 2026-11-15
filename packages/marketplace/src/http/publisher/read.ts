@@ -8,7 +8,13 @@ import {
 import { authenticate } from '#marketplace/http/auth'
 import type { CreateMarketplaceHttpAppOptions } from '#marketplace/http/contracts'
 import type { HttpPagination } from '#marketplace/http/pagination'
-import { statusQuery, enumQueryFilter } from '#marketplace/http/parameters'
+import {
+  statusQuery,
+  enumQueryFilter,
+  createdListQuery,
+  releaseCoordinateFilters,
+  submissionStatusFilter
+} from '#marketplace/http/parameters'
 import { HttpError, privateJSON } from '#marketplace/http/responses'
 import {
   MARKETPLACE_OWNERSHIP_STATUSES,
@@ -37,10 +43,8 @@ export function registerPublisherRoutes(
 
   app.get('/v1/publishers/me/keys', async (context) => {
     const authenticated = await authenticate(context, new Uint8Array(), options)
-    const query = parseMarketplaceControlListQuery(new URL(context.req.url).search, {
-      sorts: ['created'],
-      defaultSort: 'created',
-      filters: { status: statusQuery(MARKETPLACE_PUBLISHER_KEY_STATUSES) }
+    const query = createdListQuery(context, {
+      status: statusQuery(MARKETPLACE_PUBLISHER_KEY_STATUSES)
     })
     return paginated(
       context,
@@ -67,11 +71,7 @@ export function registerPublisherRoutes(
 
   app.get('/v1/publishers/me/ownerships', async (context) => {
     const authenticated = await authenticate(context, new Uint8Array(), options)
-    const query = parseMarketplaceControlListQuery(new URL(context.req.url).search, {
-      sorts: ['created'],
-      defaultSort: 'created',
-      filters: { status: statusQuery(MARKETPLACE_OWNERSHIP_STATUSES) }
-    })
+    const query = createdListQuery(context, { status: statusQuery(MARKETPLACE_OWNERSHIP_STATUSES) })
     return paginated(
       context,
       'ownerships',
@@ -97,14 +97,10 @@ export function registerPublisherRoutes(
 
   app.get('/v1/publishers/me/submissions', async (context) => {
     const authenticated = await authenticate(context, new Uint8Array(), options)
-    const query = parseMarketplaceControlListQuery(new URL(context.req.url).search, {
-      sorts: ['created'],
-      defaultSort: 'created',
-      filters: {
-        status: statusQuery(MARKETPLACE_SUBMISSION_STATUSES),
-        channel: statusQuery(MARKETPLACE_RELEASE_CHANNELS),
-        pluginId: { kind: 'identity' }
-      }
+    const query = createdListQuery(context, {
+      status: statusQuery(MARKETPLACE_SUBMISSION_STATUSES),
+      channel: statusQuery(MARKETPLACE_RELEASE_CHANNELS),
+      pluginId: { kind: 'identity' }
     })
     return paginated(
       context,
@@ -116,25 +112,8 @@ export function registerPublisherRoutes(
         options.service.control.submissions({
           ...page,
           publisherId: authenticated.publisherId,
-          ...(query.filters.status
-            ? {
-                status: enumQueryFilter(
-                  query.filters.status,
-                  MARKETPLACE_SUBMISSION_STATUSES,
-                  'submission status filter'
-                )
-              }
-            : {}),
-          ...(query.filters.channel
-            ? {
-                channel: enumQueryFilter(
-                  query.filters.channel,
-                  MARKETPLACE_RELEASE_CHANNELS,
-                  'submission channel filter'
-                )
-              }
-            : {}),
-          ...(query.filters.pluginId ? { pluginId: query.filters.pluginId } : {})
+          ...submissionStatusFilter(query.filters.status),
+          ...releaseCoordinateFilters(query.filters, 'submission')
         })
     )
   })
@@ -172,16 +151,7 @@ export function registerPublisherRoutes(
         options.service.control.releases({
           ...page,
           publisherId: authenticated.publisherId,
-          ...(query.filters.channel
-            ? {
-                channel: enumQueryFilter(
-                  query.filters.channel,
-                  MARKETPLACE_RELEASE_CHANNELS,
-                  'release channel filter'
-                )
-              }
-            : {}),
-          ...(query.filters.pluginId ? { pluginId: query.filters.pluginId } : {})
+          ...releaseCoordinateFilters(query.filters, 'release')
         })
     )
   })

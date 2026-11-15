@@ -16,28 +16,23 @@ export async function openApplicationModeDocument(page: Page): Promise<void> {
       { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
     )
   )
-  await page.evaluate(async (data) => {
-    const api = window.openPencil
-    if (!api) throw new Error('OpenPencil test host unavailable')
-
-    const editor = api?.getStore?.()
-    if (!editor) throw new Error('Editor not initialized')
-    await editor.openFigFile(new File([new Uint8Array(data)], 'application-mode-acceptance.fig'))
-    editor.clearSelection()
-  }, bytes)
-  await waitForApplicationDocument(page)
+  await openFixtureDocument(page, bytes, 'application-mode-acceptance.fig')
 }
 
 export async function reopenApplicationModeDocument(page: Page, bytes: number[]): Promise<void> {
-  await page.evaluate(async (data) => {
-    const api = window.openPencil
-    if (!api) throw new Error('OpenPencil test host unavailable')
+  await openFixtureDocument(page, bytes, 'application-mode-reopened.fig')
+}
 
-    const editor = api?.getStore?.()
-    if (!editor) throw new Error('Editor not initialized')
-    await editor.openFigFile(new File([new Uint8Array(data)], 'application-mode-reopened.fig'))
-    editor.clearSelection()
-  }, bytes)
+async function openFixtureDocument(page: Page, bytes: number[], name: string): Promise<void> {
+  await page.evaluate(
+    async ({ data, filename }) => {
+      const editor = window.openPencil?.getStore?.()
+      if (!editor) throw new Error('Editor not initialized')
+      await editor.openFigFile(new File([new Uint8Array(data)], filename))
+      editor.clearSelection()
+    },
+    { data: bytes, filename: name }
+  )
   await waitForApplicationDocument(page)
 }
 

@@ -11,6 +11,11 @@ import {
   type BackendApplicationSpecV1
 } from '@open-pencil/lowcode/backend'
 
+import {
+  backendApplicationV1,
+  requiredCapabilities,
+  ownedNotesModel
+} from '#tests/helpers/compiler/backend/application-fixture'
 import { fakeBackendApplicationV2 } from '#tests/helpers/compiler/backend/v2/helpers'
 
 export const HTTP_API_DIAGNOSTIC = {
@@ -23,27 +28,8 @@ const PACKAGE_DIGEST = `sha256:${'A'.repeat(43)}`
 
 export function httpAPIApplication() {
   const source: BackendApplicationSpecV1 = {
-    format: 'openpencil.backend-application',
-    version: 1,
-    applicationId: 'http-api.notes',
-    dataModel: {
-      version: 1,
-      entities: [
-        {
-          id: 'notes',
-          name: 'notes',
-          management: 'managed',
-          fields: [
-            { id: 'id', name: 'id', type: 'uuid', nullable: false },
-            { id: 'owner_id', name: 'owner_id', type: 'uuid', nullable: false },
-            { id: 'title', name: 'title', type: 'string', nullable: false }
-          ],
-          primaryKey: { fields: ['id'] }
-        }
-      ],
-      enums: [],
-      relations: []
-    },
+    ...backendApplicationV1('http-api.notes'),
+    dataModel: ownedNotesModel(false),
     auth: {
       version: 1,
       identities: [{ id: 'user', kind: 'user' }],
@@ -60,14 +46,13 @@ export function httpAPIApplication() {
         }
       ]
     },
-    workflows: { version: 1, workflows: [] },
-    capabilities: [
-      { capability: 'auth.identity', required: true },
-      { capability: 'data.read', required: true },
-      { capability: 'migrations.schema', required: true },
-      { capability: 'policy.row-level', required: true },
-      { capability: 'server.http', required: true }
-    ],
+    capabilities: requiredCapabilities([
+      'auth.identity',
+      'data.read',
+      'migrations.schema',
+      'policy.row-level',
+      'server.http'
+    ]),
     secrets: ['JWT_ISSUER', 'JWT_AUDIENCE', 'JWT_JWKS_URL'].map((name) => ({
       kind: 'environment',
       name,
@@ -121,19 +106,30 @@ export function baselineApplication() {
 
 export const baselineApplicationV2 = fakeBackendApplicationV2
 
+function recordValidation<Context, Result>(
+  calls: string[],
+  validate: ((context: Context) => Result) | undefined
+) {
+  return (context: Context) => {
+    calls.push('bundle.validate')
+    return validate?.(context) ?? []
+  }
+}
+
+function fixtureSelection<Descriptor>(descriptor: Descriptor) {
+  return { descriptor, packageDigest: PACKAGE_DIGEST, enabled: true }
+}
+
 export function trackedSupabaseProvider() {
   const calls: string[] = []
   const base = SUPABASE_BACKEND_PROVIDER_BUNDLE
   const registry = createBackendProviderRegistry([
     {
       ...base,
-      validate(context) {
-        calls.push('bundle.validate')
-        return base.validate?.(context) ?? []
-      }
+      validate: recordValidation(calls, base.validate?.bind(base))
     }
   ])
-  const selection = { descriptor: base.descriptor, packageDigest: PACKAGE_DIGEST, enabled: true }
+  const selection = fixtureSelection(base.descriptor)
   return { registry, selection, calls }
 }
 
@@ -143,12 +139,9 @@ export function trackedSupabaseProviderV2() {
   const registry = createBackendProviderRegistryV2([
     {
       ...base,
-      validate(context) {
-        calls.push('bundle.validate')
-        return base.validate?.(context) ?? []
-      }
+      validate: recordValidation(calls, base.validate?.bind(base))
     }
   ])
-  const selection = { descriptor: base.descriptor, packageDigest: PACKAGE_DIGEST, enabled: true }
+  const selection = fixtureSelection(base.descriptor)
   return { registry, selection, calls }
 }

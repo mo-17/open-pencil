@@ -5,8 +5,7 @@ import { join } from 'node:path'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { buildPreviewProject } from '@open-pencil/compiler/build'
-
-import { generatedEffect } from '#tests/helpers/generated-effect'
+import { generatedEffect } from '@open-pencil/test-support/motion/generated-effect'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const temporaryDirectories: string[] = []

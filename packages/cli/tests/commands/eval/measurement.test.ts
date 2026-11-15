@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { figThumbnailSize } from '#cli-tests/helpers/fig'
-import { runCLI } from '#cli-tests/helpers/run'
 import * as v from 'valibot'
 
 import { getTextMeasurer } from '@open-pencil/core/layout'
+import { runCLI } from '@open-pencil/test-support/cli'
 import { FIXTURES } from '@open-pencil/test-support/paths'
 
 import { loadDocument, measureDocumentText } from '#cli/headless'

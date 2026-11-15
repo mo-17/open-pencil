@@ -1,7 +1,7 @@
-import { compile, withDefaults } from '@open-pencil/compiler'
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { applicationModeFixture } from '../application-mode/fixture'
+import { compileFixtureApplication } from '../compile-fixture'
 
 export function applicationShellFixture() {
   const fixture = applicationModeFixture(true)
@@ -97,19 +97,8 @@ export function applicationShellFixture() {
 
 export function compileApplicationShellFixture(target: 'react' | 'vue' | 'flutter') {
   const { graph } = applicationShellFixture()
-  const routers = {
-    react: 'react-router-v6',
-    vue: 'vue-router-v4',
-    flutter: 'flutter-router'
-  } as const
-  return compile({
-    graph,
-    pageIds: graph.getPages().map((page) => page.id),
-    options: withDefaults({
-      target,
-      router: routers[target],
-      devMode: false,
-      packageName: 'openpencil_application_shell'
-    })
+  return compileFixtureApplication(graph, target, {
+    devMode: false,
+    packageName: 'openpencil_application_shell'
   })
 }

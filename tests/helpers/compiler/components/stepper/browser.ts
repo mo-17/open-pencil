@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process'
 import { expect, type Page } from '@playwright/test'
 import * as v from 'valibot'
 
+import { browserFileEntriesSchema } from '#tests/helpers/compiler/browser-files'
+
 import { withComponentTemplateFiles } from '../templates/browser'
 import type { StepperBindingVariant } from './fixture'
 
@@ -18,7 +20,7 @@ export async function withStepperBinding(
       v.string(),
       v.parseJson(),
       v.looseObject({
-        files: v.array(v.tuple([v.string(), v.string()])),
+        files: browserFileEntriesSchema,
         warnings: v.array(v.looseObject({ code: v.string(), nodeId: v.optional(v.string()) }))
       })
     ),

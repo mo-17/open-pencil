@@ -1,4 +1,18 @@
+import type { ToolCtx } from '#core/tools/schema'
+
 export type ModifyResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: string }
+
+export function checkExpectedSceneVersion(
+  expected: number | undefined,
+  ctx?: ToolCtx
+): FieldResult {
+  if (expected === undefined) return { ok: true }
+  if (!ctx?.editor) return fail('expected_scene_version requires an editor-backed MCP host')
+  const current = ctx.editor.state.sceneVersion
+  return expected === current
+    ? { ok: true }
+    : fail(`Scene version conflict: expected ${expected}, current ${current}`)
+}
 
 export function fail(error: string): { ok: false; error: string } {
   return { ok: false, error }

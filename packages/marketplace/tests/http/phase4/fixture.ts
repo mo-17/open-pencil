@@ -13,8 +13,7 @@ import {
 } from '@open-pencil/marketplace'
 import { signPluginManifest, type PluginManifestPayloadV1 } from '@open-pencil/plugin-contracts'
 import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
-
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
 export const NOW = '2026-08-05T12:00:00.000Z'
 

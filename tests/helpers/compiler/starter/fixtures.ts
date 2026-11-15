@@ -12,14 +12,11 @@ import { createCommercePages } from '@/app/lowcode/backend/commerce/template'
 import { createNestJSNotesApplication } from '@/app/lowcode/backend/nestjs-draft'
 import { createPersonalNotesPages } from '@/app/lowcode/backend/notes-template'
 import {
-  createAppPluginStore,
-  createBundledPluginCatalog,
-  createMemoryAppPluginStateStorage
-} from '@/app/plugins'
-import {
   compileAppBackendProviderDocument,
   listAppBackendProviderDescriptors
 } from '@/app/plugins/host/backend-provider'
+
+import { createNestJSFixtureStore } from '#tests/helpers/lowcode/backend/provider-fixture'
 
 const AUTH_SESSION = `
 const state = Object.freeze({ready:true,signedIn:true,id:'00000000-0000-4000-8000-000000000001',email:null,generation:1,notice:null});
@@ -52,14 +49,7 @@ export async function starterPresentationFixture(
   locale = 'en',
   notesFields?: NotesFixtureFields
 ) {
-  const store = createAppPluginStore({
-    catalog: createBundledPluginCatalog().filter(
-      (entry) => entry.manifest.plugin.id === 'open-pencil.nestjs-backend'
-    ),
-    storage: createMemoryAppPluginStateStorage(),
-    activationCompatibilityPolicy: () => ({ ok: true }),
-    engineVersion: '0.15.0'
-  })
+  const store = createNestJSFixtureStore()
   await store.load()
   const descriptor = listAppBackendProviderDescriptors(store)[0]
   if (!descriptor) throw new Error('Missing bundled provider')

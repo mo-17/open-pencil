@@ -3,11 +3,13 @@ import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { runCLI } from '#cli-tests/helpers/run'
 import * as v from 'valibot'
 
 import { FileSystemLibraryCatalog } from '@open-pencil/cli/library'
+import { parseFigFile } from '@open-pencil/core/io/formats/fig'
 import { isLibraryComponentAsset } from '@open-pencil/core/library'
+import { expectString } from '@open-pencil/test-support/assert'
+import { runCLI } from '@open-pencil/test-support/cli'
 
 setDefaultTimeout(60_000)
 const librarySchema = v.object({ latestRevisionId: v.string() })
@@ -50,14 +52,20 @@ describe('libraries CLI', () => {
       return library?.latestRevisionId ?? ''
     }
     const authoredBytes = await readFile(source)
+    const graph = await parseFigFile(new Uint8Array(authoredBytes).buffer)
+    const importedComponent = [...graph.getAllNodes()].find(
+      (node) => node.type === 'COMPONENT' && node.name === 'Primary Button'
+    )
+    const sourceKey = expectString(importedComponent?.source.id, 'component source key')
 
     const first = await publish()
     expect(first.exitCode).toBe(0)
     expect(await readFile(source)).toEqual(authoredBytes)
     const initial = await new FileSystemLibraryCatalog(catalog).getRevision('ds')
-    expect(initial.manifest.assets).toHaveLength(1)
+    expect(
+      initial.manifest.assets.filter(isLibraryComponentAsset).map((asset) => asset.key)
+    ).toEqual([sourceKey])
     const keys = initial.manifest.assets.map((asset) => asset.key)
-    expect(keys[0]).toBeTruthy()
 
     // A publication that fails leaves the source as it was, even with --write.
     const stale = await publish('--previous', 'stale', '--write')
@@ -74,7 +82,8 @@ describe('libraries CLI', () => {
 
     const revision = await new FileSystemLibraryCatalog(catalog).getRevision('ds')
     expect(revision.manifest.assets.map((asset) => asset.key)).toEqual(keys)
-    expect(revision.manifest.assets.filter(isLibraryComponentAsset).map((asset) => asset.key))
-      .toEqual(['primary-button'])
+    expect(
+      revision.manifest.assets.filter(isLibraryComponentAsset).map((asset) => asset.key)
+    ).toEqual([sourceKey])
   })
 })

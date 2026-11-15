@@ -7,8 +7,7 @@ import {
   type PluginManifestPayloadV2,
   type VerifiedPluginPackage
 } from '@open-pencil/plugin-contracts'
-
-import { pluginPayload, pluginPayloadV2 } from '#tests/helpers/plugins/helpers'
+import { pluginPayload, pluginPayloadV2 } from '@open-pencil/test-support/plugins/manifest'
 
 export async function keys(): Promise<CryptoKeyPair> {
   return crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])

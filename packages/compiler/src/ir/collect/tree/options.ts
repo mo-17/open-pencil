@@ -3,7 +3,7 @@ import {
   selectPlaceholderOption,
   selectOptionClassName
 } from '#compiler/ir/select'
-import type { IRAttrValue, IRList, IRNode } from '#compiler/ir/types'
+import type { IRAttrValue, IRElement, IRList, IRNode } from '#compiler/ir/types'
 
 import { lowcodeSelectOptions, type ExprAst } from '@open-pencil/lowcode'
 import { type SceneNode } from '@open-pencil/scene-graph'
@@ -226,6 +226,32 @@ const OPTION_LABEL_CLASSES = 'inline-flex items-center gap-2 cursor-pointer'
 
 const OPTION_INPUT_CLASSES = 'shrink-0 accent-primary'
 
+function optionInput(
+  sourceId: string,
+  inputAttrs: Record<string, IRAttrValue>,
+  disabled: boolean,
+  label: IRNode
+): IRElement {
+  return {
+    kind: 'element',
+    sourceId,
+    tag: 'label',
+    className: OPTION_LABEL_CLASSES,
+    attrs: {},
+    children: [
+      {
+        kind: 'element',
+        sourceId,
+        tag: 'input',
+        className: OPTION_INPUT_CLASSES,
+        attrs: { ...inputAttrs, ...(disabled ? { disabled: true } : {}) },
+        children: []
+      },
+      label
+    ]
+  }
+}
+
 /** Shared per-option emit for RADIO + CHECKBOX-group wrappers. Each option
  *  becomes a `<label><input ...> opt</label>` child of the wrapper div.
  *  `makeInputAttrs(opt)` lets the caller specialize the input attrs
@@ -238,24 +264,9 @@ function appendOptionInputs(
   ctx: WalkCtx
 ): void {
   for (const opt of optionStrings(ip)) {
-    children.push({
-      kind: 'element',
-      sourceId: node.id,
-      tag: 'label',
-      className: OPTION_LABEL_CLASSES,
-      attrs: {},
-      children: [
-        {
-          kind: 'element',
-          sourceId: node.id,
-          tag: 'input',
-          className: OPTION_INPUT_CLASSES,
-          attrs: { ...makeInputAttrs(opt), ...(ip.disabled === true ? { disabled: true } : {}) },
-          children: []
-        },
-        displayText(opt, ctx)
-      ]
-    })
+    children.push(
+      optionInput(node.id, makeInputAttrs(opt), ip.disabled === true, displayText(opt, ctx))
+    )
   }
 }
 
@@ -268,24 +279,9 @@ function appendDynamicOptionInputs(
 ): boolean {
   const src = optionSource(ip)
   if (!src) return false
-  const list = dynamicOptionsList(node, src, ctx, (value, label) => ({
-    kind: 'element',
-    sourceId: node.id,
-    tag: 'label',
-    className: OPTION_LABEL_CLASSES,
-    attrs: {},
-    children: [
-      {
-        kind: 'element',
-        sourceId: node.id,
-        tag: 'input',
-        className: OPTION_INPUT_CLASSES,
-        attrs: { ...makeInputAttrs(value), ...(ip.disabled === true ? { disabled: true } : {}) },
-        children: []
-      },
-      label
-    ]
-  }))
+  const list = dynamicOptionsList(node, src, ctx, (value, label) =>
+    optionInput(node.id, makeInputAttrs(value), ip.disabled === true, label)
+  )
   if (list) children.push(list)
   return true
 }

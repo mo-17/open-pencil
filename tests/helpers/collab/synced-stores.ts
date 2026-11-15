@@ -7,6 +7,7 @@ import {
   createYjsGraphSync,
   registerYjsObservers
 } from '@open-pencil/collab'
+import type { MotionTimelineConflict } from '@open-pencil/collab/motion-timeline-yjs'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { getNodeOrThrow } from '@open-pencil/test-support/assert'
 
@@ -26,115 +27,104 @@ export type SyncedStoreOptions = {
   bindGraphEvents?: boolean
   /** Page presentation is opt-in for graph-only tests without a canvas. */
   followPages?: boolean
+  motionTimelines?: boolean
+}
+
+function createSyncPeer(doc: Y.Doc, options: SyncedStoreOptions) {
+  const store = createEditorStore(new SceneGraph())
+  const nodes = doc.getMap<Y.Map<unknown>>('nodes')
+  const images = doc.getMap<Uint8Array>('images')
+  const motions = options.motionTimelines
+    ? doc.getMap<Y.Map<unknown>>('motionTimelines')
+    : undefined
+  const motionConflicts: MotionTimelineConflict[] = []
+  const editor = collabEditor(store)
+  const followPages = followRoomPages(store)
+  let suppressYjsEvents = false
+  let suppressGraphSync = false
+  const sync = createYjsGraphSync({
+    getEditor: () => editor,
+    getYdoc: () => doc,
+    getYnodes: () => nodes,
+    getYimages: () => images,
+    ...(motions
+      ? {
+          getYmotions: () => motions,
+          getSuppressYjsEvents: () => suppressYjsEvents,
+          getMotionConflictHandler: () => (conflict: MotionTimelineConflict) =>
+            motionConflicts.push(conflict)
+        }
+      : {}),
+    setSuppressYjsEvents: (value) => {
+      suppressYjsEvents = value
+    },
+    onApplied: () => {
+      if (options.followPages) followPages()
+    }
+  })
+  registerYjsObservers({
+    editor,
+    ynodes: nodes,
+    yimages: images,
+    ...(motions ? { ymotions: motions, applyYjsMotionToGraph: sync.applyYjsMotionToGraph } : {}),
+    getSuppressYjsEvents: () => suppressYjsEvents,
+    setSuppressGraphSync: (value) => {
+      suppressGraphSync = value
+    },
+    applyYjsToGraph: sync.applyYjsToGraph
+  })
+  const unbind = options.bindGraphEvents
+    ? bindCollabGraphEvents({
+        editor,
+        getYdoc: () => doc,
+        getYnodes: () => nodes,
+        getSuppressGraphSync: () => suppressGraphSync,
+        syncLocalEdit: sync.syncLocalEdit
+      })
+    : undefined
+  return {
+    store,
+    doc,
+    nodes,
+    motionConflicts,
+    sync,
+    unbind,
+    get suppressGraphSync() {
+      return suppressGraphSync
+    }
+  }
 }
 
 export function createSyncedStores(options: SyncedStoreOptions = {}) {
-  const hostStore = createEditorStore(new SceneGraph())
-  const peerStore = createEditorStore(new SceneGraph())
-  const hostDoc = options.hostDoc ?? new Y.Doc()
-  const peerDoc = options.peerDoc ?? new Y.Doc()
-  const hostNodes = hostDoc.getMap<Y.Map<unknown>>('nodes')
-  const peerNodes = peerDoc.getMap<Y.Map<unknown>>('nodes')
-  const hostImages = hostDoc.getMap<Uint8Array>('images')
-  const peerImages = peerDoc.getMap<Uint8Array>('images')
-  const hostEditor = collabEditor(hostStore)
-  const peerEditor = collabEditor(peerStore)
-  let hostSuppressYjsEvents = false
-  let peerSuppressYjsEvents = false
-  let hostSuppressGraphSync = false
-  let peerSuppressGraphSync = false
-
-  const followHostPages = followRoomPages(hostStore)
-  const followPeerPages = followRoomPages(peerStore)
-  const hostSync = createYjsGraphSync({
-    getEditor: () => hostEditor,
-    getYdoc: () => hostDoc,
-    getYnodes: () => hostNodes,
-    getYimages: () => hostImages,
-    setSuppressYjsEvents: (value) => {
-      hostSuppressYjsEvents = value
-    },
-    onApplied: () => {
-      if (options.followPages) followHostPages()
-    }
-  })
-  const peerSync = createYjsGraphSync({
-    getEditor: () => peerEditor,
-    getYdoc: () => peerDoc,
-    getYnodes: () => peerNodes,
-    getYimages: () => peerImages,
-    setSuppressYjsEvents: (value) => {
-      peerSuppressYjsEvents = value
-    },
-    onApplied: () => {
-      if (options.followPages) followPeerPages()
-    }
-  })
-
-  registerYjsObservers({
-    editor: hostEditor,
-    ynodes: hostNodes,
-    yimages: hostImages,
-    getSuppressYjsEvents: () => hostSuppressYjsEvents,
-    setSuppressGraphSync: (value) => {
-      hostSuppressGraphSync = value
-    },
-    applyYjsToGraph: hostSync.applyYjsToGraph
-  })
-  registerYjsObservers({
-    editor: peerEditor,
-    ynodes: peerNodes,
-    yimages: peerImages,
-    getSuppressYjsEvents: () => peerSuppressYjsEvents,
-    setSuppressGraphSync: (value) => {
-      peerSuppressGraphSync = value
-    },
-    applyYjsToGraph: peerSync.applyYjsToGraph
-  })
-
-  const unbindGraphEvents = options.bindGraphEvents
-    ? [
-        bindCollabGraphEvents({
-          editor: hostEditor,
-          getYdoc: () => hostDoc,
-          getYnodes: () => hostNodes,
-          getSuppressGraphSync: () => hostSuppressGraphSync,
-          syncLocalEdit: hostSync.syncLocalEdit
-        }),
-        bindCollabGraphEvents({
-          editor: peerEditor,
-          getYdoc: () => peerDoc,
-          getYnodes: () => peerNodes,
-          getSuppressGraphSync: () => peerSuppressGraphSync,
-          syncLocalEdit: peerSync.syncLocalEdit
-        })
-      ]
-    : []
-
+  const host = createSyncPeer(options.hostDoc ?? new Y.Doc(), options)
+  const peer = createSyncPeer(options.peerDoc ?? new Y.Doc(), options)
   const disconnectYDocs =
-    options.connectImmediately === false ? undefined : connectYDocs(hostDoc, peerDoc)
-
+    options.connectImmediately === false ? undefined : connectYDocs(host.doc, peer.doc)
   return {
-    hostStore,
-    peerStore,
-    hostSync,
-    peerSync,
-    hostDoc,
-    peerDoc,
+    hostStore: host.store,
+    peerStore: peer.store,
+    hostSync: host.sync,
+    peerSync: peer.sync,
+    hostDoc: host.doc,
+    peerDoc: peer.doc,
+    hostNodes: host.nodes,
+    hostMotionConflicts: host.motionConflicts,
+    peerMotionConflicts: peer.motionConflicts,
     disconnectYDocs,
     get hostSuppressGraphSync() {
-      return hostSuppressGraphSync
+      return host.suppressGraphSync
     },
     get peerSuppressGraphSync() {
-      return peerSuppressGraphSync
+      return peer.suppressGraphSync
     },
-    cleanup: () => {
-      for (const unbind of unbindGraphEvents) unbind()
-      hostStore.preparationController.dispose()
-      peerStore.preparationController.dispose()
+    cleanup() {
+      host.unbind?.()
+      peer.unbind?.()
+      host.store.preparationController.dispose()
+      peer.store.preparationController.dispose()
       disconnectYDocs?.()
-      hostDoc.destroy()
-      peerDoc.destroy()
+      host.doc.destroy()
+      peer.doc.destroy()
     }
   }
 }

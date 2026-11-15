@@ -7,6 +7,14 @@ export interface MotionPortableValidationHelpers {
   plainRecord(value: unknown, path: string): MotionValidationRecord
 }
 
+export function requireMotionInteger(
+  value: number,
+  path: string,
+  invalid: MotionPortableValidationHelpers['invalid']
+): number {
+  return Number.isInteger(value) ? value : invalid(path, 'invalid_value', 'Expected an integer')
+}
+
 interface MotionValidationHelperOptions {
   rejectSymbolFields?: boolean
 }

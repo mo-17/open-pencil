@@ -8,12 +8,14 @@ import { fromUint8Array } from 'js-base64'
 import { exportFigFile } from '@open-pencil/core/io'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
-
 import { repoPath } from '@open-pencil/test-support/paths'
 
 const ROOT = repoPath()
 const READ_MODULE_URL = pathToFileURL(
   resolve(ROOT, 'packages/core/src/io/formats/fig/read.ts')
+).href
+const POPULATION_MODULE_URL = pathToFileURL(
+  resolve(ROOT, 'packages/core/src/kiwi/fig/population/client.ts')
 ).href
 
 test('worker parsing transfers one input buffer and reloads only when fallback is needed', async () => {
@@ -26,6 +28,7 @@ test('worker parsing transfers one input buffer and reloads only when fallback i
       globalThis.window = {}
       const NativeWorker = globalThis.Worker
       const { ORDINARY_FIG_ARCHIVE_LIMITS, parseFigFile, readFigSource } = await import(${JSON.stringify(READ_MODULE_URL)})
+      const { releaseFigPopulationWorker } = await import(${JSON.stringify(POPULATION_MODULE_URL)})
       const fixtureBlob = new Blob([
         Buffer.from(${JSON.stringify(fromUint8Array(fixture))}, 'base64')
       ])
@@ -48,6 +51,7 @@ test('worker parsing transfers one input buffer and reloads only when fallback i
       assert.equal(workerGraph.getPages().length, 1)
       assert.equal(sliced, false)
       assert.equal(input.byteLength, 0)
+      releaseFigPopulationWorker(workerGraph)
 
       // An exact Uint8Array view also transfers its backing buffer zero-copy.
       const exactBuffer = await fixtureBlob.arrayBuffer()
@@ -65,6 +69,7 @@ test('worker parsing transfers one input buffer and reloads only when fallback i
       assert.equal(exactGraph.getPages().length, 1)
       assert.equal(exactReads, 1)
       assert.equal(exactBuffer.byteLength, 0)
+      releaseFigPopulationWorker(exactGraph)
 
       // A subview must copy only its effective range, leaving the padded backing buffer intact.
       const fixtureBytes = new Uint8Array(await fixtureBlob.arrayBuffer())
@@ -77,6 +82,7 @@ test('worker parsing transfers one input buffer and reloads only when fallback i
       assert.equal(subviewGraph.getPages().length, 1)
       assert.notEqual(paddedBuffer.byteLength, 0)
       assert.equal(subview.byteLength, fixtureBytes.byteLength)
+      releaseFigPopulationWorker(subviewGraph)
 
       // Node/Bun Buffer.slice() is also a view, so Buffer subviews need the same exact-range copy.
       const paddedNodeBuffer = Buffer.alloc(fixtureBytes.byteLength + 16, 0x7f)
@@ -88,6 +94,7 @@ test('worker parsing transfers one input buffer and reloads only when fallback i
       )
       assert.equal(bufferSubviewGraph.getPages().length, 1)
       assert.equal(paddedNodeBuffer.byteLength, fixtureBytes.byteLength + 16)
+      releaseFigPopulationWorker(bufferSubviewGraph)
 
       // SharedArrayBuffer cannot be transferred, so copy only the requested view.
       if (typeof SharedArrayBuffer !== 'undefined') {
@@ -102,6 +109,7 @@ test('worker parsing transfers one input buffer and reloads only when fallback i
         )
         assert.equal(sharedGraph.getPages().length, 1)
         assert.equal(shared.byteLength, fixtureBytes.byteLength + 8)
+        releaseFigPopulationWorker(sharedGraph)
       }
 
       // Deterministic parser failures come back with a phase and must not reread/retry.

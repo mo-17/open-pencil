@@ -10,6 +10,22 @@ export const MARKETPLACE_ARTIFACT_LIMITS = Object.freeze({
   maxMemoryEntries: 4_096
 })
 
+export function marketplaceArtifactURL(base: string, digest: string): string {
+  return new URL(`v1/artifacts/${digest}`, base).href
+}
+
+export function artifactDigestFromURL(value: string, base: string): string {
+  const prefix = marketplaceArtifactURL(base, '')
+  if (!value.startsWith(prefix)) {
+    throw new Error('Runtime package URL is not owned by this marketplace artifact store')
+  }
+  const suffix = value.slice(prefix.length)
+  if (suffix.includes('/') || suffix.includes('?')) {
+    throw new Error('Runtime package URL must be an immutable marketplace artifact URL')
+  }
+  return parseSha256Base64URL(suffix, 'runtime package artifact digest')
+}
+
 export interface MarketplaceArtifact {
   digest: string
   byteLength: number

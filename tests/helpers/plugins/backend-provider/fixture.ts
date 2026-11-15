@@ -19,6 +19,8 @@ import {
   type AppBackendProviderHostStore
 } from '@/app/plugins/host/backend-provider'
 
+import { backendApplicationV1 } from '#tests/helpers/compiler/backend/application-fixture'
+
 export const ENGINE_VERSION = '0.13.2'
 
 export function stripeSecretCanary(suffix: string): string {
@@ -82,23 +84,7 @@ export function changedDescriptor(
 }
 
 export function emptyBackendApplication() {
-  return {
-    format: 'openpencil.backend-application',
-    version: 1,
-    applicationId: 'host-boundary-test',
-    dataModel: { version: 1, entities: [], enums: [], relations: [] },
-    auth: {
-      version: 1,
-      identities: [],
-      roles: [],
-      ownership: [],
-      tenants: [],
-      rowAccess: []
-    },
-    workflows: { version: 1, workflows: [] },
-    capabilities: [],
-    secrets: []
-  }
+  return backendApplicationV1('host-boundary-test')
 }
 
 export function providerDocumentGraph(descriptor: AppBackendProviderDescriptor): SceneGraph {

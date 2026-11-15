@@ -8,7 +8,6 @@ import {
   FIGMA_RAW_NODE_FIELD_KEYS
 } from '@open-pencil/fig/node-change'
 import { parseSchema } from '@open-pencil/kiwi/schema-runtime'
-
 import { repoPath } from '@open-pencil/test-support/paths'
 
 interface SchemaField {
@@ -34,7 +33,7 @@ type SchemaCoverageBucket =
   | 'internalBookkeeping'
 
 const SCHEMA_PATH = repoPath('packages/kiwi/src/fig/schema/fig.kiwi')
-const CODEC_PATH = repoPath('packages/kiwi/src/fig/codec.ts')
+const MESSAGE_TYPES_PATH = repoPath('packages/kiwi/src/fig/message-types.ts')
 
 function schemaFields(definitionName: string): SchemaField[] {
   const schema = parseSchema(readFileSync(SCHEMA_PATH, 'utf8'))
@@ -52,8 +51,8 @@ function nodeChangeSchemaFields(): SchemaField[] {
 
 function modeledInterfaceFields(interfaceName: string): Set<string> {
   const source = ts.createSourceFile(
-    CODEC_PATH,
-    readFileSync(CODEC_PATH, 'utf8'),
+    MESSAGE_TYPES_PATH,
+    readFileSync(MESSAGE_TYPES_PATH, 'utf8'),
     ts.ScriptTarget.Latest,
     true
   )

@@ -15,13 +15,12 @@ import {
   type SharedMotionPresetManifest,
   type UserMotionPresetLibrary
 } from '@open-pencil/scene-graph/motion'
+import { runCLI as runOpenPencilCLI } from '@open-pencil/test-support/cli'
 
 import {
   readSharedMotionPresetSource,
   type MotionPresetSourceResponse
 } from '#cli/commands/motion/presets/source'
-
-import { runOpenPencilCLI } from '#tests/helpers/cli'
 
 const temporaryDirectories: string[] = []
 

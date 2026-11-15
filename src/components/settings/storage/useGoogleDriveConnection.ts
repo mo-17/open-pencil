@@ -1,5 +1,5 @@
-import * as nativePluginDialogModule from '@tauri-apps/plugin-dialog'
-import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
+import { open as openNativeFile } from '@tauri-apps/plugin-dialog'
+import { readTextFile, stat } from '@tauri-apps/plugin-fs'
 
 import { useI18n } from '@open-pencil/vue'
 
@@ -210,11 +210,7 @@ export async function chooseSelfHostedOAuthClient(
   signal: AbortSignal
 ): Promise<GoogleDriveOAuthConnectClient | null> {
   signal.throwIfAborted()
-  const [{ open }, { readTextFile, stat }] = await Promise.all([
-    Promise.resolve(nativePluginDialogModule),
-    Promise.resolve(nativePluginFsModule)
-  ])
-  const path = await open({
+  const path = await openNativeFile({
     multiple: false,
     directory: false,
     filters: [{ name: 'Google Desktop OAuth credentials', extensions: ['json'] }]

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
 
+import { runTestProcess } from '../src/process'
 import {
   buildUnitTestRunPlan,
   parseUnitTestRunArgs,
@@ -13,8 +14,31 @@ import {
   runUnitTestPlan,
   type UnitTestRun
 } from '../src/run'
+import { listUnitTests } from '../src/shards'
 
 const REPO_ROOT = await resolveWorkspaceRoot(import.meta.dir)
+
+test.skipIf(process.platform !== 'darwin')(
+  'an exited Darwin group cannot strand the runner',
+  async () => {
+    const kill = spyOn(process, 'kill').mockImplementation(() => {
+      throw Object.assign(new Error('Process group has exited'), { code: 'EPERM' })
+    })
+    try {
+      await expect(
+        runTestProcess(
+          [process.execPath, '-e', 'process.exit(0)'],
+          REPO_ROOT,
+          'exiting test',
+          false
+        )
+      ).resolves.toBe(0)
+      expect(kill).toHaveBeenCalledWith(expect.any(Number), 'SIGKILL')
+    } finally {
+      kill.mockRestore()
+    }
+  }
+)
 
 describe('unit test runner arguments', () => {
   test('defaults to all and accepts a declared group', () => {
@@ -55,18 +79,16 @@ describe('unit test runner plan', () => {
     ).toBeTrue()
   })
 
-  test('runs all ordinary shards separately while preserving browser isolation', async () => {
+  test('isolates expensive files and splits the large Core shard without losing tests', async () => {
     const plan = await buildUnitTestRunPlan('all')
-    const ordinaryGroups = plan
-      .filter((run) => run.group !== 'compiler-browser')
-      .map((run) => run.group)
-    const browserRuns = plan.filter((run) => run.group === 'compiler-browser')
-
-    expect(new Set(ordinaryGroups).size).toBe(ordinaryGroups.length)
-    expect(ordinaryGroups).toContain('compiler')
-    expect(ordinaryGroups).toContain('motion')
-    expect(browserRuns.length).toBeGreaterThan(0)
-    expect(browserRuns.every((run) => run.files.length === 1)).toBeTrue()
+    for (const group of ['compiler-browser', 'render', 'app-business', 'core'] as const) {
+      const batches = plan.filter((run) => run.group === group)
+      expect(batches.length).toBeGreaterThan(1)
+      expect(batches.flatMap(({ files }) => files)).toEqual(await listUnitTests(group))
+      if (group !== 'core') expect(batches.every(({ files }) => files.length === 1)).toBeTrue()
+    }
+    expect(plan.filter(({ group }) => group === 'compiler')).toHaveLength(1)
+    expect(plan.filter(({ group }) => group === 'motion')).toHaveLength(1)
   })
 })
 

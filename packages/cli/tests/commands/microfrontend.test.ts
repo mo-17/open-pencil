@@ -4,6 +4,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { CLI_ENTRY } from '#cli-tests/helpers/paths'
 import * as v from 'valibot'
 
 import {
@@ -13,11 +14,9 @@ import {
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { cliSourcePath } from '#tests/helpers/paths'
-
 setDefaultTimeout(60_000)
 
-const CLI = cliSourcePath('index.ts')
+const CLI = CLI_ENTRY
 
 async function writeDocument(path: string): Promise<void> {
   const graph = new SceneGraph()

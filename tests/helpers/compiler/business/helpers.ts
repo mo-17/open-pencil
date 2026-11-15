@@ -1,11 +1,8 @@
 import { execFileSync } from 'node:child_process'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
 import { expect, type Page } from '@playwright/test'
 import * as v from 'valibot'
 
-import type { PreviewServer } from '@open-pencil/compiler/dev-server'
 import {
   parseBackendApplicationSpecV1,
   type BackendApplicationSpecV1
@@ -17,6 +14,10 @@ import type { BusinessTemplateId } from '@/app/lowcode/backend/business/model/ty
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 import type { BusinessTemplateDefinition } from '@/app/lowcode/backend/business/types'
 
+import {
+  openGeneratedRoute,
+  withCompilerPreviewServer
+} from '#tests/helpers/compiler/browser-preview'
 import { installBusinessTransport } from '#tests/helpers/lowcode/backend/business/browser/transport/helpers'
 
 const EmittedBusinessFixture = v.object({
@@ -62,47 +63,26 @@ export async function withBusinessBrowser(
   }
   preflightBusinessPages(application.value, definition)
   const fixture = { ...decoded, application: application.value, definition }
-  const { createPreviewServer } = await import(
-    pathToFileURL(join(process.cwd(), 'packages/compiler/dist/dev-server.mjs')).href
-  )
-  const server: PreviewServer = await createPreviewServer({
+  await withCompilerPreviewServer(
+    page,
     target,
-    initialFiles: new Map(fixture.files)
-  })
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  try {
-    await page.clock.install()
-    const api = await installBusinessTransport(page, fixture.application)
-    const open = async (id: string) => {
-      if (!fixture.paths[id]) throw new Error('Missing generated business route')
-      const url = new URL(fixture.paths[id], server.url).href
-      await page.route(url, async (route) =>
-        route.fulfill({ response: await route.fetch({ url: server.url }) })
-      )
-      await page.goto(url)
-    }
-    await run({ page, fixture, api, open })
-    expect(api.failures).toEqual([])
-    expect(api.steps).toEqual([])
-    expect(errors).toEqual([])
-  } finally {
-    await page.close()
-    await server.close()
-  }
+    new Map(fixture.files),
+    async (server) => {
+      await page.clock.install()
+      const api = await installBusinessTransport(page, fixture.application)
+      const open = async (id: string) => {
+        if (!fixture.paths[id]) throw new Error('Missing generated business route')
+        await openGeneratedRoute(page, server.url, fixture.paths[id])
+      }
+      await run({ page, fixture, api, open })
+      expect(api.failures).toEqual([])
+      expect(api.steps).toEqual([])
+    },
+    { closePage: true }
+  )
 }
 
-export async function submitBusinessAction(page: Page, label: string): Promise<void> {
-  await page.clock.fastForward(350)
-  await page.getByRole('button', { name: label, exact: true }).last().click()
-  await expect(page.getByText('Submit this request? ' + label, { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: label, exact: true }).last().click()
-}
-
-export async function finishBusinessRequest(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Finish reviewed request', exact: true }).click()
-  await page.getByRole('button', { name: /^(OK|Confirm)$/u }).click()
-  await expect(
-    page.getByRole('button', { name: 'Finish reviewed request', exact: true })
-  ).toHaveCount(0)
-}
+export {
+  submitBusinessAction,
+  finishBusinessRequest
+} from '#tests/helpers/lowcode/backend/business/browser/actions'

@@ -7,6 +7,8 @@ import {
 } from '@open-pencil/core/plugins'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
+import { addFixtureSubmitButton } from '../bound-input-form'
+
 export function moduleValuesGraph() {
   const graph = new SceneGraph(),
     page = graph.getPages()[0]
@@ -79,11 +81,7 @@ export function moduleValuesGraph() {
     true
   )
   const cascader = add(createCascaderModuleFrameOverrides({ label: 'Destination' }), 'path')
-  graph.createNode('BUTTON', form.id, {
-    width: 320,
-    height: 44,
-    interactiveProps: { text: 'Submit' }
-  })
+  addFixtureSubmitButton(graph, form.id)
   graph.createNode('TEXT', form.id, {
     width: 320,
     height: 30,

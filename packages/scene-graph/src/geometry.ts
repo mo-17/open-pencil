@@ -1,3 +1,6 @@
+import type { VisualBounds } from './visual-bounds'
+export { visualBoundsCorners, type VisualBounds } from './visual-bounds'
+
 import { arrowCapOverflow } from './arrow-caps'
 import type { Rect, Vector } from './primitives'
 import type {
@@ -117,13 +120,6 @@ export function rotatedBBox(
     bottom = Math.max(bottom, c.y)
   }
   return { left, right, top, bottom, centerX: (left + right) / 2, centerY: (top + bottom) / 2 }
-}
-
-export interface VisualBounds {
-  minX: number
-  minY: number
-  maxX: number
-  maxY: number
 }
 
 type BoundsAccumulator = VisualBounds

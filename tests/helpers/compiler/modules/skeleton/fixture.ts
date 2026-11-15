@@ -1,10 +1,14 @@
-import { compile, withDefaults, type CompilerTarget } from '@open-pencil/compiler'
+import type { CompilerTarget } from '@open-pencil/compiler'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import {
   createSkeletonModuleFrameOverrides,
   createSkeletonModuleInstance
 } from '#core/plugins/skeleton'
+
+import { compileFixtureVariant } from '#tests/helpers/compiler/compile-fixture'
+
+import { placeFixtureFrame } from '../fixture-frame'
 
 export function skeletonFixture(target: CompilerTarget, updates = false) {
   const graph = new SceneGraph(),
@@ -37,20 +41,8 @@ export function skeletonFixture(target: CompilerTarget, updates = false) {
     }
   ]
   for (const sample of samples)
-    graph.createNode('FRAME', pageId, {
-      ...createSkeletonModuleFrameOverrides(sample.config),
-      x: 20,
-      y: sample.y,
-      width: sample.width,
-      height: sample.height
-    })
-  const result = compile({
-    graph,
-    pageIds: [pageId],
-    options: withDefaults({ target, router: 'none', devMode: false })
-  })
-  if (updates && (target === 'react' || target === 'vue')) addUpdates(result.files, target)
-  return result
+    placeFixtureFrame(graph, pageId, 20, sample, createSkeletonModuleFrameOverrides(sample.config))
+  return compileFixtureVariant(graph, pageId, target, updates, addUpdates)
 }
 function addUpdates(files: Map<string, string | Uint8Array>, target: 'react' | 'vue'): void {
   const config = JSON.stringify(createSkeletonModuleInstance({ label: 'Loading profile' }).config)

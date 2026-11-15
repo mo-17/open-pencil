@@ -23,6 +23,7 @@ import type { ActionDef, EventName, SceneNode } from '@open-pencil/scene-graph'
 import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { registerDocStateReads } from '../expression-scope'
+import type { PayloadExpressionScope } from './context'
 import { resolveDocStateTarget, resolveSupabaseFilters, checkExprRefs } from './targets'
 
 /** Phase 3 §2: validate + lower a `supabaseQuery` action. Mirrors
@@ -130,16 +131,15 @@ export function resolveSupabaseMutation(
   let payload: string | undefined
   let payloadEntries: IRSupabasePayloadEntry[] | undefined
   if (hasEntries) {
-    const resolved = resolvePayloadEntries(
+    const resolved = resolvePayloadEntries(action, {
       node,
       eventName,
-      action,
       states,
       inScope,
       docStates,
       docStateReads,
       warnings
-    )
+    })
     if (resolved === null) return null
     payloadEntries = resolved
   } else {
@@ -325,14 +325,8 @@ function resolveAuthCredential(
  *  `action-supabase-mutation-unexpected-payload` code so editor / AI
  *  tooling can surface both payload channels with one filter. */
 function resolvePayloadEntries(
-  node: SceneNode,
-  eventName: EventName,
   action: Extract<ActionDef, { kind: 'supabaseMutation' }>,
-  states: Map<string, IRStateDecl>,
-  inScope: ReadonlySet<string>,
-  docStates: ReadonlyMap<string, IRDocStateDecl>,
-  docStateReads: Set<string> | undefined,
-  warnings: IRWarning[]
+  { node, eventName, states, inScope, docStates, docStateReads, warnings }: PayloadExpressionScope
 ): IRSupabasePayloadEntry[] | null {
   const raw = action.payloadEntries ?? []
   if (action.operation === 'delete' && raw.length > 0) {

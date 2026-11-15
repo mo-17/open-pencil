@@ -14,14 +14,7 @@ import {
   MarketplacePublisherMutationAuthorityError,
   assertActiveMarketplacePublisherMutationAuthority
 } from '#marketplace/repository'
-import {
-  canTransitionMarketplaceSubmission,
-  parseMarketplaceIdentity,
-  parseMarketplaceReason,
-  type MarketplaceStateV1,
-  type MarketplaceSubmissionV1
-} from '#marketplace/types'
-import { canonicalPublicKey, artifactURL } from '#marketplace/service/common'
+import { canonicalPublicKey } from '#marketplace/service/common'
 import type {
   CreateMarketplaceServiceOptions,
   MarketplacePublisherMutationCommand,
@@ -30,8 +23,16 @@ import type {
 import {
   type PreparedMarketplaceSubmission,
   prepareSubmission,
+  preparedSubmissionRecord,
   persistPreparedSubmissionArtifacts
 } from '#marketplace/service/submission/artifacts'
+import {
+  canTransitionMarketplaceSubmission,
+  parseMarketplaceIdentity,
+  parseMarketplaceReason,
+  type MarketplaceStateV1,
+  type MarketplaceSubmissionV1
+} from '#marketplace/types'
 
 export interface PublisherMutationExecutionContext {
   readonly options: CreateMarketplaceServiceOptions
@@ -199,17 +200,18 @@ export async function executePublisherRegistration(
   )
 }
 
+function authorizedPublisherID(value: string, authenticated: string): string {
+  const publisherId = publisherMutationInput(() => parseMarketplaceIdentity(value, 'publisher id'))
+  if (publisherId !== authenticated) terminalPublisherMutation('authority-mismatch')
+  return publisherId
+}
+
 export function executePublisherOwnership(
   context: PublisherMutationExecutionContext,
   command: PublisherCommand<'ownership.request'>
 ): Promise<MarketplacePublisherMutationExecution> {
   const { actor, mutationTime, options, request } = context
-  const publisherId = publisherMutationInput(() =>
-    parseMarketplaceIdentity(command.publisherId, 'publisher id')
-  )
-  if (publisherId !== request.publisherId) {
-    terminalPublisherMutation('authority-mismatch')
-  }
+  const publisherId = authorizedPublisherID(command.publisherId, request.publisherId)
   const pluginId = publisherMutationInput(() =>
     parseMarketplaceIdentity(command.pluginId, 'ownership plugin id')
   )
@@ -309,19 +311,11 @@ export async function executePublisherSubmissionCreation(
         terminalPublisherMutation('state-conflict')
       }
       const submission = await transaction.createSubmission(
-        {
-          id: parseMarketplaceIdentity(command.input.id, 'submission id'),
-          publisherId: prepared.validation.publisherId,
-          coordinate: prepared.validation.coordinate,
-          manifestDigest: prepared.validation.manifestDigest,
-          artifactDigest: prepared.validation.artifactDigest,
-          manifestUrl: artifactURL(publicBaseURL, prepared.validation.artifactDigest),
-          listing: prepared.listing,
-          listingDigest: prepared.validation.listingDigest,
-          runtimeCoordinate: prepared.runtimeCoordinate,
-          signingKeyId: prepared.validation.signingKeyId,
-          authenticatedRequestKeyId: prepared.validation.authenticatedRequestKeyId
-        },
+        preparedSubmissionRecord(
+          prepared,
+          publicBaseURL,
+          parseMarketplaceIdentity(command.input.id, 'submission id')
+        ),
         { actor, time: mutationTime }
       )
       await transaction.transitionSubmission(submission.id, 'awaiting_review', {
@@ -427,19 +421,7 @@ export async function executePublisherSubmissionRevision(
         terminalPublisherMutation('state-conflict')
       }
       const revised = await transaction.reviseSubmission(
-        {
-          id: submissionId,
-          publisherId,
-          coordinate: prepared.validation.coordinate,
-          manifestDigest: prepared.validation.manifestDigest,
-          artifactDigest: prepared.validation.artifactDigest,
-          manifestUrl: artifactURL(publicBaseURL, prepared.validation.artifactDigest),
-          listing: prepared.listing,
-          listingDigest: prepared.validation.listingDigest,
-          runtimeCoordinate: prepared.runtimeCoordinate,
-          signingKeyId: prepared.validation.signingKeyId,
-          authenticatedRequestKeyId: prepared.validation.authenticatedRequestKeyId
-        },
+        preparedSubmissionRecord(prepared, publicBaseURL, submissionId, publisherId),
         command.input.expectedRevision,
         { actor, time: mutationTime }
       )
@@ -460,12 +442,7 @@ export function executePublisherSubmissionWithdrawal(
   command: PublisherCommand<'submission.withdraw'>
 ): Promise<MarketplacePublisherMutationExecution> {
   const { actor, mutationTime, options, request } = context
-  const publisherId = publisherMutationInput(() =>
-    parseMarketplaceIdentity(command.publisherId, 'publisher id')
-  )
-  if (publisherId !== request.publisherId) {
-    terminalPublisherMutation('authority-mismatch')
-  }
+  const publisherId = authorizedPublisherID(command.publisherId, request.publisherId)
   const submissionId = publisherMutationInput(() =>
     parseMarketplaceIdentity(command.submissionId, 'submission id')
   )

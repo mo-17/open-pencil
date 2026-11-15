@@ -306,8 +306,11 @@ export async function createNotes(page: Page) {
   })
 }
 
-export async function addNotesField(page: Page, fieldName: string) {
-  await page.evaluate(async (name) => {
+async function editNotesApplication(
+  page: Page,
+  change: { kind: 'field'; name: string } | { kind: 'client'; clientId: string }
+) {
+  await page.evaluate(async (input) => {
     const editor = window.openPencil?.getStore?.()
     if (!editor) throw new Error('Missing editor')
     const backendURL = new URL('/src/app/plugins/host/backend-provider.ts', window.location.origin)
@@ -318,12 +321,18 @@ export async function addNotesField(page: Page, fieldName: string) {
     const request = structuredClone(readAppBackendProviderDocumentRequest(editor.graph))
     const root = editor.graph.getNode(editor.graph.rootId)
     if (!request || !root) throw new Error('Missing backend')
-    request.application.dataModel.entities[0].fields.push({
-      id: name,
-      name,
-      type: 'string',
-      nullable: true
-    })
+    if (input.kind === 'field') {
+      request.application.dataModel.entities[0].fields.push({
+        id: input.name,
+        name: input.name,
+        type: 'string',
+        nullable: true
+      })
+    } else {
+      const authentication = request.application.httpApi?.browserClient?.authentication
+      if (!authentication) throw new Error('Missing backend authentication')
+      authentication.clientId = input.clientId
+    }
     editor.updateNodeWithUndo(root.id, {
       pluginData: root.pluginData.map((entry) =>
         entry.key === 'lowcode/backendProvider.v1'
@@ -331,7 +340,11 @@ export async function addNotesField(page: Page, fieldName: string) {
           : entry
       )
     })
-  }, fieldName)
+  }, change)
+}
+
+export function addNotesField(page: Page, fieldName: string) {
+  return editNotesApplication(page, { kind: 'field', name: fieldName })
 }
 
 export function managedCommands(page: Page) {
@@ -343,26 +356,6 @@ export function managedCommands(page: Page) {
   })
 }
 
-export async function changeNotesClient(page: Page, clientId: string) {
-  await page.evaluate(async (nextClientId) => {
-    const editor = window.openPencil?.getStore?.()
-    if (!editor) throw new Error('Missing editor')
-    const backendURL = new URL('/src/app/plugins/host/backend-provider.ts', window.location.origin)
-      .href
-    const { readAppBackendProviderDocumentRequest, appBackendProviderDocumentValue } = await import(
-      /* @vite-ignore */ backendURL
-    )
-    const request = structuredClone(readAppBackendProviderDocumentRequest(editor.graph))
-    const root = editor.graph.getNode(editor.graph.rootId)
-    const authentication = request?.application.httpApi?.browserClient?.authentication
-    if (!request || !root || !authentication) throw new Error('Missing backend authentication')
-    authentication.clientId = nextClientId
-    editor.updateNodeWithUndo(root.id, {
-      pluginData: root.pluginData.map((entry) =>
-        entry.key === 'lowcode/backendProvider.v1'
-          ? { ...entry, value: appBackendProviderDocumentValue(request) }
-          : entry
-      )
-    })
-  }, clientId)
+export function changeNotesClient(page: Page, clientId: string) {
+  return editNotesApplication(page, { kind: 'client', clientId })
 }

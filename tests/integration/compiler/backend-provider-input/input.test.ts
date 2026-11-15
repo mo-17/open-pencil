@@ -8,7 +8,7 @@ import {
 
 import { backendProviderDispatchDigest } from '#cli/backend-provider-input'
 
-import { inputFixture, preparedInput } from './helpers'
+import { inputFixture, preparedInput } from '#tests/helpers/compiler/backend/handoff/input'
 
 const DISPATCH = 'A'.repeat(43)
 

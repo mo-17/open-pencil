@@ -1,25 +1,17 @@
-import { execFileSync } from 'node:child_process'
-
 import type { Locator, Page } from '@playwright/test'
 
+import { readGeneratedBrowserFiles } from '#tests/helpers/compiler/browser-files'
 import { withComponentTemplateFiles } from '#tests/helpers/compiler/components/templates/browser'
 
 export async function withTimeInputs(
   page: Page,
   target: 'react' | 'vue',
-  run: () => Promise<void>
+  run: () => Promise<void>,
+  kind: 'time' | 'datetime-local' = 'time'
 ) {
-  const fixture: { files: [string, string][] } = JSON.parse(
-    execFileSync(
-      'bun',
-      [
-        '-e',
-        `import {timeInputFixture} from './tests/helpers/compiler/components/time/fixture'; process.stdout.write(JSON.stringify(timeInputFixture(${JSON.stringify(target)})))`
-      ],
-      { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
-    )
-  )
-  await withComponentTemplateFiles(page, target, new Map(fixture.files), run)
+  const source = `import {timeInputFixture} from './tests/helpers/compiler/components/time/fixture'; process.stdout.write(JSON.stringify(timeInputFixture(${JSON.stringify(target)}, ${JSON.stringify(kind)}).files))`
+  const files = readGeneratedBrowserFiles(source)
+  await withComponentTemplateFiles(page, target, new Map(files), run)
 }
 export function timeValidity(input: Locator) {
   return input.evaluate((element: HTMLInputElement) => ({

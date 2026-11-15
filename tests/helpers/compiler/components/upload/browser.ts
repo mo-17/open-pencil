@@ -1,11 +1,7 @@
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-
-import { expect, type Page } from '@playwright/test'
-
-import type { PreviewServer } from '@open-pencil/compiler/dev-server'
+import type { Page } from '@playwright/test'
 
 import { readGeneratedBrowserFiles } from '#tests/helpers/compiler/browser-files'
+import { withComponentTemplateFiles } from '#tests/helpers/compiler/components/templates/browser'
 
 import type { UploadScenario } from './fixtures'
 
@@ -17,22 +13,7 @@ export async function withLocalUpload(
 ): Promise<void> {
   const source = `import {localUploadFixture} from './tests/helpers/compiler/components/upload/fixtures'; const output = localUploadFixture(${JSON.stringify(target)}, ${JSON.stringify(scenario)}); if(output.warnings.length) throw new Error(JSON.stringify(output.warnings)); process.stdout.write(JSON.stringify([...output.files]));`
   const files = readGeneratedBrowserFiles(source, 1 * 1024 * 1024)
-  const { createPreviewServer } = await import(
-    pathToFileURL(join(process.cwd(), 'packages/compiler/dist/dev-server.mjs')).href
-  )
-  const server: PreviewServer = await createPreviewServer({ target, initialFiles: new Map(files) })
-  const errors: string[] = []
-  const capture = (error: Error) => errors.push(error.message)
-  page.on('pageerror', capture)
-  try {
-    await page.goto(server.url, { waitUntil: 'networkidle' })
-    await run()
-    expect(errors).toEqual([])
-  } finally {
-    page.off('pageerror', capture)
-    await page.goto('about:blank')
-    await server.close()
-  }
+  await withComponentTemplateFiles(page, target, new Map(files), run)
 }
 
 export async function chooseLocalFiles(page: Page, names: string[]): Promise<void> {

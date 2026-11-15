@@ -2,6 +2,8 @@
 
 import { resolve } from 'node:path'
 
+import { chunk } from 'es-toolkit/array'
+
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
 import { appendAll } from '@open-pencil/scene-graph/arrays'
 
@@ -14,6 +16,7 @@ import {
 import { listHeavyUnitTests, listUnitTests, type UnitTestGroup, unitTestGroupNames } from './shards'
 
 const REPO_ROOT = await resolveWorkspaceRoot(import.meta.dir)
+const CORE_FILES_PER_PROCESS = 128
 
 export type ConcreteUnitTestGroup = Exclude<UnitTestGroup, 'all'>
 
@@ -81,7 +84,10 @@ export async function buildUnitTestRunPlan(
     const heavyFiles =
       options.includeHeavy || options.heavyOnly ? await listHeavyUnitTests(currentGroup) : []
     const files = [...lightFiles, ...heavyFiles]
-    if (options.isolate || currentGroup === 'compiler-browser') {
+    // Raster files retain the high-water WASM heap. Business fixtures build large projects.
+    const isolateGroup =
+      !options.coverage && (currentGroup === 'render' || currentGroup === 'app-business')
+    if (options.isolate || currentGroup === 'compiler-browser' || isolateGroup) {
       appendAll(
         plan,
         files.map((file) => ({ group: currentGroup, files: [file] }))
@@ -89,7 +95,11 @@ export async function buildUnitTestRunPlan(
     } else if (options.coverage) {
       if (files.length > 0) plan.push({ group: currentGroup, files })
     } else {
-      if (lightFiles.length > 0) plan.push({ group: currentGroup, files: lightFiles })
+      const batches =
+        currentGroup === 'core' ? chunk(lightFiles, CORE_FILES_PER_PROCESS) : [lightFiles]
+      for (const batch of batches) {
+        if (batch.length > 0) plan.push({ group: currentGroup, files: batch })
+      }
       appendAll(
         plan,
         heavyFiles.map((file) => ({ group: currentGroup, files: [file] }))

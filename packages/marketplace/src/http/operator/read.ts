@@ -7,10 +7,10 @@ import {
 import { authenticateOperator } from '#marketplace/http/auth'
 import type { CreateMarketplaceHttpAppOptions } from '#marketplace/http/contracts'
 import type { HttpPagination } from '#marketplace/http/pagination'
-import { rejectQuery, positivePathSequence } from '#marketplace/http/parameters'
+import { rejectQuery } from '#marketplace/http/parameters'
 import { privateJSON, HttpError } from '#marketplace/http/responses'
+import { submissionRevisionResponse } from '#marketplace/http/submission-revision'
 import { parseMarketplaceSubmissionPresentation } from '#marketplace/presentation'
-import { parseMarketplaceSubmissionRevisionDiff } from '#marketplace/revision-diff'
 import {
   parseMarketplaceSubmissionCurrentCheckReport,
   parseMarketplaceSubmissionReviewerHistory,
@@ -60,14 +60,12 @@ export function registerOperatorRoutes(
       const submissionId = context.req.param('submissionId')
       const submission = await options.service.control.submission(submissionId)
       if (!submission) throw new HttpError(404, 'Marketplace submission was not found')
-      const diff = await options.service.submissionRevisionDiff(
+      return submissionRevisionResponse(
+        context,
+        options.service,
         submissionId,
-        submission.publisherId,
-        positivePathSequence(context.req.param('fromRevision'), 'from submission revision'),
-        positivePathSequence(context.req.param('toRevision'), 'to submission revision')
+        submission.publisherId
       )
-      if (!diff) throw new HttpError(404, 'Marketplace submission was not found')
-      return privateJSON(parseMarketplaceSubmissionRevisionDiff(diff))
     }
   )
 

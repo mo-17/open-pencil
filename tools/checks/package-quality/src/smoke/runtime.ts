@@ -46,7 +46,8 @@ export async function verifyPublicImports(
     '@open-pencil-lowcode/mcp/stdio',
     '@open-pencil/core/runtime-assets/install',
     '@open-pencil-lowcode/core/runtime-assets/install',
-    '@open-pencil/cloud/runtime/cloudflare'
+    '@open-pencil/cloud/runtime/cloudflare',
+    '@open-pencil-lowcode/cloud/runtime/cloudflare'
   ])
   const specifiers = manifests
     .flatMap(concreteImportSpecifiers)

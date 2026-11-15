@@ -3,9 +3,9 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { runCLI } from '#cli-tests/helpers/run'
 import * as v from 'valibot'
 
+import { runCLI } from '@open-pencil/test-support/cli'
 import { FIXTURES } from '@open-pencil/test-support/paths'
 setDefaultTimeout(60_000)
 

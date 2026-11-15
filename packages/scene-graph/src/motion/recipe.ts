@@ -25,6 +25,7 @@ import { MOTION_LIMITS, type MotionSpec, type MotionValidationIssue } from './ty
 import { cloneMotionSpec, MotionValidationError, parseMotionSpec } from './validation'
 import {
   assertMotionPortableValue,
+  requireMotionInteger,
   MotionIssueValidationError,
   remapMotionIssuePaths
 } from './validation/helpers'
@@ -49,9 +50,7 @@ const { boundedNumber, invalid, plainRecord, required, safeId, strictRecord, tex
   createMotionContractValidationHelpers((issues) => new MotionRecipeValidationError(issues))
 
 function integer(value: unknown, path: string, min: number, max: number): number {
-  const number = boundedNumber(value, path, min, max)
-  if (!Number.isInteger(number)) return invalid(path, 'invalid_value', 'Expected an integer')
-  return number
+  return requireMotionInteger(boundedNumber(value, path, min, max), path, invalid)
 }
 
 function parseParameter(value: unknown, path: string): MotionRecipeParameter {

@@ -1,3 +1,4 @@
+import { reactiveDependencies } from '#compiler/ir/reactive-dependencies'
 import type { IRList, IRListOrder, IRListQuery, IRNode } from '#compiler/ir/types'
 import { compact } from 'es-toolkit'
 
@@ -242,7 +243,7 @@ function resolveListSupabaseQuery(
     orderBy: order.orders,
     limit,
     offsetAst,
-    deps: listQueryDeps(references)
+    deps: reactiveDependencies(references)
   })
   return rowsName
 }
@@ -312,21 +313,6 @@ function resolveListOrder(
     orders.push({ column, columnAst, ascending: o.ascending !== false, ascendingAst })
   }
   return { orders, references }
-}
-
-/** Phase 4 §17: the reactive identifiers a list query references (across its
- *  filters + offset), mapped to `useEffect` dep expressions. A `$`-prefixed
- *  built-in (`$params` / `$query`) is an object whose identity changes each
- *  render, so it enters stringified — otherwise the effect re-runs forever. */
-function listQueryDeps(references: Iterable<string>): string[] {
-  const seen = new Set<string>()
-  const deps: string[] = []
-  for (const ref of references) {
-    if (seen.has(ref)) continue
-    seen.add(ref)
-    deps.push(ref.startsWith('$') ? `JSON.stringify(${ref})` : ref)
-  }
-  return deps
 }
 
 /** Phase 4 §17: a unique camelCase rows variable for a list query, derived from

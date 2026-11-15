@@ -12,6 +12,8 @@ import type {
   BackendSecretRef
 } from '@open-pencil/lowcode/backend'
 
+import { backendApplicationV1 } from '#tests/helpers/compiler/backend/application-fixture'
+
 export const FAKE_PACKAGE_DIGEST = `sha256:${'A'.repeat(43)}`
 
 export function fakeBackendApplication(
@@ -19,27 +21,7 @@ export function fakeBackendApplication(
   secrets: readonly BackendSecretRef[] = []
 ): BackendApplicationSpecV1 {
   return {
-    format: 'openpencil.backend-application',
-    version: 1,
-    applicationId: 'test.application',
-    dataModel: {
-      version: 1,
-      entities: [],
-      enums: [],
-      relations: []
-    },
-    auth: {
-      version: 1,
-      identities: [],
-      roles: [],
-      ownership: [],
-      tenants: [],
-      rowAccess: []
-    },
-    workflows: {
-      version: 1,
-      workflows: []
-    },
+    ...backendApplicationV1('test.application'),
     capabilities: capabilities.map((capability) => ({ capability, required: true })),
     secrets: [...secrets]
   }

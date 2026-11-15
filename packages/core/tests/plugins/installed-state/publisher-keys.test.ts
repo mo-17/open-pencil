@@ -14,8 +14,8 @@ import {
   verifyPluginPackage,
   type TrustedPluginKeyringV1
 } from '@open-pencil/plugin-contracts'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
 import { keys, verified } from './fixture'
 
 describe('installed plugin publisher key lifecycle', () => {

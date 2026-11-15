@@ -34,8 +34,7 @@ import {
   digestCanonicalManifest,
   exportEd25519PublicKeyPem
 } from '@open-pencil/scene-graph/signed-manifest'
-
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
 const BEFORE = '2026-08-05T11:59:00.000Z'
 const SUBMITTED_AT = '2026-08-05T12:00:00.000Z'

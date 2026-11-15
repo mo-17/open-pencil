@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectModuleInstance } from '@open-pencil/test-support/module'
 
 import { BUILTIN_MODULE_CANVAS_ADAPTERS } from '#core/canvas/modules/registry'
 import { exportFigFile } from '#core/io/formats/fig'
@@ -16,8 +17,6 @@ import {
   WALKTOUR_PLUGIN_ID,
   type WalktourStep
 } from '#core/plugins/walktour'
-
-import { expectModuleInstance } from '#tests/helpers/assert'
 
 const step = (id = 'welcome', targetChildName = ''): WalktourStep => ({
   id,

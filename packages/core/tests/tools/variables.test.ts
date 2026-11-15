@@ -66,13 +66,14 @@ describe('variable tools', () => {
     expect(graph.getNode(rect.id)?.boundVariables['fills/0/gradientStops/0/color']).toBeUndefined()
   })
 
-  test('unbind_variable removes gradient stop color paths', () => {
+  test('bind_variable with a null variable removes gradient stop color paths', () => {
     const { figma, graph, rect, start } = createGradientRect()
     graph.bindVariable(rect.id, 'fills/0/gradientStops/1/color', start.id)
 
-    const result = getTool('unbind_variable').execute(figma, {
+    const result = getTool('bind_variable').execute(figma, {
       node_id: rect.id,
-      field: 'fills/0/gradientStops/1/color'
+      field: 'fills/0/gradientStops/1/color',
+      variable_id: null
     }) as ToolResult
 
     expect(result.error).toBeUndefined()

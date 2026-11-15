@@ -21,7 +21,8 @@ import {
   beginNodeOpacityLayer,
   beginNodeBlurLayer,
   endNodeBlurLayer,
-  endNodeOpacityLayer
+  endNodeOpacityLayer,
+  nodeLayerBounds
 } from './scene/layers'
 import {
   motionLayoutNode,
@@ -75,6 +76,7 @@ function renderMaskNodeContent(
 ): void {
   const authoredNode = node
   const nodeId = node.id
+  if (fontManager.isNodeBlocked(graph, nodeId)) return
   node = motionLayoutNode(authoredNode, overlays)
   const visual = motionVisual(overlays, nodeId)
   const renderedNode = motionNode(node, visual)
@@ -90,10 +92,11 @@ function renderMaskNodeContent(
     r.opacityPaint.setImageFilter(
       blur ? layerBlurFilter(r, renderedNode, blur, overlays, content) : null
     )
-    const padding = (blur?.radius ?? 0) * 2
     canvas.saveLayer(
       r.opacityPaint,
-      r.ck.LTRBRect(-padding, -padding, renderedNode.width + padding, renderedNode.height + padding)
+      subtreeHasMotionGeometry(graph, nodeId, overlays)
+        ? null
+        : nodeLayerBounds(r, graph, renderedNode, overlays.rotationPreview)
     )
     r.opacityPaint.setImageFilter(null)
   }

@@ -4,6 +4,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { CLI_ENTRY } from '#cli-tests/helpers/paths'
 import * as v from 'valibot'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
@@ -11,11 +12,9 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 import { heavy } from '@open-pencil/test-support/heavy'
 
-import { cliSourcePath } from '#tests/helpers/paths'
-
 setDefaultTimeout(30_000)
 
-const CLI = cliSourcePath('index.ts')
+const CLI = CLI_ENTRY
 const io = new IORegistry(BUILTIN_IO_FORMATS)
 const ADAPTER_ENVELOPE_KEYS = ['version', 'source', 'target', 'safety', 'plan', 'script', 'output']
 const supportedMotion: MotionSpec = {

@@ -404,7 +404,7 @@ globalThis.__OPENPENCIL_MOTION_RUNTIME__?.dispose()
   )
   nodeEval(
     packageCode(
-      "const { htmlToSceneGraph } = await import('@open-pencil-lowcode/dom-css'); const graph = await htmlToSceneGraph('<div class=card>OpenPencil</div>', { cssText: '.card { width: 320px; }' }); if (graph.getPages()[0].width !== 320) throw new Error('DOM/CSS scene graph smoke failed')"
+      "const { htmlToSceneGraph } = await import('@open-pencil-lowcode/dom-css'); const { createHTMLEngineRuntime } = await import('@open-pencil-lowcode/html-engine'); const graph = await htmlToSceneGraph('<div class=card>OpenPencil</div>', { cssText: '.card { width: 320px; }', runtime: createHTMLEngineRuntime() }); if (graph.getPages()[0].width !== 320) throw new Error('DOM/CSS scene graph smoke failed')"
     ),
     tempDir
   )

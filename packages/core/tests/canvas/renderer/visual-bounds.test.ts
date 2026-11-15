@@ -460,5 +460,5 @@ test('subtree visual bounds rotate directional effect overflow into world space'
   const bounds = computeContentBounds(graph, [node.id])
 
   if (!bounds) throw new Error('Expected subtree visual bounds')
-  expect(bounds.maxY).toBeCloseTo(base.boundY + base.height + 20)
+  expect(bounds.maxY).toBeCloseTo(base.boundY + base.height + 20 + shadowReach(0, 1))
 })

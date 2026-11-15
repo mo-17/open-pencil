@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { signPluginManifest, verifyPluginPackage } from '@open-pencil/plugin-contracts'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
 import {
   createMemoryPluginRuntimePolicyStorage,
@@ -8,8 +9,6 @@ import {
   parsePluginRuntimePolicyRecord,
   type PluginRuntimePolicyRecordV1
 } from '@/app/plugins/runtime'
-
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
 
 import {
   keys,

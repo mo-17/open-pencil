@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { writeFourPageFig } from '#cli-tests/helpers/fig'
-import { runCLI } from '#cli-tests/helpers/run'
+
+import { runCLI } from '@open-pencil/test-support/cli'
 
 setDefaultTimeout(60_000)
 

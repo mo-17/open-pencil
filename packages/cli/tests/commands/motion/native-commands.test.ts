@@ -17,8 +17,7 @@ import {
 } from '@open-pencil/fig'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
-
-import { runOpenPencilCLI } from '#tests/helpers/cli'
+import { runCLI as runOpenPencilCLI } from '@open-pencil/test-support/cli'
 
 const io = new IORegistry(BUILTIN_IO_FORMATS)
 const motion: MotionSpec = {

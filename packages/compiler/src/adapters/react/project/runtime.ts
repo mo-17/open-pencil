@@ -33,7 +33,7 @@ import {
   SOURCE_LOCALE
 } from '#compiler/adapters/react/lowcode/i18n'
 import { buildLowcodeServerClientRuntime } from '#compiler/adapters/react/lowcode/server-client'
-import { buildServerArtifacts } from '#compiler/adapters/react/lowcode/server-edge'
+import { emitServerArtifacts } from '#compiler/adapters/react/lowcode/server-edge'
 import { buildLowcodeStateRuntime } from '#compiler/adapters/react/lowcode/state'
 import {
   buildLowcodeSupabaseRuntime,
@@ -42,9 +42,10 @@ import {
 } from '#compiler/adapters/react/lowcode/supabase'
 import { buildLowcodeToastRuntime } from '#compiler/adapters/react/lowcode/toast'
 import { buildLowcodeValidationRuntime } from '#compiler/adapters/react/lowcode/validation'
+import { emitReactModuleRuntimes } from '#compiler/adapters/react/modules/registry'
+import type { ReactModuleProjectContribution } from '#compiler/adapters/react/modules/types'
 import type { ReactMotionPlan } from '#compiler/adapters/react/motion/types'
 import type { UIKitAdapter } from '#compiler/adapters/react/ui-kit/types'
-import { LEGACY_SUPABASE_SERVER_WORKFLOW_ARTIFACT_PATHS } from '#compiler/backend/supabase/legacy-react-artifacts'
 import type {
   ComponentDef,
   IRNode,
@@ -241,24 +242,33 @@ export function emitLowcodeRuntimes(
   )
 }
 
-export function emitServerWorkflowFiles(
+function emitServerWorkflowFiles(
   files: Map<string, string | Uint8Array>,
   workflows: readonly IRServerWorkflow[]
 ): readonly string[] {
-  if (workflows.length === 0) return []
-  const artifacts = buildServerArtifacts(workflows)
-  files.set(LOWCODE_SERVER_FILE, buildLowcodeServerClientRuntime())
-  const [edgeFunctionPath, envPath, manifestPath, readmePath] =
-    LEGACY_SUPABASE_SERVER_WORKFLOW_ARTIFACT_PATHS
-  files.set(edgeFunctionPath, artifacts.edgeFunction)
-  files.set(envPath, artifacts.envExample)
-  files.set(manifestPath, artifacts.manifest)
-  files.set(readmePath, artifacts.readme)
-  return LEGACY_SUPABASE_SERVER_WORKFLOW_ARTIFACT_PATHS
+  return emitServerArtifacts(files, workflows, LOWCODE_SERVER_FILE, buildLowcodeServerClientRuntime)
+}
+
+export function emitReactProjectRuntime(
+  files: Map<string, string | Uint8Array>,
+  components: readonly ComponentDef[],
+  options: CompilerOptions,
+  uiKit: UIKitAdapter | null,
+  modules: ReactModuleProjectContribution,
+  workflows: readonly IRServerWorkflow[],
+  runtime: RuntimeAndComponentEmit
+): readonly string[] {
+  const workflowFiles = emitServerWorkflowFiles(files, workflows)
+  emitReactModuleRuntimes(files, modules, {
+    devMode: options.devMode,
+    microfrontend: options.packaging?.kind === 'microfrontend'
+  })
+  emitRuntimeAndComponentFiles(files, components, options.devMode, uiKit, runtime)
+  return workflowFiles
 }
 
 /** Emit runtime artifacts and reusable component modules in their stable order. */
-export function emitRuntimeAndComponentFiles(
+function emitRuntimeAndComponentFiles(
   files: Map<string, string | Uint8Array>,
   components: readonly ComponentDef[],
   devMode: boolean,

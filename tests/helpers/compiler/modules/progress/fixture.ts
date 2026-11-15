@@ -1,10 +1,14 @@
-import { compile, withDefaults, type CompilerTarget } from '@open-pencil/compiler'
+import type { CompilerTarget } from '@open-pencil/compiler'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import {
   createProgressModuleFrameOverrides,
   createProgressModuleInstance
 } from '#core/plugins/progress'
+
+import { compileFixtureVariant } from '#tests/helpers/compiler/compile-fixture'
+
+import { placeFixtureFrame } from '../fixture-frame'
 
 export function progressFixture(target: CompilerTarget, updates = false) {
   const graph = new SceneGraph()
@@ -64,20 +68,8 @@ export function progressFixture(target: CompilerTarget, updates = false) {
     }
   ]
   for (const sample of samples)
-    graph.createNode('FRAME', pageId, {
-      ...createProgressModuleFrameOverrides(sample.config),
-      x: 24,
-      y: sample.y,
-      width: sample.width,
-      height: sample.height
-    })
-  const result = compile({
-    graph,
-    pageIds: [pageId],
-    options: withDefaults({ target, router: 'none', devMode: false })
-  })
-  if (updates && (target === 'react' || target === 'vue')) addUpdates(result.files, target)
-  return result
+    placeFixtureFrame(graph, pageId, 24, sample, createProgressModuleFrameOverrides(sample.config))
+  return compileFixtureVariant(graph, pageId, target, updates, addUpdates)
 }
 
 function addUpdates(files: Map<string, string | Uint8Array>, target: 'react' | 'vue'): void {

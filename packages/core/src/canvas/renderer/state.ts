@@ -245,6 +245,7 @@ export function withIsolatedDocumentCaches<T>(
   }
   r.images = createRendererImages()
   r.images.cache.resize(previous.images.cache.capacity)
+  r.images.supersampledOutput = previous.images.supersampledOutput
   r.nodePaths = new NodePathCaches()
   r.nodePictures = new Map()
   r.textFonts = createTextFontState()

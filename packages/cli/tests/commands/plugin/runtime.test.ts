@@ -20,8 +20,7 @@ import {
   type PluginRuntimePackagePayloadV1,
   type SignedPluginRuntimePackageV1
 } from '@open-pencil/plugin-contracts'
-
-import { runOpenPencilCLI } from '#tests/helpers/cli'
+import { runCLI as runOpenPencilCLI } from '@open-pencil/test-support/cli'
 
 const MANIFEST_DIGEST = 'A'.repeat(43)
 const GENERATED_AT = '2026-08-05T00:00:00.000Z'

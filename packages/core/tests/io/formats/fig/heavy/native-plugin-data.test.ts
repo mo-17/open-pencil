@@ -1,10 +1,14 @@
 import { expect, test } from 'bun:test'
 
-import { readFixtureArrayBuffer } from '@open-pencil/test-support/paths'
+import {
+  expectSaveLoadedOnlyInternalPages,
+  snapshotNodes
+} from '#core-tests/helpers/fig/save-contract'
 
 import { parseFigBuffer } from '@open-pencil/fig'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { guidToString } from '@open-pencil/kiwi/fig/guid'
+import { readFixtureArrayBuffer } from '@open-pencil/test-support/paths'
 
 import { exportFigFileWithOptions, parseFigFile } from '#core/io'
 import { populateAllFigPages } from '#core/io/formats/fig'
@@ -29,10 +33,10 @@ for (const populate of ['all', 'first-page'] as const) {
       // A real edit prevents the unchanged-archive passthrough from hiding serializer loss.
       const originalName = page.name
       graph.updateNode(page.id, { name: `${originalName} metadata regression` })
-      const nodeCount = graph.nodes.size
+      const before = snapshotNodes(graph)
       const bytes = await exportFigFileWithOptions(graph, { profile })
       expect(bytes.byteLength).toBeGreaterThan(0)
-      expect(graph.nodes.size).toBe(nodeCount)
+      expectSaveLoadedOnlyInternalPages(graph, before)
       const saved = parseFigBuffer(bytes.slice().buffer)
       const records = new Map(saved.nodeChanges.map((node) => [sourceId(node), node]))
       const differences: unknown[] = []

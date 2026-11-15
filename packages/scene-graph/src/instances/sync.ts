@@ -27,12 +27,12 @@ import {
   unplacedCopy
 } from './copies'
 import { INSTANCE_SYNC_FIELD_OWNERS, INSTANCE_SYNC_FIELDS } from './fields'
-import { ownsSelfFillField, sourceWithEffectiveFill } from './main-component'
+import { sourceWithEffectiveFill } from './main-component'
 import { matchFallbackChildren } from './matching'
 import { type InstanceOverrideState } from './overrides'
 import { fitCopiedGroup, PLACEMENT_FIELDS, placedByConstraints } from './placement'
 import {
-  bindingProtection,
+  childBindingProtection,
   isProtectedSyncField,
   NOTHING_PROTECTED,
   syncBindingFields
@@ -233,23 +233,6 @@ export function enclosingInstanceOverrideFields(graph: SceneGraph, node: SceneNo
     parent = parent.parentId ? graph.nodes.get(parent.parentId) : undefined
   }
   return fields
-}
-
-function childBindingProtection(
-  graph: SceneGraph,
-  child: SceneNode,
-  overrides: InstanceOverrideState,
-  legacyOverrides: Readonly<Record<string, unknown>>,
-  instanceId: string
-) {
-  const fields = enclosingInstanceOverrideFields(graph, child)
-  fields.push(new Set(overrides.descendants.get(child.id)?.keys()))
-  fields.push(legacyOverrideFields(legacyOverrides, instanceId, child.id))
-  if (child.instanceOverrides.self.size === 0 && fields.every((scope) => scope.size === 0)) {
-    return NOTHING_PROTECTED
-  }
-  const protectedField = bindingProtection(fields)
-  return (field: string) => protectedField(field) || ownsSelfFillField(child, field)
 }
 
 function sortInstanceChildren(
@@ -477,11 +460,14 @@ export function syncChildren(
     if (!compChild || !instChild) continue
 
     cloneIdMap.set(compChild.id, instChild.id)
+    const fields = enclosingInstanceOverrideFields(graph, instChild)
+    fields.push(new Set(overrides.descendants.get(instChild.id)?.keys()))
+    fields.push(legacyOverrideFields(legacyOverrides, instanceId, instChild.id))
     if (
       syncCopy(
         graph,
         { compParent, instParent, compChild, instChild },
-        childBindingProtection(graph, instChild, overrides, legacyOverrides, instanceId)
+        childBindingProtection(instChild, fields)
       )
     )
       constrained = true

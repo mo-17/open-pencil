@@ -22,7 +22,14 @@ import {
   validateStateDecls
 } from './lowcode/state'
 import { applyPatchWithUndo } from './lowcode/undo'
-import { type ModifyResult, fail, isPlainObject, parseJSON, failAt } from './lowcode/validation'
+import {
+  type ModifyResult,
+  checkExpectedSceneVersion,
+  fail,
+  isPlainObject,
+  parseJSON,
+  failAt
+} from './lowcode/validation'
 export { setWorkflows, setServerWorkflows } from './lowcode/workflows'
 
 // Patch fields the tool understands. Anything else in the patch is a
@@ -167,14 +174,8 @@ export const updateLowcodeNodes = defineTool({
     }
   },
   execute: (figma, { operations, expected_scene_version }, ctx) => {
-    if (expected_scene_version !== undefined) {
-      if (!ctx?.editor) return fail('expected_scene_version requires an editor-backed MCP host')
-      if (ctx.editor.state.sceneVersion !== expected_scene_version) {
-        return fail(
-          `Scene version conflict: expected ${expected_scene_version}, current ${ctx.editor.state.sceneVersion}`
-        )
-      }
-    }
+    const version = checkExpectedSceneVersion(expected_scene_version, ctx)
+    if (!version.ok) return version
 
     const seen = new Set<string>()
     const prepared: Array<{ id: string; patch: Partial<SceneNode> }> = []

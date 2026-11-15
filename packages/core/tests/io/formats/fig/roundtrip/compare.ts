@@ -56,8 +56,13 @@ function deepCompare(
   if (a == null && b == null) return
 
   // The first write internalizes a Figma asset reference; later writes must keep it.
-  if (opts.generation === 0 && a === undefined && typeof b === 'string' &&
-      GRADIENT_STOP_BINDING_KEY.test(key)) return
+  if (
+    opts.generation === 0 &&
+    a === undefined &&
+    typeof b === 'string' &&
+    GRADIENT_STOP_BINDING_KEY.test(key)
+  )
+    return
 
   const leafKey = key.includes('.') ? key.slice(key.lastIndexOf('.') + 1) : key
   const vfn = opts.verifiers.get(key) ?? opts.verifiers.get(leafKey)
@@ -224,6 +229,18 @@ export function compareSceneProps(
   if (errors.length > 0) throw new Error(`${label} scene props:\n${summarize(errors)}`)
 }
 
+function importedBoundPaints(raw: unknown, node: SceneNode, field: 'fills' | 'strokes'): unknown {
+  if (!Array.isArray(raw)) return raw
+  return raw.map((paint: unknown, index) => {
+    const imported = node[field][index]
+    if (!imported || !node.boundVariables[`${field}/${index}/color`]) return paint
+    if (!paint || typeof paint !== 'object' || !('color' in paint) || !('opacity' in paint)) {
+      return paint
+    }
+    return { ...paint, color: imported.color, opacity: imported.opacity }
+  })
+}
+
 /** Throws with a summary of every saved raw field that differs between the generations. */
 export function compareRawNodeFields(
   generations: Generations,
@@ -240,9 +257,18 @@ export function compareRawNodeFields(
     const bRaw = nodeFields(bNode).get('source') as JSONObject | undefined
     const aFig = aRaw?.fig as JSONObject | undefined
     const bFig = bRaw?.fig as JSONObject | undefined
-    const aFields = aFig?.rawNodeFields as JSONObject | undefined
+    let aFields = aFig?.rawNodeFields as JSONObject | undefined
     const bFields = bFig?.rawNodeFields as JSONObject | undefined
     if (!aFields && !bFields) continue
+    if (opts.generation === 0 && aFields) {
+      // The first full encode writes the imported scene's bound color and opacity. Compare the
+      // remaining raw paint fields, including alias identities, against the saved input.
+      aFields = {
+        ...aFields,
+        fillPaints: importedBoundPaints(aFields.fillPaints, aNode, 'fills'),
+        strokePaints: importedBoundPaints(aFields.strokePaints, aNode, 'strokes')
+      }
+    }
     deepCompareRaw(aFields, bFields, '', p, opts)
   }
   if (errors.length > 0) throw new Error(`${label} rawNodeFields:\n${summarize(errors)}`)

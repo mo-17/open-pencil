@@ -1,13 +1,12 @@
 import { afterEach, expect, mock, test } from 'bun:test'
 
 import { createRendererProbe, disposeRendererProbes } from '#core-tests/helpers/renderer'
+import { createOwnershipWorker } from '#core-tests/helpers/worker'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { createEditor } from '#core/editor'
 import { registerFigPopulationWorker } from '#core/kiwi/fig/population/client'
-
-import { createOwnershipWorker } from '#tests/helpers/worker'
 
 afterEach(disposeRendererProbes)
 

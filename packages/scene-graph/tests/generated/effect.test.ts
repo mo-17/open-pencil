@@ -7,9 +7,8 @@ import {
   parseGeneratedEffectSpec,
   validateGeneratedEffectSpec
 } from '@open-pencil/scene-graph/motion'
-
 import { expectDefined } from '@open-pencil/test-support/assert'
-import { generatedEffect } from '#tests/helpers/generated-effect'
+import { generatedEffect } from '@open-pencil/test-support/motion/generated-effect'
 
 describe('generated-effect schema and graph semantics', () => {
   test('accepts every allowlisted preset and returns isolated canonical snapshots', () => {

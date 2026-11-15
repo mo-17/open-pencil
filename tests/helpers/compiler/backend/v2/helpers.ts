@@ -13,46 +13,34 @@ import {
   type BackendCapabilityV2
 } from '@open-pencil/lowcode/backend'
 
+import {
+  backendApplicationV1,
+  backendDataModel
+} from '#tests/helpers/compiler/backend/application-fixture'
+
 export const FAKE_PACKAGE_DIGEST_V2 = `sha256:${'A'.repeat(43)}`
 
 export function fakeBackendApplicationV2(): BackendApplicationSpecV2 {
   const source: BackendApplicationSpecV1 = {
-    format: 'openpencil.backend-application',
-    version: 1,
-    applicationId: 'test.application-v2',
-    dataModel: {
-      version: 1,
-      entities: [
-        {
-          id: 'notes',
-          name: 'notes',
-          management: 'managed',
-          fields: [
-            {
-              id: 'id',
-              name: 'id',
-              type: 'uuid',
-              nullable: false,
-              default: { kind: 'generated', generator: 'uuid' }
-            }
-          ],
-          primaryKey: { fields: ['id'] }
-        }
-      ],
-      enums: [],
-      relations: []
-    },
-    auth: {
-      version: 1,
-      identities: [],
-      roles: [],
-      ownership: [],
-      tenants: [],
-      rowAccess: []
-    },
-    workflows: { version: 1, workflows: [] },
-    capabilities: [{ capability: 'migrations.schema', required: true }],
-    secrets: []
+    ...backendApplicationV1('test.application-v2'),
+    dataModel: backendDataModel([
+      {
+        id: 'notes',
+        name: 'notes',
+        management: 'managed',
+        fields: [
+          {
+            id: 'id',
+            name: 'id',
+            type: 'uuid',
+            nullable: false,
+            default: { kind: 'generated', generator: 'uuid' }
+          }
+        ],
+        primaryKey: { fields: ['id'] }
+      }
+    ]),
+    capabilities: [{ capability: 'migrations.schema', required: true }]
   }
   const lowered = lowerBackendApplicationSpecV1ToV2(source)
   if (!lowered.ok) throw new Error(JSON.stringify(lowered.diagnostics))

@@ -425,19 +425,18 @@ function finitePositiveNumberProp<K extends 'size' | 'strokeWidth'>(
   raw: unknown,
   key: K
 ): Partial<Record<K, number>> {
-  if (raw === undefined) return {}
-  let n = Number.NaN
-  if (typeof raw === 'number') n = raw
-  if (typeof raw === 'string') n = Number(raw.trim())
-  return Number.isFinite(n) && n > 0 ? ({ [key]: n } as Partial<Record<K, number>>) : {}
+  return finiteNumberProp(raw, key, true)
 }
 
-function finiteNumberProp<K extends 'value'>(raw: unknown, key: K): Partial<Record<K, number>> {
-  if (raw === undefined) return {}
-  let n = Number.NaN
-  if (typeof raw === 'number') n = raw
-  if (typeof raw === 'string') n = Number(raw.trim())
-  return Number.isFinite(n) ? ({ [key]: n } as Partial<Record<K, number>>) : {}
+function finiteNumberProp<K extends string>(
+  raw: unknown,
+  key: K,
+  positive = false
+): Partial<Record<K, number>> {
+  const value = typeof raw === 'string' ? Number(raw.trim()) : raw
+  return typeof value === 'number' && Number.isFinite(value) && (!positive || value > 0)
+    ? ({ [key]: value } as Partial<Record<K, number>>)
+    : {}
 }
 
 function stringProp<K extends string>(raw: unknown, key: K): Partial<Record<K, string>> {

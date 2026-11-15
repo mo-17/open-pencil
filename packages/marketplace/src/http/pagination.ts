@@ -80,16 +80,9 @@ export function createHttpPagination(options: CreateMarketplaceHttpAppOptions) {
   }
 
   async function paginated<Item>(
-    context: Context,
-    resource: MarketplaceControlResource,
-    scope: string,
-    query: MarketplaceControlListQuery,
-    parseItem: MarketplaceControlItemParser<Item>,
-    read: (
-      page: MarketplaceControlReadPage & { expectedStateToken: string }
-    ) => Promise<{ items: readonly Item[]; nextAfter: string | null; stateToken: string }>
+    ...args: Parameters<typeof paginatedValue<Item>>
   ): Promise<Response> {
-    return privateJSON(await paginatedValue(context, resource, scope, query, parseItem, read))
+    return privateJSON(await paginatedValue<Item>(...args))
   }
 
   async function publisherAuditPage(

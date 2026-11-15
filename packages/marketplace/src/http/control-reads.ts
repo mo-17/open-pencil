@@ -12,14 +12,16 @@ import type { CreateMarketplaceHttpAppOptions } from '#marketplace/http/contract
 import type { HttpPagination } from '#marketplace/http/pagination'
 import {
   rejectQuery,
+  releaseCoordinateFilters,
+  submissionStatusFilter,
   statusQuery,
   enumQueryFilter,
   positivePathSequence
 } from '#marketplace/http/parameters'
 import { privateJSON, HttpError, channel } from '#marketplace/http/responses'
+import { submissionRevisionResponse } from '#marketplace/http/submission-revision'
 import type { MarketplaceOperatorOperation } from '#marketplace/operator-authorization'
 import { parseMarketplaceSubmissionPresentation } from '#marketplace/presentation'
-import { parseMarketplaceSubmissionRevisionDiff } from '#marketplace/revision-diff'
 import {
   MARKETPLACE_AUDIT_ACTIONS,
   MARKETPLACE_OWNERSHIP_STATUSES,
@@ -120,14 +122,12 @@ export function registerControlReads(
     async (context) => {
       await authorize(context, 'operator.submission.revision-diff.read')
       rejectQuery(context, `${title} submission revision diff`)
-      const diff = await options.service.submissionRevisionDiff(
+      return submissionRevisionResponse(
+        context,
+        options.service,
         context.req.param('submissionId'),
-        context.req.param('publisherId'),
-        positivePathSequence(context.req.param('fromRevision'), 'from submission revision'),
-        positivePathSequence(context.req.param('toRevision'), 'to submission revision')
+        context.req.param('publisherId')
       )
-      if (!diff) throw new HttpError(404, 'Marketplace submission was not found')
-      return privateJSON(parseMarketplaceSubmissionRevisionDiff(diff))
     }
   )
 
@@ -234,26 +234,9 @@ export function registerControlReads(
       (page) =>
         options.service.control.submissions({
           ...page,
-          ...(query.filters.status
-            ? {
-                status: enumQueryFilter(
-                  query.filters.status,
-                  MARKETPLACE_SUBMISSION_STATUSES,
-                  'submission status filter'
-                )
-              }
-            : {}),
+          ...submissionStatusFilter(query.filters.status),
           ...(query.filters.publisherId ? { publisherId: query.filters.publisherId } : {}),
-          ...(query.filters.channel
-            ? {
-                channel: enumQueryFilter(
-                  query.filters.channel,
-                  MARKETPLACE_RELEASE_CHANNELS,
-                  'submission channel filter'
-                )
-              }
-            : {}),
-          ...(query.filters.pluginId ? { pluginId: query.filters.pluginId } : {})
+          ...releaseCoordinateFilters(query.filters, 'submission')
         })
     )
   })
@@ -287,16 +270,7 @@ export function registerControlReads(
         options.service.control.releases({
           ...page,
           ...(query.filters.publisherId ? { publisherId: query.filters.publisherId } : {}),
-          ...(query.filters.channel
-            ? {
-                channel: enumQueryFilter(
-                  query.filters.channel,
-                  MARKETPLACE_RELEASE_CHANNELS,
-                  'release channel filter'
-                )
-              }
-            : {}),
-          ...(query.filters.pluginId ? { pluginId: query.filters.pluginId } : {})
+          ...releaseCoordinateFilters(query.filters, 'release')
         })
     )
   })

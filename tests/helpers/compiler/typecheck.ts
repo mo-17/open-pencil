@@ -66,10 +66,7 @@ export function typeCheckCompilerFiles(
           .find(existsSync) ??
         installedMarkdownDependency(dependency, process.cwd()) ??
         resolveInstalledDependency(dependency)
-      if (!installed) throw new Error('Missing workspace test dependency: ' + dependency)
-      const destination = join(directory, 'node_modules', dependency)
-      mkdirSync(dirname(destination), { recursive: true })
-      symlinkSync(installed, destination, 'dir')
+      linkCompilerFixtureDependency(directory, dependency, installed)
     }
     for (const [path, content] of files) {
       const destination = join(directory, path)
@@ -103,4 +100,15 @@ function resolveInstalledDependency(dependency: string): string | undefined {
   } catch {
     return undefined
   }
+}
+
+export function linkCompilerFixtureDependency(
+  directory: string,
+  dependency: string,
+  installed: string | undefined
+): void {
+  if (!installed) throw new Error('Missing workspace test dependency: ' + dependency)
+  const destination = join(directory, 'node_modules', dependency)
+  mkdirSync(dirname(destination), { recursive: true })
+  symlinkSync(installed, destination, 'dir')
 }

@@ -1,29 +1,10 @@
-import { toUint8Array } from 'js-base64'
-
 import { compile, withDefaults, type CompilerTarget } from '@open-pencil/compiler'
-import { SceneGraph, type Fill } from '@open-pencil/scene-graph'
+import { SceneGraph } from '@open-pencil/scene-graph'
 import { readModuleInstance } from '@open-pencil/scene-graph/module'
+import { avatarImageFill, AVATAR_PNG } from '@open-pencil/test-support/canvas/avatar'
 
 import { createAvatarModuleFrameOverrides } from '#core/plugins/avatar'
 
-// Tiny local PNG fixture; no downloaded media or font dependency.
-export const AVATAR_PNG = Uint8Array.from(
-  Buffer.from(
-    toUint8Array(
-      'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP4z8Dwn4GBgYGJAQoAHhgCARZ1mJMAAAAASUVORK5CYII='
-    )
-  )
-)
-export function avatarImageFill(imageHash = 'avatar-fixture'): Fill {
-  return {
-    type: 'IMAGE',
-    imageHash,
-    imageScaleMode: 'FILL',
-    color: { r: 0, g: 0, b: 0, a: 1 },
-    opacity: 1,
-    visible: true
-  }
-}
 export function avatarGraph() {
   const graph = new SceneGraph(),
     pageId = graph.getPages()[0].id

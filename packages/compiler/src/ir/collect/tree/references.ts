@@ -10,13 +10,12 @@ import { remapLowcodeMotionActionTargets } from '@open-pencil/scene-graph/copy'
 import { remapMotionDriverNodeReferences } from '@open-pencil/scene-graph/motion'
 import { parseVariantName } from '@open-pencil/scene-graph/variant-name'
 
-import { resolveEvents } from '../bindings'
 import { type ComponentSlot, instanceHasDeepOverride, overrideKind } from '../components'
 import { collectNodeMotionDrivers } from '../drivers'
 import { collectLayoutFields } from '../layout'
 import { collectNodeMotion } from '../motion'
-import { collectPrototypeDecoration } from '../prototype'
 import type { WalkCtx } from './context'
+import { collectNodeEvents } from './events'
 import { CONTROLLED_NODE_TYPES, hasConfiguredButtonInteraction } from './input'
 import { boundVariableStyleDeclarations, hasStyleDeclarations } from './variable-styles'
 
@@ -232,24 +231,7 @@ function refOf(
   const motionDriverNode = componentRefMotionDriverNode(node, ctx)
   const motionDrivers = collectNodeMotionDrivers(ctx.graph, motionDriverNode, ctx.warnings)
   const eventNode = componentRefEventNode(node, ctx)
-  const events = resolveEvents(
-    eventNode,
-    ctx.states,
-    ctx.warnings,
-    ctx.docStates,
-    ctx.docStateWrites,
-    ctx.inScope,
-    ctx.docStateReads,
-    ctx.workflows,
-    ctx.serverWorkflows,
-    ctx.graph,
-    ctx.backendApplication
-  )
-  const prototype = collectPrototypeDecoration(
-    node,
-    ctx.prototypeContext,
-    (eventNode.events?.onClick?.length ?? 0) > 0
-  )
+  const { events, prototype } = collectNodeEvents(node, ctx, eventNode)
   return {
     kind: 'componentRef',
     sourceId: node.id,

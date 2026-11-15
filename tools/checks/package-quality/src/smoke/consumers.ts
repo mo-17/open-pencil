@@ -30,11 +30,13 @@ export function buildFrameworkConsumers(cwd: string): void {
   writeFileSync(
     join(reactDir, 'src/main.tsx'),
     `import '@open-pencil-lowcode/core/runtime-assets/install'
+import { fontManager } from '@open-pencil-lowcode/core/text'
 import { sampleMotionSpec } from '@open-pencil-lowcode/motion'
 import { SceneGraph } from '@open-pencil-lowcode/scene-graph'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 
+void fontManager.ensureNodeFont('Inter', 400)
 const graph = new SceneGraph()
 const sample = sampleMotionSpec(
   {
@@ -103,7 +105,7 @@ const selector = testIdSelector('framework-smoke')
   ).filter((name) => /\.(ttf|woff2)$/.test(name))
   for (const name of [
     'canvaskit',
-    'harfbuzz-subset',
+    'harfbuzz',
     ...fontFiles.map((file) => file.slice(0, file.lastIndexOf('.')))
   ]) {
     if (!emittedAssets.some((file) => file.startsWith(`${name}-`))) {

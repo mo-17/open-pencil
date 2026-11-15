@@ -42,9 +42,8 @@ import {
   canonicalManifestJSON,
   exportEd25519PublicKeyPem
 } from '@open-pencil/scene-graph/signed-manifest'
-
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
 import { expectDefined } from '@open-pencil/test-support/assert'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
 const MARKETPLACE_ID = 'offline-marketplace'
 const ROOT_KEY_ID = 'offline-root-2026'

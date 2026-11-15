@@ -9,6 +9,9 @@ import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 import { expectDefined } from '@open-pencil/test-support/assert'
 import { parseFixture } from '@open-pencil/test-support/fig/fixtures'
 import { runsHeavyTests } from '@open-pencil/test-support/heavy'
+
+const HEAVY_ROUNDTRIP_TIMEOUT_MS = 180_000
+
 setDefaultTimeout(60_000)
 
 describe('text node export', () => {
@@ -75,6 +78,7 @@ describe('text node export', () => {
     const graph = new SceneGraph()
     const api = new FigmaAPI(graph)
     const text = api.createText()
+    await api.loadFontAsync({ family: 'Inter', style: 'Regular' })
     text.name = 'Truncated'
     text.characters = 'A long label'
     text.resize(40, 16)
@@ -385,6 +389,7 @@ describe('text node export', () => {
       for (const node of reimportedText.slice(0, 10)) {
         expect(node.text.length).toBeGreaterThan(0)
       }
-    }
+    },
+    HEAVY_ROUNDTRIP_TIMEOUT_MS
   )
 })

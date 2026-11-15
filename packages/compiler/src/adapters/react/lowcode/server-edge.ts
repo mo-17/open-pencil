@@ -1,5 +1,6 @@
 import {
   assembleLegacySupabaseServerArtifacts,
+  LEGACY_SUPABASE_SERVER_WORKFLOW_ARTIFACT_PATHS,
   type LegacySupabaseServerArtifactSet
 } from '#compiler/backend/supabase/legacy-react-artifacts'
 import type {
@@ -26,6 +27,22 @@ export function buildServerArtifacts(workflows: readonly IRServerWorkflow[]): Se
     workflows,
     environmentNames: envNames
   })
+}
+
+export function emitServerArtifacts(
+  files: Map<string, string | Uint8Array>,
+  workflows: readonly IRServerWorkflow[],
+  clientPath: string,
+  buildClient: () => string
+): readonly string[] {
+  if (workflows.length === 0) return []
+  const { edgeFunction, envExample, manifest, readme } = buildServerArtifacts(workflows)
+  const values = [edgeFunction, envExample, manifest, readme] as const
+  files.set(clientPath, buildClient())
+  LEGACY_SUPABASE_SERVER_WORKFLOW_ARTIFACT_PATHS.forEach((path, index) => {
+    files.set(path, values[index])
+  })
+  return LEGACY_SUPABASE_SERVER_WORKFLOW_ARTIFACT_PATHS
 }
 
 function collectEnvironmentNames(workflows: readonly IRServerWorkflow[]): string[] {

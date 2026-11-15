@@ -1,8 +1,9 @@
-import { describe, expect, test } from 'bun:test'
+import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { fontManager } from '@open-pencil/core/text'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { expectDefined } from '@open-pencil/test-support/assert'
 import { repoPath } from '@open-pencil/test-support/paths'
 
@@ -28,9 +29,6 @@ const scBytes = await Bun.file(
   repoPath('tests/fixtures/fonts/NotoSansSC-Regular.ttf')
 ).arrayBuffer()
 
-fontManager.markLoaded('CoverageLatin', 'Regular', arabicBytes)
-fontManager.markLoaded('CoverageCJK', 'Regular', scBytes)
-
 async function roundTrip(family: string) {
   const graph = new SceneGraph()
   graph.createNode('TEXT', pageId(graph), {
@@ -53,10 +51,21 @@ async function roundTrip(family: string) {
 }
 
 describe('derivedTextData glyph coverage', () => {
+  beforeAll(async () => {
+    await fontManager.markLoaded('CoverageLatin', 'Regular', arabicBytes)
+    await fontManager.markLoaded('CoverageCJK', 'Regular', scBytes)
+  })
+
   test('font lacking CJK glyphs bakes NO derived glyphs (renders via live shaping)', async () => {
-    const node = await roundTrip('CoverageLatin')
-    expect(node.text).toBe(CN)
-    expect(node.derivedTextGlyphs ?? []).toHaveLength(0)
+    const families = fontManager.getCJKFallbackFamilies()
+    const previous = families.splice(0)
+    try {
+      const node = await roundTrip('CoverageLatin')
+      expect(node.text).toBe(CN)
+      expect(node.derivedTextGlyphs ?? []).toHaveLength(0)
+    } finally {
+      appendAll(families, previous)
+    }
   })
 
   test('font covering the text still bakes derived glyphs (no regression)', async () => {

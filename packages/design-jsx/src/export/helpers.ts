@@ -1,3 +1,4 @@
+import { jsx } from '@open-pencil/emit'
 import {
   type Effect,
   type Fill,
@@ -19,17 +20,7 @@ export function formatShadow(e: Effect): string | null {
   return `${e.offset.x} ${e.offset.y} ${e.radius} ${formatColor(e.color, e.color.a)}`
 }
 
-const JSX_ENTITY: Record<string, string> = {
-  '{': '&#123;',
-  '}': '&#125;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '&': '&amp;'
-}
-
-export function escapeJSXText(text: string): string {
-  return text.replace(/[{}<>&]/g, (c) => JSX_ENTITY[c])
-}
+export const escapeJSXText = jsx.escapeTextEntities
 
 export function formatProp(key: string, value: unknown): string {
   if (typeof value === 'string') {

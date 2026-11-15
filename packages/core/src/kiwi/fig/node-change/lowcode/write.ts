@@ -300,7 +300,7 @@ function serializeGeneratedEffectField(node: SceneNode): PluginDataEntry[] {
 
 function serializeMotionFields(node: SceneNode): PluginDataEntry[] {
   const activeSharedEntries = node.pluginData.filter(isSharedMotionEntry)
-  if (node.motion == null) {
+  const clearSharedMotion = () => {
     const hasActionableSharedMotion = activeSharedEntries.some((entry) => {
       const decoded = decodeFigmaMotionSharedPayload(entry.value)
       return decoded.ok && decoded.value.kind === 'motion'
@@ -312,6 +312,7 @@ function serializeMotionFields(node: SceneNode): PluginDataEntry[] {
         ]
       : []
   }
+  if (node.motion == null) return clearSharedMotion()
   const hasInertPrivateMotion = node.pluginData.some(
     (entry) => entry.pluginId === OPEN_PENCIL_PLUGIN_ID && entry.key === LOWCODE_MOTION_KEY
   )
@@ -319,16 +320,7 @@ function serializeMotionFields(node: SceneNode): PluginDataEntry[] {
     console.warn(
       '[lowcode] structured motion conflicts with inert private motion data; preserving the raw payload and suppressing the structured value'
     )
-    const hasActionableSharedMotion = activeSharedEntries.some((entry) => {
-      const decoded = decodeFigmaMotionSharedPayload(entry.value)
-      return decoded.ok && decoded.value.kind === 'motion'
-    })
-    return hasActionableSharedMotion
-      ? [
-          ...activeSharedEntries.map(archiveSharedMotionEntry),
-          makeSharedMotionEntry(encodeFigmaMotionSharedClearEnvelope())
-        ]
-      : []
+    return clearSharedMotion()
   }
   const validated = validateMotionSpec(node.motion)
   if (!validated.success) return []

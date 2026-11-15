@@ -12,9 +12,9 @@ import {
   parseTeamMotionLibraryRegistryState,
   type TeamMotionLibraryPayload
 } from '@open-pencil/scene-graph/motion'
-
-import { expectRecord, expectString } from '#tests/helpers/assert'
-import { runOpenPencilCLI } from '#tests/helpers/cli'
+import { expectString } from '@open-pencil/test-support/assert'
+import { runCLI as runOpenPencilCLI } from '@open-pencil/test-support/cli'
+import { expectRecord } from '@open-pencil/test-support/record'
 
 const temporaryDirectories: string[] = []
 

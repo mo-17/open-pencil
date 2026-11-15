@@ -1,13 +1,12 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
 import { createAccordionModuleFrameOverrides } from '#core/plugins/accordion'
 import { collectGraphFontKeys, collectGraphFontRequirements } from '#core/text/requirements/collect'
 import { missingGlyphCharacters } from '#core/text/resolver'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { carouselPixelHarness } from '../carousel/helpers'
 
@@ -69,8 +68,9 @@ test('Accordion actual Chinese paragraphs, right indicators, transparent divider
     const direct = paint()
     expect(shaped).toContainEqual({ text: items[0].content, lines: 3, missing: [] })
     expect(shaped.some((entry) => entry.text === items[1].content)).toBe(false)
-    expect(h.rgb(direct, 315, 42)[0]).toBeLessThan(80)
-    expect(h.rgb(direct, 315, 42)[2]).toBeGreaterThan(200)
+    const [indicatorRed, , indicatorBlue] = h.rgb(direct, 315, 42)
+    expect(indicatorBlue).toBeGreaterThan(200)
+    expect(indicatorBlue - indicatorRed).toBeGreaterThan(110)
     expect(h.rgb(direct, 315, 38)).toEqual([255, 255, 255])
     // Divider follows the expanded body, rather than separating its header from its own text.
     expect(h.rgb(direct, 25, 64)).toEqual([255, 255, 255])

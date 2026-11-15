@@ -3,6 +3,8 @@ import { runInNewContext } from 'node:vm'
 import * as Vue from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
 
+import { rendererHostOperations } from '../renderer-host'
+
 export interface MediaHost {
   type: string
   text: string
@@ -47,17 +49,7 @@ function host(type = 'root', text = ''): MediaHost {
     }
   })
 }
-function remove(node: MediaHost) {
-  if (node.parent) node.parent.children = node.parent.children.filter((child) => child !== node)
-  node.parent = null
-}
-function insert(node: MediaHost, parent: MediaHost, anchor?: MediaHost | null) {
-  remove(node)
-  node.parent = parent
-  const index = anchor ? parent.children.indexOf(anchor) : -1
-  if (index < 0) parent.children.push(node)
-  else parent.children.splice(index, 0, node)
-}
+const operations = rendererHostOperations<MediaHost>()
 
 /** Execute the emitted SFC's actual setup and compiled template with Vue's renderer. */
 export function mountMediaSfc<C extends object>(
@@ -97,25 +89,15 @@ export function mountMediaSfc<C extends object>(
     patchProp: (node, key, _previous, value) => {
       node.props[key] = value
     },
-    insert,
-    remove,
+    ...operations,
     createElement: (type) => host(type),
     createText: (text) => host('text', text),
     createComment: (text) => host('comment', text),
-    setText: (node, text) => {
-      node.text = text
-    },
-    setElementText: (node, text) => {
-      node.text = text
-    },
-    parentNode: (node) => node.parent,
-    nextSibling: (node) =>
-      node.parent?.children[(node.parent?.children.indexOf(node) ?? -1) + 1] ?? null,
     querySelector: () => null,
     setScopeId: () => undefined,
     insertStaticContent: (content, parent, anchor) => {
       const node = host('static', content)
-      insert(node, parent, anchor)
+      operations.insert(node, parent, anchor)
       return [node, node]
     }
   })

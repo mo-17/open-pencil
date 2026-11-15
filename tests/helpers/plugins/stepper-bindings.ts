@@ -3,10 +3,8 @@ import type { Page } from '@playwright/test'
 /** Seed independent declarations; binding and history are exercised through the inspector. */
 export async function prepareStepperStates(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const initializedEditorBridge = window.openPencil
-    if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
-
-    const editor = initializedEditorBridge.getStore()
+    const editor = window.openPencil?.getStore?.()
+    if (!editor) throw new Error('OpenPencil store not initialized')
     editor.updateNode(editor.state.currentPageId, {
       state: [
         { id: 'progress', name: 'progress', type: 'number', defaultValue: 0 },
@@ -24,10 +22,8 @@ export async function prepareStepperStates(page: Page): Promise<void> {
 
 export async function makeStepperDefaultInvalid(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const initializedEditorBridge = window.openPencil
-    if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
-
-    const editor = initializedEditorBridge.getStore()
+    const editor = window.openPencil?.getStore?.()
+    if (!editor) throw new Error('OpenPencil store not initialized')
     editor.updateNode(editor.graph.rootId, {
       lowcodeDocumentState: [
         { id: 'doc-progress', name: 'docProgress', type: 'number', defaultValue: 9 }

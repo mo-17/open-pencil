@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, relative, sep } from 'node:path'
+import { dirname, join, relative, sep } from 'node:path'
 
+import { NOTICED_ARTIFACTS } from '#release/notices/artifacts'
 import {
   buildReleasePackages,
   createPublicationPlan,
@@ -18,8 +19,6 @@ import { parseWorkspacePackageJSON } from '@open-pencil/package-artifacts-tools'
 import { readTarball } from '@open-pencil/package-artifacts-tools/tarball'
 
 import { DEFAULT_PACKAGES, PUBLIC_PACKAGE_NAME_MAP } from '../src/publish-dirs'
-
-const FIXTURE_FILES = ['dist/index.js', 'dist/index.d.ts']
 
 async function listFiles(directory: string, base = directory): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true })
@@ -185,6 +184,12 @@ describe('release workflow', () => {
         JSON.stringify({ name, version: '1.0.0', private: false })
       )
     }
+    for (const { directory, notices } of NOTICED_ARTIFACTS) {
+      if (!DEFAULT_PACKAGES.some((pkg) => pkg.dir === directory)) continue
+      const path = join(root, directory, notices)
+      await mkdir(dirname(path), { recursive: true })
+      await writeFile(path, 'fixture Rust notices\n')
+    }
     const privateToolDirectory = 'tools/release/package-artifacts'
     await mkdir(join(root, privateToolDirectory), { recursive: true })
     await writeFile(
@@ -201,9 +206,7 @@ describe('release workflow', () => {
     )
     await prepareReleasePackages(root, {
       listPackageFiles: async (directory) =>
-        directory.endsWith('/core')
-          ? FIXTURE_FILES
-          : (DEFAULT_PACKAGES.find((pkg) => directory.endsWith(`/${pkg.dir}`))?.extraFiles ?? [])
+        (await listFiles(directory)).filter((file) => file !== 'package.json')
     })
     const sourceManifest = parseWorkspacePackageJSON(
       await readFile(join(root, 'packages/core/package.json'), 'utf8'),

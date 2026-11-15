@@ -1,5 +1,6 @@
 import {
   readExactBackendData,
+  indexTrustedProviderBundles,
   sameProviderValues,
   validateTrustedAdapterValues,
   providerRegistryErrorDetails,
@@ -284,27 +285,11 @@ export class BackendProviderRegistryV2 {
   readonly #byAdapterId: ReadonlyMap<string, BackendProviderBundleV2>
 
   constructor(bundles: readonly BackendProviderBundleV2[]) {
-    const byAdapterId = new Map<string, BackendProviderBundleV2>()
-    const diagnostics: BackendDiagnostic[] = []
-    for (const bundle of bundles) {
-      const normalized = normalizeTrustedBundleV2(bundle)
-      if (!normalized.bundle) {
-        for (const diagnostic of normalized.diagnostics) diagnostics.push(diagnostic)
-        continue
-      }
-      const { adapterId } = normalized.bundle.descriptor
-      if (byAdapterId.has(adapterId)) {
-        diagnostics.push(
-          errorV2(
-            'backend-provider-v2-registry-adapter-duplicate',
-            '$.adapterId',
-            `Trusted Backend Provider V2 adapter "${adapterId}" is registered more than once.`
-          )
-        )
-        continue
-      }
-      byAdapterId.set(adapterId, normalized.bundle)
-    }
+    const { byAdapterId, diagnostics } = indexTrustedProviderBundles(
+      bundles,
+      normalizeTrustedBundleV2,
+      2
+    )
     if (diagnostics.length > 0) {
       throw new BackendProviderRegistryConfigurationErrorV2(diagnostics)
     }

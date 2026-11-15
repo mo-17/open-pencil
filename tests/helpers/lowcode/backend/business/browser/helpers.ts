@@ -1,22 +1,16 @@
-import { withDefaults } from '@open-pencil/compiler'
-
 import { businessTemplateDefinition } from '@/app/lowcode/backend/business/definitions'
 import { prepareBusinessModuleInstallation } from '@/app/lowcode/backend/business/installation'
 import { createBusinessApplication } from '@/app/lowcode/backend/business/model'
 import type { BusinessTemplateId } from '@/app/lowcode/backend/business/model/types'
 import { createBusinessPages } from '@/app/lowcode/backend/business/template'
 import { readBackendProviderDocumentRequest } from '@/app/lowcode/backend/document'
-import {
-  createAppPluginStore,
-  createBundledPluginCatalog,
-  createMemoryAppPluginStateStorage
-} from '@/app/plugins'
-import {
-  compileAppBackendProviderDocument,
-  listAppBackendProviderDescriptors
-} from '@/app/plugins/host/backend-provider'
+import { listAppBackendProviderDescriptors } from '@/app/plugins/host/backend-provider'
 
 import { createOwnedEditor } from '#tests/helpers/editor/owned'
+import {
+  createNestJSModuleFixtureStore,
+  compileNestJSFixtureRoutes
+} from '#tests/helpers/lowcode/backend/provider-fixture'
 
 export const BUSINESS_BROWSER_USER_ID = '00000000-0000-4000-8000-000000000001'
 
@@ -40,21 +34,7 @@ export async function businessBrowserFixture(
   locale = 'en',
   observeSignIn = false
 ) {
-  const store = createAppPluginStore({
-    catalog: createBundledPluginCatalog().filter((entry) =>
-      ['open-pencil.nestjs-backend', 'open-pencil.vr-tour', 'open-pencil.video'].includes(
-        entry.manifest.plugin.id
-      )
-    ),
-    storage: createMemoryAppPluginStateStorage(),
-    activationCompatibilityPolicy: () => ({ ok: true }),
-    engineVersion: '0.15.0'
-  })
-  await store.load()
-  await store.install('open-pencil.vr-tour')
-  await store.setEnabled('open-pencil.vr-tour', true)
-  await store.install('open-pencil.video')
-  await store.setEnabled('open-pencil.video', true)
+  const store = await createNestJSModuleFixtureStore()
   const descriptor = listAppBackendProviderDescriptors(store)[0]
   if (!descriptor) throw new Error('The test NestJS provider is unavailable')
   let application = createBusinessApplication(
@@ -84,15 +64,7 @@ export async function businessBrowserFixture(
       .filter((page) => !page.internalOnly && page.lowcodeRoutePattern)
       .map((page) => page.id)
   }
-  const output = compileAppBackendProviderDocument(store, {
-    graph: editor.graph,
-    pageIds: pages.pageIds,
-    options: withDefaults({
-      target,
-      router: target === 'vue' ? 'vue-router-v4' : 'react-router-v6',
-      devMode: false
-    })
-  })
+  const output = compileNestJSFixtureRoutes(store, editor.graph, pages.pageIds, target)
   if (output.warnings.length)
     throw new Error('Unexpected business template warnings: ' + JSON.stringify(output.warnings))
   const files = new Map(output.files)

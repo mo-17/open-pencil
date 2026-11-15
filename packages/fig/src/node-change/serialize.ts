@@ -118,11 +118,6 @@ function serializeTextProps(
   runtime: FigNodeChangeExportRuntime,
   generateMissingGlyphs = true
 ): void {
-  node.pluginData = withPluginData(
-    node.pluginData,
-    OPEN_PENCIL_PLUGIN_DATA.textDirection,
-    node.textDirection
-  )
   nc.fontSize = node.fontSize
   nc.fontName = {
     family: normalizeFontFamily(node.fontFamily),

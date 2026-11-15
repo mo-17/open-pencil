@@ -35,6 +35,12 @@ export const CORE_PUBLISHED_WORKER_URLS = Object.freeze([
     sourceSpecifier: './worker.ts',
     publishedSpecifier: './worker.js',
     workerEntry: 'src/kiwi/fig/session/worker.ts'
+  },
+  {
+    ownerEntry: 'src/io/formats/fig/export/compress.ts',
+    sourceSpecifier: './worker.ts',
+    publishedSpecifier: './worker.js',
+    workerEntry: 'src/io/formats/fig/export/worker.ts'
   }
 ] as const satisfies readonly PublishedWorkerURL[])
 
@@ -72,7 +78,8 @@ function publishedWorkerURLs(): Rolldown.Plugin {
 }
 
 function fontLicenseManifest(): Rolldown.Plugin {
-  const manifestID = new URL('./src/text/font/license/resources/manifest.ts', import.meta.url).pathname
+  const manifestID = new URL('./src/text/font/license/resources/manifest.ts', import.meta.url)
+    .pathname
   const licenseID = new URL('./src/text/font/license/resources/ofl.ts', import.meta.url).pathname
   return {
     name: 'font-license-resources',
@@ -82,13 +89,16 @@ function fontLicenseManifest(): Rolldown.Plugin {
     },
     load(id) {
       if (id === manifestID) {
-        const manifest: unknown = JSON.parse(readFileSync(new URL('./assets/font-licenses.json', import.meta.url), 'utf8'))
+        const manifest: unknown = JSON.parse(
+          readFileSync(new URL('./assets/font-licenses.json', import.meta.url), 'utf8')
+        )
         return { code: `export default ${JSON.stringify(manifest)}`, moduleType: 'js' }
       }
-      if (id === licenseID) return {
-        code: `export default ${JSON.stringify(readFileSync(new URL('./assets/licenses/OFL-1.1.txt', import.meta.url), 'utf8'))}`,
-        moduleType: 'js'
-      }
+      if (id === licenseID)
+        return {
+          code: `export default ${JSON.stringify(readFileSync(new URL('./assets/licenses/OFL-1.1.txt', import.meta.url), 'utf8'))}`,
+          moduleType: 'js'
+        }
     }
   }
 }

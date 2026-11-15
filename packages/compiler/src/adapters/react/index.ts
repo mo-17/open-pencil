@@ -23,7 +23,7 @@ import { reactNumberInputSource } from './input-control/number-runtime'
 import { reactInputControlSource } from './input-control/runtime'
 import { pageUsesConfirm, pageUsesToast, stripNavigateForSinglePage } from './ir-walk'
 import { i18nCoverageWarnings } from './lowcode/i18n'
-import { collectReactModuleProject, emitReactModuleRuntimes } from './modules/registry'
+import { collectReactModuleProject } from './modules/registry'
 import { buildMotionPlan } from './motion/scan'
 import {
   componentBodyNodes,
@@ -44,8 +44,7 @@ import {
   resolveSourceLocale,
   resolveTargetLocales,
   emitLowcodeRuntimes,
-  emitServerWorkflowFiles,
-  emitRuntimeAndComponentFiles,
+  emitReactProjectRuntime,
   projectHasBack
 } from './project/runtime'
 import {
@@ -243,17 +242,15 @@ function emitSinglePage(
     analyticsConsentBanner,
     microfrontend: options.packaging?.kind === 'microfrontend'
   })
-  const executableServerWorkflowFiles = emitServerWorkflowFiles(files, serverWorkflows)
-  emitReactModuleRuntimes(files, moduleProject, {
-    devMode: options.devMode,
-    microfrontend: options.packaging?.kind === 'microfrontend'
-  })
-  emitRuntimeAndComponentFiles(files, components, options.devMode, uiKit, {
-    motion,
-    generatedEffect,
-    prototype,
-    routerAvailable: false
-  })
+  const executableServerWorkflowFiles = emitReactProjectRuntime(
+    files,
+    components,
+    options,
+    uiKit,
+    moduleProject,
+    serverWorkflows,
+    { motion, generatedEffect, prototype, routerAvailable: false }
+  )
   files.set(
     'src/App.tsx',
     buildAppTsx(cleaned, {
@@ -362,17 +359,15 @@ function emitMultiPage(
     analyticsConsentBanner,
     microfrontend: options.packaging?.kind === 'microfrontend'
   })
-  const executableServerWorkflowFiles = emitServerWorkflowFiles(files, serverWorkflows)
-  emitReactModuleRuntimes(files, moduleProject, {
-    devMode: options.devMode,
-    microfrontend: options.packaging?.kind === 'microfrontend'
-  })
-  emitRuntimeAndComponentFiles(files, components, options.devMode, uiKit, {
-    motion,
-    generatedEffect,
-    prototype,
-    routerAvailable: true
-  })
+  const executableServerWorkflowFiles = emitReactProjectRuntime(
+    files,
+    components,
+    options,
+    uiKit,
+    moduleProject,
+    serverWorkflows,
+    { motion, generatedEffect, prototype, routerAvailable: true }
+  )
   files.set(
     'src/App.tsx',
     buildRouterApp(infos, {

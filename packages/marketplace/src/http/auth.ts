@@ -51,52 +51,62 @@ class MarketplacePublisherAuthorityResolutionFailureError extends Error {
   }
 }
 
-export async function authenticate(
+type PublisherKeyResolver = (
+  publisherId: string,
+  keyId: string,
+  verifiedAt: number
+) => Promise<CryptoKey | null>
+
+async function verifyPublisherProof(
   context: Context,
   body: Uint8Array,
   options: CreateMarketplaceHttpAppOptions,
-  resolvePublicKey?: (
-    publisherId: string,
-    keyId: string,
-    verifiedAt: number
-  ) => Promise<CryptoKey | null>
+  resolveKey: PublisherKeyResolver
 ) {
   const verifiedAt = (options.now ?? Date.now)()
   if (!Number.isSafeInteger(verifiedAt)) {
     throw new HttpError(503, 'Marketplace authentication clock is unavailable')
   }
-  const resolve = async (publisherId: string, keyId: string): Promise<CryptoKey | null> => {
+  const resolvePublicKey = async (publisherId: string, keyId: string) => {
     try {
-      return await (
-        resolvePublicKey ??
-        ((resolvedPublisherId, resolvedKeyId) =>
-          options.service.resolveActivePublisherKey(resolvedPublisherId, resolvedKeyId, verifiedAt))
-      )(publisherId, keyId, verifiedAt)
+      return await resolveKey(publisherId, keyId, verifiedAt)
     } catch {
       throw new MarketplacePublisherAuthorityResolutionFailureError()
     }
   }
-  let proof
   try {
-    proof = await verifyMarketplaceRequestSignature(
+    const proof = await verifyMarketplaceRequestSignature(
       {
         method: context.req.method,
         url: context.req.url,
         body,
         headers: signedHeaders(context)
       },
-      {
-        audience: options.service.marketplaceId,
-        now: () => verifiedAt,
-        resolvePublicKey: resolve
-      }
+      { audience: options.service.marketplaceId, now: () => verifiedAt, resolvePublicKey }
     )
+    return { proof, verifiedAt }
   } catch (error) {
     if (error instanceof MarketplacePublisherAuthorityResolutionFailureError) {
       throw new HttpError(503, 'Marketplace publisher authority is unavailable')
     }
     throw new HttpError(401, 'Marketplace request authentication failed')
   }
+}
+
+export async function authenticate(
+  context: Context,
+  body: Uint8Array,
+  options: CreateMarketplaceHttpAppOptions,
+  resolvePublicKey?: PublisherKeyResolver
+) {
+  const { proof, verifiedAt } = await verifyPublisherProof(
+    context,
+    body,
+    options,
+    resolvePublicKey ??
+      ((publisherId, keyId, at) =>
+        options.service.resolveActivePublisherKey(publisherId, keyId, at))
+  )
   let consumed: boolean
   try {
     consumed = await options.service.nonces.consume(
@@ -124,42 +134,16 @@ export async function authenticatePublisherMutation(
     readonly verifiedAt: number
   }
 > {
-  const verifiedAt = (options.now ?? Date.now)()
-  if (!Number.isSafeInteger(verifiedAt)) {
-    throw new HttpError(503, 'Marketplace authentication clock is unavailable')
-  }
-  const resolve = async (publisherId: string, keyId: string): Promise<CryptoKey | null> => {
-    try {
-      return await (
-        resolvePublicKey ??
-        ((resolvedPublisherId, resolvedKeyId) =>
-          options.service.resolvePublisherKey(resolvedPublisherId, resolvedKeyId))
-      )(publisherId, keyId)
-    } catch {
-      throw new MarketplacePublisherAuthorityResolutionFailureError()
-    }
-  }
-  try {
-    const proof = await verifyMarketplaceRequestSignature(
-      {
-        method: context.req.method,
-        url: context.req.url,
-        body,
-        headers: signedHeaders(context)
-      },
-      {
-        audience: options.service.marketplaceId,
-        now: () => verifiedAt,
-        resolvePublicKey: resolve
-      }
-    )
-    return Object.freeze({ ...proof, operation, verifiedAt })
-  } catch (error) {
-    if (error instanceof MarketplacePublisherAuthorityResolutionFailureError) {
-      throw new HttpError(503, 'Marketplace publisher authority is unavailable')
-    }
-    throw new HttpError(401, 'Marketplace request authentication failed')
-  }
+  const { proof, verifiedAt } = await verifyPublisherProof(
+    context,
+    body,
+    options,
+    (publisherId, keyId) =>
+      resolvePublicKey
+        ? resolvePublicKey(publisherId, keyId)
+        : options.service.resolvePublisherKey(publisherId, keyId)
+  )
+  return Object.freeze({ ...proof, operation, verifiedAt })
 }
 
 function bearerToken(context: Context): string | null {

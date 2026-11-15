@@ -4,6 +4,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { CLI_ENTRY } from '#cli-tests/helpers/paths'
 import { fromUint8Array } from 'js-base64'
 import * as v from 'valibot'
 
@@ -18,10 +19,8 @@ import {
   type PluginCatalogPayloadV1,
   type PluginManifestPayloadV1
 } from '@open-pencil/plugin-contracts'
+import { runCLI as runOpenPencilCLI } from '@open-pencil/test-support/cli'
 import { pluginPayloadV2 } from '@open-pencil/test-support/plugins/manifest'
-
-import { runOpenPencilCLI } from '#tests/helpers/cli'
-import { cliSourcePath } from '#tests/helpers/paths'
 
 const temporaryDirectories: string[] = []
 
@@ -133,7 +132,7 @@ async function runWithEnvironment(
   args: string[],
   environment: Record<string, string>
 ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
-  const process = Bun.spawn(['bun', cliSourcePath('index.ts'), ...args], {
+  const process = Bun.spawn(['bun', CLI_ENTRY, ...args], {
     env: { ...Bun.env, ...environment },
     stdout: 'pipe',
     stderr: 'pipe'

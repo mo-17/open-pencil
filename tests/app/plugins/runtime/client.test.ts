@@ -24,11 +24,10 @@ import {
   digestCanonicalManifest,
   exportEd25519PublicKeyPem
 } from '@open-pencil/scene-graph/signed-manifest'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
 import { createMemoryRemotePluginCacheStorage, createPluginRuntimeClient } from '@/app/plugins'
 import { parseRemotePluginCacheRecord } from '@/app/plugins/remote/cache'
-
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
 
 const NOW = Date.parse('2026-08-05T00:00:00.000Z')
 const INDEX_URL = 'https://plugins.example.com/runtime/index.json'

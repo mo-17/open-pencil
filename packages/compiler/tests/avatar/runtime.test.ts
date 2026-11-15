@@ -1,12 +1,9 @@
 import { expect, test } from 'bun:test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
+import { AVATAR_PNG } from '@open-pencil/test-support/canvas/avatar'
 
-import {
-  avatarFixture,
-  avatarGraph,
-  AVATAR_PNG
-} from '#tests/helpers/compiler/modules/avatar/fixture'
+import { avatarFixture, avatarGraph } from '#tests/helpers/compiler/modules/avatar/fixture'
 import { typeCheckCompilerFiles } from '#tests/helpers/compiler/typecheck'
 
 for (const target of ['react', 'vue'] as const)

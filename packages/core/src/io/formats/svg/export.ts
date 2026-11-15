@@ -348,22 +348,13 @@ export function renderNodesToSVG(
     nodeIds.length === 1 && options.presentationOwnedNodeIds?.has(nodeIds[0]) === true
       ? graph.getNode(nodeIds[0])
       : undefined
-  const presentationRootPosition = presentationRoot
-    ? graph.getAbsolutePosition(presentationRoot.id)
-    : undefined
   // Compiler-owned wrappers already apply root rotation and expose the authored
   // box. Use that intrinsic local box as the SVG viewBox; deriving bounds from
   // the authored rotation would rotate once for bounds and again on the wrapper,
   // then non-uniformly squeeze the result back into the authored dimensions.
-  const bounds =
-    presentationRoot && presentationRootPosition
-      ? {
-          minX: presentationRootPosition.x,
-          minY: presentationRootPosition.y,
-          maxX: presentationRootPosition.x + presentationRoot.width,
-          maxY: presentationRootPosition.y + presentationRoot.height
-        }
-      : exportBounds(graph, nodeIds, options.useAbsoluteBounds)
+  const bounds = presentationRoot
+    ? { minX: 0, minY: 0, maxX: presentationRoot.width, maxY: presentationRoot.height }
+    : exportBounds(graph, nodeIds, options.useAbsoluteBounds)
   if (!bounds) return null
 
   const { minX, minY, maxX, maxY } = bounds
@@ -389,10 +380,10 @@ export function renderNodesToSVG(
     const node = graph.getNode(id)
     if (!node?.visible) continue
 
-    const placed = {
-      ...node,
-      ...localTransformFromWorld(node, getWorldMatrix(node, graph), drawingOrigin)
-    }
+    const placed =
+      node === presentationRoot
+        ? { ...node, x: 0, y: 0 }
+        : { ...node, ...localTransformFromWorld(node, getWorldMatrix(node, graph), drawingOrigin) }
     const rendered = renderNode(placed, ctx)
     if (rendered) contentNodes.push(rendered)
   }

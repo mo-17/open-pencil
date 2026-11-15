@@ -1,9 +1,9 @@
 import { expect, setDefaultTimeout, test } from 'bun:test'
 import { join } from 'node:path'
 
-import { runCLI } from '#cli-tests/helpers/run'
 import * as v from 'valibot'
 
+import { runCLI } from '@open-pencil/test-support/cli'
 import { heavy } from '@open-pencil/test-support/heavy'
 import { FIXTURES } from '@open-pencil/test-support/paths'
 setDefaultTimeout(30_000)

@@ -18,12 +18,12 @@ import {
   signPluginRuntimePackage
 } from '@open-pencil/plugin-contracts'
 import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
-
 import {
   pluginPayload,
   pluginPayloadV2,
   pluginStorageProviderContribution
-} from '#tests/helpers/plugins/helpers'
+} from '@open-pencil/test-support/plugins/manifest'
+
 import { recordTestMarketplacePublication } from './publication/helpers'
 
 const NOW = '2026-08-05T12:00:00.000Z'

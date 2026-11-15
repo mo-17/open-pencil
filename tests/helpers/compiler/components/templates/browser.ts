@@ -1,13 +1,12 @@
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-
 import { expect, type Page } from '@playwright/test'
 
-import type { PreviewServer } from '@open-pencil/compiler/dev-server'
+import {
+  readGeneratedBrowserFiles,
+  runGeneratedBrowserFixture
+} from '#tests/helpers/compiler/browser-files'
+import { withCompilerPreviewServer } from '#tests/helpers/compiler/browser-preview'
+import { parseCompilerBrowserOutput } from '#tests/helpers/compiler/output'
 
-import { readGeneratedBrowserFiles } from '#tests/helpers/compiler/browser-files'
-
-import { withModuleFormCleanup } from '../form-module/lifecycle'
 import type { TemplateId, TemplateTarget } from './fixture'
 
 export async function withComponentTemplate(
@@ -27,28 +26,28 @@ export async function withComponentTemplateFiles(
   page: Page,
   target: TemplateTarget,
   files: Map<string, string>,
-  run: () => Promise<void>
+  run: () => Promise<void>,
+  fsRoot?: string
 ): Promise<void> {
-  const { createPreviewServer } = await import(
-    pathToFileURL(join(process.cwd(), 'packages/compiler/dist/dev-server.mjs')).href
+  await withCompilerPreviewServer(
+    page,
+    target,
+    files,
+    async (server) => {
+      await page.goto(server.url, { waitUntil: 'networkidle' })
+      await run()
+    },
+    { fsRoot }
   )
-  const server: PreviewServer = await createPreviewServer({ target, initialFiles: files })
-  const errors: string[] = []
-  const capture = (error: Error) => errors.push(error.message)
-  page.on('pageerror', capture)
-  try {
-    await withModuleFormCleanup(
-      async () => {
-        await page.goto(server.url, { waitUntil: 'networkidle' })
-        await run()
-        expect(errors).toEqual([])
-      },
-      async () => {
-        if (!page.isClosed()) await page.goto('about:blank')
-      },
-      () => server.close()
-    )
-  } finally {
-    page.off('pageerror', capture)
-  }
+}
+
+export async function withCompiledBrowserFixture(
+  page: Page,
+  target: TemplateTarget,
+  source: string,
+  run: () => Promise<void>
+) {
+  const result = parseCompilerBrowserOutput(runGeneratedBrowserFixture(source))
+  expect(result.warnings).toEqual([])
+  await withComponentTemplateFiles(page, target, new Map(result.files), run)
 }

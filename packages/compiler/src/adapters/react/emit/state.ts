@@ -1,3 +1,4 @@
+import { reactiveDependencies } from '#compiler/ir/reactive-dependencies'
 import type { IRStateDecl } from '#compiler/ir/types'
 
 import { emitExpression } from '@open-pencil/lowcode'
@@ -13,7 +14,7 @@ export function emitStateDecl(
 ): string {
   const pad = '  '.repeat(indent)
   if (state.computed) {
-    const deps = computedDeps(state.computed.references)
+    const deps = reactiveDependencies(state.computed.references)
     return `${pad}const ${state.name} = useMemo(() => ${emitExpression(state.computed.ast)}, [${deps.join(', ')}])`
   }
   if (state.computedInvalid === true) {
@@ -57,15 +58,4 @@ function safeStringify(value: unknown): string {
   } catch {
     return 'null'
   }
-}
-
-function computedDeps(references: readonly string[]): string[] {
-  const seen = new Set<string>()
-  const deps: string[] = []
-  for (const ref of references) {
-    if (seen.has(ref)) continue
-    seen.add(ref)
-    deps.push(ref.startsWith('$') ? `JSON.stringify(${ref})` : ref)
-  }
-  return deps
 }

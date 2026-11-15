@@ -37,13 +37,8 @@ export async function openComponentStateCanvas(
   const canvas = new CanvasHelper(page)
   await canvas.waitForInit()
   const rootId = await page.evaluate(async (data) => {
-    const api = window.openPencil
-    if (!api?.getStore) throw new Error('OpenPencil test host unavailable')
-
-    const initializedEditorBridge = api
-    if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
-
-    const editor = initializedEditorBridge.getStore()
+    const editor = window.openPencil?.getStore?.()
+    if (!editor) throw new Error('OpenPencil store not initialized')
     const url = '/@id/@open-pencil/core/text'
     if (!url) throw new Error('Font manager module unavailable')
     const { fontManager } = (await import(/* @vite-ignore */ url)) as { fontManager: FontManager }
@@ -59,25 +54,14 @@ export async function openComponentStateCanvas(
     editor.requestRender()
     return root.id
   }, Array.from(bytes))
-  await page.evaluate(() => {
-    const api = window.openPencil
-    if (!api) throw new Error('OpenPencil test host unavailable')
-    const initializedEditorBridge = api
-    if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
-    return initializedEditorBridge.test?.navigation?.waitForSettlement()
-  })
+  await waitForStateCanvasSettlement(page)
   return { canvas, rootId }
 }
 
 export async function componentStateCanvasMetrics(page: Page, rootId: string) {
   return page.evaluate((id) => {
-    const api = window.openPencil
-    if (!api?.getStore) throw new Error('OpenPencil test host unavailable')
-
-    const initializedEditorBridge = api
-    if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
-
-    const editor = initializedEditorBridge.getStore()
+    const editor = window.openPencil?.getStore?.()
+    if (!editor) throw new Error('OpenPencil store not initialized')
     const root = editor.graph.getNode(id)
     const pane = editor.panes.getActivePane()
     const canvas = document.querySelector<HTMLCanvasElement>(
@@ -96,13 +80,9 @@ export async function componentStateCanvasMetrics(page: Page, rootId: string) {
 
 export async function captureComponentStateCanvas(page: Page, rootId: string): Promise<Buffer> {
   const png = await page.evaluate(async (id) => {
-    const api = window.openPencil
-    if (!api?.getStore) throw new Error('OpenPencil test host unavailable')
-
-    const initializedEditorBridge = api
-    if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
-
-    const image = await initializedEditorBridge.getStore().renderExportImage([id], 1, 'PNG')
+    const editor = window.openPencil?.getStore?.()
+    if (!editor) throw new Error('OpenPencil store not initialized')
+    const image = await editor.renderExportImage([id], 1, 'PNG')
     if (!image?.length) throw new Error('State Canvas PNG unavailable')
     return Array.from(image)
   }, rootId)
@@ -132,13 +112,8 @@ export async function zoomComponentStateCanvas(
     .toEqual({ samePane: true, widthReady: true, heightReady: true })
   await page.evaluate(
     ({ id, padding }) => {
-      const api = window.openPencil
-      if (!api?.getStore) throw new Error('OpenPencil test host unavailable')
-
-      const initializedEditorBridge = api
-      if (!initializedEditorBridge?.getStore) throw new Error('OpenPencil store not initialized')
-
-      const editor = initializedEditorBridge.getStore()
+      const editor = window.openPencil?.getStore?.()
+      if (!editor) throw new Error('OpenPencil store not initialized')
       const root = editor.graph.getNode(id)
       if (!root) throw new Error('State fixture root disappeared')
       editor.zoomToBounds(-padding, -padding, root.width + padding, root.height + padding)
@@ -146,6 +121,10 @@ export async function zoomComponentStateCanvas(
     },
     { id: rootId, padding }
   )
+  await waitForStateCanvasSettlement(page)
+}
+
+async function waitForStateCanvasSettlement(page: Page): Promise<void> {
   await page.evaluate(() => {
     const api = window.openPencil
     if (!api) throw new Error('OpenPencil test host unavailable')

@@ -96,21 +96,19 @@ test.each([24, 32])(
       height: 380,
       strokes: []
     })
-    const labels = new WeakMap<object, string>()
     const painted: Array<{ text: string; top: number; bottom: number }> = []
     const build = h.renderer.buildParagraph.bind(h.renderer)
-    const nativeDraw = h.canvas.drawParagraph.bind(h.canvas)
     const buildSpy = spyOn(h.renderer, 'buildParagraph').mockImplementation(
       (label, color, options) => {
         const paragraph = build(label, color, options)
-        for (const block of paragraph.blocks) labels.set(block.paragraph, label.text)
+        const draw = paragraph.draw.bind(paragraph)
+        paragraph.draw = (canvas, left, top) => {
+          painted.push({ text: label.text, top, bottom: top + paragraph.getHeight() })
+          draw(canvas, left, top)
+        }
         return paragraph
       }
     )
-    const drawSpy = spyOn(h.canvas, 'drawParagraph').mockImplementation((paragraph, left, top) => {
-      painted.push({ text: labels.get(paragraph) ?? '', top, bottom: top + paragraph.getHeight() })
-      nativeDraw(paragraph, left, top)
-    })
     try {
       h.canvas.clear(h.ck.WHITE)
       h.renderer.renderNode(h.canvas, graph, node.id, {})
@@ -120,7 +118,6 @@ test.each([24, 32])(
       expect(next).toBeDefined()
       expect(next?.top ?? 0).toBeGreaterThanOrEqual((description?.bottom ?? 1000) + 10)
     } finally {
-      drawSpy.mockRestore()
       buildSpy.mockRestore()
       h.dispose()
     }

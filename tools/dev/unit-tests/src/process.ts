@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 
 const PROCESS_TIMEOUT_MS = 600_000
 const KILL_GRACE_MS = 2_000
@@ -32,6 +32,15 @@ export function listenForTestCancellation() {
   }
 }
 
+function darwinGroupHasExited(pid: number): boolean {
+  const processes = spawnSync('/bin/ps', ['-axo', 'pgid=,stat='], { encoding: 'utf8' })
+  if (processes.status !== 0) return false
+  return !processes.stdout.split('\n').some((line) => {
+    const [groupId, state] = line.trim().split(/\s+/)
+    return Number(groupId) === pid && state !== undefined && !state.startsWith('Z')
+  })
+}
+
 /** The outer deadline can interrupt synchronous work that blocks Bun's own test timers. */
 export function runTestProcess(
   [executable, ...args]: TestCommand,
@@ -62,7 +71,17 @@ export function runTestProcess(
         if (processGroup && child.pid) process.kill(-child.pid, childSignal)
         else child.kill(childSignal)
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error
+        const { code } = error as NodeJS.ErrnoException
+        if (code === 'ESRCH') return
+        // Darwin can report EPERM for an exiting process group with only zombies left.
+        if (
+          code === 'EPERM' &&
+          process.platform === 'darwin' &&
+          child.pid &&
+          darwinGroupHasExited(child.pid)
+        )
+          return
+        reject(error)
       }
     }
     const stop = (code: number) => {

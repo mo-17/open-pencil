@@ -6,6 +6,8 @@ import { pathToFileURL } from 'node:url'
 import { createRenderer, h, nextTick, ref, type Component } from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
 
+import { rendererHostOperations } from '../renderer-host'
+
 export class ModuleHostNode {
   children: ModuleHostNode[] = []
   parent: ModuleHostNode | null = null
@@ -124,22 +126,7 @@ export function mountModuleRuntime(component: Component, initialConfig: unknown)
       return node
     },
     createComment: () => new ModuleHostNode('comment'),
-    setText: (node, text) => {
-      node.text = text
-    },
-    setElementText: (node, text) => {
-      node.text = text
-    },
-    parentNode: (node) => node.parent,
-    nextSibling: (node) => node.parent?.children[node.parent.children.indexOf(node) + 1] ?? null,
-    insert: (node, parent, anchor) => {
-      remove(node)
-      node.parent = parent
-      const index = anchor ? parent.children.indexOf(anchor) : -1
-      if (index < 0) parent.children.push(node)
-      else parent.children.splice(index, 0, node)
-    },
-    remove
+    ...rendererHostOperations<ModuleHostNode>()
   })
   const app = renderer.createApp({
     render: () =>
@@ -161,14 +148,6 @@ export function mountModuleRuntime(component: Component, initialConfig: unknown)
   })
   app.mount(root)
   return { root, config, mounted, revision, settle: nextTick, dispose: () => app.unmount() }
-}
-
-function remove(node: ModuleHostNode) {
-  if (node.parent) {
-    const index = node.parent.children.indexOf(node)
-    if (index !== -1) node.parent.children.splice(index, 1)
-  }
-  node.parent = null
 }
 
 export function findModuleNodes(root: ModuleHostNode, type: string): ModuleHostNode[] {

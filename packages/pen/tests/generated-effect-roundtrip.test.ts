@@ -3,9 +3,8 @@ import { describe, expect, test } from 'bun:test'
 import * as v from 'valibot'
 
 import { parsePenFile, serializePenFile } from '@open-pencil/pen'
-
 import { expectDefined } from '@open-pencil/test-support/assert'
-import { generatedEffect } from '#tests/helpers/generated-effect'
+import { generatedEffect } from '@open-pencil/test-support/motion/generated-effect'
 
 function source(openPencil: Record<string, unknown>): string {
   return `${JSON.stringify(

@@ -191,14 +191,17 @@ describe('EffectPick canvas selection and dragging', () => {
   })
 
   for (const lockedOwner of ['module', 'ancestor'] as const) {
-    test(`selects the locked ${lockedOwner} without starting a move`, () => {
+    test(`leaves the locked ${lockedOwner} in place and selects it with a context click`, () => {
       const { editor, node, parent } = fixture(
         { locked: lockedOwner === 'module' },
         lockedOwner === 'ancestor' ? { locked: true } : undefined
       )
       const before = structuredClone(node)
-      const { drag } = selectDown(editor, nodeCenter(editor, node))
-      expect(drag).toBeUndefined()
+      const point = nodeCenter(editor, node)
+      const { drag } = selectDown(editor, point)
+      expect(drag?.type).toBe('marquee')
+      expect(editor.state.selectedIds.size).toBe(0)
+      editor.selectAtPoint(point.x, point.y)
       expect([...editor.state.selectedIds]).toEqual([parent?.id ?? node.id])
       expect(node).toEqual(before)
       expectUnpainted(node)

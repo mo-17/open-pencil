@@ -98,8 +98,11 @@ function absentCatalog(): MutableRecord {
   }
 }
 
-function absentResponse(
-  request: SupabaseBackfillDatabaseCASLedgerVerificationRequestV1
+function readOnlyCatalogResponse(
+  request: SupabaseBackfillDatabaseCASLedgerVerificationRequestV1,
+  observedAt: string,
+  snapshotMarker: string,
+  catalog: MutableRecord
 ): MutableRecord {
   return {
     reviewDigest: request.reviewDigest,
@@ -115,8 +118,8 @@ function absentResponse(
     catalogOnly: true,
     managedDataRead: false,
     serverVersionNum: '170000',
-    snapshotMarker: '900:901:',
-    observedAt: '2026-09-07T09:01:00.000Z',
+    snapshotMarker,
+    observedAt,
     roles: {
       currentOid: '9000',
       currentName: 'supabase_read_only_user',
@@ -134,7 +137,7 @@ function absentResponse(
       transactionReadOnly: true,
       effectiveSearchPath: ['pg_catalog', 'public']
     },
-    catalog: absentCatalog()
+    catalog
   }
 }
 
@@ -150,7 +153,12 @@ function absentTransport(
       }
     },
     async runReadOnlyDatabaseCASLedgerVerificationQuery(request) {
-      const response = absentResponse(request)
+      const response = readOnlyCatalogResponse(
+        request,
+        '2026-09-07T09:01:00.000Z',
+        '900:901:',
+        absentCatalog()
+      )
       return transformResponse?.(response) ?? response
     }
   }
@@ -247,41 +255,7 @@ function installedTransport(
       }
     },
     async runReadOnlyDatabaseCASLedgerVerificationQuery(request) {
-      return {
-        reviewDigest: request.reviewDigest,
-        ledgerShapeDigest: request.ledgerShapeDigest,
-        sqlDigest: request.sqlDigest,
-        projectRef: request.projectRef,
-        accountId: request.accountId,
-        grantGeneration: request.grantGeneration,
-        queryVersion: request.queryVersion,
-        queryDigest: request.queryDigest,
-        accessMode: 'read-only',
-        snapshotScope: 'single-statement',
-        catalogOnly: true,
-        managedDataRead: false,
-        serverVersionNum: '170000',
-        snapshotMarker,
-        observedAt,
-        roles: {
-          currentOid: '9000',
-          currentName: 'supabase_read_only_user',
-          currentSuperuser: false,
-          currentBypassRls: true,
-          currentHasEffectivePgReadAllData: true,
-          sessionOid: '9000',
-          sessionName: 'supabase_read_only_user',
-          sessionSuperuser: false,
-          sessionBypassRls: true,
-          sessionHasEffectivePgReadAllData: true
-        },
-        settings: {
-          databasePrimary: true,
-          transactionReadOnly: true,
-          effectiveSearchPath: ['pg_catalog', 'public']
-        },
-        catalog: installedCatalog(marker)
-      }
+      return readOnlyCatalogResponse(request, observedAt, snapshotMarker, installedCatalog(marker))
     }
   }
 }

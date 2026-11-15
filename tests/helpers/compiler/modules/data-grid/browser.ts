@@ -1,11 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
-import { expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import * as v from 'valibot'
 
-import type { PreviewServer } from '@open-pencil/compiler/dev-server'
+import { withCompilerPreviewServer } from '#tests/helpers/compiler/browser-preview'
 
 import type { DataModulesFixtureOptions } from './fixtures'
 
@@ -29,18 +27,14 @@ export async function withDataModules(
       { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
     )
   )
-  const { createPreviewServer } = await import(
-    pathToFileURL(join(process.cwd(), 'packages/compiler/dist/dev-server.mjs')).href
+  await withCompilerPreviewServer(
+    page,
+    target,
+    new Map(files),
+    async (server) => {
+      await page.goto(server.url)
+      await run()
+    },
+    { closePage: true }
   )
-  const server: PreviewServer = await createPreviewServer({ target, initialFiles: new Map(files) })
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  try {
-    await page.goto(server.url)
-    await run()
-    expect(errors).toEqual([])
-  } finally {
-    await page.close()
-    await server.close()
-  }
 }

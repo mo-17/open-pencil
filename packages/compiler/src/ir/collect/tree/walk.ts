@@ -20,15 +20,15 @@ import { type NodeType, type SceneGraph, type SceneNode } from '@open-pencil/sce
 import { shaderContentNode } from '@open-pencil/scene-graph/shaders'
 
 import { backendListContainerClassName } from '../backend-client'
-import { resolveEvents, resolveTextBinding } from '../bindings'
+import { resolveTextBinding } from '../bindings'
 import { collectNativeButtonDisabledBinding } from '../button-disabled'
 import { collectNodeMotionDrivers } from '../drivers'
 import { collectLayoutFields } from '../layout'
 import { collectNodeMotion } from '../motion'
-import { collectPrototypeDecoration } from '../prototype'
 import { collectVRTourSampleAssets } from '../vr-tour-assets'
 import { type WalkCtx, isCheckboxGroup } from './context'
 import { collectFrameMotionSceneFields } from './document'
+import { collectNodeEvents } from './events'
 import { wrapConditional, resolveReactiveExpr, collectVRTourBinding } from './expressions'
 import {
   warnUnsupportedVisualSemantics,
@@ -254,24 +254,7 @@ export function nodeToIR(node: SceneNode, ctx: WalkCtx): IRNode | null {
   collectModuleContentSlots(node, module, ctx.graph, children, ctx.warnings)
   className = backendListContainerClassName(className, children)
 
-  const events = resolveEvents(
-    node,
-    ctx.states,
-    ctx.warnings,
-    ctx.docStates,
-    ctx.docStateWrites,
-    ctx.inScope,
-    ctx.docStateReads,
-    ctx.workflows,
-    ctx.serverWorkflows,
-    ctx.graph,
-    ctx.backendApplication
-  )
-  const prototype = collectPrototypeDecoration(
-    node,
-    ctx.prototypeContext,
-    (node.events?.onClick?.length ?? 0) > 0
-  )
+  const { events, prototype } = collectNodeEvents(node, ctx)
 
   // §18/§3.x/§15: the mutually-exclusive interactive control descriptors —
   // file upload > controlled value > UI-kit control hint. Folded into one helper

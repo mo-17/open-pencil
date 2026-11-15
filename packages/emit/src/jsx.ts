@@ -12,6 +12,18 @@ import { isNode, type SyntaxNode } from './estree'
 const LITERAL_ATTRIBUTE = /^[^"&\\\r\n]*$/
 const LITERAL_TEXT = /^[^{}<>&\r\n]*$/
 
+const JSX_ENTITY: Record<string, string> = {
+  '{': '&#123;',
+  '}': '&#125;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '&': '&amp;'
+}
+
+export function escapeTextEntities(text: string): string {
+  return text.replace(/[{}<>&]/g, (c) => JSX_ENTITY[c])
+}
+
 export const identifier = (name: string): SyntaxNode => ({ type: 'JSXIdentifier', name })
 
 /** A tag name; a dotted one such as `Switch.Root` is a member of a namespace. */

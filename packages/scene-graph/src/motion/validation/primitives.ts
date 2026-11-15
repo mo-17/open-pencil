@@ -4,7 +4,11 @@ import {
   type MotionPathPoint,
   type MotionValidationIssue
 } from '../types'
-import { createMotionValidationHelpers, MotionIssueValidationError } from './helpers'
+import {
+  createMotionValidationHelpers,
+  MotionIssueValidationError,
+  requireMotionInteger
+} from './helpers'
 
 export class MotionValidationError extends MotionIssueValidationError {
   constructor(issues: MotionValidationIssue[]) {
@@ -40,9 +44,7 @@ export function boundedNumber(value: unknown, path: string, min: number, max: nu
 }
 
 export function integer(value: unknown, path: string, min: number, max: number): number {
-  const number = boundedNumber(value, path, min, max)
-  if (!Number.isInteger(number)) return invalid(path, 'invalid_value', 'Expected an integer')
-  return number
+  return requireMotionInteger(boundedNumber(value, path, min, max), path, invalid)
 }
 
 export function safeId(value: unknown, path: string): string {

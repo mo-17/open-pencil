@@ -8,12 +8,11 @@ import {
 import { numberDraftRuntimeSource } from '#compiler/adapters/input-control/number-draft'
 import { inputControlRuntimeSource } from '#compiler/adapters/input-control/runtime'
 import { buildPreviewBridge } from '#compiler/adapters/preview-bridge'
-import { buildServerArtifacts } from '#compiler/adapters/react/lowcode/server-edge'
+import { emitServerArtifacts } from '#compiler/adapters/react/lowcode/server-edge'
 import { derivePagePaths } from '#compiler/adapters/react/route-paths'
 import { selectRuntimeSource } from '#compiler/adapters/select/runtime'
 import type { AdapterEmission, FrameworkAdapter } from '#compiler/adapters/types'
 import { projectUsesMountedValidationSummary } from '#compiler/adapters/validation-summary'
-import { LEGACY_SUPABASE_SERVER_WORKFLOW_ARTIFACT_PATHS } from '#compiler/backend/supabase/legacy-react-artifacts'
 import type { ComponentDef, IRNode, IRTree } from '#compiler/ir/types'
 import { buildOpenPencilMicrofrontendTypes } from '#compiler/microfrontend/runtime'
 import type { CompileWarning, CompilerOptions, HTMLMetadata } from '#compiler/types'
@@ -329,16 +328,7 @@ function emitVueServerWorkflowFiles(
   files: Map<string, string | Uint8Array>,
   workflows: readonly NonNullable<IRTree['serverWorkflows']>[number][]
 ): readonly string[] {
-  if (workflows.length === 0) return []
-  const artifacts = buildServerArtifacts(workflows)
-  files.set('src/lowcode-server.ts', buildVueServerClientRuntime())
-  const [edgeFunctionPath, envPath, manifestPath, readmePath] =
-    LEGACY_SUPABASE_SERVER_WORKFLOW_ARTIFACT_PATHS
-  files.set(edgeFunctionPath, artifacts.edgeFunction)
-  files.set(envPath, artifacts.envExample)
-  files.set(manifestPath, artifacts.manifest)
-  files.set(readmePath, artifacts.readme)
-  return LEGACY_SUPABASE_SERVER_WORKFLOW_ARTIFACT_PATHS
+  return emitServerArtifacts(files, workflows, 'src/lowcode-server.ts', buildVueServerClientRuntime)
 }
 
 function buildVueDocStateRuntime(

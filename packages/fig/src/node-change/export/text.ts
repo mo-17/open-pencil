@@ -1,4 +1,5 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { OPEN_PENCIL_PLUGIN_DATA, withPluginData } from '@open-pencil/scene-graph/plugin-data'
 
 import { applyTextRunReferences } from '../text/run-references'
 import type { KiwiNodeChange, SceneNodeToKiwiContext } from './context'
@@ -9,6 +10,11 @@ export function serializeText(
   node: SceneNode,
   nc: KiwiNodeChange
 ): void {
+  node.pluginData = withPluginData(
+    node.pluginData,
+    OPEN_PENCIL_PLUGIN_DATA.textDirection,
+    node.textDirection
+  )
   context.serializeTextProps(
     node,
     nc,

@@ -1,6 +1,4 @@
 import { runStaticAccessibilityAudit } from '@/app/plugins/host/accessibility-audit'
-import { TRUSTED_COMMAND_ADAPTERS } from './commands'
-import { TRUSTED_EXPORTER_ADAPTERS } from './exporters'
 import {
   APPLICATION_SECURITY_READINESS_HOST_CONTRACT,
   runApplicationSecurityReadiness
@@ -21,7 +19,10 @@ import {
   EXAMPLE_NODE_TYPE_COUNTER_HOST_CONTRACT,
   runExampleNodeTypeCounter
 } from '@/app/plugins/host/example/node-type-counter'
-import { EXAMPLE_STYLE_USAGE_HOST_CONTRACT, runExampleStyleUsage } from '@/app/plugins/host/example/style-usage'
+import {
+  EXAMPLE_STYLE_USAGE_HOST_CONTRACT,
+  runExampleStyleUsage
+} from '@/app/plugins/host/example/style-usage'
 import {
   EXAMPLE_VARIABLE_OVERVIEW_HOST_CONTRACT,
   runExampleVariableOverview
@@ -37,7 +38,13 @@ import type {
   AppPluginCommandExecutor,
   AppPluginHostExecutors
 } from '@/app/plugins/host/index'
-import { createMarketplacePluginManifests, MARKETPLACE_HOST_PLUGIN_ALIASES } from '@/app/plugins/host/marketplace'
+import {
+  createMarketplacePluginManifests,
+  MARKETPLACE_HOST_PLUGIN_ALIASES
+} from '@/app/plugins/host/marketplace'
+
+import { TRUSTED_COMMAND_ADAPTERS } from './commands'
+import { TRUSTED_EXPORTER_ADAPTERS } from './exporters'
 export { TRUSTED_COMMAND_ADAPTERS } from './commands'
 export { TRUSTED_EXPORTER_ADAPTERS } from './exporters'
 
@@ -79,34 +86,24 @@ function registerMarketplaceHostAdapters(): void {
     ) {
       throw new Error(`Marketplace exporter source is unavailable: ${alias.originalAdapterId}`)
     }
-    if (manifest.schemaVersion === 2) {
-      const contribution = manifest.contributions.exporters?.find(
-        (entry) => entry.adapterId === alias.newAdapterId
-      )
-      if (!contribution || contribution.exporterId !== original.exporterId) {
-        throw new Error(`Marketplace exporter identity is unavailable: ${alias.newAdapterId}`)
-      }
-      TRUSTED_EXPORTER_ADAPTERS.set(alias.newAdapterId, {
-        ...original,
-        pluginId: alias.newPluginId,
-        permissions: contribution.permissions,
-        parameters: contribution.parameters,
-        result: contribution.result,
-        outputs: contribution.outputs
-      })
-    } else {
-      const contribution = manifest.contributions.exporters?.find(
-        (entry) => entry.adapterId === alias.newAdapterId
-      )
-      if (!contribution || contribution.exporterId !== original.exporterId) {
-        throw new Error(`Marketplace exporter identity is unavailable: ${alias.newAdapterId}`)
-      }
-      TRUSTED_EXPORTER_ADAPTERS.set(alias.newAdapterId, {
-        ...original,
-        pluginId: alias.newPluginId,
-        fileExtension: contribution.fileExtension
-      })
+    const contribution = manifest.contributions.exporters?.find(
+      (entry) => entry.adapterId === alias.newAdapterId
+    )
+    if (!contribution || contribution.exporterId !== original.exporterId) {
+      throw new Error(`Marketplace exporter identity is unavailable: ${alias.newAdapterId}`)
     }
+    TRUSTED_EXPORTER_ADAPTERS.set(alias.newAdapterId, {
+      ...original,
+      pluginId: alias.newPluginId,
+      ...('outputs' in contribution
+        ? {
+            permissions: contribution.permissions,
+            parameters: contribution.parameters,
+            result: contribution.result,
+            outputs: contribution.outputs
+          }
+        : { fileExtension: contribution.fileExtension })
+    })
   }
 }
 

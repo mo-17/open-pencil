@@ -14,8 +14,7 @@ import {
   TEAM_MOTION_LIBRARY_SCHEMA_VERSION,
   type TeamMotionLibraryPayload
 } from '@open-pencil/scene-graph/motion'
-
-import { runOpenPencilCLI } from '#tests/helpers/cli'
+import { runCLI as runOpenPencilCLI } from '@open-pencil/test-support/cli'
 
 const temporaryDirectories: string[] = []
 

@@ -10,8 +10,7 @@ import * as v from 'valibot'
 
 import { createSqliteMarketplaceRepository } from '@open-pencil/marketplace'
 import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
-
-import type { CLICommandResult } from '#tests/helpers/cli'
+import type { CLIResult as CLICommandResult } from '@open-pencil/test-support/cli'
 
 setDefaultTimeout(30_000)
 

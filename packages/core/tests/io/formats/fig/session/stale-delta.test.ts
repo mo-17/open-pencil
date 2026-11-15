@@ -19,7 +19,12 @@ test('an abandoned page load keeps the worker and applies when it arrives', asyn
   const page = graph.addPage('Later')
   const template = graph.createNode('RECTANGLE', graph.getPages()[0].id)
   const worker = populationPort()
-  const client = createPopulationWorkerClient(graph, worker.worker, worker.port)
+  const client = createPopulationWorkerClient(
+    graph,
+    worker.worker,
+    worker.port,
+    worker.worker.terminate
+  )
   try {
     const controller = new AbortController()
     const pending = client.populate(page.id, controller.signal)

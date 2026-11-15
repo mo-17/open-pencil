@@ -92,20 +92,17 @@ function readUint32BE(bytes: Uint8Array, offset: number): number {
   )
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
-  let value = ''
-  for (const byte of bytes.subarray(offset, offset + length)) {
-    value += String.fromCharCode(byte)
-  }
-  return value
-}
-
 function exactPNGContainer(bytes: Uint8Array): boolean {
   let offset = 8
   while (offset + 12 <= bytes.byteLength) {
     const length = readUint32BE(bytes, offset)
     if (length > bytes.byteLength - offset - 12) return false
-    const type = ascii(bytes, offset + 4, 4)
+    const type = String.fromCharCode(
+      bytes[offset + 4],
+      bytes[offset + 5],
+      bytes[offset + 6],
+      bytes[offset + 7]
+    )
     offset += 12 + length
     if (type === 'IEND') return length === 0 && offset === bytes.byteLength
   }

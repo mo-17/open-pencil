@@ -20,8 +20,8 @@ import {
 } from '@open-pencil/marketplace'
 import { signPluginManifest } from '@open-pencil/plugin-contracts'
 import { exportEd25519PublicKeyPem } from '@open-pencil/scene-graph/signed-manifest'
+import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
-import { pluginPayload } from '#tests/helpers/plugins/helpers'
 import { recordTestMarketplacePublication } from './publication/helpers'
 
 const NOW = '2026-08-22T08:00:00.000Z'

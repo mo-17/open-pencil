@@ -3,10 +3,10 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { runCLI } from '#cli-tests/helpers/run'
 import { unzipSync } from 'fflate'
 
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
+import { runCLI } from '@open-pencil/test-support/cli'
 import { createRect, firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 setDefaultTimeout(30_000)
 

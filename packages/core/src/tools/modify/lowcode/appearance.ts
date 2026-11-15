@@ -166,17 +166,21 @@ function normalizeStateFill(raw: unknown, path: string): ValueResult<Fill> {
   }
 }
 
-function normalizeStateFills(raw: unknown, path: string): ValueResult<Fill[]> {
+function normalizeStatePaints<T>(
+  raw: unknown,
+  path: string,
+  normalize: (value: unknown, path: string) => ValueResult<T>
+): ValueResult<T[]> {
   if (!Array.isArray(raw)) return fail(`${path} must be an array`)
-  const normalized: Fill[] = []
+  const normalized: T[] = []
   let changed = false
   for (const [index, value] of raw.entries()) {
-    const result = normalizeStateFill(value, `${path}[${index}]`)
+    const result = normalize(value, `${path}[${index}]`)
     if (!result.ok) return result
     normalized.push(result.value)
     changed ||= result.value !== value
   }
-  return { ok: true, value: changed ? normalized : (raw as Fill[]) }
+  return { ok: true, value: changed ? normalized : (raw as T[]) }
 }
 
 function normalizeSolidStrokeShorthand(
@@ -241,19 +245,6 @@ function normalizeStateStroke(raw: unknown, path: string): ValueResult<Stroke> {
   }
 }
 
-function normalizeStateStrokes(raw: unknown, path: string): ValueResult<Stroke[]> {
-  if (!Array.isArray(raw)) return fail(`${path} must be an array`)
-  const normalized: Stroke[] = []
-  let changed = false
-  for (const [index, value] of raw.entries()) {
-    const result = normalizeStateStroke(value, `${path}[${index}]`)
-    if (!result.ok) return result
-    normalized.push(result.value)
-    changed ||= result.value !== value
-  }
-  return { ok: true, value: changed ? normalized : (raw as Stroke[]) }
-}
-
 function validateStateOverrides(raw: unknown): StateOverridesResult {
   if (!isPlainObject(raw)) return fail('stateOverrides must be an object')
   const out: StateOverrides = {}
@@ -272,12 +263,20 @@ function validateStateOverrides(raw: unknown): StateOverridesResult {
         )
       }
       if (key === 'fills') {
-        const result = normalizeStateFills(value, `stateOverrides.${state}.fills`)
+        const result = normalizeStatePaints(
+          value,
+          `stateOverrides.${state}.fills`,
+          normalizeStateFill
+        )
         if (!result.ok) return result
         normalizedOverride.fills = result.value
       }
       if (key === 'strokes') {
-        const result = normalizeStateStrokes(value, `stateOverrides.${state}.strokes`)
+        const result = normalizeStatePaints(
+          value,
+          `stateOverrides.${state}.strokes`,
+          normalizeStateStroke
+        )
         if (!result.ok) return result
         normalizedOverride.strokes = result.value
       }

@@ -1,6 +1,7 @@
 import type { IRAttrValue, IRExpression, IRNode, IRText } from '#compiler/ir/types'
 import { compact } from 'es-toolkit'
 
+import { jsx } from '@open-pencil/emit'
 import { emitExpression } from '@open-pencil/lowcode'
 
 export function joinAttrs(...parts: readonly string[]): string {
@@ -89,17 +90,7 @@ export function escapeAttr(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 }
 
-const JSX_ENTITY: Record<string, string> = {
-  '{': '&#123;',
-  '}': '&#125;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '&': '&amp;'
-}
-
-export function escapeJSXText(text: string): string {
-  return text.replace(/[{}<>&]/g, (c) => JSX_ENTITY[c])
-}
+export const escapeJSXText = jsx.escapeTextEntities
 
 /**
  * Phase 2 §9 LIST emit: insert `key={<expr>}` right after the tag name of the
