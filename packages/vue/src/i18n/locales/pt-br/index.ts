@@ -12,6 +12,7 @@ import common from './common.json'
 import credentials from './credentials.json'
 import designCheck from './design-check.json'
 import diagnostics from './diagnostics.json'
+import dialogs from './dialogs.json'
 import editor from './editor.json'
 import figjam from './figjam.json'
 import files from './files.json'
@@ -44,6 +45,7 @@ export default {
   credentials,
   designCheck,
   diagnostics,
+  dialogs,
   editor,
   figjam,
   files,

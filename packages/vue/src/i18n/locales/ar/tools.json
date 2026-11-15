@@ -17,5 +17,16 @@
   "comment": "تعليق",
   "eyedropper": "القطّارة",
   "eyedropperSample": "اختيار لون من لوحة الرسم",
-  "scale": "تحجيم"
+  "scale": "تحجيم",
+  "input": "المدخلات",
+  "button": "زر",
+  "selectField": "تحديد",
+  "checkbox": "خانة اختيار",
+  "form": "الاستمارة",
+  "list": "القائمة",
+  "textarea": "منطقة نص",
+  "radio": "زر اختيار",
+  "switch": "مفتاح تبديل",
+  "datepicker": "تاريخ الإصدار",
+  "map": "خريطة"
 }

@@ -459,5 +459,16 @@
   "replyTokens": "{input} داخل · {output} خارج",
   "replyCachedTokens": "{cached} من الذاكرة المؤقتة",
   "skillErrorNoDescription": "لا يوجد وصف في البيانات الأمامية لملف SKILL.md.",
-  "skillErrorNoName": "لا يوجد اسم في البيانات الأمامية لملف SKILL.md."
+  "skillErrorNoName": "لا يوجد اسم في البيانات الأمامية لملف SKILL.md.",
+  "contextWindow": "نافذة السياق",
+  "contextUsageUnavailable": "غير متوفر",
+  "contextUsageInvalid": "تقرير غير صحيح",
+  "contextUsageStale": "انتهى صلاحية التقرير",
+  "contextUpdated": "المحدّثة",
+  "contextTokenReport": "تقرير عدد الرموز",
+  "contextInput": "المدخلات",
+  "contextOutput": "المخرجات",
+  "contextTokenScope": "عدد الرموز منفصل عن اشغال السياق. قد يُبلغ الوكيل عن عدد الجولة أو الإجمالي. تنتهي تقارير السياق بعد خمس دقائق.",
+  "contextSkillsUnknown": "تقصير وصف المهارة منفصل عن ضغط السجل؛ تأثير الجودة غير معروف. لا يوفر البروتوكول تفاصيل استخدام المهارة.",
+  "contextCompactionUnknown": "لا يوجد حدث موثوق لضغط السجل المتاح؛ عدد الاستخدام الأقل لا يؤكد الضغط."
 }

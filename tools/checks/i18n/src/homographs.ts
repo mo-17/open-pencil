@@ -80,7 +80,31 @@ const HOMOGRAPHS: Readonly<Partial<Record<string, ReadonlySet<string>>>> = {
     'Action {actionId}'
   ]),
   it: new Set(['Video', 'Zoom', 'Layout', 'Schema']),
-  pl: new Set(['Segment {segment}', 'Manifest', 'Manifest: {name}'])
+  pl: new Set(['Segment {segment}', 'Manifest', 'Manifest: {name}']),
+  'pt-BR': new Set([
+    'Amplitude',
+    'Bucket',
+    'Circular',
+    'Endpoint',
+    'Feedback',
+    'Item {item}',
+    'Latitude',
+    'Layout',
+    'Linear',
+    'Links',
+    'Literal',
+    'Local',
+    'Longitude',
+    'Loops',
+    'Manual',
+    'Normal',
+    'OK',
+    'Plugins',
+    'Slide {index}',
+    'Status',
+    'Zoom',
+    'tokens'
+  ])
 }
 
 export function isLocaleHomograph(

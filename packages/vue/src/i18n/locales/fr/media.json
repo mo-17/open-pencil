@@ -7,7 +7,7 @@
   "webSearchDescription": "Avec votre propre clé Exa, l’agent IA et les agents qui utilisent les outils d’OpenPencil peuvent chercher sur le web avec n’importe quel modèle, et Exa vous facture au lieu d’utiliser des crédits Cloud.",
   "pexelsAPIKey": "Clé API Pexels",
   "unsplashAccessKey": "Clé d’accès Unsplash",
-  "stockPhotoToolOptional": "Facultatif — pour l’outil stock_photo",
+  "stockPhotoToolOptional": "Facultatif — pour l’outil search_stock_photos",
   "pexelsAlternativeOptional": "Facultatif — source alternative de photos",
   "getPexelsAPIKey": "Obtenir une clé API Pexels gratuite →",
   "getUnsplashAccessKey": "Obtenir une clé d’accès Unsplash gratuite →",

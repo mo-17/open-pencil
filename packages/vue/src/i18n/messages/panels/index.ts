@@ -1,12 +1,12 @@
 import { count, params } from '@nanostores/i18n'
 
 import { i18n } from '#vue/i18n/create'
-import { pickerPanelMessageDefaults } from './pickers'
-import { libraryPanelMessageDefaults } from './libraries'
-import { behaviourPanelMessageDefaults } from './behaviours'
 
+import { behaviourPanelMessageDefaults } from './behaviours'
 import { effectPickPanelMessageDefaults } from './effect-pick'
+import { libraryPanelMessageDefaults } from './libraries'
 import { lowcodeDocumentPanelMessageDefaults } from './lowcode-document'
+import { pickerPanelMessageDefaults } from './pickers'
 
 export const panelMessageDefaults = {
   glassFrost: 'Frost',
@@ -1411,7 +1411,6 @@ export const panelMessageDefaults = {
   effectSettings: 'Effect settings',
   expandEffectSettings: 'Expand effect settings',
   collapseEffectSettings: 'Collapse effect settings',
-  toggleExportPreview: 'Toggle export preview',
 
   dropShadow: 'Drop shadow',
   innerShadow: 'Inner shadow',

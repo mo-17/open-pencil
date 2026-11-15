@@ -17,5 +17,16 @@
   "comment": "Comentário",
   "eyedropper": "Conta-gotas",
   "eyedropperSample": "Capturar uma cor da tela",
-  "scale": "Escalar"
+  "scale": "Escalar",
+  "input": "Entrada",
+  "button": "Botão",
+  "selectField": "Selecionar",
+  "checkbox": "Caixa de seleção",
+  "form": "Forma",
+  "list": "Lista",
+  "textarea": "Área de texto",
+  "radio": "Botão de opção",
+  "switch": "Interruptor",
+  "datepicker": "Escolhedor de encontros.",
+  "map": "Mapa"
 }

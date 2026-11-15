@@ -459,5 +459,16 @@
   "replyTokens": "{input} entrada · {output} saída",
   "replyCachedTokens": "{cached} em cache",
   "skillErrorNoDescription": "O frontmatter do SKILL.md não tem descrição.",
-  "skillErrorNoName": "O frontmatter do SKILL.md não tem nome."
+  "skillErrorNoName": "O frontmatter do SKILL.md não tem nome.",
+  "contextWindow": "Janela de contexto",
+  "contextUsageUnavailable": "Não fornecido.",
+  "contextUsageInvalid": "Relatório inválido",
+  "contextUsageStale": "Relatório expirado",
+  "contextUpdated": "Atualizada",
+  "contextTokenReport": "Último relatório de fichas.",
+  "contextInput": "Entrada",
+  "contextOutput": "Saída",
+  "contextTokenScope": "Contagens de token são separadas da ocupação de contexto, o agente pode relatar um giro ou total cumulativo, relatórios de contexto expiram após cinco minutos.",
+  "contextSkillsUnknown": "A descrição da habilidade está separada da compressão da história, seu impacto de qualidade é desconhecido, o protocolo não fornece nenhuma falha no uso da habilidade.",
+  "contextCompactionUnknown": "Nenhum evento de compressão confiável está disponível, uma contagem menor de uso não confirma compressão."
 }

@@ -2,11 +2,14 @@
 // These are text-level terms, never message IDs. Ordinary prose does not belong here.
 const TECHNICAL_TERMS = new Set([
   'Apache',
+  'Amazon S3',
   'API',
   'ACK',
   'A/B',
+  'Backblaze B2',
   'Capacitor',
   'Cloudflare',
+  'Cloudflare R2',
   'CRUD',
   'CSP',
   'CSS',
@@ -252,7 +255,7 @@ export function changedTechnicalSyntax(source: string, localized: string): strin
 export function isTechnicalMessage(value: string, inputExample = false): boolean {
   if (technicalText(value, value).trim() === '') return value.length > 0
   if (inputExample && /^[a-z]+(?:-[a-z]+){2,}$/.test(value)) return true
-  if (value === '</> HTML') return true
+  if (value === '</> HTML' || value === 'HTML/CSS') return true
   if (!value.startsWith('{') || !value.endsWith('}')) return false
   try {
     const json: unknown = JSON.parse(value)
