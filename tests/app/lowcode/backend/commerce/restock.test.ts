@@ -18,7 +18,7 @@ import {
   commandRuntime,
   type RuntimeCommandDatabase,
   type RuntimeCommandQuery
-} from '#tests/engine/compiler/backend/nestjs/commands/helpers'
+} from '#tests/helpers/compiler/backend/nestjs/commands/helpers'
 import { expectString } from '@open-pencil/test-support/assert'
 
 function fixture() {

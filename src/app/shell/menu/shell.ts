@@ -11,7 +11,7 @@ import {
   syncNativeSnappingMenu
 } from '@/app/settings/preferences/native-menu'
 import { appPreferences } from '@/app/settings/preferences/store'
-import { createHelpMenuActions } from '@/app/shell/menu/help'
+import { createHelpMenuActions } from '@/app/shell/menu/help/index'
 import { useNativeMenuEvents } from '@/app/shell/menu/native-events'
 import { browseFiles, openStorageWorkspace } from '@/app/shell/menu/navigation'
 import { APP_MENU_SCHEMA, type AppMenuEntry } from '@/app/shell/menu/schema'

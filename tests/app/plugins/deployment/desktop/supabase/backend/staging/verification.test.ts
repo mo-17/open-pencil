@@ -31,7 +31,7 @@ import {
   previousReview,
   strictResult,
   verificationInput
-} from './verification/helpers'
+} from '#tests/helpers/plugins/deployment/desktop/supabase/backend/staging/verification/helpers'
 
 describe('Desktop Supabase staging capability verification authority', () => {
   test.each([

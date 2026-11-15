@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 
 import type { PluginMCPToolCallDescriptor } from '@open-pencil/mcp/plugin-contract'
 
-import { PluginMCPRequestRevocationRegistry } from '@/app/automation/bridge/plugin-mcp-request-revocation'
+import { PluginMCPRequestRevocationRegistry } from '@/app/automation/bridge/plugin/mcp/request/revocation'
 import type { ThirdPartyPluginAIContributionGrant } from '@/app/plugins/ai-authorization'
 
 function descriptor(

@@ -1,6 +1,5 @@
 import { mock, type Mock } from 'bun:test'
 
-
 import type { Canvas, InputRect, Paint } from '@open-pencil/canvaskit'
 import { SceneGraph, type Fill, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
@@ -31,6 +30,17 @@ type CanvasArguments<K extends keyof Canvas> = Canvas[K] extends (...args: infer
   : never
 
 /** A no-op drawing method with the CanvasKit call signature preserved for recorded arguments. */
+function mockCanvasPaint() {
+  return {
+    setColor: mock(() => undefined),
+    setColorComponents: mock(() => undefined),
+    setAlphaf: mock(() => undefined),
+    setBlendMode: mock(() => undefined),
+    setShader: mock(() => undefined),
+    delete: mock(() => undefined)
+  }
+}
+
 export function canvasMock<K extends keyof Canvas>(
   _method: K
 ): Mock<(...args: CanvasArguments<K>) => undefined> {
@@ -148,46 +158,26 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
       }
     },
     auxFill: {
-      setColor: mock(() => undefined),
-      setColorComponents: mock(() => undefined),
+      ...mockCanvasPaint(),
       setMaskFilter: mock(() => undefined),
-      setImageFilter: mock(() => undefined),
-      setAlphaf: mock(() => undefined),
-      setBlendMode: mock(() => undefined),
-      setShader: mock(() => undefined),
-      delete: mock(() => undefined)
+      setImageFilter: mock(() => undefined)
     },
     auxStroke: {
+      ...mockCanvasPaint(),
       setStrokeWidth: mock(() => undefined),
-      setColor: mock(() => undefined),
-      setColorComponents: mock(() => undefined),
-      setPathEffect: mock(() => undefined),
-      setAlphaf: mock(() => undefined),
-      setBlendMode: mock(() => undefined),
-      setShader: mock(() => undefined),
-      delete: mock(() => undefined)
+      setPathEffect: mock(() => undefined)
     },
     fillPaint: {
-      setColor: mock(() => undefined),
-      setColorComponents: mock(() => undefined),
-      setAlphaf: mock(() => undefined),
-      setShader: mock(() => undefined),
-      getColor: mock(() => new Float32Array([0, 0, 0, 1])),
-      setBlendMode: mock(() => undefined),
-      delete: mock(() => undefined)
+      ...mockCanvasPaint(),
+      getColor: mock(() => new Float32Array([0, 0, 0, 1]))
     },
     strokePaint: {
-      setColor: mock(() => undefined),
-      setColorComponents: mock(() => undefined),
-      setShader: mock(() => undefined),
+      ...mockCanvasPaint(),
       setStrokeWidth: mock(() => undefined),
-      setAlphaf: mock(() => undefined),
       setPathEffect: mock(() => undefined),
       setStrokeCap: mock(() => undefined),
       setStrokeJoin: mock(() => undefined),
-      setStrokeMiter: mock(() => undefined),
-      setBlendMode: mock(() => undefined),
-      delete: mock(() => undefined)
+      setStrokeMiter: mock(() => undefined)
     },
     opacityPaint: {
       setAlphaf: mock(() => undefined),

@@ -1,639 +1,76 @@
 import { IS_TAURI } from '@open-pencil/core/constants'
-import { randomHex } from '@open-pencil/scene-graph/random'
 
-import { credentialRef } from '@/app/settings/credentials/reference'
-import {
-  CredentialStoreError,
-  type CredentialManager,
-  type CredentialResolver
-} from '@/app/settings/credentials/types'
+import { CredentialStoreError } from '@/app/settings/credentials/types'
 import {
   googleDriveNativeBridge,
-  GoogleDriveNativeError,
   type GoogleDriveNativeAuthorizeResult,
-  type GoogleDriveNativeBridge,
-  type GoogleDriveNativeOAuthClient,
   type GoogleDriveNativeRefreshResult
 } from '@/app/tauri/google-drive'
 
 import {
-  googleDriveAccountLabel,
-  googleDriveOAuthClientPublic,
-  googleDriveOAuthPublicClientsEqual,
-  GOOGLE_DRIVE_OAUTH_SCOPES,
-  isGoogleDriveOAuthPublicMetadataV1,
+  publisherOAuthClient,
+  googleDriveRefreshTokenCredentialRef,
+  randomAuthorizationVersion,
+  parsePreviousRefreshCredential,
+  nativeOAuthClient,
+  nativeFailure,
+  throwIfGoogleDriveOAuthAborted,
+  metadataFromAuthorization,
+  envelopeFromAuthorization,
+  accessToken,
+  connection,
+  ACCESS_TOKEN_EXPIRY_SKEW_MS
+} from './authorization'
+import {
+  type CreateGoogleDriveOAuthSessionOptions,
+  type GoogleDriveAccessToken,
+  GoogleDriveOAuthError,
+  type GoogleDriveOAuthStatus,
+  type PreviousAuthorization,
+  type GoogleDriveOAuthConnectClient,
+  type ReplacementAuthorization,
+  type ReplacementPersistenceObservation,
+  GoogleDriveOAuthCommitOutcomeUnverifiedError,
+  type GoogleDriveOAuthConnectOptions,
+  type GoogleDriveOAuthConnectResult,
+  type GoogleDriveDisconnectOptions,
+  type GoogleDriveDisconnectResult,
+  type StoredAuthority
+} from './contracts'
+import {
   isGoogleDriveOAuthPublicMetadataV2,
-  isGoogleDriveRefreshTokenEnvelopeV1,
   isGoogleDriveRefreshTokenEnvelopeV2,
   parseGoogleDriveOAuthClient,
   parseGoogleDriveOAuthPublicMetadata,
-  parseGoogleDriveRefreshTokenEnvelope,
-  parseGoogleDriveRefreshTokenEnvelopeJSON,
   serializeGoogleDriveRefreshTokenEnvelope,
   type GoogleDriveOAuthClient,
   type GoogleDriveOAuthPublicMetadata,
-  type GoogleDriveOAuthPublicClient,
-  type GoogleDriveSelfHostedDesktopOAuthClient,
   type GoogleDriveRefreshTokenEnvelope
 } from './envelope'
-import { LocalGoogleDriveOAuthMetadataStore, type GoogleDriveOAuthMetadataStore } from './metadata'
+import { LocalGoogleDriveOAuthMetadataStore } from './metadata'
+import {
+  invalidStatus,
+  statusFromRecords,
+  stagedAuthorizationVersion,
+  durableAuthorities
+} from './persisted-status'
+import { createAuthorizationReader } from './reader'
 import { bestEffortGoogleDriveRevoke, waitForGoogleDriveOAuth } from './runtime'
-
-const GOOGLE_DRIVE_INTEGRATION_ID = 'google-drive'
-const GOOGLE_DRIVE_REFRESH_TOKEN_FIELD = 'refresh-token'
-const GOOGLE_OAUTH_CLIENT_ID_PATTERN = /^[a-zA-Z0-9_-]{10,200}\.apps\.googleusercontent\.com$/
-const MAX_OAUTH_TOKEN_LENGTH = 8 * 1024
-const ACCESS_TOKEN_EXPIRY_SKEW_MS = 60_000
-
-export type GoogleDriveOAuthErrorCode =
-  | 'unsupported'
-  | 'cancelled'
-  | 'invalid-client-id'
-  | 'self-hosted-credentials-required'
-  | 'invalid-profile'
-  | 'busy'
-  | 'credential-locked'
-  | 'credential-unavailable'
-  | 'credential-missing'
-  | 'credential-invalid'
-  | 'metadata-invalid'
-  | 'inconsistent-state'
-  | 'profile-account-mismatch'
-  | 'authorization-denied'
-  | 'authorization-timeout'
-  | 'oauth-client-invalid'
-  | 'authorization-grant-invalid'
-  | 'redirect-uri-mismatch'
-  | 'token-request-invalid'
-  | 'browser-open-failed'
-  | 'network-failed'
-  | 'token-exchange-failed'
-  | 'token-response-invalid'
-  | 'oauth-broker-rate-limited'
-  | 'oauth-broker-unavailable'
-  | 'oauth-broker-misconfigured'
-  | 'oauth-broker-protocol-invalid'
-  | 'userinfo-failed'
-  | 'scope-mismatch'
-  | 'subject-mismatch'
-  | 'persistence-failed'
-  | 'native-failed'
-
-type GoogleDriveOAuthErrorOptions = ErrorOptions & {
-  retryAfterMs?: number
-}
-
-export class GoogleDriveOAuthError extends Error {
-  readonly retryAfterMs: number | undefined
-
-  constructor(
-    readonly code: GoogleDriveOAuthErrorCode,
-    message: string,
-    options?: GoogleDriveOAuthErrorOptions
-  ) {
-    super(message, options)
-    this.name = 'GoogleDriveOAuthError'
-    const retryAfterMs = options?.retryAfterMs
-    this.retryAfterMs =
-      Number.isSafeInteger(retryAfterMs) &&
-      (retryAfterMs as number) > 0 &&
-      (retryAfterMs as number) <= 300_000
-        ? retryAfterMs
-        : undefined
-  }
-}
-
-class GoogleDriveOAuthCommitOutcomeUnverifiedError extends Error {
-  constructor(readonly failure: GoogleDriveOAuthError) {
-    super(failure.message)
-    this.name = 'GoogleDriveOAuthCommitOutcomeUnverifiedError'
-  }
-}
-
-const SEMANTIC_NATIVE_ERROR_CODES: Readonly<
-  Partial<Record<GoogleDriveNativeError['code'], GoogleDriveOAuthErrorCode>>
-> = {
-  'oauth-denied': 'authorization-denied',
-  timeout: 'authorization-timeout',
-  'oauth-client-invalid': 'oauth-client-invalid',
-  'authorization-grant-invalid': 'authorization-grant-invalid',
-  'redirect-uri-mismatch': 'redirect-uri-mismatch',
-  'token-request-invalid': 'token-request-invalid',
-  'browser-open-failed': 'browser-open-failed',
-  'network-failed': 'network-failed',
-  'token-exchange-failed': 'token-exchange-failed',
-  'token-response-invalid': 'token-response-invalid',
-  'oauth-broker-rate-limited': 'oauth-broker-rate-limited',
-  'oauth-broker-unavailable': 'oauth-broker-unavailable',
-  'oauth-broker-misconfigured': 'oauth-broker-misconfigured',
-  'oauth-broker-protocol-invalid': 'oauth-broker-protocol-invalid',
-  'userinfo-failed': 'userinfo-failed',
-  'scope-mismatch': 'scope-mismatch',
-  'subject-mismatch': 'subject-mismatch'
-}
-
-export type GoogleDriveOAuthConnection = {
-  profileId: string
-  subject: string
-  email?: string
-  accountLabel: string
-  authorizationVersion: string
-  grantedScopes: typeof GOOGLE_DRIVE_OAUTH_SCOPES
-  oauthClient: GoogleDriveOAuthPublicClient
-}
-
-export type GoogleDriveOAuthRepairAuthority = Readonly<{
-  subject: string
-  authorizationVersion: string
-}>
-
-export type GoogleDriveOAuthConnectResult = GoogleDriveOAuthConnection & {
-  /** Non-secret durable authorities that the completed grant safely replaces. */
-  replacedAuthorities: readonly GoogleDriveOAuthRepairAuthority[]
-}
-
-export type GoogleDriveOAuthStatus =
-  | { state: 'unsupported'; profileId: string }
-  | { state: 'missing'; profileId: string }
-  | { state: 'locked'; profileId: string }
-  | { state: 'unavailable'; profileId: string }
-  | {
-      state: 'invalid'
-      profileId: string
-      reason:
-        | 'metadata-invalid'
-        | 'metadata-missing'
-        | 'credential-missing'
-        | 'credential-invalid'
-        | 'authority-mismatch'
-      repairable: boolean
-      /** Bounded non-secret authorities observed across credential and public metadata records. */
-      repairAuthorities: readonly GoogleDriveOAuthRepairAuthority[]
-      /** Credential authority first when it is trustworthy; retained for narrow callers. */
-      repairAuthority?: GoogleDriveOAuthRepairAuthority
-    }
-  | ({ state: 'connected' } & GoogleDriveOAuthConnection)
-
-export type GoogleDriveAccessToken = {
-  accessToken: string
-  expiresAt: number
-  authorizationVersion: string
-  subject: string
-}
-
-export type GoogleDriveDisconnectResult =
-  | { outcome: 'disconnected'; localOnly: boolean }
-  | {
-      outcome: 'revoke-failed'
-      reason:
-        | 'credential-locked'
-        | 'credential-unavailable'
-        | 'credential-invalid'
-        | 'native-failed'
-    }
-
-export type GoogleDriveDisconnectOptions = {
-  mode?: 'revoke' | 'local-only'
-}
-
-export type CreateGoogleDriveOAuthSessionOptions = {
-  /** Publisher-managed build client ID. May be absent for self-hosted-only builds. */
-  clientId: string | null
-  profileId: string
-  manager: CredentialManager
-  resolver: CredentialResolver
-  metadataStore?: GoogleDriveOAuthMetadataStore
-  native?: GoogleDriveNativeBridge
-  now?: () => number
-  randomAuthorizationVersion?: () => string
-}
-
-type StoredAuthority = {
-  metadata: GoogleDriveOAuthPublicMetadata
-  refresh: GoogleDriveRefreshTokenEnvelope
-  oauthClient: GoogleDriveOAuthClient
-}
-
-export type GoogleDriveOAuthConnectClient =
-  | Readonly<{ mode: 'publisher-broker' }>
-  | GoogleDriveSelfHostedDesktopOAuthClient
-
-export type GoogleDriveOAuthConnectOptions = Readonly<{
-  signal?: AbortSignal
-  oauthClient?: GoogleDriveOAuthConnectClient
-  /** Durable profile work can constrain replacement even if OAuth records were lost. */
-  expectedSubject?: string
-  /** Synchronously marks the final metadata write as an irreversible local commit. */
-  onCommitStart?: () => void
-}>
-
-type MetadataObservation =
-  | { state: 'valid'; value: GoogleDriveOAuthPublicMetadata }
-  | { state: 'missing' }
-  | { state: 'invalid' }
-
-type RefreshObservation =
-  | { state: 'valid'; value: GoogleDriveRefreshTokenEnvelope }
-  | { state: 'missing' }
-  | { state: 'invalid' }
-  | { state: 'locked' }
-  | { state: 'unavailable' }
-
-type InvalidRefreshObservation = Extract<
-  RefreshObservation,
-  { state: 'missing' } | { state: 'invalid' }
->
-
-type PreviousAuthorization = {
-  metadata: GoogleDriveOAuthPublicMetadata | null
-  credential: string | null
-  refresh: GoogleDriveRefreshTokenEnvelope | null
-}
-
-type ReplacementAuthorization = {
-  result: GoogleDriveNativeAuthorizeResult
-  metadata: GoogleDriveOAuthPublicMetadata
-  refresh: GoogleDriveRefreshTokenEnvelope
-}
-
-type ReplacementPersistenceObservation =
-  | { state: 'committed' }
-  | { state: 'not-committed' }
-  | { state: 'unavailable'; cause: unknown }
-
-function validatedClientId(value: string): string {
-  if (value.length < 20 || value.length > 256 || !GOOGLE_OAUTH_CLIENT_ID_PATTERN.test(value)) {
-    throw new GoogleDriveOAuthError('invalid-client-id', 'Google OAuth client ID is invalid')
-  }
-  return value
-}
-
-function publisherOAuthClient(clientId: string | null): GoogleDriveOAuthClient | null {
-  if (!clientId) return null
-  try {
-    return parseGoogleDriveOAuthClient({
-      mode: 'publisher-broker',
-      clientId: validatedClientId(clientId)
-    })
-  } catch (cause) {
-    throw new GoogleDriveOAuthError('invalid-client-id', 'Google OAuth client ID is invalid', {
-      cause
-    })
-  }
-}
-
-function nativeOAuthClient(client: GoogleDriveOAuthClient): GoogleDriveNativeOAuthClient {
-  return client.mode === 'publisher-broker'
-    ? Object.freeze({ mode: 'publisher-broker' })
-    : Object.freeze({
-        mode: 'self-hosted-desktop',
-        clientId: client.clientId,
-        clientSecret: client.clientSecret
-      })
-}
-
-function randomAuthorizationVersion(): string {
-  return randomHex(16)
-}
-
-function validToken(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    value.length > 0 &&
-    value.length <= MAX_OAUTH_TOKEN_LENGTH &&
-    value.trim() === value &&
-    !/\s/u.test(value) &&
-    !/\p{Cc}/u.test(value)
-  )
-}
-
-function validExpiry(value: unknown): value is number {
-  return Number.isSafeInteger(value) && (value as number) > 0 && (value as number) <= 86_400
-}
-
-function parsePreviousRefreshCredential(
-  credential: string,
-  hasTrustworthySubject: boolean
-): GoogleDriveRefreshTokenEnvelope | null {
-  try {
-    return parseGoogleDriveRefreshTokenEnvelopeJSON(credential)
-  } catch (cause) {
-    if (hasTrustworthySubject) return null
-    throw new GoogleDriveOAuthError(
-      'inconsistent-state',
-      'Google Drive authorization has no trustworthy account identity',
-      { cause }
-    )
-  }
-}
-
-function nativeFailure(error: unknown): GoogleDriveOAuthError {
-  if (error instanceof GoogleDriveOAuthError) return error
-  const cancelled =
-    (error instanceof GoogleDriveNativeError && error.code === 'cancelled') ||
-    (error instanceof Error && error.name === 'AbortError')
-  if (cancelled) {
-    return new GoogleDriveOAuthError('cancelled', 'Google Drive authorization was cancelled', {
-      cause: error
-    })
-  }
-  if (error instanceof GoogleDriveNativeError) {
-    const code = SEMANTIC_NATIVE_ERROR_CODES[error.code]
-    if (code) {
-      return new GoogleDriveOAuthError(code, error.message, {
-        cause: error,
-        ...(error.retryAfterMs === undefined ? {} : { retryAfterMs: error.retryAfterMs })
-      })
-    }
-  }
-  return new GoogleDriveOAuthError('native-failed', 'Google Drive native authorization failed', {
-    cause: error
-  })
-}
-
-function throwIfGoogleDriveOAuthAborted(signal?: AbortSignal): void {
-  if (!signal?.aborted) return
-  throw new GoogleDriveOAuthError('cancelled', 'Google Drive authorization was cancelled', {
-    cause: signal.reason
-  })
-}
-
-function connection(
-  metadata: GoogleDriveOAuthPublicMetadata,
-  oauthClient: GoogleDriveOAuthClient | GoogleDriveOAuthPublicClient
-): GoogleDriveOAuthConnection {
-  return {
-    profileId: metadata.profileId,
-    subject: metadata.subject,
-    ...(metadata.email ? { email: metadata.email } : {}),
-    accountLabel: googleDriveAccountLabel(metadata),
-    authorizationVersion: metadata.authorizationVersion,
-    grantedScopes: GOOGLE_DRIVE_OAUTH_SCOPES,
-    oauthClient: Object.freeze({ mode: oauthClient.mode, clientId: oauthClient.clientId })
-  }
-}
-
-function storedOAuthClient(
-  metadata: GoogleDriveOAuthPublicMetadata,
-  refresh: GoogleDriveRefreshTokenEnvelope,
-  publisher: GoogleDriveOAuthClient | null
-): GoogleDriveOAuthClient | null {
-  if (
-    isGoogleDriveOAuthPublicMetadataV1(metadata) &&
-    isGoogleDriveRefreshTokenEnvelopeV1(refresh)
-  ) {
-    return publisher
-  }
-  if (
-    !isGoogleDriveOAuthPublicMetadataV2(metadata) ||
-    !isGoogleDriveRefreshTokenEnvelopeV2(refresh)
-  ) {
-    return null
-  }
-  if (
-    !googleDriveOAuthPublicClientsEqual(
-      metadata.oauthClient,
-      googleDriveOAuthClientPublic(refresh.oauthClient)
-    )
-  ) {
-    return null
-  }
-  if (
-    refresh.oauthClient.mode === 'publisher-broker' &&
-    (!publisher || publisher.clientId !== refresh.oauthClient.clientId)
-  ) {
-    return null
-  }
-  return refresh.oauthClient
-}
-
-function repairAuthority(
-  value: Pick<GoogleDriveOAuthPublicMetadata, 'subject' | 'authorizationVersion'>
-): GoogleDriveOAuthRepairAuthority {
-  return Object.freeze({
-    subject: value.subject,
-    authorizationVersion: value.authorizationVersion
-  })
-}
-
-function durableAuthorities(
-  ...values: readonly (GoogleDriveOAuthPublicMetadata | GoogleDriveRefreshTokenEnvelope | null)[]
-): readonly GoogleDriveOAuthRepairAuthority[] {
-  const candidates = new Map<string, GoogleDriveOAuthRepairAuthority>()
-  for (const value of values) {
-    if (!value) continue
-    const authority = repairAuthority(value)
-    candidates.set(`${authority.subject}\u0000${authority.authorizationVersion}`, authority)
-  }
-  return Object.freeze([...candidates.values()])
-}
-
-function stagedAuthorizationVersion(
-  previous: PreviousAuthorization,
-  replacement: ReplacementAuthorization
-): string {
-  const finalVersion = replacement.metadata.authorizationVersion
-  const blocked = new Set([
-    finalVersion,
-    previous.metadata?.authorizationVersion,
-    previous.refresh?.authorizationVersion
-  ])
-  for (const prefix of '0123456789abcdef') {
-    const candidate = `${prefix}${finalVersion.slice(1)}`
-    if (!blocked.has(candidate)) return candidate
-  }
-  throw new GoogleDriveOAuthError(
-    'persistence-failed',
-    'Google Drive authorization staging could not be created'
-  )
-}
-
-function invalidStatus(
-  profileId: string,
-  reason: Extract<GoogleDriveOAuthStatus, { state: 'invalid' }>['reason'],
-  authorities: readonly GoogleDriveOAuthRepairAuthority[],
-  repairable: boolean,
-  primary?: GoogleDriveOAuthRepairAuthority
-): GoogleDriveOAuthStatus {
-  return {
-    state: 'invalid',
-    profileId,
-    reason,
-    repairable,
-    repairAuthorities: authorities,
-    ...(primary ? { repairAuthority: primary } : {})
-  }
-}
-
-function statusForInvalidRefreshObservation(
-  profileId: string,
-  metadata: MetadataObservation,
-  refresh: InvalidRefreshObservation
-): GoogleDriveOAuthStatus {
-  const authority = metadata.state === 'valid' ? repairAuthority(metadata.value) : undefined
-  let reason: Extract<GoogleDriveOAuthStatus, { state: 'invalid' }>['reason'] = 'credential-invalid'
-  if (metadata.state === 'invalid') reason = 'metadata-invalid'
-  else if (refresh.state === 'missing') reason = 'credential-missing'
-  return invalidStatus(
-    profileId,
-    reason,
-    metadata.state === 'valid' ? durableAuthorities(metadata.value) : [],
-    authority !== undefined,
-    authority
-  )
-}
-
-function statusFromRecords(
-  profileId: string,
-  credentialStatus: 'configured' | 'missing' | 'locked' | 'unavailable',
-  metadata: MetadataObservation,
-  publisher: GoogleDriveOAuthClient | null,
-  refresh?: RefreshObservation
-): GoogleDriveOAuthStatus {
-  if (credentialStatus === 'locked') return { state: 'locked', profileId }
-  if (credentialStatus === 'unavailable') return { state: 'unavailable', profileId }
-  if (credentialStatus === 'missing') {
-    if (metadata.state === 'invalid') return invalidStatus(profileId, 'metadata-invalid', [], false)
-    if (metadata.state === 'missing') return { state: 'missing', profileId }
-    const authority = repairAuthority(metadata.value)
-    return invalidStatus(
-      profileId,
-      'credential-missing',
-      durableAuthorities(metadata.value),
-      true,
-      authority
-    )
-  }
-  if (!refresh || refresh.state === 'locked') return { state: 'locked', profileId }
-  if (refresh.state === 'unavailable') return { state: 'unavailable', profileId }
-  if (refresh.state === 'missing' || refresh.state === 'invalid') {
-    return statusForInvalidRefreshObservation(profileId, metadata, refresh)
-  }
-  const refreshAuthority = repairAuthority(refresh.value)
-  if (metadata.state === 'invalid') {
-    return invalidStatus(
-      profileId,
-      'metadata-invalid',
-      durableAuthorities(refresh.value),
-      true,
-      refreshAuthority
-    )
-  }
-  if (metadata.state === 'missing') {
-    return invalidStatus(
-      profileId,
-      'metadata-missing',
-      durableAuthorities(refresh.value),
-      true,
-      refreshAuthority
-    )
-  }
-  if (
-    refresh.value.subject !== metadata.value.subject ||
-    refresh.value.authorizationVersion !== metadata.value.authorizationVersion
-  ) {
-    const sameSubject = refresh.value.subject === metadata.value.subject
-    return invalidStatus(
-      profileId,
-      'authority-mismatch',
-      durableAuthorities(refresh.value, metadata.value),
-      sameSubject,
-      sameSubject ? refreshAuthority : undefined
-    )
-  }
-  const oauthClient = storedOAuthClient(metadata.value, refresh.value, publisher)
-  if (!oauthClient) {
-    return invalidStatus(
-      profileId,
-      'credential-invalid',
-      durableAuthorities(refresh.value, metadata.value),
-      true,
-      refreshAuthority
-    )
-  }
-  return { state: 'connected', ...connection(metadata.value, oauthClient) }
-}
-
-function accessToken(
-  result: GoogleDriveNativeAuthorizeResult | GoogleDriveNativeRefreshResult,
-  authority: Pick<GoogleDriveOAuthPublicMetadata, 'authorizationVersion' | 'subject'>,
-  now: number
-): GoogleDriveAccessToken {
-  if (!validToken(result.accessToken) || !validExpiry(result.expiresIn)) {
-    throw new GoogleDriveOAuthError(
-      'native-failed',
-      'Google Drive returned an invalid access token'
-    )
-  }
-  if (result.subject !== authority.subject) {
-    throw new GoogleDriveOAuthError(
-      'subject-mismatch',
-      'Google Drive authorization belongs to a different account'
-    )
-  }
-  return Object.freeze({
-    accessToken: result.accessToken,
-    expiresAt: now + result.expiresIn * 1000,
-    authorizationVersion: authority.authorizationVersion,
-    subject: authority.subject
-  })
-}
-
-function metadataFromAuthorization(
-  profileId: string,
-  authorizationVersion: string,
-  result: GoogleDriveNativeAuthorizeResult,
-  oauthClient: GoogleDriveOAuthClient
-): GoogleDriveOAuthPublicMetadata {
-  if (
-    result.grantedScopes.length !== GOOGLE_DRIVE_OAUTH_SCOPES.length ||
-    GOOGLE_DRIVE_OAUTH_SCOPES.some((scope, index) => result.grantedScopes[index] !== scope)
-  ) {
-    throw new GoogleDriveOAuthError(
-      'scope-mismatch',
-      'Google Drive did not grant the required scopes'
-    )
-  }
-  return parseGoogleDriveOAuthPublicMetadata({
-    schemaVersion: 2,
-    profileId,
-    subject: result.subject,
-    ...(result.email ? { email: result.email } : {}),
-    authorizationVersion,
-    grantedScopes: result.grantedScopes,
-    oauthClient: googleDriveOAuthClientPublic(oauthClient)
-  })
-}
-
-function envelopeFromAuthorization(
-  authorizationVersion: string,
-  result: GoogleDriveNativeAuthorizeResult,
-  oauthClient: GoogleDriveOAuthClient
-): GoogleDriveRefreshTokenEnvelope {
-  if (!validToken(result.refreshToken)) {
-    throw new GoogleDriveOAuthError(
-      'token-response-invalid',
-      'Google returned an invalid refresh token'
-    )
-  }
-  return parseGoogleDriveRefreshTokenEnvelope({
-    schemaVersion: 2,
-    refreshToken: result.refreshToken,
-    authorizationVersion,
-    subject: result.subject,
-    oauthClient
-  })
-}
-
-export function googleDriveRefreshTokenCredentialRef(profileId: string) {
-  try {
-    return credentialRef(GOOGLE_DRIVE_INTEGRATION_ID, GOOGLE_DRIVE_REFRESH_TOKEN_FIELD, profileId)
-  } catch (cause) {
-    throw new GoogleDriveOAuthError('invalid-profile', 'Google Drive profile ID is invalid', {
-      cause
-    })
-  }
-}
+export {
+  type GoogleDriveOAuthErrorCode,
+  GoogleDriveOAuthError,
+  type GoogleDriveOAuthConnection,
+  type GoogleDriveOAuthRepairAuthority,
+  type GoogleDriveOAuthConnectResult,
+  type GoogleDriveOAuthStatus,
+  type GoogleDriveAccessToken,
+  type GoogleDriveDisconnectResult,
+  type GoogleDriveDisconnectOptions,
+  type CreateGoogleDriveOAuthSessionOptions,
+  type GoogleDriveOAuthConnectClient,
+  type GoogleDriveOAuthConnectOptions
+} from './contracts'
+export { googleDriveRefreshTokenCredentialRef } from './authorization'
 
 export function createGoogleDriveOAuthSession(options: CreateGoogleDriveOAuthSessionOptions) {
   const publisher = publisherOAuthClient(options.clientId)
@@ -659,107 +96,8 @@ export function createGoogleDriveOAuthSession(options: CreateGoogleDriveOAuthSes
     }
   }
 
-  async function readMetadata(): Promise<GoogleDriveOAuthPublicMetadata | null> {
-    try {
-      return await metadataStore.read(options.profileId)
-    } catch (cause) {
-      throw new GoogleDriveOAuthError(
-        'metadata-invalid',
-        'Stored Google Drive account metadata is invalid',
-        { cause }
-      )
-    }
-  }
-
-  async function readStoredAuthority(): Promise<StoredAuthority> {
-    const metadata = await readMetadata()
-    if (!metadata) {
-      throw new GoogleDriveOAuthError(
-        'inconsistent-state',
-        'Google Drive credential is missing account metadata'
-      )
-    }
-    const raw = await options.resolver.resolve(reference)
-    if (!raw) {
-      throw new GoogleDriveOAuthError('credential-missing', 'Google Drive credential is missing')
-    }
-    let refresh: GoogleDriveRefreshTokenEnvelope
-    try {
-      refresh = parseGoogleDriveRefreshTokenEnvelopeJSON(raw)
-    } catch (cause) {
-      throw new GoogleDriveOAuthError(
-        'credential-invalid',
-        'Stored Google Drive credential is invalid',
-        { cause }
-      )
-    }
-    if (!validToken(refresh.refreshToken)) {
-      throw new GoogleDriveOAuthError(
-        'credential-invalid',
-        'Stored Google Drive credential must be reconnected for this build'
-      )
-    }
-    if (
-      refresh.subject !== metadata.subject ||
-      refresh.authorizationVersion !== metadata.authorizationVersion
-    ) {
-      throw new GoogleDriveOAuthError(
-        'inconsistent-state',
-        'Google Drive credential does not match its account binding'
-      )
-    }
-    const oauthClient = storedOAuthClient(metadata, refresh, publisher)
-    if (!oauthClient) {
-      throw new GoogleDriveOAuthError(
-        'credential-invalid',
-        'Stored Google Drive credential must be reconnected for this build'
-      )
-    }
-    return { metadata, refresh, oauthClient }
-  }
-
-  async function observeCredentialStatus(): Promise<
-    'configured' | 'missing' | 'locked' | 'unavailable'
-  > {
-    try {
-      return await options.manager.status(reference)
-    } catch (cause) {
-      return cause instanceof CredentialStoreError && cause.code === 'locked'
-        ? 'locked'
-        : 'unavailable'
-    }
-  }
-
-  async function observeMetadata(): Promise<MetadataObservation> {
-    try {
-      const value = await metadataStore.read(options.profileId)
-      return value ? { state: 'valid', value } : { state: 'missing' }
-    } catch {
-      return { state: 'invalid' }
-    }
-  }
-
-  async function observeRefresh(): Promise<RefreshObservation> {
-    let raw: string | null
-    try {
-      raw = await options.resolver.resolve(reference)
-    } catch (cause) {
-      if (cause instanceof CredentialStoreError && cause.code === 'locked') {
-        return { state: 'locked' }
-      }
-      if (cause instanceof CredentialStoreError && cause.code === 'unavailable') {
-        return { state: 'unavailable' }
-      }
-      return { state: 'invalid' }
-    }
-    if (!raw) return { state: 'missing' }
-    try {
-      const value = parseGoogleDriveRefreshTokenEnvelopeJSON(raw)
-      return validToken(value.refreshToken) ? { state: 'valid', value } : { state: 'invalid' }
-    } catch {
-      return { state: 'invalid' }
-    }
-  }
+  const { readStoredAuthority, observeCredentialStatus, observeMetadata, observeRefresh } =
+    createAuthorizationReader(options, metadataStore, reference, publisher)
 
   async function status(): Promise<GoogleDriveOAuthStatus> {
     if (!supported) return { state: 'unsupported', profileId: options.profileId }
@@ -1203,5 +541,7 @@ export function createGoogleDriveOAuthSession(options: CreateGoogleDriveOAuthSes
   return Object.freeze({ status, connect, disconnect, getAccessToken, dispose })
 }
 
-export { GOOGLE_DRIVE_OAUTH_SCOPES }
-export type { GoogleDriveOAuthPublicMetadata, GoogleDriveOAuthMetadataStore }
+export { GOOGLE_DRIVE_OAUTH_SCOPES } from './envelope'
+
+export type { GoogleDriveOAuthPublicMetadata } from './envelope'
+export type { GoogleDriveOAuthMetadataStore } from './metadata'

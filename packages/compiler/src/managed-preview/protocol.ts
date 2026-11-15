@@ -70,8 +70,8 @@ export type ManagedPreviewCommand =
   | (CommandBase & { readonly command: 'setup' | 'apply'; readonly planId: string })
   | (CommandBase & { readonly command: 'start' | 'stop' | 'status' | 'close' })
 
-export type { ManagedPreviewDiagnostic } from './diagnostic-types'
-import type { ManagedPreviewDiagnostic } from './diagnostic-types'
+export type { ManagedPreviewDiagnostic } from './diagnostic/types'
+import type { ManagedPreviewDiagnostic } from './diagnostic/types'
 
 export type ManagedPreviewEvent =
   | {

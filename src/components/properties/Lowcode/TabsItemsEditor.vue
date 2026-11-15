@@ -16,7 +16,7 @@ import {
   nextModuleEditorItemId,
   removeBoundedModuleEditorItem,
   replaceModuleEditorItem
-} from '@/app/plugins/module-items-editor-model'
+} from '@/app/plugins/module/items-editor-model'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 

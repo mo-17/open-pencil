@@ -24,7 +24,7 @@ import {
   BACKFILL_DATABASE_CAS_LEDGER_INSTALL_WRITE_GRANT,
   createBackfillDatabaseCASLedgerAbsentVerificationFixtureV1,
   createBackfillDatabaseCASLedgerInstallReviewFixtureV1
-} from './helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/database/cas-ledger/helpers'
 
 interface MutableVerificationSettings {
   databasePrimary: boolean

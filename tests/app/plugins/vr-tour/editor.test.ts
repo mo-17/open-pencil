@@ -7,7 +7,7 @@ import {
   VR_TOUR_MODULE_LIMITS
 } from '@open-pencil/core/plugins'
 
-import { reconcileInitialModuleItemId } from '@/app/plugins/module-items-editor-model'
+import { reconcileInitialModuleItemId } from '@/app/plugins/module/items-editor-model'
 import {
   addTourHotspot,
   addTourScene,

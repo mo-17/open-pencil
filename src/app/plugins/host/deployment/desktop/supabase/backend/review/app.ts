@@ -4,7 +4,7 @@ import {
   resolveSupabaseManagementGrantGeneration,
   resolveSupabaseManagementPat,
   supabaseManagementPatStatus
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import { type AppBackendProviderHostStore } from '@/app/plugins/host/backend-provider'
 import { createIdbBackendHostReleaseDispatchJournal } from '@/app/plugins/host/deployment/backend/release/journal'
 import { createDesktopSupabaseBuildAccess } from '@/app/plugins/host/deployment/desktop/supabase/build-access'

@@ -17,7 +17,7 @@ import {
   mountRelease,
   deferredRelease,
   markDispatched
-} from './helpers'
+} from '#tests/helpers/lowcode/supabase/backend/staging-release/helpers'
 
 describe('Supabase staging release session lifecycle', () => {
   test('exposes late dispatch settlement before the unknown result and hides newer known receipts', async () => {

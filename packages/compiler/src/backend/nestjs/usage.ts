@@ -2,13 +2,17 @@ import type {
   BackendApplicationSpecV1,
   BackendCommandDefinitionIR
 } from '@open-pencil/lowcode/backend'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
 
 /** Inputs come from normalized, bounded Backend IR; keep authored text inside Markdown code. */
 function code(value: string): string {
   const text = value.replace(/[\r\n\t]/g, ' ').replaceAll('|', '\\|')
   const runs = text.match(/`+/g) ?? []
-  const fence = '`'.repeat(maxOf([0, ...runs.map((run) => run.length)]) + 1)
+  const fence = '`'.repeat(
+    [0, ...runs.map((run) => run.length)].reduce(
+      (largest, value) => Math.max(largest, value),
+      -Infinity
+    ) + 1
+  )
   return runs.length ? `${fence} ${text} ${fence}` : `${fence}${text}${fence}`
 }
 

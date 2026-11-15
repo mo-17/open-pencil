@@ -5,7 +5,7 @@ import {
   resolveManagedBackendPreset
 } from '@/app/lowcode/preview-pane/managed-backend/presets'
 
-import { EMPTY_PRESET_DRAFT, presetAuthentication } from './helpers'
+import { EMPTY_PRESET_DRAFT, presetAuthentication } from '#tests/helpers/lowcode/preview/managed/presets/helpers'
 
 describe('managed backend preset suggestions', () => {
   test('local setup supplies its reviewed settings while requiring an explicit CA selection', () => {

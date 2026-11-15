@@ -4,7 +4,7 @@ import { SLIDE_MENU_MODULE_DEFINITION } from '@open-pencil/core/plugins'
 import { parsePluginManifestPayload } from '@open-pencil/plugin-contracts'
 
 import { createBundledPluginCatalog } from '@/app/plugins/catalog'
-import { inspectPluginModuleCompatibility } from '@/app/plugins/modules'
+import { inspectPluginModuleCompatibility } from '@/app/plugins/module/index'
 
 test('optional drawer content stays available in the host without invalidating its portable manifest', () => {
   const entry = createBundledPluginCatalog().find(

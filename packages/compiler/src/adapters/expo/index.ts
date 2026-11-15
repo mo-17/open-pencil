@@ -5,8 +5,6 @@ import type { ComponentDef, IRAsset, IRTree } from '#compiler/ir/types'
 import type { CompileWarning, CompilerOptions } from '#compiler/types'
 import { compact } from 'es-toolkit'
 
-import { appendAll } from '@open-pencil/scene-graph/arrays'
-
 import {
   createCompileWarningSink,
   nativeUnsupportedOptionNames,
@@ -131,7 +129,7 @@ function emitExpoProject(
   emitAssets(files, assetPlan.assets)
   for (const [path, value] of vrTours.files) files.set(path, value)
   if (hasVRTours) files.set('src/vr-tour.tsx', buildExpoVRTourRuntime(router))
-  appendAll(warnings, duplicateSlugWarnings(infos))
+  for (const warning of duplicateSlugWarnings(infos)) warnings.push(warning)
   return { files, warnings }
 }
 
@@ -401,9 +399,11 @@ function collectExpoAssets(
   warn: ExpoWarningSink
 ): ExpoAssetPlan {
   const candidates: IRAsset[] = []
-  for (const ir of irs) appendAll(candidates, ir.assets ?? [])
+  for (const ir of irs) {
+    for (const asset of ir.assets ?? []) candidates.push(asset)
+  }
   for (const component of components) {
-    appendAll(candidates, component.assets ?? [])
+    for (const asset of component.assets ?? []) candidates.push(asset)
   }
   const assets = new Map<string, IRAsset>()
   const blocked = new Set<string>()

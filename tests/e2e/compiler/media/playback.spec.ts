@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 
-import { installBusinessTransport } from '#tests/app/lowcode/backend/business/browser/transport/helpers'
+import { installBusinessTransport } from '#tests/helpers/lowcode/backend/business/browser/transport/helpers'
 import { serveTourExport } from '#tests/helpers/compiler/vr-tour'
 
 const MEDIA_ORIGIN = 'https://media.example.com'

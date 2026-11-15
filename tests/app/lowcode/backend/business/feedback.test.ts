@@ -6,7 +6,7 @@ import { BUSINESS_TEMPLATE_IDS } from '@/app/lowcode/backend/business/model/type
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { businessBrowserFixture } from './browser/helpers'
+import { businessBrowserFixture } from '#tests/helpers/lowcode/backend/business/browser/helpers'
 
 afterAll(disposeOwnedEditors)
 

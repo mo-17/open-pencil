@@ -14,7 +14,7 @@ import {
   getGlyphOutlineMetricsSync
 } from '#core/text/font/glyphs'
 
-import { serializeInstanceOverrides, serializeLowcodeFields } from './lowcode-plugin-data'
+import { serializeInstanceOverrides, serializeLowcodeFields } from './lowcode/plugin-data'
 
 export {
   buildFigKiwi,

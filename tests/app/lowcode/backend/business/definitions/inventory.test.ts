@@ -11,7 +11,7 @@ import {
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 
 import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
-import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend/bindings'
 
 afterAll(disposeOwnedEditors)
 

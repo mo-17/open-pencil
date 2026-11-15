@@ -5,7 +5,7 @@ import { createServer } from 'node:net'
 import { nestJSPreviewApplicationDigest } from '../backend/nestjs/preview-digest'
 import type { PreviewLocalBackendConnection } from '../local-backend-preview/connection'
 import { createLocalBackendPreviewGuard } from '../local-backend-preview/server'
-import { diagnoseManagedPreview } from './diagnostics'
+import { diagnoseManagedPreview } from './diagnostic/index'
 import { ManagedPreviewDirectory } from './directory'
 import {
   compileManagedGeneration,

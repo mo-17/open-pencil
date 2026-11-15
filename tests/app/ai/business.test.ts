@@ -10,8 +10,8 @@ import { readBackendProviderDocumentRequest } from '@/app/lowcode/backend/docume
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { businessBrowserFixture } from '../lowcode/backend/business/browser/helpers'
-import { moduleInstallationFixture } from '../lowcode/backend/business/installation/helpers'
+import { businessBrowserFixture } from '#tests/helpers/lowcode/backend/business/browser/helpers'
+import { moduleInstallationFixture } from '#tests/helpers/lowcode/backend/business/installation/helpers'
 
 afterAll(disposeOwnedEditors)
 

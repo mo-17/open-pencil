@@ -7,7 +7,6 @@ import type {
   DataFieldIR,
   MigrationPlan
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   formatSupabaseManagedMarker,
@@ -530,13 +529,13 @@ export function renderAdditiveMigrations(
   )) {
     const enumStatements = renderCreateEnum(snapshot, entry, blockers)
     if (enumStatements) {
-      appendAll(statements, enumStatements)
+      for (const entry of enumStatements) statements.push(entry)
       operationIds.push(entry.operation.id)
       continue
     }
     const entityStatements = renderCreateEntity(application, snapshot, entry, blockers)
     if (entityStatements) {
-      appendAll(statements, entityStatements)
+      for (const entry of entityStatements) statements.push(entry)
       operationIds.push(entry.operation.id)
       continue
     }
@@ -548,7 +547,7 @@ export function renderAdditiveMigrations(
     }
     const fieldStatements = renderAddField(application, snapshot, entry, blockers)
     if (entry.operation.kind === 'add-field' && fieldStatements) {
-      appendAll(statements, fieldStatements)
+      for (const entry of fieldStatements) statements.push(entry)
       operationIds.push(entry.operation.id)
       const entity = targetEntity(application, entry.operation.entityId)
       if (entity) existingTableNames.add(entity.name)
@@ -556,7 +555,7 @@ export function renderAdditiveMigrations(
     }
     const indexStatements = renderAddIndex(application, snapshot, entry, blockers)
     if (entry.operation.kind === 'add-index' && indexStatements) {
-      appendAll(statements, indexStatements)
+      for (const entry of indexStatements) statements.push(entry)
       operationIds.push(entry.operation.id)
       const entity = targetEntity(application, entry.operation.entityId)
       if (entity) existingTableNames.add(entity.name)
@@ -565,17 +564,15 @@ export function renderAdditiveMigrations(
   for (const entry of [...plan.operations].sort((left, right) =>
     left.operation.id.localeCompare(right.operation.id, 'en')
   )) {
-    appendAll(
-      statements,
-      renderCreateEntityForeignKeys(
-        application,
-        snapshot,
-        entry,
-        createdEntityIds,
-        existingTableNames,
-        blockers
-      )
-    )
+    for (const nextEntry of renderCreateEntityForeignKeys(
+      application,
+      snapshot,
+      entry,
+      createdEntityIds,
+      existingTableNames,
+      blockers
+    ))
+      statements.push(nextEntry)
   }
   return {
     statements,

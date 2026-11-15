@@ -12,7 +12,7 @@ import {
   type PluginDocumentLockV1
 } from '@open-pencil/scene-graph/plugin-lock'
 
-import { inspectPluginModuleCompatibility } from './modules'
+import { inspectPluginModuleCompatibility } from './module/index'
 import type { InstalledAppPlugin } from './types'
 
 export const APP_PLUGIN_DOCUMENT_DATA_ID = 'open-pencil.plugins' as const

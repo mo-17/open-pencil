@@ -12,7 +12,7 @@ import {
 import { BUSINESS_TEMPLATE_IDS } from '@/app/lowcode/backend/business/model/types'
 import { createCommerceOperationsApplication } from '@/app/lowcode/backend/commerce/operations/application'
 
-import { authentication, BOUNDED_BUSINESS_GROUPS, business, resource } from './helpers'
+import { authentication, BOUNDED_BUSINESS_GROUPS, business, resource } from '#tests/helpers/lowcode/backend/business/composition/helpers'
 
 describe('pure business module composition', () => {
   test.each([...BUSINESS_TEMPLATE_IDS])(

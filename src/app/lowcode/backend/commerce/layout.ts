@@ -2,7 +2,7 @@ import type { ActionDef, SceneNode, StateDef } from '@open-pencil/scene-graph'
 import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
 
 import type { NotesTemplateEditor } from '../notes-template'
-import { backendTemplateListProps } from '../notes-template-style'
+import { backendTemplateListProps } from '@/app/lowcode/backend/notes-template/style'
 import type { commerceCopy } from './copy'
 import {
   COMMERCE_PALETTE,

@@ -6,7 +6,7 @@ import {
   type SupabaseDatabaseReadCredentialStatusV1
 } from '@/app/tauri/supabase-database-read-credentials'
 
-import { resolveSupabaseManagementGrantGeneration } from './credentials'
+import { resolveSupabaseManagementGrantGeneration } from './credential/index'
 import {
   createSupabaseDatabaseReadConnectionProfileV1,
   type SupabaseDatabaseReadConnectionProfileInputV1

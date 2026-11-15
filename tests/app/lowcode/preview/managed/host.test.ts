@@ -14,7 +14,7 @@ import type {
   ManagedPreviewProcessCallbacks
 } from '@/app/lowcode/preview-pane/managed-backend/process'
 
-import { connectedBackendFixture } from '../connected-backend/helpers'
+import { connectedBackendFixture } from '#tests/helpers/lowcode/preview/connected-backend/helpers'
 
 const SESSION = 'c8f08a42-c2b8-4b7c-89dd-43bd648acf2f'
 const CONFIG: ManagedPreviewConfig = {

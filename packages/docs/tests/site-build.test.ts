@@ -10,7 +10,7 @@ import {
   ALL_DOCS_LOCALES,
   DOCS_BUILD_LOCALES,
   resolveDocsBuildLocales
-} from '../.vitepress/locale-constants'
+} from '../.vitepress/locales/constants'
 
 describe('partitioned VitePress build metadata', () => {
   test('builds only maintained English and Simplified Chinese partitions by default', () => {

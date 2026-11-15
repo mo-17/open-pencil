@@ -21,7 +21,7 @@ import {
   TRUSTED_COMMAND_ADAPTERS,
   TRUSTED_EXPORTER_ADAPTERS,
   DEFAULT_EXECUTORS
-} from './adapter-registry'
+} from './adapters/registry'
 import {
   plainDataContribution,
   sameJSONAuthority,
@@ -35,7 +35,7 @@ import {
   inspectPluginStorageProviderCompatibility,
   type AppPluginStorageProviderCompatibilityStatus
 } from './storage-provider'
-export { resolveTrustedPluginExporterExecutor } from './adapter-registry'
+export { resolveTrustedPluginExporterExecutor } from './adapters/registry'
 
 export * from './backend-provider'
 

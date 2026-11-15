@@ -4,7 +4,7 @@ import { createDataGridModuleFrameOverrides } from '@open-pencil/core/plugins'
 import { parseBackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 import { SceneGraph, type ActionDef, type StateDef } from '@open-pencil/scene-graph'
 
-import { browserApplication } from '#tests/engine/compiler/backend/nestjs/browser-client/helpers'
+import { browserApplication } from '#tests/helpers/compiler/backend/nestjs/browser-client/helpers'
 
 import { GRID_SUBJECT } from './data'
 

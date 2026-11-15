@@ -12,9 +12,7 @@ import type { ComponentDef, IRNode, IRTree } from '#compiler/ir/types'
 import type { CompilerOptions } from '#compiler/types'
 import { compact } from 'es-toolkit'
 
-import { appendAll, insertAll } from '@open-pencil/scene-graph/arrays'
-
-import { emitVueBackendPageRuntime } from '../backend-client/lists'
+import { emitVueBackendPageRuntime } from '#compiler/adapters/backend-client/list/index'
 import { nodesHaveBackHandler } from '../react/ir-walk'
 import { vueStyleAssetImportLines } from './element-attributes'
 import { referencedComponents, emitNodes } from './emit/nodes'
@@ -66,10 +64,10 @@ function appendVueContextRuntime(
   validatedFields: Parameters<typeof buildVueValidationGlue>[0],
   context: VueEmitContext
 ): void {
-  appendAll(scriptLines, buildVueValidationGlue(validatedFields, context))
-  appendAll(scriptLines, context.templateBindings)
+  for (const line of buildVueValidationGlue(validatedFields, context)) scriptLines.push(line)
+  for (const line of context.templateBindings) scriptLines.push(line)
   if (context.safeHrefRequired) scriptLines.push(SAFE_HREF_RUNTIME)
-  appendAll(scriptLines, context.eventFunctions)
+  for (const line of context.eventFunctions) scriptLines.push(line)
 }
 
 function vueControlImports(
@@ -94,7 +92,8 @@ function appendVueFeatureImports(
   moduleImports: string,
   lowcode: VueLowcodeUsage
 ): void {
-  appendAll(scriptLines, vueControlImports(nodes, componentDirectory, libraryDirectory))
+  for (const line of vueControlImports(nodes, componentDirectory, libraryDirectory))
+    scriptLines.push(line)
   if (moduleImports) scriptLines.push(moduleImports)
   if (lowcode.toast) scriptLines.push(`import { __opToast } from '../lowcode-toast'`)
   if (lowcode.confirm) scriptLines.push(`import { __opConfirm } from '../lowcode-confirm'`)
@@ -237,7 +236,7 @@ export function buildVuePageModule(
       `import { invokeServerWorkflow as __opInvokeServerWorkflow } from '../lowcode-server'`
     )
   }
-  appendAll(scriptLines, vueStyleAssetImportLines(context))
+  for (const line of vueStyleAssetImportLines(context)) scriptLines.push(line)
   if (docImport) scriptLines.push(docImport)
   if (routerAvailable) {
     scriptLines.push('const __opRouter = __useRouter()', 'const __opRoute = __useRoute()')
@@ -274,15 +273,17 @@ export function buildVuePageModule(
       `__opUseApplicationLeave(${scriptJSON(ir.pageId)}, () => ({ ${ir.states.map((state) => `${scriptJSON(state.name)}: ${identAliases.get(state.name)}.value`).join(', ')} }))`
     )
   if (requestGateActive) {
-    appendAll(scriptLines, buildVueRequestGateRuntime(requestDebounceActive))
+    for (const line of buildVueRequestGateRuntime(requestDebounceActive)) scriptLines.push(line)
   }
   for (const query of ir.listQueries ?? []) {
     scriptLines.push(emitVueListQueryRuntime(query, context, ir.requiresAuth === true))
   }
   if (ir.requiresAuth && routerAvailable && currentUser && supabaseAvailable) {
-    appendAll(scriptLines, buildVueAuthGuardRuntime(currentUser, ir.authRedirect ?? '/login'))
+    for (const line of buildVueAuthGuardRuntime(currentUser, ir.authRedirect ?? '/login'))
+      scriptLines.push(line)
   }
-  appendAll(scriptLines, emitVueBackendPageRuntime(ir, context, routerAvailable, currentUser))
+  for (const line of emitVueBackendPageRuntime(ir, context, routerAvailable, currentUser))
+    scriptLines.push(line)
   appendVueContextRuntime(scriptLines, validatedFields, context)
   if (pageViewport)
     scriptLines.push(`const __opPageViewport = ${scriptJSON(pageViewport)} as const`)
@@ -393,7 +394,7 @@ export function buildVueComponentModule(
   if (lowcode.validation) vueNames.push('useId as __vueUseId')
   if (requestDebounceActive) vueNames.push('onBeforeUnmount as __vueOnBeforeUnmount')
   const vueImports = `import { ${vueNames.join(', ')} } from 'vue'`
-  const scriptLines = [vueImports]
+  let scriptLines = [vueImports]
   if (runtime.applicationGuards)
     scriptLines.push(
       "import { useApplicationGuardNavigationOwner as __opUseNavigationOwner } from '../lib/open-pencil-application-guards-vue'",
@@ -472,7 +473,7 @@ export function buildVueComponentModule(
     )
   }
   if (requestGateActive) {
-    appendAll(scriptLines, buildVueRequestGateRuntime(requestDebounceActive))
+    for (const line of buildVueRequestGateRuntime(requestDebounceActive)) scriptLines.push(line)
   }
 
   let template: string
@@ -500,7 +501,9 @@ export function buildVueComponentModule(
   } else {
     template = emitNodes(definition.children, context, 2, [])
   }
-  insertAll(scriptLines, 1, vueStyleAssetImportLines(context))
+  scriptLines = scriptLines
+    .slice(0, 1)
+    .concat(vueStyleAssetImportLines(context), scriptLines.slice(1))
   appendVueContextRuntime(scriptLines, validatedFields, context)
   return {
     source: `<script setup lang="ts">

@@ -9,7 +9,7 @@ import {
   AppBackendProviderBuildError,
   type AppBackendProviderHostStore
 } from '@/app/plugins/host/backend-provider'
-import { inspectInstalledPluginModuleCompatibility } from '@/app/plugins/modules'
+import { inspectInstalledPluginModuleCompatibility } from '@/app/plugins/module/index'
 import type { InstalledPluginModule } from '@/app/plugins/types'
 
 import type { BusinessTemplateId } from './model/types'

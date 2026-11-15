@@ -1,7 +1,7 @@
 export { auditApplicationRuntimeTool } from './read/application-runtime'
 export { getComponents } from './read/components'
 export { auditFormControls } from './read/form-controls'
-export { auditFontRendering } from './read/font-rendering'
+export { auditFontRendering } from './read/font/rendering'
 export {
   checkFont,
   getFontStatus,
@@ -14,7 +14,7 @@ export {
   type FontFaceMode,
   type FontRenderingCheckResult,
   type NodeFontReadiness
-} from './read/fonts'
+} from './read/font/index'
 export { readGeneratedEffect, type GeneratedEffectRead } from './read/generated-effect'
 export { insertLibraryComponent, listLibraries } from './read/libraries'
 export { diffJSX, getJSX } from './read/jsx'

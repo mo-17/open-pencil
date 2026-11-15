@@ -22,7 +22,7 @@ import {
   readFigmaProjectionMarker,
   type FigmaProjectionMarker
 } from '#core/kiwi/fig/node-change/figma-projection'
-import { LOWCODE_NODE_TYPE_KEY } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
+import { LOWCODE_NODE_TYPE_KEY } from '#core/kiwi/fig/node-change/lowcode/plugin-data'
 import { fontManager } from '#core/text/font/manager'
 
 type ParsedFig = ReturnType<typeof parseFigBuffer>

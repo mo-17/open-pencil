@@ -1,7 +1,7 @@
 import { parseBackendApplicationSpecV1, type BackendDiagnostic } from '@open-pencil/lowcode/backend'
 
 import { parsePreviewLocalBackendConnection } from '../local-backend-preview/connection'
-import { MANAGED_DIAGNOSTIC_CODES, MANAGED_DIAGNOSTIC_STATUSES } from './diagnostic-types'
+import { MANAGED_DIAGNOSTIC_CODES, MANAGED_DIAGNOSTIC_STATUSES } from './diagnostic/types'
 import type {
   ManagedPreviewCommand,
   ManagedPreviewConfig,

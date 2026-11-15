@@ -1,15 +1,16 @@
 import { computed, shallowRef, triggerRef } from 'vue'
 
 import { createDocumentGraph } from '@open-pencil/core'
-import type { DocumentKind, SceneGraph } from '@open-pencil/scene-graph'
+import { type DocumentKind, type SceneGraph } from '@open-pencil/scene-graph'
 
 import { setOpenPencilStore } from '@/app/browser-bridge'
 import { confirmAllDocuments } from '@/app/document/close/all'
 import { confirmDocumentClose, holdsUnkeptEdits } from '@/app/document/close/controller'
 import { requestDocumentClose } from '@/app/document/close/prompt'
 import { setActiveEditorStore } from '@/app/editor/active-store'
-import { createEditorStore } from '@/app/editor/session'
-import type { EditorStore } from '@/app/editor/session'
+import { type EditorPreparationHandle as DocumentLoadSession } from '@/app/editor/preparation/types'
+import { createEditorStore, type EditorStore } from '@/app/editor/session'
+import { type StorageDocumentBinding } from '@/app/integrations/storage'
 import { rememberDocumentView } from '@/app/recent-files'
 import { resolvedAppTheme } from '@/app/shell/theme'
 import { forgetOpenedFigCover } from '@/app/tabs/open/cover'
@@ -26,14 +27,23 @@ export interface Tab {
   kind: TabKind
 }
 
+export const openingPreviousTabIds = new WeakMap<EditorStore, string>()
+
+export const openingStorageBindings = new WeakMap<
+  EditorStore,
+  Readonly<{ binding: Readonly<StorageDocumentBinding>; load: DocumentLoadSession }>
+>()
+
+export const closingStores = new WeakSet<EditorStore>()
+
 let nextTabId = 1
 
 function generateTabId(): string {
   return `tab-${nextTabId++}`
 }
 
-const tabsRef = shallowRef<Tab[]>([])
-/** The id of the tab in front, as `useTabsStore()` hands it out. */
+export const tabsRef = shallowRef<Tab[]>([])
+
 export const activeTabId = shallowRef('')
 
 export const activeTab = computed(() => tabsRef.value.find((t) => t.id === activeTabId.value))
@@ -148,7 +158,7 @@ export function ensureHomeTab(): void {
   if (pinned !== tabsRef.value) tabsRef.value = [...pinned]
 }
 
-function activateTab(tab: Tab) {
+export function activateTab(tab: Tab) {
   const previous = tabsRef.value.find((candidate) => candidate.id === activeTabId.value)
   previous?.store.setSnapGuides([])
   previous?.store.setLayoutInsertIndicator(null)
@@ -193,51 +203,56 @@ export async function closeTab(tabId: string, unsaved?: 'save' | 'discard'): Pro
   if (idx === -1) return
 
   const closingTab = tabsRef.value[idx]
-  if (closingTab.kind === 'home') return
-  // A New file tab holds no document to save or recover.
   if (closingTab.kind === 'new-file') {
     removeTab(closingTab)
     return
   }
-  const choice = unsaved
-    ? await confirmDocumentClose(closingTab.store, async () => unsaved)
-    : await requestDocumentClose(closingTab.store, closingTab.store.state.documentName)
-  if (choice === 'cancel') return
-  if (choice === 'discard') await closingTab.store.discardRecovery()
-  else await closingTab.store.persistRecoveryNow()
-  if (!tabsRef.value.includes(closingTab)) return
-  if (choice !== 'discard' && holdsUnkeptEdits(closingTab.store)) return
-  rememberDocumentView(closingTab.store)
-  removeTab(closingTab)
+  if (closingTab.kind === 'home') return
+  if (closingStores.has(closingTab.store)) return
+  closingStores.add(closingTab.store)
+  // A clean loading tab needs no save decision. Invalidate its download before
+  // awaiting recovery so late data cannot populate an editor being closed.
+  const opening = openingStorageBindings.get(closingTab.store)
+  if (opening && !closingTab.store.hasUnsavedChanges()) {
+    opening.load.cancel('tab-closed')
+    openingStorageBindings.delete(closingTab.store)
+  }
+  try {
+    const choice = unsaved
+      ? await confirmDocumentClose(closingTab.store, async () => unsaved)
+      : await requestDocumentClose(closingTab.store, closingTab.store.state.documentName)
+    if (choice === 'cancel') return
+    if (choice === 'discard') await closingTab.store.discardRecovery()
+    else await closingTab.store.persistRecoveryNow()
+    if (!tabsRef.value.includes(closingTab)) return
+    if (choice !== 'discard' && holdsUnkeptEdits(closingTab.store)) return
+    rememberDocumentView(closingTab.store)
+    removeTab(closingTab)
+  } finally {
+    closingStores.delete(closingTab.store)
+  }
 }
 
-/**
- * Takes a tab out of the window and disposes its store, showing a neighbour or a new Home. For the
- * tabs domain's own flows, such as an open that failed; others close tabs with `closeTab`.
- */
-export function removeTab(closingTab: Tab): void {
-  const idx = tabsRef.value.indexOf(closingTab)
-  if (idx === -1) return
-  const wasActive = activeTabId.value === closingTab.id
-  disposeTabStore(closingTab.store)
-  tabsRef.value = tabsRef.value.filter((t) => t !== closingTab)
-
+/** Removes one tab without a save decision; its caller owns recovery cleanup. */
+export function removeTab(tab: Tab): void {
+  const index = tabsRef.value.indexOf(tab)
+  if (index === -1) return
+  const wasActive = activeTabId.value === tab.id
+  const previousId = openingPreviousTabIds.get(tab.store)
+  openingPreviousTabIds.delete(tab.store)
+  openingStorageBindings.get(tab.store)?.load.cancel('tab-closed')
+  openingStorageBindings.delete(tab.store)
+  disposeTabStore(tab.store)
+  tabsRef.value = tabsRef.value.filter((entry) => entry !== tab)
   if (tabsRef.value.length === 0) {
     createHomeTab()
     return
   }
-
-  if (wasActive) {
-    const newIdx = Math.min(idx, tabsRef.value.length - 1)
-    activateTab(tabsRef.value[newIdx])
-  }
-}
-
-/** The recovery copies of the documents open in tabs, which belong to those tabs while open. */
-export function openRecoveryIds(): Set<string> {
-  return new Set(
-    tabsRef.value.filter((tab) => tab.kind === 'document').map((tab) => tab.store.getRecoveryId())
-  )
+  if (wasActive)
+    activateTab(
+      (previousId && getTabById(previousId)) ||
+        tabsRef.value[Math.min(index, tabsRef.value.length - 1)]
+    )
 }
 
 function documentStores(): EditorStore[] {

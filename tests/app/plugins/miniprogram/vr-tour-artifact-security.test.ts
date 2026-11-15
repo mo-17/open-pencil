@@ -16,8 +16,8 @@ import {
   parseMiniProgramSourceCompilerWorkerResponse
 } from '@/app/plugins/host/miniprogram/compiler/protocol'
 
-import { tourFixture } from '#tests/engine/compiler/vr-tour/helpers'
-import { parseVRTourArchiveManifest } from '#tests/helpers/plugins/vr-tour-manifest'
+import { tourFixture } from '#tests/helpers/compiler/vr-tour/helpers'
+import { parseVRTourArchiveManifest } from '#tests/helpers/plugins/vr-tour/manifest'
 
 type Files = Map<string, string | Uint8Array>
 interface Manifest {

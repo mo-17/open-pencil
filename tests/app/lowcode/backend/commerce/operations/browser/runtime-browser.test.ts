@@ -6,9 +6,9 @@ import { createPreviewServer } from '@open-pencil/compiler/dev-server'
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { commerceBrowserFixture } from './helpers'
-import type { BrowserCommandStep } from './transport/helpers'
-import { cartReply, cartRows, ids, installCommerceTransport } from './transport/helpers'
+import { commerceBrowserFixture } from '#tests/helpers/lowcode/backend/commerce/operations/browser/helpers'
+import type { BrowserCommandStep } from '#tests/helpers/lowcode/backend/commerce/operations/browser/transport/helpers'
+import { cartReply, cartRows, ids, installCommerceTransport } from '#tests/helpers/lowcode/backend/commerce/operations/browser/transport/helpers'
 
 afterAll(disposeOwnedEditors)
 

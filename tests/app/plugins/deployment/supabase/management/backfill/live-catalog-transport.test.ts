@@ -19,8 +19,8 @@ import {
   type SupabaseManagementBackfillLiveCatalogFetch
 } from '@/app/plugins/host/deployment/supabase/management/backfill/live-catalog-transport'
 
-import { parseQueryBody } from '#tests/app/plugins/deployment/supabase/management/helpers'
-import type { RecordedRequest } from '#tests/app/plugins/deployment/supabase/management/helpers'
+import { parseQueryBody } from '#tests/helpers/plugins/deployment/supabase/management/helpers'
+import type { RecordedRequest } from '#tests/helpers/plugins/deployment/supabase/management/helpers'
 
 const PROJECT_REF = 'abcdefghijklmnopqrst'
 const ACCOUNT_ID = 'account-1'

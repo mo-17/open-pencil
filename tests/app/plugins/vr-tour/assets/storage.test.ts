@@ -7,7 +7,7 @@ import { VR_TOUR_SAMPLE_ASSETS } from '@open-pencil/core/plugins'
 import { createVRTourSampleAssetManager } from '@/app/plugins/vr-tour/assets/manager'
 import { createIdbVRTourSampleStorage } from '@/app/plugins/vr-tour/assets/storage'
 
-import { sampleBytes, sampleFetcher } from './helpers'
+import { sampleBytes, sampleFetcher } from '#tests/helpers/plugins/vr-tour/assets/helpers'
 
 test('IndexedDB sample pack survives a fresh adapter and removes only its own database bytes', async () => {
   const name = `vr-tour-samples-test-${crypto.randomUUID()}`

@@ -8,7 +8,7 @@ import {
 } from '@/app/plugins/vr-tour/assets/download'
 import { validateVRTourSampleBytes } from '@/app/plugins/vr-tour/assets/validate'
 
-import { sampleBytes, sampleResponse } from './helpers'
+import { sampleBytes, sampleResponse } from '#tests/helpers/plugins/vr-tour/assets/helpers'
 
 const asset = VR_TOUR_SAMPLE_ASSETS[0]
 

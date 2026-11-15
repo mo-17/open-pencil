@@ -16,8 +16,8 @@ import {
   summarizeStructuredCompileDiagnostics
 } from '@/app/lowcode/preview-pane/compile-diagnostics'
 
-import { browserPreviewInput } from '#tests/engine/compiler/browser-preview/helpers'
-import { compileTour, tourFixture } from '#tests/engine/compiler/vr-tour/helpers'
+import { browserPreviewInput } from '#tests/helpers/compiler/browser-preview/helpers'
+import { compileTour, tourFixture } from '#tests/helpers/compiler/vr-tour/helpers'
 import { repoPath } from '@open-pencil/test-support/paths'
 
 const code = 'browser-preview-vr-tour-runtime-unsupported'

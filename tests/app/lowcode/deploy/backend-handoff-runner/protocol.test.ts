@@ -8,7 +8,7 @@ import {
   flushMicrotasks,
   NO_RUNNER_LISTENERS,
   runnerHarness
-} from './helpers'
+} from '#tests/helpers/lowcode/deploy/backend-handoff-runner/helpers'
 
 afterEach(() => {
   cleanupRunnerHarnesses()

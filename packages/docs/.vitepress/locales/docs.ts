@@ -14,7 +14,7 @@ import {
 } from '#docs/labels.ts'
 
 import { localeThemeConfig } from './theme.ts'
-import { DOCS_BUILD_LOCALES, type DocsLocale } from '../locale-constants'
+import { DOCS_BUILD_LOCALES, type DocsLocale } from './constants'
 import { zhCnThemeConfig } from '../zh-cn-theme'
 
 export const docsLocaleRegistry = {

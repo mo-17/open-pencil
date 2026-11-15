@@ -1,7 +1,7 @@
 import type { ActionDef, SceneNode, StateDef } from '@open-pencil/scene-graph'
 import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
 
-import { backendTemplateListProps } from '@/app/lowcode/backend/notes-template-style'
+import { backendTemplateListProps } from '@/app/lowcode/backend/notes-template/style'
 
 import type { BusinessListing } from '../types'
 import { foodListPresentation, renderFoodListCard } from './food-ordering/cards'

@@ -90,6 +90,14 @@ export function createOpenPencilAliases(rootDir: string, options: { cloud?: bool
       find: /^@open-pencil\/scene-graph$/,
       replacement: resolve(rootDir, 'packages/scene-graph/src/index.ts')
     },
+    {
+      find: /^@open-pencil\/scene-graph\/images$/,
+      replacement: resolve(rootDir, 'packages/scene-graph/src/image/index.ts')
+    },
+    {
+      find: /^@open-pencil\/scene-graph\/image-inspection$/,
+      replacement: resolve(rootDir, 'packages/scene-graph/src/image/inspection.ts')
+    },
     { find: '@open-pencil/scene-graph', replacement: resolve(rootDir, 'packages/scene-graph/src') },
     { find: '#cloud', replacement: resolve(rootDir, 'packages/cloud/src') },
     {

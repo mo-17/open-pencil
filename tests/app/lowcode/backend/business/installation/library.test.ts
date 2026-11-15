@@ -12,7 +12,7 @@ import { backendProviderDescriptorKey } from '@/app/lowcode/backend/library/prov
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { moduleInstallationFixture } from './helpers'
+import { moduleInstallationFixture } from '#tests/helpers/lowcode/backend/business/installation/helpers'
 
 afterAll(disposeOwnedEditors)
 

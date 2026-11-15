@@ -37,9 +37,7 @@ describe('unit test runner plan', () => {
     expect(plan).toHaveLength(1)
     expect(plan[0].group).toBe('compiler')
     expect(plan[0].files.length).toBeGreaterThan(0)
-    expect(
-      plan[0].files.some((file) => file.startsWith('tests/engine/compiler/preview/'))
-    ).toBeFalse()
+    expect(plan[0].files.some((file) => /compiler\/(?:tests\/)?preview\//u.test(file))).toBeFalse()
   })
 
   test('isolates every compiler browser file in its own process', async () => {
@@ -50,7 +48,7 @@ describe('unit test runner plan', () => {
     expect(plan.every((run) => run.files.length === 1)).toBeTrue()
     expect(
       plan.every((run) =>
-        /(?:compiler\/preview|backend\/(?:business|commerce\/operations)\/browser)\//u.test(
+        /(?:compiler\/(?:tests\/)?preview|backend\/(?:business|commerce\/operations)\/browser)\//u.test(
           run.files[0]
         )
       )

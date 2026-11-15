@@ -17,7 +17,7 @@ import type { BusinessTemplateId } from '@/app/lowcode/backend/business/model/ty
 import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/preflight'
 import type { BusinessTemplateDefinition } from '@/app/lowcode/backend/business/types'
 
-import { installBusinessTransport } from '#tests/app/lowcode/backend/business/browser/transport/helpers'
+import { installBusinessTransport } from '#tests/helpers/lowcode/backend/business/browser/transport/helpers'
 
 const EmittedBusinessFixture = v.object({
   files: v.array(v.tuple([v.string(), v.string()])),
@@ -49,7 +49,7 @@ export async function withBusinessBrowser(
     'bun',
     [
       '-e',
-      `import {businessBrowserFixture} from './tests/engine/app/lowcode/backend/business/browser/helpers'; const v=await businessBrowserFixture(${JSON.stringify(kind)},${JSON.stringify(target)},[],${JSON.stringify(options.locale ?? 'en')},${JSON.stringify(options.observeSignIn ?? false)}); process.stdout.write(JSON.stringify({files:[...v.files],application:v.application,definition:v.definition,apiBasePath:v.apiBasePath,paths:v.paths}))`
+      `import {businessBrowserFixture} from './tests/helpers/lowcode/backend/business/browser/helpers'; const v=await businessBrowserFixture(${JSON.stringify(kind)},${JSON.stringify(target)},[],${JSON.stringify(options.locale ?? 'en')},${JSON.stringify(options.observeSignIn ?? false)}); process.stdout.write(JSON.stringify({files:[...v.files],application:v.application,definition:v.definition,apiBasePath:v.apiBasePath,paths:v.paths}))`
     ],
     { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
   )

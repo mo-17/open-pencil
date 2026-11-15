@@ -4,11 +4,10 @@ import { readFileSync } from 'node:fs'
 import * as v from 'valibot'
 
 import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import type { AppMenuEntry } from '@/app/shell/menu/schema'
 import { APP_MENU_SCHEMA, PLUGIN_MENU_ACTION_IDS } from '@/app/shell/menu/schema'
-
-import { repoPath } from '@open-pencil/test-support/paths'
 
 const NativeMenuEntrySchema: v.GenericSchema<AppMenuEntry> = v.lazy(() =>
   v.union([
@@ -81,12 +80,6 @@ describe('APP_MENU_SCHEMA', () => {
     expect(shellEntries.map((entry) => ('type' in entry ? '' : entry.id))).toEqual([
       'browse-files',
       'open-storage-workspace',
-      'open-tour',
-      'diagnostics',
-      'report-problem',
-      'support-openpencil',
-      'download-fig-copy',
-      'browser-export-download',
       'settings',
       'view-design-issues',
       'theme-light',
@@ -110,13 +103,13 @@ describe('APP_MENU_SCHEMA', () => {
   test('keeps direct file delivery choices browser-only and source-download opt-in', () => {
     const items = actionItems(APP_MENU_SCHEMA.flatMap<AppMenuEntry>((group) => group.items))
     expect(items).toContainEqual(
-      expect.objectContaining({ id: 'download-fig-copy', target: 'browser', handler: 'shell' })
+      expect.objectContaining({ id: 'download-fig-copy', target: 'browser', feature: 'document' })
     )
     expect(items).toContainEqual(
       expect.objectContaining({
         id: 'browser-export-download',
         target: 'browser',
-        handler: 'shell',
+        feature: 'document',
         checkbox: true
       })
     )
@@ -148,6 +141,7 @@ describe('APP_MENU_SCHEMA', () => {
       'help-shortcuts',
       'help-whats-new',
       'open-tour',
+      'application-runtime-guide',
       'report-problem',
       'diagnostics',
       'help-community',
@@ -333,16 +327,18 @@ describe('APP_MENU_SCHEMA', () => {
 
   test('exposes the Application Runtime guide in browser and generated native menus', () => {
     const helpMenu = APP_MENU_SCHEMA.find((group) => group.label === 'Help')
-    const entries = helpMenu ? actionItems(helpMenu.items) : []
+    const entry = helpMenu
+      ? actionItems(helpMenu.items).find(
+          (item) => !('type' in item) && item.id === 'application-runtime-guide'
+        )
+      : undefined
 
-    expect(entries).toEqual([
-      expect.objectContaining({
-        id: 'application-runtime-guide',
-        label: 'Application Runtime Guide'
-      })
-    ])
+    expect(entry).toMatchObject({
+      id: 'application-runtime-guide',
+      label: 'Application Runtime Guide'
+    })
     expect(helpMenu && 'target' in helpMenu ? helpMenu.target : undefined).toBeUndefined()
-    expect(entries[0] && 'target' in entries[0] ? entries[0].target : undefined).toBeUndefined()
+    expect(entry && 'target' in entry ? entry.target : undefined).toBeUndefined()
 
     const generated = readGeneratedMenu()
     const nativeHelp = generated.find((group) => group.label === 'Help')

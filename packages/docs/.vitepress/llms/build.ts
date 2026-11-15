@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { LOCALE_PREFIXES } from '../locale-constants'
+import { LOCALE_PREFIXES } from '../locales/constants'
 import { docsDir, repoRoot } from '../paths'
 import { rootThemeConfig } from '../root-theme'
 import { BASE } from '../seo'

@@ -226,7 +226,7 @@ jobs:
           EXPECTED_BUN_VERSION: ${{ matrix.bunVersion }}
         run: bash .pipeline/tools/release/release-packages/src/native/verify-windows-bun.sh
       - name: Verify Marketplace release contracts
-        run: bun test tests/engine/marketplace && bun --filter @open-pencil/marketplace build
+        run: bun test --tsconfig-override ./tsconfig.tests.json ./packages/marketplace/tests && bun --filter @open-pencil/marketplace build
 
       - name: Build and verify CodePen sidecar
         shell: bash
@@ -453,7 +453,7 @@ jobs:
         run: bash tools/release/release-packages/src/native/verify-windows-bun.sh
 
       - name: Verify Marketplace release contracts
-        run: bun test tests/engine/marketplace && bun --filter @open-pencil/marketplace build
+        run: bun test --tsconfig-override ./tsconfig.tests.json ./packages/marketplace/tests && bun --filter @open-pencil/marketplace build
 
       - name: Build and verify CodePen sidecar
         shell: bash

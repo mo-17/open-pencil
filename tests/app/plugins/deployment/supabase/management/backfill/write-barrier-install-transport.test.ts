@@ -16,9 +16,9 @@ import {
   BACKFILL_INSTALL_FIXTURE_PROJECT_REF,
   BACKFILL_INSTALL_FIXTURE_WRITE_GRANT,
   createBackfillWriteBarrierInstallFixture
-} from '#tests/app/plugins/deployment/supabase/backfill/write-barrier/helpers'
-import { parseMigrationBody } from '#tests/app/plugins/deployment/supabase/management/helpers'
-import type { RecordedRequest } from '#tests/app/plugins/deployment/supabase/management/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/write-barrier/helpers'
+import { parseMigrationBody } from '#tests/helpers/plugins/deployment/supabase/management/helpers'
+import type { RecordedRequest } from '#tests/helpers/plugins/deployment/supabase/management/helpers'
 
 const PAT = 'sbp_backfill_write_barrier_install_secret_canary_1234567890'
 const PROJECT_URL = `https://api.supabase.com/v1/projects/${BACKFILL_INSTALL_FIXTURE_PROJECT_REF}`

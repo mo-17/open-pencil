@@ -21,7 +21,7 @@ import {
   contributionInputSchema,
   contributionOutputSchema
 } from './mcp/tool-schemas'
-import { inspectInstalledPluginModuleCompatibility } from './modules'
+import { inspectInstalledPluginModuleCompatibility } from './module/index'
 import type { createAppPluginStore } from './store'
 import type {
   InstalledAppPlugin,

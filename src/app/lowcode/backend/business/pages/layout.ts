@@ -1,7 +1,7 @@
 import type { ActionDef, SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
-import { backendTemplateShape } from '@/app/lowcode/backend/notes-template-style'
+import { backendTemplateShape } from '@/app/lowcode/backend/notes-template/style'
 
 import type { BusinessTemplateEditor } from '../types'
 

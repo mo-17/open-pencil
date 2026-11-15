@@ -329,7 +329,7 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     try {
       await prepareGraphFonts(ctx.graph, childIds, {
         loadFont: ctx.loadFont,
-        hide: true,
+        hide: rootIds.includes(ctx.state.currentPageId),
         signal: options.signal,
         concurrency: MAX_CONCURRENT_FONT_LOADS,
         label: pageName,

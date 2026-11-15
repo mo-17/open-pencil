@@ -1,7 +1,7 @@
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { appendAll } from '@open-pencil/scene-graph/arrays'
 
-import { readModuleDataInitial } from '#core/canvas/module-data'
+import { readModuleDataInitial } from '#core/canvas/modules/data'
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import {
   resolveDataGridModule,

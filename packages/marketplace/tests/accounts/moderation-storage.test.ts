@@ -11,7 +11,7 @@ import { parseMarketplaceState } from '#marketplace/types'
 
 import { fetchStub } from '@open-pencil/test-support/fetch'
 
-import { publishedPluginFixture } from './plugin-fixture'
+import { publishedPluginFixture } from './plugin/fixture'
 
 test('restoring the original summary also restores usage guidance without overriding edits', () => {
   const original = marketplacePresentationText({

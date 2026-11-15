@@ -11,7 +11,7 @@ import {
   SUPABASE_MANAGEMENT_DATABASE_WRITE_CREDENTIAL_INCARNATION_CREDENTIAL,
   SUPABASE_MANAGEMENT_DATABASE_WRITE_PAT_CREDENTIAL,
   SUPABASE_MANAGEMENT_GRANT_GENERATION_CREDENTIAL
-} from './credentials'
+} from './credential/index'
 
 export const SUPABASE_MANAGEMENT_DATABASE_WRITE_CREDENTIAL_LEASE_ISSUER_FORMAT =
   'openpencil.supabase-management-database-write-credential-lease-issuer.v1' as const

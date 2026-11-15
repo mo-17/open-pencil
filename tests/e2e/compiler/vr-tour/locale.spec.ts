@@ -20,7 +20,7 @@ async function createChineseTourServer(target: 'react' | 'vue'): Promise<Preview
     'bun',
     [
       '-e',
-      `import { runtimeFiles } from './tests/engine/compiler/vr-tour/helpers'; process.stdout.write(JSON.stringify([...runtimeFiles('${target}', true, 'zh-CN')]))`
+      `import { runtimeFiles } from './tests/helpers/compiler/vr-tour/helpers'; process.stdout.write(JSON.stringify([...runtimeFiles('${target}', true, 'zh-CN')]))`
     ],
     { cwd: process.cwd(), encoding: 'utf8' }
   )

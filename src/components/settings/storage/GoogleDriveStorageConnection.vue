@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import * as nativePluginDialogModule from '@tauri-apps/plugin-dialog'
-import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { IS_TAURI } from '@open-pencil/core/constants'
@@ -8,54 +6,47 @@ import { useI18n } from '@open-pencil/vue'
 
 import {
   activeStorageProfileID,
-  readStoragePreferences,
   storageDocumentAuthoritiesEqual,
-  type StorageDocumentAuthority,
-  writeStoragePreference
+  type StorageDocumentAuthority
 } from '@/app/integrations/storage'
 import {
-  GOOGLE_DRIVE_CLIENT_ID_FIELD,
   GOOGLE_DRIVE_STORAGE_PROVIDER_ID,
   resolveGoogleDriveClientId
 } from '@/app/integrations/storage/google-drive/config'
-import {
-  GoogleDriveDesktopCredentialsError,
-  MAX_GOOGLE_DRIVE_DESKTOP_CREDENTIALS_BYTES,
-  parseGoogleDriveDesktopCredentialsJSON
-} from '@/app/integrations/storage/google-drive/oauth/desktop-credentials'
 import { LocalGoogleDriveOAuthMetadataStore } from '@/app/integrations/storage/google-drive/oauth/metadata'
 import {
-  GoogleDriveOAuthError,
   googleDriveRefreshTokenCredentialRef,
-  type GoogleDriveOAuthConnectClient,
-  type GoogleDriveOAuthStatus
+  type GoogleDriveOAuthConnectClient
 } from '@/app/integrations/storage/google-drive/oauth/session'
-import {
-  disposeGoogleDriveRuntimeProfile,
-  getGoogleDriveRuntimeServices
-} from '@/app/integrations/storage/google-drive/runtime'
+import { disposeGoogleDriveRuntimeProfile } from '@/app/integrations/storage/google-drive/runtime'
 import { appCredentialServices } from '@/app/settings/credentials/app'
-import { credentialRef } from '@/app/settings/credentials/reference'
-import {
-  StorageDurabilityUnavailableError,
-  withDurableStorageProfileMutationDrain
-} from '@/app/storage/durability'
-import {
-  StorageProfileOpenDocumentsError,
-  storageProfileHasOpenTabs
-} from '@/app/storage/mutation-drain'
+import { withDurableStorageProfileMutationDrain } from '@/app/storage/durability'
+import { StorageProfileOpenDocumentsError } from '@/app/storage/mutation-drain'
 import {
   adoptStorageAuthorizationWork,
-  inspectStorageAuthorizationWork,
-  listStorageProfileAuthorizationWork,
   listStaleStorageAuthorizationWork,
   resumeStorageSync,
   type StorageAuthorizationWorkInspection
 } from '@/app/storage/sync'
-import { getTabsSnapshot } from '@/app/tabs'
 import AppInput from '@/components/ui/input/AppInput.vue'
 
-type ConnectionState = GoogleDriveOAuthStatus | { state: 'setup'; profileId: string }
+import {
+  maskClientId,
+  authorityFromConnection,
+  authorityKey,
+  authorizationScope,
+  profileHasOpenTabs,
+  inspectAuthorizationPreflight,
+  expectedAuthorizationSubject,
+  clearLegacyClientIdOverride,
+  services,
+  chooseSelfHostedOAuthClient,
+  useGoogleDriveConnectionCopy,
+  type ConnectionState,
+  type ConnectIntent,
+  type PendingReconnect
+} from './useGoogleDriveConnection'
+
 type Operation =
   | 'idle'
   | 'inspecting'
@@ -64,39 +55,17 @@ type Operation =
   | 'checking'
   | 'disconnecting'
   | 'repairing'
-type ConnectIntent = 'reuse' | 'publisher' | 'self-hosted'
 type ActiveOperation = {
   controller: AbortController
   generation: number
   profileId: string
-}
-type PendingReconnect = {
-  intent: ConnectIntent
-  documentCount: number
-  unfinishedDocumentCount: number
-  jobCount: number
-  authorities: readonly StorageDocumentAuthority[]
-  snapshotFingerprint: string
-}
-
-type AuthorizationPreflight = {
-  authorities: readonly StorageDocumentAuthority[]
-  inspections: readonly StorageAuthorizationWorkInspection[]
-  snapshotFingerprint: string
-  pending: Omit<PendingReconnect, 'intent'> | null
-}
-
-class GoogleDriveMultipleAuthorizationAccountsError extends Error {
-  constructor() {
-    super('Google Drive profile contains work for multiple accounts')
-    this.name = 'GoogleDriveMultipleAuthorizationAccountsError'
-  }
 }
 
 const emit = defineEmits<{
   ready: [providerId: typeof GOOGLE_DRIVE_STORAGE_PROVIDER_ID, ready: boolean]
 }>()
 const { dialogs } = useI18n()
+const copy = useGoogleDriveConnectionCopy()
 const buildClientId = resolveGoogleDriveClientId({})
 const connectionState = ref<ConnectionState>({
   state: 'setup',
@@ -144,6 +113,8 @@ const connectionModeLabel = computed(() =>
     ? dialogs.value.storageGoogleDriveSelfHostedConnection
     : dialogs.value.storageGoogleDriveManagedConnection
 )
+const statusTitle = computed(() => copy.statusTitle(connectionState.value))
+const statusDetail = computed(() => copy.statusDetail(connectionState.value, buildClientId))
 const showLocalOnly = computed(
   () => localOnlyAvailable.value || connectionState.value.state === 'invalid'
 )
@@ -157,233 +128,6 @@ const staleWorkCount = computed(() =>
     0
   )
 )
-
-const statusTitle = computed(() => {
-  const state = connectionState.value
-  if (state.state === 'connected') {
-    return dialogs.value.storageGoogleDriveConnectedAs({ account: state.accountLabel })
-  }
-  if (state.state === 'unsupported') return dialogs.value.storageGoogleDriveDesktopOnly
-  if (state.state === 'locked') return dialogs.value.storageGoogleDriveCredentialLocked
-  if (state.state === 'unavailable') return dialogs.value.storageGoogleDriveCredentialUnavailable
-  if (state.state === 'invalid') return dialogs.value.storageGoogleDriveConnectionNeedsRepair
-  if (state.state === 'missing') return dialogs.value.storageGoogleDriveNotConnected
-  return dialogs.value.storageGoogleDriveSetupRequired
-})
-
-const statusDetail = computed(() => {
-  const state = connectionState.value
-  if (state.state === 'connected') return dialogs.value.storageGoogleDriveConnectedDetail
-  if (state.state === 'unsupported') return dialogs.value.storageGoogleDriveDesktopOnlyDetail
-  if (state.state === 'locked') return dialogs.value.storageGoogleDriveCredentialLockedDetail
-  if (state.state === 'unavailable')
-    return dialogs.value.storageGoogleDriveCredentialUnavailableDetail
-  if (state.state === 'invalid') return dialogs.value.storageGoogleDriveConnectionNeedsRepairDetail
-  if (state.state === 'setup') return dialogs.value.storageGoogleDriveBuildConfigurationMissing
-  if (state.state === 'missing' && !buildClientId) {
-    return dialogs.value.storageGoogleDriveBuildConfigurationMissing
-  }
-  return dialogs.value.storageGoogleDriveConnectDescription
-})
-
-function maskClientId(clientId: string): string {
-  const suffix = '.apps.googleusercontent.com'
-  const identifier = clientId.endsWith(suffix) ? clientId.slice(0, -suffix.length) : clientId
-  if (identifier.length <= 8) return `${identifier.slice(0, 2)}…${identifier.slice(-2)}${suffix}`
-  return `${identifier.slice(0, 6)}…${identifier.slice(-4)}${suffix}`
-}
-
-function authorityFromConnection(state: GoogleDriveOAuthStatus): StorageDocumentAuthority | null {
-  return state.state === 'connected'
-    ? { accountId: state.subject, authorizationVersion: state.authorizationVersion }
-    : null
-}
-
-function authorityKey(authority: StorageDocumentAuthority): string {
-  return JSON.stringify([authority.accountId, authority.authorizationVersion])
-}
-
-function authorizationCandidates(state: GoogleDriveOAuthStatus): StorageDocumentAuthority[] {
-  if (state.state === 'connected') {
-    return [{ accountId: state.subject, authorizationVersion: state.authorizationVersion }]
-  }
-  if (state.state !== 'invalid') return []
-  return state.repairAuthorities.map((authority) => ({
-    accountId: authority.subject,
-    authorizationVersion: authority.authorizationVersion
-  }))
-}
-
-function authorizationScope(profileId: string, authority: StorageDocumentAuthority) {
-  return { providerId: GOOGLE_DRIVE_STORAGE_PROVIDER_ID, profileId, authority }
-}
-
-function profileHasOpenTabs(profileId: string, accountId?: string): boolean {
-  return storageProfileHasOpenTabs(
-    {
-      providerId: GOOGLE_DRIVE_STORAGE_PROVIDER_ID,
-      profileId,
-      ...(accountId ? { accountId } : {})
-    },
-    getTabsSnapshot().map((tab) => tab.store)
-  )
-}
-
-function authorizationSnapshotFingerprint(
-  inspections: readonly StorageAuthorizationWorkInspection[]
-): string {
-  return JSON.stringify(
-    inspections
-      .map((inspection) => [
-        authorityKey(inspection.scope.authority),
-        inspection.documentCount,
-        inspection.unfinishedDocumentCount,
-        inspection.jobCount
-      ])
-      .sort(([left], [right]) => String(left).localeCompare(String(right)))
-  )
-}
-
-async function inspectAuthorizationPreflight(profileId: string): Promise<AuthorizationPreflight> {
-  const [status, profileWork] = await Promise.all([
-    services(profileId).oauth.status(),
-    listStorageProfileAuthorizationWork({
-      providerId: GOOGLE_DRIVE_STORAGE_PROVIDER_ID,
-      profileId
-    })
-  ])
-  const seeds = authorizationCandidates(status)
-  const inspections = new Map<string, StorageAuthorizationWorkInspection>()
-  for (const inspection of profileWork) {
-    inspections.set(authorityKey(inspection.scope.authority), inspection)
-  }
-  for (const authority of seeds) {
-    if (inspections.has(authorityKey(authority))) continue
-    const inspection = await inspectStorageAuthorizationWork(
-      authorizationScope(profileId, authority)
-    )
-    inspections.set(authorityKey(inspection.scope.authority), inspection)
-  }
-  const values = [...inspections.values()]
-  const authorities = values.map((inspection) => inspection.scope.authority)
-  const snapshotFingerprint = authorizationSnapshotFingerprint(values)
-  const pending = values.filter((inspection) => inspection.requiresConfirmation)
-  return {
-    authorities,
-    inspections: values,
-    snapshotFingerprint,
-    pending:
-      pending.length === 0
-        ? null
-        : {
-            documentCount: pending.reduce(
-              (count, inspection) => count + inspection.documentCount,
-              0
-            ),
-            unfinishedDocumentCount: pending.reduce(
-              (count, inspection) => count + inspection.unfinishedDocumentCount,
-              0
-            ),
-            jobCount: pending.reduce((count, inspection) => count + inspection.jobCount, 0),
-            authorities,
-            snapshotFingerprint
-          }
-  }
-}
-
-function expectedAuthorizationSubject(
-  authorities: readonly StorageDocumentAuthority[]
-): string | undefined {
-  const accountIds = new Set(authorities.map((authority) => authority.accountId))
-  if (accountIds.size > 1) throw new GoogleDriveMultipleAuthorizationAccountsError()
-  return accountIds.values().next().value
-}
-
-function clearLegacyClientIdOverride(profileId = activeStorageProfileID.value): void {
-  writeStoragePreference(
-    GOOGLE_DRIVE_STORAGE_PROVIDER_ID,
-    GOOGLE_DRIVE_CLIENT_ID_FIELD,
-    '',
-    profileId
-  )
-}
-
-function services(profileId = activeStorageProfileID.value) {
-  const preferences = readStoragePreferences(GOOGLE_DRIVE_STORAGE_PROVIDER_ID, profileId)
-  return getGoogleDriveRuntimeServices({
-    preferences,
-    profileId,
-    credentialManager: appCredentialServices.manager,
-    credentialResolver: appCredentialServices.resolver,
-    resolveCredential(field) {
-      return appCredentialServices.resolver.resolve(
-        credentialRef(GOOGLE_DRIVE_STORAGE_PROVIDER_ID, field, profileId)
-      )
-    }
-  })
-}
-
-function operationError(error: unknown, signal: AbortSignal): string {
-  if (
-    error instanceof GoogleDriveOAuthError &&
-    (error.code === 'persistence-failed' || error.code === 'inconsistent-state')
-  ) {
-    return dialogs.value.storageGoogleDriveOperationFailed
-  }
-  if (signal.aborted) return dialogs.value.storageGoogleDriveCancelled
-  if (error instanceof GoogleDriveDesktopCredentialsError) {
-    return dialogs.value.storageGoogleDriveCredentialsInvalid
-  }
-  if (error instanceof GoogleDriveMultipleAuthorizationAccountsError) {
-    return dialogs.value.storageGoogleDriveMultipleAccounts
-  }
-  if (error instanceof StorageDurabilityUnavailableError) {
-    return dialogs.value.storageDurabilityUnavailable
-  }
-  if (error instanceof StorageProfileOpenDocumentsError) {
-    return dialogs.value.storageGoogleDriveAuthorizationBlockedByOpenDocuments
-  }
-  if (error instanceof GoogleDriveOAuthError) {
-    const messageByCode: Partial<Record<GoogleDriveOAuthError['code'], string>> = {
-      'profile-account-mismatch': dialogs.value.storageGoogleDriveDifferentAccount,
-      'authorization-denied': dialogs.value.storageGoogleDriveAuthorizationDenied,
-      'authorization-timeout': dialogs.value.storageGoogleDriveAuthorizationTimedOut,
-      'browser-open-failed': dialogs.value.storageGoogleDriveBrowserOpenFailed,
-      'scope-mismatch': dialogs.value.storageGoogleDriveScopeMismatch,
-      'network-failed': dialogs.value.storageGoogleDriveNetworkFailed,
-      'invalid-client-id': dialogs.value.storageGoogleDriveDesktopClientRequired,
-      'oauth-client-invalid': dialogs.value.storageGoogleDriveDesktopClientRequired,
-      'redirect-uri-mismatch': dialogs.value.storageGoogleDriveRedirectUriMismatch,
-      'token-request-invalid': dialogs.value.storageGoogleDriveTokenRequestInvalid,
-      'authorization-grant-invalid': dialogs.value.storageGoogleDriveAuthorizationCodeRejected,
-      'token-exchange-failed': dialogs.value.storageGoogleDriveTokenExchangeFailed,
-      'token-response-invalid': dialogs.value.storageGoogleDriveTokenExchangeFailed,
-      'oauth-broker-rate-limited': dialogs.value.storageGoogleDriveRateLimited,
-      'oauth-broker-unavailable': dialogs.value.storageTemporaryNetworkError,
-      'oauth-broker-misconfigured': dialogs.value.storageGoogleDriveBrokerConfigurationFailed,
-      'oauth-broker-protocol-invalid': dialogs.value.storageGoogleDriveBrokerConfigurationFailed,
-      'userinfo-failed': dialogs.value.storageGoogleDriveAccountVerificationFailed,
-      'subject-mismatch': dialogs.value.storageGoogleDriveAccountVerificationFailed,
-      'credential-locked': dialogs.value.storageGoogleDriveCredentialLocked,
-      'credential-unavailable': dialogs.value.storageGoogleDriveCredentialUnavailable,
-      'self-hosted-credentials-required': dialogs.value.storageGoogleDriveCredentialsInvalid
-    }
-    const message = messageByCode[error.code]
-    if (message) return message
-    if (/cancelled/i.test(error.message)) return dialogs.value.storageGoogleDriveCancelled
-  }
-  return dialogs.value.storageGoogleDriveOperationFailed
-}
-
-function repairOperationError(error: unknown): string {
-  if (error instanceof StorageDurabilityUnavailableError) {
-    return dialogs.value.storageDurabilityUnavailable
-  }
-  if (error instanceof StorageProfileOpenDocumentsError) {
-    return dialogs.value.storageGoogleDriveAuthorizationBlockedByOpenDocuments
-  }
-  return dialogs.value.storageGoogleDriveAuthorizationWorkRepairFailed
-}
 
 function currentGeneration(generation: number, profileId: string): boolean {
   return mounted && generation === asyncGeneration && profileId === activeStorageProfileID.value
@@ -447,34 +191,6 @@ function finishOperation(operationController: AbortController): void {
   if (!mounted || controller !== operationController) return
   controller = null
   operation.value = 'idle'
-}
-
-async function chooseSelfHostedOAuthClient(
-  signal: AbortSignal
-): Promise<GoogleDriveOAuthConnectClient | null> {
-  signal.throwIfAborted()
-  const [{ open }, { readTextFile, stat }] = await Promise.all([
-    Promise.resolve(nativePluginDialogModule),
-    Promise.resolve(nativePluginFsModule)
-  ])
-  const path = await open({
-    multiple: false,
-    directory: false,
-    filters: [{ name: 'Google Desktop OAuth credentials', extensions: ['json'] }]
-  })
-  signal.throwIfAborted()
-  if (typeof path !== 'string') return null
-  const size = (await stat(path)).size
-  if (
-    !Number.isSafeInteger(size) ||
-    size < 1 ||
-    size > MAX_GOOGLE_DRIVE_DESKTOP_CREDENTIALS_BYTES
-  ) {
-    throw new GoogleDriveDesktopCredentialsError('credentials-too-large')
-  }
-  const raw = await readTextFile(path)
-  signal.throwIfAborted()
-  return parseGoogleDriveDesktopCredentialsJSON(raw)
 }
 
 async function performConnect(
@@ -607,7 +323,7 @@ async function connect(intent: ConnectIntent): Promise<void> {
     }
   } catch (error) {
     if (!currentGeneration(activeOperation.generation, activeOperation.profileId)) return
-    feedback.value = { tone: 'error', message: operationError(error, signal) }
+    feedback.value = { tone: 'error', message: copy.operationError(error, signal) }
     await refreshStatus()
   } finally {
     finishOperation(activeOperation.controller)
@@ -646,7 +362,7 @@ async function confirmReconnect(): Promise<void> {
     )
   } catch (error) {
     if (!currentGeneration(activeOperation.generation, activeOperation.profileId)) return
-    feedback.value = { tone: 'error', message: operationError(error, signal) }
+    feedback.value = { tone: 'error', message: copy.operationError(error, signal) }
     await refreshStatus()
   } finally {
     finishOperation(activeOperation.controller)
@@ -676,7 +392,7 @@ async function checkConnection(): Promise<void> {
     }
   } catch (error) {
     if (!currentGeneration(activeOperation.generation, activeOperation.profileId)) return
-    feedback.value = { tone: 'error', message: operationError(error, signal) }
+    feedback.value = { tone: 'error', message: copy.operationError(error, signal) }
   } finally {
     finishOperation(activeOperation.controller)
   }
@@ -737,7 +453,7 @@ async function disconnect(localOnly = false): Promise<void> {
     await refreshStatus()
   } catch (error) {
     if (!currentGeneration(activeOperation.generation, activeOperation.profileId)) return
-    feedback.value = { tone: 'error', message: operationError(error, signal) }
+    feedback.value = { tone: 'error', message: copy.operationError(error, signal) }
   } finally {
     finishOperation(activeOperation.controller)
   }
@@ -792,7 +508,7 @@ async function repairStaleWork(): Promise<void> {
     if (!currentGeneration(activeOperation.generation, activeOperation.profileId)) return
     feedback.value = {
       tone: 'error',
-      message: repairOperationError(error)
+      message: copy.repairOperationError(error)
     }
   } finally {
     finishOperation(activeOperation.controller)

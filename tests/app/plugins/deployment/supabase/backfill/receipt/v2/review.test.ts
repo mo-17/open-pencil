@@ -14,7 +14,7 @@ import {
 import {
   BACKFILL_CAPTURE_FIXTURE_PAT,
   createCapturedBackfillLockedHighWaterFixture
-} from '#tests/app/plugins/deployment/supabase/backfill/locked-high-water/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/locked-high-water/helpers'
 
 async function reviewError(
   operation: Promise<unknown>,

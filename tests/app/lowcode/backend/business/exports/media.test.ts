@@ -7,7 +7,7 @@ import { buildPreviewProject } from '@open-pencil/compiler/build'
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { businessBrowserFixture } from '../browser/helpers'
+import { businessBrowserFixture } from '#tests/helpers/lowcode/backend/business/browser/helpers'
 
 afterAll(disposeOwnedEditors)
 

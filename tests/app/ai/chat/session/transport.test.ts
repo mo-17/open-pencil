@@ -29,10 +29,10 @@ describe('chat transport', () => {
       return idleTransport
     })
 
-    const stale = await session.ensureChat()
+    const pending = session.ensureChat()
     const rebuilt = await session.ensureChat()
 
-    expect(rebuilt).not.toBe(stale)
+    expect(await pending).toBe(rebuilt)
     expect(await session.ensureChat()).toBe(rebuilt)
     expect(builds).toBe(2)
   })

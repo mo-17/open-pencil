@@ -31,7 +31,7 @@ export {
   keepBothVersions,
   replaceStoredVersion,
   takeStoredVersion
-} from './conflicts'
+} from './conflict/index'
 export { followUpload, type UploadOutcome } from './follow'
 export {
   persistStorageCanvasLocally,

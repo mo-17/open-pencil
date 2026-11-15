@@ -5,7 +5,6 @@ import type {
   BackendDiagnostic,
   DataEntityIR
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { localMigrationDiagnostic } from './diagnostic'
 import { validateModuleSchemaAddition } from './module-boundary'
@@ -123,7 +122,9 @@ export function validateLocalMigrationBoundary(
   const schemaChanged =
     digestCanonicalBackendValue(from.dataModel, '$.from.model') !==
     digestCanonicalBackendValue(to.dataModel, '$.to.model')
-  if (schemaChanged && to.modules) appendAll(diagnostics, validateModuleSchemaAddition(from, to))
+  if (schemaChanged && to.modules) {
+    for (const diagnostic of validateModuleSchemaAddition(from, to)) diagnostics.push(diagnostic)
+  }
   if (advanced && schemaChanged && !to.modules) {
     diagnostics.push(
       localMigrationDiagnostic(

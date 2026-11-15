@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { MAP_PLUGIN_ID } from '@open-pencil/core/plugins'
 
-import { createAutomationPluginMCPHandlers } from '@/app/automation/bridge/plugin-mcp-handler'
+import { createAutomationPluginMCPHandlers } from '@/app/automation/bridge/plugin/mcp/handler'
 import type { ThirdPartyPluginAIContributionGrant } from '@/app/plugins/ai-authorization'
 import { ACCESSIBILITY_AUDIT_PLUGIN_ID } from '@/app/plugins/host/ids'
 import type { AppPluginMCPStore } from '@/app/plugins/mcp'

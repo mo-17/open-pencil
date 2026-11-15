@@ -44,7 +44,7 @@ const SOFTWARE_APPLICATION = {
   ]
 }
 
-import { DOCS_BUILD_LOCALES, isLocalizedDocsLocale, type DocsLocale } from './locale-constants'
+import { DOCS_BUILD_LOCALES, isLocalizedDocsLocale, type DocsLocale } from './locales/constants'
 
 export const LOCALES = {
   en: { hreflang: 'en', ogLocale: 'en_US', prefix: '' },

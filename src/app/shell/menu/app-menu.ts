@@ -41,7 +41,7 @@ import { visibleMenuEntries } from '@/app/shell/menu/entry'
 import { menuFeatureAvailable } from '@/app/shell/menu/features'
 import { browseFiles, openStorageWorkspace } from '@/app/shell/menu/navigation'
 import { createPluginMenuActions } from '@/app/shell/menu/plugin-actions'
-import { createHelpMenuActions } from '@/app/shell/menu/help'
+import { createHelpMenuActions } from '@/app/shell/menu/help/index'
 import { createSaveMenuActions } from '@/app/shell/menu/save-actions'
 import {
   APP_MENU_SCHEMA,

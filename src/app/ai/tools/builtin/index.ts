@@ -4,7 +4,7 @@ import type { ToolExecutionOptions, ToolSet } from 'ai'
 import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 
 import { makeFigmaFromStore } from '@/app/automation/bridge/figma-factory'
-import { createAutomationPluginMCPHandlers } from '@/app/automation/bridge/plugin-mcp-handler'
+import { createAutomationPluginMCPHandlers } from '@/app/automation/bridge/plugin/mcp/handler'
 import type { AutomationTarget } from '@/app/automation/bridge/target'
 import { createAutomationToolHandler } from '@/app/automation/bridge/tool-handlers'
 import type { EditorStore } from '@/app/editor/active-store'

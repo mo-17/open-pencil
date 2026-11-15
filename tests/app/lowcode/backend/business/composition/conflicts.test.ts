@@ -10,7 +10,7 @@ import {
 
 import { expectDefined } from '@open-pencil/test-support/assert'
 
-import { business, notes, resource } from './helpers'
+import { business, notes, resource } from '#tests/helpers/lowcode/backend/business/composition/helpers'
 
 describe('business composition refusal boundaries', () => {
   test('requires explicit adoption; matching table names do not establish shared account authority', () => {

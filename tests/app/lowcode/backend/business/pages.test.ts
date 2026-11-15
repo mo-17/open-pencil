@@ -15,9 +15,9 @@ import { readBackendProviderDocumentRequest } from '@/app/lowcode/backend/docume
 
 import { expectRecord } from '#tests/helpers/assert'
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
-import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend/bindings'
 
-import { businessBrowserFixture } from './browser/helpers'
+import { businessBrowserFixture } from '#tests/helpers/lowcode/backend/business/browser/helpers'
 
 afterAll(disposeOwnedEditors)
 

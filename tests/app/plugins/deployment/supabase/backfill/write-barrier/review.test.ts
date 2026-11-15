@@ -27,7 +27,7 @@ import {
 import {
   supabaseBackfillApplicationV2,
   supabasePrivateRealtimeSelectionV2
-} from '#tests/engine/compiler/backend/supabase/v2/helpers'
+} from '#tests/helpers/compiler/backend/supabase/v2/helpers'
 
 const PROJECT_REF = 'abcdefghijklmnopqrst'
 const ACCOUNT_ID = 'organization-1'

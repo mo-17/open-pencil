@@ -21,7 +21,7 @@ import {
 import {
   MotionPresetLibraryStoreError,
   createMotionPresetLibraryStore
-} from '@/app/motion-presets/store'
+} from '@/app/motion-presets/store/index'
 import { builtinMotionPresetKey, userMotionPresetKey } from '@/app/motion-presets/types'
 
 class MemoryStorage implements MotionPresetKeyValueStorage {

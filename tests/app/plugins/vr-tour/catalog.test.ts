@@ -4,7 +4,7 @@ import { VR_TOUR_MODULE_TYPE, VR_TOUR_PLUGIN_ID } from '@open-pencil/core/plugin
 
 import { requireBusinessTemplatePlugins } from '@/app/lowcode/backend/business/plugins'
 import { createBundledPluginCatalog } from '@/app/plugins/catalog'
-import { inspectPluginModuleCompatibility } from '@/app/plugins/modules'
+import { inspectPluginModuleCompatibility } from '@/app/plugins/module/index'
 import { createMemoryAppPluginStateStorage } from '@/app/plugins/storage/memory'
 import { createAppPluginStore } from '@/app/plugins/store'
 

@@ -22,13 +22,13 @@ import {
   BACKFILL_CAPTURE_FIXTURE_GRANT,
   BACKFILL_CAPTURE_FIXTURE_PAT,
   createCapturedBackfillLockedHighWaterFixture
-} from '#tests/app/plugins/deployment/supabase/backfill/locked-high-water/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/locked-high-water/helpers'
 import {
   BACKFILL_INSTALL_FIXTURE_ACCOUNT_ID,
   BACKFILL_INSTALL_FIXTURE_PROJECT_REF,
   BACKFILL_INSTALL_FIXTURE_READ_GRANT,
   BACKFILL_INSTALL_FIXTURE_WRITE_GRANT
-} from '#tests/app/plugins/deployment/supabase/backfill/write-barrier/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/write-barrier/helpers'
 
 async function createReceiptReview(batchSize = 250) {
   const { capture } = await createCapturedBackfillLockedHighWaterFixture(batchSize)

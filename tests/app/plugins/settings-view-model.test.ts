@@ -57,7 +57,7 @@ import {
   pluginV2ContractSummaries
 } from '@/app/plugins/settings-view-model'
 
-import { pluginConnectorContract, pluginPayloadV2 } from '#tests/engine/plugins/helpers'
+import { pluginConnectorContract, pluginPayloadV2 } from '#tests/helpers/plugins/helpers'
 
 const ROOT_KEY_ID = 'marketplace.root.2026'
 const PLUGIN_ID = 'open-pencil.map'

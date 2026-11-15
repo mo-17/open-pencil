@@ -20,7 +20,7 @@ import { type FigWriteOptions, type IOContext } from '#core/io/types'
 import {
   remapSerializedLowcodeMotionActionReferences,
   resolveSerializedGraphNodeReference
-} from '#core/kiwi/fig/node-change/lowcode-node-references'
+} from '#core/kiwi/fig/node-change/lowcode/node-references'
 import {
   buildFontDigestMap,
   createCoreFigExportRuntime,

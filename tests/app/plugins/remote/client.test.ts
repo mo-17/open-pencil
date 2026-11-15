@@ -17,7 +17,7 @@ import {
 } from '@/app/plugins'
 import { createRemotePluginTransport } from '@/app/plugins/remote/transport'
 
-import { pluginPayload } from '#tests/engine/plugins/helpers'
+import { pluginPayload } from '#tests/helpers/plugins/helpers'
 import { fetchStub } from '@open-pencil/test-support/fetch'
 
 const NOW = Date.parse('2026-08-05T00:00:00.000Z')

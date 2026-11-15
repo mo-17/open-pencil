@@ -5,8 +5,6 @@ import { vuePaginationBindings } from '#compiler/adapters/pagination/bindings'
 import type { IRElement, IRNode } from '#compiler/ir/types'
 import { moduleContentNodes } from '#compiler/modules/content-slots'
 
-import { appendAll } from '@open-pencil/scene-graph/arrays'
-
 import {
   scriptExpression,
   scriptJSON,
@@ -45,11 +43,15 @@ export function emitVueModuleElement(
       `:panorama-url="${expression.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`
     )
   }
-  appendAll(attrs, videoModuleBindings(node, context, parts.locals))
-  appendAll(attrs, vuePaginationBindings(node.module, context, parts.locals))
-  appendAll(attrs, vueStepperBindings(node.module, context, parts.locals))
-  appendAll(attrs, vueModuleValueBindings(node.module, context, parts.locals))
-  appendAll(attrs, vueModuleDataBinding(node.module, context, parts.locals))
+  for (const attribute of videoModuleBindings(node, context, parts.locals)) attrs.push(attribute)
+  for (const attribute of vuePaginationBindings(node.module, context, parts.locals))
+    attrs.push(attribute)
+  for (const attribute of vueStepperBindings(node.module, context, parts.locals))
+    attrs.push(attribute)
+  for (const attribute of vueModuleValueBindings(node.module, context, parts.locals))
+    attrs.push(attribute)
+  for (const attribute of vueModuleDataBinding(node.module, context, parts.locals))
+    attrs.push(attribute)
   if (node.module?.uploadDisabledExpr && adapter.pluginId === 'open-pencil.upload-button') {
     const read = scriptExpression(
       node.module.uploadDisabledExpr,

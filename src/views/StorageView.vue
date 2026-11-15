@@ -9,85 +9,45 @@ import {
   activeStorageProfileID,
   activeStorageProviderID,
   createActiveStorageAdapter,
-  ONEDRIVE_STORAGE_PROVIDER_ID,
-  readStoredStorageAuthority,
   resolveStorageDocumentBinding,
-  storageCredentialStatuses,
   storageDocumentAuthoritiesEqual,
   storageDocumentKey,
   storageDocumentAuthorityMatches,
-  storageProviderPluginEnabled,
   storageProviderPluginState,
   storagePreferencesComplete,
   storageProviderRegistry,
-  type StorageAdapter,
   type StorageDocument,
   type StorageDocumentAuthority,
   type StorageDocumentBinding
 } from '@/app/integrations/storage'
-import { ALIYUN_DRIVE_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/aliyun-drive/config'
-import { AliyunDriveError } from '@/app/integrations/storage/aliyun-drive/errors'
-import { AliyunDriveOAuthError } from '@/app/integrations/storage/aliyun-drive/oauth/errors'
-import { BAIDU_NETDISK_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/baidu-netdisk/config'
-import { BaiduNetdiskError } from '@/app/integrations/storage/baidu-netdisk/errors'
-import { BaiduNetdiskOAuthError } from '@/app/integrations/storage/baidu-netdisk/oauth/session'
-import type { GoogleDriveStorageAdapter } from '@/app/integrations/storage/google-drive/adapter'
-import {
-  clearGoogleDriveChangeCursor,
-  readGoogleDriveChangeCursor,
-  writeGoogleDriveChangeCursor
-} from '@/app/integrations/storage/google-drive/change-cursor'
-import { isOpenPencilFile } from '@/app/integrations/storage/google-drive/client'
-import { GoogleDriveError } from '@/app/integrations/storage/google-drive/errors'
-import { GoogleDriveOAuthError } from '@/app/integrations/storage/google-drive/oauth/session'
-import { OneDriveError } from '@/app/integrations/storage/onedrive/errors'
-import { OneDriveOAuthError } from '@/app/integrations/storage/onedrive/oauth/session'
 import type { CredentialStatus } from '@/app/settings/credentials/types'
 import { openSettingsDialog, settingsDialogOpen } from '@/app/settings/dialog'
 import {
   assertCloudStorageDurability,
   StorageDurabilityUnavailableError
 } from '@/app/storage/durability'
-import { createCanvasId } from '@/app/storage/id'
 import {
   getLocalCanvasStore,
   type LocalCanvasMeta,
   type LocalSyncStatus
 } from '@/app/storage/local-store'
-import { withStorageProfileMutationLease } from '@/app/storage/mutation-drain'
-import { reconcileStorageDocuments } from '@/app/storage/reconcile'
 import { pendingSyncCount, syncUIState, uploadProgressByCanvas } from '@/app/storage/sync'
-import { nextUniqueStorageName } from '@/app/storage/unique-name'
-import {
-  StorageDocumentCopyError,
-  queueStorageDocumentCopy
-} from '@/app/storage/workspace/create/copy'
 import { queueStorageDocumentDeletion } from '@/app/storage/workspace/delete'
-import { prepareStorageFigImport } from '@/app/storage/workspace/import-fig'
-import {
-  activeTab,
-  allTabs,
-  createTab,
-  isStorageDocumentOpen,
-  openStorageDocumentInNewTab
-} from '@/app/tabs'
-import { isTauri } from '@/app/tauri/env'
+import { allTabs, isStorageDocumentOpen } from '@/app/tabs'
 import StorageDeleteDocumentDialog from '@/components/storage/StorageDeleteDocumentDialog.vue'
 import StorageWorkspaceDocumentCard from '@/components/storage/StorageWorkspaceDocumentCard.vue'
 import AppPlaceholder from '@/components/ui/feedback/AppPlaceholder.vue'
 import { useHeldContent } from '@/components/ui/overlay/held'
 
-const GOOGLE_DRIVE_PROVIDER_ID = 'google-drive'
+import { useWorkspaceActions } from '@/app/storage/workspace/view/useWorkspaceActions'
+import { useWorkspaceErrors } from '@/app/storage/workspace/view/useWorkspaceErrors'
+import { useWorkspaceRefresh } from '@/app/storage/workspace/view/useWorkspaceRefresh'
+import type { WorkspaceIdentity } from '@/app/storage/workspace/view/workspace-types'
+
 const CHANGE_POLL_INTERVAL_MS = 60_000
-const WHOLE_DOCUMENT_REFRESH_INTERVAL_MS = 5 * 60_000
-const WHOLE_DOCUMENT_WAKE_REFRESH_COOLDOWN_MS = 30_000
-const WHOLE_DOCUMENT_REFRESH_PROVIDERS = new Set([
-  ONEDRIVE_STORAGE_PROVIDER_ID,
-  ALIYUN_DRIVE_STORAGE_PROVIDER_ID,
-  BAIDU_NETDISK_STORAGE_PROVIDER_ID
-])
 const { dialogs } = useI18n()
 const router = useRouter()
+const { friendlyError } = useWorkspaceErrors()
 const provider = computed(() => storageProviderRegistry.get(activeStorageProviderID.value))
 const providerPluginState = computed(() => storageProviderPluginState(provider.value.id))
 const documents = ref<StorageDocument[]>([])
@@ -105,26 +65,10 @@ const configurationComplete = computed(
 const connectionReady = ref(provider.value.authorityMode === undefined)
 const configured = computed(() => configurationComplete.value && connectionReady.value)
 const durabilityAvailable = ref<boolean | null>(null)
-const loading = ref(false)
-const checkingChanges = ref(false)
-const creating = ref(false)
-const uploading = ref(false)
-const uploadInput = ref<HTMLInputElement | null>(null)
-const openingDocumentId = ref<string | null>(null)
 const deletingDocumentId = ref<string | null>(null)
 const error = ref<string | null>(null)
 const operationNotice = ref<string | null>(null)
 const activeAuthority = ref<StorageDocumentAuthority | null>(null)
-let refreshController: AbortController | null = null
-let changeController: AbortController | null = null
-let openController: AbortController | null = null
-let editorOpenController: AbortController | null = null
-let createController: AbortController | null = null
-let uploadController: AbortController | null = null
-let lastWholeDocumentRefreshAt = 0
-const desktopApp = isTauri()
-
-type WorkspaceIdentity = Omit<StorageDocumentBinding, 'documentId'>
 
 type DeleteCandidate = Readonly<{
   document: StorageDocument
@@ -133,12 +77,6 @@ type DeleteCandidate = Readonly<{
 }>
 
 const deleteCandidate = ref<DeleteCandidate | null>(null)
-
-type RefreshContext = Readonly<{
-  providerId: string
-  profileId: string
-  controller: AbortController
-}>
 
 function providerRequiresAuthority(providerId: string): boolean {
   return storageProviderRegistry.get(providerId).authorityMode !== undefined
@@ -215,15 +153,6 @@ function identityIsCurrent(identity: WorkspaceIdentity): boolean {
   return (
     scopeIsCurrent(identity) &&
     storageDocumentAuthorityMatches(identity.authority, activeAuthority.value)
-  )
-}
-
-function refreshIsCurrent(context: RefreshContext): boolean {
-  return (
-    refreshController === context.controller &&
-    !context.controller.signal.aborted &&
-    scopeIsCurrent(context) &&
-    storageProviderPluginEnabled(context.providerId)
   )
 }
 
@@ -323,152 +252,6 @@ async function confirmDeleteDocument(): Promise<void> {
   }
 }
 
-function aborted(reason: unknown, signal: AbortSignal): boolean {
-  return signal.aborted || (reason instanceof DOMException && reason.name === 'AbortError')
-}
-
-function friendlyOAuthError(reason: GoogleDriveOAuthError): string | null {
-  if (
-    reason.code === 'credential-missing' ||
-    reason.code === 'credential-invalid' ||
-    reason.code === 'inconsistent-state'
-  ) {
-    return dialogs.value.storageGoogleDriveNotConnected
-  }
-  if (reason.code === 'credential-locked') return dialogs.value.storageGoogleDriveCredentialLocked
-  if (reason.code === 'credential-unavailable') {
-    return dialogs.value.storageGoogleDriveCredentialUnavailable
-  }
-  if (reason.code === 'oauth-broker-rate-limited') {
-    return dialogs.value.storageGoogleDriveRateLimited
-  }
-  if (reason.code === 'oauth-broker-unavailable') {
-    return dialogs.value.storageTemporaryNetworkError
-  }
-  if (
-    reason.code === 'oauth-broker-misconfigured' ||
-    reason.code === 'oauth-broker-protocol-invalid'
-  ) {
-    return dialogs.value.storageGoogleDriveBrokerConfigurationFailed
-  }
-  return null
-}
-
-function friendlyDriveError(reason: GoogleDriveError): string | null {
-  if (reason.code === 'auth' || reason.code === 'authorization-changed') {
-    return dialogs.value.storageGoogleDriveReconnectRequired
-  }
-  if (reason.code === 'permission') return dialogs.value.storageGoogleDrivePermissionDenied
-  if (reason.code === 'rate-limited') return dialogs.value.storageGoogleDriveRateLimited
-  if (reason.code === 'network' || reason.code === 'server') {
-    return dialogs.value.storageTemporaryNetworkError
-  }
-  if (reason.code === 'resource-limit') return dialogs.value.storageDocumentTooLarge
-  return null
-}
-
-function friendlyOneDriveError(reason: OneDriveError): string | null {
-  if (reason.code === 'auth' || reason.code === 'authorization-changed') {
-    return dialogs.value.storageProviderNotConnected({ provider: 'OneDrive' })
-  }
-  if (reason.code === 'network' || reason.code === 'server' || reason.code === 'rate-limited') {
-    return dialogs.value.storageTemporaryNetworkError
-  }
-  if (reason.code === 'resource-limit') return dialogs.value.storageDocumentTooLarge
-  return null
-}
-
-function friendlyAliyunDriveOAuthError(reason: AliyunDriveOAuthError): string {
-  if (
-    reason.code === 'network-failed' ||
-    reason.code === 'rate-limited' ||
-    reason.code === 'oauth-broker-unavailable'
-  ) {
-    return dialogs.value.storageTemporaryNetworkError
-  }
-  return dialogs.value.storageProviderNotConnected({ provider: 'Aliyun Drive' })
-}
-
-function friendlyBaiduNetdiskOAuthError(reason: BaiduNetdiskOAuthError): string {
-  if (
-    reason.code === 'network-failed' ||
-    reason.code === 'rate-limited' ||
-    reason.code === 'oauth-broker-unavailable'
-  ) {
-    return dialogs.value.storageTemporaryNetworkError
-  }
-  return dialogs.value.storageProviderNotConnected({ provider: 'Baidu Netdisk' })
-}
-
-function friendlyWholeDocumentProviderError(
-  reason: AliyunDriveError | BaiduNetdiskError,
-  providerName: string
-): string | null {
-  if (reason.code === 'auth' || reason.code === 'authorization-changed') {
-    return dialogs.value.storageProviderNotConnected({ provider: providerName })
-  }
-  if (reason.code === 'permission') {
-    return dialogs.value.storageProviderPermissionDenied({ provider: providerName })
-  }
-  if (reason.code === 'network' || reason.code === 'server' || reason.code === 'rate-limited') {
-    return dialogs.value.storageTemporaryNetworkError
-  }
-  if (reason.code === 'resource-limit') return dialogs.value.storageDocumentTooLarge
-  if (reason.code === 'quota') {
-    return dialogs.value.storageProviderQuotaExceeded({ provider: providerName })
-  }
-  return null
-}
-
-function friendlyError(reason: unknown): string {
-  if (reason instanceof StorageDurabilityUnavailableError) {
-    return dialogs.value.storageDurabilityUnavailable
-  }
-  if (reason instanceof GoogleDriveOAuthError) {
-    return friendlyOAuthError(reason) ?? dialogs.value.storageWorkspaceLoadFailed
-  }
-  if (reason instanceof GoogleDriveError)
-    return friendlyDriveError(reason) ?? dialogs.value.storageWorkspaceLoadFailed
-  if (reason instanceof OneDriveOAuthError) {
-    return reason.code === 'credential-locked' || reason.code === 'credential-unavailable'
-      ? dialogs.value.storageWorkspaceLoadFailed
-      : dialogs.value.storageProviderNotConnected({ provider: 'OneDrive' })
-  }
-  if (reason instanceof OneDriveError) {
-    return friendlyOneDriveError(reason) ?? dialogs.value.storageWorkspaceLoadFailed
-  }
-  if (reason instanceof AliyunDriveOAuthError) return friendlyAliyunDriveOAuthError(reason)
-  if (reason instanceof AliyunDriveError) {
-    return (
-      friendlyWholeDocumentProviderError(reason, 'Aliyun Drive') ??
-      dialogs.value.storageWorkspaceLoadFailed
-    )
-  }
-  if (reason instanceof BaiduNetdiskOAuthError) return friendlyBaiduNetdiskOAuthError(reason)
-  if (reason instanceof BaiduNetdiskError) {
-    return (
-      friendlyWholeDocumentProviderError(reason, 'Baidu Netdisk') ??
-      dialogs.value.storageWorkspaceLoadFailed
-    )
-  }
-  if (reason instanceof StorageDocumentCopyError && reason.code === 'authorization-changed') {
-    return dialogs.value.storageWorkspaceLoadFailed
-  }
-  return dialogs.value.storageWorkspaceLoadFailed
-}
-
-function isOAuthConnectionFailure(providerId: string, reason: unknown): boolean {
-  if (providerId === GOOGLE_DRIVE_PROVIDER_ID) return reason instanceof GoogleDriveOAuthError
-  if (providerId === ONEDRIVE_STORAGE_PROVIDER_ID) return reason instanceof OneDriveOAuthError
-  if (providerId === ALIYUN_DRIVE_STORAGE_PROVIDER_ID) {
-    return reason instanceof AliyunDriveOAuthError
-  }
-  if (providerId === BAIDU_NETDISK_STORAGE_PROVIDER_ID) {
-    return reason instanceof BaiduNetdiskOAuthError
-  }
-  return false
-}
-
 async function requireCloudStorageDurability(): Promise<void> {
   try {
     await assertCloudStorageDurability()
@@ -481,247 +264,55 @@ async function requireCloudStorageDurability(): Promise<void> {
   }
 }
 
-function isGoogleDriveAdapter(adapter: StorageAdapter): adapter is GoogleDriveStorageAdapter {
-  return 'getStartPageToken' in adapter && 'listChanges' in adapter
-}
-
-async function reconcileRemoteDocuments(
-  adapter: StorageAdapter,
-  identity: WorkspaceIdentity,
-  context: RefreshContext
-): Promise<void> {
-  const { signal } = context.controller
-  const operationIsCurrent = () => refreshIsCurrent(context) && identityIsCurrent(identity)
-  const nextCursor =
-    isGoogleDriveAdapter(adapter) && identity.authority
-      ? await adapter.getStartPageToken({ signal })
-      : null
-  requireCurrent(operationIsCurrent)
-  const remote = await adapter.listDocuments({ signal })
-  requireCurrent(operationIsCurrent)
-  const localStore = getLocalCanvasStore()
-  const local = (await localStore.listMetas(true)).filter(storageAccountFilter(identity))
-  requireCurrent(operationIsCurrent)
-  const reconciliation = reconcileStorageDocuments(local, remote)
-
-  for (const binding of reconciliation.localBindingsToPurge) {
-    requireCurrent(operationIsCurrent)
-    await localStore.remove(binding)
-  }
-  for (const document of reconciliation.remoteDocumentsToSeed) {
-    requireCurrent(operationIsCurrent)
-    await localStore.upsertIndexMeta({
-      id: document.id,
-      providerId: identity.providerId,
-      profileId: identity.profileId,
-      authority: identity.authority ?? null,
-      name: document.name,
-      updatedAt: document.updatedAt,
-      syncStatus: 'synced',
-      lastSyncedAt: document.updatedAt,
-      lastSyncError: null,
-      remoteRevision: document.remoteRevision ?? null
-    })
-  }
-  const refreshedLocal = (await localStore.listMetas(true)).filter(storageAccountFilter(identity))
-  requireCurrent(operationIsCurrent)
-  documents.value = reconciliation.documents
-  updateStatuses(refreshedLocal)
-  if (nextCursor && identity.authority) {
-    writeGoogleDriveChangeCursor(
-      { profileId: identity.profileId, authority: identity.authority },
-      nextCursor
-    )
-  }
-}
-
-function configurationReadyFor(
-  providerId: string,
-  profileId: string,
-  statuses: Readonly<Record<string, CredentialStatus>>
-): boolean {
-  const registration = storageProviderRegistry.get(providerId)
-  return (
-    storageProviderPluginEnabled(providerId) &&
-    storagePreferencesComplete(providerId, profileId) &&
-    registration.credentialFields.every(
-      (field) => !field.required || statuses[field.id] === 'configured'
-    )
-  )
-}
-
-async function refresh(): Promise<boolean> {
-  refreshController?.abort()
-  changeController?.abort()
-  const controller = new AbortController()
-  refreshController = controller
-  const context: RefreshContext = Object.freeze({
-    providerId: activeStorageProviderID.value,
-    profileId: activeStorageProfileID.value,
-    controller
-  })
-  loading.value = true
-  error.value = null
-  try {
-    if (providerPluginState.value === 'loading') return false
-    if (!storageProviderPluginEnabled(context.providerId)) {
-      connectionReady.value = false
-      return false
-    }
-
-    const statuses = await storageCredentialStatuses(context.providerId, context.profileId)
-    requireCurrent(() => refreshIsCurrent(context))
-    credentialStatuses.value = statuses
-    if (!configurationReadyFor(context.providerId, context.profileId, statuses)) {
-      connectionReady.value = false
-      durabilityAvailable.value = null
-      return false
-    }
-    await requireCloudStorageDurability()
-    requireCurrent(() => refreshIsCurrent(context))
-
-    let identity: WorkspaceIdentity = {
-      providerId: context.providerId,
-      profileId: context.profileId
-    }
-    if (providerRequiresAuthority(context.providerId)) {
-      const storedAuthority = await readStoredStorageAuthority(
-        context.providerId,
-        context.profileId
-      )
-      requireCurrent(() => refreshIsCurrent(context))
-      if (storedAuthority) {
-        identity = { ...identity, authority: storedAuthority }
-        updateActiveAuthority(storedAuthority)
-        await paintLocalDocuments(identity, () => refreshIsCurrent(context))
-      } else {
-        updateActiveAuthority(null)
-      }
-    } else {
-      updateActiveAuthority(null)
-      await paintLocalDocuments(identity, () => refreshIsCurrent(context))
-    }
-
-    const adapter = createActiveStorageAdapter(context.providerId, context.profileId)
-    const remoteAuthority = (await adapter.getAuthority?.({ signal: controller.signal })) ?? null
-    requireCurrent(() => refreshIsCurrent(context))
-    if (providerRequiresAuthority(context.providerId) && remoteAuthority === null) {
-      connectionReady.value = false
-      error.value = dialogs.value.storageNotConfigured
-      return false
-    }
-    identity = {
-      providerId: context.providerId,
-      profileId: context.profileId,
-      ...(remoteAuthority ? { authority: remoteAuthority } : {})
-    }
-    updateActiveAuthority(remoteAuthority)
-    connectionReady.value = true
-    await paintLocalDocuments(identity, () => refreshIsCurrent(context))
-    await reconcileRemoteDocuments(adapter, identity, context)
-    if (WHOLE_DOCUMENT_REFRESH_PROVIDERS.has(context.providerId)) {
-      lastWholeDocumentRefreshAt = Date.now()
-    }
-    return true
-  } catch (reason) {
-    if (aborted(reason, controller.signal)) return false
-    if (isOAuthConnectionFailure(context.providerId, reason)) connectionReady.value = false
-    if (scopeIsCurrent(context)) error.value = friendlyError(reason)
-    return false
-  } finally {
-    if (refreshController === controller) {
-      refreshController = null
-      loading.value = false
-    }
-  }
-}
-
-async function checkForWholeDocumentRemoteChanges(force: boolean): Promise<void> {
-  if (
-    loading.value ||
-    !configured.value ||
-    durabilityAvailable.value !== true ||
-    !WHOLE_DOCUMENT_REFRESH_PROVIDERS.has(activeStorageProviderID.value) ||
-    !activeAuthority.value
-  ) {
-    return
-  }
-  const now = Date.now()
-  const minimumInterval = force
-    ? WHOLE_DOCUMENT_WAKE_REFRESH_COOLDOWN_MS
-    : WHOLE_DOCUMENT_REFRESH_INTERVAL_MS
-  if (now - lastWholeDocumentRefreshAt < minimumInterval) return
-  lastWholeDocumentRefreshAt = now
-  await refresh()
-}
-
-async function checkForRemoteChanges(forceWholeDocumentRefresh = false): Promise<void> {
-  if (WHOLE_DOCUMENT_REFRESH_PROVIDERS.has(activeStorageProviderID.value)) {
-    await checkForWholeDocumentRemoteChanges(forceWholeDocumentRefresh)
-    return
-  }
-  if (
-    loading.value ||
-    checkingChanges.value ||
-    !configured.value ||
-    durabilityAvailable.value !== true ||
-    activeStorageProviderID.value !== GOOGLE_DRIVE_PROVIDER_ID ||
-    !activeAuthority.value
-  ) {
-    return
-  }
-  const workspaceIdentity = currentWorkspaceIdentity()
-  if (!workspaceIdentity.authority) return
-  const adapter = createActiveStorageAdapter(
-    workspaceIdentity.providerId,
-    workspaceIdentity.profileId
-  )
-  if (!isGoogleDriveAdapter(adapter)) return
-  const cursorIdentity = {
-    profileId: workspaceIdentity.profileId,
-    authority: workspaceIdentity.authority
-  }
-  const cursor = readGoogleDriveChangeCursor(cursorIdentity)
-  if (!cursor) {
-    await refresh()
-    return
-  }
-  const controller = new AbortController()
-  changeController?.abort()
-  changeController = controller
-  const operationIsCurrent = () =>
-    changeController === controller &&
-    !controller.signal.aborted &&
-    identityIsCurrent(workspaceIdentity)
-  checkingChanges.value = true
-  try {
-    const result = await adapter.listChanges(cursor, { signal: controller.signal })
-    requireCurrent(operationIsCurrent)
-    const visibleIds = new Set(documents.value.map((document) => document.id))
-    const relevant = result.changes.some(
-      (change) => visibleIds.has(change.fileId) || (change.file && isOpenPencilFile(change.file))
-    )
-    if (relevant) {
-      await refresh()
-      return
-    }
-    requireCurrent(operationIsCurrent)
-    writeGoogleDriveChangeCursor(cursorIdentity, result.newStartPageToken)
-  } catch (reason) {
-    if (aborted(reason, controller.signal) || !identityIsCurrent(workspaceIdentity)) return
-    if (reason instanceof GoogleDriveError && reason.status === 410) {
-      clearGoogleDriveChangeCursor(cursorIdentity)
-      await refresh()
-      return
-    }
-    error.value = friendlyError(reason)
-  } finally {
-    if (changeController === controller) {
-      changeController = null
-      checkingChanges.value = false
-    }
-  }
-}
+const { loading, refresh, checkForRemoteChanges, abortRefreshOperations } = useWorkspaceRefresh({
+  configured,
+  providerPluginState,
+  activeAuthority,
+  connectionReady,
+  durabilityAvailable,
+  credentialStatuses,
+  documents,
+  error,
+  currentWorkspaceIdentity,
+  providerRequiresAuthority,
+  scopeIsCurrent,
+  identityIsCurrent,
+  requireCurrent,
+  requireCloudStorageDurability,
+  updateActiveAuthority,
+  storageAccountFilter,
+  paintLocalDocuments,
+  updateStatuses
+})
+const uploadInput = ref<HTMLInputElement | null>(null)
+const {
+  creating,
+  uploading,
+  openingDocumentId,
+  desktopApp,
+  openDocument,
+  createDocument,
+  chooseLocalFig,
+  onUploadInputChange,
+  abortDocumentActions
+} = useWorkspaceActions({
+  router,
+  uploadInput,
+  configured,
+  provider,
+  durabilityAvailable,
+  deletingDocumentId,
+  documents,
+  error,
+  operationNotice,
+  currentWorkspaceIdentity,
+  providerRequiresAuthority,
+  bindingFor,
+  identityIsCurrent,
+  requireCurrent,
+  requireCloudStorageDurability,
+  paintLocalDocuments
+})
 
 async function loadWorkspacePreview(documentId: string): Promise<Uint8Array | null> {
   const identity = currentWorkspaceIdentity()
@@ -755,235 +346,6 @@ const previewWorkspace = useDocumentWorkspace<StorageDocument>({
 const previewURL = previewWorkspace.previewURL
 const vWorkspacePreview = previewWorkspace.previewDirective
 
-async function openDocument(document: StorageDocument): Promise<void> {
-  if (
-    openingDocumentId.value ||
-    deletingDocumentId.value === document.id ||
-    durabilityAvailable.value !== true
-  ) {
-    return
-  }
-  const identity = currentWorkspaceIdentity()
-  if (providerRequiresAuthority(identity.providerId) && !identity.authority) return
-  const binding = bindingFor(identity, document.id)
-  openController?.abort()
-  const controller = new AbortController()
-  openController = controller
-  openingDocumentId.value = document.id
-  error.value = null
-  try {
-    await requireCloudStorageDurability()
-    await openStorageDocumentInNewTab(document, binding, {
-      signal: controller.signal,
-      reuseCurrentTab: false,
-      onTabActivated: async () => {
-        requireCurrent(
-          () =>
-            openController === controller &&
-            !controller.signal.aborted &&
-            identityIsCurrent(identity)
-        )
-        // The active tab now owns loading and cancellation. Mount its canvas before
-        // waiting for presentation; this navigation must not abort the open on unmount.
-        editorOpenController = controller
-        try {
-          const failure = await router.push('/')
-          if (failure || router.currentRoute.value.path !== '/') {
-            throw new DOMException('Storage document navigation was cancelled', 'AbortError')
-          }
-          controller.signal.throwIfAborted()
-        } catch (reason) {
-          editorOpenController = null
-          controller.abort()
-          throw reason
-        }
-      }
-    })
-  } catch (reason) {
-    if (!aborted(reason, controller.signal) && identityIsCurrent(identity)) {
-      error.value = friendlyError(reason)
-    }
-  } finally {
-    if (openController === controller) {
-      openController = null
-      openingDocumentId.value = null
-    }
-    if (editorOpenController === controller) editorOpenController = null
-  }
-}
-
-async function createDocument(): Promise<void> {
-  if (
-    !configured.value ||
-    creating.value ||
-    uploading.value ||
-    durabilityAvailable.value !== true
-  ) {
-    return
-  }
-  const identity = currentWorkspaceIdentity()
-  if (providerRequiresAuthority(identity.providerId) && !identity.authority) return
-  createController?.abort()
-  const controller = new AbortController()
-  createController = controller
-  creating.value = true
-  error.value = null
-  try {
-    await requireCloudStorageDurability()
-    await withStorageProfileMutationLease(identity, async (lease) => {
-      const adapter = createActiveStorageAdapter(identity.providerId, identity.profileId)
-      const currentAuthority = (await adapter.getAuthority?.({ signal: controller.signal })) ?? null
-      requireCurrent(
-        () =>
-          createController === controller &&
-          !controller.signal.aborted &&
-          identityIsCurrent(identity)
-      )
-      if (!storageDocumentAuthorityMatches(identity.authority, currentAuthority)) {
-        throw new Error('Storage authorization changed while creating the document')
-      }
-      const documentId =
-        (await adapter.reserveDocumentId?.({
-          signal: controller.signal,
-          ...(identity.authority ? { expectedAuthority: identity.authority } : {})
-        })) ?? createCanvasId()
-      requireCurrent(
-        () =>
-          createController === controller &&
-          !controller.signal.aborted &&
-          identityIsCurrent(identity)
-      )
-      const current = activeTab.value
-      const store =
-        current?.store.state.documentName === 'Untitled' && !current.store.undo.canUndo
-          ? current.store
-          : createTab().store
-      store.setStorageDocumentSource(bindingFor(identity, documentId), 'Untitled')
-      await store.saveFigFile({ storageMutationLease: lease })
-    })
-    requireCurrent(
-      () =>
-        createController === controller && !controller.signal.aborted && identityIsCurrent(identity)
-    )
-    await router.push('/')
-  } catch (reason) {
-    if (!aborted(reason, controller.signal) && identityIsCurrent(identity)) {
-      error.value = friendlyError(reason)
-    }
-  } finally {
-    if (createController === controller) {
-      createController = null
-      creating.value = false
-    }
-  }
-}
-
-function chooseLocalFig(): void {
-  if (!desktopApp || uploading.value) return
-  if (uploadInput.value) {
-    uploadInput.value.value = ''
-    uploadInput.value.click()
-  }
-}
-
-function onUploadInputChange(event: Event): void {
-  const input = event.currentTarget as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (file) void uploadLocalFig(file)
-}
-
-type UploadStage = 'durability' | 'validation' | 'queue'
-
-function canUploadLocalFig(): boolean {
-  return (
-    desktopApp &&
-    provider.value.supportsLocalFigImport === true &&
-    configured.value &&
-    !creating.value &&
-    !uploading.value &&
-    durabilityAvailable.value === true
-  )
-}
-
-function uploadOperationIsCurrent(
-  identity: WorkspaceIdentity,
-  controller: AbortController
-): boolean {
-  return (
-    uploadController === controller && !controller.signal.aborted && identityIsCurrent(identity)
-  )
-}
-
-function uploadFailureMessage(stage: UploadStage, reason: unknown): string {
-  if (stage === 'durability') return friendlyError(reason)
-  if (stage === 'validation') return dialogs.value.storageInvalidFigUpload
-  if (reason instanceof StorageDocumentCopyError && reason.code === 'authorization-changed') {
-    return dialogs.value.storageWorkspaceLoadFailed
-  }
-  return dialogs.value.storageFigUploadFailed
-}
-
-async function repaintQueuedUpload(
-  identity: WorkspaceIdentity,
-  controller: AbortController
-): Promise<void> {
-  try {
-    await paintLocalDocuments(identity, () => identityIsCurrent(identity))
-  } catch (reason) {
-    if (!aborted(reason, controller.signal) && identityIsCurrent(identity)) {
-      console.warn('[Storage] Queued FIG upload could not repaint the workspace:', reason)
-    }
-  }
-}
-
-async function uploadLocalFig(file: File): Promise<void> {
-  if (!canUploadLocalFig()) return
-  const identity = currentWorkspaceIdentity()
-  if (!identity.authority) return
-  uploadController?.abort()
-  const controller = new AbortController()
-  uploadController = controller
-  uploading.value = true
-  error.value = null
-  operationNotice.value = null
-  let stage: UploadStage = 'durability'
-  try {
-    await requireCloudStorageDurability()
-    requireCurrent(() => uploadOperationIsCurrent(identity, controller))
-    stage = 'validation'
-    const prepared = await prepareStorageFigImport(file, controller.signal)
-    requireCurrent(() => uploadOperationIsCurrent(identity, controller))
-    stage = 'queue'
-    const name = nextUniqueStorageName(
-      prepared.name,
-      documents.value.map((document) => document.name)
-    )
-    const result = await queueStorageDocumentCopy({
-      providerId: identity.providerId,
-      profileId: identity.profileId,
-      authority: identity.authority,
-      name,
-      figBytes: prepared.figBytes,
-      signal: controller.signal
-    })
-    if (!identityIsCurrent(identity)) return
-    operationNotice.value =
-      result.queueState === 'queued'
-        ? dialogs.value.storageFigUploadQueued({ name })
-        : dialogs.value.storageFigUploadRecoveryPending({ name })
-    await repaintQueuedUpload(identity, controller)
-  } catch (reason) {
-    if (aborted(reason, controller.signal) || !identityIsCurrent(identity)) return
-    error.value = uploadFailureMessage(stage, reason)
-  } finally {
-    if (uploadController === controller) {
-      uploadController = null
-      uploading.value = false
-    }
-  }
-}
-
 function onVisibilityChange(): void {
   if (document.visibilityState === 'visible') void checkForRemoteChanges(true)
 }
@@ -1008,11 +370,8 @@ useIntervalFn(() => void checkForRemoteChanges(), CHANGE_POLL_INTERVAL_MS)
 
 watch([activeStorageProviderID, activeStorageProfileID], () => {
   previewWorkspace.clearPreviews()
-  refreshController?.abort()
-  changeController?.abort()
-  openController?.abort()
-  createController?.abort()
-  uploadController?.abort()
+  abortRefreshOperations(true)
+  abortDocumentActions()
   updateActiveAuthority(null)
   durabilityAvailable.value = null
   connectionReady.value = provider.value.authorityMode === undefined
@@ -1022,7 +381,6 @@ watch([activeStorageProviderID, activeStorageProfileID], () => {
   preservedCopyIds.value = new Set()
   deleteCandidate.value = null
   operationNotice.value = null
-  lastWholeDocumentRefreshAt = 0
   void refresh()
 })
 
@@ -1031,11 +389,8 @@ watch(providerPluginState, (state, previous) => {
     if (previous !== 'enabled') void refresh()
     return
   }
-  refreshController?.abort()
-  changeController?.abort()
-  openController?.abort()
-  createController?.abort()
-  uploadController?.abort()
+  abortRefreshOperations()
+  abortDocumentActions()
   connectionReady.value = false
   durabilityAvailable.value = null
   if (state === 'disabled') {
@@ -1067,11 +422,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  refreshController?.abort()
-  changeController?.abort()
-  if (openController !== editorOpenController) openController?.abort()
-  createController?.abort()
-  uploadController?.abort()
+  abortRefreshOperations()
+  abortDocumentActions(true)
 })
 const heldDeleteCandidate = useHeldContent(deleteCandidate)
 </script>

@@ -26,48 +26,33 @@ const APPLICATION_BROWSER_TEST_ROOTS = [
 export const UNIT_TEST_GROUPS = {
   app: [
     'tests/app',
-    'tests/engine/ai',
-    'tests/engine/docs',
     'packages/docs/tests',
     'packages/marketplace/tests',
-    'tests/engine/marketplace',
-    'tests/engine/plugins',
     'packages/plugin-contracts/tests',
-    'tests/integration',
-    'tests/engine/acp',
-    'tests/engine/app',
-    'tests/engine/collab',
-    'tests/engine/tauri'
+    'tests/integration'
   ],
+  'app-ai': ['tests/app/ai'],
+  'app-business': ['tests/app/lowcode/backend/business'],
   compiler: [
     'packages/compiler/tests',
-    'tests/engine/compiler',
+    'tests/integration/compiler',
     'packages/backend-compiler-sidecar/tests',
     'packages/codepen-sidecar/tests'
   ],
-  'compiler-browser': ['tests/engine/compiler/preview', ...APPLICATION_BROWSER_TEST_ROOTS],
+  'compiler-browser': [
+    'packages/compiler/tests/preview',
+    'tests/integration/compiler/preview',
+    ...APPLICATION_BROWSER_TEST_ROOTS
+  ],
   motion: [
-    'tests/engine/motion',
+    'tests/integration/motion',
     'packages/motion/tests',
     'packages/motion-runtime/tests',
     'packages/figma-motion-plugin/tests'
   ],
-  lowcode: ['packages/lowcode/tests', 'tests/engine/lowcode-validation'],
-  cli: ['packages/cli/tests', 'tests/engine/cli'],
-  core: [
-    'packages/core/tests',
-    'tests/engine/clipboard',
-    'tests/engine/color',
-    'tests/engine/core',
-    'tests/engine/editor',
-    'tests/engine/icons',
-    'tests/engine/layout',
-    'tests/engine/lint',
-    'tests/engine/profiler',
-    'tests/engine/text',
-    'tests/engine/tools',
-    'tests/engine/vector'
-  ],
+  lowcode: ['packages/lowcode/tests', 'tests/integration/lowcode-validation'],
+  cli: ['packages/cli/tests'],
+  core: ['packages/core/tests'],
   dom: [
     'packages/emit/tests',
     'packages/drawio/tests',
@@ -75,24 +60,22 @@ export const UNIT_TEST_GROUPS = {
     'packages/html-engine/tests',
     'packages/design-jsx/tests',
     'packages/dom-css/tests',
-    'packages/pen/tests',
-    'tests/engine/dom-css'
+    'packages/pen/tests'
   ],
-  fig: ['packages/fig/tests', 'packages/kiwi/tests', 'tests/engine/io', 'tests/engine/kiwi'],
-  mcp: ['packages/mcp/tests', 'tests/engine/mcp'],
-  render: ['packages/core/tests/canvas', 'tests/engine/render'],
-  // Legacy async tests remain separate from the app's mocked process helpers.
+  fig: [
+    'packages/fig/tests',
+    'packages/kiwi/tests',
+    'packages/core/tests/kiwi/lowcode',
+    'tests/integration/fig-roundtrip'
+  ],
+  mcp: ['packages/mcp/tests'],
+  render: ['packages/core/tests/canvas'],
   'scene-graph': [
     'packages/scene-graph/tests',
     'packages/collab/tests',
-    'tests/engine/geometry',
-    'tests/engine/hit-test',
-    'tests/engine/async-work',
-    'tests/engine/random',
-    'tests/engine/scene-graph',
-    'tests/engine/snap'
+    'packages/core/tests/async-work'
   ],
-  vue: ['packages/vue/tests', 'tests/engine/vue']
+  vue: ['packages/vue/tests']
 } as const
 
 export type UnitTestGroup = keyof typeof UNIT_TEST_GROUPS | 'all'
@@ -113,7 +96,7 @@ export const HEAVY_UNIT_TEST_PATTERNS = [
   'packages/core/tests/io/formats/fig/roundtrip/exhaustive.test.ts',
   'packages/core/tests/io/formats/fig/roundtrip/glyph-blob.test.ts',
   'packages/core/tests/io/formats/fig/roundtrip/instance-size.test.ts',
-  'packages/core/tests/io/formats/fig/roundtrip/variables.test.ts',
+  'packages/core/tests/io/formats/fig/roundtrip/variable/index.test.ts',
   'packages/core/tests/io/formats/fig/import/stale-overrides.test.ts',
   'packages/core/tests/io/formats/fig/export/text/basic.test.ts',
   'packages/core/tests/io/formats/fig/export/worker.test.ts',
@@ -128,12 +111,9 @@ export const HEAVY_UNIT_TEST_PATTERNS = [
   'packages/cli/tests/commands/motion/figma-adapter.test.ts',
   'packages/cli/tests/commands/motion/lint.test.ts',
   'packages/cli/tests/commands/analyze/overlaps.test.ts',
-  'tests/engine/clipboard/fixtures/',
-  'tests/engine/io/fig/heavy/',
-  'tests/engine/io/fig/export/worker.test.ts',
   'packages/core/tests/io/formats/fig/import/ordinary-reader-policy.test.ts',
   'packages/core/tests/io/formats/fig/plugin-data.test.ts',
-  'tests/engine/io/fig/roundtrip/variables.test.ts',
+  'tests/integration/fig-roundtrip/variable-bindings.test.ts',
   'packages/cli/tests/commands/eval/scripts.test.ts'
 ] as const
 

@@ -7,7 +7,6 @@ import type {
   BackendWorkflowStepIR,
   DataFieldIR
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import type { BackendProviderAdapterContext } from '../contracts'
 import { backendDiagnostic } from '../diagnostics'
@@ -485,7 +484,8 @@ export function validateSupabaseBackendProvider(
   context: BackendProviderAdapterContext
 ): readonly BackendDiagnostic[] {
   const diagnostics: BackendDiagnostic[] = []
-  appendAll(diagnostics, unsupportedSupabaseTenantSemantics(context.application))
+  for (const diagnostic of unsupportedSupabaseTenantSemantics(context.application))
+    diagnostics.push(diagnostic)
   if (context.application.commerce)
     diagnostics.push(
       backendDiagnostic(

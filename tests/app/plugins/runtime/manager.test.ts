@@ -8,7 +8,7 @@ import {
   createPluginRuntimeManager
 } from '@/app/plugins/runtime'
 
-import { pluginPayload } from '#tests/engine/plugins/helpers'
+import { pluginPayload } from '#tests/helpers/plugins/helpers'
 
 import {
   keys,

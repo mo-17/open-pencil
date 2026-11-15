@@ -15,7 +15,7 @@ import {
 import { createAutomationEvalHandler } from '@/app/automation/bridge/eval-handler'
 import { handleExport, handleExportJSX } from '@/app/automation/bridge/export-handlers'
 import { type AutomationFiles, createFileHandlers } from '@/app/automation/bridge/file-handlers'
-import { createAutomationPluginMCPHandlers } from '@/app/automation/bridge/plugin-mcp-handler'
+import { createAutomationPluginMCPHandlers } from '@/app/automation/bridge/plugin/mcp/handler'
 import type { AutomationRequestContext } from '@/app/automation/bridge/request-context'
 import { handleRPCFallback } from '@/app/automation/bridge/rpc-handler'
 import { handleSelection } from '@/app/automation/bridge/selection-handler'

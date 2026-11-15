@@ -25,9 +25,9 @@ import {
   INSTALL_PROJECT_URL,
   lockedHighWaterResponse,
   type BackfillLockedHighWaterCaptureFixture
-} from '#tests/app/plugins/deployment/supabase/backfill/locked-high-water/helpers'
-import { parseDatabaseApplyBody } from '#tests/app/plugins/deployment/supabase/management/helpers'
-import type { RecordedRequest } from '#tests/app/plugins/deployment/supabase/management/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/locked-high-water/helpers'
+import { parseDatabaseApplyBody } from '#tests/helpers/plugins/deployment/supabase/management/helpers'
+import type { RecordedRequest } from '#tests/helpers/plugins/deployment/supabase/management/helpers'
 
 const QUERY_URL = `${INSTALL_PROJECT_URL}/database/query`
 

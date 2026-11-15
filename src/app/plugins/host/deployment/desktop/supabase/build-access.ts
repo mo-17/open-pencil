@@ -3,7 +3,7 @@ import {
   resolveSupabaseManagementGrantGeneration,
   resolveSupabaseManagementPat,
   supabaseManagementPatStatus
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import { createSupabaseStagingTargetStore } from '@/app/lowcode/supabase/staging-target'
 import { appPluginStore } from '@/app/plugins/app'
 import {

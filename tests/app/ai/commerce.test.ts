@@ -327,6 +327,7 @@ describe('merchant commerce AI authoring', () => {
         }
       }
     })[COMMERCE_AI_TOOL_NAME] as ExecutableTool
+    const undoBefore = editor.undo.peekUndo()
     await expect(
       cancelled.execute(
         { authentication: 'local-keycloak', mode: 'multi-merchant' },
@@ -336,7 +337,7 @@ describe('merchant commerce AI authoring', () => {
       )
     ).rejects.toHaveProperty('name', 'AbortError')
     expect(editor.documentSnapshotChanged(before)).toBe(false)
-    expect(editor.undo.canUndo).toBe(false)
+    expect(editor.undo.peekUndo()).toBe(undoBefore)
   })
 
   test('rejects a changed provider package before either merchant template can mutate the document', async () => {

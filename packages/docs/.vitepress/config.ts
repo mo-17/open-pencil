@@ -20,7 +20,7 @@ import {
   isLocalizedDocsLocale,
   resolveDocsBuildLocales,
   type DocsLocale
-} from './locale-constants'
+} from './locales/constants'
 import { docsLocalesFor } from './locales/docs.ts'
 import { configDir, docsDir as docsRoot, repoRoot } from './paths'
 import { rootThemeConfig } from './root-theme'

@@ -1,11 +1,12 @@
 import { writeFile } from 'node:fs/promises'
 
+import type { Browser, Page } from '@playwright/test'
+import { toUint8Array } from 'js-base64'
+
 import {
   compareTextHistoryPixels,
   type SolidTextAaRegion
-} from '#core-tests/helpers/canvas/text-history'
-import type { Browser, Page } from '@playwright/test'
-import { toUint8Array } from 'js-base64'
+} from '@open-pencil/test-support/canvas/text-history'
 
 import { expect, test } from '#tests/e2e/fixtures'
 import { CanvasHelper } from '#tests/helpers/canvas'

@@ -41,7 +41,7 @@ import { SUPABASE_BACKEND_PROVIDER_PLUGIN_ID } from '@/app/plugins/host/backend-
 import { AI_POPOUT_PLUGIN_ID, COMPILER_PREVIEW_POPOUT_PLUGIN_ID } from '@/app/plugins/host/ids'
 import { NESTJS_BACKEND_PROVIDER_PLUGIN_ID } from '@/app/plugins/host/nestjs/backend-provider'
 
-import { pluginPayload } from '#tests/engine/plugins/helpers'
+import { pluginPayload } from '#tests/helpers/plugins/helpers'
 import { expectRecord } from '#tests/helpers/assert'
 
 const ENGINE_VERSION = '0.13.2'

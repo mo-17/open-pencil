@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
 
-import { browserApplication } from '#tests/engine/compiler/backend/nestjs/browser-client/helpers'
+import { browserApplication } from '#tests/helpers/compiler/backend/nestjs/browser-client/helpers'
 import {
   runtimeFixture,
   tick
-} from '#tests/engine/compiler/backend/nestjs/browser-client/runtime/helpers'
+} from '#tests/helpers/compiler/backend/nestjs/browser-client/runtime/helpers'
 
 for (const operation of ['create', 'update', 'delete'] as const)
   test(`${operation} refreshes sibling resource views of the changed entity only`, async () => {

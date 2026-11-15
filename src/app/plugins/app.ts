@@ -26,7 +26,7 @@ import {
 import {
   inspectPluginModuleContributionsCompatibility,
   isInstalledPluginModuleAutomationCallable
-} from './modules'
+} from './module/index'
 import {
   createIdbRemotePluginCacheStorage,
   createMemoryRemotePluginCacheStorage,

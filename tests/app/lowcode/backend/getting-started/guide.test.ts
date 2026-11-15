@@ -15,7 +15,7 @@ import {
   changeRoleReferences,
   enterprise,
   enterpriseKinds
-} from './helpers'
+} from '#tests/helpers/lowcode/backend/getting-started/helpers'
 
 describe('saved backend getting started guide', () => {
   test.each([...BUSINESS_TEMPLATE_IDS])(

@@ -5,7 +5,7 @@ import { VR_TOUR_SAMPLE_ASSETS } from '@open-pencil/core/plugins'
 import type { VRTourSampleFetch } from '@/app/plugins/vr-tour/assets/download'
 import { createVRTourSampleAssetManager } from '@/app/plugins/vr-tour/assets/manager'
 
-import { deferred, sampleBytes, sampleFetcher, sampleStorage } from './helpers'
+import { deferred, sampleBytes, sampleFetcher, sampleStorage } from '#tests/helpers/plugins/vr-tour/assets/helpers'
 
 test('cache reads never fetch and installation waits for durable verified originals', async () => {
   const { rows, storage } = sampleStorage()

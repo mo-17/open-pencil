@@ -4,7 +4,7 @@ import { createBackendProviderCompileHandoff } from '@open-pencil/compiler/backe
 
 import { BackendProviderInput } from '#cli/backend-provider-input'
 
-import { handoffFixture } from '#tests/engine/compiler/backend/handoff/helpers'
+import { handoffFixture } from '#tests/helpers/compiler/backend/handoff/helpers'
 
 export function inputFixture(timeoutMs = 1000) {
   const stream = new PassThrough()

@@ -20,7 +20,7 @@ import {
   reactBackendQueryLines,
   backendClientImport,
   reactBackendGuard
-} from '../backend-client/lists'
+} from '#compiler/adapters/backend-client/list/index'
 import { buildComponentImports, buildLucideIconImport } from './emit/component'
 import { emitElement } from './emit/element'
 import { emitListQueryHook } from './emit/list-query'

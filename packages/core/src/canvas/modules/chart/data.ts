@@ -1,6 +1,6 @@
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
-import { readModuleDataInitial } from '#core/canvas/module-data'
+import { readModuleDataInitial } from '#core/canvas/modules/data'
 import { buildChartDataLayout, type ChartModuleConfigV1, parseChartData } from '#core/plugins/chart'
 
 export function chartDataProjection(

@@ -9,13 +9,13 @@ import {
   writeCachedSupabaseSchemaCatalog,
   type SupabaseSchemaCacheReadResult
 } from './cache'
-import { createSupabaseCredentialWriter } from './credential-write'
+import { createSupabaseCredentialWriter } from './credential/write'
 import {
   clearSupabaseManagementPat,
   resolveSupabaseManagementPat,
   setSupabaseManagementPat,
   supabaseManagementPatStatus
-} from './credentials'
+} from './credential/index'
 import {
   fetchSupabaseDatabaseOpenAPI,
   normalizeSupabaseSchemaName,

@@ -1,6 +1,6 @@
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
-import type { SupabaseStagingTestUserInput } from '@/app/lowcode/supabase/credentials'
+import type { SupabaseStagingTestUserInput } from '@/app/lowcode/supabase/credential/index'
 import type { SupabaseManagementAccountAuthorityV1 } from '@/app/lowcode/supabase/management-client'
 /* oxlint-disable max-lines, @open-pencil/structure/no-mixed-case-acronym-identifiers, typescript-eslint/no-unnecessary-condition -- This file keeps runtime trust-boundary checks and the operation-scoped Management, Auth, and Storage transport together for auditability. */
 import {

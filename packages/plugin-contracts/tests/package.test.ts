@@ -20,8 +20,9 @@ import {
   satisfiesStableEngineRange,
   stableSemverParts
 } from '@open-pencil/scene-graph/signed-manifest'
+import { pluginPayloadV2 } from '@open-pencil/test-support/plugins/manifest'
 
-import { pluginPayload, pluginPayloadV2 } from './helpers'
+import { pluginPayload } from './helpers'
 
 async function keys(): Promise<CryptoKeyPair> {
   return crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])

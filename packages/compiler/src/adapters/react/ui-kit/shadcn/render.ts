@@ -7,7 +7,6 @@ import { motionToken } from '#compiler/adapters/react/motion/key'
 import type { IRAttrValue, IRControlledInput, IRElement, IRNode } from '#compiler/ir/types'
 
 import { emitExpression } from '@open-pencil/lowcode'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import type { KitEmitCtx } from '../types'
 import { controlAttrParts } from './control-attrs'
@@ -253,8 +252,10 @@ function rootAttrParts(node: IRElement, ctx: KitEmitCtx): string[] {
     parts.push(`data-op-motion-drivers="${motionDriverToken(node.motionDrivers)}"`)
     parts.push('data-op-motion-scope')
   }
-  if (node.controlKind) appendAll(parts, controlAttrParts(node, ctx))
-  appendAll(parts, validationRootAttrParts(node))
+  if (node.controlKind) {
+    for (const part of controlAttrParts(node, ctx)) parts.push(part)
+  }
+  for (const part of validationRootAttrParts(node)) parts.push(part)
   return parts
 }
 
@@ -362,7 +363,7 @@ function optionGroupLists(
     const option = optionLeafFromLabel(child.template)
     if (!option) continue
     const idExpr = `${JSON.stringify(node.sourceId)} + "-" + ${child.indexName}`
-    appendAll(rows, [
+    for (const row of [
       `${i1}{(${child.arrayName}).map((${child.itemName}, ${child.indexName}) => (`,
       ...emitDynamicOptionRow(
         renderControl(option, idExpr, controlPad),
@@ -374,6 +375,7 @@ function optionGroupLists(
       ),
       `${i1}))}`
     ])
+      rows.push(row)
   }
   return rows
 }
@@ -383,7 +385,8 @@ function optionGroupLists(
 export function emitRadioGroup(node: IRElement, ctx: KitEmitCtx): string {
   const { pad, i1, i2, options, controlled, rootParts } = optionGroupBase(node, ctx)
   const defaultValue = controlled ? undefined : options.find((o) => o.defaultChecked)?.value
-  appendAll(rootParts, valueBindingParts(controlled, defaultValue, ctx, node.validation?.key))
+  for (const part of valueBindingParts(controlled, defaultValue, ctx, node.validation?.key))
+    rootParts.push(part)
   const rows = options.flatMap((o, i) => {
     const id = `${node.sourceId}-${i}`
     const control = `${i2}<RadioGroupItem ${selectItemValueAttr(o, ctx)} id="${ctx.escapeAttr(id)}" />`

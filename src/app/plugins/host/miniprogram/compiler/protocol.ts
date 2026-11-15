@@ -79,7 +79,6 @@ const REQUEST_KEYS = Object.freeze([
   'options'
 ] as const)
 const GRAPH_KEYS = Object.freeze([
-  'activeMode',
   'documentColorSpace',
   'images',
   'nodes',
@@ -221,7 +220,7 @@ function validateGraph(value: unknown): asserts value is MiniProgramCompilerGrap
     !Array.isArray(graph.images) ||
     !Array.isArray(graph.variables) ||
     !Array.isArray(graph.variableCollections) ||
-    !Array.isArray(graph.activeMode)
+    (graph.documentColorSpace !== 'srgb' && graph.documentColorSpace !== 'display-p3')
   ) {
     throw new TypeError('Mini-program compiler Worker graph snapshot is invalid')
   }

@@ -7,7 +7,7 @@ import { captureManagedBackendSnapshot } from '@/app/lowcode/preview-pane/manage
 import { managedPreviewCommandArgs } from '@/app/lowcode/preview-pane/managed-backend/process'
 import { resolveManagedPreviewSession } from '@/app/lowcode/preview-pane/managed-backend/session'
 
-import { connectedBackendFixture, PLUGIN_ID } from '../connected-backend/helpers'
+import { connectedBackendFixture, PLUGIN_ID } from '#tests/helpers/lowcode/preview/connected-backend/helpers'
 
 const SESSION = 'c8f08a42-c2b8-4b7c-89dd-43bd648acf2f'
 

@@ -13,7 +13,7 @@ import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/pre
 import type { BusinessActionWhen } from '@/app/lowcode/backend/business/types'
 
 import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
-import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend/bindings'
 
 afterAll(disposeOwnedEditors)
 

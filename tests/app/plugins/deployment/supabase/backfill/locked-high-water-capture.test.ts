@@ -22,7 +22,7 @@ import {
   createBackfillLockedHighWaterCaptureFixture,
   lockedHighWaterResponse,
   type BackfillLockedHighWaterCaptureFixture
-} from './locked-high-water/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/locked-high-water/helpers'
 
 interface RecordedRequest {
   readonly url: string

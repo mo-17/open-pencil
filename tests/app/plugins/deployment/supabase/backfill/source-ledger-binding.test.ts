@@ -52,7 +52,7 @@ import {
   SUPABASE_MANAGEMENT_DATABASE_WRITE_CREDENTIAL_INCARNATION_CREDENTIAL,
   SUPABASE_MANAGEMENT_DATABASE_WRITE_PAT_CREDENTIAL,
   SUPABASE_MANAGEMENT_GRANT_GENERATION_CREDENTIAL
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import {
   createSupabaseManagementDatabaseWriteCredentialLeaseIssuerForTestingV1,
   issueSupabaseManagementDatabaseWriteCredentialLeaseV1
@@ -195,8 +195,8 @@ import {
   createBackfillDatabaseCASLedgerInstallFixtureV1,
   createBackfillDatabaseCASLedgerInstalledVerificationFixtureV1,
   type BackfillDatabaseCASLedgerInstallFixtureV1
-} from './database/cas-ledger/helpers'
-import { createCapturedBackfillLockedHighWaterFixture } from './locked-high-water/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/database/cas-ledger/helpers'
+import { createCapturedBackfillLockedHighWaterFixture } from '#tests/helpers/plugins/deployment/supabase/backfill/locked-high-water/helpers'
 
 const CREATED_AT = '2026-09-06T00:00:00.000Z'
 const REGISTERED_AT = '2026-09-06T00:01:00.000Z'

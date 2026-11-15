@@ -11,13 +11,12 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 
+import { recordFetchRequest, runPreflightChild } from '#cli-tests/helpers/preflight-child'
 import { runCommand } from 'citty'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import type { CodegenDependencies } from '#cli/codegen'
-
-import { repoPath } from '@open-pencil/test-support/paths'
 
 const COMMANDS = ['compile', 'build', 'deploy'] as const
 const TARGETS = ['react', 'vue'] as const
@@ -36,7 +35,6 @@ type CodegenCommand = (typeof COMMANDS)[number]
 type CodegenTarget = (typeof TARGETS)[number]
 type CodegenScenario = (typeof SCENARIOS)[number]
 
-const ROOT = repoPath()
 const SENTINEL = 'preserve this existing output file'
 
 function readLines(path: string): string[] {
@@ -74,32 +72,12 @@ export async function runCodegenScenario(
   mkdirSync(temporaryDirectory)
   mkdirSync(outputDirectory)
   if (scenario !== 'success') writeFileSync(sentinelPath, SENTINEL)
-  const child = Bun.spawn(
-    [process.execPath, import.meta.path, command, scenario, target, eventsPath],
-    {
-      cwd: ROOT,
-      env: {
-        ...process.env,
-        TMPDIR: temporaryDirectory,
-        TEMP: temporaryDirectory,
-        TMP: temporaryDirectory,
-        OPENPENCIL_DEPLOY_RUNTIME_MODE: 'explicit',
-        OPENPENCIL_DEPLOY_SUPABASE_URL: '',
-        OPENPENCIL_DEPLOY_SUPABASE_PUBLISHABLE_KEY: '',
-        OPENPENCIL_DEPLOY_SUPABASE_ANON_KEY: '',
-        OPENPENCIL_DEPLOY_SUPABASE_SCHEMA: ''
-      },
-      stdout: 'pipe',
-      stderr: 'pipe'
-    }
-  )
-  const timeout = setTimeout(() => child.kill(), 30_000)
   try {
-    const [exitCode, stdout, stderr] = await Promise.all([
-      child.exited,
-      new Response(child.stdout).text(),
-      new Response(child.stderr).text()
-    ])
+    const { exitCode, stdout, stderr } = await runPreflightChild(
+      import.meta.path,
+      [command, scenario, target, eventsPath],
+      temporaryDirectory
+    )
     return {
       exitCode,
       stdout,
@@ -116,7 +94,6 @@ export async function runCodegenScenario(
       temporaryEntries: readdirSync(temporaryDirectory).sort()
     }
   } finally {
-    clearTimeout(timeout)
     rmSync(directory, { recursive: true, force: true })
   }
 }
@@ -139,8 +116,7 @@ function scenarioGraph(scenario: CodegenScenario): SceneGraph {
 function rejectNetwork(requestsPath: string): typeof fetch {
   return Object.assign(
     async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-      const url = input instanceof Request ? input.url : String(input)
-      appendFileSync(requestsPath, `${JSON.stringify({ url, method: init?.method })}\n`)
+      recordFetchRequest(requestsPath, input, init)
       throw new Error('Unexpected network request in the isolated codegen test')
     },
     {

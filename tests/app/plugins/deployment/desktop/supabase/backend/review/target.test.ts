@@ -31,7 +31,7 @@ import {
   catalogResponse,
   graph,
   jsonResponse
-} from './helpers'
+} from '#tests/helpers/plugins/deployment/desktop/supabase/backend/review/helpers'
 
 async function setup() {
   const store = createAppPluginStore({

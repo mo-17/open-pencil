@@ -15,7 +15,7 @@ import {
   setSupabaseManagementPat,
   supabaseManagementDatabaseWritePatStatus,
   supabaseManagementPatStatus
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import { MemoryCredentialStore } from '@/app/settings/credentials/memory'
 import { appCredentialRefs } from '@/app/settings/credentials/persistence'
 import { credentialKey } from '@/app/settings/credentials/reference'

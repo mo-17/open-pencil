@@ -18,7 +18,7 @@ import {
 import { listAppBackendProviderDescriptors } from '@/app/plugins/host/backend-provider'
 
 import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
-import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend/bindings'
 
 afterAll(disposeOwnedEditors)
 

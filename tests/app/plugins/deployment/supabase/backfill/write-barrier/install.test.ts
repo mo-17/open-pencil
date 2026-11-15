@@ -16,7 +16,7 @@ import {
   BACKFILL_INSTALL_FIXTURE_READ_GRANT,
   createBackfillWriteBarrierInstallFixture,
   createBackfillWriteBarrierInstallReviewFixture
-} from './helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/write-barrier/helpers'
 
 async function installError(
   operation: Promise<unknown>,

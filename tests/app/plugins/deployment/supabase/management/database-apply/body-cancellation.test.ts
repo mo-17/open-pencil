@@ -14,7 +14,7 @@ import {
   PAT,
   projectResponse,
   runBrandedApply
-} from './helpers'
+} from '#tests/helpers/plugins/deployment/supabase/management/database-apply/helpers'
 
 const FAILURES = [
   'overflow pending cancel',

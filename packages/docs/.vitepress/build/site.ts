@@ -3,7 +3,7 @@ import { lstat, mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
-import { resolveDocsBuildLocales } from '../locale-constants'
+import { resolveDocsBuildLocales } from '../locales/constants'
 import { docsDir } from '../paths'
 import { docsNodeOptions } from './environment'
 import { mergePartitionOutputs, type SitePartition } from './merge'

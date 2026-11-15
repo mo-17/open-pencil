@@ -5,7 +5,7 @@ import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 import {
   createAutomationPluginMCPHandlers,
   type AutomationPluginMCPDependencies
-} from '@/app/automation/bridge/plugin-mcp-handler'
+} from '@/app/automation/bridge/plugin/mcp/handler'
 import type { AutomationTarget } from '@/app/automation/bridge/target'
 import { createEditorStore } from '@/app/editor/session'
 import { createBundledPluginCatalog } from '@/app/plugins/catalog'

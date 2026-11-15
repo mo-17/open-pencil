@@ -14,12 +14,12 @@ import {
   verifyVersionedPluginPackage,
   type PluginManifestPayloadV2
 } from '@open-pencil/plugin-contracts'
+import { pluginPayloadV2 } from '@open-pencil/test-support/plugins/manifest'
 
 import {
   pluginBackendProviderContribution,
   pluginConnectorContract,
   pluginPayload,
-  pluginPayloadV2,
   pluginStorageProviderContribution
 } from './helpers'
 

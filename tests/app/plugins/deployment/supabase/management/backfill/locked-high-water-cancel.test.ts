@@ -10,7 +10,7 @@ import {
   BACKFILL_CAPTURE_FIXTURE_PAT,
   BACKFILL_CAPTURE_READ_AUTHORITY,
   createBackfillLockedHighWaterCaptureFixture
-} from '#tests/app/plugins/deployment/supabase/backfill/locked-high-water/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/locked-high-water/helpers'
 
 describe('locked high-water capture cancellation after dispatch', () => {
   test.each(['deadline', 'streamed byte overflow', 'caller abort'] as const)(

@@ -16,7 +16,7 @@ import {
 } from '@/app/settings/preferences/apply'
 import { appPreferences } from '@/app/settings/preferences/store'
 import { onCanvasSelection } from '@/app/shell/commands/focused'
-import { openApplicationRuntimeGuide } from '@/app/shell/menu/help-actions'
+import { openApplicationRuntimeGuide } from '@/app/shell/menu/help/actions'
 
 type TextFormatUpdates = {
   fontWeight?: number

@@ -5,7 +5,7 @@ import { compile } from '@open-pencil/compiler'
 import { preparePreviewBackendProvider } from '@/app/lowcode/preview-pane/host/backend-provider'
 import { createBrowserPreviewHost } from '@/app/lowcode/preview-pane/host/browser'
 
-import { connectedBackendFixture as fixture, PLUGIN_ID } from './connected-backend/helpers'
+import { connectedBackendFixture as fixture, PLUGIN_ID } from '#tests/helpers/lowcode/preview/connected-backend/helpers'
 
 describe('connected NestJS preview host authority', () => {
   test('resolves live bundled authority without granting server emission', async () => {

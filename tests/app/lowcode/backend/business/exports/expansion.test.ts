@@ -4,7 +4,7 @@ import { businessTemplateDefinition } from '@/app/lowcode/backend/business/defin
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { expectServerSource, withBusinessStaticExport } from './helpers'
+import { expectServerSource, withBusinessStaticExport } from '#tests/helpers/lowcode/backend/business/exports/helpers'
 
 afterAll(disposeOwnedEditors)
 

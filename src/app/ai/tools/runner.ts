@@ -163,12 +163,13 @@ async function editAndRecord(
     }
     // A tool that answers with an error, as atomic tools' failures do, is rolled back too.
     const failure: { result?: unknown } = {}
+    const context = call.signal ? { ...call.context, signal: call.signal } : call.context
     try {
       return await recordAgentEdit(
         store,
         options,
         async () => {
-          const result = await def.execute(figma, args)
+          const result = await def.execute(figma, args, context)
           if (!isToolError(result)) return result
           failure.result = result
           throw new ToolAnsweredError()

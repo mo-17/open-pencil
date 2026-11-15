@@ -11,7 +11,7 @@ import {
   resolveSupabaseManagementDatabaseWritePat,
   resolveSupabaseManagementGrantGeneration,
   setSupabaseManagementDatabaseWritePat
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import { REVIEWED_EXTERNAL_SERVICE_CONNECTORS } from '@/app/plugins/connectors/services'
 import { REVIEWED_DEPLOYMENT_PLUGINS } from '@/app/plugins/host/deployment/contract'
 import { BrowserCredentialStore } from '@/app/settings/credentials/browser'

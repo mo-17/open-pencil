@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import type { BusinessTestRow } from '#tests/app/lowcode/backend/business/browser/transport/helpers'
+import type { BusinessTestRow } from '#tests/helpers/lowcode/backend/business/browser/transport/helpers'
 import {
   BUSINESS_BROWSER_USER_ID,
   finishBusinessRequest,

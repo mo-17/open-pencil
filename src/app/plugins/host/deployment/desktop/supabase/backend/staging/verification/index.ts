@@ -3,7 +3,7 @@ import type { BackendReleaseProviderAuthorityV1 } from '@open-pencil/lowcode/bac
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 
-import type { SupabaseStagingTestUserInput } from '@/app/lowcode/supabase/credentials'
+import type { SupabaseStagingTestUserInput } from '@/app/lowcode/supabase/credential/index'
 import {
   normalizeSupabaseSchemaName,
   projectRefFromSupabaseURL

@@ -165,8 +165,13 @@ describe('editing', () => {
   })
 
   test('a button swaps with the button or flyout next to it', () => {
+    const textGroup = base.groups.findIndex((group) => group.includes('TEXT'))
+    expect(textGroup).toBeGreaterThan(0)
     const moved = moveToolbarEntry(base, 'TEXT', -1)
-    expect(moved.groups.slice(3, 5)).toEqual([['TEXT'], ['PEN', 'PENCIL']])
+    expect(moved.groups.slice(textGroup - 1, textGroup + 1)).toEqual([
+      ['TEXT'],
+      base.groups[textGroup - 1]
+    ])
     // Move leads its flyout with Scale: up, it leaves the flyout as the first button, and no further.
     const first = moveToolbarEntry(base, 'SELECT', -1)
     expect(first.groups.slice(0, 2)).toEqual([['SELECT'], ['SCALE']])

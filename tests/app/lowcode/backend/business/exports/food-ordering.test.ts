@@ -2,7 +2,7 @@ import { afterAll, expect, test } from 'bun:test'
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { withBusinessStaticExport } from './helpers'
+import { withBusinessStaticExport } from '#tests/helpers/lowcode/backend/business/exports/helpers'
 
 afterAll(disposeOwnedEditors)
 

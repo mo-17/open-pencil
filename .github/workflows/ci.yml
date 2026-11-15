@@ -326,6 +326,8 @@ jobs:
         group:
           [
             app,
+            app-ai,
+            app-business,
             compiler,
             compiler-browser,
             motion,
@@ -399,7 +401,7 @@ jobs:
         run: bunx playwright install --with-deps chromium && sudo apt-get install -y --no-install-recommends ffmpeg
 
       - name: Run P2 Motion browser tests
-        run: bunx playwright test tests/e2e/properties/motion-panel.spec.ts tests/e2e/properties/motion-path-editor.spec.ts tests/e2e/export/basic.spec.ts --project=openpencil --workers=1 --timeout=30000 --trace=retain-on-failure
+        run: bunx playwright test tests/e2e/properties/motion/ tests/e2e/export/basic.spec.ts --project=openpencil --workers=1 --timeout=30000 --trace=retain-on-failure
         env:
           OPENPENCIL_MCP_SOCKET: ${{ runner.temp }}/open-pencil-motion-e2e.sock
           OPENPENCIL_MCP_DISCOVERY_PATH: ${{ runner.temp }}/open-pencil-motion-e2e.json

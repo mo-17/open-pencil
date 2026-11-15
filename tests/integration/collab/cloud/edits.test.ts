@@ -193,7 +193,7 @@ describe('Cloud document rooms, unsaved edits', () => {
     await until(() => reads > 0)
     expect(session.saves.unsaved()).toBe(true)
 
-    await local.updateMeta(binding.documentId, { syncStatus: 'synced' })
+    expect(await local.updateMeta(binding, { syncStatus: 'synced' })).not.toBeNull()
     emitStorageWorkspaceEvent({ ...binding, kind: 'changed' })
     await until(() => !session.saves.unsaved())
   })

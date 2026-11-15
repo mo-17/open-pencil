@@ -6,7 +6,6 @@ import type {
   DataEntityIR,
   MigrationPlan
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import type { SupabaseInspectedMigrationSnapshotV1 } from '../inspection'
 import { formatSupabaseManagedMarker } from '../inspection'
@@ -457,20 +456,18 @@ export function renderPoliciesAndPrivileges(
     const intents = sortedEntityIntents(application, entity.id)
     const coverage = allowPolicyCoverage(application, intents)
     addPolicyCoverageBlockers(entity, required, coverage, blockers)
-    appendAll(desired, desiredTablePrivileges(entity, required, coverage))
-    appendAll(
-      policyStatements,
-      renderIntentPolicies(
-        application,
-        snapshot,
-        entity,
-        required,
-        intents,
-        blockers,
-        desiredPolicyNames,
-        plannedPolicies
-      )
-    )
+    for (const entry of desiredTablePrivileges(entity, required, coverage)) desired.push(entry)
+    for (const entry of renderIntentPolicies(
+      application,
+      snapshot,
+      entity,
+      required,
+      intents,
+      blockers,
+      desiredPolicyNames,
+      plannedPolicies
+    ))
+      policyStatements.push(entry)
   }
   addStaleManagedPolicyBlockers(snapshot, desiredPolicyNames, blockers)
   addStaleManagedGrantBlockers(application, snapshot, desired, blockers)

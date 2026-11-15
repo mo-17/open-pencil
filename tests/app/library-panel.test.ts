@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
 import {
@@ -8,15 +7,16 @@ import {
   publishLibraryComponent,
   type LibraryManifest
 } from '@open-pencil/scene-graph/libraries'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { libraryPanelRows, parseLibraryManifestText } from '@/app/lowcode/libraries'
 
 const panelSource = [
-  '../../../src/app/lowcode/use-libraries-panel.ts',
-  '../../../src/components/properties/Lowcode/LibrariesCandidate.vue',
-  '../../../src/components/properties/Lowcode/LibrariesImportedList.vue'
+  'src/app/lowcode/use-libraries-panel.ts',
+  'src/components/properties/Lowcode/LibrariesCandidate.vue',
+  'src/components/properties/Lowcode/LibrariesImportedList.vue'
 ]
-  .map((file) => readFileSync(resolve(import.meta.dir, file), 'utf8'))
+  .map((file) => readFileSync(repoPath(file), 'utf8'))
   .join('\n')
 
 test('parseLibraryManifestText validates the manifest shape', () => {

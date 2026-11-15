@@ -13,9 +13,9 @@ import {
 } from '@/app/lowcode/backend/business/pages/navigation'
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
-import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend/bindings'
 
-import { moduleInstallationFixture } from './installation/helpers'
+import { moduleInstallationFixture } from '#tests/helpers/lowcode/backend/business/installation/helpers'
 
 afterAll(disposeOwnedEditors)
 

@@ -2,7 +2,6 @@ import {
   containsBackendSecretLikeMaterial,
   type BackendDiagnostic
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 const SEVERITY_ORDER: Readonly<Record<BackendDiagnostic['severity'], number>> = Object.freeze({
   error: 0,
@@ -123,7 +122,7 @@ export function validateReplannedBackendDigest(
   diagnostics: BackendDiagnostic[],
   version: 1 | 2
 ): Readonly<{ ok: false; diagnostics: readonly BackendDiagnostic[] }> | undefined {
-  appendAll(diagnostics, replanned.diagnostics)
+  for (const diagnostic of replanned.diagnostics) diagnostics.push(diagnostic)
   if (replanned.plan.planDigest === expected) return undefined
   return {
     ok: false,

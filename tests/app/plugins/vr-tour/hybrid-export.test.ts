@@ -37,7 +37,7 @@ import {
 import { applyVRTourSamples } from '@/app/plugins/vr-tour/samples'
 
 import { fetchStub } from '@open-pencil/test-support/fetch'
-import { parseVRTourArchiveManifest } from '#tests/helpers/plugins/vr-tour-manifest'
+import { parseVRTourArchiveManifest } from '#tests/helpers/plugins/vr-tour/manifest'
 
 const REQUEST_ID = 'vr-sample-export-20260915'
 const NODE = Bun.which('node')

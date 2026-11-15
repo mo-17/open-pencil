@@ -7,7 +7,7 @@ import {
 
 import { createContractsApplication } from '@/app/lowcode/backend/business/model/contracts/application'
 
-import { modelFiles } from '#tests/engine/compiler/backend/nestjs/model-capabilities/helpers'
+import { modelFiles } from '#tests/helpers/compiler/backend/nestjs/model-capabilities/helpers'
 
 const create = () =>
   createContractsApplication('contracts-tests', {

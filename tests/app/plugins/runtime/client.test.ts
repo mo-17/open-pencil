@@ -28,7 +28,7 @@ import {
 import { createMemoryRemotePluginCacheStorage, createPluginRuntimeClient } from '@/app/plugins'
 import { parseRemotePluginCacheRecord } from '@/app/plugins/remote/cache'
 
-import { pluginPayload } from '#tests/engine/plugins/helpers'
+import { pluginPayload } from '#tests/helpers/plugins/helpers'
 
 const NOW = Date.parse('2026-08-05T00:00:00.000Z')
 const INDEX_URL = 'https://plugins.example.com/runtime/index.json'

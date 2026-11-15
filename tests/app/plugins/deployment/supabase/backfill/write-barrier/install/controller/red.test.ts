@@ -19,7 +19,7 @@ import {
   BACKFILL_INSTALL_FIXTURE_PROJECT_REF,
   createBackfillWriteBarrierInstallFixture,
   createBackfillWriteBarrierVerificationFixture
-} from '#tests/app/plugins/deployment/supabase/backfill/write-barrier/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/write-barrier/helpers'
 
 const PAT = 'sbp_backfill_barrier_red_test_canary_1234567890'
 

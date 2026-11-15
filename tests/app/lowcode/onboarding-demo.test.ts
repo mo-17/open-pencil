@@ -11,8 +11,7 @@ const ONBOARDING_DEMO_FIG_PATH = 'packages/demos/lowcode/lowcode-onboarding-demo
 const CHECKOUT_FUNCTION_PATH = 'packages/demos/lowcode/supabase/functions/demo-checkout/index.ts'
 const CUSTOMER_PORTAL_FUNCTION_PATH =
   'packages/demos/lowcode/supabase/functions/demo-customer-portal/index.ts'
-const WEBHOOK_FUNCTION_PATH =
-  'packages/demos/lowcode/supabase/functions/demo-stripe-webhook/index.ts'
+const WEBHOOK_FUNCTION_DIR = 'packages/demos/lowcode/supabase/functions/demo-stripe-webhook'
 const BILLING_SCHEMA_PATH = 'packages/demos/lowcode/supabase/schema/billing.sql'
 
 async function readOnboardingDemoFixture() {
@@ -185,7 +184,7 @@ describe('lowcode onboarding demo fixture', () => {
     expect(source).toContain("env('SUPABASE_URL')")
     expect(source).toContain("env('SUPABASE_SERVICE_ROLE_KEY')")
     expect(source).toContain('Deno.env.get(name)')
-    expect(source).toContain('function supabaseUrl()')
+    expect(source).toContain('function supabaseURL()')
     expect(source).toContain("new URL(env('SUPABASE_URL'))")
     expect(source).toContain('SUPABASE_URL must be an http(s) URL')
     expect(source).toContain('function normalizePlan(plan: unknown)')
@@ -205,13 +204,13 @@ describe('lowcode onboarding demo fixture', () => {
     expect(source).toContain("priceId.startsWith('price_')")
     expect(source).toContain('const plan = normalizePlan(input.plan)')
     expect(source).toContain('checkout/sessions')
-    expect(source).toContain('function publicSiteUrl()')
+    expect(source).toContain('function publicSiteURL()')
     expect(source).toContain("env('PUBLIC_SITE_URL')")
-    expect(source).toContain("siteUrl.protocol !== 'http:'")
-    expect(source).toContain("siteUrl.protocol !== 'https:'")
+    expect(source).toContain("siteURL.protocol !== 'http:'")
+    expect(source).toContain("siteURL.protocol !== 'https:'")
     expect(source).toContain('PUBLIC_SITE_URL must be an http(s) URL')
-    expect(source).toContain("success_url: new URL('/checkout/success', siteUrl).toString()")
-    expect(source).toContain("cancel_url: new URL('/checkout/cancel', siteUrl).toString()")
+    expect(source).toContain("success_url: new URL('/checkout/success', siteURL).toString()")
+    expect(source).toContain("cancel_url: new URL('/checkout/cancel', siteURL).toString()")
     expect(source).toContain('return json({ url })')
     expect(source).not.toContain('sk_test')
     expect(source).not.toContain('sk_live')
@@ -237,13 +236,13 @@ describe('lowcode onboarding demo fixture', () => {
     expect(source).toContain('lookupStripeCustomerId(user)')
     expect(source).toContain('billing_portal/sessions')
     expect(source).toContain('customer: customerId')
-    expect(source).toContain('function publicSiteUrl()')
-    expect(source).toContain("siteUrl.protocol !== 'http:'")
-    expect(source).toContain("siteUrl.protocol !== 'https:'")
+    expect(source).toContain('function publicSiteURL()')
+    expect(source).toContain("siteURL.protocol !== 'http:'")
+    expect(source).toContain("siteURL.protocol !== 'https:'")
     expect(source).toContain('PUBLIC_SITE_URL must be an http(s) URL')
     expect(source).toContain("returnPath.startsWith('//')")
     expect(source).toContain('returnPath must be a root-relative path')
-    expect(source).toContain('return_url: portalReturnUrl(input)')
+    expect(source).toContain('return_url: portalReturnURL(input)')
     expect(source).toContain('return json({ url })')
     expect(source).toContain('do not trust a customerId sent from the browser')
     expect(source).toContain('STRIPE_PORTAL_CONFIGURATION')
@@ -259,7 +258,12 @@ describe('lowcode onboarding demo fixture', () => {
   })
 
   test('ships a server-side Stripe webhook template without embedded secrets', async () => {
-    const source = await Bun.file(WEBHOOK_FUNCTION_PATH).text()
+    const modules = ['index', 'billing', 'event', 'signature']
+    const source = (
+      await Promise.all(
+        modules.map((name) => Bun.file(`${WEBHOOK_FUNCTION_DIR}/${name}.ts`).text())
+      )
+    ).join('\n')
     expect(source).toContain("env('STRIPE_WEBHOOK_SECRET')")
     expect(source).toContain('function stripeWebhookSecret()')
     expect(source).toContain(
@@ -283,7 +287,7 @@ describe('lowcode onboarding demo fixture', () => {
     expect(source).toContain('charge.dispute.closed')
     expect(source).toContain("env('SUPABASE_URL')")
     expect(source).toContain("env('SUPABASE_SERVICE_ROLE_KEY')")
-    expect(source).toContain('function supabaseUrl()')
+    expect(source).toContain('function supabaseURL()')
     expect(source).toContain("new URL(env('SUPABASE_URL'))")
     expect(source).toContain('SUPABASE_URL must be an http(s) URL')
     expect(source).toContain('/rest/v1/billing_events')
@@ -302,9 +306,8 @@ describe('lowcode onboarding demo fixture', () => {
     expect(source).toContain('p_tax_amount: sumInvoiceTaxAmount(invoice.total_taxes)')
     expect(source).toContain('p_total_taxes: invoice.total_taxes ?? []')
     expect(source).toContain('p_usage_lines: invoiceUsageLines(invoice)')
-    expect(source).toContain(
-      'subscriptionItem: line.parent?.subscription_item_details?.subscription_item'
-    )
+    expect(source).toContain('const item = line.parent?.subscription_item_details')
+    expect(source).toContain('subscriptionItem: item?.subscription_item ?? null')
     expect(source).toContain('quantityDecimal: line.quantity_decimal ?? null')
     expect(source).toContain('p_hosted_invoice_url: invoice.hosted_invoice_url')
     expect(source).toContain('p_stripe_payment_intent_id: payment.id')
@@ -321,8 +324,9 @@ describe('lowcode onboarding demo fixture', () => {
     expect(source).toContain('response.status === 409')
     expect(source).toContain("return 'duplicate'")
     expect(source).toContain("case 'customer.subscription.created':")
-    expect(source).toContain('if (!(await recordSubscriptionEvent(event, object as Subscription)))')
-    expect(source).toContain('if (!(await recordDisputeEvent(event, object as Dispute)))')
+    expect(source).toMatch(/object as Subscription,\s*recordSubscriptionEvent,/)
+    expect(source).toMatch(/object as Dispute,\s*recordDisputeEvent,/)
+    expect(source).toContain("if (!(await record(event, object))) return 'duplicate'")
     expect(source).not.toContain('const recorded = await recordBillingEvent(event, object)')
     expect(source).toContain('Authorization: `Bearer ')
     expect(source).toContain('serviceRoleKey}`')

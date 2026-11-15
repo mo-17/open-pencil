@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { createVRTourSamplePluginLifecycle } from '@/app/plugins/vr-tour/assets/lifecycle'
 import { createVRTourSampleAssetManager } from '@/app/plugins/vr-tour/assets/manager'
 
-import { deferred, sampleFetcher, sampleStorage } from './helpers'
+import { deferred, sampleFetcher, sampleStorage } from '#tests/helpers/plugins/vr-tour/assets/helpers'
 
 test('plugin installation is not committed when sample persistence fails', async () => {
   const { storage } = sampleStorage()

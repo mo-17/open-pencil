@@ -4,7 +4,7 @@ import { guidToString } from '@open-pencil/kiwi/fig/guid'
 import type { Fill, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { collapseFigmaProjectionChildren } from '#core/kiwi/fig/node-change/figma-projection'
-import { reapplyInstanceOverrides } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
+import { reapplyInstanceOverrides } from '#core/kiwi/fig/node-change/lowcode/plugin-data'
 
 /** Restore host semantics only after the format reader has established occurrence identity. */
 export function restoreReaderMetadata(

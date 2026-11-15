@@ -10,7 +10,7 @@ import { addNestJSEntity, removeNestJSEntity } from '@/app/lowcode/backend/nestj
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { moduleInstallationFixture } from './helpers'
+import { moduleInstallationFixture } from '#tests/helpers/lowcode/backend/business/installation/helpers'
 
 afterAll(disposeOwnedEditors)
 

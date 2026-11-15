@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import type { BusinessTestRow } from '#tests/app/lowcode/backend/business/browser/transport/helpers'
+import type { BusinessTestRow } from '#tests/helpers/lowcode/backend/business/browser/transport/helpers'
 import { expansionActionFixture } from '#tests/helpers/compiler/business/expansion/fixtures'
 import {
   expansionDefinition,

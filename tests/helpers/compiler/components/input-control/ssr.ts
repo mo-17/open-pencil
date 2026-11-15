@@ -1,16 +1,9 @@
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
-
-import type * as React from 'react'
-import type * as ReactDOMServer from 'react-dom/server'
-import { createSSRApp, h, type Component } from 'vue'
-import { compileScript, parse } from 'vue/compiler-sfc'
-import { renderToString } from 'vue/server-renderer'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
 import type { InputControlConfig } from '@open-pencil/lowcode'
 
+import { renderGeneratedReact, renderGeneratedVue, withGeneratedSSRProject } from '../generated-ssr'
 import { inputControlRuntimeFixture } from './runtime'
 
 function inputControlSSRDefaults(kind: InputControlConfig['kind']): {
@@ -26,18 +19,10 @@ export async function renderInputControlSSR(
   target: 'react' | 'vue',
   kind: 'number' | 'password' | 'color'
 ) {
-  const directory = await mkdtemp(join(tmpdir(), 'openpencil-input-control-ssr-'))
-  try {
+  return withGeneratedSSRProject('input-control', async (directory) => {
     const { files } = inputControlRuntimeFixture(target)
     await mkdir(join(directory, 'src/components/open-pencil'), { recursive: true })
     await mkdir(join(directory, 'src/lib'))
-    await mkdir(join(directory, 'node_modules'))
-    await symlink(
-      resolve('packages/compiler/node_modules/react'),
-      join(directory, 'node_modules/react'),
-      'dir'
-    )
-    await symlink(resolve('node_modules/vue'), join(directory, 'node_modules/vue'), 'dir')
     const numericDraft = files.find(([name]) => name === 'src/lib/open-pencil-number-draft.ts')?.[1]
     if (typeof numericDraft !== 'string') throw new Error('Missing generated numeric-draft runtime')
     await writeFile(join(directory, 'src/lib/open-pencil-number-draft.ts'), numericDraft)
@@ -62,35 +47,23 @@ export async function renderInputControlSSR(
       )?.[1]
       if (typeof source !== 'string')
         throw new Error('Missing generated Vue native-input component')
-      const parsed = parse(source)
-      if (parsed.errors.length) throw new Error('Invalid generated native-input SFC')
-      const path = join(directory, 'src/components/open-pencil/Input.ts')
-      await writeFile(
-        path,
-        compileScript(parsed.descriptor, { id: 'input-control-ssr', inlineTemplate: true }).content
+      return renderGeneratedVue(
+        join(directory, 'src/components/open-pencil/Input.ts'),
+        source,
+        props,
+        'input-control-ssr'
       )
-      const component = (await import(pathToFileURL(path).href)) as { default: Component }
-      return await renderToString(createSSRApp({ render: () => h(component.default, props) }))
     }
     const source = files.find(
       ([name]) => name === 'src/components/_open-pencil-input-control.tsx'
     )?.[1]
     if (typeof source !== 'string')
       throw new Error('Missing generated React native-input component')
-    const path = join(directory, 'src/components/Input.tsx')
-    await writeFile(path, source)
-    const component = (await import(pathToFileURL(path).href)) as {
-      OpenPencilInputControl: React.ComponentType<typeof props>
-    }
-    const compilerPackage = pathToFileURL(resolve('packages/compiler/package.json')).href
-    const react = (await import(import.meta.resolve('react', compilerPackage))) as typeof React
-    const renderer = (await import(
-      import.meta.resolve('react-dom/server', compilerPackage)
-    )) as typeof ReactDOMServer
-    return renderer.renderToStaticMarkup(
-      react.createElement(component.OpenPencilInputControl, props)
+    return renderGeneratedReact(
+      join(directory, 'src/components/Input.tsx'),
+      source,
+      props,
+      'OpenPencilInputControl'
     )
-  } finally {
-    await rm(directory, { recursive: true, force: true })
-  }
+  })
 }

@@ -25,7 +25,7 @@ export type {
   PluginMCPToolCallRequest,
   PluginMCPToolDescriptor,
   PluginMCPToolKind
-}
+} from '#mcp/tool/plugin/contract'
 
 type CatalogListener = (snapshot: PluginMCPCatalogSnapshot) => void
 

@@ -40,7 +40,7 @@ import type {
 import { consumeTrustedSupabaseBackfillLockedHighWaterCaptureV1 } from '@/app/plugins/host/deployment/supabase/backfill/locked-high-water-capture'
 import { createSupabaseBackfillReceiptV2ReviewV1 } from '@/app/plugins/host/deployment/supabase/backfill/receipt/v2/review'
 
-import { createCapturedBackfillLockedHighWaterFixture } from '#tests/app/plugins/deployment/supabase/backfill/locked-high-water/helpers'
+import { createCapturedBackfillLockedHighWaterFixture } from '#tests/helpers/plugins/deployment/supabase/backfill/locked-high-water/helpers'
 
 const OBSERVED_AT = '2026-09-07T08:00:00.000Z'
 const SNAPSHOT_MARKER = '812:812:'

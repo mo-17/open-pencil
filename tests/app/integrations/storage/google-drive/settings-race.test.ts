@@ -29,6 +29,10 @@ const googleSource = readFileSync(
   resolve(componentRoot, 'GoogleDriveStorageConnection.vue'),
   'utf8'
 )
+const googleConnectionSource = readFileSync(
+  resolve(componentRoot, 'useGoogleDriveConnection.ts'),
+  'utf8'
+)
 const s3Source = readFileSync(resolve(componentRoot, 'S3CompatibleStorageSettings.vue'), 'utf8')
 
 function functionSource(source: string, start: string, end: string): string {
@@ -41,7 +45,7 @@ function functionSource(source: string, start: string, end: string): string {
 describe('storage settings async identity guards', () => {
   test('surfaces actionable native OAuth failures instead of a generic refresh error', () => {
     const errorMapping = functionSource(
-      googleSource,
+      googleConnectionSource,
       'function operationError(',
       'function repairOperationError('
     )
@@ -148,7 +152,7 @@ describe('storage settings async identity guards', () => {
   })
 
   test('captures profile-scoped preferences and removes only the selected credential authority', () => {
-    expect(googleSource).toContain(
+    expect(googleConnectionSource).toContain(
       'readStoragePreferences(GOOGLE_DRIVE_STORAGE_PROVIDER_ID, profileId)'
     )
     expect(googleSource).toContain('manager.clear(googleDriveRefreshTokenCredentialRef(profileId))')
@@ -168,7 +172,7 @@ describe('storage settings async identity guards', () => {
 
   test('uses only the publisher build client ID and pre-confirms work before OAuth', () => {
     const clearLegacyOverride = functionSource(
-      googleSource,
+      googleConnectionSource,
       'function clearLegacyClientIdOverride',
       'function services'
     )
@@ -178,7 +182,7 @@ describe('storage settings async identity guards', () => {
       'async function confirmReconnect()'
     )
     const preflight = functionSource(
-      googleSource,
+      googleConnectionSource,
       'async function inspectAuthorizationPreflight(',
       'function clearLegacyClientIdOverride'
     )
@@ -225,9 +229,9 @@ describe('storage settings async identity guards', () => {
 
   test('imports self-hosted Desktop credentials only after preflight and never keeps raw input in Vue state', () => {
     const choose = functionSource(
-      googleSource,
+      googleConnectionSource,
       'async function chooseSelfHostedOAuthClient(',
-      'async function performConnect('
+      'export function useGoogleDriveConnectionCopy('
     )
     const perform = functionSource(
       googleSource,
@@ -333,7 +337,7 @@ describe('storage settings async identity guards', () => {
 
   test('surfaces uncertain authorization persistence before ordinary abort feedback', () => {
     const errorMapping = functionSource(
-      googleSource,
+      googleConnectionSource,
       'function operationError(',
       'function repairOperationError('
     )
@@ -350,12 +354,12 @@ describe('storage settings async identity guards', () => {
 
   test('preflights every credential and metadata crash authority before native OAuth', () => {
     const candidates = functionSource(
-      googleSource,
+      googleConnectionSource,
       'function authorizationCandidates(',
       'function authorizationScope'
     )
     const preflight = functionSource(
-      googleSource,
+      googleConnectionSource,
       'async function inspectAuthorizationPreflight(',
       'function clearLegacyClientIdOverride'
     )

@@ -12,7 +12,7 @@ import {
   APPROVALS_STATUSES
 } from '@/app/lowcode/backend/business/model/approvals/fields'
 
-import { modelFiles } from '#tests/engine/compiler/backend/nestjs/model-capabilities/helpers'
+import { modelFiles } from '#tests/helpers/compiler/backend/nestjs/model-capabilities/helpers'
 
 const create = () =>
   createApprovalsApplication('approvals-contract', {

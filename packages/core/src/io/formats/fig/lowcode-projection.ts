@@ -14,7 +14,7 @@ import {
   createFigmaProjectionPluginData,
   FIGMA_PROJECTION_VERSION
 } from '#core/kiwi/fig/node-change/figma-projection'
-import { LOWCODE_NODE_TYPE_KEY } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
+import { LOWCODE_NODE_TYPE_KEY } from '#core/kiwi/fig/node-change/lowcode/plugin-data'
 import { selectTextProjection } from '#core/text/lowcode'
 
 export const FIGMA_PROJECTABLE_LOWCODE_TYPES = [

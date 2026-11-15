@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- Library publication, validation, and graph cloning share one public protocol. */
 import { cloneNodeProps } from './copy'
-import { inspectImageBytes } from './image-inspection'
+import { inspectImageBytes } from './image/inspection'
 import type { SceneGraph } from './index'
 import {
   motionDriverNodeReferences,

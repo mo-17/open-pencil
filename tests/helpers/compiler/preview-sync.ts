@@ -4,7 +4,7 @@ import { repoPath } from '@open-pencil/test-support/paths'
 
 export async function openPreviewSyncDocument(page: Page): Promise<void> {
   const path = repoPath(
-    'tests/engine/compiler/flutter-preview/fixtures/flutter-sync-acceptance.fig'
+    'packages/compiler/tests/flutter-preview/fixtures/flutter-sync-acceptance.fig'
   )
   await page.evaluate(async (url) => {
     const api = window.openPencil

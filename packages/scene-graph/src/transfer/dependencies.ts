@@ -1,6 +1,6 @@
 import { appendAll } from '../arrays'
 import type { SceneGraph } from '../graph'
-import { imagePaintHashes } from '../images'
+import { imagePaintHashes } from '#scene-graph/image/index'
 import { overriddenBindingField } from '../instances/overrides'
 import { referencedStyleIds, sharedStyleLayers } from '../shared-styles'
 import { styleRunReferences } from '../text/references'

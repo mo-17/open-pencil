@@ -10,8 +10,8 @@ import { ACCOUNT_API } from '../account/client'
 import { auditFilterParameters, auditIdentity } from './audit'
 import { adminElement as element } from './elements'
 import { createPluginManagement } from './plugins'
-import { userActionLabels } from './user-actions'
-import { createUserManagement } from './users'
+import { userActionLabels } from './user/actions'
+import { createUserManagement } from './user/index'
 
 const directoryViews = ['users', 'verifications', 'user-logs'] as const
 type Directory = (typeof directoryViews)[number]

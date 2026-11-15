@@ -11,7 +11,7 @@ import {
 import {
   createAutomationPluginMCPHandlers,
   type AutomationPluginMCPDependencies
-} from '@/app/automation/bridge/plugin-mcp-handler'
+} from '@/app/automation/bridge/plugin/mcp/handler'
 import type { AutomationTarget } from '@/app/automation/bridge/target'
 import {
   CLIPBOARD_TOOLKIT_PLUGIN_ID,

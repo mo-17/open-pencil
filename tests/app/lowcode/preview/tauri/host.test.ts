@@ -10,7 +10,7 @@ import { parsePreviewInboundMessage } from '@/app/lowcode/preview-pane/iframe/me
 
 import { applicationSessionFixture } from '#tests/helpers/compiler/application-session/fixture'
 
-import { connectedBackendFixture } from '../connected-backend/helpers'
+import { connectedBackendFixture } from '#tests/helpers/lowcode/preview/connected-backend/helpers'
 
 function request(generation = 1) {
   const graph = new SceneGraph()

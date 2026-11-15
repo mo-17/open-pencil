@@ -10,7 +10,7 @@ import {
   SUPABASE_MANAGEMENT_DATABASE_WRITE_CREDENTIAL_INCARNATION_CREDENTIAL,
   SUPABASE_MANAGEMENT_DATABASE_WRITE_PAT_CREDENTIAL,
   SUPABASE_MANAGEMENT_GRANT_GENERATION_CREDENTIAL
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import {
   createSupabaseManagementDatabaseWriteCredentialLeaseIssuerForTestingV1,
   issueSupabaseManagementDatabaseWriteCredentialLeaseV1,
@@ -55,7 +55,7 @@ import {
   BACKFILL_DATABASE_CAS_LEDGER_INSTALL_WRITE_GRANT,
   createBackfillDatabaseCASLedgerInstallFixtureV1,
   type BackfillDatabaseCASLedgerInstallFixtureV1
-} from '../helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/database/cas-ledger/helpers'
 
 const WRITE_CREDENTIAL_INCARNATION = '623e4567-e89b-42d3-a456-426614174000'
 const CLAIMED_AT = '2026-09-07T10:00:00.000Z'

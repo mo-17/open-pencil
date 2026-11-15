@@ -1,4 +1,4 @@
-import type { BusinessTestRow } from '#tests/app/lowcode/backend/business/browser/transport/helpers'
+import type { BusinessTestRow } from '#tests/helpers/lowcode/backend/business/browser/transport/helpers'
 import { BUSINESS_BROWSER_USER_ID } from '#tests/helpers/compiler/business/helpers'
 
 export const hospitalTestId = (suffix: string) =>

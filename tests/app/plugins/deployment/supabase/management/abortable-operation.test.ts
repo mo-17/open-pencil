@@ -19,7 +19,7 @@ import {
   BACKFILL_INSTALL_FIXTURE_PROJECT_REF,
   BACKFILL_INSTALL_FIXTURE_READ_GRANT,
   createBackfillWriteBarrierInstallFixture
-} from '#tests/app/plugins/deployment/supabase/backfill/write-barrier/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/write-barrier/helpers'
 
 function deferred<T>() {
   let resolve: (value: T) => void = () => undefined

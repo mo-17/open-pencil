@@ -60,8 +60,8 @@ import {
   localizedAppPluginContributionText,
   localizedAppPluginModulePropertyText
 } from '@/app/plugins/localization'
-import { reconcileInitialModuleItemId } from '@/app/plugins/module-items-editor-model'
-import { moduleOptionPanelKey } from '@/app/plugins/module-option-localization'
+import { reconcileInitialModuleItemId } from '@/app/plugins/module/items-editor-model'
+import { moduleOptionPanelKey } from '@/app/plugins/module/option-localization'
 import { vrTourEditorCopy } from '@/app/plugins/vr-tour/copy'
 
 function fieldKey(field: ModulePropertyField): string {

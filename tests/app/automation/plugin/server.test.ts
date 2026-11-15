@@ -4,7 +4,7 @@ import * as v from 'valibot'
 
 import type { PluginManifest } from '@open-pencil/plugin-contracts'
 
-import { DEFAULT_APP_PLUGIN_MCP_OPTIONS } from '@/app/automation/bridge/plugin-mcp-handler'
+import { DEFAULT_APP_PLUGIN_MCP_OPTIONS } from '@/app/automation/bridge/plugin/mcp/handler'
 import { connectAutomation } from '@/app/automation/bridge/server'
 import { createEditorStore } from '@/app/editor/session'
 import { appPluginAIAuthorization, appPluginStore, appPluginStoreReady } from '@/app/plugins/app'

@@ -7,8 +7,8 @@ import { readBackendProviderDocumentRequest } from '@/app/lowcode/backend/docume
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { BOUNDED_BUSINESS_GROUPS } from '../composition/helpers'
-import { moduleInstallationFixture } from './helpers'
+import { BOUNDED_BUSINESS_GROUPS } from '#tests/helpers/lowcode/backend/business/composition/helpers'
+import { moduleInstallationFixture } from '#tests/helpers/lowcode/backend/business/installation/helpers'
 
 afterAll(disposeOwnedEditors)
 

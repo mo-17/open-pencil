@@ -25,8 +25,8 @@ import {
   commandRuntime,
   type RuntimeCommandDatabase,
   type RuntimeCommandQuery
-} from '#tests/engine/compiler/backend/nestjs/commands/helpers'
-import { QUERY_SPEC, queryRuntime } from '#tests/engine/compiler/backend/nestjs/query/helpers'
+} from '#tests/helpers/compiler/backend/nestjs/commands/helpers'
+import { QUERY_SPEC, queryRuntime } from '#tests/helpers/compiler/backend/nestjs/query/helpers'
 import { expectString } from '@open-pencil/test-support/assert'
 import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 

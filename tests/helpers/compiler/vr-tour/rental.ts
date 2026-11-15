@@ -23,7 +23,7 @@ export function generatedRentalFixture(target: 'react' | 'vue'): RentalFixture {
     'bun',
     [
       '-e',
-      `import { businessBrowserFixture } from './tests/engine/app/lowcode/backend/business/browser/helpers';
+      `import { businessBrowserFixture } from './tests/helpers/lowcode/backend/business/browser/helpers';
 const fixture = await businessBrowserFixture('rental-viewing', '${target}');
 process.stdout.write(JSON.stringify({ files: [...fixture.files], apiBasePath: fixture.apiBasePath,
 entryPath: fixture.paths['rental-properties'], exitPath: fixture.paths['rental-viewings'],

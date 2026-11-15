@@ -17,6 +17,10 @@ const DOCS_WORKFLOW_PATH = join(WORKSPACE_ROOT, '.github/workflows/deploy-docs.y
 const SETUP_BUN_ACTION_PATH = join(WORKSPACE_ROOT, '.github/actions/setup/workspace/action.yml')
 const PACKAGE_ROOT_PATH = join(WORKSPACE_ROOT, 'tools/checks/package-quality/src/packages.ts')
 const PACKAGE_SMOKE_PATH = join(WORKSPACE_ROOT, 'tools/checks/package-quality/src/smoke.ts')
+const SMOKE_CONSUMERS_PATH = join(
+  WORKSPACE_ROOT,
+  'tools/checks/package-quality/src/smoke/consumers.ts'
+)
 const NON_NPM_JOB_GATE =
   "if: github.event_name == 'workflow_dispatch' || github.repository == 'open-pencil/open-pencil'"
 const CHECKOUT_ACTION = 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -332,6 +336,7 @@ describe('npm release workflow', () => {
   test('smokes the exact npm tarballs and exercises packed React and Vue CLI builds', () => {
     const packageRoot = readFileSync(PACKAGE_ROOT_PATH, 'utf8')
     const packageSmoke = readFileSync(PACKAGE_SMOKE_PATH, 'utf8')
+    const smokeConsumers = readFileSync(SMOKE_CONSUMERS_PATH, 'utf8')
 
     expect(packageRoot).toContain('process.env.OPENPENCIL_PACKAGE_ROOT?.trim()')
     expect(packageRoot).toContain('export const usingPreparedPublishDirectories')
@@ -342,19 +347,19 @@ describe('npm release workflow', () => {
     expect(packageSmoke).toContain('resolveExactReleaseTarballs')
     expect(packageSmoke).toContain('if (!usingPreparedPublishDirectories) {')
     expect(packageSmoke).toContain('publicPackagePath(packageDir)')
-    expect(packageSmoke).toContain('function buildFrameworkConsumers(cwd: string): void')
-    expect(packageSmoke).toContain("import react from '@vitejs/plugin-react'")
-    expect(packageSmoke).toContain("import vue from '@vitejs/plugin-vue'")
+    expect(smokeConsumers).toContain('function buildFrameworkConsumers(cwd: string): void')
+    expect(smokeConsumers).toContain("import react from '@vitejs/plugin-react'")
+    expect(smokeConsumers).toContain("import vue from '@vitejs/plugin-vue'")
     expect(packageSmoke).toContain('buildFrameworkConsumers(tempDir)')
-    expect(packageSmoke).toContain('function buildPackedCLIConsumers(cwd: string): void')
-    expect(packageSmoke).toContain("for (const target of ['react', 'vue'] as const)")
-    expect(packageSmoke).toContain("'node_modules/.bin/openpencil'")
-    expect(packageSmoke).toContain("'build'")
-    expect(packageSmoke).toContain("'--package-name'")
+    expect(smokeConsumers).toContain('function buildPackedCLIConsumers(cwd: string): void')
+    expect(smokeConsumers).toContain("for (const target of ['react', 'vue'] as const)")
+    expect(smokeConsumers).toContain("'node_modules/.bin/openpencil'")
+    expect(smokeConsumers).toContain("'build'")
+    expect(smokeConsumers).toContain("'--package-name'")
     expect(packageSmoke).toContain('buildPackedCLIConsumers(tempDir)')
-    expect(packageSmoke).toContain('Packed CLI build wrote its compiler VFS root')
-    expect(packageSmoke).toContain('Packed CLI build leaked compiler roots')
-    expect(packageSmoke).toContain("'.openpencil-build-output.json'")
+    expect(smokeConsumers).toContain('Packed CLI build wrote its compiler VFS root')
+    expect(smokeConsumers).toContain('Packed CLI build leaked compiler roots')
+    expect(smokeConsumers).toContain("'.openpencil-build-output.json'")
   })
 
   test('limits bootstrap token and OIDC to publishing and fails closed on registry errors', () => {
@@ -470,7 +475,7 @@ describe('npm release workflow', () => {
       officialPublish.indexOf('Replace and verify the entire draft asset set')
     )
     expect(build).toContain(
-      'run: bun test tests/engine/marketplace && bun --filter @open-pencil/marketplace build'
+      'run: bun test --tsconfig-override ./tsconfig.tests.json ./packages/marketplace/tests && bun --filter @open-pencil/marketplace build'
     )
     expect(setupBunAction.match(/uses: oven-sh\/setup-bun@/g)).toHaveLength(2)
     expect(setupBunAction).toContain(

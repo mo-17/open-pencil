@@ -7,7 +7,7 @@ import { createRecruitmentApplication } from '@/app/lowcode/backend/business/mod
 import {
   modelFiles,
   modelRequired
-} from '#tests/engine/compiler/backend/nestjs/model-capabilities/helpers'
+} from '#tests/helpers/compiler/backend/nestjs/model-capabilities/helpers'
 
 const authentication = {
   kind: 'oidc-pkce' as const,

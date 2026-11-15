@@ -45,11 +45,11 @@ import { setPendingSyncCount, setSyncUI } from '@/app/storage/sync/status'
 import { type OutboxJob, type OutboxJobType, PARKED_ATTEMPT_AT } from '@/app/storage/sync/types'
 import { emitStorageWorkspaceEvent } from '@/app/storage/workspace/events'
 
-import { recordStorageConflictCopy } from './conflict-copy'
+import { recordStorageConflictCopy } from './conflict/copy'
 import { nextSyncWakeDelay, backoffMs } from './retry-timing'
 export { nextSyncWakeDelay } from './retry-timing'
 
-export { conflictCopyIndexName, recordStorageConflictCopy } from './conflict-copy'
+export { conflictCopyIndexName, recordStorageConflictCopy } from './conflict/copy'
 
 const MAX_ATTEMPTS = 8
 

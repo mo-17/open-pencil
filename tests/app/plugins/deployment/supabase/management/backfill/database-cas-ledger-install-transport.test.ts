@@ -7,7 +7,7 @@ import {
   SUPABASE_MANAGEMENT_DATABASE_WRITE_PAT_CREDENTIAL,
   SUPABASE_MANAGEMENT_GRANT_GENERATION_CREDENTIAL,
   setSupabaseManagementDatabaseWritePat
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import {
   createSupabaseManagementDatabaseWriteCredentialLeaseIssuerForTestingV1,
   issueSupabaseManagementDatabaseWriteCredentialLeaseV1,
@@ -36,12 +36,12 @@ import {
   BACKFILL_DATABASE_CAS_LEDGER_INSTALL_PAT,
   BACKFILL_DATABASE_CAS_LEDGER_INSTALL_WRITE_GRANT,
   createBackfillDatabaseCASLedgerInstallFixtureV1
-} from '#tests/app/plugins/deployment/supabase/backfill/database/cas-ledger/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/database/cas-ledger/helpers'
 import {
   BACKFILL_INSTALL_FIXTURE_ACCOUNT_ID,
   BACKFILL_INSTALL_FIXTURE_PROJECT_REF
-} from '#tests/app/plugins/deployment/supabase/backfill/write-barrier/helpers'
-import type { RecordedRequest } from '#tests/app/plugins/deployment/supabase/management/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/write-barrier/helpers'
+import type { RecordedRequest } from '#tests/helpers/plugins/deployment/supabase/management/helpers'
 
 const PROJECT_URL =
   `https://api.supabase.com/v1/projects/${BACKFILL_INSTALL_FIXTURE_PROJECT_REF}` as const

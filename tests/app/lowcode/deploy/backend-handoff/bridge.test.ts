@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { runBackendHandoffBridge } from './helpers'
+import { runBackendHandoffBridge } from '#tests/helpers/lowcode/deploy/backend-handoff/helpers'
 
 describe('reviewed Backend Provider through the actual Desktop runner and CLI', () => {
   for (const scenario of ['success', 'fragmented'] as const) {

@@ -1,4 +1,4 @@
-import { DEFAULT_DOCS_LOCALE, resolveDocsBuildLocales } from '#docs-config/locale-constants'
+import { DEFAULT_DOCS_LOCALE, resolveDocsBuildLocales } from '#docs-config/locales/constants'
 import { FEATURE_KINDS } from '#docs-config/theme/landing/content/features'
 import {
   POSTER_LAYOUTS,

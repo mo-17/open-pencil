@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { buildManagedKeycloakClientConfiguration } from '@/app/lowcode/preview-pane/managed-backend/presets'
 
-import { EMPTY_PRESET_DRAFT, presetAuthentication } from './helpers'
+import { EMPTY_PRESET_DRAFT, presetAuthentication } from '#tests/helpers/lowcode/preview/managed/presets/helpers'
 
 describe('managed preview public Keycloak client material', () => {
   test('builds an exact browser PKCE client for the current document and selected audience', () => {

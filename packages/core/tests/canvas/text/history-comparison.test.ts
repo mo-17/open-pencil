@@ -5,7 +5,7 @@ import {
   type TextHistoryComparisonInput,
   type TextHistoryRGB,
   type TextHistoryRGBaImage
-} from '#core-tests/helpers/canvas/text-history'
+} from '@open-pencil/test-support/canvas/text-history'
 
 const foreground: TextHistoryRGB = [0, 0, 0]
 const background: TextHistoryRGB = [245, 247, 252]

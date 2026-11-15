@@ -169,10 +169,11 @@ describe('personal notes built-in AI tool', () => {
     const controller = new AbortController()
     const { editor, tool } = await fixture(async () => controller.abort())
     const before = editor.snapshotDocument()
+    const undoBefore = editor.undo.peekUndo()
     await expect(
       tool.execute({ authentication: 'local-keycloak' }, { abortSignal: controller.signal })
     ).rejects.toHaveProperty('name', 'AbortError')
     expect(editor.documentSnapshotChanged(before)).toBe(false)
-    expect(editor.undo.canUndo).toBe(false)
+    expect(editor.undo.peekUndo()).toBe(undoBefore)
   })
 })

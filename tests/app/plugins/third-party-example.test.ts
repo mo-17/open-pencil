@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { createPublicKey } from 'node:crypto'
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -12,6 +13,7 @@ import {
   type PluginManifestPayloadV2
 } from '@open-pencil/plugin-contracts'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { createEditorStore, type EditorStore } from '@/app/editor/session'
 import {
@@ -39,8 +41,6 @@ import {
   EXAMPLE_VARIABLE_OVERVIEW_HOST_CONTRACT,
   runExampleVariableOverview
 } from '@/app/plugins/host/example/variable-overview'
-
-import { repoPath } from '@open-pencil/test-support/paths'
 
 interface ExampleHostContract {
   readonly pluginId: string
@@ -179,9 +179,8 @@ describe('third-party Manifest v2 examples', () => {
       const externalOutput = path.join(temporaryRoot, 'publisher-keys')
       const accepted = Bun.spawnSync([process.execPath, scriptPath, '--output-dir', externalOutput])
       expect(accepted.exitCode).toBe(0)
-      expect(await readFile(path.join(externalOutput, 'publisher-public.pem'), 'utf8')).toContain(
-        'BEGIN PUBLIC KEY'
-      )
+      const publicKey = await readFile(path.join(externalOutput, 'publisher-public.pem'), 'utf8')
+      expect(createPublicKey(publicKey).asymmetricKeyType).toBe('ed25519')
       if (process.platform !== 'win32') {
         expect((await stat(path.join(externalOutput, 'publisher-private.pem'))).mode & 0o777).toBe(
           0o600

@@ -343,8 +343,11 @@
     "typecheck": "tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
+    "@chenglou/pretext": "^0.0.7",
     "@figma/plugin-typings": "^1.140.0",
     "@iconify/utils": "^3.1.4",
+    "@internationalized/date": "^3.12.3",
+    "@noble/hashes": "^2.4.0",
     "@open-pencil/canvaskit": "workspace:*",
     "@open-pencil/design-jsx": "workspace:*",
     "@open-pencil/dom-css": "workspace:*",
@@ -352,8 +355,11 @@
     "@open-pencil/fig": "workspace:*",
     "@open-pencil/html-engine": "workspace:*",
     "@open-pencil/kiwi": "workspace:*",
+    "@open-pencil/lowcode": "workspace:*",
     "@open-pencil/mermaid": "workspace:*",
+    "@open-pencil/motion": "workspace:*",
     "@open-pencil/pen": "workspace:*",
+    "@open-pencil/plugin-contracts": "workspace:*",
     "@open-pencil/scene-graph": "workspace:*",
     "@open-pencil/taffy": "workspace:*",
     "@tauri-apps/api": "^2.12.1",
@@ -379,6 +385,7 @@
     "nanoevents": "^9.1.0",
     "ofetch": "^1.5.1",
     "opencc-js": "1.4.2",
+    "opentype.js": "2.0.0",
     "parse5": "^8.0.1",
     "pathe": "^2.0.3",
     "pixelmatch": "^7.2.0",
@@ -390,14 +397,7 @@
     "ufo": "^1.6.4",
     "unifont": "1.0.3",
     "valibot": "^1.5.0",
-    "woff2-encoder": "2.0.0",
-    "@chenglou/pretext": "^0.0.7",
-    "@internationalized/date": "^3.12.3",
-    "@noble/hashes": "^2.4.0",
-    "@open-pencil/lowcode": "workspace:*",
-    "@open-pencil/motion": "workspace:*",
-    "@open-pencil/plugin-contracts": "workspace:*",
-    "opentype.js": "2.0.0"
+    "woff2-encoder": "2.0.0"
   },
   "devDependencies": {
     "@open-pencil/package-artifacts-tools": "workspace:*",
@@ -406,11 +406,11 @@
     "@types/culori": "^4.0.1",
     "@types/diff": "^8.0.0",
     "@types/mdast": "^4.0.4",
+    "@types/opentype.js": "1.3.10",
     "@types/rbush": "^4.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "unplugin-raw": "^0.7.0",
-    "vite": "8.1.4",
-    "@types/opentype.js": "1.3.10"
+    "vite": "8.1.4"
   },
   "peerDependencies": {
     "@ai-sdk/valibot": "^3.0.53",

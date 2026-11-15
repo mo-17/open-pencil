@@ -24,7 +24,7 @@ import { BAIDU_NETDISK_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/ba
 import { useInterfaceDirection } from '@/app/i18n/direction'
 import { offerCrashReports } from '@/app/reports/crash'
 import { interfaceScalePreference } from '@/app/shell/interface-scale'
-import { useApplicationRuntimeGuideMenu } from '@/app/shell/menu/help-actions'
+import { useApplicationRuntimeGuideMenu } from '@/app/shell/menu/help/actions'
 import { animationsEnabled } from '@/app/shell/motion'
 import { useAppTheme } from '@/app/shell/theme'
 import { toast } from '@/app/shell/ui'

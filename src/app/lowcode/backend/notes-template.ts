@@ -18,7 +18,7 @@ import {
   createBackendProviderDocumentRequest
 } from './document'
 import { BackendDraftOperationError } from './draft'
-import { backendTemplateListProps } from './notes-template-style'
+import { backendTemplateListProps } from './notes-template/style'
 import { createNotesFeedback } from './notes-template/feedback'
 import {
   notesFieldControlType,

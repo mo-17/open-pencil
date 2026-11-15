@@ -2,7 +2,7 @@ import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 
 import { AUTH_NOTICE_SOURCE } from './auth-notice'
 import { buildBackendCommandRuntime } from './commands'
-import { BACKEND_LIST_RUNTIME_SOURCE } from './list-runtime'
+import { BACKEND_LIST_RUNTIME_SOURCE } from './list/runtime'
 
 /** One transport/session owner shared by generated React and Vue applications. */
 export function buildBackendClientRuntime(

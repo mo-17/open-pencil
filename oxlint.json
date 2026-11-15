@@ -520,7 +520,7 @@
       }
     },
     {
-      "files": ["packages/scene-graph/src/images.ts"],
+      "files": ["packages/scene-graph/src/image/index.ts"],
       "rules": {
         "@open-pencil/data/no-hand-rolled-data-url": "off"
       }
@@ -558,8 +558,10 @@
       "files": [
         "packages/compiler/src/**",
         "packages/lowcode/tests/**",
-        "tests/engine/compiler/**",
-        "tests/engine/lowcode-validation/**",
+        "packages/compiler/tests/**",
+        "tests/integration/compiler/**",
+        "tests/helpers/compiler/**",
+        "tests/integration/lowcode-validation/**",
         "src/components/properties/Lowcode/**"
       ],
       "rules": {

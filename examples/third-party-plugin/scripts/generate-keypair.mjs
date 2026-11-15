@@ -42,7 +42,7 @@ if (
   throw new TypeError('Publisher keys must be generated outside the OpenPencil repository')
 }
 function pem(label, bytes) {
-  const base64 = fromUint8Array(bytes)
+  const base64 = fromUint8Array(new Uint8Array(bytes))
   const body = base64.match(/.{1,64}/g)?.join('\n') ?? ''
   return `-----BEGIN ${label}-----\n${body}\n-----END ${label}-----\n`
 }

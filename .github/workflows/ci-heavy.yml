@@ -10,6 +10,8 @@ on:
         options:
           - all
           - app
+          - app-ai
+          - app-business
           - compiler
           - compiler-browser
           - motion

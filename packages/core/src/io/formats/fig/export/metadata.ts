@@ -13,7 +13,7 @@ import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import type { GUID } from '@open-pencil/scene-graph/primitives'
 
 import { applyDocumentPluginData } from '#core/io/formats/fig/document-metadata'
-import { serializeLowcodeFields } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
+import { serializeLowcodeFields } from '#core/kiwi/fig/node-change/lowcode/plugin-data'
 import { makeDocumentNodeChange } from '#core/kiwi/fig/node-change/serialize'
 import { FIGMA_DOCUMENT_METADATA_FIELD_KEYS } from '#core/kiwi/fig/root-metadata'
 

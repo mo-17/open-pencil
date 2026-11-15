@@ -11,7 +11,7 @@ import {
   resolveSupabaseManagementGrantGeneration,
   setSupabaseManagementDatabaseWritePat,
   setSupabaseManagementPat
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import {
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_INSTALL_CREDENTIAL_LEASE_PURPOSE,
   SUPABASE_BACKFILL_DATABASE_CAS_LEDGER_INSTALL_MARKER_PREFIX,

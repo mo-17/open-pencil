@@ -17,7 +17,7 @@ import { createBusinessScreen } from '@/app/lowcode/backend/business/pages/scree
 import type { BusinessText } from '@/app/lowcode/backend/business/types'
 
 import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
-import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend-bindings'
+import { readBackendResourceDataSource } from '#tests/helpers/lowcode/backend/bindings'
 
 afterAll(disposeOwnedEditors)
 

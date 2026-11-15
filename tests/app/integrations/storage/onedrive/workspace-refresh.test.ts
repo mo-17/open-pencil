@@ -3,7 +3,14 @@ import { readFileSync } from 'node:fs'
 
 import { repoPath } from '@open-pencil/test-support/paths'
 
-const source = readFileSync(repoPath('src/views/StorageView.vue'), 'utf8')
+const source = [
+  'src/app/storage/workspace/view/useWorkspaceRefresh.ts',
+  'src/app/storage/workspace/view/useWorkspaceActions.ts',
+  'src/app/storage/workspace/view/useWorkspaceErrors.ts',
+  'src/views/StorageView.vue'
+]
+  .map((path) => readFileSync(repoPath(path), 'utf8'))
+  .join('\n')
 
 function functionSource(start: string, end: string): string {
   const startIndex = source.indexOf(start)

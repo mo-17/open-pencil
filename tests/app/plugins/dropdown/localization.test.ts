@@ -8,7 +8,7 @@ import {
   localizedAppPluginModulePropertyText,
   localizedAppPluginText
 } from '@/app/plugins/localization'
-import { dropdownMenuOptionPanelKey } from '@/app/plugins/module-option-localization'
+import { dropdownMenuOptionPanelKey } from '@/app/plugins/module/option-localization'
 
 import dePanels from '#vue/i18n/locales/de/panels.json'
 import esPanels from '#vue/i18n/locales/es/panels.json'

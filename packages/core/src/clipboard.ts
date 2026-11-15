@@ -40,7 +40,7 @@ import { withFigExportRuntime } from './io/formats/fig/export/runtime'
 import {
   remapSerializedLowcodeMotionActionReferences,
   resolveSerializedGraphNodeReference
-} from './kiwi/fig/node-change/lowcode-node-references'
+} from './kiwi/fig/node-change/lowcode/node-references'
 import { buildFontDigestMap, sceneNodeToKiwi } from './kiwi/fig/node-change/serialize'
 import { cloneSceneGraphForFigExport } from './kiwi/fig/parse/transfer'
 

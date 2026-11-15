@@ -1,6 +1,6 @@
 import type { DocumentAssemblyOptions } from '@open-pencil/fig'
 
-import { extractImportedLowcodeProps } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
+import { extractImportedLowcodeProps } from '#core/kiwi/fig/node-change/lowcode/plugin-data'
 import { restoreReaderMetadata, restoreOccurrenceReferences } from '#core/kiwi/fig/session/metadata'
 
 type Handler<K extends keyof DocumentAssemblyOptions> = NonNullable<DocumentAssemblyOptions[K]>

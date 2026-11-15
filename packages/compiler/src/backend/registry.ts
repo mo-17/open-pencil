@@ -7,7 +7,6 @@ import {
 } from '#compiler/backend/provider-data'
 
 import type { BackendCapability, BackendDiagnostic } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import {
   BACKEND_PROVIDER_ADAPTER_SLOTS,
@@ -178,7 +177,7 @@ export class BackendProviderRegistry {
     for (const bundle of bundles) {
       const normalized = normalizeTrustedBundle(bundle)
       if (!normalized.bundle) {
-        appendAll(diagnostics, normalized.diagnostics)
+        for (const diagnostic of normalized.diagnostics) diagnostics.push(diagnostic)
         continue
       }
       const { adapterId } = normalized.bundle.descriptor

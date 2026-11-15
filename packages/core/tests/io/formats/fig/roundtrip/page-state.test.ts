@@ -8,7 +8,7 @@ import { OPEN_PENCIL_PLUGIN_ID } from '@open-pencil/fig/node-change'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { LOWCODE_STATE_KEY } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
+import { LOWCODE_STATE_KEY } from '#core/kiwi/fig/node-change/lowcode/plugin-data'
 
 const opaqueEntry = { pluginId: 'future-plugin', key: 'page-policy', value: '{"version":9}' }
 const futureEntry = {

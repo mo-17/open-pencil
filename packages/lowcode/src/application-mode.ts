@@ -9,7 +9,7 @@ import type {
 } from '@open-pencil/scene-graph'
 import { insertAll } from '@open-pencil/scene-graph/arrays'
 
-import { validateLowcodeApplicationGuardRoutes } from './application-mode/guard-routes'
+import { validateLowcodeApplicationGuardRoutes } from './application-mode/guards/routes'
 import {
   LOWCODE_APPLICATION_PLUGIN_KEY,
   LOWCODE_APPLICATION_PAGE_PLUGIN_KEY,
@@ -20,7 +20,7 @@ import { resolveLowcodeApplicationShell } from './application-mode/shell'
 import { deriveLowcodePageRoutes } from './routes'
 export * from './application-mode/schema'
 export * from './application-mode/shell'
-export * from './application-mode/guard-routes'
+export * from './application-mode/guards/routes'
 export {
   LOWCODE_APPLICATION_GUARD_EXPRESSION_MAX_LENGTH,
   LOWCODE_APPLICATION_GUARD_FALLBACK_MAX_LENGTH,

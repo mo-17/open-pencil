@@ -25,7 +25,7 @@ for (const target of ['react', 'vue'] as const) {
       'bun',
       [
         '-e',
-        `import { runtimeFiles } from './tests/engine/compiler/vr-tour/helpers'; process.stdout.write(JSON.stringify([...runtimeFiles('${target}', ${Boolean(realAssets)})]))`
+        `import { runtimeFiles } from './tests/helpers/compiler/vr-tour/helpers'; process.stdout.write(JSON.stringify([...runtimeFiles('${target}', ${Boolean(realAssets)})]))`
       ],
       { cwd: process.cwd(), encoding: 'utf8' }
     )

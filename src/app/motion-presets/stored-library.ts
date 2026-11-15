@@ -15,7 +15,7 @@ import {
   type UserMotionPresetLibrary
 } from '@open-pencil/scene-graph/motion'
 
-import { storeError } from './store-errors'
+import { storeError } from './store/errors'
 import {
   isUserMotionPresetKey,
   motionUserPresetIdFromKey,

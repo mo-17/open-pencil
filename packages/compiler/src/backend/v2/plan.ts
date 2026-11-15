@@ -12,7 +12,6 @@ import {
   type BackendCapabilityV2,
   type BackendDiagnostic
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { JSONValue } from '@open-pencil/scene-graph/primitives'
 
 import {
@@ -287,15 +286,13 @@ export function createBackendProviderPlanV2(
   )
 
   const bundleValidate = resolved.value.bundle.validate
-  appendAll(
-    diagnostics,
-    collectProviderValidationDiagnostics(
-      bundleValidate ? () => bundleValidate(context) : undefined,
-      '$.bundle.validate',
-      'backend-provider-v2-bundle-validation-failed',
-      2
-    )
-  )
+  for (const diagnostic of collectProviderValidationDiagnostics(
+    bundleValidate ? () => bundleValidate(context) : undefined,
+    '$.bundle.validate',
+    'backend-provider-v2-bundle-validation-failed',
+    2
+  ))
+    diagnostics.push(diagnostic)
 
   const activeSlots = activeBackendProviderAdapterSlotsV2(
     resolved.value.bundle,
@@ -316,15 +313,13 @@ export function createBackendProviderPlanV2(
       continue
     }
     const adapterValidate = adapter.validate
-    appendAll(
-      diagnostics,
-      collectProviderValidationDiagnostics(
-        adapterValidate ? () => adapterValidate(context) : undefined,
-        `$.${slot}.validate`,
-        'backend-provider-v2-adapter-validation-failed',
-        2
-      )
-    )
+    for (const diagnostic of collectProviderValidationDiagnostics(
+      adapterValidate ? () => adapterValidate(context) : undefined,
+      `$.${slot}.validate`,
+      'backend-provider-v2-adapter-validation-failed',
+      2
+    ))
+      diagnostics.push(diagnostic)
   }
   if (hasBackendErrors(diagnostics)) {
     return { ok: false, diagnostics: sortBackendDiagnostics(diagnostics) }

@@ -1,5 +1,4 @@
 import type { BackendApplicationSpecV1, BackendDiagnostic } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import type { BackendProviderAdapterContext } from '../contracts'
 import { validateNestJSAuthorization } from './authorization'
@@ -75,12 +74,13 @@ export function validateNestJSApplication(
       nestJSDiagnostic('$.application', 'NestJS v1 does not yet implement workflows or storage.')
     )
   }
-  appendAll(diagnostics, [
+  for (const diagnostic of [
     ...validateNestJSModel(application),
     ...validateNestJSTenants(application),
     ...validateNestJSAuthorization(application),
     ...validateEnvironment(application),
     ...validateNestJSCommands(application)
   ])
+    diagnostics.push(diagnostic)
   return diagnostics
 }

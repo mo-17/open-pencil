@@ -3,7 +3,6 @@ import type {
   DataFieldIR,
   DataModelIR
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { JSONValue } from '@open-pencil/scene-graph/primitives'
 
 import { nestJSJSONArtifact } from './artifact'
@@ -140,7 +139,7 @@ function operationSchema(model: NestJSResource, operation: string): JSONValue {
     })
   }
   if (operation === 'list') {
-    appendAll(parameters, [
+    for (const entry of [
       {
         name: 'limit',
         in: 'query',
@@ -154,6 +153,7 @@ function operationSchema(model: NestJSResource, operation: string): JSONValue {
       { name: 'after', in: 'query', schema: cursorSchema(model) },
       ...queryParameters(model)
     ])
+      parameters.push(entry)
   }
   let schema: JSONValue = readSchema
   if (operation === 'list') {

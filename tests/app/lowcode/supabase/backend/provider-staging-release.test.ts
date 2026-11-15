@@ -19,7 +19,7 @@ import {
   SUCCEEDED,
   UNKNOWN,
   FAILED
-} from './staging-release/helpers'
+} from '#tests/helpers/lowcode/supabase/backend/staging-release/helpers'
 
 describe('Supabase Backend Provider staging release composable', () => {
   test('single-flights duplicate Apply clicks', async () => {

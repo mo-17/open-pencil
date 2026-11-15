@@ -8,6 +8,7 @@
   "sideEffects": false,
   "exports": {
     "./assert": "./src/assert.ts",
+    "./canvas/text-history": "./src/canvas/text-history.ts",
     "./dom-css": "./src/dom-css.ts",
     "./doubles": "./src/doubles.ts",
     "./fetch": "./src/fetch.ts",

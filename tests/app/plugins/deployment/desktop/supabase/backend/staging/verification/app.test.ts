@@ -15,7 +15,7 @@ import {
   SUPABASE_MANAGEMENT_DATABASE_WRITE_PAT_CREDENTIAL,
   SUPABASE_MANAGEMENT_GRANT_GENERATION_CREDENTIAL,
   SUPABASE_MANAGEMENT_PAT_CREDENTIAL
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import { createSupabaseStagingTargetStore } from '@/app/lowcode/supabase/staging-target'
 import {
   createAppPluginStore,

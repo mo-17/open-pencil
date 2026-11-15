@@ -11,15 +11,13 @@ import {
 import type { IRElement, IREventHandler, IREventName, IRUpload } from '#compiler/ir/types'
 import { compact } from 'es-toolkit'
 
-import { appendAll } from '@open-pencil/scene-graph/arrays'
-
 import { emitBackendClientEvent } from '../backend-client/events'
-import { SUPPORTED_EVENT_KINDS } from './events/kinds'
 import {
   controlledOptionValue,
   controlledWritePrelude,
   vueNumericDraftValidation
 } from './events/controlled'
+import { SUPPORTED_EVENT_KINDS } from './events/kinds'
 import { emitNavigate } from './events/navigate'
 import { vueControlledEventValue, vueFieldEventLocals } from './html'
 import { emitVueBackendHandler } from './lowcode/backend-actions'
@@ -336,7 +334,9 @@ function emitHandlerList(
       ';' +
       (state ? previewDebugStep(context.devMode, 'state', state, 'changed') : '')
     if (context.devMode) lines.push(previewDebugAction(statement, handler.kind, true))
-    else appendAll(lines, body)
+    else {
+      for (const line of body) lines.push(line)
+    }
   }
   return lines
 }

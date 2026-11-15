@@ -32,7 +32,7 @@ import {
   type VueSourceExporterDependencies
 } from '@/app/plugins/host/vue/source-exporter'
 
-import { nestJSApplication } from '#tests/engine/compiler/backend/nestjs/helpers'
+import { nestJSApplication } from '#tests/helpers/compiler/backend/nestjs/helpers'
 
 async function fixture() {
   const entry = createBundledPluginCatalog().find(

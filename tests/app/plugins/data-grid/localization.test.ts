@@ -6,7 +6,7 @@ import {
   createDataGridModuleInstance
 } from '@open-pencil/core/plugins'
 
-import { moduleOptionPanelKey } from '@/app/plugins/module-option-localization'
+import { moduleOptionPanelKey } from '@/app/plugins/module/option-localization'
 
 import dePanels from '#vue/i18n/locales/de/panels.json'
 import esPanels from '#vue/i18n/locales/es/panels.json'

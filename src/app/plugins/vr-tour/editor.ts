@@ -1,6 +1,6 @@
 import { VR_TOUR_MODULE_LIMITS, type VRTourSceneV1 } from '@open-pencil/core/plugins'
 
-import { nextModuleEditorItemId } from '../module-items-editor-model'
+import { nextModuleEditorItemId } from '@/app/plugins/module/items-editor-model'
 
 export function cloneTourScenes(scenes: readonly VRTourSceneV1[]): VRTourSceneV1[] {
   return scenes.map((scene) => ({

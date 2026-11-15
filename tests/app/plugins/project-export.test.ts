@@ -22,7 +22,7 @@ import {
 } from '@/app/plugins/host/source-project'
 import { buildTauriReactProjectFiles } from '@/app/plugins/host/tauri-react-exporter'
 
-import { decodeGeneratedRgbaPNG } from './project-export/png'
+import { decodeGeneratedRgbaPNG } from '#tests/helpers/plugins/project-export/png'
 
 const decoder = new TextDecoder()
 

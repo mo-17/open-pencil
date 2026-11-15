@@ -1,7 +1,5 @@
-import { emitVueBackendListStatus } from '#compiler/adapters/backend-client/list-status'
+import { emitVueBackendListStatus } from '#compiler/adapters/backend-client/list/status'
 import type { IRElement, IRNode } from '#compiler/ir/types'
-
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { emitVueElementAttributes, emitVueStyleExpression } from '../element-attributes'
 import { emitEventAttributes } from '../events'
@@ -107,7 +105,8 @@ function emitNode(
           attrs.push(`:${propName}="${escapeAttr(scriptJSON(prop.value))}"`)
         }
       }
-      appendAll(attrs, emitEventAttributes(node.events, context, node.sourceId, locals))
+      for (const attribute of emitEventAttributes(node.events, context, node.sourceId, locals))
+        attrs.push(attribute)
       const component = context.componentAliases.get(node.name) ?? node.name
       return `${pad}<${component}${attrs.length ? ` ${attrs.join(' ')}` : ''} />\n`
     }

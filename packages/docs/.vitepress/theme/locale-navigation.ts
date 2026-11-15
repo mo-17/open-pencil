@@ -1,6 +1,6 @@
 import type { Router } from 'vitepress'
 
-import { DEFAULT_DOCS_LOCALE, LOCALE_PREFIXES } from '../locale-constants'
+import { DEFAULT_DOCS_LOCALE, LOCALE_PREFIXES } from '../locales/constants'
 
 const LOCALIZED_PATH_PREFIXES = new Set<string>(LOCALE_PREFIXES)
 

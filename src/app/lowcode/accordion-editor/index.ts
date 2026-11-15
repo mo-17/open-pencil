@@ -13,7 +13,7 @@ import {
   currentModuleEditorOwner,
   type ModuleEditorCommit
 } from '@/app/lowcode/module-editor/owner'
-import { nextModuleEditorItemId } from '@/app/plugins/module-items-editor-model'
+import { nextModuleEditorItemId } from '@/app/plugins/module/items-editor-model'
 
 /** Draft positions retain item identity even while an identifier is temporarily invalid. */
 export interface AccordionEditorValue {

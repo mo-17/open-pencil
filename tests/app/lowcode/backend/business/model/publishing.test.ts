@@ -11,7 +11,7 @@ import { createBusinessApplication } from '@/app/lowcode/backend/business/model'
 import { createAutomotiveApplication } from '@/app/lowcode/backend/business/model/automotive/application'
 import { createBlogApplication } from '@/app/lowcode/backend/business/model/blog/application'
 
-import { modelFiles } from '#tests/engine/compiler/backend/nestjs/model-capabilities/helpers'
+import { modelFiles } from '#tests/helpers/compiler/backend/nestjs/model-capabilities/helpers'
 
 const authentication = {
   kind: 'oidc-pkce' as const,

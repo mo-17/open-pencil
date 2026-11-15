@@ -2,12 +2,12 @@ import { onScopeDispose, readonly, ref, shallowReadonly, shallowRef } from 'vue'
 
 import type { CredentialStatus } from '@/app/settings/credentials/types'
 
-import { createSupabaseCredentialWriter } from './credential-write'
+import { createSupabaseCredentialWriter } from './credential/write'
 import {
   clearSupabaseManagementDatabaseWritePat,
   setSupabaseManagementDatabaseWritePat,
   supabaseManagementDatabaseWritePatStatus
-} from './credentials'
+} from './credential/index'
 import {
   createSupabaseStagingTargetStore,
   type SupabaseStagingTargetBindingV1,

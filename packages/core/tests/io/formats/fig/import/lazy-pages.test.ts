@@ -14,7 +14,7 @@ import { exportFigFileWithOptions } from '#core/io/formats/fig/export'
 import { importNodeChanges } from '#core/kiwi/fig/import'
 import { populateLazyFigImportRoots } from '#core/kiwi/fig/lazy-import'
 import { readFigmaProjectionMarker } from '#core/kiwi/fig/node-change/figma-projection'
-import { reapplyInstanceOverrides } from '#core/kiwi/fig/node-change/lowcode-plugin-data'
+import { reapplyInstanceOverrides } from '#core/kiwi/fig/node-change/lowcode/plugin-data'
 import {
   copyReaderState,
   isReaderPagePending,

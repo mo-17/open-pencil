@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   SUPABASE_MANAGEMENT_GRANT_GENERATION_CREDENTIAL,
   SUPABASE_MANAGEMENT_PAT_CREDENTIAL
-} from '@/app/lowcode/supabase/credentials'
+} from '@/app/lowcode/supabase/credential/index'
 import { createAppPluginStore, createMemoryAppPluginStateStorage } from '@/app/plugins'
 import { appPluginStore, appPluginStoreReady } from '@/app/plugins/app'
 import {
@@ -36,7 +36,7 @@ import {
   graph,
   catalogResponse,
   jsonResponse
-} from './helpers'
+} from '#tests/helpers/plugins/deployment/desktop/supabase/backend/review/helpers'
 
 async function restoreCredential(
   reference: typeof SUPABASE_MANAGEMENT_PAT_CREDENTIAL,

@@ -44,11 +44,10 @@ async function discover(pattern: string): Promise<string[]> {
   return Array.fromAsync(new Bun.Glob(pattern).scan({ cwd: REPO_ROOT }))
 }
 
-test('every app, engine and package-local test belongs to exactly one shard', async () => {
+test('every app, integration and package-local test belongs to exactly one shard', async () => {
   const discovered = [
     ...(await discover('tests/app/**/*.test.{ts,tsx}')),
     ...(await discover('tests/integration/**/*.test.{ts,tsx}')),
-    ...(await discover('tests/engine/**/*.test.{ts,tsx}')),
     ...(await discover('packages/*/tests/**/*.test.{ts,tsx}'))
   ].filter((file) => !OWN_SUITES.some((suite) => file.startsWith(suite)))
   const groups = unitTestGroupNames().filter((group) => group !== 'all')
@@ -107,12 +106,14 @@ test('unit test groups cover all declared shards', () => {
   expect(unitTestGroupNames()).toContain('compiler-browser')
   expect(unitTestGroupNames()).toContain('motion')
   expect(pathsForUnitTestGroup('dom')).toContain('packages/html-engine/tests')
-  expect(pathsForUnitTestGroup('all')).toContain('tests/engine/io')
-  expect(pathsForUnitTestGroup('compiler-browser')).toContain('tests/engine/compiler/preview')
+  expect(pathsForUnitTestGroup('all')).toContain('tests/integration/fig-roundtrip')
+  expect(pathsForUnitTestGroup('compiler-browser')).toContain('packages/compiler/tests/preview')
   expect(pathsForUnitTestGroup('compiler')).toContain('packages/backend-compiler-sidecar/tests')
   expect(pathsForUnitTestGroup('motion')).toContain('packages/motion/tests')
   expect(pathsForUnitTestGroup('motion')).toContain('packages/motion-runtime/tests')
   expect(pathsForUnitTestGroup('app')).toContain('packages/plugin-contracts/tests')
+  expect(pathsForUnitTestGroup('app-ai')).toContain('tests/app/ai')
+  expect(pathsForUnitTestGroup('app-business')).toContain('tests/app/lowcode/backend/business')
   expect(pathsForUnitTestGroup('lowcode')).toContain('packages/lowcode/tests')
 })
 
@@ -123,14 +124,14 @@ test('compiler browser tests are isolated from the non-browser compiler shard', 
   expect(browserFiles.length).toBeGreaterThan(0)
   expect(
     browserFiles.every((file) =>
-      /(?:compiler\/preview|backend\/(?:business|commerce\/operations)\/browser)\//u.test(file)
+      /(?:compiler\/(?:tests\/)?preview|backend\/(?:business|commerce\/operations)\/browser)\//u.test(
+        file
+      )
     )
   ).toBeTrue()
-  expect(
-    compilerFiles.some((file) => file.startsWith('tests/engine/compiler/preview/'))
-  ).toBeFalse()
+  expect(compilerFiles.some((file) => /compiler\/(?:tests\/)?preview\//u.test(file))).toBeFalse()
   expect(browserFiles).toContain(
-    'tests/engine/compiler/preview/motion/sampler-parity-browser.test.ts'
+    'packages/compiler/tests/preview/motion/sampler-parity-browser.test.ts'
   )
 })
 
@@ -142,9 +143,6 @@ test('unit test groups own every repository unit test exactly once', async () =>
     }
   }
   const expected = [
-    ...(await Array.fromAsync(
-      new Bun.Glob('tests/engine/**/*.test.{ts,tsx}').scan({ cwd: REPO_ROOT })
-    )),
     ...(await Array.fromAsync(
       new Bun.Glob('tests/app/**/*.test.{ts,tsx}').scan({ cwd: REPO_ROOT })
     )),

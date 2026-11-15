@@ -52,14 +52,14 @@ test('matrix metadata and target validation share the same catalog', () => {
     nativeSidecar: true,
     nativeSmoke: true,
     bunExpectedArch: 'arm64',
-    bunVersion: '1.4.2'
+    bunVersion: '1.4.4'
   })
 
-  for (const platform of new Set(desktopBuilds.map((build) => build.platform))) {
-    expect(
-      desktopBuilds.filter((build) => build.platform === platform && build.saveBunCache)
-    ).toHaveLength(1)
-  }
+  expect(desktopBuilds.filter((build) => build.saveBunCache).map((build) => build.target)).toEqual([
+    'aarch64-apple-darwin',
+    'x86_64-pc-windows-msvc',
+    'x86_64-unknown-linux-gnu'
+  ])
 })
 
 test('a build that runs in an image pins it by digest, and only Linux needs one', () => {

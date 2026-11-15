@@ -58,7 +58,7 @@ const PREVIOUSLY_ALLOWLISTED_PATHS = [
   'packages/marketplace/src/publication.ts',
   'tests/e2e/chat/panel.spec.ts',
   'tests/engine/compiler/adapters/react/supabase-auth-emit.test.ts',
-  'tests/engine/compiler/cross-walker/supabase.test.ts',
+  'packages/compiler/tests/cross-walker/supabase.test.ts',
   'tests/engine/tools/lowcode/cross-walker.test.ts',
   'tests/engine/io/fig/heavy/component-metadata.test.ts',
   'tests/fixtures/figma-oracles/probe.json'

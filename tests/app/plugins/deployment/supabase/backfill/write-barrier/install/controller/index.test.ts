@@ -21,7 +21,7 @@ import {
   BACKFILL_INSTALL_FIXTURE_PROJECT_REF,
   createBackfillWriteBarrierInstallFixture,
   createBackfillWriteBarrierVerificationFixture
-} from '#tests/app/plugins/deployment/supabase/backfill/write-barrier/helpers'
+} from '#tests/helpers/plugins/deployment/supabase/backfill/write-barrier/helpers'
 
 const PAT = 'sbp_controller_write_barrier_secret_canary_1234567890'
 const PROJECT_URL = `https://api.supabase.com/v1/projects/${BACKFILL_INSTALL_FIXTURE_PROJECT_REF}`

@@ -71,7 +71,7 @@ export {
   type AppPluginModuleCompatibility,
   type AppPluginModuleCompatibilityFailure,
   type AppPluginModuleCompatibilityStatus
-} from './modules'
+} from './module/index'
 export {
   listAppPluginMCPTools,
   PLUGIN_MCP_LIMITS,

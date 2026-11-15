@@ -10,7 +10,7 @@ import { preflightBusinessPages } from '@/app/lowcode/backend/business/pages/pre
 
 import { createOwnedEditor, disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { MODULE_AUTHENTICATION } from '../installation/helpers'
+import { MODULE_AUTHENTICATION } from '#tests/helpers/lowcode/backend/business/installation/helpers'
 
 afterAll(disposeOwnedEditors)
 

@@ -5,7 +5,7 @@ import { readBusinessPageMarker } from '@/app/lowcode/backend/business/pages/mar
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { moduleInstallationFixture } from './installation/helpers'
+import { moduleInstallationFixture } from '#tests/helpers/lowcode/backend/business/installation/helpers'
 
 afterAll(disposeOwnedEditors)
 

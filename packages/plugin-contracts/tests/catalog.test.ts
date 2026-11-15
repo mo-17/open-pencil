@@ -25,8 +25,9 @@ import {
   type TrustedPluginKeyringV1,
   type TrustedPluginPublisherKeyV1
 } from '@open-pencil/plugin-contracts'
+import { pluginPayloadV2 } from '@open-pencil/test-support/plugins/manifest'
 
-import { pluginBackendProviderContribution, pluginPayload, pluginPayloadV2 } from './helpers'
+import { pluginBackendProviderContribution, pluginPayload } from './helpers'
 
 const GENERATED_AT = '2026-08-05T00:00:00.000Z'
 const EXPIRES_AT = '2026-08-10T00:00:00.000Z'

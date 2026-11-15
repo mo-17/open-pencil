@@ -22,7 +22,7 @@ import {
   type PluginRuntimePolicyStorage
 } from '@/app/plugins/runtime'
 
-import { pluginPayload } from '#tests/engine/plugins/helpers'
+import { pluginPayload } from '#tests/helpers/plugins/helpers'
 
 export const MARKETPLACE_AUTHORITY: AppPluginMarketplaceAuthority = Object.freeze({
   sourceId: 'source:runtime',

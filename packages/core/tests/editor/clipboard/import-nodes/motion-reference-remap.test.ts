@@ -13,7 +13,7 @@ import {
   LOWCODE_MOTION_SCENE_KEY,
   LOWCODE_PROTOTYPE_KEY,
   LOWCODE_TRANSITION_KEY
-} from '#core/kiwi/fig/node-change/lowcode-plugin-data'
+} from '#core/kiwi/fig/node-change/lowcode/plugin-data'
 
 const parent = (sessionID: number, localID: number, position = '!') => ({
   guid: { sessionID, localID },

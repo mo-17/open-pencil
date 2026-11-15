@@ -4,7 +4,7 @@ import { expect as browserExpect } from '@playwright/test'
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { finishBusinessRequest, submitBusinessAction, withBusinessBrowser } from './session/helpers'
+import { finishBusinessRequest, submitBusinessAction, withBusinessBrowser } from '#tests/helpers/lowcode/backend/business/browser/session/helpers'
 
 afterAll(disposeOwnedEditors)
 

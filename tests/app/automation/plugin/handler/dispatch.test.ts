@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   createAutomationPluginMCPHandlers,
   type AutomationPluginMCPDependencies
-} from '@/app/automation/bridge/plugin-mcp-handler'
+} from '@/app/automation/bridge/plugin/mcp/handler'
 import {
   AIRTABLE_LIST_RECORDS_OPERATION_ID,
   AIRTABLE_RECORDS_PLUGIN_ID

@@ -3,7 +3,7 @@ import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 import type { BusinessTemplateId } from '@/app/lowcode/backend/business/model/types'
 import type { BusinessTemplateDefinition } from '@/app/lowcode/backend/business/types'
 
-import type { BusinessTestRow } from '#tests/app/lowcode/backend/business/browser/transport/helpers'
+import type { BusinessTestRow } from '#tests/helpers/lowcode/backend/business/browser/transport/helpers'
 
 const titles = {
   'customer-crm': ['星河设计工作室', '远山品牌事务所'],

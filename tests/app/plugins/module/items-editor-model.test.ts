@@ -7,7 +7,7 @@ import {
   reconcileInitialModuleItemId,
   removeBoundedModuleEditorItem,
   replaceModuleEditorItem
-} from '@/app/plugins/module-items-editor-model'
+} from '@/app/plugins/module/items-editor-model'
 
 describe('module item editor model', () => {
   test('allocates the first available stable item id', () => {

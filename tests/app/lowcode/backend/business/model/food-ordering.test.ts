@@ -19,7 +19,7 @@ import { createBusinessApplication } from '@/app/lowcode/backend/business/model'
 import { createFoodOrderingApplication } from '@/app/lowcode/backend/business/model/food-ordering/application'
 import { createCommerceOperationsApplication } from '@/app/lowcode/backend/commerce/operations/application'
 
-import { httpAPIApplicationV2 } from '#tests/engine/compiler/backend/http-api/helpers'
+import { httpAPIApplicationV2 } from '#tests/helpers/compiler/backend/http-api/helpers'
 
 const authentication = {
   kind: 'oidc-pkce' as const,

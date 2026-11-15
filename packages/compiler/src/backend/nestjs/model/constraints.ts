@@ -1,5 +1,4 @@
 import type { BackendApplicationSpecV1, BackendDiagnostic } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 
 import { nestJSDiagnostic } from '.'
 import { nestJSRelationNames } from '../schema/names'
@@ -78,10 +77,8 @@ export function nestJSConstraintDiagnostics(application: BackendApplicationSpecV
 export function nestJSNameDiagnostics(application: BackendApplicationSpecV1) {
   const names = application.dataModel.entities.flatMap(nestJSRelationNames)
   // Enums and table row types share pg_type; reserve the stricter combined namespace.
-  appendAll(
-    names,
-    application.dataModel.enums.map((entry) => entry.name)
-  )
+  for (const nextName of application.dataModel.enums.map((entry) => entry.name))
+    names.push(nextName)
   if (new Set(names).size === names.length) return []
   return [
     nestJSDiagnostic(

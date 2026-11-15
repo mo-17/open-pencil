@@ -4,10 +4,10 @@ import { parseBackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 
 import { createCoursesApplication } from '@/app/lowcode/backend/business/model/courses/application'
 
-import { modelFiles } from '#tests/engine/compiler/backend/nestjs/model-capabilities/helpers'
+import { modelFiles } from '#tests/helpers/compiler/backend/nestjs/model-capabilities/helpers'
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { MODULE_AUTHENTICATION } from '../installation/helpers'
+import { MODULE_AUTHENTICATION } from '#tests/helpers/lowcode/backend/business/installation/helpers'
 
 afterAll(disposeOwnedEditors)
 

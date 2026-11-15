@@ -19,7 +19,7 @@ import {
   DEVICES,
   SESSION,
   OTHER_SESSION
-} from './flutter-controller/fixture'
+} from '#tests/helpers/lowcode/preview/flutter-controller/fixture'
 
 afterEach(disposeFlutterPreviewFixtures)
 

@@ -4,9 +4,9 @@ import { expect as browserExpect } from '@playwright/test'
 
 import { disposeOwnedEditors } from '#tests/helpers/editor/owned'
 
-import { ESTABLISHED_BUSINESS_KINDS } from '../composition/helpers'
-import { BUSINESS_BROWSER_USER_ID } from './helpers'
-import { finishBusinessRequest, submitBusinessAction, withBusinessBrowser } from './session/helpers'
+import { ESTABLISHED_BUSINESS_KINDS } from '#tests/helpers/lowcode/backend/business/composition/helpers'
+import { BUSINESS_BROWSER_USER_ID } from '#tests/helpers/lowcode/backend/business/browser/helpers'
+import { finishBusinessRequest, submitBusinessAction, withBusinessBrowser } from '#tests/helpers/lowcode/backend/business/browser/session/helpers'
 
 afterAll(disposeOwnedEditors)
 

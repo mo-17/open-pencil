@@ -13,7 +13,7 @@ import {
   commandRuntime,
   type RuntimeCommandDatabase,
   type RuntimeCommandQuery
-} from '#tests/engine/compiler/backend/nestjs/commands/helpers'
+} from '#tests/helpers/compiler/backend/nestjs/commands/helpers'
 
 const STORE_ID = '30000000-0000-4000-8000-000000000003'
 const OTHER_STORE_ID = '40000000-0000-4000-8000-000000000004'
