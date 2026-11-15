@@ -91,7 +91,7 @@ export function createCheckpointStore(): CheckpointStore {
       } catch (error) {
         try {
           transaction.abort()
-          // oxlint-disable-next-line open-pencil/no-silent-catch -- Aborting an already finished transaction cannot replace the original write or capacity error below.
+          // oxlint-disable-next-line @open-pencil/runtime/no-silent-catch -- Aborting an already finished transaction cannot replace the original write or capacity error below.
         } catch {
           // The original failure remains authoritative when the transaction is already finished.
         }

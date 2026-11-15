@@ -232,7 +232,7 @@ test('the editor playground denies network, storage and editor bridges and ignor
         editorReachable = false
       }
       try {
-        // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Probe that the opaque playground denies browser storage.
+        // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Probe that the opaque playground denies browser storage.
         localStorage.setItem('effectpick-test', 'value')
         storageReachable = true
       } catch {

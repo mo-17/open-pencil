@@ -15,7 +15,7 @@ import {
   type DocumentWriteTarget
 } from '@/app/document/io/write'
 import { rememberRecentFile } from '@/app/recent-files'
-import { IS_TAURI } from '@/constants'
+import { isTauri } from '@/app/tauri/env'
 
 export type DocumentSaveStatus = Readonly<{
   phase: 'idle' | 'saving' | 'saved' | 'failed'
@@ -168,7 +168,7 @@ export function createSaveActions({
       }
     }
     const path = getFilePath()
-    if (path && IS_TAURI) return { kind: 'tauri-path', path }
+    if (path && isTauri()) return { kind: 'tauri-path', path }
     const handle = getFileHandle()
     return handle ? { kind: 'browser-handle', handle } : null
   }
@@ -253,7 +253,7 @@ export function createSaveActions({
   async function saveFigFileAsNow(sourceRevision: number) {
     if (!sourceIsUnchanged(sourceRevision)) return false
 
-    if (IS_TAURI) {
+    if (isTauri()) {
       const path = await chooseTauriFigSavePath(state.documentKind)
       if (!path || !sourceIsUnchanged(sourceRevision)) return false
       const built = await buildArchive(documentNameFromFigPath(path))
@@ -278,7 +278,10 @@ export function createSaveActions({
 
     if (supportsFileSystemAccess()) return saveBrowserFigFileAs(sourceRevision)
 
-    const filename = prompt(filesMessages.get().saveAsPrompt, getDownloadName() ?? documentFileName(state.documentName || 'Untitled', state.documentKind))
+    const filename = prompt(
+      filesMessages.get().saveAsPrompt,
+      getDownloadName() ?? documentFileName(state.documentName || 'Untitled', state.documentKind)
+    )
     if (!filename || !sourceIsUnchanged(sourceRevision)) return false
     const built = await buildArchive(documentNameFromFigPath(filename))
     if (!sourceIsUnchanged(sourceRevision)) return discard(built)

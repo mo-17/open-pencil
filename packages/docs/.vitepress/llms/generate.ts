@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/p
 import path from 'node:path'
 import { finished } from 'node:stream/promises'
 
+import { compact } from 'es-toolkit'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import remarkFrontmatter from 'remark-frontmatter'
@@ -319,10 +320,11 @@ function generateTableOfContents(
   sidebar?: LlmSidebar
 ): string {
   const pageByRoute = new Map(pages.map((page) => [page.route, page]))
-  const sections = sidebarArrays(sidebar)
-    .flat()
-    .map((item) => renderSidebarSection(item, pageByRoute, domain))
-    .filter(Boolean)
+  const sections = compact(
+    sidebarArrays(sidebar)
+      .flat()
+      .map((item) => renderSidebarSection(item, pageByRoute, domain))
+  )
   const sidebarRoutes = new Set(
     sidebarArrays(sidebar).flatMap((items) => collectSidebarRoutes(items))
   )

@@ -45,7 +45,7 @@ for (const target of ['react', 'vue'] as const) {
       await page.getByRole('button', { name: 'Clear local selection', exact: true }).click()
       await expect(changes).toHaveText('3')
       await expect(list).toHaveCount(0)
-      // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Assert this local runtime never persists file selections.
+      // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Assert this local runtime never persists file selections.
       expect(await page.evaluate(() => localStorage.length)).toBe(0)
       expect(await controlled.locator('input[name]').count()).toBe(0)
       expect(await page.evaluate(() => '__opDocStore' in window)).toBe(false)

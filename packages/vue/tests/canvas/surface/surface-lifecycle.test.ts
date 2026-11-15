@@ -1,13 +1,11 @@
 import { afterEach, expect, mock, test } from 'bun:test'
 
-import type { CanvasKit, Surface, GrDirectContext } from 'canvaskit-wasm'
-
+import type { CanvasKit, Surface, GrDirectContext } from '@open-pencil/canvaskit'
 import type { Editor } from '@open-pencil/core'
 import type { CanvasPerformanceMode, SkiaRenderer } from '@open-pencil/core/canvas'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 import { createCanvasSurfaceManager, surfaceRecoveryDelayMs } from '#vue/canvas/surface/lifecycle'
-
-import { asDouble } from '@open-pencil/test-support/doubles'
 
 const originalWindow = globalThis.window
 const originalRequestAnimationFrame = globalThis.requestAnimationFrame

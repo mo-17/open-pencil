@@ -27,6 +27,7 @@
       "#vite/*": ["../../vite/*"],
       "#authoring-reference/*": ["../../tools/generate/authoring-reference/src/*"],
       "#ci/*": ["../../tools/ci/policy/src/*"],
+      "#cloud-tests/*": ["../../packages/cloud/tests/*"],
       "#core-tests/*": ["../../packages/core/tests/*"],
       "#fig-tests/*": ["../../packages/fig/tests/*"],
       "#cli-tests/*": ["../../packages/cli/tests/*"],

@@ -1,7 +1,33 @@
+import { isPlainObject } from 'es-toolkit'
 import * as v from 'valibot'
 
 import { toolNumber } from './number'
 import type { ParamDef } from './schema'
+
+const recordSchema = v.record(v.string(), v.unknown())
+const invalidRecordSchema = v.never('Expected a JSON object')
+
+// The JSON Schema converter resolves lazy schemas without an input value.
+const jsonRecordSchema = v.lazy((input) =>
+  input === undefined || (isPlainObject(input) && isSerializableJSON(input))
+    ? recordSchema
+    : invalidRecordSchema
+)
+
+function isSerializableJSON(input: Record<PropertyKey, unknown>): boolean {
+  try {
+    JSON.stringify(input, (_key, value: unknown) => {
+      if (value === null) return value
+      if (typeof value === 'string' || typeof value === 'boolean' || Number.isFinite(value))
+        return value
+      if (Array.isArray(value) || isPlainObject(value)) return value
+      throw new TypeError('Expected a JSON value')
+    })
+    return true
+  } catch {
+    return false
+  }
+}
 
 /** Convert the retained fork declaration format once; every transport uses this same schema. */
 export function legacyToolInput(params: Record<string, ParamDef>) {
@@ -33,7 +59,7 @@ function parameterValue(param: ParamDef): v.GenericSchema {
     case 'string[]':
       return v.pipe(v.array(v.string()), v.minLength(1))
     case 'object': {
-      if (!param.properties) return v.record(v.string(), v.unknown())
+      if (!param.properties) return jsonRecordSchema
       const entries = legacyEntries(param.properties)
       return param.additionalProperties
         ? v.objectWithRest(entries, v.unknown())

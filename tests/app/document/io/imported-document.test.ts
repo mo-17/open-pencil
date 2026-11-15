@@ -72,7 +72,7 @@ test('deferred imported documents replace the graph without staging the first pa
   const preparation = controller.begin({ kind: 'document-open' })
   const progress = spyOn(preparation, 'update')
 
-  await applyImportedDocument(liveEditor, imported, preparation, { prepare: false })
+  await applyImportedDocument(liveEditor, imported, preparation, undefined, false)
 
   expect(liveEditor.graph).toBe(imported)
   // Staging reports populating the first page; the page the tab shows prepares itself later.

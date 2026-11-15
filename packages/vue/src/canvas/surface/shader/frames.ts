@@ -1,4 +1,4 @@
-import { inject, provide, type InjectionKey } from 'vue'
+import { hasInjectionContext, inject, provide, type InjectionKey } from 'vue'
 
 import type { Editor } from '@open-pencil/core'
 
@@ -84,6 +84,7 @@ export function provideShaderFrames(editor: object): ShaderFrames {
  * The frames an island draws from: the canvas it is drawn over, or, outside any canvas, every
  * canvas of its editor.
  */
-export function useShaderFrames(editor: Editor): ShaderFrames {
-  return inject(SHADER_FRAMES_KEY, null) ?? editorFrames(editor)
+export function useShaderFrames(editor: Pick<Editor, 'graph'>): ShaderFrames {
+  const frames = hasInjectionContext() ? inject(SHADER_FRAMES_KEY, null) : null
+  return frames ?? editorFrames(editor)
 }

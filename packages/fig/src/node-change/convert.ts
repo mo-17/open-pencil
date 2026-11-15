@@ -931,12 +931,6 @@ function slotSettings(config: NonNullable<RawComponentPropDef['slotPropConfig']>
   return settings
 }
 
-interface RawComponentPropRef {
-  defID?: GUID
-  componentPropNodeField?: string | number
-  isDeleted?: boolean
-}
-
 interface RawComponentPropValue {
   boolValue?: boolean
   textValue?: string | { characters?: string }

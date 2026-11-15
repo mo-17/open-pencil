@@ -6,7 +6,11 @@ import { parseFigFile } from '@open-pencil/core/io/formats/fig'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { applyImportedDocument } from '@/app/document/io/imported-document'
-import { captureReloadState, restoreReloadState } from '@/app/document/io/reload-state'
+import {
+  captureReloadState,
+  resolveReloadPageId,
+  restoreReloadState
+} from '@/app/document/io/reload-state'
 import { createDeferred } from '@/app/runtime/deferred'
 
 let editors: Editor[] = []
@@ -44,8 +48,9 @@ test('a reload returns to the page on screen with its layers loaded', async () =
   editor.state.panY = 80
   editor.state.zoom = 2
 
-  const snapshot = captureReloadState(editor.state)
-  await applyImportedDocument(editor, await readFirstPage(bytes))
+  const snapshot = captureReloadState(editor, editor.state)
+  const imported = await readFirstPage(bytes)
+  await applyImportedDocument(editor, imported, undefined, resolveReloadPageId(imported, snapshot))
   editor.state.panX = 0
   editor.state.panY = 0
   editor.state.zoom = 1
@@ -75,10 +80,7 @@ test('a superseded reload keeps the newer page viewport', async () => {
     }
   })
   editors.push(editor)
-  const restoring = restoreReloadState(editor, editor.state, {
-    pageId: restored.id,
-    viewport: { panX: 120, panY: 80, zoom: 2 }
-  })
+  const restoring = editor.preparePage(restored.id).catch((error: unknown) => error)
   try {
     await loading.promise
     await editor.switchPage(newer.id)
@@ -87,11 +89,15 @@ test('a superseded reload keeps the newer page viewport', async () => {
     editor.state.zoom = 3
   } finally {
     fontReady.resolve(undefined)
-    await restoring
+    expect(await restoring).toHaveProperty('name', 'AbortError')
   }
 
   expect(editor.state.currentPageId).toBe(newer.id)
-  expect(captureReloadState(editor.state).viewport).toEqual({ panX: 340, panY: 210, zoom: 3 })
+  expect(captureReloadState(editor, editor.state).viewport).toEqual({
+    panX: 340,
+    panY: 210,
+    zoom: 3
+  })
 })
 
 test('a reload whose file no longer has the page on screen stays on its first page', async () => {
@@ -103,12 +109,19 @@ test('a reload whose file no longer has the page on screen stays on its first pa
   editor.state.panY = 80
   editor.state.zoom = 2
 
-  const snapshot = { ...captureReloadState(editor.state), pageId: 'removed:1' }
-  await applyImportedDocument(editor, await readFirstPage(bytes))
+  const snapshot = {
+    ...captureReloadState(editor, editor.state),
+    pageId: 'removed:1',
+    pageSourceId: null,
+    pageName: null,
+    pageIndex: -1
+  }
+  const imported = await readFirstPage(bytes)
+  await applyImportedDocument(editor, imported, undefined, resolveReloadPageId(imported, snapshot))
   editor.state.panX = 0
   editor.state.panY = 0
   editor.state.zoom = 1
-  await restoreReloadState(editor, editor.state, snapshot)
+  restoreReloadState(editor, editor.state, snapshot)
 
   expect(editor.state.currentPageId).toBe(editor.graph.getPages()[0]?.id)
   expect(editor.state.panX).toBe(120)

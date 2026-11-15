@@ -1,14 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 
-import type {
-  ClientSideConnection,
-  SessionConfigOption,
-  SessionNotification,
-  SessionUpdate,
-  SetSessionConfigOptionRequest
-} from '@agentclientprotocol/sdk'
+import {
+  methods,
+  type SessionConfigOption,
+  type SessionNotification,
+  type SessionUpdate,
+  type SetSessionConfigOptionRequest
+} from '@agentclientprotocol/sdk/unstable'
 
 import type { ACPAgentDef } from '@open-pencil/core/constants'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 import {
   beginACPDiagnostics,
@@ -105,12 +106,18 @@ describe('requestACPConfigOption', () => {
         ]
       }
     ]
-    const connection: Pick<ClientSideConnection, 'setSessionConfigOption'> = {
-      async setSessionConfigOption(params) {
-        received = params
-        return { configOptions: refreshedOptions }
+    const connection = asDouble<Parameters<typeof requestACPConfigOption>[0]>({
+      agent: {
+        async request(
+          method: typeof methods.agent.session.setConfigOption,
+          params: SetSessionConfigOptionRequest
+        ) {
+          expect(method).toBe(methods.agent.session.setConfigOption)
+          received = params
+          return { configOptions: refreshedOptions }
+        }
       }
-    }
+    })
 
     const result = await requestACPConfigOption(connection, {
       sessionId: 'session-1',

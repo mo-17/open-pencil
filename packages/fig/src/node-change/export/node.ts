@@ -199,18 +199,6 @@ interface FigmaPayloadVariableMapEntry {
   variableData?: { dataType?: string; value?: { propRefValue?: unknown } }
 }
 
-interface ColorVarCarrier {
-  colorVar?: {
-    value?: {
-      alias?: {
-        guid?: GUID
-        assetRef?: { key: string; version?: string }
-      }
-    }
-  }
-  stopsVar?: ColorVarCarrier[]
-}
-
 function isFigmaPayloadVariableMap(value: unknown): value is FigmaPayloadVariableMap {
   return !!value && typeof value === 'object' && !Array.isArray(value) && 'entries' in value
 }
@@ -483,50 +471,6 @@ function suppressAbsentOpaqueStructuralFields(node: SceneNode, nc: KiwiNodeChang
     const editKeys = OPAQUE_STRUCTURAL_FIELD_EDIT_KEYS[field]
     if (editKeys.some((editKey) => editedFields.has(editKey))) continue
     deleteOpaqueStructuralField(nc, field)
-  }
-}
-
-/** Convert asset refs only for payloads whose Kiwi schema rejects asset-ref aliases. */
-function convertColorVarAssetRefs<T>(values: T, assetRefToVarGuid: Map<string, GUID>): T {
-  if (!Array.isArray(values)) return values
-  const converted = values.map((value: ColorVarCarrier) =>
-    convertColorVarCarrierAssetRef(value, assetRefToVarGuid)
-  )
-  return converted.some((value, index) => value !== values[index]) ? (converted as T) : values
-}
-
-function convertColorVarCarrierAssetRef(
-  value: ColorVarCarrier,
-  assetRefToVarGuid: Map<string, GUID>
-): ColorVarCarrier {
-  const convertedValue = convertOwnColorVarAssetRef(value, assetRefToVarGuid)
-  const stopsVar = convertedValue.stopsVar
-  if (!stopsVar) return convertedValue
-  const convertedStops = stopsVar.map((stop) =>
-    convertColorVarCarrierAssetRef(stop, assetRefToVarGuid)
-  )
-  return convertedStops.some((stop, index) => stop !== stopsVar[index])
-    ? { ...convertedValue, stopsVar: convertedStops }
-    : convertedValue
-}
-
-function convertOwnColorVarAssetRef(
-  value: ColorVarCarrier,
-  assetRefToVarGuid: Map<string, GUID>
-): ColorVarCarrier {
-  const colorVar = value.colorVar
-  const alias = colorVar?.value?.alias
-  if (!colorVar || !alias || alias.guid || !alias.assetRef?.key) return value
-  const assetRef = alias.assetRef
-  const lookupKey = assetRef.version ? `${assetRef.key}@${assetRef.version}` : assetRef.key
-  const guid = assetRefToVarGuid.get(lookupKey) ?? assetRefToVarGuid.get(assetRef.key)
-  if (!guid) return value
-  return {
-    ...value,
-    colorVar: {
-      ...colorVar,
-      value: { ...colorVar.value, alias: { guid } }
-    }
   }
 }
 

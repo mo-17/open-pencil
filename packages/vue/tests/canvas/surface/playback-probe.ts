@@ -3,7 +3,7 @@ import { effectScope, reactive } from 'vue'
 import { createEditor, createDefaultEditorState } from '@open-pencil/core'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { shaderFrames } from '#vue/canvas/surface/shader/frames'
+import { useShaderFrames } from '#vue/canvas/surface/shader/frames'
 import { useShaderPlayback } from '#vue/canvas/surface/shader/playback'
 
 /** Scoped simulated renderer; this probe never claims real GPU rendering. */
@@ -29,7 +29,7 @@ export async function shaderPlaybackProbe(
   const waiting = new Promise<void>((resolve) => {
     release = resolve
   })
-  const stopFrames = shaderFrames(editor).listen(image, (frame) => {
+  const stopFrames = useShaderFrames(editor).listen(image, (frame) => {
     if (frame) stats.published++
     else stats.restored++
   })

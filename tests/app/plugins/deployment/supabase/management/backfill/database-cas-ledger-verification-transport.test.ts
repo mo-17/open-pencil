@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-/* oxlint-disable eslint(max-lines) -- One transport threat matrix stays auditable in one fixture. */
+/* oxlint-disable eslint/max-lines -- One transport threat matrix stays auditable in one fixture. */
 
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
 

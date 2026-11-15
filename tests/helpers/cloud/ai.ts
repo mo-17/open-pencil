@@ -1,16 +1,20 @@
 import { createHash } from 'node:crypto'
 
-import { CLOUD_SERVICES_CONTRACT_VERSION, CLOUD_SERVICES_TOKEN_AUDIENCE } from '@open-pencil/cloud/contract'
 import {
   createServicesApp,
   createServicesDatabase,
   migrateServicesDatabase,
   parseServicesConfig
-} from '../../../packages/cloud/tests/helpers/services-test-app'
+} from '#cloud-tests/helpers/services-test-app'
 import { PGlite } from '@electric-sql/pglite'
 import type { Page, Route } from '@playwright/test'
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose'
 import { PGliteDialect } from 'kysely-pglite-dialect'
+
+import {
+  CLOUD_SERVICES_CONTRACT_VERSION,
+  CLOUD_SERVICES_TOKEN_AUDIENCE
+} from '@open-pencil/cloud/contract'
 
 import { cloudDiscoveryFixture } from '#tests/helpers/cloud/discovery'
 

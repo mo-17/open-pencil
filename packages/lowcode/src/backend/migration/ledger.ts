@@ -858,7 +858,7 @@ function requireDriftReceipt(value: unknown): SourceMigrationDriftReceiptV1 {
   return parsed.value
 }
 
-// oxlint-disable-next-line open-pencil/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
+// oxlint-disable-next-line @open-pencil/structure/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
 export function normalizeSourceMigrationDriftReceipt(
   value: unknown
 ): SourceMigrationDriftReceiptV1 {
@@ -1092,7 +1092,7 @@ function requireRecoveryPoint(value: unknown): SourceMigrationRecoveryPointV1 {
   return parsed.value
 }
 
-// oxlint-disable-next-line open-pencil/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
+// oxlint-disable-next-line @open-pencil/structure/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
 export function normalizeSourceMigrationRecoveryPoint(
   value: unknown
 ): SourceMigrationRecoveryPointV1 {
@@ -1290,7 +1290,7 @@ function requireRecoveryReceipt(value: unknown): SourceMigrationRecoveryReceiptV
   return parsed.value
 }
 
-// oxlint-disable-next-line open-pencil/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
+// oxlint-disable-next-line @open-pencil/structure/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
 export function normalizeSourceMigrationRecoveryReceipt(
   value: unknown
 ): SourceMigrationRecoveryReceiptV1 {
@@ -1426,7 +1426,7 @@ function requireAuthorityRebindReceipt(value: unknown): SourceMigrationAuthority
   return parsed.value
 }
 
-// oxlint-disable-next-line open-pencil/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
+// oxlint-disable-next-line @open-pencil/structure/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
 export function normalizeSourceMigrationAuthorityRebindReceipt(
   value: unknown
 ): SourceMigrationAuthorityRebindReceiptV1 {
@@ -2950,7 +2950,7 @@ function requireLedger(value: unknown): SourceMigrationLedgerV1 {
   return parsed.value
 }
 
-// oxlint-disable-next-line open-pencil/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
+// oxlint-disable-next-line @open-pencil/structure/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
 export function normalizeSourceMigrationLedger(value: unknown): SourceMigrationLedgerV1 {
   return requireLedger(value)
 }

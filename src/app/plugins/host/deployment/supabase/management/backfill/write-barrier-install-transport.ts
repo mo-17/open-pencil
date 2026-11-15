@@ -1,5 +1,5 @@
 import type { SupabaseManagementProjectAuthorityV1 } from '@/app/lowcode/supabase/management-client'
-/* oxlint-disable max-lines, open-pencil/no-mixed-case-acronym-identifiers -- Keep the complete fixed-origin mutation boundary in one auditable module. */
+/* oxlint-disable max-lines, @open-pencil/structure/no-mixed-case-acronym-identifiers -- Keep the complete fixed-origin mutation boundary in one auditable module. */
 import {
   consumeTrustedSupabaseBackfillWriteBarrierInstallDispatchContextV1,
   type SupabaseBackfillWriteBarrierInstallDispatchContextV1,

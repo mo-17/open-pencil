@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 
 import { chromium, type Browser, type Locator, type Page } from '@playwright/test'
-import { fromUint8Array } from 'js-base64'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
 import { sampleMotionSpec, type MotionVisualState } from '@open-pencil/motion'
 /* eslint-disable max-lines -- one real-browser parity fixture covers CSS, WAAPI, nesting, a11y and cleanup */
 import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
+import { imageDataURL } from '@open-pencil/scene-graph/images'
 import type { MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
@@ -877,7 +877,7 @@ async function screenshotPixelSnapshot(
     animations: 'allow',
     omitBackground: true
   })
-  const source = `data:image/png;base64,${fromUint8Array(png)}`
+  const source = imageDataURL(png)
   return page.evaluate(async (url) => {
     const image = new Image()
     image.src = url

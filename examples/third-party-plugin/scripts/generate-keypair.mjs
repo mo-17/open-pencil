@@ -4,6 +4,8 @@ import { chmod, mkdir, realpath, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { fromUint8Array } from 'js-base64'
+
 const examplesRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const repositoryRoot = path.resolve(examplesRoot, '../..')
 if (process.argv.length !== 4 || process.argv[2] !== '--output-dir') {
@@ -40,7 +42,7 @@ if (
   throw new TypeError('Publisher keys must be generated outside the OpenPencil repository')
 }
 function pem(label, bytes) {
-  const base64 = Buffer.from(bytes).toString('base64')
+  const base64 = fromUint8Array(bytes)
   const body = base64.match(/.{1,64}/g)?.join('\n') ?? ''
   return `-----BEGIN ${label}-----\n${body}\n-----END ${label}-----\n`
 }

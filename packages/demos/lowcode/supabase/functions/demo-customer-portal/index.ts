@@ -10,20 +10,33 @@
 // verifies the caller with Supabase Auth and reads `billing_customers` using a
 // service role key. See `supabase/schema/billing.sql` for the matching schema.
 
+import * as v from 'npm:valibot@1.5.0'
+
 const STRIPE_API_BASE = 'https://api.stripe.com/v1'
 
-interface CustomerPortalRequest {
-  returnPath?: string
-}
-
-interface SupabaseUser {
-  id?: string
-  email?: string
-}
-
-interface BillingCustomerRow {
-  stripe_customer_id?: string
-}
+const customerPortalRequestSchema = v.object({ returnPath: v.optional(v.unknown()) })
+const requestJSONSchema = v.pipe(v.string(), v.parseJson(), customerPortalRequestSchema)
+const supabaseUserSchema = v.object({
+  id: v.pipe(v.string(), v.nonEmpty()),
+  email: v.nullish(v.string())
+})
+const supabaseUserJSONSchema = v.pipe(v.string(), v.parseJson(), supabaseUserSchema)
+const billingCustomerRowsJSONSchema = v.pipe(
+  v.string(),
+  v.parseJson(),
+  v.array(v.object({ stripe_customer_id: v.nullish(v.string()) }))
+)
+const stripeResponseJSONSchema = v.pipe(
+  v.string(),
+  v.parseJson(),
+  v.object({
+    id: v.optional(v.string()),
+    url: v.optional(v.string()),
+    error: v.optional(v.object({ message: v.optional(v.string()) }))
+  })
+)
+type CustomerPortalRequest = v.InferOutput<typeof customerPortalRequestSchema>
+type SupabaseUser = v.InferOutput<typeof supabaseUserSchema>
 
 function corsHeaders(): HeadersInit {
   return {
@@ -57,12 +70,12 @@ function stripeSecretKey(): string {
   return secretKey
 }
 
-function publicSiteUrl(): string {
-  const siteUrl = new URL(env('PUBLIC_SITE_URL'))
-  if (siteUrl.protocol !== 'http:' && siteUrl.protocol !== 'https:') {
+function publicSiteURL(): string {
+  const siteURL = new URL(env('PUBLIC_SITE_URL'))
+  if (siteURL.protocol !== 'http:' && siteURL.protocol !== 'https:') {
     throw new Error('PUBLIC_SITE_URL must be an http(s) URL')
   }
-  return siteUrl.origin
+  return siteURL.origin
 }
 
 function supabaseRestConfig(): { url: string; headers: Record<string, string> } {
@@ -93,11 +106,11 @@ async function requireAuthenticatedUser(request: Request): Promise<SupabaseUser>
       Authorization: auth
     }
   })
-  const user = (await response.json()) as SupabaseUser
-  if (!response.ok || typeof user.id !== 'string' || user.id === '') {
+  const user = v.safeParse(supabaseUserJSONSchema, await response.text())
+  if (!response.ok || !user.success) {
     throw new Error('Authenticated Supabase user required')
   }
-  return user
+  return user.output
 }
 
 async function lookupStripeCustomerId(user: SupabaseUser): Promise<string> {
@@ -114,22 +127,22 @@ async function lookupStripeCustomerId(user: SupabaseUser): Promise<string> {
       Accept: 'application/json'
     }
   })
-  const rows = (await response.json()) as BillingCustomerRow[]
-  const customerId = Array.isArray(rows) ? rows[0]?.stripe_customer_id?.trim() ?? '' : ''
+  const rows = v.safeParse(billingCustomerRowsJSONSchema, await response.text())
+  const customerId = rows.success ? (rows.output[0]?.stripe_customer_id?.trim() ?? '') : ''
   if (!response.ok || !customerId.startsWith('cus_')) {
     throw new Error('A server-side Stripe customer id mapping is required')
   }
   return customerId
 }
 
-function portalReturnUrl(input: CustomerPortalRequest): string {
-  const siteUrl = publicSiteUrl()
+function portalReturnURL(input: CustomerPortalRequest): string {
+  const siteURL = publicSiteURL()
   const returnPath = typeof input.returnPath === 'string' ? input.returnPath.trim() : ''
-  if (!returnPath) return new URL('/account', siteUrl).toString()
+  if (!returnPath) return new URL('/account', siteURL).toString()
   if (!returnPath.startsWith('/') || returnPath.startsWith('//')) {
     throw new Error('returnPath must be a root-relative path')
   }
-  return new URL(returnPath, siteUrl).toString()
+  return new URL(returnPath, siteURL).toString()
 }
 
 async function createCustomerPortalSession(
@@ -139,12 +152,14 @@ async function createCustomerPortalSession(
   const secretKey = stripeSecretKey()
   const body = new URLSearchParams({
     customer: customerId,
-    return_url: portalReturnUrl(input)
+    return_url: portalReturnURL(input)
   })
   const configuration = Deno.env.get('STRIPE_PORTAL_CONFIGURATION')?.trim()
   if (configuration) {
     if (!configuration.startsWith('bpc_')) {
-      throw new Error('STRIPE_PORTAL_CONFIGURATION must be a Stripe billing portal configuration id')
+      throw new Error(
+        'STRIPE_PORTAL_CONFIGURATION must be a Stripe billing portal configuration id'
+      )
     }
     body.set('configuration', configuration)
   }
@@ -157,7 +172,7 @@ async function createCustomerPortalSession(
     },
     body
   })
-  const data = await response.json()
+  const data = v.parse(stripeResponseJSONSchema, await response.text())
   if (!response.ok) {
     const message = data?.error?.message ?? 'Stripe customer portal session failed'
     throw new Error(message)
@@ -173,7 +188,7 @@ Deno.serve(async (request) => {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
 
   try {
-    const input = (await request.json()) as CustomerPortalRequest
+    const input = v.parse(requestJSONSchema, await request.text())
     const user = await requireAuthenticatedUser(request)
     const customerId = await lookupStripeCustomerId(user)
     const url = await createCustomerPortalSession(input, customerId)

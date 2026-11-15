@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from 'bun:test'
 
 import { asDouble } from '@open-pencil/test-support/doubles'
 
+import * as fileCapability from '@/app/document/io/capability'
 import * as saveTargets from '@/app/document/io/save/targets'
 import { createTab, getTabById } from '@/app/tabs'
 
@@ -172,7 +173,7 @@ describe('close_document and save_document never prompt', () => {
     expect(tab.store.hasUnsavedChanges()).toBe(false)
   })
 
-  /** Save As installs this handle, then the first open fails and later opens write. */
+  /** The first attempt fails before the new handle can become the current source. */
   function pickedHandle(name: string) {
     const calls = { createWritable: 0, written: 0 }
     let fail = true
@@ -200,12 +201,13 @@ describe('close_document and save_document never prompt', () => {
 
   async function failSaveAs(tab: ReturnType<typeof createTab>, name: string) {
     const picked = pickedHandle(name)
+    vi.spyOn(fileCapability, 'supportsFileSystemAccess').mockReturnValue(true)
     vi.spyOn(saveTargets, 'chooseBrowserFigSaveHandle').mockResolvedValue(picked.handle)
     await expect(tab.store.saveFigFileAs()).rejects.toThrow()
     return picked
   }
 
-  test('a failed Save As to .fig is what the next save writes', async () => {
+  test('a failed Save As keeps the original .pen source and requires a new path', async () => {
     const imported = asDouble<FileSystemFileHandle>({
       kind: 'file',
       name: 'notes.pen',
@@ -216,24 +218,18 @@ describe('close_document and save_document never prompt', () => {
     tab.store.createShape('RECTANGLE', 0, 0, 10, 10)
     const picked = await failSaveAs(tab, 'copy.fig')
     expect(tab.store.getSourceIdentity().handle?.name).toBe('notes.pen')
-    await request('save_document', { document_id: tab.id })
-    expect(picked.calls).toEqual({ createWritable: 2, written: 1 })
-    expect(tab.store.hasUnsavedChanges()).toBe(false)
-  })
-
-  test('a failed Save As to .pen is not written by the next save', async () => {
-    const imported = asDouble<FileSystemFileHandle>({
-      kind: 'file',
-      name: 'notes.fig',
-      getFile: async () => asDouble<File>({ lastModified: 0 })
-    })
-    const tab = createTab()
-    tab.store.setDocumentSource('notes.fig', 'fig', imported)
-    tab.store.createShape('RECTANGLE', 0, 0, 10, 10)
-    const picked = await failSaveAs(tab, 'notes.pen')
-    expect(tab.store.getSourceIdentity().handle?.name).toBe('notes.fig')
     await expect(request('save_document', { document_id: tab.id })).rejects.toThrow()
     expect(picked.calls).toEqual({ createWritable: 1, written: 0 })
     expect(tab.store.hasUnsavedChanges()).toBe(true)
+  })
+
+  test('a failed Save As keeps the original writable .fig source', async () => {
+    const { tab, opened } = tabWithHandle('notes.fig')
+    const picked = await failSaveAs(tab, 'notes.pen')
+    expect(tab.store.getSourceIdentity().handle?.name).toBe('notes.fig')
+    await request('save_document', { document_id: tab.id })
+    expect(opened.count).toBe(1)
+    expect(picked.calls).toEqual({ createWritable: 1, written: 0 })
+    expect(tab.store.hasUnsavedChanges()).toBe(false)
   })
 })

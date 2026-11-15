@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- Promotion, inspected-ledger, CI, and capability fixtures exercise one fail-closed Host boundary. */
+/* oxlint-disable eslint/max-lines -- Promotion, inspected-ledger, CI, and capability fixtures exercise one fail-closed Host boundary. */
 import { describe, expect, test } from 'bun:test'
 
 import { uniq } from 'es-toolkit'

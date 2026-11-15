@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- Credential lease lifecycle and adversarial same-realm timing cases stay together for security review. */
+/* oxlint-disable eslint/max-lines -- Credential lease lifecycle and adversarial same-realm timing cases stay together for security review. */
 import { describe, expect, test } from 'bun:test'
 
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'

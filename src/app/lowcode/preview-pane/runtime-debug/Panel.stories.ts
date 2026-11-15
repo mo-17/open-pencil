@@ -43,7 +43,7 @@ const entries: RuntimeDebugEntry[] = [
 ]
 
 const meta = {
-  title: 'App/Lowcode/Runtime Debug',
+  title: 'App/Editor/Lowcode/Runtime Debug',
   component: Panel,
   args: { entries, recording: false, available: true, dropped: 0 },
   decorators: [() => ({ template: '<div class="w-96 bg-panel"><story /></div>' })]

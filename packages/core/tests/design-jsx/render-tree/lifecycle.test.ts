@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 
 import { renderJSX, renderTree } from '@open-pencil/core/design-jsx'
 import { Frame, Rectangle } from '@open-pencil/design-jsx'
-import { childIdAt, expectDefined, getNodeOrThrow } from '@open-pencil/test-support/assert'
+import { childIdAt, getNodeOrThrow } from '@open-pencil/test-support/assert'
 import { makeSceneGraph } from '@open-pencil/test-support/scene'
 
 describe('renderTree lifecycle', () => {

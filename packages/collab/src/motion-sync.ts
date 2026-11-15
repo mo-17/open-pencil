@@ -54,7 +54,7 @@ export function syncNodePropsToYMap(node: SceneNode, ynode: Y.Map<unknown>) {
 }
 
 // Compatibility export retained for the fork's focused collaboration tests and downstream callers.
-// oxlint-disable-next-line open-pencil/no-useless-pass-through-wrappers
+// oxlint-disable-next-line @open-pencil/structure/no-useless-pass-through-wrappers
 export function yNodeToProps(ynode: Y.Map<unknown>): DecodedYjsNodeProps {
   return decodeNodeFromYjs(ynode)
 }

@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- One contract matrix keeps fixed vectors, embedded V2 documents, and fail-closed parsing together. */
+/* oxlint-disable eslint/max-lines -- One contract matrix keeps fixed vectors, embedded V2 documents, and fail-closed parsing together. */
 
 import { describe, expect, test } from 'bun:test'
 

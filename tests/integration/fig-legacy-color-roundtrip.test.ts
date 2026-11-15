@@ -8,7 +8,7 @@ import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
 import { parseFigBuffer } from '@open-pencil/fig'
 import type { SceneGraph } from '@open-pencil/scene-graph'
-import { resolvedPaintBindings } from '@open-pencil/scene-graph/variables'
+import { reconcileVariableBindings } from '@open-pencil/scene-graph/variables'
 
 const fixture = resolve('packages/fig/tests/fixtures/legacy-color-binding.fig')
 
@@ -59,10 +59,10 @@ test('legacy codec aliases survive an edited unique copy, mode changes and expli
   if (!collection) throw new Error('Missing exported variable collection')
   const dark = collection.modes.find((mode) => mode.name === 'Dark')
   if (!dark) throw new Error('Missing exported Dark mode')
-  reopened.setActiveMode(collection.id, dark.modeId)
-  const resolved = resolvedPaintBindings(reopened, restored)
-  expect(resolved.fills?.[0].color).toEqual({ r: 0, g: 0, b: 1, a: 1 })
-  expect(resolved.strokes?.[0].color).toEqual({ r: 0, g: 0, b: 1, a: 1 })
+  reopened.setDefaultMode(collection.id, dark.modeId)
+  reconcileVariableBindings(reopened)
+  expect(restored.fills[0]?.color).toEqual({ r: 0, g: 0, b: 1, a: 1 })
+  expect(restored.strokes[0]?.color).toEqual({ r: 0, g: 0, b: 1, a: 1 })
   expect(restored.pluginData).toContainEqual(foreign)
   expect(reopened.getNode(reopened.rootId)?.pluginData).toContainEqual(foreign)
 

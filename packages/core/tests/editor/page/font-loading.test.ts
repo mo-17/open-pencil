@@ -6,6 +6,7 @@ import {
   createRendererTestEditor as createEditor,
   disposeRendererProbes
 } from '#core-tests/helpers/renderer'
+import { omit } from 'es-toolkit'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
 
@@ -233,7 +234,7 @@ test('background font faces report incremental progress without requesting a ren
   secondLoad.resolve(null)
   await completed.promise
 
-  expect(progress.map(({ operationId: _, ...event }) => event)).toEqual([
+  expect(progress.map((event) => omit(event, ['operationId']))).toEqual([
     { completed: 0, total: 2, failed: 0, status: 'loading', ...baseline },
     { completed: 1, total: 2, failed: 0, status: 'loading', ...baseline },
     { completed: 2, total: 2, failed: 1, status: 'completed', ...baseline }

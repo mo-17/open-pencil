@@ -1,4 +1,4 @@
-import { SceneGraph } from '@open-pencil/scene-graph'
+import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import type { FontFamilyStyle } from '@open-pencil/scene-graph/font-style'
 import { internalCanvas } from '@open-pencil/scene-graph/shared-styles'
 
@@ -29,7 +29,7 @@ export interface PenReadOptions {
    * Lays out the graph's auto layout and text, as `layoutAuthoredNodes` in Core does. Turned and
    * mirrored layers are placed after it, since where they land depends on their final size.
    */
-  layout?(graph: SceneGraph): void
+  layout?: (graph: SceneGraph) => void
   /** The image files the document's paints name, by their URL in it; see `penAssets`. */
   images?: ReadonlyMap<string, Uint8Array>
   /** Where icon glyphs come from; icons are empty frames without it. */
@@ -91,6 +91,25 @@ function drawAtFinalSize(build: Build, laidOut: boolean): void {
   }
 }
 
+function applyDocumentMetadata(graph: SceneGraph, page: SceneNode, doc: PenDocument): void {
+  const root = graph.getNode(graph.rootId)
+  if (root && isSeoMetadata(doc.lowcodeSeoMetadata))
+    root.lowcodeSeoMetadata = doc.lowcodeSeoMetadata
+  if (isSeoMetadata(doc.pageSeoMetadata)) page.lowcodeSeoMetadata = doc.pageSeoMetadata
+}
+
+function finishPenLayout(build: Build, layout: PenReadOptions['layout']): void {
+  const { graph } = build
+  layout?.(graph)
+  drawAtFinalSize(build, layout !== undefined)
+  const spread = layout ? spreadAround(graph, [...build.aroundIds]) : false
+  placeLayers(graph, build.placements, [...build.groupIds])
+  if (layout && (spread || groupsInFlow(graph, build.groupIds))) {
+    layout(graph)
+    drawAtFinalSize(build, true)
+  }
+}
+
 /** Builds the scene graph of a document `parsePenDocument` read. */
 export function buildPenGraph(doc: PenDocument, options: PenReadOptions = {}): SceneGraph {
   const limits = options.limits ? resolvePenParseLimits(options.limits) : undefined
@@ -126,10 +145,7 @@ export function buildPenGraph(doc: PenDocument, options: PenReadOptions = {}): S
   for (const [id, component] of importedComponents) build.components.set(id, component)
 
   const page = graph.addPage(doc.children[0]?.name ?? 'Page 1')
-  const root = graph.getNode(graph.rootId)
-  if (root && isSeoMetadata(doc.lowcodeSeoMetadata))
-    root.lowcodeSeoMetadata = doc.lowcodeSeoMetadata
-  if (isSeoMetadata(doc.pageSeoMetadata)) page.lowcodeSeoMetadata = doc.pageSeoMetadata
+  applyDocumentMetadata(graph, page, doc)
   for (const child of doc.children) createSceneNode(child, page.id, build)
   const used = importedComponentsInUse(doc, importedComponents)
   if (used.length > 0) {
@@ -143,14 +159,7 @@ export function buildPenGraph(doc: PenDocument, options: PenReadOptions = {}): S
   populateInstances(build)
   assertExpandedGraphShape(graph, limits)
 
-  options.layout?.(graph)
-  drawAtFinalSize(build, options.layout !== undefined)
-  const spread = options.layout ? spreadAround(graph, [...build.aroundIds]) : false
-  placeLayers(graph, build.placements, [...build.groupIds])
-  if (options.layout && (spread || groupsInFlow(graph, build.groupIds))) {
-    options.layout(graph)
-    drawAtFinalSize(build, true)
-  }
+  finishPenLayout(build, options.layout)
   removeUnusedIconComponents(build)
 
   if (graph.getPages(true).length === 0) {

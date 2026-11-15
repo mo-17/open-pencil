@@ -15,6 +15,7 @@
     "./fig/fixtures": "./src/fig/fixtures.ts",
     "./fig/guid": "./src/fig/guid.ts",
     "./fig/nested-binding": "./src/fig/nested-binding.ts",
+    "./fig/records": "./src/fig/records.ts",
     "./fig/schema": "./src/fig/schema.ts",
     "./fig/traversal": "./src/fig/traversal.ts",
     "./fonts/bundled": "./src/fonts/bundled.ts",
@@ -24,6 +25,8 @@
     "./heavy": "./src/heavy.ts",
     "./module": "./src/module.ts",
     "./paths": "./src/paths.ts",
+    "./plugins/manifest": "./src/plugins/manifest.ts",
+    "./record": "./src/record.ts",
     "./scene": "./src/scene.ts",
     "./vue/renderer": "./src/vue/renderer.ts",
     "./vue/sfc": "./src/vue/sfc.ts"
@@ -41,6 +44,7 @@
     "@open-pencil/dom-css": "workspace:*",
     "@open-pencil/fig": "workspace:*",
     "@open-pencil/kiwi": "workspace:*",
+    "@open-pencil/plugin-contracts": "workspace:*",
     "@open-pencil/scene-graph": "workspace:*",
     "valibot": "^1.5.0",
     "vue": "^3.5.43"
@@ -59,6 +63,9 @@
       "optional": true
     },
     "@open-pencil/kiwi": {
+      "optional": true
+    },
+    "@open-pencil/plugin-contracts": {
       "optional": true
     },
     "@open-pencil/scene-graph": {

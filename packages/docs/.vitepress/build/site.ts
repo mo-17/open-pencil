@@ -2,13 +2,12 @@ import { spawn } from 'node:child_process'
 import { lstat, mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { resolveDocsBuildLocales } from '../locale-constants'
+import { docsDir } from '../paths'
 import { docsNodeOptions } from './environment'
 import { mergePartitionOutputs, type SitePartition } from './merge'
 
-const docsDir = fileURLToPath(new URL('../..', import.meta.url))
 function isInside(parent: string, candidate: string): boolean {
   const pathFromParent = relative(parent, candidate)
   return (

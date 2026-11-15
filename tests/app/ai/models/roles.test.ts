@@ -92,8 +92,8 @@ function settingsFixture(): AIModelSettings {
   }
 }
 
-function omitFeaturePolicy({ featurePolicy: _, ...profile }: AIModelSettings['models'][number]) {
-  return profile
+function omitFeaturePolicy(profile: AIModelSettings['models'][number]) {
+  return omit(profile, ['featurePolicy'])
 }
 
 beforeEach(() => {

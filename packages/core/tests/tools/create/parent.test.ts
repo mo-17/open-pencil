@@ -4,6 +4,7 @@ import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { ALL_TOOLS, type ToolDef } from '@open-pencil/core/tools'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { colorToFill } from '@open-pencil/scene-graph/color'
 
 import { graphOf } from '#core/figma-api/graph'
 
@@ -90,11 +91,17 @@ function build(): Fixture {
                   ],
                   regions: []
                 },
-                fill: null,
-                stroke: '#000000',
-                strokeWidth: 1,
-                strokeCap: 'ROUND',
-                strokeJoin: 'ROUND'
+                fills: [],
+                strokes: [
+                  {
+                    ...colorToFill({ r: 0, g: 0, b: 0, a: 1 }),
+                    weight: 1,
+                    align: 'CENTER',
+                    cap: 'ROUND',
+                    join: 'ROUND'
+                  }
+                ],
+                tint: []
               }
             ]
           }

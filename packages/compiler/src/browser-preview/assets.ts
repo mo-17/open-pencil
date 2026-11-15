@@ -1,6 +1,5 @@
-import { fromUint8Array } from 'js-base64'
-
 import { inspectImageBytes } from '@open-pencil/scene-graph/image-inspection'
+import { bytesDataURL } from '@open-pencil/scene-graph/images'
 
 import { failBrowserPreview } from './error'
 import { BROWSER_PREVIEW_LIMITS } from './limits'
@@ -304,7 +303,7 @@ export class BrowserPreviewAssetRegistry {
         path
       )
     }
-    const url = `data:${type};base64,${fromUint8Array(bytes)}`
+    const url = bytesDataURL(bytes, type)
     this.#cache.set(path, url)
     return url
   }

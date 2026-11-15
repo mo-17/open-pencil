@@ -15,7 +15,7 @@ function locationAt(pathname: string): NavigationLocation & {
     href,
     origin: 'https://openpencil.dev',
     pathname,
-    assign: mock(() => {})
+    assign: mock(() => undefined)
   }
 }
 

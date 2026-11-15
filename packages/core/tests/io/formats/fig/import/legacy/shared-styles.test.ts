@@ -3,8 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { materializeDocument } from '@open-pencil/fig'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { pixelLength } from '@open-pencil/scene-graph/text'
-
-import { canvas, doc, node } from './helpers'
+import { canvas, doc, node } from '@open-pencil/test-support/fig/records'
 
 const paint = {
   type: 'SOLID' as const,

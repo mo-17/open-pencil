@@ -97,18 +97,20 @@ test('module audits and repairs preserve both endpoints, independent types and u
 test('a missing dual binding is one mutation per node with two distinct states', async () => {
   const { FigmaAPI } = await import('@open-pencil/core/figma-api')
   const { createEditor } = await import('@open-pencil/core')
-  const { getTool } = await import('#tests/helpers/tools')
+  const { ALL_TOOLS } = await import('@open-pencil/core/tools')
+  const ensureBindings = ALL_TOOLS.find((tool) => tool.name === 'ensure_form_value_bindings')
+  if (!ensureBindings) throw new Error('Missing form bindings tool')
   const { graph, slider } = moduleValuesGraph()
   graph.updateNode(slider.id, { bindings: {} })
   const editor = createEditor({ graph, skipInitialGraphSetup: true }),
     figma = new FigmaAPI(graph)
   try {
     const before = JSON.stringify(graph.getNode(slider.id)?.bindings)
-    const result = getTool('ensure_form_value_bindings').execute(
-      figma,
-      { scope_id: slider.id },
-      { editor }
-    ) as { ok: boolean; data?: { createdStates: number; boundNodeIds: string[] }; error?: string }
+    const result = ensureBindings.execute(figma, { scope_id: slider.id }, { editor }) as {
+      ok: boolean
+      data?: { createdStates: number; boundNodeIds: string[] }
+      error?: string
+    }
     expect(result.error).toBeUndefined()
     expect(result.ok).toBe(true)
     expect(result.data?.createdStates).toBe(2)

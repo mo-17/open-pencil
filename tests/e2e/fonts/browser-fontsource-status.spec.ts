@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { CanvasHelper } from '#tests/helpers/canvas'
 import { repoPath } from '@open-pencil/test-support/paths'
+
+import { CanvasHelper } from '#tests/helpers/canvas'
 
 const FONTSOURCE_VERSION = '5.3.0'
 
@@ -83,9 +84,9 @@ test('migrates legacy provider settings and clears affected Fontsource banner fa
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, 'queryLocalFonts')
     // This is the persisted shape from before Fontsource was added to the provider policy.
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Migration must run before app startup.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Migration must run before app startup.
     window.localStorage.setItem('op-online-fonts-enabled', 'true')
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Migration must run before app startup.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Migration must run before app startup.
     window.localStorage.setItem(
       'op-font-providers',
       JSON.stringify({ google: true, bunny: false, fontshare: false })
@@ -123,7 +124,7 @@ test('migrates legacy provider settings and clears affected Fontsource banner fa
   await expect
     .poll(() =>
       page.evaluate(() => {
-        // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Verify the persisted migration result.
+        // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Verify the persisted migration result.
         return window.localStorage.getItem('op-font-providers')
       })
     )

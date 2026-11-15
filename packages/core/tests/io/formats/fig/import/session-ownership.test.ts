@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url'
 import { compact } from 'es-toolkit'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import { asDouble } from '@open-pencil/test-support/doubles'
+import { repoPath } from '@open-pencil/test-support/paths'
 
 import { createComponentSyncScheduler } from '#core/editor/components/sync'
 import { restoreDocumentFromSnapshot, snapshotDocument } from '#core/editor/history/snapshot/page'
@@ -19,9 +21,6 @@ import { applyFigPopulationDelta, type FigPopulationDelta } from '#core/kiwi/fig
 import { createFigSessionOriginalArchiveRequester } from '#core/kiwi/fig/session/client'
 import { registerReaderRecovery } from '#core/kiwi/fig/session/document-state'
 import { computeAllLayouts } from '#core/layout'
-
-import { asDouble } from '@open-pencil/test-support/doubles'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 const ROOT = repoPath()
 const READ_MODULE_URL = pathToFileURL(repoPath('packages/core/src/io/formats/fig/read.ts')).href
@@ -45,7 +44,6 @@ function hydrationDelta(graph: SceneGraph, options: { create?: boolean } = {}): 
     created,
     updated: [[page.id, { name: 'Hydrated page' }]],
     deleted: [],
-    instanceIndex: [],
     populatedRootIds: [page.id]
   }
 }
@@ -412,7 +410,6 @@ describe('FIG session ownership', () => {
       created: [[child.id, child]],
       updated: [],
       deleted: [],
-      instanceIndex: [[component.id, [instance.id]]],
       populatedRootIds: [page.id]
     })
     // Imported-state replay already carries its own component tree; schedule the
@@ -490,7 +487,6 @@ describe('FIG session ownership', () => {
       created: [[child.id, child]],
       updated: [],
       deleted: [],
-      instanceIndex: [[component.id, [instance.id]]],
       populatedRootIds: [page.id]
     })
     // Imported-state replay already carries its own component tree; schedule the
@@ -571,7 +567,6 @@ describe('FIG session ownership', () => {
       created: [[child.id, child]],
       updated: [],
       deleted: [],
-      instanceIndex: [[component.id, [instance.id]]],
       populatedRootIds: [page.id]
     })
     // Imported-state replay already carries its own component tree; schedule the

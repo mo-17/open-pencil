@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- One threat matrix keeps the CAS-ledger install preparation auditable. */
+/* oxlint-disable eslint/max-lines -- One threat matrix keeps the CAS-ledger install preparation auditable. */
 
 import { describe, expect, spyOn, test } from 'bun:test'
 

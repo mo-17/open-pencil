@@ -551,7 +551,7 @@ test('Tauri preview latches WebDriver automation to exactly one acknowledged rel
   await expect(previewFrame).toBeVisible()
 
   await page.evaluate((key) => {
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- WebDriver sets this explicit one-shot test capability through the browser boundary.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- WebDriver sets this explicit one-shot test capability through the browser boundary.
     sessionStorage.setItem(key, '1')
   }, PREVIEW_WEBDRIVER_AUTOMATION_STORAGE_KEY)
   await reloadPreview()
@@ -560,7 +560,7 @@ test('Tauri preview latches WebDriver automation to exactly one acknowledged rel
   await expect
     .poll(() =>
       page.evaluate((key) => {
-        // oxlint-disable-next-line open-pencil/no-direct-storage-access -- The test verifies that the one-shot browser capability was consumed.
+        // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- The test verifies that the one-shot browser capability was consumed.
         return sessionStorage.getItem(key)
       }, PREVIEW_WEBDRIVER_AUTOMATION_STORAGE_KEY)
     )
@@ -868,9 +868,9 @@ test('Tauri grouped preview toolbar responds to pane width without overflow', as
   await installTauriPreviewMock(page)
   await installPreviewIframeRoute(page)
   await page.addInitScript(() => {
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Seed preferences before app modules initialize.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Seed preferences before app modules initialize.
     window.localStorage.setItem('open-pencil:preview-toolbar-layout', 'adaptive')
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Seed the splitter width before its first render.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Seed the splitter width before its first render.
     window.localStorage.setItem('open-pencil:editor-layout', JSON.stringify([18, 64, 18, 30]))
   })
 

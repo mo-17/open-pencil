@@ -18,11 +18,10 @@ import {
   type PluginCatalogPayloadV1,
   type PluginManifestPayloadV1
 } from '@open-pencil/plugin-contracts'
+import { pluginPayloadV2 } from '@open-pencil/test-support/plugins/manifest'
 
 import { runOpenPencilCLI } from '#tests/helpers/cli'
 import { cliSourcePath } from '#tests/helpers/paths'
-
-import { pluginPayloadV2 } from '../plugins/helpers'
 
 const temporaryDirectories: string[] = []
 

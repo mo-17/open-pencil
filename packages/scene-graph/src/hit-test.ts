@@ -391,6 +391,17 @@ function opensByItself(
   )
 }
 
+/** Empty authored freeform frames in a host are transparent. FIG frames keep the click target. */
+function isTransparentHostFrame(node: SceneNode, options?: HitTestOptions): boolean {
+  return (
+    !!options?.hasOwnContent &&
+    node.source.format !== 'fig' &&
+    !isAutoLayoutMode(node.layoutMode) &&
+    !showsPaint(node) &&
+    !options.hasOwnContent(node)
+  )
+}
+
 /**
  * The topmost frame among a container's children whose bounds hold the point, filled or not: in
  * Figma a click on the empty area of a frame inside an open container, or of an empty frame on the
@@ -411,16 +422,7 @@ function frameChildAt(
     if (!child || child.internalOnly || !child.visible || child.type !== 'FRAME') continue
     if (child.locked && !locked) continue
     if (options?.includeChild?.(container, child) === false) continue
-    // A host's authored freeform frames are transparent without painted or rendered
-    // content. Frames loaded from FIG keep Figma's empty-area click target.
-    if (
-      options?.hasOwnContent &&
-      child.source.format !== 'fig' &&
-      !isAutoLayoutMode(child.layoutMode) &&
-      !showsPaint(child) &&
-      !options.hasOwnContent(child)
-    )
-      continue
+    if (isTransparentHostFrame(child, options)) continue
     // A board, such as a top-level frame in a section, keeps its empty area as background.
     if (opensByItself(graph, child, framesOpen, options) && !ownsItsEmptyArea(graph, child))
       continue
@@ -500,6 +502,15 @@ export interface SelectableHitOptions extends HitTestOptions {
   locked?: boolean
 }
 
+function selectableAncestry(graph: SceneGraph, deepest: SceneNode, scopeId: string): SceneNode[] {
+  const chain: SceneNode[] = []
+  for (let node: SceneNode | undefined = deepest; node && node.id !== scopeId;) {
+    chain.unshift(node)
+    node = node.parentId ? graph.nodes.get(node.parentId) : undefined
+  }
+  return chain
+}
+
 export function hitTestSelectable(
   graph: SceneGraph,
   px: number,
@@ -518,11 +529,7 @@ export function hitTestSelectable(
     return scope ? frameChildAt(graph, scope, px, py, framesOpen, options, locked) : null
   }
 
-  const chain: SceneNode[] = []
-  for (let node: SceneNode | undefined = deepest; node && node.id !== scopeId;) {
-    chain.unshift(node)
-    node = node.parentId ? graph.nodes.get(node.parentId) : undefined
-  }
+  const chain = selectableAncestry(graph, deepest, scopeId)
 
   const opened = openedBySelection(graph, selectedIds, scopeId, framesOpen, enteredId)
 

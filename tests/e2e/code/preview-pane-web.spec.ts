@@ -4,8 +4,9 @@ import { expect, test, type Frame, type Page, type Request } from '@playwright/t
 import { uniq } from 'es-toolkit'
 /* oxlint-disable eslint/max-lines -- One serial browser lifecycle covers Worker, iframe, font, and stale-result boundaries. */
 
-import { CanvasHelper } from '#tests/helpers/canvas'
 import { repoPath } from '@open-pencil/test-support/paths'
+
+import { CanvasHelper } from '#tests/helpers/canvas'
 
 const PREVIEW_FRAME = 'iframe[aria-label="lowcode preview"]'
 const CDN_FONT_FAMILY = 'OpenPencil CDN Fixture'
@@ -138,9 +139,9 @@ async function installPinnedFontsourceRoutes(
 
 async function enableFontsourceAtStartup(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Test config must exist before app startup.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Test config must exist before app startup.
     window.localStorage.setItem('op-online-fonts-enabled', 'true')
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Test config must exist before app startup.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Test config must exist before app startup.
     window.localStorage.setItem(
       'op-font-providers',
       JSON.stringify({ bunny: false, fontshare: false, fontsource: true, google: false })
@@ -338,7 +339,7 @@ test.describe('browser Worker compiler preview', () => {
     const editorURL = page.url()
     await page.evaluate(() => {
       document.documentElement.dataset.previewCredentialSentinel = 'editor-only-secret'
-      // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Isolation probe only.
+      // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Isolation probe only.
       window.localStorage.setItem('open-pencil:e2e-preview-secret', 'editor-only-secret')
     })
 
@@ -357,7 +358,7 @@ test.describe('browser Worker compiler preview', () => {
       let storageValue: string | null = null
       let storageError = ''
       try {
-        // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Isolation probe only.
+        // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Isolation probe only.
         storageValue = window.localStorage.getItem('open-pencil:e2e-preview-secret')
       } catch (error) {
         storageError = error instanceof DOMException ? error.name : String(error)

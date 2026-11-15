@@ -10,16 +10,19 @@
 // `billing_events`; if you also update orders/subscriptions, prefer a database
 // RPC so the event insert and business updates happen in one transaction.
 
+import * as v from 'npm:valibot@1.5.0'
+
 const SIGNATURE_TOLERANCE_SECONDS = 300
 const STRIPE_WEBHOOK_SECRET_PREFIX = `wh${'sec'}_`
 
-interface StripeEvent<T = Record<string, unknown>> {
-  id?: string
-  type?: string
-  data?: {
-    object?: T
-  }
-}
+const stripeEventSchema = v.looseObject({
+  id: v.optional(v.string()),
+  type: v.optional(v.string()),
+  data: v.nullish(v.looseObject({ object: v.nullish(v.record(v.string(), v.unknown())) }))
+})
+const stripeEventJSONSchema = v.pipe(v.string(), v.parseJson(), stripeEventSchema)
+const recordResultSchema = v.pipe(v.string(), v.parseJson(), v.string())
+type StripeEvent = v.InferOutput<typeof stripeEventSchema>
 
 interface CheckoutSession {
   id?: string
@@ -225,10 +228,12 @@ async function verifyStripeSignature(body: string, signatureHeader: string): Pro
 }
 
 function stripeObjectId(object: unknown): string | null {
-  return typeof object === 'object' && object !== null ? ((object as { id?: string }).id ?? null) : null
+  return typeof object === 'object' && object !== null
+    ? ((object as { id?: string }).id ?? null)
+    : null
 }
 
-function supabaseUrl(): string {
+function supabaseURL(): string {
   const url = new URL(env('SUPABASE_URL'))
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error('SUPABASE_URL must be an http(s) URL')
@@ -239,7 +244,7 @@ function supabaseUrl(): string {
 function supabaseRestConfig(): { url: string; headers: SupabaseHeaders } {
   const serviceRoleKey = env('SUPABASE_SERVICE_ROLE_KEY')
   return {
-    url: supabaseUrl(),
+    url: supabaseURL(),
     headers: {
       apikey: serviceRoleKey,
       Authorization: `Bearer ${serviceRoleKey}`,
@@ -268,25 +273,35 @@ function sumInvoiceTaxAmount(totalTaxes: Invoice['total_taxes']): number | null 
 
 function invoiceUsageLines(invoice: Invoice): Record<string, unknown>[] {
   const lines = invoice.lines?.data ?? []
-  return lines
-    .filter((line) => line.id)
-    .map((line) => ({
-      id: line.id,
-      amount: line.amount ?? null,
-      currency: line.currency ?? invoice.currency ?? null,
-      description: line.description ?? null,
-      metadata: line.metadata ?? {},
-      parentType: line.parent?.type ?? null,
-      subscription: line.parent?.subscription_item_details?.subscription ?? invoice.subscription ?? null,
-      subscriptionItem: line.parent?.subscription_item_details?.subscription_item ?? null,
-      periodStart: stripeTimestampToIso(line.period?.start),
-      periodEnd: stripeTimestampToIso(line.period?.end),
-      price: line.pricing?.price_details?.price ?? null,
-      product: line.pricing?.price_details?.product ?? null,
-      pricingType: line.pricing?.type ?? null,
-      quantity: line.quantity ?? null,
-      quantityDecimal: line.quantity_decimal ?? null
-    }))
+  return lines.filter((line) => line.id).map((line) => invoiceUsageLine(line, invoice))
+}
+
+function invoiceLineReferences(line: InvoiceLineItem, invoice: Invoice) {
+  const item = line.parent?.subscription_item_details
+  const price = line.pricing?.price_details
+  return {
+    parentType: line.parent?.type ?? null,
+    subscription: item?.subscription ?? invoice.subscription ?? null,
+    subscriptionItem: item?.subscription_item ?? null,
+    price: price?.price ?? null,
+    product: price?.product ?? null,
+    pricingType: line.pricing?.type ?? null
+  }
+}
+
+function invoiceUsageLine(line: InvoiceLineItem, invoice: Invoice): Record<string, unknown> {
+  return {
+    id: line.id,
+    amount: line.amount ?? null,
+    currency: line.currency ?? invoice.currency ?? null,
+    description: line.description ?? null,
+    metadata: line.metadata ?? {},
+    ...invoiceLineReferences(line, invoice),
+    periodStart: stripeTimestampToIso(line.period?.start),
+    periodEnd: stripeTimestampToIso(line.period?.end),
+    quantity: line.quantity ?? null,
+    quantityDecimal: line.quantity_decimal ?? null
+  }
 }
 
 async function recordBillingEvent(event: StripeEvent, object: unknown): Promise<boolean> {
@@ -316,7 +331,10 @@ async function recordBillingEvent(event: StripeEvent, object: unknown): Promise<
   return true
 }
 
-async function recordSubscriptionEvent(event: StripeEvent, subscription: Subscription): Promise<boolean> {
+async function recordSubscriptionEvent(
+  event: StripeEvent,
+  subscription: Subscription
+): Promise<boolean> {
   const eventId = event.id ?? ''
   if (!eventId) throw new Error('Stripe event is missing id')
   if (!subscription.id || !subscription.customer || !subscription.status) {
@@ -346,8 +364,18 @@ async function recordSubscriptionEvent(event: StripeEvent, subscription: Subscri
     const details = await response.text()
     throw new Error(`Failed to record Stripe subscription event: ${response.status} ${details}`)
   }
-  const result = (await response.json()) as string
+  const result = v.parse(recordResultSchema, await response.text())
   return result !== 'duplicate'
+}
+
+function invoiceTaxProjection(invoice: Invoice) {
+  return {
+    p_automatic_tax_enabled: invoice.automatic_tax?.enabled ?? null,
+    p_automatic_tax_status: invoice.automatic_tax?.status ?? null,
+    p_automatic_tax_provider: invoice.automatic_tax?.provider ?? null,
+    p_tax_amount: sumInvoiceTaxAmount(invoice.total_taxes),
+    p_total_taxes: invoice.total_taxes ?? []
+  }
 }
 
 async function recordInvoiceEvent(event: StripeEvent, invoice: Invoice): Promise<boolean> {
@@ -374,11 +402,7 @@ async function recordInvoiceEvent(event: StripeEvent, invoice: Invoice): Promise
       p_amount_due: invoice.amount_due ?? null,
       p_amount_paid: invoice.amount_paid ?? null,
       p_currency: invoice.currency ?? null,
-      p_automatic_tax_enabled: invoice.automatic_tax?.enabled ?? null,
-      p_automatic_tax_status: invoice.automatic_tax?.status ?? null,
-      p_automatic_tax_provider: invoice.automatic_tax?.provider ?? null,
-      p_tax_amount: sumInvoiceTaxAmount(invoice.total_taxes),
-      p_total_taxes: invoice.total_taxes ?? [],
+      ...invoiceTaxProjection(invoice),
       p_usage_lines: invoiceUsageLines(invoice),
       p_hosted_invoice_url: invoice.hosted_invoice_url ?? null,
       p_invoice_pdf: invoice.invoice_pdf ?? null,
@@ -392,7 +416,7 @@ async function recordInvoiceEvent(event: StripeEvent, invoice: Invoice): Promise
     const details = await response.text()
     throw new Error(`Failed to record Stripe invoice event: ${response.status} ${details}`)
   }
-  const result = (await response.json()) as string
+  const result = v.parse(recordResultSchema, await response.text())
   return result !== 'duplicate'
 }
 
@@ -427,7 +451,7 @@ async function recordPaymentEvent(event: StripeEvent, payment: PaymentIntent): P
     const details = await response.text()
     throw new Error(`Failed to record Stripe payment event: ${response.status} ${details}`)
   }
-  const result = (await response.json()) as string
+  const result = v.parse(recordResultSchema, await response.text())
   return result !== 'duplicate'
 }
 
@@ -463,7 +487,7 @@ async function recordRefundEvent(event: StripeEvent, charge: Charge): Promise<bo
     const details = await response.text()
     throw new Error(`Failed to record Stripe refund event: ${response.status} ${details}`)
   }
-  const result = (await response.json()) as string
+  const result = v.parse(recordResultSchema, await response.text())
   return result !== 'duplicate'
 }
 
@@ -500,11 +524,16 @@ async function recordDisputeEvent(event: StripeEvent, dispute: Dispute): Promise
     const details = await response.text()
     throw new Error(`Failed to record Stripe dispute event: ${response.status} ${details}`)
   }
-  const result = (await response.json()) as string
+  const result = v.parse(recordResultSchema, await response.text())
   return result !== 'duplicate'
 }
 
-async function logBillingEventProjection(eventId: string, type: string, object: unknown): Promise<void> {
+async function logBillingEventProjection(
+  eventId: string,
+  type: string,
+  object: unknown
+): Promise<void> {
+  // oxlint-disable-next-line eslint/no-console -- Edge Function logs carry event metadata only.
   console.log('stripe webhook handled', {
     eventId,
     type,
@@ -513,14 +542,18 @@ async function logBillingEventProjection(eventId: string, type: string, object: 
 }
 
 async function handleCheckoutCompleted(session: CheckoutSession): Promise<void> {
-  await logBillingEventProjection(session.id ?? 'unknown_checkout_session', 'checkout.session.completed', {
-    id: session.id,
-    customer: session.customer,
-    customer_email: session.customer_email,
-    subscription: session.subscription,
-    payment_status: session.payment_status,
-    plan: session.metadata?.plan
-  })
+  await logBillingEventProjection(
+    session.id ?? 'unknown_checkout_session',
+    'checkout.session.completed',
+    {
+      id: session.id,
+      customer: session.customer,
+      customer_email: session.customer_email,
+      subscription: session.subscription,
+      payment_status: session.payment_status,
+      plan: session.metadata?.plan
+    }
+  )
 }
 
 async function handleSubscriptionEvent(type: string, subscription: Subscription): Promise<void> {
@@ -583,55 +616,81 @@ async function handleDisputeEvent(type: string, dispute: Dispute): Promise<void>
   })
 }
 
+async function projectRecordedEvent<T>(
+  event: StripeEvent,
+  object: T,
+  record: (event: StripeEvent, object: T) => Promise<boolean>,
+  project: (object: T) => Promise<void>,
+  result: string
+): Promise<string> {
+  if (!(await record(event, object))) return 'duplicate'
+  await project(object)
+  return result
+}
+
 async function dispatchStripeEvent(event: StripeEvent): Promise<string> {
-  const eventId = event.id ?? ''
-  if (!eventId) throw new Error('Stripe event is missing id')
+  if (!event.id) throw new Error('Stripe event is missing id')
 
   const object = event.data?.object ?? {}
-  let result: string
-  switch (event.type) {
+  const type = event.type
+  switch (type) {
     case 'checkout.session.completed':
-      if (!(await recordBillingEvent(event, object))) return 'duplicate'
-      await handleCheckoutCompleted(object as CheckoutSession)
-      result = 'checkout_completed'
-      break
+      return projectRecordedEvent(
+        event,
+        object as CheckoutSession,
+        recordBillingEvent,
+        handleCheckoutCompleted,
+        'checkout_completed'
+      )
     case 'customer.subscription.created':
     case 'customer.subscription.updated':
     case 'customer.subscription.deleted':
-      if (!(await recordSubscriptionEvent(event, object as Subscription))) return 'duplicate'
-      await handleSubscriptionEvent(event.type, object as Subscription)
-      result = 'subscription_event'
-      break
+      return projectRecordedEvent(
+        event,
+        object as Subscription,
+        recordSubscriptionEvent,
+        (subscription) => handleSubscriptionEvent(type, subscription),
+        'subscription_event'
+      )
     case 'invoice.paid':
     case 'invoice.payment_failed':
-      if (!(await recordInvoiceEvent(event, object as Invoice))) return 'duplicate'
-      await handleInvoiceEvent(event.type, object as Invoice)
-      result = 'invoice_event'
-      break
+      return projectRecordedEvent(
+        event,
+        object as Invoice,
+        recordInvoiceEvent,
+        (invoice) => handleInvoiceEvent(type, invoice),
+        'invoice_event'
+      )
     case 'payment_intent.succeeded':
     case 'payment_intent.payment_failed':
-      if (!(await recordPaymentEvent(event, object as PaymentIntent))) return 'duplicate'
-      await handlePaymentEvent(event.type, object as PaymentIntent)
-      result = 'payment_event'
-      break
+      return projectRecordedEvent(
+        event,
+        object as PaymentIntent,
+        recordPaymentEvent,
+        (payment) => handlePaymentEvent(type, payment),
+        'payment_event'
+      )
     case 'charge.refunded':
-      if (!(await recordRefundEvent(event, object as Charge))) return 'duplicate'
-      await handleRefundEvent(event.type, object as Charge)
-      result = 'refund_event'
-      break
+      return projectRecordedEvent(
+        event,
+        object as Charge,
+        recordRefundEvent,
+        (charge) => handleRefundEvent(type, charge),
+        'refund_event'
+      )
     case 'charge.dispute.created':
     case 'charge.dispute.updated':
     case 'charge.dispute.closed':
-      if (!(await recordDisputeEvent(event, object as Dispute))) return 'duplicate'
-      await handleDisputeEvent(event.type, object as Dispute)
-      result = 'dispute_event'
-      break
+      return projectRecordedEvent(
+        event,
+        object as Dispute,
+        recordDisputeEvent,
+        (dispute) => handleDisputeEvent(type, dispute),
+        'dispute_event'
+      )
     default:
-      if (!(await recordBillingEvent(event, object))) return 'duplicate'
-      result = 'ignored'
-      break
+      return (await recordBillingEvent(event, object)) ? 'ignored' : 'duplicate'
   }
-  return result
 }
 
 Deno.serve(async (request) => {
@@ -642,7 +701,7 @@ Deno.serve(async (request) => {
   const body = await request.text()
   try {
     await verifyStripeSignature(body, signature)
-    const event = JSON.parse(body) as StripeEvent
+    const event = v.parse(stripeEventJSONSchema, body)
     const result = await dispatchStripeEvent(event)
     return json({ received: true, result })
   } catch (err) {

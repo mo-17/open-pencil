@@ -85,9 +85,9 @@ function systemPrefersReducedMotion(): boolean {
 }
 
 export function createEditor(options: EditorOptions = {}) {
-  let _graph = options?.graph ?? new SceneGraph()
-  const skipInitialGraphSetup = options?.skipInitialGraphSetup ?? false
-  const state: EditorState = options?.state ?? createDefaultEditorState(_graph.getPages()[0].id)
+  let _graph = options.graph ?? new SceneGraph()
+  const skipInitialGraphSetup = options.skipInitialGraphSetup ?? false
+  const state: EditorState = options.state ?? createDefaultEditorState(_graph.getPages()[0].id)
   state.documentKind = _graph.documentKind
   state.activeTool = offeredTool(state, state.activeTool)
   const signals = createEditorSignals(state)
@@ -107,9 +107,9 @@ export function createEditor(options: EditorOptions = {}) {
     onDiscard: () => emitEditorEvent('edit:discarded'),
     runReplay: (replay) => _graph.runOutsideEdits(replay)
   })
-  const _loadFont = options?.loadFont ?? fontManager.loadFont.bind(fontManager)
+  const _loadFont = options.loadFont ?? fontManager.loadFont.bind(fontManager)
   const { currentViewportChrome, ...viewportSize } = createViewportSize(
-    options?.getViewportSize,
+    options.getViewportSize,
     () => (IS_BROWSER ? { width: window.innerWidth, height: window.innerHeight } : null)
   )
   const canvas = createCanvasRenderers(
@@ -231,12 +231,12 @@ export function createEditor(options: EditorOptions = {}) {
     undo,
     state,
     loadFont: _loadFont,
-    resolveFigmaClipboardImages: options?.resolveFigmaClipboardImages ?? null,
+    resolveFigmaClipboardImages: options.resolveFigmaClipboardImages ?? null,
     getViewportSize: viewportSize.getViewportSize,
     getViewportChrome: currentViewportChrome,
     prefersReducedMotion: _prefersReducedMotion,
-    getUserName: () => options?.getUserName?.() ?? '',
-    icons: options?.icons ?? defaultIcons,
+    getUserName: () => options.getUserName?.() ?? '',
+    icons: options.icons ?? defaultIcons,
     getCk: canvas.getCk,
     getRenderer: canvas.getRenderer,
     getRenderers: () => _renderers,

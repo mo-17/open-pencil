@@ -2,7 +2,7 @@ import { createPi } from '@ai-sdk/harness-pi'
 import type { PiAuthenticationMode, PiHarnessSettings } from '@ai-sdk/harness-pi'
 import { HarnessAgent } from '@ai-sdk/harness/agent'
 import type { HarnessAgentResumeSessionState, HarnessAgentSession } from '@ai-sdk/harness/agent'
-// eslint-disable-next-line open-pencil/no-mixed-case-acronym-identifiers -- Preserve the external SDK export name.
+// oxlint-disable-next-line @open-pencil/structure/no-mixed-case-acronym-identifiers -- Preserve the external SDK export name.
 import { getAiGatewayAuthFromEnv as getAIGatewayAuthFromEnv } from '@ai-sdk/harness/utils'
 import { createJustBashSandbox } from '@ai-sdk/sandbox-just-bash'
 import type { TextStreamPart, ToolSet } from 'ai'

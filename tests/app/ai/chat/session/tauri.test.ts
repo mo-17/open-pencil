@@ -1,7 +1,7 @@
 /* oxlint-disable eslint/max-lines -- ACP process and prompt lifecycle scenarios share one protocol fixture. */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'bun:test'
 
-import type { SessionConfigOption } from '@agentclientprotocol/sdk'
+import type { SessionConfigOption } from '@agentclientprotocol/sdk/unstable'
 import type { FileUIPart, UIMessageChunk } from 'ai'
 import { compact } from 'es-toolkit'
 
@@ -891,7 +891,7 @@ describe('Tauri ACP transport', () => {
   })
 
   test('connects before the first prompt and updates model configuration through ACP', async () => {
-    const initialOptions: SessionConfigOption[] = [
+    const initialOptions = [
       {
         type: 'select',
         id: 'model',
@@ -914,7 +914,7 @@ describe('Tauri ACP transport', () => {
           { value: 'high', name: 'High' }
         ]
       }
-    ]
+    ] satisfies SessionConfigOption[]
     const refreshedOptions: SessionConfigOption[] = [
       { ...initialOptions[0], currentValue: 'gpt-5.6-terra' },
       {
@@ -947,7 +947,9 @@ describe('Tauri ACP transport', () => {
       onEvent?.({
         event: 'Stdout',
         payload: [
-          ...encoder.encode(`${JSON.stringify({ jsonrpc: '2.0', id, error: { code: -32602, message } })}\n`)
+          ...encoder.encode(
+            `${JSON.stringify({ jsonrpc: '2.0', id, error: { code: -32602, message } })}\n`
+          )
         ]
       })
     }
@@ -955,7 +957,11 @@ describe('Tauri ACP transport', () => {
     function notify(params: unknown) {
       onEvent?.({
         event: 'Stdout',
-        payload: [...encoder.encode(`${JSON.stringify({ jsonrpc: '2.0', method: 'session/update', params })}\n`)]
+        payload: [
+          ...encoder.encode(
+            `${JSON.stringify({ jsonrpc: '2.0', method: 'session/update', params })}\n`
+          )
+        ]
       })
     }
 

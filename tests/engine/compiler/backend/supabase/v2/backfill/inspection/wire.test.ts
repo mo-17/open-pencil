@@ -1,4 +1,4 @@
-/* oxlint-disable open-pencil/no-broad-double-cast, open-pencil/no-broad-unknown-type-assertions -- Wire adversarial tests intentionally traverse and mutate parsed untrusted JSON. */
+/* oxlint-disable @open-pencil/types/no-broad-double-cast, @open-pencil/types/no-broad-unknown-assertions -- Wire adversarial tests intentionally traverse and mutate parsed untrusted JSON. */
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 

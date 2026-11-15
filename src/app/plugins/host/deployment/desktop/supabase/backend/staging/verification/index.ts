@@ -896,7 +896,7 @@ export function createDesktopSupabaseBackendStagingVerificationService(
           await persistEvidence('progress', progress, record)
           try {
             input.onDispatch?.()
-            // oxlint-disable-next-line open-pencil/no-silent-catch -- UI observers cannot invalidate a durable Host claim.
+            // oxlint-disable-next-line @open-pencil/runtime/no-silent-catch -- UI observers cannot invalidate a durable Host claim.
           } catch {
             // A UI observer has no authority to roll back a durable Host claim.
           }
@@ -950,7 +950,7 @@ export function createDesktopSupabaseBackendStagingVerificationService(
               CAPABILITY_JOURNAL_UNKNOWN_CODE,
               []
             )
-            // oxlint-disable-next-line open-pencil/no-silent-catch -- A failed settlement leaves the durable pending claim unresolved.
+            // oxlint-disable-next-line @open-pencil/runtime/no-silent-catch -- A failed settlement leaves the durable pending claim unresolved.
           } catch {
             // The original pending claim remains a durable unresolved lock if settlement fails.
           }

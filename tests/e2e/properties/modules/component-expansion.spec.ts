@@ -218,12 +218,7 @@ for (const renderer of ['retained', 'tiled'] as const) {
         'aria-valuenow',
         String(updatedValue)
       )
-      expect(
-        await page.evaluate(() => {
-          if (!window.openPencil?.getStore) throw new Error('Editor test API is unavailable')
-          return window.openPencil.getStore().state.numberFieldFocused
-        })
-      ).toBe(false)
+      await expect(expansionField(page, 'initialValue').getByRole('spinbutton')).not.toBeFocused()
     }
     canvas.assertNoErrors()
   })

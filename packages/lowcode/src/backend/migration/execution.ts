@@ -1145,7 +1145,7 @@ function requireExecutionPlan(value: unknown): StagedMigrationExecutionPlanV1 {
   return parsed.value
 }
 
-// oxlint-disable-next-line open-pencil/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
+// oxlint-disable-next-line @open-pencil/structure/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
 export function normalizeStagedMigrationExecutionPlan(
   value: unknown
 ): StagedMigrationExecutionPlanV1 {
@@ -1360,7 +1360,7 @@ function requireReceipt(value: unknown): StagedMigrationExecutionReceiptV1 {
   return parsed.value
 }
 
-// oxlint-disable-next-line open-pencil/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
+// oxlint-disable-next-line @open-pencil/structure/no-useless-pass-through-wrappers -- Public normalization is an intentional throwing API alongside result-based validation.
 export function normalizeStagedMigrationExecutionReceipt(
   value: unknown
 ): StagedMigrationExecutionReceiptV1 {

@@ -15,8 +15,8 @@ import {
   syncMotionSpecToYMap,
   type MotionTimelineConflict
 } from '@open-pencil/collab/motion-timeline-yjs'
+import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { SceneGraph, type Fill, type GeometryPath, type SceneNode } from '@open-pencil/scene-graph'
-import { nodeVisualBounds } from '@open-pencil/scene-graph/geometry'
 import {
   cloneMotionSpec,
   createMotionPreset,
@@ -27,11 +27,11 @@ import {
   type PrototypeSpecV1
 } from '@open-pencil/scene-graph/motion'
 import { createDefaultSourceMetadata } from '@open-pencil/scene-graph/node-defaults'
+import { expectDefined, getNodeOrThrow } from '@open-pencil/test-support/assert'
 
 import { collabEditor, followRoomPages } from '@/app/collab/editor'
 import { createEditorStore } from '@/app/editor/session'
 
-import { expectDefined, getNodeOrThrow } from '@open-pencil/test-support/assert'
 import { generatedEffect } from '#tests/helpers/generated-effect'
 import { connectYDocs } from '#tests/helpers/yjs'
 
@@ -1178,19 +1178,16 @@ describe('collab yjs-sync', () => {
   })
 
   test('synced node does not crash the visual-bounds helper', async () => {
-    await withSyncedStores(({ hostStore, peerStore, hostSync }) => {
+    await withSyncedStores(async ({ hostStore, peerStore, hostSync }) => {
       const ellipse = hostStore.graph.createNode('ELLIPSE', firstPage(hostStore.graph).id, {
         width: 120,
         height: 90
       })
       hostSync.syncAllNodesToYjs()
       const received = getNodeOrThrow(peerStore.graph, ellipse.id)
-      expect(() =>
-        nodeVisualBounds(received, (id) => {
-          const node = peerStore.graph.getNode(id)
-          return { x: node?.x ?? 0, y: node?.y ?? 0 }
-        })
-      ).not.toThrow()
+      const figma = new FigmaAPI(peerStore.graph)
+      const layer = await figma.getNodeByIdAsync(received.id)
+      expect(layer?.absoluteRenderBounds).toMatchObject({ width: 120, height: 90 })
     })
   })
 })

@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 
-import type { CanvasKit, TypefaceFontProvider } from 'canvaskit-wasm'
-
+import type { CanvasKit, TypefaceFontProvider } from '@open-pencil/canvaskit'
 import { FontManager } from '@open-pencil/core/text'
+import { fetchStub } from '@open-pencil/test-support/fetch'
 
 import { createBrowserWebFontFetch } from '@/app/editor/fonts/browser/web-font-fetch'
-
-import { fetchStub } from '@open-pencil/test-support/fetch'
 
 const FONTSOURCE_VERSION = '5.3.0'
 const BEBAS_SUBSETS = ['latin', 'latin-ext'] as const

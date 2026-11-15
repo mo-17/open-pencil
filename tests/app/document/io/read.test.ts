@@ -15,7 +15,7 @@ import { toast } from '@/app/shell/ui'
 function reloadHarness(
   unsaved: boolean,
   source: { path: string | null } = { path: null },
-  markDocumentSaved: () => void = vi.fn()
+  setSavedVersion: () => void = vi.fn()
 ) {
   const load = {
     id: 1,
@@ -28,12 +28,12 @@ function reloadHarness(
   const begin = vi.fn(() => load)
   const getFilePath = vi.fn(() => source.path)
   const actions = createReloadActions({
-    editor: asDouble<Editor>({ graph: {}, requestRender: vi.fn() }),
+    editor: asDouble<Editor>({ graph: new SceneGraph(), requestRender: vi.fn() }),
     state: asDouble({ documentName: 'Design', panX: 0, panY: 0, zoom: 1, currentPageId: '0:1' }),
     getFilePath,
     getFileHandle: () => null,
     hasUnsavedChanges: () => unsaved,
-    markDocumentSaved,
+    setSavedVersion,
     preparationController: asDouble<EditorPreparationController>({ begin })
   })
   return { actions, begin, getFilePath, load }
@@ -56,7 +56,7 @@ describe('reloading a document that changed on disk', () => {
     expect(begin).toHaveBeenCalledTimes(1)
   })
 
-  test('marks the file saved before the page it showed loads, so an edit meanwhile stays unsaved', async () => {
+  test('marks the new scene version saved after restoring the viewport', async () => {
     vi.spyOn(fig, 'stopFigReaderWorker').mockReturnValue(undefined)
     vi.spyOn(reloadSource, 'readReloadSource').mockResolvedValue(new SceneGraph())
     vi.spyOn(importedDocument, 'applyImportedDocument').mockResolvedValue(undefined)
@@ -64,16 +64,12 @@ describe('reloading a document that changed on disk', () => {
     vi.spyOn(reloadState, 'restoreReloadState').mockImplementation(async () => {
       calls.push('restore')
     })
-    const markDocumentSaved = vi.fn(() => calls.push('saved'))
-    const { actions, load } = reloadHarness(
-      false,
-      { path: '/designs/design.fig' },
-      markDocumentSaved
-    )
+    const setSavedVersion = vi.fn(() => calls.push('saved'))
+    const { actions, load } = reloadHarness(false, { path: '/designs/design.fig' }, setSavedVersion)
 
     await actions.reloadFromDisk()
 
-    expect(calls).toEqual(['saved', 'restore'])
+    expect(calls).toEqual(['restore', 'saved'])
     expect(load.fail).not.toHaveBeenCalled()
     expect(load.complete).toHaveBeenCalledTimes(1)
   })

@@ -15,7 +15,7 @@ import {
   type ChatMessagePart,
   type ToolCallPart
 } from '@/app/ai/chat/tool-calls/display'
-import { classifyToolState, isMCPToolName, toolCallState } from '@/components/chat/tool/state'
+import { classifyToolState, isMCPToolName } from '@/components/chat/tool/state'
 
 function call(part: Partial<ToolCallPart> & { type: `tool-${string}` }): ToolCallPart {
   return {
@@ -275,14 +275,20 @@ describe('classifyToolState', () => {
   })
 })
 
-describe('toolCallState', () => {
+describe('low-code tool call status', () => {
   test('classifies a chat part by its tool name, state, and output', () => {
-    const part = (fields: Partial<ToolCallPart>) =>
-      ({ type: 'tool-apply_patch', toolCallId: 'call', input: {}, ...fields }) as ToolCallPart
-    expect(toolCallState(part({ state: 'input-streaming' }))).toBe('pending')
-    expect(toolCallState(part({ state: 'output-available', output: { applied: 1 } }))).toBe('done')
+    const part = (fields: Omit<Parameters<typeof classifyToolState>[0], 'toolName'>) => ({
+      toolName: 'apply_patch',
+      ...fields
+    })
+    expect(classifyToolState(part({ state: 'input-streaming' }))).toBe('pending')
+    expect(classifyToolState(part({ state: 'output-available', output: { applied: 1 } }))).toBe(
+      'done'
+    )
     expect(
-      toolCallState(part({ state: 'output-available', output: { error: 'Patch does not apply' } }))
+      classifyToolState(
+        part({ state: 'output-available', output: { error: 'Patch does not apply' } })
+      )
     ).toBe('error')
   })
 })

@@ -1,10 +1,9 @@
 import { expect, test } from 'bun:test'
 
-import type { CanvasKit } from 'canvaskit-wasm'
+import type { CanvasKit } from '@open-pencil/canvaskit'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 import { releaseWebGLContext } from '#vue/canvas/surface/gl-surface'
-
-import { asDouble } from '@open-pencil/test-support/doubles'
 
 test('replaces a parking context dropped by WebKit while releasing a tab', () => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'document')

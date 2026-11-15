@@ -1,5 +1,5 @@
 // This static classroom owns its browser-only progress store independently of the editor.
-/* oxlint-disable open-pencil/no-direct-storage-access */
+/* oxlint-disable @open-pencil/runtime/no-direct-storage-access */
 
 const PREFIX = 'openpencil-learn:'
 

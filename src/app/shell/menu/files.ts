@@ -151,7 +151,7 @@ export async function chooseTauriOpenPaths(): Promise<string[]> {
 
 /** Opens the design file at `path` on desktop, and resolves with its tab's store. */
 export async function openFileFromPath(path: string): Promise<EditorStore | undefined> {
-  if (!isTauri()) return
+  if (!isTauri()) return undefined
   assertSupportedDesignFile(path)
   const store = await openFileInNewTab(
     {

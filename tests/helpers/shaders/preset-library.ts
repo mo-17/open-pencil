@@ -104,7 +104,7 @@ export function shaderPresetStorageFailure(mode: 'read' | 'write') {
       Storage.prototype.getItem = nativeGetItem
     },
     stored() {
-      // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Reads only the test-owned preset key through the original host method.
+      // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Reads only the test-owned preset key through the original host method.
       return nativeGetItem.call(window.localStorage, SHADER_PRESET_LIBRARY_KEY)
     }
   }

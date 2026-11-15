@@ -1,4 +1,4 @@
-/* oxlint-disable open-pencil/no-hand-rolled-color -- emitted standalone CSS cannot import OpenPencil color helpers */
+/* oxlint-disable @open-pencil/data/no-hand-rolled-color -- emitted standalone CSS cannot import OpenPencil color helpers */
 import { MODAL_MODULE_TYPE, MODAL_PLUGIN_ID } from '@open-pencil/core/plugins'
 
 import type { VueModuleAdapter, VueModuleRuntimeOptions } from './types'

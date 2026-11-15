@@ -297,7 +297,7 @@ async function cleanupPeer(peer: NativePeer, isolationKey: string): Promise<void
   }
   try {
     await peer.execute((key) => {
-      // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Isolation probe cleanup.
+      // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Isolation probe cleanup.
       localStorage.removeItem(key)
     }, isolationKey)
   } catch (error) {
@@ -375,20 +375,20 @@ describe('native collaboration', () => {
 
       await alice.execute(
         (key, value) => {
-          // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Explicit cross-WebView isolation probe.
+          // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Explicit cross-WebView isolation probe.
           localStorage.setItem(key, value)
         },
         isolationKey,
         isolationValue
       )
       const aliceIsolationValue = await alice.execute((key) => {
-        // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Explicit cross-WebView isolation probe.
+        // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Explicit cross-WebView isolation probe.
         return localStorage.getItem(key)
       }, isolationKey)
       assert.equal(aliceIsolationValue, isolationValue)
       assert.equal(
         await bob.execute((key) => {
-          // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Explicit cross-WebView isolation probe.
+          // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Explicit cross-WebView isolation probe.
           return localStorage.getItem(key)
         }, isolationKey),
         null,

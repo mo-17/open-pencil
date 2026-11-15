@@ -2,10 +2,11 @@ import { readFile } from 'node:fs/promises'
 
 import { expect, test, type Page } from '@playwright/test'
 
+import { repoPath } from '@open-pencil/test-support/paths'
+
 import { CanvasHelper } from '#tests/helpers/canvas'
 import { mockFontsource } from '#tests/helpers/fonts/fontsource'
 import { mockGoogleFonts } from '#tests/helpers/fonts/google'
-import { repoPath } from '@open-pencil/test-support/paths'
 
 async function openTypographyForText(page: Page) {
   await page.goto('/?test')
@@ -100,9 +101,9 @@ test('font picker downloads an approved Fontsource face from a pinned CDN URL', 
   await page.addInitScript(() => {
     if (window.top !== window) return
     Reflect.deleteProperty(window, 'queryLocalFonts')
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Test provider policy must exist before app startup.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Test provider policy must exist before app startup.
     window.localStorage.setItem('op-online-fonts-enabled', 'true')
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Test provider policy must exist before app startup.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Test provider policy must exist before app startup.
     window.localStorage.setItem(
       'op-font-providers',
       JSON.stringify({ bunny: false, fontshare: false, fontsource: true, google: false })
@@ -141,9 +142,9 @@ test('font picker retries a failed Fontsource preview when the item is shown aga
   const fontsource = await mockFontsource(page, [family], { assetFailures: 1 })
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, 'queryLocalFonts')
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Test provider policy must exist before app startup.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Test provider policy must exist before app startup.
     window.localStorage.setItem('op-online-fonts-enabled', 'true')
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Test provider policy must exist before app startup.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Test provider policy must exist before app startup.
     window.localStorage.setItem(
       'op-font-providers',
       JSON.stringify({ bunny: false, fontshare: false, fontsource: true, google: false })

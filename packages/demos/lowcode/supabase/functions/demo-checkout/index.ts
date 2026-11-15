@@ -9,23 +9,38 @@
 // and upserts `billing_customers` using the service role key. Anonymous demo
 // calls still fall back to `customer_email` only.
 
+import * as v from 'npm:valibot@1.5.0'
+
 const STRIPE_API_BASE = 'https://api.stripe.com/v1'
 const ALLOWED_PLANS = new Set(['starter', 'pro', 'enterprise'])
 const CHECKOUT_MODES = new Set(['payment', 'subscription'])
 
-interface CheckoutRequest {
-  plan?: string
-  email?: string
-}
-
-interface SupabaseUser {
-  id?: string
-  email?: string
-}
-
-interface BillingCustomerRow {
-  stripe_customer_id?: string
-}
+const checkoutRequestSchema = v.object({
+  plan: v.optional(v.unknown()),
+  email: v.optional(v.unknown())
+})
+const requestJSONSchema = v.pipe(v.string(), v.parseJson(), checkoutRequestSchema)
+const supabaseUserSchema = v.object({
+  id: v.pipe(v.string(), v.nonEmpty()),
+  email: v.nullish(v.string())
+})
+const supabaseUserJSONSchema = v.pipe(v.string(), v.parseJson(), supabaseUserSchema)
+const billingCustomerRowsJSONSchema = v.pipe(
+  v.string(),
+  v.parseJson(),
+  v.array(v.object({ stripe_customer_id: v.nullish(v.string()) }))
+)
+const stripeResponseJSONSchema = v.pipe(
+  v.string(),
+  v.parseJson(),
+  v.object({
+    id: v.optional(v.string()),
+    url: v.optional(v.string()),
+    error: v.optional(v.object({ message: v.optional(v.string()) }))
+  })
+)
+type CheckoutRequest = v.InferOutput<typeof checkoutRequestSchema>
+type SupabaseUser = v.InferOutput<typeof supabaseUserSchema>
 
 function corsHeaders(): HeadersInit {
   return {
@@ -76,15 +91,15 @@ function checkoutMode(): string {
   return CHECKOUT_MODES.has(mode) ? mode : 'subscription'
 }
 
-function publicSiteUrl(): string {
-  const siteUrl = new URL(env('PUBLIC_SITE_URL'))
-  if (siteUrl.protocol !== 'http:' && siteUrl.protocol !== 'https:') {
+function publicSiteURL(): string {
+  const siteURL = new URL(env('PUBLIC_SITE_URL'))
+  if (siteURL.protocol !== 'http:' && siteURL.protocol !== 'https:') {
     throw new Error('PUBLIC_SITE_URL must be an http(s) URL')
   }
-  return siteUrl.origin
+  return siteURL.origin
 }
 
-function supabaseUrl(): string {
+function supabaseURL(): string {
   const url = new URL(env('SUPABASE_URL'))
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error('SUPABASE_URL must be an http(s) URL')
@@ -95,7 +110,7 @@ function supabaseUrl(): string {
 function supabaseRestConfig(): { url: string; headers: Record<string, string> } {
   const serviceRoleKey = env('SUPABASE_SERVICE_ROLE_KEY')
   return {
-    url: supabaseUrl(),
+    url: supabaseURL(),
     headers: {
       apikey: serviceRoleKey,
       Authorization: `Bearer ${serviceRoleKey}`,
@@ -115,11 +130,11 @@ async function optionalAuthenticatedUser(request: Request): Promise<SupabaseUser
       Authorization: auth
     }
   })
-  const user = (await response.json()) as SupabaseUser
-  if (!response.ok || typeof user.id !== 'string' || user.id === '') {
+  const user = v.safeParse(supabaseUserJSONSchema, await response.text())
+  if (!response.ok || !user.success) {
     throw new Error('Authenticated Supabase user required')
   }
-  return user
+  return user.output
 }
 
 async function lookupStripeCustomerId(userId: string): Promise<string | null> {
@@ -136,11 +151,11 @@ async function lookupStripeCustomerId(userId: string): Promise<string | null> {
       Accept: 'application/json'
     }
   })
-  const rows = (await response.json()) as BillingCustomerRow[]
+  const rows = v.safeParse(billingCustomerRowsJSONSchema, await response.text())
   if (!response.ok) {
     throw new Error('Failed to look up billing customer mapping')
   }
-  const customerId = Array.isArray(rows) ? rows[0]?.stripe_customer_id?.trim() ?? '' : ''
+  const customerId = rows.success ? (rows.output[0]?.stripe_customer_id?.trim() ?? '') : ''
   return customerId.startsWith('cus_') ? customerId : null
 }
 
@@ -157,7 +172,7 @@ async function createStripeCustomer(email: string): Promise<string> {
     },
     body
   })
-  const data = await response.json()
+  const data = v.parse(stripeResponseJSONSchema, await response.text())
   if (!response.ok) {
     const message = data?.error?.message ?? 'Stripe customer creation failed'
     throw new Error(message)
@@ -168,7 +183,11 @@ async function createStripeCustomer(email: string): Promise<string> {
   return data.id
 }
 
-async function upsertBillingCustomer(user: SupabaseUser, customerId: string, email: string): Promise<void> {
+async function upsertBillingCustomer(
+  user: SupabaseUser,
+  customerId: string,
+  email: string
+): Promise<void> {
   if (typeof user.id !== 'string' || user.id === '') {
     throw new Error('Authenticated Supabase user required')
   }
@@ -204,15 +223,18 @@ async function customerIdForAuthenticatedUser(
   return customerId
 }
 
-async function createCheckoutSession(input: CheckoutRequest, customerId: string | null): Promise<string> {
+async function createCheckoutSession(
+  input: CheckoutRequest,
+  customerId: string | null
+): Promise<string> {
   const secretKey = stripeSecretKey()
-  const siteUrl = publicSiteUrl()
+  const siteURL = publicSiteURL()
   const plan = normalizePlan(input.plan)
   const email = typeof input.email === 'string' ? input.email.trim() : ''
   const body = new URLSearchParams({
     mode: checkoutMode(),
-    success_url: new URL('/checkout/success', siteUrl).toString(),
-    cancel_url: new URL('/checkout/cancel', siteUrl).toString(),
+    success_url: new URL('/checkout/success', siteURL).toString(),
+    cancel_url: new URL('/checkout/cancel', siteURL).toString(),
     'line_items[0][price]': priceIdForPlan(plan),
     'line_items[0][quantity]': '1',
     'metadata[plan]': plan
@@ -228,7 +250,7 @@ async function createCheckoutSession(input: CheckoutRequest, customerId: string 
     },
     body
   })
-  const data = await response.json()
+  const data = v.parse(stripeResponseJSONSchema, await response.text())
   if (!response.ok) {
     const message = data?.error?.message ?? 'Stripe checkout session failed'
     throw new Error(message)
@@ -244,7 +266,7 @@ Deno.serve(async (request) => {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
 
   try {
-    const input = (await request.json()) as CheckoutRequest
+    const input = v.parse(requestJSONSchema, await request.text())
     const email = typeof input.email === 'string' ? input.email.trim() : ''
     const user = await optionalAuthenticatedUser(request)
     const customerId = await customerIdForAuthenticatedUser(user, email)

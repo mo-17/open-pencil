@@ -170,6 +170,10 @@ function buildEditorStore(initialGraph?: SceneGraph) {
 
   const store = {
     ...editor,
+    setViewportSize(width: number, height: number) {
+      viewportSize.width = width
+      viewportSize.height = height
+    },
     state,
     preparationController,
     canvasReady: canvasReadiness.promise,

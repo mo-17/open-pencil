@@ -1,7 +1,7 @@
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { LOCALE_PREFIXES } from '../locale-constants'
+import { docsDir, repoRoot } from '../paths'
 import { rootThemeConfig } from '../root-theme'
 import { BASE } from '../seo'
 import { generateLlmArtifacts, type LlmSidebar } from './generate'
@@ -17,8 +17,6 @@ function positiveIntegerEnvironmentValue(name: string, fallback: number): number
   return value
 }
 
-const docsDir = fileURLToPath(new URL('../..', import.meta.url))
-const repoRoot = fileURLToPath(new URL('../../../..', import.meta.url))
 const outDir = process.env.DOCS_OUT_DIR
   ? path.resolve(process.cwd(), process.env.DOCS_OUT_DIR)
   : path.resolve(docsDir, '.vitepress/dist')

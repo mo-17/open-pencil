@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines, open-pencil/no-mixed-case-acronym-identifiers -- Keep the complete fixed-origin locked-read boundary in one auditable module. */
+/* oxlint-disable max-lines, @open-pencil/structure/no-mixed-case-acronym-identifiers -- Keep the complete fixed-origin locked-read boundary in one auditable module. */
 import {
   consumeTrustedSupabaseBackfillLockedHighWaterCaptureRequestV1,
   type SupabaseBackfillLockedHighWaterCaptureHostTransportV1,

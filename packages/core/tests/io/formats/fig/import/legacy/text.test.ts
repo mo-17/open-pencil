@@ -4,8 +4,7 @@ import { materializeDocument } from '@open-pencil/fig'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 import { lineHeightPixels } from '@open-pencil/scene-graph/text'
-
-import { canvas, doc, node } from './helpers'
+import { canvas, doc, node } from '@open-pencil/test-support/fig/records'
 
 /** The name of the style a layer's style ID names, found by the style's own ID as the panel does. */
 function styleNamed(graph: SceneGraph, id: string | null | undefined) {

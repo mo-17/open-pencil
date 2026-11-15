@@ -6,8 +6,9 @@ import process from 'node:process'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import vue from '@vitejs/plugin-vue'
-import { fromUint8Array } from 'js-base64'
 import { build, type PluginOption } from 'vite'
+
+import { bytesDataURL } from '@open-pencil/scene-graph/images'
 
 import {
   assertSafeBuildOutputDirectory,
@@ -107,7 +108,7 @@ function inlineBinaryCSSReferences(files: PreviewFiles): PreviewFiles {
     for (const [assetPath, bytes] of files) {
       if (!(bytes instanceof Uint8Array)) continue
       const relative = `./assets/${assetPath.replace(/^src\/assets\//, '')}`
-      const dataURL = `data:${contentTypeForPath(assetPath)};base64,${fromUint8Array(bytes)}`
+      const dataURL = bytesDataURL(bytes, contentTypeForPath(assetPath))
       css = css.replaceAll(relative, dataURL)
     }
     rewritten.set(path, css)

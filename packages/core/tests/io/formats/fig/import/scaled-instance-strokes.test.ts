@@ -3,8 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { materializeDocument } from '@open-pencil/fig'
 import type { SymbolData } from '@open-pencil/fig/instance-overrides'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
-
-import { canvas, doc, node } from './legacy/helpers'
+import { canvas, doc, node } from '@open-pencil/test-support/fig/records'
 
 for (const uniformScale of [false, true]) {
   test(`uses recorded uniform scale rather than root stroke weight (scaled=${uniformScale})`, () => {

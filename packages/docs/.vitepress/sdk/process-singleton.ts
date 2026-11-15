@@ -1,9 +1,9 @@
 const PROCESS_SINGLETONS = Symbol.for('@open-pencil/docs/process-singletons')
 
 function processSingletons(): Map<string, unknown> {
-  const scope = globalThis as unknown as Record<PropertyKey, unknown>
+  const scope: typeof globalThis & { [PROCESS_SINGLETONS]?: Map<string, unknown> } = globalThis
   const existing = scope[PROCESS_SINGLETONS]
-  if (existing instanceof Map) return existing as Map<string, unknown>
+  if (existing) return existing
 
   const created = new Map<string, unknown>()
   scope[PROCESS_SINGLETONS] = created

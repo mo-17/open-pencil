@@ -1,6 +1,6 @@
 import { fromUint8Array } from 'js-base64'
 
-/* oxlint-disable complexity, max-lines, open-pencil/no-mixed-case-acronym-identifiers, typescript-eslint/no-unnecessary-condition, typescript-eslint/no-unnecessary-boolean-literal-compare, typescript-eslint/prefer-optional-chain -- This host boundary keeps artifact, authority, transport, receipt, and state invariants together. */
+/* oxlint-disable complexity, max-lines, @open-pencil/structure/no-mixed-case-acronym-identifiers, typescript-eslint/no-unnecessary-condition, typescript-eslint/no-unnecessary-boolean-literal-compare, typescript-eslint/prefer-optional-chain -- This host boundary keeps artifact, authority, transport, receipt, and state invariants together. */
 import {
   containsBackendSecretLikeMaterial,
   normalizeBackendReleaseProviderAuthority,

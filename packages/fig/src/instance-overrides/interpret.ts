@@ -13,7 +13,6 @@ import { declareSourceVariableBindingUnits } from './bindings/variables'
 import {
   type AssignmentGroup,
   type Owner,
-  ownerAssignedProperties,
   ownLayers,
   type PropertyLayer,
   type StructuralLayer

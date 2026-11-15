@@ -1,7 +1,6 @@
 import { createEventHook } from '@vueuse/core'
 
 import type { Editor, EditorState } from '@open-pencil/core'
-import { IS_TAURI } from '@open-pencil/core/constants'
 import { exportFigFile, exportFigFileStream } from '@open-pencil/core/io/formats/fig'
 
 import { createAutosave } from '@/app/document/autosave'
@@ -30,6 +29,7 @@ import {
 } from '@/app/integrations/storage/types'
 import { cacheRecentFileCover, drawHomeCardCover } from '@/app/recent-files'
 import { createCanvasId } from '@/app/storage/id'
+import { isTauri } from '@/app/tauri/env'
 
 type DocumentSourceState = EditorState & {
   documentName: string
@@ -281,7 +281,7 @@ export function createDocumentSourceActions({
   }
 
   async function saveFigFileToPath(path: string): Promise<boolean> {
-    if (!IS_TAURI) return false
+    if (!isTauri()) return false
     const saved = await saveToNewTarget(() => setPlannedFilePath(path))
     if (saved) void startWatchingFile()
     return saved

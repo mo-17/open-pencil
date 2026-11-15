@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { createEditor, type Editor } from '@open-pencil/core'
+import { createEditor } from '@open-pencil/core'
 import { parseFigBuffer } from '@open-pencil/fig'
 import { type Fill, SceneGraph, type Stroke, type VectorNetwork } from '@open-pencil/scene-graph'
 import { copyGeometryPaths, copyStrokes } from '@open-pencil/scene-graph/copy'
@@ -12,8 +12,6 @@ import { exportFigFile } from '#core/io/formats/fig/export'
 import { getTextPathData, layoutPathTextFromAdvances } from '#core/text/path'
 import { applyResize, commitResizePreview } from '#vue/shared/input/resize'
 import type { DragResize } from '#vue/shared/input/types'
-const noopCommitResize: Editor['commitResize'] = () => undefined
-const noopCommitGroupResize: Editor['commitGroupResize'] = () => undefined
 
 const BLACK: Fill = {
   type: 'SOLID',

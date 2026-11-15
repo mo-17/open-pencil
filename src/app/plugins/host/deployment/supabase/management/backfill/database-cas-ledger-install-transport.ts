@@ -1,5 +1,5 @@
 import { fromUint8Array } from 'js-base64'
-/* oxlint-disable max-lines, complexity, open-pencil/no-mixed-case-acronym-identifiers -- Keep the fixed-origin CAS-ledger mutation boundary in one auditable module. */
+/* oxlint-disable max-lines, complexity, @open-pencil/structure/no-mixed-case-acronym-identifiers -- Keep the fixed-origin CAS-ledger mutation boundary in one auditable module. */
 
 import {
   consumeSupabaseManagementDatabaseWriteCredentialLeaseV1,

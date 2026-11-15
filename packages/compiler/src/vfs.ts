@@ -15,8 +15,9 @@ import { Buffer } from 'node:buffer'
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix, resolve } from 'node:path'
 
-import { fromUint8Array } from 'js-base64'
 import type { Plugin } from 'vite'
+
+import { bytesDataURL } from '@open-pencil/scene-graph/images'
 
 import { markdownDependencyAliases } from './markdown-dependencies'
 
@@ -361,7 +362,7 @@ export function inMemoryVFS(
 }
 
 function binaryAssetDataURL(path: string, bytes: Uint8Array): string {
-  return `data:${contentTypeForPath(path)};base64,${fromUint8Array(bytes)}`
+  return bytesDataURL(bytes, contentTypeForPath(path))
 }
 
 function lookupBinaryAsset(

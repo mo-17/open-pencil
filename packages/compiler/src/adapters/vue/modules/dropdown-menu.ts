@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines, open-pencil/no-hand-rolled-color -- generated accessible menu runtime remains beside its adapter */
+/* oxlint-disable max-lines, @open-pencil/data/no-hand-rolled-color -- generated accessible menu runtime remains beside its adapter */
 import { DROPDOWN_MENU_MODULE_TYPE, DROPDOWN_MENU_PLUGIN_ID } from '@open-pencil/core/plugins'
 
 import type { VueModuleAdapter, VueModuleRuntimeOptions } from './types'

@@ -175,9 +175,9 @@ test('real Browser Worker blocks Supabase networking and invalidates local Backe
   })
   await page.addInitScript(() => {
     performance.setResourceTimingBufferSize(10_000)
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- Isolated browser test preferences must precede app startup.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- Isolated browser test preferences must precede app startup.
     localStorage.setItem('op-online-fonts-enabled', 'false')
-    // oxlint-disable-next-line open-pencil/no-direct-storage-access -- No remote font service is needed for this Storage regression.
+    // oxlint-disable-next-line @open-pencil/runtime/no-direct-storage-access -- No remote font service is needed for this Storage regression.
     localStorage.setItem(
       'op-font-providers',
       JSON.stringify({ google: false, fontsource: false, bunny: false, fontshare: false })

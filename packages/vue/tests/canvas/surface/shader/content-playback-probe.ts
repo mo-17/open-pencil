@@ -4,7 +4,7 @@ import { createEditor, createDefaultEditorState, type Editor } from '@open-penci
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { contentShader, shaderContentKey } from '@open-pencil/scene-graph/shaders'
 
-import { shaderFrames } from '#vue/canvas/surface/shader/frames'
+import { useShaderFrames } from '#vue/canvas/surface/shader/frames'
 import { useShaderPlayback } from '#vue/canvas/surface/shader/playback'
 
 /** Simulated GPU/texture ownership; pixels and actual WebGPU are tested separately. */
@@ -85,7 +85,7 @@ export function contentPlaybackProbe(
   >
   const scope = effectScope()
   const stops = nodes.map(({ image }) =>
-    shaderFrames(host).listen(image, (frame) => {
+    useShaderFrames(host).listen(image, (frame) => {
       if (frame) stats.published++
       else stats.restored++
     })

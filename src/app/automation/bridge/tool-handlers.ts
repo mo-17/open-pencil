@@ -359,29 +359,19 @@ export function createAutomationToolHandler(
     args: unknown,
     context?: ToolRequestContext
   ): Promise<unknown> => {
-    const source = isUnknownRecord(args) ? args : {}
-    const toolName = typeof source.name === 'string' ? source.name : ''
-    const requested = isUnknownRecord(source.args) ? source.args : {}
-    const toolArgs =
-      source.scope === 'selection' ? limitToSelection(target.store, toolName, requested) : requested
+    const { source, toolName, toolArgs } = readToolInvocation(target, args)
     const caller = readAgentSession(source.agent)
     const session = caller ? withSubagent(caller) : null
     const reply = session ? agentStarted(target.store, session, target.pageId) : 0
+    const definition = ALL_TOOLS.find((item) => item.name === toolName)
+    const callId = session?.call
     const run =
-      session?.kind === 'acp' && session.chat && session.call
+      session?.kind === 'acp' && session.chat && callId
         ? agentReplyRun(target.store, session.chat)
         : null
-    const callId = session?.call
-    const definition = ALL_TOOLS.find((item) => item.name === toolName)
+    const reviewed = run && callId && definition?.mutates ? { run, callId } : null
     const executeReviewed = async () => {
-      const review =
-        run && callId && definition?.mutates
-          ? {
-              run,
-              callId,
-              undoBefore: target.store.undo.peekUndo()
-            }
-          : null
+      const review = reviewed ? { ...reviewed, undoBefore: target.store.undo.peekUndo() } : null
       review?.run.beginTool()
       let succeeded = false
       let recorded: DocumentChange | undefined
@@ -428,10 +418,9 @@ export function createAutomationToolHandler(
         }
       }
     }
-    const response =
-      run && callId && definition?.mutates
-        ? await serializeToolMutation(target.store, executeReviewed)
-        : await executeReviewed()
+    const response = reviewed
+      ? await serializeToolMutation(target.store, executeReviewed)
+      : await executeReviewed()
     if (session) {
       const result =
         response && typeof response === 'object' && 'result' in response
@@ -441,11 +430,20 @@ export function createAutomationToolHandler(
         reply,
         pageId: target.pageId,
         nodeIds: touchedNodeIds(target.store, toolArgs, result),
-        edited: ALL_TOOLS.find((definition) => definition.name === toolName)?.mutates === true
+        edited: definition?.mutates === true
       })
     }
     return response
   }
+}
+
+function readToolInvocation(target: AutomationTarget, args: unknown) {
+  const source = isUnknownRecord(args) ? args : {}
+  const toolName = typeof source.name === 'string' ? source.name : ''
+  const requested = isUnknownRecord(source.args) ? source.args : {}
+  const toolArgs =
+    source.scope === 'selection' ? limitToSelection(target.store, toolName, requested) : requested
+  return { source, toolName, toolArgs }
 }
 
 function snapshotMutationScope(

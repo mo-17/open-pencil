@@ -139,7 +139,10 @@ export function legacyACPModelId(result: NewSessionResponse): string | undefined
     : undefined
 }
 
-export function recordACPNewSession(result: NewSessionResponse, owner = generation): void {
+export function recordACPNewSession(
+  result: NewSessionResponse & { models?: unknown },
+  owner = generation
+): void {
   if (owner !== generation) return
   diagnostics.value = { ...diagnostics.value, sessionId: result.sessionId, ...clearedUsage() }
   const configModelId = modelIdFrom(selectedValue(result.configOptions, 'model'))

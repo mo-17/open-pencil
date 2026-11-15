@@ -25,7 +25,11 @@ describe('shared component metadata checker refreshes', () => {
       ['/Button.vue', '<template>before</template>']
     ])
     const checker = new FakeChecker()
-    const service = createRefreshingChecker(checker, '/tsconfig.json', (path) => sources.get(path)!)
+    const service = createRefreshingChecker(checker, '/tsconfig.json', (path) => {
+      const source = sources.get(path)
+      if (source === undefined) throw new Error(`Missing source for ${path}`)
+      return source
+    })
 
     service.refreshFile('/Button.vue')
     service.refreshFile('/Button.vue')
@@ -41,7 +45,11 @@ describe('shared component metadata checker refreshes', () => {
       ['/Button.vue', '<template>before</template>']
     ])
     const checker = new FakeChecker()
-    const service = createRefreshingChecker(checker, '/tsconfig.json', (path) => sources.get(path)!)
+    const service = createRefreshingChecker(checker, '/tsconfig.json', (path) => {
+      const source = sources.get(path)
+      if (source === undefined) throw new Error(`Missing source for ${path}`)
+      return source
+    })
 
     service.refreshFile('/Button.vue')
     sources.set('/tsconfig.json', '{"strict":true}')

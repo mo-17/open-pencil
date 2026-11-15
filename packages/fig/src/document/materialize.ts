@@ -40,7 +40,6 @@ import {
 } from './component/checkpoint'
 import { foldVariantPropertyCopies, type PropertyCopies } from './component/links'
 import { linkComponentPropertyValues, resolveVariantPropertyValues } from './component/values'
-import type { ComponentConstruction } from './components'
 import type { SourceDependencySelector } from './dependency-closure'
 import { restoreImageAliases } from './image-aliases'
 import { loadPageTransaction } from './load-transaction'

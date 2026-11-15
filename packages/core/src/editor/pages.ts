@@ -505,7 +505,8 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
       // The reader supplies the component-set dependency closure without opening its pages.
       const sets = componentSetsUsed(switchGraph, pageId)
       await resolveFonts([pageId, ...sets], page.name, prepareOptions)
-      if (!signal.aborted && isCurrent() && sets.length > 0)
+      throwIfAborted(signal)
+      if (isCurrent() && sets.length > 0)
         switchGraph.applyDerivedLayoutDuring(() => {
           for (const id of sets) computeAllLayouts(switchGraph, id)
         })

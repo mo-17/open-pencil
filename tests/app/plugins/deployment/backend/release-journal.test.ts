@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- The memory and IndexedDB journal share one invariant suite, including restart, evidence, trust-brand, and settlement-boundary coverage. */
+/* oxlint-disable eslint/max-lines -- The memory and IndexedDB journal share one invariant suite, including restart, evidence, trust-brand, and settlement-boundary coverage. */
 import { describe, expect, test } from 'bun:test'
 
 import { indexedDB as fakeIndexedDB } from 'fake-indexeddb'

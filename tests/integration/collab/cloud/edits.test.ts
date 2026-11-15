@@ -6,6 +6,7 @@ import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { createEditorStore, type EditorStore } from '@/app/editor/session'
+import { resolveStorageDocumentBinding } from '@/app/integrations/storage/types'
 import { createMemoryLocalCanvasStore } from '@/app/storage/local-store'
 import { resetLocalCanvasStoreForTests } from '@/app/storage/local-store/store'
 import { emitStorageWorkspaceEvent } from '@/app/storage/workspace/events'
@@ -165,7 +166,10 @@ describe('Cloud document rooms, unsaved edits', () => {
     const local = createMemoryLocalCanvasStore()
     resetLocalCanvasStoreForTests(local)
     cleanups.push(() => resetLocalCanvasStoreForTests())
-    const binding = { providerId: 'cloud', documentId: crypto.randomUUID() } as const
+    const binding = resolveStorageDocumentBinding({
+      providerId: 'cloud',
+      documentId: crypto.randomUUID()
+    })
     await local.writeCanvas({
       id: binding.documentId,
       providerId: 'cloud',

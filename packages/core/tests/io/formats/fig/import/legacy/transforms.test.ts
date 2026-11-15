@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { materializeDocument } from '@open-pencil/fig'
-
-import { canvas, doc, node } from './helpers'
+import { canvas, doc, node } from '@open-pencil/test-support/fig/records'
 
 describe('fig-import: transforms', () => {
   test('flipped transforms use their visual bounds', () => {

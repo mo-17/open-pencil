@@ -105,7 +105,7 @@ describe('fallback faces of a family found nowhere', () => {
       const advances = expectDefined(shapedAdvancesSync('Inter', 'Regular Italic', text, 13))
       const shaped = expectDefined(
         await withFigExportRuntime(graph, await getCanvasKit(), async (runtime) =>
-          runtime.shapeText(node)
+          expectDefined(runtime.shapeText)(node)
         )
       )
       expect(shaped.glyphs).toHaveLength(text.length)

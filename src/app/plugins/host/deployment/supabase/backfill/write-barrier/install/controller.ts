@@ -953,7 +953,7 @@ export async function dispatchSupabaseBackfillWriteBarrierInstallV1(
         progressEvidence(options.context, trusted, 'dispatch-outcome-unknown'),
         currentTimestamp(options.now)
       )
-      // oxlint-disable-next-line open-pencil/no-silent-catch -- The durable outcome-unknown claim remains authoritative when evidence enrichment fails.
+      // oxlint-disable-next-line @open-pencil/runtime/no-silent-catch -- The durable outcome-unknown claim remains authoritative when evidence enrichment fails.
     } catch {
       // The durable outcome-unknown claim remains authoritative when evidence enrichment fails.
     }

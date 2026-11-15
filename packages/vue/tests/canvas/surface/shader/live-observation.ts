@@ -1,7 +1,7 @@
 import type { Editor } from '@open-pencil/core'
 import { contentShader } from '@open-pencil/scene-graph/shaders'
 
-import { shaderFrames } from '#vue/canvas/surface/shader/frames'
+import { useShaderFrames } from '#vue/canvas/surface/shader/frames'
 import { createShaderRasterizer } from '#vue/canvas/surface/shader/rasterizer'
 
 /** Observe real frames synchronously while the WebGPU canvas still owns its current buffer. */
@@ -20,7 +20,7 @@ export function observeContentPlayback(
   if (!context) throw new Error('Frame observation needs Canvas 2D')
   const stats = { frames: 0, restored: 0, distinct: 0, green: 0, width: 0, height: 0, png: '' }
   const seen = new Set<string>()
-  const stop = shaderFrames(editor).listen(image, (frame) => {
+  const stop = useShaderFrames(editor).listen(image, (frame) => {
     if (!frame) {
       stats.restored++
       return

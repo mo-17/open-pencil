@@ -1,7 +1,6 @@
 import { readdirSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { transformerTwoslash } from '@shikijs/vitepress-twoslash'
 import { createFileSystemTypesCache } from '@shikijs/vitepress-twoslash/cache-fs'
@@ -23,16 +22,13 @@ import {
   type DocsLocale
 } from './locale-constants'
 import { docsLocalesFor } from './locales/docs.ts'
+import { configDir, docsDir as docsRoot, repoRoot } from './paths'
 import { rootThemeConfig } from './root-theme'
-import { BASE, applyPageSeo, siteHead, withAlternateSitemapLinks } from './seo'
 import { securityTxt } from './security-txt.ts'
+import { BASE, applyPageSeo, siteHead, withAlternateSitemapLinks } from './seo'
 
 await Promise.all([ensureBrandAssets(['docs']), ensureDemoDocument()])
 
-const configDir = dirname(fileURLToPath(import.meta.url))
-const docsRoot = dirname(configDir)
-const packagesRoot = dirname(docsRoot)
-const repoRoot = dirname(packagesRoot)
 // The landing page mounts the app's own components, compiled from source.
 const appSource = appSourceConfig()
 const fastBuild = process.env.OPENPENCIL_DOCS_FAST_BUILD === '1'

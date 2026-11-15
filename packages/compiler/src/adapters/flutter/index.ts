@@ -1,6 +1,7 @@
 import type { AdapterEmission, FrameworkAdapter } from '#compiler/adapters/types'
 import type { ComponentDef, IRAsset, IRTree } from '#compiler/ir/types'
 import type { CompileWarning, CompilerOptions } from '#compiler/types'
+import { omit } from 'es-toolkit'
 
 import {
   createCompileWarningSink,
@@ -120,7 +121,7 @@ function emitFlutterProject(
     'lib/main.dart',
     buildFlutterMain(
       options,
-      pageEntries.map(({ authoredRoute: _, ir: __, ...entry }) => entry),
+      pageEntries.map((entry) => omit(entry, ['authoredRoute', 'ir'])),
       router,
       selected[0]?.applicationStart ? pageEntries[0]?.route : undefined
     )

@@ -1,18 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
+import { compact } from 'es-toolkit'
 import * as v from 'valibot'
 import type { HeadConfig } from 'vitepress'
 
-const docsRoot = fileURLToPath(new URL('..', import.meta.url))
+import { docsDir as docsRoot, repoRoot } from './paths'
 
 export const BASE = 'https://openpencil.dev'
 
 const RootManifestSchema = v.pipe(v.string(), v.parseJson(), v.object({ version: v.string() }))
 const { version } = v.parse(
   RootManifestSchema,
-  readFileSync(resolve(docsRoot, '../../package.json'), 'utf8')
+  readFileSync(resolve(repoRoot, 'package.json'), 'utf8')
 )
 
 /**
@@ -56,7 +56,6 @@ export const LOCALES = {
   ru: { hreflang: 'ru', ogLocale: 'ru_RU', prefix: '/ru' },
   'zh-cn': { hreflang: 'zh-CN', ogLocale: 'zh_CN', prefix: '/zh-cn' }
 } as const satisfies Record<DocsLocale, { hreflang: string; ogLocale: string; prefix: string }>
-
 
 export const siteHead: [string, Record<string, string>][] = [
   ['link', { rel: 'icon', href: '/favicon.ico', sizes: 'any' }],
@@ -135,7 +134,7 @@ function localizedURL(slug: string, prefix: string): string {
 
 function sourceCandidates(slug: string, localeKey: DocsLocale): string[] {
   const prefix = LOCALES[localeKey].prefix.replace(/^\//, '')
-  const route = [prefix, slug].filter(Boolean).join('/') || 'index'
+  const route = compact([prefix, slug]).join('/') || 'index'
   return [`${route}.md`, `${route}/index.md`]
 }
 

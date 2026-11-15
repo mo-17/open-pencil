@@ -7,16 +7,17 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
 import type { RGBAImage as PNGImage } from '@open-pencil/core/io/formats/raster'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { svgDataURL } from '@open-pencil/scene-graph/images'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 const SVG_GREEN = new TextEncoder().encode(
   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="#00ff00"/></svg>'
 )
 
-function svgDataURL(color: string): string {
-  return `data:image/svg+xml,${encodeURIComponent(
+function coloredSVGDataURL(color: string): string {
+  return svgDataURL(
     `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="${color}"/></svg>`
-  )}`
+  )
 }
 
 function buildBrowserSmokeFiles(): { files: Map<string, string | Uint8Array>; ids: SmokeIds } {
@@ -32,12 +33,12 @@ function buildBrowserSmokeFiles(): { files: Map<string, string | Uint8Array>; id
     height: 80,
     interactiveProps: {
       image: {
-        src: svgDataURL('#ff0000'),
+        src: coloredSVGDataURL('#ff0000'),
         alt: 'Picture smoke',
         objectFit: 'cover',
         sources: [
           {
-            srcSet: svgDataURL('#0000ff'),
+            srcSet: coloredSVGDataURL('#0000ff'),
             media: '(max-width: 640px)',
             type: 'image/svg+xml'
           }

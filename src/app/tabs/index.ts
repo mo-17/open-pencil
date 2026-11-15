@@ -415,7 +415,7 @@ async function prepareFigGraphForTab(
   imported: SceneGraph,
   signal?: AbortSignal
 ): Promise<SceneGraph> {
-  const firstPage = imported.getPages()[0]
+  const firstPage = imported.getPages().at(0)
   if (firstPage) {
     await prepareGraphFonts(imported, [firstPage.id], { loadFont, signal })
     if (firstPage.source.format !== 'fig') {
@@ -884,7 +884,7 @@ export async function openFileInNewTab(
       return
     }
 
-    await nextShownFrame({ signal: load?.signal })
+    await nextShownFrame({ signal: load.signal })
     load.signal.throwIfAborted()
     load.update({ phase: 'reading', detail: file.name })
     const isFig = isFigArchiveName(file.name)

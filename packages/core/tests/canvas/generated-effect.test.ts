@@ -26,7 +26,7 @@ describe('CanvasKit generated-effect rendering', () => {
       setColor: mock(() => undefined),
       setBlendMode: mock(() => undefined)
     }
-    // oxlint-disable-next-line open-pencil/no-broad-double-cast -- Focused protocol mock avoids initializing CanvasKit in this unit test.
+    // oxlint-disable-next-line @open-pencil/types/no-broad-double-cast -- Focused protocol mock avoids initializing CanvasKit in this unit test.
     const renderer = asRenderer({
       ck: {
         BlendMode: {
@@ -41,7 +41,7 @@ describe('CanvasKit generated-effect rendering', () => {
       },
       generatedEffectPaint: paint
     })
-    // oxlint-disable-next-line open-pencil/no-broad-double-cast -- Focused protocol mock avoids initializing CanvasKit in this unit test.
+    // oxlint-disable-next-line @open-pencil/types/no-broad-double-cast -- Focused protocol mock avoids initializing CanvasKit in this unit test.
     const canvas = asCanvas({
       save: mock(() => undefined),
       restore: mock(() => undefined),
@@ -71,7 +71,7 @@ describe('CanvasKit generated-effect rendering', () => {
       height: 100,
       generatedEffect: generatedEffect('noise')
     })
-    // oxlint-disable-next-line open-pencil/no-broad-double-cast -- Focused protocol mock avoids initializing CanvasKit in this unit test.
+    // oxlint-disable-next-line @open-pencil/types/no-broad-double-cast -- Focused protocol mock avoids initializing CanvasKit in this unit test.
     const renderer = asRenderer({
       ck: { BlendMode: { SrcOver: 0, Screen: 1, Multiply: 2, Overlay: 3 } },
       generatedEffectPaint: {
@@ -79,7 +79,7 @@ describe('CanvasKit generated-effect rendering', () => {
         setBlendMode: mock(() => undefined)
       }
     })
-    // oxlint-disable-next-line open-pencil/no-broad-double-cast -- Focused protocol mock avoids initializing CanvasKit in this unit test.
+    // oxlint-disable-next-line @open-pencil/types/no-broad-double-cast -- Focused protocol mock avoids initializing CanvasKit in this unit test.
     const canvas = asCanvas({
       save: mock(() => undefined),
       restore: mock(() => undefined),

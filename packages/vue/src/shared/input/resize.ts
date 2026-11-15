@@ -260,6 +260,21 @@ export function applyResize(
   editor.requestRepaint()
 }
 
+function resizePathTextPatch(d: DragResize, node: SceneNode, rect: Rect) {
+  if (!(d.origRect.width > 0 && d.origRect.height > 0)) return undefined
+  return reflowedPathTextChanges(
+    node,
+    {
+      textPathData: d.origTextPathData,
+      textPathBox: d.origTextPathBox,
+      derivedTextGlyphs: d.origDerivedTextGlyphs,
+      strokes: d.origStrokes
+    },
+    rect.width / d.origRect.width,
+    rect.height / d.origRect.height
+  )
+}
+
 /**
  * Previews a layer resized to `newRect`: its box and geometry (`changes`), its sizing, path text
  * and constrained children, laid out around it. The caller requests the repaint.
@@ -272,11 +287,19 @@ export function applyResizedRect(
   editor: Editor
 ) {
   if (d.preview?.closed) return
-  if (!d.resizeStarted && sameRect(newRect, d.origRect) && isEqual(turnOf(node), turnOf({
-    rotation: changes.rotation ?? node.rotation,
-    flipX: changes.flipX ?? node.flipX,
-    flipY: changes.flipY ?? node.flipY
-  }))) return
+  if (
+    !d.resizeStarted &&
+    sameRect(newRect, d.origRect) &&
+    isEqual(
+      turnOf(node),
+      turnOf({
+        rotation: changes.rotation ?? node.rotation,
+        flipX: changes.flipX ?? node.flipX,
+        flipY: changes.flipY ?? node.flipY
+      })
+    )
+  )
+    return
   d.preview ??= editor.beginNodePreview('Resize', { preserveSourceMetadata: true })
   d.resizeStarted = true
   d.appliedRect = { ...newRect }
@@ -291,20 +314,8 @@ export function applyResizedRect(
       editedFields: [...node.source.editedFields, ...dimensionEdits]
     }
   }
-  if (d.origRect.width > 0 && d.origRect.height > 0) {
-    const reflow = reflowedPathTextChanges(
-      node,
-      {
-        textPathData: d.origTextPathData,
-        textPathBox: d.origTextPathBox,
-        derivedTextGlyphs: d.origDerivedTextGlyphs,
-        strokes: d.origStrokes
-      },
-      newRect.width / d.origRect.width,
-      newRect.height / d.origRect.height
-    )
-    if (reflow) Object.assign(changes, reflow)
-  }
+  const reflow = resizePathTextPatch(d, node, newRect)
+  if (reflow) Object.assign(changes, reflow)
   d.preview.update(d.nodeId, changes, { deferLayout: node.type !== 'TEXT' || !!node.textPathData })
   if (changes.fillGeometry || changes.strokeGeometry || changes.vectorNetwork) {
     editor.renderer?.invalidateVectorPath(d.nodeId)
@@ -316,7 +327,6 @@ export function applyResizedRect(
   }
   d.appliedRect = { x: node.x, y: node.y, width: node.width, height: node.height }
 }
-
 
 type ResizeGesture = Pick<DragResize, 'preview' | 'nodeId' | 'originalSizing' | 'freesLock'>
 

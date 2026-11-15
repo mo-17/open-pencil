@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- Catalog state and fail-closed cases share one auditable fixture. */
+/* oxlint-disable eslint/max-lines -- Catalog state and fail-closed cases share one auditable fixture. */
 
 import { describe, expect, test } from 'bun:test'
 

@@ -5,8 +5,9 @@ import {
   sceneNodesToTailwindJSXWithLayers,
   serializeHTML
 } from '#dom-css/export'
-import { fromUint8Array, toUint8Array } from 'js-base64'
+import { toUint8Array } from 'js-base64'
 
+import { bytesDataURL } from '@open-pencil/scene-graph/images'
 import { firstPageId as pageId, makeSceneGraph as makeGraph } from '@open-pencil/test-support/scene'
 
 import { tw } from './helpers'
@@ -54,7 +55,7 @@ describe('Tailwind JSX buttons', () => {
         })
         expect(image.tagName).toBe('img')
         expect(image.attrs).toMatchObject({
-          src: `data:image/png;base64,${fromUint8Array(BUTTON_PNG)}`,
+          src: bytesDataURL(BUTTON_PNG, 'image/png'),
           'aria-hidden': 'true'
         })
         expect(image.inlineStyle).toMatchObject({

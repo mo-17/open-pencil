@@ -2,7 +2,7 @@ import { beforeAll, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 
 import { SkiaRenderer } from '@open-pencil/core/canvas'
-import { parseFigFile } from '@open-pencil/core/io'
+import { initCanvasKit, parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
 import { fontManager } from '@open-pencil/core/text'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
@@ -11,8 +11,6 @@ import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { lineHeightPixels } from '@open-pencil/scene-graph/text'
 import { expectDefined } from '@open-pencil/test-support/assert'
 import { repoPath } from '@open-pencil/test-support/paths'
-
-import { initCanvasKit } from '#cli/headless'
 
 import { componentTemplateFixture } from '#tests/helpers/compiler/components/templates/fixture'
 

@@ -3,12 +3,11 @@ import { describe, expect, mock, test } from 'bun:test'
 import { nextTick } from 'vue'
 
 import { createDefaultEditorState } from '@open-pencil/core'
+import { asDouble } from '@open-pencil/test-support/doubles'
 
 import { createSaveActions } from '@/app/document/io/save/actions'
 import { createDocumentSourceState } from '@/app/document/io/source/state'
 import { watchPreviewSaveSync } from '@/app/lowcode/preview-pane/save-sync'
-
-import { asDouble } from '@open-pencil/test-support/doubles'
 
 function harness(write: () => Promise<void>) {
   const source = createDocumentSourceState()

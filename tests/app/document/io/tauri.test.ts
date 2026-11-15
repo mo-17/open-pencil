@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 
+import { createDefaultEditorState } from '@open-pencil/core'
 import { repoPath } from '@open-pencil/test-support/paths'
 
 import { readReloadSource } from '@/app/document/io/reload-source'
@@ -16,6 +17,9 @@ function streamOf(...chunks: number[][]): ReadableStream<Uint8Array> {
     }
   })
 }
+
+const target = { kind: 'tauri-path', path: '/tmp/document.fig' } as const
+const writeStream = createDocumentWriter()
 
 const bytesOf = (args: unknown) => (args instanceof Uint8Array ? [...args] : args)
 
@@ -38,7 +42,7 @@ const EMPTY_FILE_INFO = {
 
 function writer(options: Partial<Parameters<typeof createDocumentWriter>[0]> = {}) {
   return createDocumentWriter({
-    state: { documentName: 'Document' },
+    state: { ...createDefaultEditorState('0:1'), documentName: 'Document' },
     getFilePath: () => '/tmp/document.fig',
     getFileHandle: () => null,
     getStorageBinding: () => null,
@@ -76,10 +80,7 @@ describe('Tauri document IO helpers', () => {
       calls.push({ cmd, args, options })
       return null
     })
-    const savedVersions: number[] = []
-    const write = writer({ setSavedVersion: (version) => savedVersions.push(version) })
-
-    await write(streamOf([1, 2], [3]), 42)
+    await writeStream(target, streamOf([1, 2], [3]))
 
     const partial = pathOf(calls[1]?.options)
     expect(partial).toMatch(/^\/tmp\/document\.fig\.[0-9a-f]{16}\.saving$/)
@@ -96,7 +97,6 @@ describe('Tauri document IO helpers', () => {
         options: undefined
       }
     ])
-    expect(savedVersions).toEqual([42])
   })
 
   test('writes a large document in bounded raw chunks', async () => {
@@ -116,7 +116,7 @@ describe('Tauri document IO helpers', () => {
       }
     })
 
-    await writer()(large, 1)
+    await writeStream(target, large)
 
     expect(sizes).toEqual([
       [8 * megabyte, '{"append":false}'],
@@ -138,7 +138,7 @@ describe('Tauri document IO helpers', () => {
       }
     })
 
-    await expect(writer()(failing, 1)).rejects.toThrow('The archive worker stopped')
+    await expect(writeStream(target, failing)).rejects.toThrow('The archive worker stopped')
     expect(calls).toEqual(['plugin:fs|lstat', 'plugin:fs|remove'])
   })
 
@@ -150,7 +150,7 @@ describe('Tauri document IO helpers', () => {
       return null
     })
 
-    await writer()(streamOf([1]), 1)
+    await writeStream(target, streamOf([1]))
 
     expect(paths).toEqual(['plugin:fs|write_file /tmp/document.fig'])
   })
@@ -163,7 +163,7 @@ describe('Tauri document IO helpers', () => {
       onWriteSuccess: () => Promise.reject(new Error('IndexedDB blocked'))
     })
 
-    await expect(write(streamOf([1]), 17)).resolves.toBe(true)
+    await expect(write(new Uint8Array([1]), 17)).resolves.toBe(true)
     expect(savedVersions).toEqual([17])
   })
 

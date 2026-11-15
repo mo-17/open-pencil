@@ -110,9 +110,14 @@ export function parseDataURL(url: string): DataURL | null {
   return { mimeType, bytes: toUint8Array(compact) }
 }
 
+/** Bytes as a Base64 data URL with a media type chosen by the caller. */
+export function bytesDataURL(bytes: Uint8Array, mediaType: string): string {
+  return `data:${mediaType};base64,${fromUint8Array(bytes)}`
+}
+
 /** Encoded image bytes as a Base64 data URL of the type their header names. */
 export function imageDataURL(data: Uint8Array): string {
-  return `data:${imageMimeType(data)};base64,${fromUint8Array(data)}`
+  return bytesDataURL(data, imageMimeType(data))
 }
 
 /** SVG markup as a percent-encoded data URL, as CSS `url()` and `<img src>` take one. */

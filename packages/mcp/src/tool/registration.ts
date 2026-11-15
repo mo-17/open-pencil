@@ -11,7 +11,7 @@ import type {
   StandardSchemaWithJSON,
   ToolAnnotations
 } from '@modelcontextprotocol/server'
-// oxlint-disable-next-line open-pencil/no-mixed-case-acronym-identifiers -- Vendor export spelling.
+// oxlint-disable-next-line @open-pencil/structure/no-mixed-case-acronym-identifiers -- Vendor export spelling.
 import { toStandardJsonSchema as toStandardJSONSchema } from '@valibot/to-json-schema'
 import * as v from 'valibot'
 
@@ -36,7 +36,11 @@ import {
 } from '#mcp/result'
 import { prepareRootScopedRPCRequest, type RootScopedRPCSender } from '#mcp/root/scoped-rpc'
 import { readFileInput, withFileInput } from '#mcp/tool/input'
-import { createToolDescriptors, getMCPToolDefinitions, legacyDocumentToolName } from '#mcp/tool/manifest'
+import {
+  createToolDescriptors,
+  getMCPToolDefinitions,
+  legacyDocumentToolName
+} from '#mcp/tool/manifest'
 import type { ToolDescriptor, ToolEffect, ToolPolicy } from '#mcp/tool/metadata'
 import { resolveSafePath, writesFileOutput, writeToolOutput } from '#mcp/tool/output'
 import { isToolEnabled } from '#mcp/tool/policy'
@@ -372,10 +376,7 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
       advertised?: v.GenericSchema
       outputSchema?: typeof toolOutputSchema
     },
-    handler: (
-      args: Args,
-      extra: ToolRequestExtra | undefined
-    ) => MCPResult | Promise<MCPResult>
+    handler: (args: Args, extra: ToolRequestExtra | undefined) => MCPResult | Promise<MCPResult>
   ) => {
     const descriptor = descriptors.get(name)
     if (!descriptor) throw new Error(`Missing MCP tool descriptor for "${name}"`)
@@ -385,8 +386,10 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
       run: async (args, context) => {
         const parsed = v.safeParse(inputSchema, args)
         if (!parsed.success) {
-          return fail(new Error(`Invalid arguments for ${name}:
-${v.summarize(parsed.issues)}`))
+          return fail(
+            new Error(`Invalid arguments for ${name}:
+${v.summarize(parsed.issues)}`)
+          )
         }
         return handler(parsed.output, toolRequestExtra(context))
       }
@@ -748,7 +751,8 @@ ${v.summarize(parsed.issues)}`))
           sendRPC,
           { signal: extra?.signal }
         )
-        const res = await sendCommand(sendRPC, 'close_document', prepared.body.args as Record<string, unknown>, extra?.signal)
+        const res = (await sendRPC(prepared.body, { signal: extra?.signal })) as RPCResponse
+        if (res.ok === false) throw new Error(res.error)
         const closed = (res.result as { closed?: boolean } | undefined)?.closed === true
         return ok(withTarget({ closed }, res))
       } catch (e) {

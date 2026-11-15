@@ -35,7 +35,7 @@ export function parseHashmap(source: string, label: string): Record<string, stri
   const entries: Array<[string, string]> = []
   for (const [key, value] of Object.entries(parsed)) {
     if (typeof value !== 'string') {
-      throw new Error(`${label} contains a non-string hash for ${JSON.stringify(key)}`)
+      throw new TypeError(`${label} contains a non-string hash for ${JSON.stringify(key)}`)
     }
     entries.push([key, value])
   }
@@ -70,7 +70,7 @@ function parseSitemap(source: string, label: string): SitemapFragment {
 
   const [, prefix, body, suffix] = match
   const tagStart = prefix.lastIndexOf('<urlset')
-  if (tagStart < 0) throw new Error(`${label} is missing its urlset opening tag`)
+  if (tagStart === -1) throw new Error(`${label} is missing its urlset opening tag`)
 
   const urlPattern = /<url\b[^>]*>[\s\S]*?<\/url>/g
   const urlSources = body.match(urlPattern) ?? []

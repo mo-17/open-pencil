@@ -45,6 +45,7 @@ export function populationPort() {
   let terminated = false
   const port = {
     onmessage: null as ((event: MessageEvent<FigSessionResponse>) => void) | null,
+    onmessageerror: null,
     start: () => undefined,
     close: () => undefined,
     postMessage(message: FigSessionRequest) {
@@ -58,7 +59,8 @@ export function populationPort() {
     },
     postMessage: () => undefined,
     onerror: null,
-    onmessage: null
+    onmessage: null,
+    onmessageerror: null
   }
   return {
     port,

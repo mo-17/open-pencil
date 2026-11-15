@@ -12,11 +12,10 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 import { expectDefined } from '@open-pencil/test-support/assert'
 import { parseFixture } from '@open-pencil/test-support/fig/fixtures'
+import { canvas, doc, node } from '@open-pencil/test-support/fig/records'
 import { runsHeavyTests } from '@open-pencil/test-support/heavy'
 
 import { importNodeChanges } from '#core/kiwi/fig/import'
-
-import { canvas, doc, node } from '../import/legacy/helpers'
 
 setDefaultTimeout(60_000)
 

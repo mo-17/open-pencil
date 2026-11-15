@@ -2,8 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { materializeDocument } from '@open-pencil/fig'
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
-
-import { canvas, doc, node } from './helpers'
+import { canvas, doc, node } from '@open-pencil/test-support/fig/records'
 
 describe('fig-import: constraints', () => {
   test('horizontal and vertical constraints', () => {

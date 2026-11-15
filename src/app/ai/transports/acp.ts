@@ -52,20 +52,20 @@ import {
 } from '@/app/ai/agents/acp/permission'
 import { type ACPProcess, spawnACPProcess } from '@/app/ai/agents/acp/process'
 import {
-  createOwnToolApproval,
-  linkOwnTools,
-  OWN_TOOLS_ALLOWED,
-  type OwnToolsLink
-} from '@/app/ai/agents/acp/tools'
-import { resolveSpawnTarget } from '@/app/ai/agents/setup/discovery'
-import {
   AgentSessionResumeError,
   AgentSessionRetryError,
   isAuthRequiredError,
   isMissingSession
 } from '@/app/ai/agents/acp/session'
 import { noteSubagents } from '@/app/ai/agents/acp/subagents'
+import {
+  createOwnToolApproval,
+  linkOwnTools,
+  OWN_TOOLS_ALLOWED,
+  type OwnToolsLink
+} from '@/app/ai/agents/acp/tools'
 import { createSubagentTranscripts } from '@/app/ai/agents/acp/transcripts'
+import { resolveSpawnTarget } from '@/app/ai/agents/setup/discovery'
 import { AgentNotInstalledError } from '@/app/ai/agents/setup/readiness'
 import {
   DEFAULT_VISUAL_ATTACHMENT_LIMITS,
@@ -130,9 +130,7 @@ function acpUserPrompt(messages: readonly UIMessage[]) {
   return { imageContent, text, visualReferenceSourceContext }
 }
 
-function capabilitiesFromInitialize(
-  initializeResult: InitializeResponse
-): ACPSessionCapabilities {
+function capabilitiesFromInitialize(initializeResult: InitializeResponse): ACPSessionCapabilities {
   return {
     list: initializeResult.agentCapabilities?.sessionCapabilities?.list != null,
     resume: initializeResult.agentCapabilities?.sessionCapabilities?.resume != null,
@@ -1394,26 +1392,16 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     token: string | null
   ): Promise<MCPServer[]> {
     if (this.store || this.startup !== DEFAULT_STARTUP)
-      state.tools = await this.startup.linkTools(token, { defersTools: this.agentDef.id === 'antigravity' })
+      state.tools = await this.startup.linkTools(token, {
+        defersTools: this.agentDef.id === 'antigravity'
+      })
     if (state.tools) return [...state.tools.mcpServers, ...this.mcpServers]
     return buildACPMCPServers({ authorizationToken: token }, this.mcpServers)
   }
 
-  private async spawnAgent(): Promise<ACPSession> {
-    const lifecycle = createRequestLifecycle()
-    lifecycle.timeoutMs = this.startTimeoutMs
-    this.requestLifecycle = lifecycle
-    const state: ACPSpawnState = {
-      ownToolApproval: createOwnToolApproval(),
-      pendingUsage: createPendingACPUsage(),
-      diagnosticsGeneration: beginACPDiagnostics(this.agentDef.name),
-      diagnosticsEnabled: true,
-      createdSession: null,
-      configUpdateState: { latest: null }
-    }
-    let process: Awaited<ReturnType<typeof spawnACPProcess>>
+  private async startProcess(lifecycle: ACPRequestLifecycle, state: ACPSpawnState) {
     try {
-      process = await requestWithLifecycle(lifecycle, async () => {
+      return await requestWithLifecycle(lifecycle, async () => {
         const { command, searchPath } = await this.startup.resolveTarget(this.agentDef)
         if (lifecycle.closedError || this.isDestroying())
           throw lifecycle.closedError ?? new Error(TRANSPORT_DESTROYED_MESSAGE)
@@ -1446,6 +1434,21 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
       if (e instanceof AgentNotInstalledError) throw e
       throw new Error(formatConnectionError(e, this.agentDef))
     }
+  }
+
+  private async spawnAgent(): Promise<ACPSession> {
+    const lifecycle = createRequestLifecycle()
+    lifecycle.timeoutMs = this.startTimeoutMs
+    this.requestLifecycle = lifecycle
+    const state: ACPSpawnState = {
+      ownToolApproval: createOwnToolApproval(),
+      pendingUsage: createPendingACPUsage(),
+      diagnosticsGeneration: beginACPDiagnostics(this.agentDef.name),
+      diagnosticsEnabled: true,
+      createdSession: null,
+      configUpdateState: { latest: null }
+    }
+    const process = await this.startProcess(lifecycle, state)
     const { child, input, output } = process
     if (this.isDestroying()) {
       await child.kill()
@@ -1458,9 +1461,15 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     const clientImpl = this.createClient(lifecycle, updates, state)
 
     const connection = client({ name: 'OpenPencil' })
-      .onRequest(methods.client.session.requestPermission, ({ params }) => clientImpl.requestPermission(params))
-      .onNotification(methods.client.session.update, ({ params }) => clientImpl.sessionUpdate(params))
-      .onNotification(AUTH_STATUS_UPDATE_METHOD, parseAuthStatusUpdate, ({ params }) => clientImpl.authStatus(params))
+      .onRequest(methods.client.session.requestPermission, ({ params }) =>
+        clientImpl.requestPermission(params)
+      )
+      .onNotification(methods.client.session.update, ({ params }) =>
+        clientImpl.sessionUpdate(params)
+      )
+      .onNotification(AUTH_STATUS_UPDATE_METHOD, parseAuthStatusUpdate, ({ params }) =>
+        clientImpl.authStatus(params)
+      )
       .connect(stream)
     void connection.closed.then(() =>
       closeRequestLifecycle(lifecycle, new Error(AGENT_EXITED_MESSAGE))
@@ -1517,7 +1526,8 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
       stopOwnTools(state.tools)
       if (!this.isDestroying()) {
         const original =
-          (e instanceof AgentSessionResumeError || e instanceof AgentSessionRetryError) && e.cause !== undefined
+          (e instanceof AgentSessionResumeError || e instanceof AgentSessionRetryError) &&
+          e.cause !== undefined
             ? e.cause
             : e
         this.onAgentError?.(original)

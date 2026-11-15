@@ -81,8 +81,8 @@ function openAIResponsesSuccessResponse() {
 }
 
 describe('provider model runtime', () => {
-  test('keeps createLanguageModel compatible', () => {
-    const model = createLanguageModel(OPENROUTER_CONFIG)
+  test('keeps createLanguageModel compatible', async () => {
+    const model = await createLanguageModel(OPENROUTER_CONFIG)
 
     if (typeof model === 'string') throw new Error('Expected a concrete provider model')
     expect(model.provider).toBe('openrouter')

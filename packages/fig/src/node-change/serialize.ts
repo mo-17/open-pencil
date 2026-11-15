@@ -235,17 +235,6 @@ function serializeInheritedCounterAxisStretch(
   }
 }
 
-function preserveTrailingPadding(
-  explicitValue: number | undefined,
-  leadingValue: number | undefined,
-  baseValue: number | undefined,
-  normalizedValue: number
-): number | undefined {
-  if (explicitValue !== undefined) return explicitValue
-  const inheritedValue = leadingValue ?? baseValue ?? normalizedValue
-  return normalizedValue !== inheritedValue ? normalizedValue : undefined
-}
-
 /** Figma saves NaN while the space between wrapped lines follows the item spacing. */
 function figCounterAxisSpacing(node: SceneNode): number {
   return node.counterAxisSpacing ?? Number.NaN

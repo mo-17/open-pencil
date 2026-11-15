@@ -1,4 +1,4 @@
-/* oxlint-disable eslint(max-lines) -- Restart recovery, tamper, journal-failure, and scope reconciliation scenarios share one lifecycle fixture. */
+/* oxlint-disable eslint/max-lines -- Restart recovery, tamper, journal-failure, and scope reconciliation scenarios share one lifecycle fixture. */
 import { describe, expect, test } from 'bun:test'
 
 import { indexedDB as fakeIndexedDB } from 'fake-indexeddb'

@@ -8,7 +8,7 @@ import { createEditor } from '@open-pencil/core'
 import { FigmaAPI } from '@open-pencil/core/figma-api'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type DocumentStateDef, type StateDef } from '@open-pencil/scene-graph'
-import { expectRecord } from '@open-pencil/test-support/assert'
+import { expectRecord } from '@open-pencil/test-support/record'
 
 type Result<T = undefined> = { ok: true; data?: T } | { ok: false; error: string }
 
