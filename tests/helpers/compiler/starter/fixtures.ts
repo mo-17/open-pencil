@@ -1,7 +1,7 @@
 import { withDefaults } from '@open-pencil/compiler'
 import { createEditor } from '@open-pencil/core'
 import type { DataFieldIR, DataModelIR } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { createCommerceApplication } from '@/app/lowcode/backend/commerce/application'
 import { createMerchantCommerceApplication } from '@/app/lowcode/backend/commerce/merchant/application'

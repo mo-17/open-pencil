@@ -1,3 +1,5 @@
+const MANAGED_DIAGNOSTIC_TIMEOUT_MS = 45_000
+
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -6,7 +8,10 @@ import { DOCTOR_CHECKS_SOURCE } from '#compiler/backend/nestjs/local-run/doctor/
 import { nestJSPreviewApplicationDigest } from '#compiler/backend/nestjs/preview-digest'
 import type { ManagedPreviewDirectory } from '#compiler/managed-preview/directory'
 import type { ManagedSnapshot } from '#compiler/managed-preview/plan'
-import { parseManagedPreviewEvent, type ManagedPreviewDiagnostic } from '#compiler/managed-preview/protocol'
+import {
+  parseManagedPreviewEvent,
+  type ManagedPreviewDiagnostic
+} from '#compiler/managed-preview/protocol'
 
 /** No shell, installation, service startup or SQL mutation. Only fixed check results leave Node. */
 const WORKER_SOURCE =
@@ -103,7 +108,7 @@ export async function diagnoseManagedPreview(
       }
     }
   })
-  const timeout = setTimeout(abort, 45000)
+  const timeout = setTimeout(abort, MANAGED_DIAGNOSTIC_TIMEOUT_MS)
   try {
     const completion = new Promise<number | null>((resolve, reject) => {
       child.once('error', reject)

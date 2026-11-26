@@ -12,6 +12,7 @@ import {
   type MotionWebmVideoCodec,
   type MotionWebmVideoFrame
 } from '@open-pencil/core/io/motion-export'
+import { errorMessage } from '@open-pencil/std/errors'
 
 const PROBE_TIMEOUT_MS = 5_000
 const TERMINATION_GRACE_MS = 750
@@ -515,7 +516,7 @@ export async function discoverFfmpegMotionEncoders(
       executable,
       available: false,
       encoders: [],
-      reason: error instanceof Error ? error.message : String(error)
+      reason: errorMessage(error)
     }
   }
 }

@@ -3,7 +3,7 @@ import * as nativePluginDialogModule from '@tauri-apps/plugin-dialog'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { LOCAL_BACKEND_PREVIEW_CALLBACK } from '../local-backend-connection'
 import {
@@ -29,7 +29,7 @@ const { authentication, busy } = defineProps<{
   busy: boolean
 }>()
 const draft = defineModel<ManagedBackendPresetDraft>('draft', { required: true })
-const { locale } = useI18n()
+const { locale } = useLocale()
 const text = computed(() => backendPreviewCopy(locale.value))
 function initialPreset(): ManagedBackendPresetId {
   if (authentication?.issuer === LOCAL_KEYCLOAK_ISSUER) return 'local-keycloak'

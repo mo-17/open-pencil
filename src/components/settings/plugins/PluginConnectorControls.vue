@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
-import { vTestId, useI18n } from '@open-pencil/vue'
+import { vTestId } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import {
   appConnectorAuthorization,
@@ -28,7 +29,7 @@ import AppBadge from '@/components/ui/feedback/AppBadge.vue'
 import PluginConnectorOperationRunner from './PluginConnectorOperationRunner.vue'
 
 const { plugin } = defineProps<{ plugin: InstalledAppPlugin }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const authorizationVersion = ref(0)
 const credentialStatuses = ref<ReadonlyMap<string, CredentialStatus>>(new Map())
 const busyCredentialKeys = ref<ReadonlySet<string>>(new Set())

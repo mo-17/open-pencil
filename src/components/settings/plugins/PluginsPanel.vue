@@ -8,8 +8,10 @@ import {
   EFFECT_PICK_PLUGIN_ID,
   VR_TOUR_PLUGIN_ID
 } from '@open-pencil/core/plugins'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
-import { vTestId, useI18n, useSceneComputed, useViewportKind } from '@open-pencil/vue'
+import { errorMessage, isAbortError } from '@open-pencil/std/errors'
+import type { JSONValue } from '@open-pencil/std/json'
+import { vTestId, useSceneComputed, useViewportKind } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { requestEffectPickLibrary } from '@/app/assets/navigation'
 import { getActiveEditorStore, useEditorStore } from '@/app/editor/active-store'
@@ -109,7 +111,9 @@ import PluginMarketplaceSummary from './PluginMarketplaceSummary.vue'
 import PluginPackageReviewDialog from './PluginPackageReviewDialog.vue'
 import PluginV2ContractSummary from './PluginV2ContractSummary.vue'
 
-const { dialogs, locale, panels } = useI18n()
+const dialogs = useMessages('dialogs')
+const panels = useMessages('panels')
+const { locale } = useLocale()
 const { isMobile } = useViewportKind()
 const editor = useEditorStore()
 const view = ref<'browse' | 'installed'>('browse')
@@ -362,7 +366,7 @@ async function runtimeOperation<T>(
     reject()
     runtimeErrors.value = {
       ...runtimeErrors.value,
-      [pluginIdValue]: error instanceof Error ? error.message : String(error)
+      [pluginIdValue]: errorMessage(error)
     }
   } finally {
     runtimeBusyPluginId.value = null
@@ -606,7 +610,7 @@ async function refreshRemoteCatalog(): Promise<void> {
     await refreshAppPluginCatalog()
   } catch (error) {
     operationError.value = dialogs.value.pluginOperationFailed({
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     })
   } finally {
     refreshingRemoteCatalog.value = false
@@ -614,7 +618,7 @@ async function refreshRemoteCatalog(): Promise<void> {
 }
 
 function marketplaceSourceFailure(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
+  return errorMessage(cause)
 }
 
 async function reviewMarketplaceSource(input: PluginMarketplaceSourceInput): Promise<void> {
@@ -683,7 +687,7 @@ async function mutate(
     await operation()
     return null
   } catch (error) {
-    let reason = error instanceof Error ? error.message : String(error)
+    let reason = errorMessage(error)
     if (error instanceof VRTourSampleAssetError)
       reason = vrTourSampleAssetErrorMessage(error, locale.value)
     operationError.value = dialogs.value.pluginOperationFailed({
@@ -976,7 +980,7 @@ function writeDocumentLock(): void {
     documentLockMessage.value = dialogs.value.pluginDocumentWriteLockSuccess
   } catch (error) {
     operationError.value = dialogs.value.pluginOperationFailed({
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     })
   }
 }
@@ -1005,7 +1009,7 @@ async function addModule(
     settingsDialogOpen.value = false
   } catch (error) {
     operationError.value = dialogs.value.pluginOperationFailed({
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     })
   }
 }
@@ -1041,12 +1045,12 @@ async function runHostContribution(
     hostActionStatus.value = result.status
     hostActionData.value = result.data
   } catch (error) {
-    if (cancelledMessage !== undefined && error instanceof Error && error.name === 'AbortError') {
+    if (cancelledMessage !== undefined && error instanceof Error && isAbortError(error)) {
       hostActionMessage.value = cancelledMessage
       hostActionStatus.value = 'cancelled'
     } else {
       operationError.value = dialogs.value.pluginOperationFailed({
-        error: error instanceof Error ? error.message : String(error)
+        error: errorMessage(error)
       })
     }
   } finally {

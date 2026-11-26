@@ -4,9 +4,9 @@ import type {
   VariableCollection,
   VariableValue
 } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { colorToHex } from '@open-pencil/scene-graph/color'
 import type { Color } from '@open-pencil/scene-graph/primitives'
+import { appendAll } from '@open-pencil/std/arrays'
 
 type ThemeModeLines = Map<string, { name: string; lines: string[] }>
 

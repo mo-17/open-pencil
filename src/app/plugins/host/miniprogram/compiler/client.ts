@@ -1,4 +1,5 @@
 import type { CompilerInput, CompilerOutput } from '@open-pencil/compiler'
+import { toError } from '@open-pencil/std/errors'
 
 import { createPluginExportAbortError } from '@/app/plugins/host/exporter-abort'
 import {
@@ -7,7 +8,6 @@ import {
 } from '@/app/plugins/host/vue/worker/client'
 import {
   hasCorrelatedWorkerRequestId,
-  normalizeWorkerError,
   postWorkerRequestWithoutTransfer
 } from '@/app/workers/correlation'
 
@@ -69,7 +69,7 @@ export function createMiniProgramSourceCompiler(
     try {
       worker = workerFactory()
     } catch (cause) {
-      return Promise.reject(normalizeWorkerError(cause))
+      return Promise.reject(toError(cause))
     }
 
     return new Promise<CompilerOutput>((resolve, reject) => {
@@ -147,7 +147,7 @@ export function createMiniProgramSourceCompiler(
           }
           finish(() => resolve(response.output))
         } catch (cause) {
-          finish(() => reject(normalizeWorkerError(cause)))
+          finish(() => reject(toError(cause)))
         }
       }
       worker.onerror = (event) =>

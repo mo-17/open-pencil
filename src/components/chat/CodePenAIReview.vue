@@ -8,6 +8,7 @@ import {
   type AIVisualArtifact,
   type AIVisualViewportId
 } from '@open-pencil/core/ai-draft'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import type {
   CodePenAIEvidenceSummary,
@@ -73,7 +74,7 @@ const canCommit = computed(
 )
 
 function message(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
+  return errorMessage(cause)
 }
 
 function resetComparison(): void {

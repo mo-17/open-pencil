@@ -1,6 +1,6 @@
 import { type ChatTransport, type UIMessage } from 'ai'
 
-import { acpAgentFor } from '@open-pencil/core/constants'
+import { acpAgentFor, providerKind } from '@open-pencil/core/constants'
 
 import { resetACPDiagnostics } from '@/app/ai/agents/acp/diagnostics'
 import { AgentSetupError, assertAgentReady } from '@/app/ai/agents/setup/readiness'
@@ -232,7 +232,8 @@ export function createChatTransportOperations(
     if (state.overrideTransport) return { transport: state.overrideTransport(), dispose: undefined }
 
     const runtime = await createModelRuntime('design')
-    const harnessProviderActive = isHarnessProvider?.value ?? providerID.value === 'harness:pi'
+    const harnessProviderActive =
+      isHarnessProvider?.value ?? providerKind(providerID.value) === 'harness'
     if (harnessProviderActive) {
       if (runtime?.kind !== 'harness') {
         throw new Error('The Design agent is not configured for Pi')

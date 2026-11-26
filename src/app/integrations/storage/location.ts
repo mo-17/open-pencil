@@ -6,9 +6,11 @@ import {
 
 export const DEFAULT_STORAGE_PROFILE = 'default'
 
-export function storageProfileId(
-  location: Omit<StorageLocation, 'authority'> & { authority?: StorageLocation['authority'] | null }
-): string {
+export type StorageLocationInput = Omit<StorageLocation, 'authority'> & {
+  authority?: StorageLocation['authority'] | null
+}
+
+export function storageProfileId(location: StorageLocationInput): string {
   return location.profileId ?? DEFAULT_STORAGE_PROFILE
 }
 
@@ -29,9 +31,7 @@ export function sameStorageDocument(
 }
 
 /** The location part of a binding or stored row, without its document. */
-export function storageLocationOf(
-  source: Omit<StorageLocation, 'authority'> & { authority?: StorageLocation['authority'] | null }
-): StorageLocation {
+export function storageLocationOf(source: StorageLocationInput): StorageLocation {
   const location: StorageLocation = { providerId: source.providerId }
   if (source.profileId !== undefined) location.profileId = source.profileId
   if (source.containerId !== undefined) location.containerId = source.containerId

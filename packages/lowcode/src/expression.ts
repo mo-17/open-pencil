@@ -1,3 +1,5 @@
+import { errorMessage } from '@open-pencil/std/errors'
+
 import { type Token, tokenize } from './expression/tokenize'
 
 /**
@@ -232,7 +234,7 @@ export function parseExpression(src: string): ParseResult {
   try {
     ast = parser.parseExpr()
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    return { ok: false, error: errorMessage(err) }
   }
   if (parser.pos < tokens.length) {
     return { ok: false, error: `unexpected trailing input at token ${parser.pos}` }

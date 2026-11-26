@@ -2,7 +2,7 @@
 import { tv } from 'tailwind-variants'
 
 import type { Fill, GradientStop } from '@open-pencil/scene-graph'
-import { colorToCSS, colorToHexRaw } from '@open-pencil/scene-graph/color'
+import { colorToHexRaw } from '@open-pencil/scene-graph/color'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 import {
   BindableValueRoot,
@@ -11,7 +11,8 @@ import {
   useColorBindingProvider,
   vTestId
 } from '@open-pencil/vue'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useColorCSS } from '@open-pencil/vue/controls/color-model'
+import { useMessages } from '@open-pencil/vue/i18n'
 import {
   GradientEditorBar,
   GradientEditorRoot,
@@ -39,7 +40,10 @@ const {
 }>()
 const emit = defineEmits<{ update: [fill: Fill] }>()
 const activeStop = defineModel<number>('activeStop')
-const { panels, editor, common } = useI18n()
+const panels = useMessages('panels')
+const editor = useMessages('editor')
+const common = useMessages('common')
+const colorCSS = useColorCSS()
 const fillPicker = tv(fillPickerTheme)
 const colorProvider = useColorBindingProvider()
 
@@ -115,7 +119,7 @@ function listStopClass(active: boolean) {
           :dragging="idx === bar.draggingIndex"
           :removable="bar.stops.length > 2"
           :class="barStopClass(idx === bar.activeStopIndex, idx === bar.draggingIndex)"
-          :style="{ left: `${stop.position * 100}%`, background: colorToCSS(stop.color) }"
+          :style="{ left: `${stop.position * 100}%`, background: colorCSS(stop.color) }"
           @select="root.actions.selectStop"
           @update-position="root.actions.updateStopPosition"
           @remove="root.actions.removeStop"

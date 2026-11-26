@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { isAutoLayoutMode } from '@open-pencil/scene-graph'
-import { useLayoutControlsContext, usePanelMessages, useSceneComputed } from '@open-pencil/vue'
+import { useLayoutControlsContext, useSceneComputed } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 
 const ctx = useLayoutControlsContext()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const parent = useSceneComputed(() => {
   const parentId = ctx.node?.parentId
   const node = parentId ? ctx.editor.getNode(parentId) : null

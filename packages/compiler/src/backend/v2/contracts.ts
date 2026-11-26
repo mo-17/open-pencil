@@ -6,7 +6,7 @@ import type {
   BackendDiagnostic,
   BackendSecretRef
 } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 export const BACKEND_PROVIDER_CONTRACT_VERSION_V2 = 2 as const
 export const BACKEND_PROVIDER_PLAN_VERSION_V2 = 2 as const

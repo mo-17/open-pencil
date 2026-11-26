@@ -1,8 +1,7 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   CODE_BLOCK_MODULE_TYPE,
   CODE_BLOCK_PLUGIN_ID,

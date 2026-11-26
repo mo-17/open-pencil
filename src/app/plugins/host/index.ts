@@ -8,7 +8,7 @@ import type {
   PluginStorageProviderContributionV2
 } from '@open-pencil/plugin-contracts'
 import { parsePluginObjectParameterValue } from '@open-pencil/plugin-contracts'
-import type { JSONObject, JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject, JSONValue } from '@open-pencil/std/json'
 
 import type { EditorStore } from '@/app/editor/active-store'
 

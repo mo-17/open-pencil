@@ -1,3 +1,5 @@
+import { uniq } from 'es-toolkit'
+
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import { guidToString } from '@open-pencil/kiwi/fig/guid'
 import { generateId, SceneGraph } from '@open-pencil/scene-graph'
@@ -17,9 +19,10 @@ import {
   restoreComponentCheckpoint
 } from './component/checkpoint'
 import { type PropertyCopies } from './component/links'
-import type { SourceDependencySelector } from './dependency-closure'
+import { createSavedVariants, type SavedVariant } from './component/set-variants'
+import type { SceneDependencyClosure, SourceDependencySelector } from './dependency-closure'
 import { restoreImageAliases } from './image-aliases'
-import { loadPageTransaction } from './load-transaction'
+import { keepContainerOrder, loadPageTransaction } from './load-transaction'
 import { mintImportedId, materializeReaderIntoState } from './materialize/pages'
 import { applyDocumentMetadata } from './metadata'
 import { createArchiveDocumentReader, createDocumentReader } from './read'
@@ -61,6 +64,11 @@ export interface DocumentAssemblyOptions extends InterpretInstanceOptions {
   onUnsupportedResource?: (resource: NodeChange) => void
   /** Explicitly preserve expression-valued variables without evaluating them. */
   onUnsupportedVariableExpression?: (diagnostic: UnsupportedVariableExpressionDiagnostic) => void
+  /**
+   * A variable of a type OpenPencil does not model, such as PAINT: left out, and kept in the file
+   * by a save that has the archive. Without it, such a variable refuses the file.
+   */
+  onUnsupportedVariableType?: (resource: NodeChange) => void
   onUnresolvedBinding?: (diagnostic: BindingReferenceDiagnostic) => void
 }
 
@@ -143,6 +151,8 @@ export interface FigSessionCheckpoint {
   componentIds: Array<[string, string]>
   savedSizeNodeIds: string[]
   unexpandedInstanceSourceIds?: string[]
+  savedVariants?: Array<[string, SavedVariant[]]>
+  droppedRecordIds?: string[]
   loadedPageIds: string[]
   components: Array<[string, ComponentCheckpoint]>
 }
@@ -289,17 +299,56 @@ function createReaderSession(
       (sessionOptions.initiallyPopulateAll ? reader.pages.map((page) => page.id) : [])
   )
   const edits = watchGraphEdits(state.graph, resume !== undefined)
+  const savedVariants = createSavedVariants({
+    sets: () => reader.componentSetVariants,
+    layerOf: () => state.sources,
+    isBuilt: (id) => state.components.has(id),
+    header: (id) => reader.recordHeader(id)
+  })
+  const isDeleted = (id: string | undefined) => id !== undefined && !state.graph.getNode(id)
+  const needsDeletedLayer = ({ contentIds, ancestorIds }: SceneDependencyClosure) =>
+    [...contentIds].some((id) => isDeleted(state.componentIds.get(id))) ||
+    [...ancestorIds].some((id) => isDeleted(state.sources.get(id)))
+  const loadComponents = (
+    ids: readonly string[],
+    accept: () => void = () => undefined,
+    onProgress?: () => void
+  ): boolean => {
+    const pending = ids.filter((id) => !state.components.has(id))
+    if (!pending.length) return true
+    const selected = reader.selectComponents(pending)
+    if (needsDeletedLayer(selected.dependencyClosure)) return false
+    loadPageTransaction(state, selected.dependencyClosure, () => {
+      keepContainerOrder(state, selected, selected.dependencyClosure.ancestorIds, () =>
+        materializeReader(selected, blobs, sessionOptions, state, {
+          edited: edits.edited,
+          onProgress
+        })
+      )
+      accept()
+    })
+    return true
+  }
   const loadPages = (ids: readonly string[], onProgress?: () => void): void => {
     const pending = ids.filter((id) => !loaded.has(id))
     if (pending.length === 0) return
     const selectedReader = reader.selectPages(new Set(pending))
+    const closure = selectedReader.dependencyClosure
+    const includesInternal = reader.pages.some(
+      (page) => page.internalOnly && pending.includes(page.id)
+    )
+    if (includesInternal && needsDeletedLayer(closure))
+      throw new Error('Page nests a component that was deleted after the file opened')
+    const keptContainers = includesInternal ? [...closure.contentIds, ...closure.ancestorIds] : []
     state.graph.withNodeMutationOrigin('source-hydration', () =>
       state.graph.applyImportedStateDuring(() =>
         loadPageTransaction(state, selectedReader.dependencyClosure, () => {
-          materializeReader(selectedReader, blobs, sessionOptions, state, {
-            edited: edits.edited,
-            onProgress
-          })
+          keepContainerOrder(state, selectedReader, keptContainers, () =>
+            materializeReader(selectedReader, blobs, sessionOptions, state, {
+              edited: edits.edited,
+              onProgress
+            })
+          )
           for (const id of pending) loaded.add(id)
         })
       )
@@ -314,11 +363,23 @@ function createReaderSession(
         savedSizeNodeIds: [...state.savedSizeNodes],
         unexpandedInstanceSourceIds: [...state.unexpandedInstanceSourceIds],
         loadedPageIds: [...loaded],
+        savedVariants: savedVariants.bySetLayer(),
+        droppedRecordIds: uniq([
+          ...(resume?.checkpoint.droppedRecordIds ?? []),
+          ...reader.droppedRecords()
+        ]),
         components: [...state.components].map(([id, component]) => [
           id,
           checkpointComponent(component)
         ])
       } satisfies FigSessionCheckpoint)
+    },
+    loadComponents,
+    savedVariants(setLayerId: string): readonly SavedVariant[] {
+      return savedVariants.ofSetLayer(setLayerId)
+    },
+    layerOf(sourceId: string): string | undefined {
+      return state.sources.get(sourceId)
     },
     graph: state.graph,
     graphPageId(sourcePageId: string): string | undefined {
@@ -330,7 +391,9 @@ function createReaderSession(
     archiveRecordInfo(): FigArchiveRecordInfo {
       recordInfo ??= figArchiveRecordInfo({
         records: archiveRecords ?? reader.sourceRecords,
-        blobCount: blobs.length,
+        resources: reader.resources,
+        slotContent: reader.slotContent,
+        blobs,
         imageHashes: sourceImageHashes
       })
       return recordInfo
@@ -455,12 +518,11 @@ function createAssemblyState(
   restoreImageAliases(graph, options.archiveLimits)
   graph.applyImportedStateDuring(
     () =>
-      materializeVariableResources(
-        graph,
-        reader.resources,
-        options.onUnsupportedResource,
-        options.onUnsupportedVariableExpression
-      ),
+      materializeVariableResources(graph, reader.resources, {
+        onUnsupported: options.onUnsupportedResource,
+        onUnsupportedExpression: options.onUnsupportedVariableExpression,
+        onUnsupportedType: options.onUnsupportedVariableType
+      }),
     () => mintImportedId(state)
   )
   for (const page of graph.getPages()) graph.deleteNode(page.id)

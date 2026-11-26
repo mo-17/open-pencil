@@ -1,11 +1,12 @@
-/* oxlint-disable eslint/max-lines -- The bounded native codec stays cohesive so inspection, import, ownership verification, and diff share one fail-closed schema. */
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   type MotionEasing,
   type MotionKeyframe,
   type MotionSpec,
   validateMotionSpec
 } from '@open-pencil/scene-graph/motion'
+/* oxlint-disable eslint/max-lines -- The bounded native codec stays cohesive so inspection, import, ownership verification, and diff share one fail-closed schema. */
+import { appendAll } from '@open-pencil/std/arrays'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import {
   FIGMA_MOTION_API_REVISION,
@@ -269,7 +270,7 @@ export function diffFigmaNativeMotion(
         diagnostic(
           'error',
           'invalid-desired-motion',
-          'Desired native Motion plan is unsupported or malformed: ' + messageOf(error)
+          'Desired native Motion plan is unsupported or malformed: ' + errorMessage(error)
         )
       )
       return unsupported(diagnostics)
@@ -571,7 +572,7 @@ function decodeSharedMirror(raw: string): SharedMirrorState {
       diagnostic: diagnostic(
         'error',
         'invalid-shared-mirror',
-        'Shared Motion mirror is not valid JSON: ' + messageOf(error),
+        'Shared Motion mirror is not valid JSON: ' + errorMessage(error),
         'sharedMotionRaw'
       )
     }
@@ -1088,7 +1089,7 @@ function decodeOwnership(raw: string): OwnershipState {
   try {
     parsed = JSON.parse(raw)
   } catch (error) {
-    return invalidOwnership('Ownership record is not valid JSON: ' + messageOf(error))
+    return invalidOwnership('Ownership record is not valid JSON: ' + errorMessage(error))
   }
   if (
     !isPlainDataRecord(parsed) ||
@@ -1521,8 +1522,4 @@ function roundUnit(value: number): number {
 
 function roundNumber(value: number, precision: number): number {
   return Number(value.toFixed(precision))
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

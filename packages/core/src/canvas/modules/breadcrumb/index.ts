@@ -1,11 +1,10 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { drawNavigationLabel } from '#core/canvas/modules/navigation/shared'
 import { renderResolvedModulePreview, withModulePreviewSurface } from '#core/canvas/modules/preview'
 import type { ModuleCanvasAdapter } from '#core/canvas/modules/types'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   BREADCRUMB_MODULE_TYPE,
   BREADCRUMB_PLUGIN_ID,

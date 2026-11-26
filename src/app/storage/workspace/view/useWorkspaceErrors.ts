@@ -1,4 +1,5 @@
-import { useI18n } from '@open-pencil/vue'
+import { isAbortError } from '@open-pencil/std/errors'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { ONEDRIVE_STORAGE_PROVIDER_ID } from '@/app/integrations/storage'
 import { ALIYUN_DRIVE_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/aliyun-drive/config'
@@ -15,7 +16,7 @@ import { StorageDurabilityUnavailableError } from '@/app/storage/durability'
 import { StorageDocumentCopyError } from '@/app/storage/workspace/create/copy'
 
 export function aborted(reason: unknown, signal: AbortSignal): boolean {
-  return signal.aborted || (reason instanceof DOMException && reason.name === 'AbortError')
+  return signal.aborted || (reason instanceof DOMException && isAbortError(reason))
 }
 
 const GOOGLE_DRIVE_PROVIDER_ID = 'google-drive'
@@ -33,7 +34,7 @@ export function isOAuthConnectionFailure(providerId: string, reason: unknown): b
 }
 
 export function useWorkspaceErrors() {
-  const { dialogs } = useI18n()
+  const dialogs = useMessages('dialogs')
 
   function friendlyOAuthError(reason: GoogleDriveOAuthError): string | null {
     if (

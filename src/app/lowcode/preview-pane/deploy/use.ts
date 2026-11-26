@@ -1,3 +1,4 @@
+import { ref, type Ref } from 'vue'
 // One-click deploy from the editor (Phase 3 §5, second slice — step 6).
 //
 // Keeps a single deploy pipeline (经验 A): instead of re-implementing the
@@ -11,9 +12,8 @@
 // / VERCEL_TOKEN / CLOUDFLARE_API_TOKEN) — never as a CLI arg (stays out of any
 // process/arg listing) and never persisted.
 
-import { ref, type Ref } from 'vue'
-
 import type { ApplicationRuntimeAudit } from '@open-pencil/lowcode/application-runtime'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { getActiveEditorStore } from '@/app/editor/active-store'
 import { appPluginStore } from '@/app/plugins/app'
@@ -173,7 +173,7 @@ export function useDeploy(): UseDeployResult {
     } catch (cause) {
       status.value = {
         kind: 'error',
-        message: cause instanceof Error ? cause.message : String(cause)
+        message: errorMessage(cause)
       }
       return
     }
@@ -251,7 +251,7 @@ export function useDeploy(): UseDeployResult {
       status.value = deployCompletionStatus(result, audit)
     } catch (e) {
       if (!deployScopeIsCurrent(requestStore, requestScope)) return
-      status.value = { kind: 'error', message: e instanceof Error ? e.message : String(e) }
+      status.value = { kind: 'error', message: errorMessage(e) }
     }
   }
 

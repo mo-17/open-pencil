@@ -116,6 +116,18 @@ export function createCanvasPaneRegistry(state: EditorState, beforeViewChange?: 
     pane.viewportHeight = height
   }
 
+  /**
+   * Moves what a pane shows by as many screen pixels, for when the layout moves its canvas. It is
+   * not navigation, so no viewport event fires and following carries on, as on a page switch.
+   */
+  function shiftPane(paneId: string, dx: number, dy: number): void {
+    const view = getPaneView(paneId)
+    if (!view) return
+    view.panX += dx
+    view.panY += dy
+    state.renderVersion++
+  }
+
   function setSplitSizes(splitId: string, sizes: number[]): void {
     splitTree.value = updateSplitSizes(splitTree.value, splitId, sizes)
   }
@@ -133,6 +145,7 @@ export function createCanvasPaneRegistry(state: EditorState, beforeViewChange?: 
     splitPane,
     closePane,
     resizePane,
+    shiftPane,
     setSplitSizes,
     maxVisiblePanes: MAX_VISIBLE_CANVAS_PANES
   }

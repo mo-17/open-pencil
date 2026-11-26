@@ -7,7 +7,7 @@ import {
   validateBackendCapabilityDeclarations
 } from '@open-pencil/lowcode/backend'
 import type { BackendDiagnostic } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import type { CompilerTarget } from '../types'
 import {

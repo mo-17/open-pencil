@@ -1,5 +1,7 @@
 import { ref, type Ref } from 'vue'
 
+import { errorMessage } from '@open-pencil/std/errors'
+
 import {
   invokePopoutCommand,
   listenToPopoutEvent,
@@ -76,10 +78,6 @@ function controlsAllowIntent(
       return controls.deploy
   }
   return false
-}
-
-function errorMessage(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
 }
 
 function parseWindowResult(

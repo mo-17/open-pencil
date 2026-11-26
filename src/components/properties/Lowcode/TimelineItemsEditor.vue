@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import type { TimelineEditorCommit } from '@/app/lowcode/timeline-editor'
 import { timelineEditorCopy } from '@/app/lowcode/timeline-editor/copy'
@@ -22,7 +23,8 @@ const { owner, config, label, copy } = defineProps<{
   copy: AppPluginModuleEditorText
 }>()
 const emit = defineEmits<{ commit: [request: TimelineEditorCommit] }>()
-const { locale, panels } = useI18n()
+const panels = useMessages('panels')
+const { locale } = useLocale()
 const text = computed(() => timelineEditorCopy(locale.value))
 const { draft, invalid, restore, beginInput, input, commit, edit, generation } = useTimelineDraft(
   () => owner,

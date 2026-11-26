@@ -8,6 +8,7 @@ import {
   type VerifiedPluginPackage,
   type VerifiedPluginRuntimeIndex
 } from '@open-pencil/plugin-contracts'
+import { toError } from '@open-pencil/std/errors'
 
 import {
   REMOTE_PLUGIN_CACHE_SCHEMA_VERSION,
@@ -55,9 +56,6 @@ type LoadVerifiedResult<T> = {
   value: T
   source: PluginRuntimeLoadSource
   refreshError: Error | null
-}
-function asError(value: unknown): Error {
-  return value instanceof Error ? value : new Error(String(value))
 }
 
 function runtimeCacheRecord(
@@ -135,11 +133,11 @@ async function loadVerifiedJSON<T>(options: {
       return {
         value: await options.verify(JSON.parse(cached.rawJson)),
         source: 'cache',
-        refreshError: asError(cause)
+        refreshError: toError(cause)
       }
     } catch (cachedCause) {
       throw new AggregateError(
-        [asError(cause), asError(cachedCause)],
+        [toError(cause), toError(cachedCause)],
         'Runtime network and cache verification failed'
       )
     }

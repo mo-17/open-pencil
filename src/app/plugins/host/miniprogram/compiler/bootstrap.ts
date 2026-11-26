@@ -2,7 +2,8 @@
 
 import {
   readWorkerRequestCorrelation,
-  type WorkerBootstrapRuntimeLoaderOptions
+  type WorkerBootstrapRuntimeLoaderOptions,
+  type WorkerBootstrapScope
 } from '@/app/workers/correlation'
 
 import { MINIPROGRAM_SOURCE_COMPILER_WORKER_PROTOCOL_VERSION } from './worker/bootstrap-protocol'
@@ -14,10 +15,7 @@ export interface MiniProgramSourceCompilerWorkerRuntime {
   ): Promise<void>
 }
 
-export interface MiniProgramSourceCompilerWorkerBootstrapScope {
-  addEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void
-  postMessage(message: unknown): void
-}
+export type MiniProgramSourceCompilerWorkerBootstrapScope = WorkerBootstrapScope
 
 export type InstallMiniProgramSourceCompilerWorkerBootstrapOptions =
   WorkerBootstrapRuntimeLoaderOptions<MiniProgramSourceCompilerWorkerRuntime>

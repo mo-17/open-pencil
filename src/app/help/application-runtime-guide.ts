@@ -12,10 +12,7 @@ export type ApplicationRuntimeGuideLanguagePreference =
   (typeof APPLICATION_RUNTIME_GUIDE_LANGUAGE_PREFERENCES)[number]
 export type ApplicationRuntimeGuideContentLanguage = 'en' | 'zh-CN'
 
-export interface ApplicationRuntimeGuideLanguageStorage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-}
+export type ApplicationRuntimeGuideLanguageStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 export interface ApplicationRuntimeGuideHeading {
   depth: 2 | 3

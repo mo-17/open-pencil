@@ -1,10 +1,9 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { configureControlPaint } from './control-content'
 import { drawCalendar } from './datepicker'
-import type { SkiaRenderer } from './renderer'
+import type { SkiaRenderer } from './renderer/skia'
 
 export function dateTimeInputCalendarSize(node: SceneNode, width: number, height: number): number {
   if (

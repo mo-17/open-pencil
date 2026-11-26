@@ -8,8 +8,8 @@ import type {
   StateOverride,
   Stroke
 } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { resolveNodeTextDirection } from '@open-pencil/scene-graph/text/direction'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { colorToFill } from '#core/color'
 

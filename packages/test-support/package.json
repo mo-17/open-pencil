@@ -8,33 +8,34 @@
   "sideEffects": false,
   "exports": {
     "./assert": "./src/assert.ts",
-    "./canvas/avatar": "./src/canvas/avatar.ts",
-    "./canvas/text-history": "./src/canvas/text-history.ts",
+    "./collab/memory-transport": "./src/collab/memory-transport.ts",
     "./dom-css": "./src/dom-css.ts",
-    "./cli": "./src/cli.ts",
     "./doubles": "./src/doubles.ts",
     "./fetch": "./src/fetch.ts",
     "./fig/absolute-constraints": "./src/fig/absolute-constraints.ts",
     "./fig/fixtures": "./src/fig/fixtures.ts",
     "./fig/guid": "./src/fig/guid.ts",
     "./fig/nested-binding": "./src/fig/nested-binding.ts",
-    "./fig/records": "./src/fig/records.ts",
     "./fig/schema": "./src/fig/schema.ts",
     "./fig/traversal": "./src/fig/traversal.ts",
     "./fonts/bundled": "./src/fonts/bundled.ts",
-    "./fonts/fixtures": "./src/fonts/fixtures.ts",
     "./geometry": "./src/geometry.ts",
     "./heap": "./src/heap.ts",
     "./heavy": "./src/heavy.ts",
+    "./paths": "./src/paths.ts",
+    "./scene": "./src/scene.ts",
+    "./vue/renderer": "./src/vue/renderer.ts",
+    "./vue/sfc": "./src/vue/sfc.ts",
+    "./canvas/avatar": "./src/canvas/avatar.ts",
+    "./canvas/text-history": "./src/canvas/text-history.ts",
+    "./cli": "./src/cli.ts",
+    "./fig/records": "./src/fig/records.ts",
+    "./fonts/fixtures": "./src/fonts/fixtures.ts",
     "./module": "./src/module.ts",
     "./motion/generated-effect": "./src/motion/generated-effect.ts",
     "./motion/v3-advanced": "./src/motion/v3-advanced.ts",
-    "./paths": "./src/paths.ts",
     "./plugins/manifest": "./src/plugins/manifest.ts",
-    "./record": "./src/record.ts",
-    "./scene": "./src/scene.ts",
-    "./vue/renderer": "./src/vue/renderer.ts",
-    "./vue/sfc": "./src/vue/sfc.ts"
+    "./record": "./src/record.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.3.14",
@@ -45,6 +46,7 @@
   },
   "peerDependencies": {
     "@acemir/cssom": "^0.9.31",
+    "@open-pencil/collab": "workspace:*",
     "@open-pencil/core": "workspace:*",
     "@open-pencil/dom-css": "workspace:*",
     "@open-pencil/fig": "workspace:*",
@@ -56,6 +58,9 @@
   },
   "peerDependenciesMeta": {
     "@acemir/cssom": {
+      "optional": true
+    },
+    "@open-pencil/collab": {
       "optional": true
     },
     "@open-pencil/core": {
@@ -70,9 +75,6 @@
     "@open-pencil/kiwi": {
       "optional": true
     },
-    "@open-pencil/plugin-contracts": {
-      "optional": true
-    },
     "@open-pencil/scene-graph": {
       "optional": true
     },
@@ -80,6 +82,9 @@
       "optional": true
     },
     "vue": {
+      "optional": true
+    },
+    "@open-pencil/plugin-contracts": {
       "optional": true
     }
   }

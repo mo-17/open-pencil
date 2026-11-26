@@ -2,7 +2,7 @@
 import { computed, watch } from 'vue'
 
 import type { ManagedPreviewPlan } from '@open-pencil/compiler/managed-preview'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 import { AppDialog } from '@/components/ui/dialog'
@@ -12,7 +12,7 @@ import { backendPreviewCopy } from './copy'
 const { plan, busy } = defineProps<{ plan: ManagedPreviewPlan; busy: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ confirm: [planId: string] }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const text = computed(() => backendPreviewCopy(locale.value))
 watch(
   () => plan.planId,

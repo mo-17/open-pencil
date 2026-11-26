@@ -6,6 +6,7 @@ import {
   type MotionTrack,
   validateMotionSpec
 } from '@open-pencil/scene-graph/motion'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { FIGMA_MOTION_API_REVISION } from './applicator'
 
@@ -139,7 +140,7 @@ export function decodeFigmaMotionSharedPayload(raw: string): FigmaMotionSharedPa
   try {
     parsed = JSON.parse(raw)
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+    return { ok: false, error: errorMessage(error) }
   }
   if (!isPlainJSONObject(parsed)) return { ok: false, error: 'Expected an object envelope' }
   if (parsed.schema !== 'openpencil.motion' || parsed.version !== 1) {
@@ -308,7 +309,7 @@ function validateSafely(
           message: result.issues.map((issue) => `${issue.path}: ${issue.message}`).join('; ')
         }
   } catch (error) {
-    return { success: false, message: error instanceof Error ? error.message : String(error) }
+    return { success: false, message: errorMessage(error) }
   }
 }
 

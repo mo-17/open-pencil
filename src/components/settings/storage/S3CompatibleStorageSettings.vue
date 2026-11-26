@@ -2,7 +2,7 @@
 import { useClipboard } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { useI18n, useSettingsMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   activeStorageProfileID,
@@ -57,7 +57,7 @@ type CredentialField = S3CredentialField
 const PREFERENCE_FIELDS = ['endpoint', 'bucket', 'region'] as const
 const CREDENTIAL_FIELDS = ['access-key-id', 'secret-access-key'] as const
 const emit = defineEmits<{ ready: [ready: boolean] }>()
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const { copy, copied } = useClipboard()
 const preferenceDrafts = ref<Record<PreferenceField, string>>({
   endpoint: '',
@@ -71,7 +71,7 @@ const credentialDrafts = ref<Record<CredentialField, string>>({
 const credentialStatuses = ref<Record<string, CredentialStatus>>({})
 const operation = ref<'save' | 'test' | null>(null)
 const busy = computed(() => operation.value !== null)
-const settings = useSettingsMessages()
+const settings = useMessages('settings')
 const formElement = useTemplateRef<HTMLDivElement>('formElement')
 const saveResult = ref<SettingsSaveResult | null>(null)
 const saveError = ref('')

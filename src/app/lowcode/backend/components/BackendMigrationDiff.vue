@@ -9,7 +9,7 @@ import {
   type MigrationPlan,
   type MigrationRiskLevel
 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { EMPTY_BACKEND_DATA_MODEL } from '../document'
 
@@ -17,7 +17,7 @@ const { application, baseline } = defineProps<{
   application?: BackendApplicationSpecV1
   baseline?: DataModelIR
 }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const plan = ref<MigrationPlan | null>(null)
 const planning = ref(false)
 const error = ref('')

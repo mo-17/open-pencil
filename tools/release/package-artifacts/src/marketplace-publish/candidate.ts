@@ -1,3 +1,5 @@
+const CANDIDATE_ARTIFACT_FETCH_TIMEOUT_MS = 15_000
+
 import { readFile } from 'node:fs/promises'
 
 import * as v from 'valibot'
@@ -37,7 +39,7 @@ export async function loadLiveSnapshot(
     redirect: 'error',
     credentials: 'omit',
     cache: 'no-store',
-    signal: AbortSignal.timeout(15_000)
+    signal: AbortSignal.timeout(CANDIDATE_ARTIFACT_FETCH_TIMEOUT_MS)
   })
   if (
     response.status !== 200 ||

@@ -1,4 +1,11 @@
-import { bytesStream, readStreamBytes, renameFigArchive, streamFigArchive } from '@open-pencil/fig'
+import {
+  bytesStream,
+  figCheckpointRecords,
+  readStreamBytes,
+  renameFigArchive,
+  streamFigArchive,
+  type FigUnreadVariable
+} from '@open-pencil/fig'
 import {
   adaptPaintBindingsToSchema,
   createFigNodeExportCaches,
@@ -7,11 +14,13 @@ import {
   nameImagesForFigma,
   placeSlotContent
 } from '@open-pencil/fig/node-change'
-import { initCodec, type NodeChange } from '@open-pencil/kiwi/fig/codec'
-import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { initCodec } from '@open-pencil/kiwi/fig/codec'
+import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { readComments } from '@open-pencil/scene-graph/comments'
 import { orderKeyBetween, siblingOrderKeys } from '@open-pencil/scene-graph/order-keys'
 import type { GUID } from '@open-pencil/scene-graph/primitives'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { figCompressionLevel } from '#core/io/formats/fig/compression'
 import { projectLowcodeNodeForFigma } from '#core/io/formats/fig/lowcode-projection'
@@ -27,10 +36,12 @@ import {
   sceneNodeToKiwi
 } from '#core/kiwi/fig/node-change/serialize'
 import { cloneSceneGraphForFigExport } from '#core/kiwi/fig/parse/transfer'
+import { figArchive } from '#core/kiwi/fig/session/archive/access'
 import {
   hasPendingReaderPages,
   populateFigInternalPages,
-  populateReaderExport
+  populateReaderExport,
+  readerCheckpoint
 } from '#core/kiwi/fig/session/document-state'
 import { originalFigArchive } from '#core/kiwi/fig/session/original-archive'
 
@@ -46,6 +57,7 @@ import {
   type KiwiNodeChange,
   prepareFigExport
 } from './setup'
+import { savedSlotContentFor } from './slot-content'
 import { appendVariableNodeChanges, assignSharedStyleGuids } from './variables'
 
 interface CompatibleFigProjection {
@@ -88,6 +100,7 @@ function createCompatibleFigProjection(graph: SceneGraph): CompatibleFigProjecti
 type InternalResourceContext = FigExportSetup & {
   nodeChanges: KiwiNodeChange[]
   caches: FigNodeExportCaches
+  unreadVariables: readonly FigUnreadVariable[]
 }
 
 /**
@@ -163,14 +176,15 @@ function appendInternalResources(context: InternalResourceContext): Map<string, 
       )
     )
   }
-  if (graph.variableCollections.size > 0) {
+  if (graph.variableCollections.size > 0 || context.unreadVariables.length > 0) {
     appendVariableNodeChanges(
       graph,
       nodeChanges,
       internalCanvasGuid,
       context.varIdToGuid,
       context.modeIdToGuid,
-      nextPosition
+      nextPosition,
+      context.unreadVariables
     )
   }
   return orderKeys
@@ -179,9 +193,8 @@ function appendInternalResources(context: InternalResourceContext): Map<string, 
 function appendSlotRecords(
   nodeChanges: KiwiNodeChange[],
   slots: KiwiNodeChange[],
-  canvas: GUID | null
-): void {
-  if (!canvas) return
+  canvas: GUID
+): () => string {
   let last: string | null = null
   for (const change of nodeChanges) {
     const parent = change.parentIndex
@@ -189,11 +202,13 @@ function appendSlotRecords(
       continue
     if (last === null || parent.position > last) last = parent.position
   }
-  placeSlotContent(slots, canvas, 0, () => {
+  const nextPosition = () => {
     last = orderKeyBetween(last, null)
     return last
-  })
+  }
+  placeSlotContent(slots, canvas, 0, nextPosition)
   appendAll(nodeChanges, slots)
+  return nextPosition
 }
 
 export type ExportFigFileOptions = FigWriteOptions & IOContext
@@ -215,7 +230,8 @@ export async function exportFigFileWithOptions(
     pageId: options.thumbnailPageId,
     renderHeadlessThumbnail: options.renderThumbnail,
     profile: options.profile,
-    documentName: options.documentName
+    documentName: options.documentName,
+    withoutComments: options.withoutComments
   })
 }
 
@@ -226,7 +242,10 @@ export async function exportFigFileStream(
 ): Promise<ReadableStream<Uint8Array>> {
   const profile = options.profile ?? 'roundtrip'
   const reuseArchive = profile === 'roundtrip' && (await archiveImagesNamedForFigma(sourceGraph))
-  const originalArchive = reuseArchive ? await originalFigArchive(sourceGraph) : null
+  const dropsComments = !!options.withoutComments && readComments(sourceGraph).length > 0
+  const repairedLoops = (readerCheckpoint(sourceGraph)?.droppedRecordIds?.length ?? 0) > 0
+  const originalArchive =
+    reuseArchive && !dropsComments && !repairedLoops ? await originalFigArchive(sourceGraph) : null
   const reused =
     originalArchive && options.documentName
       ? renameFigArchive(originalArchive, options.documentName)
@@ -249,44 +268,13 @@ export async function exportFigFileStream(
   })
 }
 
-async function writeFigFile(
-  sourceGraph: SceneGraph,
-  runtime: FigNodeChangeExportRuntime,
-  options: FigFileExtrasOptions
-): Promise<ReadableStream<Uint8Array>> {
-  const profile = options.profile ?? 'roundtrip'
-  await initCodec()
-  // The export reads the document itself and writes nothing to it. Only pages still in the
-  // archive need a copy, which they load into instead of the document.
-  let graph = sourceGraph
-  if (hasPendingReaderPages(sourceGraph)) {
-    graph = cloneSceneGraphForFigExport(sourceGraph)
-    populateReaderExport(sourceGraph, graph)
-  }
-  const compatibleProjection =
-    profile === 'figma-compatible' ? createCompatibleFigProjection(graph) : null
-  if (compatibleProjection) await prepareFigmaProjectionFonts(compatibleProjection.nodes)
-  const exportRuntime = compatibleProjection
-    ? {
-        ...runtime,
-        ...compatibleProjection.runtime,
-        shapeText: runtime.shapeText?.bind(runtime),
-        textDecorations: runtime.textDecorations?.bind(runtime)
-      }
-    : runtime
-  const setup = await prepareFigExport(graph, exportRuntime)
-  if (compatibleProjection) {
-    const additionalDigests = await buildFontDigestMap(graph, compatibleProjection.nodes)
-    for (const [key, digest] of additionalDigests) setup.fontDigestMap.set(key, digest)
-  }
-  const caches = createFigNodeExportCaches(graph)
-  const { compiled, schemaDeflated, schema } = exportSchema(graph)
-  const { canvasEntries, internalCanvasGuid, localIdCounter, blobs } = setup
-  const nodeChanges: KiwiNodeChange[] = [setup.documentNc]
-  for (const entry of canvasEntries) nodeChanges.push(entry.canvasNc)
-
-  const orderKeys = appendInternalResources({ ...setup, nodeChanges, caches })
-
+function writeCanvasLayers(
+  setup: Awaited<ReturnType<typeof prepareFigExport>>,
+  nodeChanges: KiwiNodeChange[],
+  orderKeys: ReadonlyMap<string, string>,
+  caches: ReturnType<typeof createFigNodeExportCaches>
+): KiwiNodeChange[] {
+  const { canvasEntries, graph, localIdCounter, blobs } = setup
   const orderedCanvasEntries = [
     ...canvasEntries.filter((entry) => entry.page.internalOnly),
     ...canvasEntries.filter((entry) => !entry.page.internalOnly)
@@ -318,7 +306,80 @@ async function writeFigFile(
       )
     }
   }
-  appendSlotRecords(nodeChanges, slotContentRecords, internalCanvasGuid)
+  return slotContentRecords
+}
+
+async function prepareFullWrite(
+  sourceGraph: SceneGraph,
+  runtime: FigNodeChangeExportRuntime,
+  options: FigFileExtrasOptions
+) {
+  // The export reads the document itself and writes nothing to it. Only pages still in the
+  // archive need a copy, which they load into instead of the document.
+  let graph = sourceGraph
+  let checkpoint = readerCheckpoint(sourceGraph)
+  if (hasPendingReaderPages(sourceGraph)) {
+    graph = cloneSceneGraphForFigExport(sourceGraph)
+    checkpoint = populateReaderExport(sourceGraph, graph) ?? checkpoint
+  }
+  const compatibleProjection =
+    options.profile === 'figma-compatible' ? createCompatibleFigProjection(graph) : null
+  if (compatibleProjection) await prepareFigmaProjectionFonts(compatibleProjection.nodes)
+  const exportRuntime = compatibleProjection
+    ? {
+        ...runtime,
+        ...compatibleProjection.runtime,
+        shapeText: runtime.shapeText?.bind(runtime),
+        textDecorations: runtime.textDecorations?.bind(runtime)
+      }
+    : runtime
+  const archived = await figArchive(sourceGraph)?.info()
+  const setup = await prepareFigExport(graph, exportRuntime, {
+    withoutComments: options.withoutComments,
+    recordOwners: checkpoint && figCheckpointRecords(checkpoint),
+    archiveRecordIds: archived?.recordIds,
+    nextLocalId: archived?.nextLocalId,
+    unreadVariables: archived?.unreadVariables
+  })
+  if (compatibleProjection) {
+    const additionalDigests = await buildFontDigestMap(graph, compatibleProjection.nodes)
+    for (const [key, digest] of additionalDigests) setup.fontDigestMap.set(key, digest)
+  }
+  return { graph, archived, setup }
+}
+
+async function writeFigFile(
+  sourceGraph: SceneGraph,
+  runtime: FigNodeChangeExportRuntime,
+  options: FigFileExtrasOptions
+): Promise<ReadableStream<Uint8Array>> {
+  await initCodec()
+  const { graph, archived, setup } = await prepareFullWrite(sourceGraph, runtime, options)
+  const caches = createFigNodeExportCaches(graph)
+  const { compiled, schemaDeflated, schema } = exportSchema(graph)
+  const { canvasEntries, internalCanvasGuid, blobs } = setup
+  const nodeChanges: KiwiNodeChange[] = [setup.documentNc]
+  for (const entry of canvasEntries) nodeChanges.push(entry.canvasNc)
+
+  const orderKeys = appendInternalResources({
+    ...setup,
+    nodeChanges,
+    caches,
+    unreadVariables: archived?.unreadVariables ?? []
+  })
+
+  const slotContentRecords = writeCanvasLayers(setup, nodeChanges, orderKeys, caches)
+  if (internalCanvasGuid) {
+    const nextPosition = appendSlotRecords(nodeChanges, slotContentRecords, internalCanvasGuid)
+    const saved = savedSlotContentFor(
+      nodeChanges,
+      archived?.slotContent ?? { records: [], blobs: [] },
+      internalCanvasGuid,
+      nextPosition,
+      blobs
+    )
+    appendAll(nodeChanges, saved)
+  }
 
   remapSerializedLowcodeMotionActionReferences(nodeChanges, (nodeId) =>
     resolveSerializedGraphNodeReference(graph, setup.nodeIdToGuid, nodeId)

@@ -210,7 +210,8 @@ describe('slide menu module canvas preview', () => {
             size: null,
             value: null,
             sectionTitle: null,
-            componentLabel: null
+            componentLabel: null,
+            hud: null
           }
         }),
         asCanvas(fontlessCanvas),

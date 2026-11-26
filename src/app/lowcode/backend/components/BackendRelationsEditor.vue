@@ -8,7 +8,7 @@ import {
   type DataForeignKeyIR,
   type DataRelationIR
 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import {
   BackendDraftOperationError,
@@ -24,7 +24,9 @@ const { application, nestjs = false } = defineProps<{
   application: BackendApplicationSpecV1
   nestjs?: boolean
 }>()
-const { panels, locale } = useI18n()
+const panels = useMessages('panels')
+const panelLibrariesMessages = useMessages('panels/libraries')
+const { locale } = useLocale()
 const nestJSText = computed(() => nestJSUICopy(locale.value))
 const operationError = ref('')
 const kind = ref<DataRelationIR['kind']>('one-to-many')
@@ -224,7 +226,7 @@ function changeOnDelete(relation: DataRelationIR, onDelete: DataForeignKeyIR['on
           class="rounded px-1 text-[0.5625rem] text-muted hover:bg-hover"
           @click="cancelEdit"
         >
-          {{ panels.cancel }}
+          {{ panelLibrariesMessages.cancel }}
         </button>
       </div>
       <select

@@ -1,4 +1,4 @@
-import type { Color, GUID, Matrix, Vector } from './types'
+import type { Color, EasingDataValue, GUID, Matrix, PaintFilter, Vector } from './types'
 
 // Type definitions
 
@@ -47,6 +47,7 @@ export interface Paint {
   imageScaleMode?: string
   /** Degrees an image turns in Fill, Fit, and Tile; a crop's transform holds its own turn. */
   rotation?: number
+  paintFilter?: PaintFilter
   sourceNodeId?: GUID
   scale?: number
   spacing?: number
@@ -71,6 +72,11 @@ export interface Effect {
     | 'BACKGROUND_BLUR'
     | 'FOREGROUND_BLUR'
     | 'GLASS'
+    | 'NOISE'
+    | 'GRAIN'
+    | 'REPEAT'
+    | 'SYMMETRY'
+    | 'CUSTOM'
   color?: Color
   offset?: Vector
   radius?: number
@@ -97,6 +103,13 @@ export interface Effect {
   endOffset?: Vector
   /** A progressive blur's radius at its start; `radius` is the radius at its end. */
   startRadius?: number
+  noiseType?: 'MONOTONE' | 'DUOTONE' | 'MULTITONE'
+  noiseSize?: Vector
+  density?: number
+  secondaryColor?: Color
+  opacity?: number
+  clipToShape?: boolean
+  seed?: number
   colorVar?: VariableDataEntry
   radiusVar?: VariableDataEntry
   spreadVar?: VariableDataEntry
@@ -130,6 +143,7 @@ export interface VariableAnyValue {
     expressionFunction?: string
     expressionArguments?: VariableDataEntry[]
   }
+  easingValue?: EasingDataValue
 }
 
 export interface VariableDataEntry {

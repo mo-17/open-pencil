@@ -10,7 +10,8 @@ import {
   validateModuleInstance,
   type ModuleInstanceV1
 } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import { errorMessage } from '@open-pencil/std/errors'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { createModuleFrameOverrides } from '#core/plugins/module-frame'
 import type { ModuleDefinition, ModuleResolution } from '#core/plugins/types'
@@ -473,7 +474,7 @@ function parseDataGridConfig(value: unknown): ParseResult {
     assertBoundedPluginConfigBytes(config, 'data grid config', DATA_GRID_MODULE_LIMITS.configBytes)
     return { ok: true, config }
   } catch (cause) {
-    return { ok: false, reason: cause instanceof Error ? cause.message : String(cause) }
+    return { ok: false, reason: errorMessage(cause) }
   }
 }
 

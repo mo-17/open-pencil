@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import * as Y from 'yjs'
 
-import { decodeNodeFromYjs, encodeNodeForYjs } from '@open-pencil/collab/node-codec'
+import { decodeNodeFromYjs, encodeNodeForYjs } from '@open-pencil/collab'
 import { createInstanceOverrideState } from '@open-pencil/scene-graph/instances/overrides'
 import { expectDefined } from '@open-pencil/test-support/assert'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'

@@ -7,7 +7,7 @@ import {
   createDescriptionsModuleFrameOverrides,
   DESCRIPTIONS_MODULE_DEFAULT_CONFIG
 } from '@open-pencil/core/plugins'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import {
   descriptionsDraftValid,

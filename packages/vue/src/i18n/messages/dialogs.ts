@@ -1,7 +1,5 @@
 import { params } from '@nanostores/i18n'
 
-import { i18n } from '#vue/i18n/create'
-
 import { aiDialogMessageDefaults } from './dialogs/ai'
 import { pluginDialogMessageDefaults } from './dialogs/plugins'
 import { storageDialogMessageDefaults } from './dialogs/storage'
@@ -506,5 +504,3 @@ export const dialogMessageDefaults = {
   collabSignalingSelfHosted: 'Self-hosted signaling',
   collabSignalingSupabase: 'Supabase Realtime signaling'
 } as const
-
-export const dialogMessages = i18n('dialogs', dialogMessageDefaults)

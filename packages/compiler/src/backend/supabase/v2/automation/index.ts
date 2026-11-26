@@ -10,7 +10,7 @@ import type {
   BackendQueueIR,
   BackendWebhookDestinationIR
 } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import { SUPABASE_AUTOMATION_PROVIDER_CAPABILITIES_V2 } from './descriptor'
 

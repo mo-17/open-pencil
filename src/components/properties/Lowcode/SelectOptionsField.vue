@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import { lowcodeSelectOptions } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { usePanelMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   editSelectOptions,
@@ -31,7 +31,7 @@ const emit = defineEmits<{
     previous: Record<string, unknown>
   ]
 }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const options = computed(() => lowcodeSelectOptions(properties.options))
 const dynamic = computed(() => properties.optionsSource != null)
 const multiple = computed(() => properties.multiple === true)

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { BackAction, NavigateAction } from '@open-pencil/scene-graph'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { navigationOperation, navigationTarget } from '@/app/lowcode/action/navigation'
 
 const { action, error } = defineProps<{ action: NavigateAction | BackAction; error?: string }>()
 const emit = defineEmits<{ 'update:action': [NavigateAction | BackAction] }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 function changeOperation(value: string): void {
   const next = navigationOperation(action, value)

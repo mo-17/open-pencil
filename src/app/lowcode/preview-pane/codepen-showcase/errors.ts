@@ -1,4 +1,5 @@
 import type { CodePenSidecarDiagnostic } from '@open-pencil/compiler/codepen/sidecar-wire'
+import { errorMessage } from '@open-pencil/std/errors'
 
 export interface CodePenShowcaseErrorDetails {
   message: string
@@ -30,7 +31,7 @@ export function codePenShowcaseErrorDetails(error: unknown): CodePenShowcaseErro
       ...(error.diagnostics.length > 0 ? { diagnostics: error.diagnostics } : {})
     }
   }
-  return { message: error instanceof Error ? error.message : String(error) }
+  return { message: errorMessage(error) }
 }
 
 export function codePenShowcaseErrorMessage(error: unknown): string {

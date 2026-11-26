@@ -29,12 +29,12 @@ import {
   type BackendOperationalEventV1
 } from '#lowcode/backend/release/operational-event'
 
-/* eslint-disable max-lines -- bounded sink fixtures and strict tamper cases share one contract boundary */
-import { maxOf } from '@open-pencil/scene-graph/arrays'
 import {
   canonicalManifestBytes,
   digestCanonicalManifest
 } from '@open-pencil/scene-graph/signed-manifest'
+/* eslint-disable max-lines -- bounded sink fixtures and strict tamper cases share one contract boundary */
+import { maxOf } from '@open-pencil/std/arrays'
 
 const STARTED_AT = '2026-09-09T00:00:00Z'
 const TERMINAL_AT = '2026-09-09T00:00:01Z'

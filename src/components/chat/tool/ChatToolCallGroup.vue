@@ -2,7 +2,7 @@
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui'
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { toolDisplayName, type ToolCallPart } from '@/app/ai/chat/tool-calls/display'
 import { toolState } from '@/app/ai/chat/tool-presentation'
@@ -28,7 +28,7 @@ const {
 }>()
 const emit = defineEmits<{ toolApproval: [id: string, approved: boolean] }>()
 const hasApproval = computed(() => parts.some((part) => part.state === 'approval-requested'))
-const { ai } = useI18n()
+const ai = useMessages('ai')
 const ui = chatToolGroupTheme()
 
 const earlier = computed(() => parts.slice(0, -1))

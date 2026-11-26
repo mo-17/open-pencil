@@ -10,7 +10,7 @@ import { blake3 } from '@noble/hashes/blake3.js'
 import { fromUint8Array } from 'js-base64'
 import * as v from 'valibot'
 
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 export interface DeployTarget {
   provider: 'netlify' | 'vercel' | 'cloudflare'

@@ -1,5 +1,7 @@
 import { expect, test, useEditorSetupWithClear } from '#tests/e2e/fixtures'
 
+type WorkflowScrollWindow = Window & { __workflowGraphMapScrollCalls?: number }
+
 const editor = useEditorSetupWithClear()
 
 async function setupWorkflowGraphMixedIssueTypes() {
@@ -193,7 +195,7 @@ test('workflow graph map issue summary separates missing and cycle counts', asyn
     workflowsPanel.getByTestId('lowcode-workflow-graph-map-search-summary')
   ).toContainText('2 nodes, 1 edge matching "call-beta"')
   await editor.page.evaluate(() => {
-    const pageWindow = window as Window & { __workflowGraphMapScrollCalls?: number }
+    const pageWindow = window as WorkflowScrollWindow
     pageWindow.__workflowGraphMapScrollCalls = 0
     const originalScrollIntoView = Element.prototype.scrollIntoView
     Element.prototype.scrollIntoView = function scrollIntoViewSpy(
@@ -246,9 +248,7 @@ test('workflow graph map issue summary separates missing and cycle counts', asyn
   await expect
     .poll(() =>
       editor.page.evaluate(
-        () =>
-          (window as Window & { __workflowGraphMapScrollCalls?: number })
-            .__workflowGraphMapScrollCalls ?? 0
+        () => (window as WorkflowScrollWindow).__workflowGraphMapScrollCalls ?? 0
       )
     )
     .toBeGreaterThanOrEqual(4)

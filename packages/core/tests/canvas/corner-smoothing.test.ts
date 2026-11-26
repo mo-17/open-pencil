@@ -4,7 +4,7 @@ import { canvasMock } from '#core-tests/canvas/effects/helpers'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { drawNodeFill } from '#core/canvas/fills'
+import { drawNodeFill } from '#core/canvas/fills/paint'
 import { makeSmoothRRectPath } from '#core/canvas/shapes'
 
 import { asCanvas, asRenderer } from './helpers'

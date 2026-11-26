@@ -4,8 +4,8 @@ import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
-import { SkiaRenderer } from '#core/canvas/renderer'
 import { recordRenderChunk, RenderChunkIndex } from '#core/canvas/renderer/chunks'
+import { SkiaRenderer } from '#core/canvas/renderer/skia'
 
 let ck: Awaited<ReturnType<typeof initCanvasKit>>
 beforeAll(async () => {

@@ -10,7 +10,7 @@ import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 import { pixelLength } from '@open-pencil/scene-graph/text'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { createDerivedGlyphPathCache } from '#core/canvas/text/derived'
 
 export function createMockCanvas() {

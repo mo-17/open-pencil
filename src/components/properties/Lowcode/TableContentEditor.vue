@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 
 import { TABLE_MODULE_LIMITS, type TableDataV1 } from '@open-pencil/core/plugins'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 const { modelValue, label, error } = defineProps<{
   modelValue: TableDataV1
@@ -14,7 +14,7 @@ const emit = defineEmits<{
   commit: [value: TableDataV1]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const draft = ref(cloneTable(modelValue))
 const textLength = computed(() =>
   [...draft.value.columns, ...draft.value.rows.flat()].reduce(

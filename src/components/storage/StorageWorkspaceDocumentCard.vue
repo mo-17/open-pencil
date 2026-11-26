@@ -2,7 +2,7 @@
 import { compact } from 'es-toolkit/array'
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { StorageDocument } from '@/app/integrations/storage'
 import type { LocalSyncStatus } from '@/app/storage/local-store'
@@ -25,7 +25,7 @@ const {
   disabled?: boolean
 }>()
 defineEmits<{ open: []; delete: [] }>()
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const boundedProgress = computed(() =>
   progress == null ? null : Math.min(1, Math.max(0, progress))
 )

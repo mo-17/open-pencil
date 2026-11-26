@@ -248,7 +248,8 @@ const ALL_FORCED = (): boolean => true
  * Figma refreshes them when a variable's value or a layer's mode changes.
  */
 export function refreshBoundPaints(graph: SceneGraph, node: SceneNode): void {
-  if (hasBoundPaints(node)) refresh(graph, node, NONE_FORCED)
+  if (hasBoundPaints(node))
+    graph.preserveSourceMetadataDuring(() => refresh(graph, node, NONE_FORCED))
 }
 
 /** Gives one bound paint its variable's color for the layer, as binding it does in Figma. */

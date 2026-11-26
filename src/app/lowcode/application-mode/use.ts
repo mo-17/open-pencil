@@ -4,7 +4,8 @@ import {
   lowcodeApplicationShellSlotEligible,
   validateLowcodeApplicationGuardMessage
 } from '@open-pencil/lowcode'
-import { usePageMessages, useRetainedActivity } from '@open-pencil/vue'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { getActiveEditorStoreOrNull } from '@/app/editor/active-store'
 
@@ -169,7 +170,7 @@ export function useApplicationModeModel(
 }
 
 export function useApplicationMode() {
-  const messages = usePageMessages()
+  const messages = useMessages('pages')
   return useApplicationModeModel(
     () => getActiveEditorStoreOrNull() ?? undefined,
     useRetainedActivity(),

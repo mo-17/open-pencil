@@ -71,7 +71,7 @@ import { createUndoActions } from './undo'
 import { createVariableActions } from './variables/actions'
 import { createVectorEditActions } from './vector/create'
 import { createVectorizeActions } from './vectorize'
-import { createViewportActions } from './viewport'
+import { createViewportActions } from './viewport/actions'
 import { createViewportSize } from './viewport/size'
 import { createCanvasViewActions, offeredTool } from './views'
 
@@ -155,7 +155,9 @@ export function createEditor(options: EditorOptions = {}) {
   void prefetchFigmaSchema()
 
   const graphReads = createGraphReadActions(() => _graph)
-  const { runLayoutForNode, runMutationWithLayout } = createLayoutRunner(() => _graph)
+  const { runLayoutForNode, runLayoutForParents, runMutationWithLayout } = createLayoutRunner(
+    () => _graph
+  )
   const pendingTextLayout = createPendingTextLayout({
     getGraph: () => _graph,
     getRenderer: canvas.getRenderer,
@@ -164,7 +166,7 @@ export function createEditor(options: EditorOptions = {}) {
     requestRender,
     onEditorEvent
   })
-  const { scheduleComponentSync, flushComponentSync, isSyncingComponents } =
+  const { scheduleComponentSync, flushComponentSync, isSyncingComponents, withoutComponentSync } =
     createComponentSyncScheduler(() => _graph, requestRender)
 
   const { subscribeToGraph, unsubscribeFromGraph } = createGraphEventSubscription({
@@ -221,6 +223,7 @@ export function createEditor(options: EditorOptions = {}) {
     setActiveTool,
     setNavigationPhase,
     runLayoutForNode,
+    runLayoutForParents,
     runMutationWithLayout,
     subscribeToGraph
   }
@@ -231,7 +234,6 @@ export function createEditor(options: EditorOptions = {}) {
   const structure = createStructureActions(ctx)
   const components = createComponentActions(ctx)
   const clipboard = createClipboardActions(ctx)
-  const colorSpace = createColorSpaceActions(ctx)
   const documentSettings = createDocumentSettingsActions(ctx)
   const undoActions = createUndoActions(ctx)
   const nodes = createNodeActions(ctx)
@@ -255,6 +257,11 @@ export function createEditor(options: EditorOptions = {}) {
   const selection = createSelectionActions(ctx)
   const shaderFrames = createShaderFrames(ctx, options)
   const { cancelPendingSwitch, ...pages } = createPageActions(ctx, shaderFrames)
+  const colorSpace = createColorSpaceActions(ctx, {
+    loadPageNodes: pages.loadPageNodes,
+    withoutComponentSync,
+    refusal: (profile, mode) => readOnly.refusal('setDocumentColorSpace', [profile, mode])
+  })
   const guides = createGuideActions(ctx)
   const motionPreview = createMotionPreviewActions(ctx)
   const clearPreviewForTarget = (nodeId: string) => {

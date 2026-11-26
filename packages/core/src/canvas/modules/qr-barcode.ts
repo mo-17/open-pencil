@@ -1,8 +1,7 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   QR_BARCODE_MODULE_TYPE,
   QR_BARCODE_PLUGIN_ID,

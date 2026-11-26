@@ -5,6 +5,8 @@ import { dirname, resolve } from 'node:path'
 import { compact } from 'es-toolkit/array'
 import * as v from 'valibot'
 
+import { errorMessage } from '@open-pencil/std/errors'
+
 export interface Options {
   port: string
   selector: string
@@ -112,7 +114,7 @@ function runTauriMCP(args: string[], deps: AckDeps): string {
   try {
     return run(['tauri-mcp', ...args], deps)
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+    const message = errorMessage(error)
     if (!/ENOENT|not found|No such file/i.test(message)) throw error
     return run(['bunx', 'tauri-mcp', ...args], deps)
   }

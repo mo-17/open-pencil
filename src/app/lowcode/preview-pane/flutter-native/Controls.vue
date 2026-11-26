@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import { IS_TAURI } from '@open-pencil/core/constants'
-import { useCodeMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { PreviewRefreshPolicy } from '../compile-scheduler'
 import { previewSyncDescription } from '../sync-copy'
@@ -10,7 +10,7 @@ import SyncModeSelect from '../SyncModeSelect.vue'
 import { useFlutterNativePreview } from './use'
 
 const policy = defineModel<PreviewRefreshPolicy>({ required: true })
-const messages = useCodeMessages()
+const messages = useMessages('code')
 const { devices, deviceId, state, busy, error, progress, warnings, discover, start, reload, stop } =
   useFlutterNativePreview(policy)
 const running = computed(() => state.value.phase === 'running' || state.value.phase === 'reloading')

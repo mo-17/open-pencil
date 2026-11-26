@@ -17,7 +17,8 @@ import {
   lowcodeRouteMatches,
   resolveLowcodeApplicationPages
 } from '@open-pencil/lowcode'
-import { useCodeMessages, useI18n } from '@open-pencil/vue'
+import { errorMessage, isAbortError } from '@open-pencil/std/errors'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { useCollabInjected } from '@/app/collab/use'
 import type { PreviewDocStatePayload } from '@/app/collab/use'
@@ -100,8 +101,8 @@ import {
 import { usePreviewViewport } from './viewport/use'
 
 const emit = defineEmits<{ close: []; 'request-expand': [complete: () => void] }>()
-const { locale } = useI18n()
-const codeMessages = useCodeMessages()
+const { locale } = useLocale()
+const codeMessages = useMessages('code')
 const debugCopy = computed(() => runtimeDebugCopy(locale.value))
 const runtimeDebug = useRuntimeDebug(postIframe)
 const { embeddedVisible = true } = defineProps<{ embeddedVisible?: boolean }>()
@@ -591,7 +592,7 @@ async function openCompilerPreviewPopout(): Promise<void> {
     const result = await runInstalledPluginCommand(store, installed.plugin, installed.contribution)
     toast.info(result.message)
   } catch (cause) {
-    toast.error(cause instanceof Error ? cause.message : String(cause))
+    toast.error(errorMessage(cause))
   }
 }
 
@@ -941,7 +942,7 @@ function handlePreviewNavigateMessage(
     })
     .catch((error: unknown) => {
       // Opening another document or an author page switch may retire this navigation.
-      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+      if (!(error instanceof DOMException && isAbortError(error))) throw error
     })
     .finally(() => {
       suppressOutboundNavigate = false

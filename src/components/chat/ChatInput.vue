@@ -2,8 +2,8 @@
 import { compact } from 'es-toolkit/array'
 import { computed, ref } from 'vue'
 
-import { ACP_AGENTS } from '@open-pencil/core/constants'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { ACP_AGENTS, providerKind } from '@open-pencil/core/constants'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { VisualChatAttachment } from '@/app/ai/chat/attachments'
 import { MAX_REFERENCED_NODES, resolveReferencedNodes } from '@/app/ai/chat/context'
@@ -24,7 +24,8 @@ import AppDropOverlay from '@/components/ui/feedback/AppDropOverlay.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 
 const { providerID, providerDef, modelID, customModelID } = useAIChat()
-const { ai, dialogs } = useI18n()
+const ai = useMessages('ai')
+const dialogs = useMessages('dialogs')
 
 const {
   status,
@@ -86,12 +87,12 @@ function toggleContextSelection() {
 const fileInput = ref<HTMLInputElement>()
 const isStreaming = computed(() => status === 'streaming' || status === 'submitted')
 const isBusy = computed(() => initializing || isStreaming.value)
-const isACPProvider = computed(() => providerID.value.startsWith('acp:'))
+const isACPProvider = computed(() => providerKind(providerID.value) === 'acp')
 const isAgentProvider = computed(
-  () => providerID.value.startsWith('acp:') || providerID.value === 'harness:pi'
+  () => providerKind(providerID.value) === 'acp' || providerKind(providerID.value) === 'harness'
 )
 const agentName = computed(() => {
-  if (providerID.value === 'harness:pi') return 'Pi'
+  if (providerKind(providerID.value) === 'harness') return 'Pi'
   const agentId = providerID.value.replace('acp:', '')
   return ACP_AGENTS.find((agent) => agent.id === agentId)?.name ?? agentId
 })

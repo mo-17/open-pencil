@@ -5,11 +5,11 @@ import { repoPath } from '#core-tests/helpers/paths'
 import type { CanvasKit, Image, Surface } from '@open-pencil/canvaskit'
 import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
-import { appendAll, maxOf } from '@open-pencil/scene-graph/arrays'
+import { appendAll, maxOf } from '@open-pencil/std/arrays'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { renderModulePreview } from '#core/canvas/modules/registry'
-import { SkiaRenderer } from '#core/canvas/renderer'
+import { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   EFFECT_PICK_CATALOG,
   createEffectPickModuleFrameOverrides

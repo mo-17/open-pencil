@@ -1,5 +1,4 @@
 import { hasOnlyBackendArrayIndexes } from '#compiler/backend/data-shape'
-/* oxlint-disable max-lines -- V2 retains the complete V1 artifact boundary plus pre-callback authority checks. */
 
 import {
   canonicalBackendApplicationV2Bytes,
@@ -9,7 +8,8 @@ import {
   type BackendCapabilityV2,
   type BackendDiagnostic
 } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+/* oxlint-disable max-lines -- V2 retains the complete V1 artifact boundary plus pre-callback authority checks. */
+import type { JSONValue } from '@open-pencil/std/json'
 
 import {
   RuntimeReadonlyBackendFiles,

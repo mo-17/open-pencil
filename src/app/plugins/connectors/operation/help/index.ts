@@ -5,8 +5,8 @@ import type {
   PluginParameterSchemaType,
   PluginParameterSchemaV2
 } from '@open-pencil/plugin-contracts'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
-import type { Locale } from '@open-pencil/vue'
+import { appendAll } from '@open-pencil/std/arrays'
+import type { Locale } from '@open-pencil/vue/i18n'
 
 import { REVIEWED_EXTERNAL_SERVICE_CATALOG } from '@/app/plugins/connectors/services'
 

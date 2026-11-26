@@ -21,6 +21,7 @@
     "@open-pencil/core": "workspace:*",
     "@open-pencil/lowcode": "workspace:*",
     "@open-pencil/scene-graph": "workspace:*",
+    "@open-pencil/std": "workspace:*",
     "@vue/compiler-sfc": "^3.5.29",
     "js-base64": "^3.9.3",
     "tailwindcss": "4.3.3"

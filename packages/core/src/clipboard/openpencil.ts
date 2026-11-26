@@ -16,7 +16,7 @@ import {
   setInstanceOverride,
   type InstanceOverrideState
 } from '@open-pencil/scene-graph/instances/overrides'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import type { ClipboardSnapshot } from '#core/editor/clipboard/copy'
 
@@ -51,7 +51,10 @@ const NODE_TYPES: Record<NodeType, true> = {
   INSTANCE: true,
   CONNECTOR: true,
   SHAPE_WITH_TEXT: true,
-  STICKY: true
+  STICKY: true,
+  SLIDE: true,
+  SLIDE_GRID: true,
+  SLIDE_ROW: true
 }
 
 interface SerializedGeometryPath {

@@ -3,10 +3,7 @@ const MAX_FAVORITES = 1000
 const MAX_KEY_LENGTH = 4096
 const MAX_STORED_LENGTH = 1024 * 1024
 
-export interface AssetFavoritesStorage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-}
+export type AssetFavoritesStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 function parseFavorites(raw: string | null): Set<string> {
   if (raw === null) return new Set()

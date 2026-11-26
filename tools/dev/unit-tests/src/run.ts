@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
-
 import { resolve } from 'node:path'
 
 import { chunk } from 'es-toolkit/array'
 
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import {
   cancellationCode,
@@ -176,7 +176,7 @@ if (import.meta.main) {
       cancellation.dispose()
     }
   } catch (error) {
-    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+    process.stderr.write(`${errorMessage(error)}\n`)
     process.exitCode = 1
   }
 }

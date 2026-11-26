@@ -8,7 +8,7 @@ import {
   type MotionPolylinePath,
   type MotionTrack
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import NumberField from '@/components/inputs/NumberField.vue'
 import IconButton from '@/components/ui/button/IconButton.vue'
@@ -33,7 +33,7 @@ const emit = defineEmits<{
   removeSegment: [segmentIndex: number]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const polylinePath = computed<MotionPolylinePath | undefined>(() =>
   track.path?.version === 2 ? undefined : track.path
 )

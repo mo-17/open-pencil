@@ -9,11 +9,11 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import Matrix from '@open-pencil/scene-graph/matrix'
 
 import { drawSelection } from '#core/canvas/overlays/selection'
-import { SkiaRenderer } from '#core/canvas/renderer'
 import {
   sceneContentDependsOnOverlay as hasVolatileOverlay,
   renderSceneToCanvas
 } from '#core/canvas/renderer/pipeline'
+import { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { renderNode } from '#core/canvas/scene'
 import { renderNodesToSVG } from '#core/io/formats/svg'
 import { computeMotionLayoutPreview, setTextMeasurer } from '#core/layout'

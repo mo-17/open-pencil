@@ -1,13 +1,14 @@
-import { randomHex } from '@open-pencil/scene-graph/random'
+import type { StorageRetryErrorOptions } from '@/app/integrations/storage/types'
+const NATIVE_STORAGE_RETRY_DELAY_MS = 25
+
+import { randomHex } from '@open-pencil/std/random'
 
 import type { ParsedContentRange } from './content-range'
 import { tauriResponseBody, withAbortSignal, type TauriHttpHeader } from './http'
 
 export type StorageNativeInvoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>
 
-export type StorageNativeErrorOptions = ErrorOptions & {
-  retryAfterMs?: number
-}
+export type StorageNativeErrorOptions = StorageRetryErrorOptions
 
 export interface StorageJSONObject {
   [key: string]: unknown
@@ -65,7 +66,7 @@ async function cancelOAuthOperation(
     }
     if (attempt < 2) {
       await new Promise<void>((resolve) => {
-        setTimeout(resolve, 25)
+        setTimeout(resolve, NATIVE_STORAGE_RETRY_DELAY_MS)
       })
     }
   }

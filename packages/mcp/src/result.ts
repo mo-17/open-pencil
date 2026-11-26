@@ -1,5 +1,7 @@
 import { Buffer } from 'node:buffer'
 
+import { errorMessage } from '@open-pencil/std/errors'
+
 export type MCPContent =
   | { type: 'text'; text: string }
   | { type: 'image'; data: string; mimeType: string }
@@ -23,10 +25,6 @@ export function resultTooLargeMessage(kind: string, bytes: number, hint: string)
 
 function normalizedData(data: unknown): unknown {
   return data === undefined ? null : data
-}
-
-function stringifyJSON(value: unknown): string | undefined {
-  return JSON.stringify(value)
 }
 
 function isStructuredContent(value: unknown): value is Record<string, unknown> {
@@ -68,20 +66,6 @@ export function ok(data: unknown, toolName?: string, meta?: Record<string, unkno
     content: [{ type: 'text', text }],
     structuredContent: toStructuredContent(normalized),
     ...(meta ? { _meta: meta } : {})
-  }
-}
-
-function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message
-  if (typeof error === 'string') return error
-  if (error && typeof error === 'object' && 'message' in error) {
-    const message = (error as { message?: unknown }).message
-    if (typeof message === 'string') return message
-  }
-  try {
-    return stringifyJSON(error) ?? String(error)
-  } catch {
-    return String(error)
   }
 }
 

@@ -1,9 +1,10 @@
+import type { JoinCollabRoom } from '@open-pencil/collab'
+
 import { usesTestCollabTransport } from './policy'
 import { joinTestCollabRoom } from './test'
 import { joinTrysteroCollabRoom } from './trystero'
-import type { JoinCollabRoom } from './types'
 
 export const joinCollabRoom: JoinCollabRoom = (roomId, options) =>
   usesTestCollabTransport() ? joinTestCollabRoom(roomId) : joinTrysteroCollabRoom(roomId, options)
 
-export type { CollabActionReceiver, CollabRoomTransport, JoinCollabRoom } from './types'
+export type { CollabActionReceiver, CollabRoomTransport, JoinCollabRoom } from '@open-pencil/collab'

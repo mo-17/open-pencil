@@ -4,8 +4,8 @@ import type { ComponentProp, VariantAxis } from '#compiler/ir/types'
 
 import { LOWCODE_GENERATED_RUNTIME_IDENTIFIERS } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { parseVariantName } from '@open-pencil/scene-graph/variant-name'
+import { appendAll } from '@open-pencil/std/arrays'
 
 export const COMPONENT_FIXED_PROP_NAMES = [
   '__opPrototypeScope',

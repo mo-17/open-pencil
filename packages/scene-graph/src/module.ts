@@ -1,4 +1,4 @@
-import type { JSONObject } from './primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 export interface ModuleInstanceV1 {
   version: 1

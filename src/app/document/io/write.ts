@@ -1,17 +1,14 @@
 import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
 
-import { randomHex } from '@open-pencil/scene-graph/random'
-
-import type { EditorState } from '@open-pencil/core'
+import { randomHex } from '@open-pencil/std/random'
 
 import { describeDiagnosticError, recordDocumentFailure } from '@/app/diagnostics'
+import type { NamedDocumentState } from '@/app/document/io/state'
 import { storageLocationOf } from '@/app/integrations/storage/location'
 import type { StorageDocumentBinding } from '@/app/integrations/storage/types'
 import type { StorageProfileMutationLease } from '@/app/storage/mutation-drain'
 import { persistStorageCanvasLocally } from '@/app/storage/sync/persist'
 import { isTauri } from '@/app/tauri/env'
-
-type WriteDocumentState = EditorState & { documentName: string }
 
 export type DocumentWriteTarget =
   | Readonly<{
@@ -27,7 +24,7 @@ export type DocumentWriteOptions = Readonly<{
 }>
 
 type DocumentWriterOptions = {
-  state: WriteDocumentState
+  state: NamedDocumentState
   getFilePath: () => string | null
   getFileHandle: () => FileSystemFileHandle | null
   getStorageBinding: () => StorageDocumentBinding | null
@@ -62,12 +59,15 @@ async function writeDocumentTarget(
   data: DocumentWriteData,
   options?: DocumentWriteOptions
 ): Promise<void> {
-  const stream = data instanceof Uint8Array ? new ReadableStream<Uint8Array>({
-    start(controller) {
-      controller.enqueue(data)
-      controller.close()
-    }
-  }) : data
+  const stream =
+    data instanceof Uint8Array
+      ? new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(data)
+            controller.close()
+          }
+        })
+      : data
   try {
     if (target.kind === 'storage') {
       await persistStorageCanvasLocally({
@@ -147,7 +147,6 @@ async function saveTauriFile(path: string, stream: ReadableStream<Uint8Array>): 
     throw error
   }
 }
-
 
 export function createDocumentWriter(): TargetDocumentWriter
 export function createDocumentWriter(options: DocumentWriterOptions): CurrentDocumentWriter

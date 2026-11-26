@@ -16,7 +16,7 @@ import type { Vector } from '@open-pencil/scene-graph/primitives'
 
 import { createCanvasPointer } from '#vue/canvas/pointer/use'
 import { handleMoveMove, handleMoveUp, type MoveModifiers } from '#vue/shared/input/move/drag'
-import { handleSelectDown } from '#vue/shared/input/select'
+import { handleSelectDown } from '#vue/shared/input/select/press'
 import type { DragMove, DragState } from '#vue/shared/input/types'
 
 const ck = await initCanvasKit()

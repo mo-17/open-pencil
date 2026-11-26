@@ -1,9 +1,10 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
+
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { normalizeFontFamily, standardStyleName } from '@open-pencil/scene-graph/font-style'
 import { lineHeightPixels } from '@open-pencil/scene-graph/text'
 
-import { bytesToHex } from '../bytes'
 import type { FigNodeChangeExportRuntime } from '../export/runtime'
 import { encodePathCommandsBlob } from '../path/commands'
 import { alignGeneratedSingleLineGlyphs, generatedBaselineWithinLine } from './alignment'

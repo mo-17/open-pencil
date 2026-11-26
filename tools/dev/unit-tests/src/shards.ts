@@ -71,6 +71,7 @@ export const UNIT_TEST_GROUPS = {
   mcp: ['packages/mcp/tests'],
   render: ['packages/core/tests/canvas'],
   'scene-graph': [
+    'packages/std/tests',
     'packages/scene-graph/tests',
     'packages/collab/tests',
     'packages/core/tests/async-work'

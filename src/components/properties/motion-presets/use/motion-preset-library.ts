@@ -8,7 +8,9 @@ import {
   type MotionSpec,
   type MotionStaggerOptions
 } from '@open-pencil/scene-graph/motion'
-import { useI18n, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { errorMessage as describeError } from '@open-pencil/std/errors'
+import { useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import {
@@ -36,10 +38,6 @@ import {
   readMotionSelection
 } from '@/app/properties/motion'
 import { motionNodeAuthoringCapabilityReason } from '@/app/properties/motion/v2/capabilities'
-
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
 
 function enabledStagger(options: MotionPresetStaggerOptions): MotionStaggerOptions | undefined {
   return options.enabled
@@ -77,7 +75,7 @@ function matchingUserPresetKey(motion: MotionSpec): MotionPresetLibraryKey | und
 export function useMotionPresetLibrary() {
   const store = useEditorStore()
   const { selectedIds } = useSelectionState()
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
   const error = ref('')
   const exportJSON = ref('')
   const staggerEnabled = ref(false)
@@ -155,7 +153,7 @@ export function useMotionPresetLibrary() {
   }
 
   function reportError(cause: unknown) {
-    error.value = message(cause)
+    error.value = describeError(cause)
   }
 
   function motionFor(item: MotionPresetLibraryItem) {
@@ -241,7 +239,7 @@ export function useMotionPresetLibrary() {
       finish()
     } catch (cause) {
       reportError(cause)
-      finish(message(cause))
+      finish(describeError(cause))
     }
   }
 
@@ -260,7 +258,7 @@ export function useMotionPresetLibrary() {
       finish()
     } catch (cause) {
       reportError(cause)
-      finish(message(cause))
+      finish(describeError(cause))
     }
   }
 

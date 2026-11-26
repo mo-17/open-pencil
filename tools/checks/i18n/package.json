@@ -7,6 +7,7 @@
   },
   "dependencies": {
     "@open-pencil/cloud": "workspace:*",
+    "@open-pencil/std": "workspace:*",
     "es-toolkit": "^1.52.0"
   }
 }

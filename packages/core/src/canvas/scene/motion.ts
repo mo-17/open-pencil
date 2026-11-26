@@ -9,7 +9,7 @@ import { cubicPoint, polygonVertices } from '@open-pencil/scene-graph/geometry'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
 import { motionProjectionFlags } from '#core/canvas/motion-projection'
-import { type RenderOverlays } from '#core/canvas/renderer'
+import { type RenderOverlays } from '#core/canvas/renderer/skia'
 import { DEFAULT_SHADOW_COLOR, TRANSPARENT } from '#core/constants'
 import { isLineSegment, segmentToAbsolute } from '#core/vector/curve-math'
 

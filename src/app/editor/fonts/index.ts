@@ -1,7 +1,8 @@
 import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
 import * as nativePluginDialogModule from '@tauri-apps/plugin-dialog'
 import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
-import { useLocalStorage } from '@vueuse/core'
+import { createEventHook, useEventListener, useLocalStorage } from '@vueuse/core'
 import { ref, watch } from 'vue'
 
 import { IS_BROWSER, IS_TAURI } from '@open-pencil/core/constants'
@@ -27,6 +28,7 @@ import {
   UnsupportedFontFormatError
 } from '@open-pencil/core/text'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { toError } from '@open-pencil/std/errors'
 
 import {
   createBrowserDownloadedFontCache,
@@ -159,7 +161,7 @@ function scheduleFontLicenseInspection<T>(task: () => Promise<T>): Promise<T> {
         try {
           resolve(await task())
         } catch (error) {
-          reject(error instanceof Error ? error : new Error(String(error)))
+          reject(toError(error))
         } finally {
           activeFontLicenseInspections--
           drainFontLicenseInspectionQueue()
@@ -173,19 +175,24 @@ function scheduleFontLicenseInspection<T>(task: () => Promise<T>): Promise<T> {
 async function getTauriFonts(): Promise<HostFontFamily[]> {
   if (tauriFontsCache) return tauriFontsCache
   if (!tauriFontsPromise) {
-    tauriFontsPromise = invoke<HostFontFamily[]>('list_system_fonts')
+    const request: Promise<HostFontFamily[]> = invoke<HostFontFamily[]>('list_system_fonts')
       .then((fonts) => {
+        // A list asked for before the fonts changed again may answer after the newer one.
+        if (tauriFontsPromise !== request) return tauriFontsCache ?? fonts
         tauriFontsCache = Array.isArray(fonts) ? fonts : []
-        fontManager.setHostFontCatalog(tauriFontsCache)
-        return tauriFontsCache
+        // The weight list and family switches read each family's faces from these.
+        fontManager.setHostFontCatalog(fonts)
+        return fonts
       })
       .catch(() => [])
+    tauriFontsPromise = request
   }
   return tauriFontsPromise
 }
 
 export function preloadFonts(): void {
   configureTauriFontCache()
+  watchInstalledFonts()
   // The installed families are listed ahead for the font picker. The page draws them by name
   // already; a face registered under a family's name would stand in for all of its faces.
   if (isTauri()) {
@@ -193,6 +200,45 @@ export function preloadFonts(): void {
   }
   // Browser catalogs stay demand-driven (FontPicker or an actual missing face). This avoids
   // startup network requests and keeps document opening independent from third-party CDNs.
+}
+
+/** The event the desktop host sends once it has listed the system fonts again. */
+const FONTS_CHANGED_EVENT = 'fonts:changed'
+
+const installedFonts = createEventHook()
+let watchingInstalledFonts = false
+
+/** Hears fonts installed or removed while the app runs, until the caller's scope ends. */
+export const onInstalledFontsChanged = installedFonts.on
+
+function installedFontsChanged() {
+  void installedFonts.trigger()
+}
+
+/**
+ * Lists the installed fonts again when they change: the desktop host says so once it has read
+ * them anew; a browser can only be asked again, which costs no font reads, so it is asked when
+ * the window comes back, as it does after a font is installed in another app.
+ */
+function watchInstalledFonts() {
+  if (watchingInstalledFonts) return
+  watchingInstalledFonts = true
+  if (isTauri()) {
+    void listen(FONTS_CHANGED_EVENT, () => {
+      tauriFontsCache = null
+      tauriFontsPromise = null
+      void getTauriFonts().then(installedFontsChanged)
+    })
+    return
+  }
+  if (!IS_BROWSER) return
+  useEventListener(window, 'focus', () => {
+    if (fontManager.localAccessState() !== 'granted') return
+    void fontManager.refreshLocalFonts().then((changed) => {
+      if (changed) installedFontsChanged()
+      return undefined
+    })
+  })
 }
 
 export function localFontAccessState(): LocalFontAccessState {

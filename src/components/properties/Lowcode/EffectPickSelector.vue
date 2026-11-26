@@ -3,7 +3,8 @@ import { computed, ref, watch } from 'vue'
 
 import { EFFECT_PICK_CATALOG, type EffectPickConfigV1 } from '@open-pencil/core/plugins'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { getActiveEditorStore } from '@/app/editor/active-store'
 import { effectPickInactiveEvents, switchEffectPick } from '@/app/effect-pick/switch'
@@ -12,7 +13,7 @@ import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 
 const { node, config } = defineProps<{ node: SceneNode; config: EffectPickConfigV1 }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const editor = getActiveEditorStore()
 const active = useRetainedActivity()
 const failed = ref(false)

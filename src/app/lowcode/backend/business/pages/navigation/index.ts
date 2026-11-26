@@ -1,6 +1,6 @@
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
+import { maxOf } from '@open-pencil/std/arrays'
 
 import type { BusinessTemplateEditor } from '@/app/lowcode/backend/business/types'
 import { businessLabel } from '@/app/lowcode/backend/business/types'

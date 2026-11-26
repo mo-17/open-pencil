@@ -1,8 +1,8 @@
-import { useStore } from '@nanostores/vue'
 import { useEventListener } from '@vueuse/core'
 import { computed, ref, shallowRef } from 'vue'
 
-import { locale as appLocale, usePanelMessages, useDialogMessages } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { readLocalStorageText, writeLocalStorageText } from '@/app/cache'
 import { useEditorStore } from '@/app/editor/active-store'
@@ -41,9 +41,9 @@ import { insertModuleAsset } from './module-insertion'
 
 export function useAssetWorkbench() {
   const editor = useEditorStore()
-  const panels = usePanelMessages()
-  const dialogs = useDialogMessages()
-  const locale = useStore(appLocale)
+  const panels = useMessages('panels')
+  const dialogs = useMessages('dialogs')
+  const { locale } = useLocale()
   const query = ref('')
   const source = ref<AssetSource>('all')
   const category = ref<AssetCategory>('all')
@@ -177,7 +177,7 @@ export function useAssetWorkbench() {
       notice.value = panels.value.assetInsertedHint
     } catch (cause) {
       error.value = dialogs.value.pluginOperationFailed({
-        error: cause instanceof Error ? cause.message : String(cause)
+        error: errorMessage(cause)
       })
     } finally {
       busyModule.value = ''

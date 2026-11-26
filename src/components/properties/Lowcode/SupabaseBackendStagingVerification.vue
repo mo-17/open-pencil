@@ -2,7 +2,7 @@
 import { computed, onScopeDispose, ref, toRef, watch } from 'vue'
 
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { useSupabaseBackendStagingVerification } from '@/app/lowcode/supabase/backend/staging-verification'
@@ -19,7 +19,7 @@ const { config, reviewed, projectRefConfirmation, confirmedIndependentStaging, d
   }>()
 
 const emit = defineEmits<{ busy: [value: boolean] }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const editor = useEditorStore()
 const configRef = toRef(() => config)
 const reviewedRef = toRef(() => reviewed)

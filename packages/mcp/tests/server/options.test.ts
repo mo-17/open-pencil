@@ -5,6 +5,7 @@ import { join } from 'node:path'
 
 /* eslint-disable max-lines -- MCP server scenarios share lifecycle and transport fixtures */
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
+import * as v from 'valibot'
 
 import {
   MCP_AGENT_HEADER,
@@ -16,7 +17,11 @@ import { MAX_LAYOUT_SPACING } from '@open-pencil/scene-graph/layout'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { type ServerHandle, startServer } from '#mcp/server'
-import { createToolDescriptors, getMCPToolDefinitions, legacyDocumentToolName } from '#mcp/tool/manifest'
+import {
+  createToolDescriptors,
+  getMCPToolDefinitions,
+  legacyDocumentToolName
+} from '#mcp/tool/manifest'
 import type { MCPToolScope } from '#mcp/tool/scope'
 import { parseDiscoveryInfo } from '#mcp/transport/discovery'
 
@@ -510,6 +515,40 @@ describe('MCP server sharing only the selection', () => {
     })
     const call = browser.requests.find((request) => request.command === 'tool')
     expect(call?.args).toMatchObject({ name: 'get_node', scope: 'selection' })
+  })
+
+  test('keeps requests sent over an authenticated socket to the selection tools too', async () => {
+    const { browser, handle } = expectDefined(ctx, 'client')
+    const socket = await openWs(`ws://127.0.0.1:${handle.httpPort}`, TEST_CLIENT_AUTH_TOKEN)
+    const response = v.looseObject({ type: v.literal('response'), id: v.string(), ok: v.boolean() })
+    const request = async (id: string, command: string, args: object) => {
+      socket.send(JSON.stringify({ type: 'request', id, command, args }))
+      return readNextResponse(socket, response)
+    }
+
+    try {
+      expect(await request('settings', 'update_settings', { settings: {} })).toMatchObject({
+        id: 'settings',
+        ok: false
+      })
+      expect(await request('eval', 'eval', { code: 'figma.currentPage.name' })).toMatchObject({
+        ok: false
+      })
+      expect(
+        await request('delete', 'tool', { name: 'delete_nodes', args: { ids: ['0:1'] } })
+      ).toMatchObject({ ok: false })
+      expect(browser.requests).toEqual([])
+
+      // What the selection allows goes through, marked with the scope whatever the caller wrote.
+      await request('read', 'tool', { name: 'get_node', args: { id: '0:1' }, scope: 'document' })
+      expect(browser.requests).toHaveLength(1)
+      expect(browser.requests[0]).toMatchObject({
+        command: 'tool',
+        args: { name: 'get_node', scope: 'selection' }
+      })
+    } finally {
+      socket.close()
+    }
   })
 })
 

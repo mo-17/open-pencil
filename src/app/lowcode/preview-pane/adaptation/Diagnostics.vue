@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import { useCodeMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 
@@ -23,7 +23,7 @@ const {
   enabled?: boolean
 }>()
 const emit = defineEmits<{ jump: [nodeId: string] }>()
-const messages = useCodeMessages()
+const messages = useMessages('code')
 const titleId = useId()
 const status = computed(() =>
   adaptationDiagnosticStatus(messages.value, {

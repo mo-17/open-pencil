@@ -1,6 +1,6 @@
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { colorToFill } from '@open-pencil/scene-graph/color'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { compileSelectFixture, SELECT_FIXTURE_LAYOUT } from './compile'
 

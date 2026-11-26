@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { useI18n } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { openStorageWorkspace } from '@/app/shell/menu/navigation'
@@ -10,7 +10,9 @@ import Tip from '@/components/ui/overlay/Tip.vue'
 
 const store = useEditorStore()
 const router = useRouter()
-const { recovery, locale, menu } = useI18n()
+const recovery = useMessages('recovery')
+const menu = useMessages('menu')
+const { locale } = useLocale()
 const save = computed(() => store.getSaveStatus())
 const snapshot = computed(() => store.getRecoveryStatus())
 const remote = computed(() => {

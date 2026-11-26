@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { configureControlPaint } from '#core/canvas/control-content'
@@ -12,7 +11,7 @@ import {
 } from '#core/canvas/modules/preview'
 import type { ModuleCanvasAdapter } from '#core/canvas/modules/types'
 import { readModuleInitialValue, moduleControlState } from '#core/canvas/modules/value-controls'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   STEPPER_MODULE_TYPE,
   STEPPER_PLUGIN_ID,

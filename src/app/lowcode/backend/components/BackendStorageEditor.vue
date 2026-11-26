@@ -10,7 +10,7 @@ import {
   type BackendStoragePathRuleIR,
   type BackendStoragePrincipalIntent
 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   BackendDraftOperationError,
@@ -21,7 +21,7 @@ import {
 } from '../draft'
 
 const { application } = defineProps<{ application: BackendApplicationSpecV1 }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const operationError = ref('')
 const armedRemoval = ref('')
 const operations = Object.freeze([

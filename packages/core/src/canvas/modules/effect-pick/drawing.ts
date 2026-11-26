@@ -1,11 +1,10 @@
 import type { Canvas, PathBuilder } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect, Vector } from '@open-pencil/scene-graph/primitives'
 
 import { configureControlPaint } from '#core/canvas/control-content'
 import { withModulePreviewRectClip } from '#core/canvas/modules/preview'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { withTextParagraph, type TextLayout } from '#core/canvas/text'
 import { parseColor } from '#core/color'
 import type { EffectPickConfigV1 } from '#core/plugins/effect-pick'

@@ -11,7 +11,7 @@ import { expectDefined } from '@open-pencil/test-support/assert'
 import { repoPath } from '@open-pencil/test-support/paths'
 
 import { buttonLabelTextNode } from '#core/canvas/lowcode'
-import { SkiaRenderer } from '#core/canvas/renderer'
+import { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { renderShapeUncached } from '#core/canvas/scene'
 import { fontManager } from '#core/text/font/manager'
 

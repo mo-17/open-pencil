@@ -6,7 +6,8 @@ import {
   type RichTextInlineV1,
   type RichTextSimpleMarkTypeV1
 } from '@open-pencil/core/plugins'
-import { useI18n } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   createRichTextInline,
@@ -17,7 +18,8 @@ import {
 
 const { modelValue } = defineProps<{ modelValue: readonly RichTextInlineV1[] }>()
 const emit = defineEmits<{ commit: [value: RichTextInlineV1[]] }>()
-const { menu, panels } = useI18n()
+const menu = useMessages('menu')
+const panels = useMessages('panels')
 const error = ref('')
 
 const markButtons: readonly {
@@ -48,7 +50,7 @@ function toggleMark(index: number, type: RichTextSimpleMarkTypeV1): void {
   try {
     replaceInline(index, toggleRichTextInlineMark(modelValue[index], type))
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : String(cause)
+    error.value = errorMessage(cause)
   }
 }
 

@@ -1,3 +1,5 @@
+const FOCUS_HIGHLIGHT_DURATION_MS = 1_200
+
 const HIGHLIGHT_CLASSES = ['ring-1', 'ring-accent', 'bg-accent/10']
 
 export function flashLowcodeFocusHighlight(target: HTMLElement | null | undefined): void {
@@ -7,5 +9,5 @@ export function flashLowcodeFocusHighlight(target: HTMLElement | null | undefine
   window.setTimeout(() => {
     target.classList.remove(...HIGHLIGHT_CLASSES)
     Reflect.deleteProperty(target.dataset, 'lowcodeFocusHighlighted')
-  }, 1200)
+  }, FOCUS_HIGHLIGHT_DURATION_MS)
 }

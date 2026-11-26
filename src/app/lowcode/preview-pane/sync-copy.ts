@@ -1,8 +1,8 @@
-import type { useCodeMessages } from '@open-pencil/vue'
+import type { MessagesOf } from '@open-pencil/vue/i18n'
 
 import type { PreviewRefreshPolicy } from './compile-scheduler'
 
-type SyncMessages = ReturnType<typeof useCodeMessages>['value']
+type SyncMessages = MessagesOf<'code'>
 
 export function previewSyncLabel(messages: SyncMessages, policy: PreviewRefreshPolicy): string {
   const labels = {

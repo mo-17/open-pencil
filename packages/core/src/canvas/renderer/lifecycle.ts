@@ -1,7 +1,8 @@
-import { disposeNodeEditPaints } from '#core/canvas/node-edit-overlay'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import { disposeNodeEditPaints } from '#core/canvas/overlays/node-edit'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { fontManager } from '#core/text/font/manager'
 
+import { releaseDocumentSurface } from './document-surface'
 import { releaseCompiledShaders } from './shaders'
 import { clearNodePictures } from './state'
 
@@ -38,6 +39,7 @@ export function destroyRenderer(r: SkiaRenderer): void {
   r.images.previews.destroy()
   r.images.cache.clear()
   releaseLiveImages(r)
+  releaseDocumentSurface(r)
   disposePathCaches(r)
   r.recoveryFrame?.image.delete()
   r.recoveryFrame = null
@@ -77,5 +79,5 @@ export function destroyRenderer(r: SkiaRenderer): void {
   r.tiledScene.destroy()
   r.wholeScene.picture?.delete()
   r.profiler.destroy()
-  r.surface.delete()
+  r.surface.dispose()
 }

@@ -1,5 +1,4 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
 import {
   cloneMotionSceneSpec,
   MOTION_SCENE_LIMITS,
@@ -11,6 +10,7 @@ import {
   type MotionSpec,
   type MotionTrack
 } from '@open-pencil/scene-graph/motion'
+import { maxOf, minOf } from '@open-pencil/std/arrays'
 
 import { updateNodeMotionWithUndo, type MotionMutationEditor } from '../motion'
 import {

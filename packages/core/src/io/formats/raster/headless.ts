@@ -1,8 +1,9 @@
 import type { CanvasKit } from '@open-pencil/canvaskit'
 import type { MotionVisualState } from '@open-pencil/motion'
-import type { SceneGraph } from '@open-pencil/scene-graph'
+import type { ColorProfile, SceneGraph } from '@open-pencil/scene-graph'
 
-import { SkiaRenderer } from '#core/canvas'
+import type { SkiaRenderer } from '#core/canvas'
+import { createOffscreenRenderer } from '#core/canvas/renderer/offscreen'
 import { getCanvasKit } from '#core/canvaskit'
 import { withTextInkMeasurer } from '#core/text/ink'
 
@@ -39,13 +40,10 @@ async function getRenderer(): Promise<{ ck: CanvasKit; renderer: SkiaRenderer }>
 }
 
 async function createRenderer(ck: CanvasKit): Promise<SkiaRenderer> {
-  const surface = ck.MakeSurface(1, 1)
-  if (!surface) throw new Error('Failed to create CanvasKit surface')
-  const renderer = new SkiaRenderer(ck, surface)
+  const renderer = await createOffscreenRenderer(ck)
+  if (!renderer) throw new Error('Failed to create CanvasKit surface')
   renderer.viewportWidth = 1
   renderer.viewportHeight = 1
-  renderer.dpr = 1
-  await renderer.loadFonts()
   return renderer
 }
 
@@ -82,6 +80,7 @@ export async function headlessRenderNodes(
     generatedEffectTimeMs?: number
     generatedEffectMode?: 'allow' | 'reduce' | 'disable'
     useAbsoluteBounds?: boolean
+    colorSpace?: ColorProfile
   } = {}
 ): Promise<Uint8Array<ArrayBuffer> | null> {
   return withHeadlessExport(async (renderer, ck) => {
@@ -99,7 +98,8 @@ export async function headlessRenderNodes(
           motionVisualStates: options.motionVisualStates,
           generatedEffectTimeMs: options.generatedEffectTimeMs,
           generatedEffectMode: options.generatedEffectMode,
-          useAbsoluteBounds: options.useAbsoluteBounds
+          useAbsoluteBounds: options.useAbsoluteBounds,
+          colorSpace: options.colorSpace
         })
     )
   })

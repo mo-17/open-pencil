@@ -1,3 +1,5 @@
+const ACCOUNT_SERVER_RESTART_DELAY_MS = 5_000
+
 import { Database } from 'bun:sqlite'
 import { chmod, readFile } from 'node:fs/promises'
 import { isAbsolute, dirname, join } from 'node:path'
@@ -121,7 +123,7 @@ async function main(): Promise<void> {
       .finally(() => {
         pending = null
       })
-  }, 5000)
+  }, ACCOUNT_SERVER_RESTART_DELAY_MS)
   startupStage = 'listener'
   const server = Bun.serve({
     hostname: '127.0.0.1',

@@ -19,16 +19,10 @@ import {
 import { prepareAppBackendProviderCompilerOptions } from '@/app/plugins/host/backend-provider'
 import { NESTJS_BACKEND_PROVIDER_PLUGIN_ID } from '@/app/plugins/host/nestjs/backend-provider'
 
+import type { AppAIToolFixture } from '#tests/helpers/ai/tool'
+
 const MODES = ['single-merchant', 'multi-merchant'] as const
 type Mode = (typeof MODES)[number]
-interface ExecutableTool {
-  inputSchema: unknown
-  execute(
-    args: Record<string, unknown>,
-    execution?: { abortSignal?: AbortSignal }
-  ): Promise<Record<string, unknown>>
-}
-
 let previousWindow: typeof globalThis.window | undefined
 beforeEach(() => {
   previousWindow = globalThis.window
@@ -53,7 +47,7 @@ async function setup() {
   editor.aiFlashDone = () => undefined
   const dependencies = { pluginStore, ready: () => Promise.resolve() }
   const tools = createAITools(editor, { commerce: dependencies, singleSkuShop: dependencies })
-  return { editor, pluginStore, tools, tool: tools[COMMERCE_AI_TOOL_NAME] as ExecutableTool }
+  return { editor, pluginStore, tools, tool: tools[COMMERCE_AI_TOOL_NAME] as AppAIToolFixture }
 }
 
 async function createApplication(mode: Mode) {
@@ -112,7 +106,7 @@ describe('merchant commerce AI authoring', () => {
 
   test('keeps the legacy tool on its original four-page application without tenants', async () => {
     const { editor, tools } = await setup()
-    const result = await (tools[SINGLE_SKU_SHOP_AI_TOOL_NAME] as ExecutableTool).execute({
+    const result = await (tools[SINGLE_SKU_SHOP_AI_TOOL_NAME] as AppAIToolFixture).execute({
       authentication: 'local-keycloak'
     })
     expect(result.status).toBe('created')
@@ -312,7 +306,7 @@ describe('merchant commerce AI authoring', () => {
       }
     })
     expect(
-      await (tools[COMMERCE_AI_TOOL_NAME] as ExecutableTool).execute({
+      await (tools[COMMERCE_AI_TOOL_NAME] as AppAIToolFixture).execute({
         authentication: 'local-keycloak',
         mode: 'single-merchant'
       })
@@ -326,7 +320,7 @@ describe('merchant commerce AI authoring', () => {
           controller.abort()
         }
       }
-    })[COMMERCE_AI_TOOL_NAME] as ExecutableTool
+    })[COMMERCE_AI_TOOL_NAME] as AppAIToolFixture
     const undoBefore = editor.undo.peekUndo()
     await expect(
       cancelled.execute(
@@ -355,7 +349,7 @@ describe('merchant commerce AI authoring', () => {
     }
     const tool = createAITools(editor, {
       commerce: { pluginStore: changedProvider, ready: async () => undefined }
-    })[COMMERCE_AI_TOOL_NAME] as ExecutableTool
+    })[COMMERCE_AI_TOOL_NAME] as AppAIToolFixture
     for (const mode of MODES) {
       expect(await tool.execute({ authentication: 'local-keycloak', mode })).toHaveProperty('error')
       expect(editor.documentSnapshotChanged(original)).toBe(false)

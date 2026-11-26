@@ -1,3 +1,5 @@
+const FRAME_INTERVAL_MS = 16
+
 export interface MotionRuntimeClock {
   now(): number
   requestFrame(callback: (timestampMs: number) => void): unknown
@@ -30,7 +32,8 @@ export function createDefaultMotionClock(): MotionRuntimeClock {
   }
   return {
     now: currentTimestamp,
-    requestFrame: (callback) => globalThis.setTimeout(() => callback(currentTimestamp()), 16),
+    requestFrame: (callback) =>
+      globalThis.setTimeout(() => callback(currentTimestamp()), FRAME_INTERVAL_MS),
     cancelFrame: (handle) => globalThis.clearTimeout(handle as ReturnType<typeof setTimeout>)
   }
 }

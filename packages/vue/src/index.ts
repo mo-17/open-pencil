@@ -2,18 +2,16 @@
  * Public editor-context API for the Vue SDK: makes an editor available to a Vue subtree and
  * reads it back. Every other domain is a subpath named after its source folder.
  */
-export { provideEditor, useEditor, EDITOR_KEY } from '#vue/editor/context'
 
 /** Canvas and input integration composables. */
 export { supportsWideGamutPresentation } from '#vue/canvas/surface/color-space'
-export type { PresentationColorSpace } from '#vue/canvas/surface/color-space'
 export { useCanvas } from '#vue/canvas/surface/use'
 export type { CanvasActiveFrameSample, UseCanvasOptions } from '#vue/canvas/surface/use'
 export { useCanvasInput } from '#vue/canvas/useCanvasInput'
 export {
   autoLayoutValueAnchor,
   type AutoLayoutValueField
-} from '#vue/shared/input/auto-layout-hover'
+} from '#vue/shared/input/auto-layout/hover'
 export { useCanvasIssueMarkers } from '#vue/canvas/issues/use'
 export type { CanvasIssueMarkerOptions } from '#vue/canvas/issues/use'
 export type { CanvasLabelEdit, CanvasLabelKind } from '#vue/canvas/labels/edit'
@@ -265,11 +263,7 @@ export type {
   ConstraintsControlRootSlotProps,
   ConstraintsControlRootSlots
 } from '#vue/primitives/ConstraintsControl'
-export {
-  constraintPins,
-  toggleConstraintPin,
-  useConstraints
-} from '#vue/controls/constraints'
+export { constraintPins, toggleConstraintPin, useConstraints } from '#vue/controls/constraints'
 export type { ConstraintAxis, ConstraintEdge, ConstraintValue } from '#vue/controls/constraints'
 export {
   compatibleComponentPropertyDefinitions,
@@ -455,73 +449,10 @@ export {
   selectTarget
 } from '#vue/shared/dom-events'
 
-/** Internationalization. */
-export {
-  useI18n,
-  useI18nNamespace,
-  useAIMessages,
-  useAutomationMessages,
-  useCodeMessages,
-  useCollaborationMessages,
-  useCommandMessages,
-  useCommentMessages,
-  useCommonMessages,
-  useCredentialMessages,
-  useDesignCheckMessages,
-  useDiagnosticsMessages,
-  useDialogMessages,
-  useEditorMessages,
-  useFileMessages,
-  useFontMessages,
-  useMediaMessages,
-  useMenuMessages,
-  usePageMessages,
-  usePanelMessages,
-  useRecoveryMessages,
-  useRenameMessages,
-  useSettingsMessages,
-  useStorageMessages,
-  useToolMessages,
-  useUpdateMessages,
-  useVariableMessages,
-  useVariableTypeMessages,
-  i18n,
-  locale,
-  localeSetting,
-  setLocale,
-  AVAILABLE_LOCALES,
-  TRANSLATED_LOCALES,
-  LOCALE_DIR_NAMES,
-  LOCALE_LABELS,
-  type Locale,
-  type TranslatedLocale,
-  aiMessages,
-  automationMessages,
-  codeMessages,
-  collaborationMessages,
-  commandMessages,
-  commentMessages,
-  commonMessages,
-  credentialsMessages,
-  designCheckMessages,
-  diagnosticsMessages,
-  dialogMessages,
-  editorMessages,
-  filesMessages,
-  fontsMessages,
-  mediaMessages,
-  menuMessages,
-  pageMessages,
-  panelMessages,
-  recoveryMessages,
-  renameMessages,
-  settingsMessages,
-  storageMessages,
-  toolMessages,
-  updatesMessages,
-  variablesMessages,
-  variableTypeMessages,
-  messageDefaults
-} from '#vue/i18n'
-
 export { CubicBezierCurve, type CubicBezierCurveUI } from '#vue/primitives/CubicBezierCurve'
+export {
+  provideEditor,
+  useEditor,
+  EDITOR_KEY,
+  type ProvideEditorOptions
+} from '#vue/editor/context'

@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
 /**

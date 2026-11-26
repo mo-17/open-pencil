@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import BackendPreviewCopyValue from '../backend-controls/BackendPreviewCopyValue.vue'
 import BackendPreviewDiagnostics from '../backend-controls/BackendPreviewDiagnostics.vue'
@@ -27,7 +27,7 @@ const { controller, authentication, browserURL } = defineProps<{
 }>()
 const draft = defineModel<ManagedBackendPresetDraft>('draft', { required: true })
 const emit = defineEmits<{ open: []; preview: [] }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const text = computed(() => backendPreviewCopy(locale.value))
 const { state, busy, message, error, logs, plan, canStart, stage, diagnostics, diagnosedAt } =
   controller

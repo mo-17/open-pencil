@@ -1,16 +1,17 @@
-import { type StyleReference, type NodeChange } from '@open-pencil/kiwi/fig/codec'
+import type { NodeChange, StyleReference } from '@open-pencil/kiwi/fig/codec'
 import { guidToString, stringToGuid } from '@open-pencil/kiwi/fig/guid'
-import {
-  type ComponentPropertyDefinition,
-  type PluginDataEntry,
-  type SceneGraph,
-  type SceneNode
+import type {
+  ComponentPropertyDefinition,
+  PluginDataEntry,
+  SceneGraph,
+  SceneNode
 } from '@open-pencil/scene-graph'
 import { DEFAULT_STROKE_WEIGHT } from '@open-pencil/scene-graph/constants'
 import { normalizeFontFamily } from '@open-pencil/scene-graph/font-style'
 import { fractionalPosition } from '@open-pencil/scene-graph/order-keys'
 import { OPEN_PENCIL_PLUGIN_DATA, withPluginData } from '@open-pencil/scene-graph/plugin-data'
-import { type GUID, type JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { GUID } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { effectiveFigmaRawNodeFields } from '../source-metadata'
 import { computeExportTransform, mapToFigmaType } from './basics'
@@ -18,12 +19,10 @@ import { isFigmaOpaqueNodeType } from './convert'
 import { buildNodeDerivedTextData } from './derived-text/build'
 import { buildLegacyDerivedTextData } from './derived-text/legacy-build'
 import type { FigNodeExportCaches } from './export/context'
-import {
-  buildComponentPropIndex,
-  type KiwiNodeChange,
-  sceneNodeToKiwiWithContext
-} from './export/node'
-import { EMPTY_EXPORT_RUNTIME, type FigNodeChangeExportRuntime } from './export/runtime'
+import { buildComponentPropIndex, sceneNodeToKiwiWithContext } from './export/node'
+import type { KiwiNodeChange } from './export/node'
+import { EMPTY_EXPORT_RUNTIME } from './export/runtime'
+import type { FigNodeChangeExportRuntime } from './export/runtime'
 import { applyFontFeaturesToKiwi } from './font/features'
 import { figmaStyleName, standardStyleNamer } from './font/style'
 import { serializeLayoutProps } from './layout-export'
@@ -35,11 +34,8 @@ import {
   mergeVariableConsumptionMaps
 } from './variable/bindings'
 import { toKiwiWindingRule } from './vector/geometry'
-import {
-  buildStyleOverrideTable,
-  encodeVectorNetworkBlob,
-  type StyleOverride
-} from './vector/network'
+import { buildStyleOverrideTable, encodeVectorNetworkBlob } from './vector/network'
+import type { StyleOverride } from './vector/network'
 
 export {
   buildFigKiwi,

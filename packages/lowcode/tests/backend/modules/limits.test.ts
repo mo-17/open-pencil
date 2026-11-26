@@ -4,7 +4,7 @@ import {
   parseBackendApplicationSpecV1,
   type BackendApplicationSpecV1
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { commandApplication, required } from '../commands/fixture'
 

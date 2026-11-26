@@ -21,6 +21,7 @@ export type { ToolCtx, ToolDef, ParamDef, ParamType, ToolExecution, ToolCapabili
 export {
   isAtomicTool,
   isToolExposed,
+  toolInputFor,
   parseToolArgs,
   type ToolInterface,
   type ToolExposure

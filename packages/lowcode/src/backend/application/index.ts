@@ -1,8 +1,8 @@
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   canonicalManifestBytes,
   digestCanonicalManifest
 } from '@open-pencil/scene-graph/signed-manifest'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { parseCapabilityRequirements, validateRequiredCapabilities } from '../capabilities'
 import { deriveBackendApplicationCapabilities } from '../capability-derivation'

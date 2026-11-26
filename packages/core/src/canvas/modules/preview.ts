@@ -1,10 +1,9 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
 import { ellipsizeLabelText } from '#core/canvas/labels/text'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { parseColor } from '#core/color'
 
 export interface ModulePreviewFrame {

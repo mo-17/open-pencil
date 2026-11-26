@@ -17,6 +17,7 @@ import {
   validateInvokeServerWorkflowAction
 } from '@open-pencil/lowcode'
 import type { ActionDef, EventName, SceneNode } from '@open-pencil/scene-graph'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { registerDocStateReads, unknownIdentifiers } from '../expression-scope'
 import type { PayloadExpressionScope, ResolveCtx } from './context'
@@ -190,9 +191,9 @@ export function resolveAPICall(
       } catch (err) {
         warnings.push({
           code: 'action-apicall-invalid-body',
-          message: `node ${node.id} ${eventName} apiCall body is not valid JSON: ${
-            err instanceof Error ? err.message : String(err)
-          }`,
+          message: `node ${node.id} ${eventName} apiCall body is not valid JSON: ${errorMessage(
+            err
+          )}`,
           nodeId: node.id
         })
         return null

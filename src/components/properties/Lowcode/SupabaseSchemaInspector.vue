@@ -1,8 +1,10 @@
 <script setup lang="ts">
+const COPY_STATUS_DURATION_MS = 1_500
+
 import { computed, onScopeDispose, ref, toRef, watch } from 'vue'
 
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { getActiveEditorStore, useEditorStore } from '@/app/editor/active-store'
 import { useSupabaseBackendProviderReview } from '@/app/lowcode/supabase/backend/provider-review'
@@ -22,7 +24,7 @@ import SupabaseBackendStagingVerification from './SupabaseBackendStagingVerifica
 import SupabaseSourceMigrationExport from './SupabaseSourceMigrationExport.vue'
 
 const { config } = defineProps<{ config?: SupabaseConfig }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const configRef = toRef(() => config)
 const inspector = useSupabaseSchemaInspector(configRef)
 const editor = useEditorStore()
@@ -401,7 +403,7 @@ async function copyName(key: string, value: string): Promise<void> {
     if (copiedTimer) clearTimeout(copiedTimer)
     copiedTimer = setTimeout(() => {
       if (copiedIdentifier.value === key) copiedIdentifier.value = ''
-    }, 1500)
+    }, COPY_STATUS_DURATION_MS)
   } catch {
     copiedIdentifier.value = ''
     copyFailed.value = true
@@ -426,7 +428,7 @@ async function copyReviewSql(): Promise<void> {
     reviewSqlCopiedTimer = setTimeout(() => {
       reviewSqlCopyState.value = 'idle'
       reviewSqlCopiedTimer = undefined
-    }, 1500)
+    }, COPY_STATUS_DURATION_MS)
   } catch {
     reviewSqlCopyState.value = 'error'
   }

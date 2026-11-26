@@ -2,12 +2,12 @@
 import { computed } from 'vue'
 
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { commerceCopy } from '../commerce/copy'
 import { nestJSUICopy } from './nestjs-ui-copy'
 const { application } = defineProps<{ application: BackendApplicationSpecV1 }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const text = computed(() => commerceCopy(locale.value))
 const nestJSText = computed(() => nestJSUICopy(locale.value))
 const commands = computed(() => application.commands?.commands ?? [])

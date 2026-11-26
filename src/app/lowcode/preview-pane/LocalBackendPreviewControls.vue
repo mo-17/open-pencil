@@ -10,7 +10,7 @@ import {
 import { computed, ref, watch } from 'vue'
 
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import AppDialogRoot from '@/components/ui/dialog/AppDialogRoot.vue'
 
@@ -45,7 +45,7 @@ const emit = defineEmits<{
   open: []
   mode: [mode: 'external' | 'managed']
 }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const text = computed(() => backendPreviewCopy(locale.value))
 const apiPort = ref(3000)
 const panelOpen = ref(false)

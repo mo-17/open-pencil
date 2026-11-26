@@ -1,10 +1,12 @@
 import { loadFigDataDecompressor } from '@open-pencil/kiwi/fig/container'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { serializeSceneGraph } from '#core/kiwi/fig/parse/transfer'
 import { applyFigGraphEdits } from '#core/kiwi/fig/population/edits'
 import { createFigArchiveOperations } from '#core/kiwi/fig/session/archive/access'
 import { sendStream } from '#core/kiwi/fig/session/port-stream'
 import type {
+  FigSessionLoadRequest,
   FigSessionOpenRequest,
   FigSessionRequest,
   FigSessionResponse
@@ -24,16 +26,20 @@ function respond(message: FigSessionResponse, transfer: Transferable[] = []): vo
   port?.postMessage(message, transfer)
 }
 
-function populate(request: Extract<FigSessionRequest, { type: 'populate' }>): void {
+function populate(request: FigSessionLoadRequest): void {
   if (!session) throw new Error('FIG session has no retained reader')
   const { requestId } = request
   let reportedAt = performance.now()
-  const result = session.populate(request.pageId, () => {
+  const progress = () => {
     const now = performance.now()
     if (now - reportedAt < PROGRESS_INTERVAL_MS) return
     reportedAt = now
     respond({ type: 'population-progress', requestId })
-  })
+  }
+  const result =
+    request.type === 'populate'
+      ? session.populate(request.pageId, progress)
+      : session.loadComponents(request.componentIds, progress)
   // Sent in pieces, so the main thread copies and applies a large page in tasks short enough
   // for the editor to keep responding between them.
   const { created, ...changes } = result.delta
@@ -84,7 +90,7 @@ async function answerArchiveRequest(request: ArchiveRequest): Promise<void> {
     respond({
       type: 'archive-error',
       requestId,
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     })
   }
 }
@@ -126,8 +132,11 @@ function handleRequest(request: FigSessionRequest): void {
   } catch (error) {
     respond({
       type: 'population-error',
-      requestId: 'requestId' in request ? request.requestId : undefined,
-      error: error instanceof Error ? error.message : String(error)
+      requestId:
+        request.type === 'populate' || request.type === 'load-components'
+          ? request.requestId
+          : undefined,
+      error: errorMessage(error)
     })
   }
 }
@@ -157,9 +166,8 @@ self.onmessage = async (event: MessageEvent<FigSessionOpenRequest>) => {
     archive = servesArchive ? createFigArchiveOperations(bytes, () => archiveInfo) : undefined
     // Only a retained lazy session serves the archive and also keeps a host recovery copy.
     // The original input still moves directly to the worker before decoding.
-    const recovery = request.returnOriginalBuffer
-      ? (servesArchive ? bytes.slice(0) : bytes)
-      : undefined
+    let recovery: ArrayBuffer | undefined
+    if (request.returnOriginalBuffer) recovery = servesArchive ? bytes.slice(0) : bytes
     respond({ type: 'page-manifest', pages: opened.pages })
     session =
       request.options?.populate === 'first-page' || request.options?.populate === 'none'
@@ -177,7 +185,7 @@ self.onmessage = async (event: MessageEvent<FigSessionOpenRequest>) => {
     session = undefined
     respond({
       type: 'graph',
-      error: error instanceof Error ? error.message : String(error),
+      error: errorMessage(error),
       phase
     })
   }

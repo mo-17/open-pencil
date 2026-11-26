@@ -14,6 +14,7 @@ import {
   getGlyphOutlineMetricsSync
 } from '#core/text/font/glyphs'
 
+import { LOWCODE_NODE_TYPES } from './lowcode/keys'
 import { serializeInstanceOverrides, serializeLowcodeFields } from './lowcode/plugin-data'
 
 export {
@@ -36,6 +37,10 @@ const coreFigExportRuntime = {
   },
   getFontVerticalMetrics(family: string, style: string, fontSize: number) {
     return getFontVerticalMetricsSync(family, style, fontSize)
+  },
+  getExportNodeType(node: SceneNode, figmaType: string) {
+    // Control identity lives in lowcode/nodeType; Kiwi uses a stock Figma record.
+    return LOWCODE_NODE_TYPES.has(node.type) ? 'RECTANGLE' : figmaType
   },
   getAdditionalPluginData(node: SceneNode, graph: SceneGraph) {
     const entries = serializeLowcodeFields(node)

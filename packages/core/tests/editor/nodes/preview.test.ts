@@ -473,6 +473,30 @@ describe('owned node previews', () => {
     }
   })
 
+  test('a cancelled preview on an instance layer leaves no override behind', () => {
+    const editor = createEditor()
+    try {
+      const graph = editor.graph
+      const page = graph.getPages()[0]
+      const main = graph.createNode('COMPONENT', page.id, { width: 100, height: 100 })
+      graph.createNode('RECTANGLE', main.id, { width: 50, height: 50 })
+      const instance = graph.createInstance(main.id, page.id)
+      if (!instance) throw new Error('instance not created')
+      const layerId = instance.childIds[0]
+
+      const preview = editor.beginNodePreview('Opacity')
+      preview.update(layerId, { opacity: 0.5 })
+      expect(graph.getNode(layerId)?.opacity).toBe(0.5)
+      expect(hasInstanceOverride(graph, layerId, 'opacity')).toBe(false)
+      preview.cancel()
+
+      expect(graph.getNode(layerId)?.opacity).toBe(1)
+      expect(hasInstanceOverride(graph, layerId, 'opacity')).toBe(false)
+    } finally {
+      editor.dispose()
+    }
+  })
+
   test('returning to the original value closes without an undo entry', () => {
     const editor = createEditor()
     try {

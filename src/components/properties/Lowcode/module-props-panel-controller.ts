@@ -17,8 +17,10 @@ import {
   type TabsItemV1
 } from '@open-pencil/core/plugins'
 import { readModuleInstance } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n, useSelectionState } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useSelectionState } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import {
@@ -93,7 +95,8 @@ function withValueAtPath(
 
 export function useModulePropsPanelController() {
   const editor = useEditorStore()
-  const { locale, panels } = useI18n()
+  const panels = useMessages('panels')
+  const { locale } = useLocale()
   const { selectedNode } = useSelectionState()
   const jsonErrors = reactive<Record<string, string>>({})
   const modulePreviewSize = computed(() => ({
@@ -382,7 +385,7 @@ export function useModulePropsPanelController() {
     )
       return chartEditorCopy(locale.value).typeError
     if (definition.value?.pluginId !== VR_TOUR_PLUGIN_ID || !locale.value.startsWith('zh'))
-      return error instanceof Error ? error.message : String(error)
+      return errorMessage(error)
     const copy = vrTourEditorCopy(locale.value)
     const key = fieldKey(field)
     if (key === 'scenes') return copy.invalidScenes
@@ -486,7 +489,7 @@ export function useModulePropsPanelController() {
     try {
       commitField(field, JSON.parse(source))
     } catch (error) {
-      jsonErrors[fieldKey(field)] = error instanceof Error ? error.message : String(error)
+      jsonErrors[fieldKey(field)] = errorMessage(error)
     }
   }
 

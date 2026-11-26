@@ -2,6 +2,8 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { dynamicTool, jsonSchema } from 'ai'
 import type { ToolSet } from 'ai'
 
+import { errorMessage, toError } from '@open-pencil/std/errors'
+
 import { resolveRemoteMCPBearerToken } from '@/app/ai/mcp/credentials'
 import { remoteMCPSettings } from '@/app/ai/mcp/store'
 import {
@@ -55,10 +57,6 @@ export type RemoteMCPRuntime = {
 
 type RemoteMCPToolArguments = Record<string, unknown>
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
 function signalError(signal: AbortSignal): Error {
   return signal.reason instanceof Error
     ? signal.reason
@@ -106,8 +104,7 @@ function runWithTimeout<T>(
       .then(() => operation(controller.signal))
       .then(
         (value) => finish(() => resolve(value)),
-        (error: unknown) =>
-          finish(() => reject(error instanceof Error ? error : new Error(String(error))))
+        (error: unknown) => finish(() => reject(toError(error)))
       )
   })
 }

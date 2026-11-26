@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import type { SupabaseDatabaseReadConnectionMode } from '@/app/lowcode/supabase/database-read-connection-profile'
 import type {
@@ -14,7 +14,7 @@ const { controller } = defineProps<{
   controller: SupabaseDatabaseReadCredentialSettingsControllerV1
 }>()
 
-const { locale } = useI18n()
+const { locale } = useLocale()
 const state = ref<SupabaseDatabaseReadCredentialSettingsSnapshotV1>(controller.snapshot())
 const projectRef = ref('')
 const accountId = ref('')

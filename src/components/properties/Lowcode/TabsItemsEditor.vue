@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 
 import { TABS_MODULE_LIMITS, type TabsItemV1 } from '@open-pencil/core/plugins'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { usePanelMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type {
   TabsContentCanvas,
@@ -64,7 +64,7 @@ const emit = defineEmits<{
 }>()
 
 const draft = ref(cloneItems(modelValue))
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const owner = computed(() => canvas?.owner)
 
 function contentState(item: TabsItemV1): TabsContentItemState | undefined {

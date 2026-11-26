@@ -7,6 +7,7 @@ import {
   type VerifiedCatalogPluginPackage,
   type VerifiedPluginCatalog
 } from '@open-pencil/plugin-contracts'
+import { toError } from '@open-pencil/std/errors'
 
 import type { PublisherSignedPluginCatalogEntry } from '../types'
 import {
@@ -85,10 +86,6 @@ export function remotePluginCatalogEntries(
       source
     }
   }))
-}
-
-function asError(value: unknown): Error {
-  return value instanceof Error ? value : new Error(String(value))
 }
 
 function latestCatalogEntries(entries: readonly PluginCatalogEntryV1[]): PluginCatalogEntryV1[] {
@@ -200,7 +197,7 @@ export function createRemotePluginCatalogClient(options: CreateRemotePluginCatal
     } catch (cause) {
       if (!cache) throw cause
       const catalog = await verifyCatalog(cachedJSON(cache), at)
-      return { catalog, source: 'cache', refreshError: asError(cause) }
+      return { catalog, source: 'cache', refreshError: toError(cause) }
     }
   }
 
@@ -257,7 +254,7 @@ export function createRemotePluginCatalogClient(options: CreateRemotePluginCatal
       return {
         verification: await verifyEntry(entry, cachedJSON(cache), at, catalog),
         source: 'cache',
-        refreshError: asError(cause)
+        refreshError: toError(cause)
       }
     }
   }
@@ -275,7 +272,7 @@ export function createRemotePluginCatalogClient(options: CreateRemotePluginCatal
         packages: [],
         diagnostics: [],
         issues: [],
-        refreshError: asError(cause)
+        refreshError: toError(cause)
       }
     }
     const entries = latestCatalogEntries(loadedCatalog.catalog.catalog.entries)
@@ -312,7 +309,7 @@ export function createRemotePluginCatalogClient(options: CreateRemotePluginCatal
             value: await loadPackage(entry, loadedCatalog.catalog)
           })
         } catch (cause) {
-          issues.push({ subjectId: `${entry.pluginId}@${entry.version}`, error: asError(cause) })
+          issues.push({ subjectId: `${entry.pluginId}@${entry.version}`, error: toError(cause) })
         }
       }
     }

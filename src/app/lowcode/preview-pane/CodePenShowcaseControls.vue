@@ -2,7 +2,7 @@
 import { compact } from 'es-toolkit/array'
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
-import { useCodeMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import {
@@ -37,7 +37,7 @@ const {
   showTrigger?: boolean
 }>()
 
-const codeMessages = useCodeMessages()
+const codeMessages = useMessages('code')
 const store = useEditorStore()
 const dialogOpen = ref(false)
 const title = ref('')

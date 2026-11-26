@@ -7,5 +7,8 @@
   },
   "dependencies": {
     "@open-pencil/package-artifacts-tools": "workspace:*"
+  },
+  "devDependencies": {
+    "@open-pencil/std": "workspace:*"
   }
 }

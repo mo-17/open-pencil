@@ -9,7 +9,7 @@ import {
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import type { BackendReleaseStateV1 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import {
@@ -45,7 +45,7 @@ import AppBadge from '@/components/ui/feedback/AppBadge.vue'
 import SupabaseDatabaseReadCredentialControls from './SupabaseDatabaseReadCredentialControls.vue'
 
 const { plugin } = defineProps<{ plugin: InstalledAppPlugin }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const editor = useEditorStore()
 
 type Operation = 'status' | 'save-token' | 'clear-token' | 'review' | 'deploy'

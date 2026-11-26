@@ -3,8 +3,9 @@ import { isPlainObject } from 'es-toolkit/predicate'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import AppCheckbox from '@/components/ui/toggle/AppCheckbox.vue'
 
@@ -17,7 +18,7 @@ const { modelValue, owner, resetKey, valueType } = defineProps<{
   valueType?: 'number' | 'string' | 'array'
 }>()
 const emit = defineEmits<{ commit: [value: JSONObject, owner: SceneNode | undefined] }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const active = useRetainedActivity()
 const generation = ref(0)
 let disposed = false

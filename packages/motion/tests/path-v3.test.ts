@@ -6,7 +6,6 @@ import {
   sampleMotionPath,
   sampleMotionSpec
 } from '@open-pencil/motion'
-import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_LIMITS,
   cloneMotionPath,
@@ -16,6 +15,7 @@ import {
   type MotionPath,
   type MotionSpec
 } from '@open-pencil/scene-graph/motion'
+import { maxOf, minOf } from '@open-pencil/std/arrays'
 
 const legacyPath: MotionPath = {
   points: [

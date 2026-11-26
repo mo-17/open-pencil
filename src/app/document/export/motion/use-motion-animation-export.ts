@@ -15,6 +15,7 @@ import {
   type MotionExportReducedMotion,
   type MotionPNGSequenceResult
 } from '@open-pencil/core/io/motion-export'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { chooseTauriExportPath } from '@/app/document/export/files'
 import { useEditorStore } from '@/app/editor/active-store'
@@ -385,7 +386,7 @@ export function useMotionAnimationExport() {
       )
     } catch (cause) {
       if (!(cause instanceof Error && cause.name === 'MotionExportCancelledError')) {
-        error.value = cause instanceof Error ? cause.message : String(cause)
+        error.value = errorMessage(cause)
       }
     } finally {
       controller = null

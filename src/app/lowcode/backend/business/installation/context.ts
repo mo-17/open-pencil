@@ -1,6 +1,6 @@
 import type { ActionDef, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import {
   createBackendProviderDocumentRequest,

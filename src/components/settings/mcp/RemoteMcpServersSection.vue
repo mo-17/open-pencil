@@ -7,7 +7,8 @@ import {
 } from 'reka-ui'
 import { computed, ref, watch } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   addRemoteMCPServer,
@@ -29,7 +30,7 @@ import { AppAlertDialogRoot, AppDialogBody, AppDialogFooter } from '@/components
 import AppInput from '@/components/ui/input/AppInput.vue'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const editingId = ref<RemoteMCPServerId | null>(null)
 const formOpen = ref(false)
 const name = ref('')
@@ -131,7 +132,7 @@ async function saveServer(): Promise<void> {
     closeForm()
     await refreshStatuses()
   } catch (error) {
-    formError.value = error instanceof Error ? error.message : String(error)
+    formError.value = errorMessage(error)
   } finally {
     busy.value = false
   }
@@ -147,7 +148,7 @@ async function clearToken(): Promise<void> {
     token.value = ''
     await refreshStatuses()
   } catch (error) {
-    formError.value = error instanceof Error ? error.message : String(error)
+    formError.value = errorMessage(error)
   } finally {
     busy.value = false
   }
@@ -170,7 +171,7 @@ async function testServer(server: RemoteMCPServer): Promise<void> {
       ...testResults.value,
       [server.id]: {
         state: 'error',
-        message: error instanceof Error ? error.message : String(error)
+        message: errorMessage(error)
       }
     }
   } finally {
@@ -191,7 +192,7 @@ async function confirmDelete(): Promise<void> {
     pendingDeleteId.value = null
     await refreshStatuses()
   } catch (error) {
-    formError.value = error instanceof Error ? error.message : String(error)
+    formError.value = errorMessage(error)
   } finally {
     busy.value = false
   }

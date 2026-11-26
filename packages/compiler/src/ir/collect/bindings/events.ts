@@ -27,7 +27,7 @@ import type {
   SceneNode,
   WorkflowDef
 } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { collectBackendClientAction } from '../backend-client'
 import { substituteHandler } from '../substitute'

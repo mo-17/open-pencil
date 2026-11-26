@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 
 import type { LowcodeTranslations, SceneNode } from '@open-pencil/scene-graph'
-import { useI18n, useSceneComputed } from '@open-pencil/vue'
+import { useSceneComputed } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import Tip from '@/components/ui/overlay/Tip.vue'
@@ -15,7 +16,7 @@ import { useSectionUI } from '@/components/ui/section'
 // pre-fills each emitted `src/locales/<loc>.json` from here when i18n is on.
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 const translations = useSceneComputed<LowcodeTranslations>(() => {
   const root = editor.graph.getNode(editor.graph.rootId)

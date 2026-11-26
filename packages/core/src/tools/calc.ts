@@ -1,5 +1,7 @@
 import * as v from 'valibot'
 
+import { errorMessage } from '@open-pencil/std/errors'
+
 import { CALC_FUNCTIONS, evaluateExpression } from './calc/expression'
 import { defineTool } from './schema'
 
@@ -23,11 +25,7 @@ function evalExpr(
     }
     return { expr, result }
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e)
-    return {
-      expr,
-      error: message
-    }
+    return { expr, error: errorMessage(e) }
   }
 }
 

@@ -15,7 +15,8 @@
     "@open-pencil/compiler": "workspace:*",
     "@open-pencil/core": "workspace:*",
     "@open-pencil/scene-graph": "workspace:*",
-    "citty": "^0.1.6",
+    "@open-pencil/std": "workspace:*",
+    "citty": "^0.2.2",
     "es-toolkit": "^1.52.0",
     "valibot": "^1.5.0"
   },

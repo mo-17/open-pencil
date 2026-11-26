@@ -1,3 +1,5 @@
+import { errorMessage } from '@open-pencil/std/errors'
+
 import type { ToolCtx } from '#core/tools/schema'
 
 export type ModifyResult<T = undefined> = { ok: true; data?: T } | { ok: false; error: string }
@@ -31,7 +33,7 @@ export function parseJSON(
   } catch (err) {
     return {
       ok: false,
-      error: `${what} is not valid JSON: ${err instanceof Error ? err.message : String(err)}`
+      error: `${what} is not valid JSON: ${errorMessage(err)}`
     }
   }
 }

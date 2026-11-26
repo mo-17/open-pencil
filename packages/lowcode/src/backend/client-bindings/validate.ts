@@ -1,5 +1,4 @@
 import type { DocumentStateDef } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type {
   BackendAuthAction,
   BackendCommandAction,
@@ -8,6 +7,7 @@ import type {
   BackendRequestAction,
   BackendResourceDataSource
 } from '@open-pencil/scene-graph/backend-client'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type {
   BackendApplicationSpecV1,

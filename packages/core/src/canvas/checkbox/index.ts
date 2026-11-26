@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import { DEFAULT_LOWCODE_TEXT_COLOR, normalizeLowcodeTextColor } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { lineHeightPixels } from '@open-pencil/scene-graph/text'
@@ -9,7 +8,7 @@ import {
   configureControlPaint,
   controlContentBox
 } from '#core/canvas/control-content'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 
 import { checkboxDesignContent, checkboxTextNode } from './state'
 

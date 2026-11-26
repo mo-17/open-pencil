@@ -1,19 +1,20 @@
 import { shallowRef } from 'vue'
 
-import type { EditorState } from '@open-pencil/core'
-import { filesMessages } from '@open-pencil/vue/i18n'
+import { messageStores } from '@open-pencil/vue/i18n'
 
 import { downloadBlob } from '@/app/document/io/browser'
 import { isFileWriteRefused, supportsFileSystemAccess } from '@/app/document/io/capability'
 import { documentFileName, documentNameFromFigPath } from '@/app/document/io/names'
 import { startSaveProgress } from '@/app/document/io/save/feedback'
 import { chooseBrowserFigSaveHandle, chooseTauriFigSavePath } from '@/app/document/io/save/targets'
+import type { NamedDocumentState } from '@/app/document/io/state'
 import type { DocumentSourceAccess } from '@/app/document/io/types'
 import {
   createDocumentWriter,
   type DocumentWriteOptions,
   type DocumentWriteTarget
 } from '@/app/document/io/write'
+import { storageKeepsComments } from '@/app/integrations/storage/providers'
 import { rememberRecentFile } from '@/app/recent-files'
 import { isTauri } from '@/app/tauri/env'
 
@@ -29,8 +30,6 @@ const INITIAL_SAVE_STATUS: DocumentSaveStatus = {
   updatedAt: null
 }
 
-type SaveDocumentState = EditorState & { documentName: string }
-
 export type BuiltFigFile = Readonly<{
   data: Uint8Array
   sceneVersion: number
@@ -43,9 +42,12 @@ type StreamedFigFile = Readonly<{
 
 type SaveActionsOptions = Omit<DocumentSourceAccess, 'getSavedVersion' | 'hasWritableSource'> &
   Partial<Pick<DocumentSourceAccess, 'hasWritableSource'>> & {
-    state: SaveDocumentState
+    state: NamedDocumentState
     buildFigFile?: () => BuiltFigFile | Promise<BuiltFigFile>
-    buildFigStream?: (documentName?: string) => StreamedFigFile | Promise<StreamedFigFile>
+    buildFigStream?: (
+      documentName?: string,
+      withoutComments?: boolean
+    ) => StreamedFigFile | Promise<StreamedFigFile>
     startWatchingFile: () => void
     onWriteSuccess?: (version: number) => void | Promise<void>
     onDownloadSuccess?: (version: number) => void | Promise<void>
@@ -78,8 +80,11 @@ export function createSaveActions({
   let statusRevision = getSourceRevision()
   const status = shallowRef<DocumentSaveStatus>(INITIAL_SAVE_STATUS)
 
-  async function buildArchive(documentName?: string): Promise<StreamedFigFile> {
-    if (buildFigStream) return buildFigStream(documentName)
+  async function buildArchive(
+    documentName?: string,
+    withoutComments = false
+  ): Promise<StreamedFigFile> {
+    if (buildFigStream) return buildFigStream(documentName, withoutComments)
     if (!buildFigFile) throw new Error('No FIG save exporter is available')
     const built = await buildFigFile()
     return {
@@ -221,7 +226,10 @@ export function createSaveActions({
     const target = getCurrentWriteTarget()
     const downloadName = getDownloadName()
     if (target) {
-      const built = await buildArchive()
+      const built = await buildArchive(
+        undefined,
+        target.kind === 'storage' && storageKeepsComments(target.binding.providerId)
+      )
       const { stream, sceneVersion } = built
       if (!sourceIsUnchanged(sourceRevision, target)) return discard(built)
       setLastWriteTime(Date.now())
@@ -279,7 +287,7 @@ export function createSaveActions({
     if (supportsFileSystemAccess()) return saveBrowserFigFileAs(sourceRevision)
 
     const filename = prompt(
-      filesMessages.get().saveAsPrompt,
+      messageStores.files.get().saveAsPrompt,
       getDownloadName() ?? documentFileName(state.documentName || 'Untitled', state.documentKind)
     )
     if (!filename || !sourceIsUnchanged(sourceRevision)) return false

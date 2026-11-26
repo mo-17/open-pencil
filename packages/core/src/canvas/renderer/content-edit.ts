@@ -1,8 +1,7 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
-import type { RenderOverlays, SkiaRenderer } from '#core/canvas/renderer'
+import type { RenderOverlays, SkiaRenderer } from '#core/canvas/renderer/skia'
 import { createSceneGeometry } from '#core/geometry/scene'
 
 const contentCacheScopes = new WeakMap<SkiaRenderer, string | undefined>()

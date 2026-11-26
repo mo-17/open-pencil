@@ -4,8 +4,8 @@ import { compact } from 'es-toolkit'
 
 import { type ExprAst, lowcodeStateSetterName, validateStateName } from '@open-pencil/lowcode'
 import { type SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { collectBackendResourceQuery } from '../backend-client'
 import { resolveSupabaseFilters } from '../bindings'

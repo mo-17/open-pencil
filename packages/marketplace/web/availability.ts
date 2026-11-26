@@ -1,3 +1,5 @@
+const AVAILABILITY_FETCH_TIMEOUT_MS = 15_000
+
 import * as v from 'valibot'
 
 import type { MarketplacePluginListingV1 } from '@open-pencil/plugin-contracts'
@@ -25,7 +27,7 @@ export async function applyLiveAvailability(
     credentials: 'omit',
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(15000)
+    signal: AbortSignal.timeout(AVAILABILITY_FETCH_TIMEOUT_MS)
   })
   if (!response.ok) throw new Error(`市场上架状态暂时不可用（HTTP ${response.status}）。`)
   const state = v.parse(

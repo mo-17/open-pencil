@@ -3,7 +3,7 @@ import { tv } from 'tailwind-variants'
 import { computed } from 'vue'
 
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
@@ -26,7 +26,7 @@ const emit = defineEmits<{
   navigate: [action: TemplateSetupAction]
   openPage: [id: string]
 }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const styles = tv(theme)()
 const copy = computed(() => templateSetupCopy(locale.value))
 const checks = computed(() =>

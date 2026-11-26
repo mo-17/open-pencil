@@ -1,4 +1,3 @@
-import { graphOf } from '#core/figma-api'
 import { generatedEffectNodeChanges } from '@open-pencil/motion'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import {
@@ -6,7 +5,9 @@ import {
   parseGeneratedEffectSpec,
   type GeneratedEffectSpecV1
 } from '@open-pencil/scene-graph/motion'
+import { errorMessage } from '@open-pencil/std/errors'
 
+import { graphOf } from '#core/figma-api'
 import type { FigmaAPI } from '#core/figma-api'
 import { defineTool, type ToolCtx } from '#core/tools/schema'
 
@@ -30,16 +31,12 @@ function parseSpecJSON(specJSON: string): ModifyResult<GeneratedEffectSpecV1> {
   try {
     value = JSON.parse(specJSON)
   } catch (error) {
-    return fail(
-      `specJson is not valid JSON: ${error instanceof Error ? error.message : String(error)}`
-    )
+    return fail(`specJson is not valid JSON: ${errorMessage(error)}`)
   }
   try {
     return { ok: true, data: parseGeneratedEffectSpec(value) }
   } catch (error) {
-    return fail(
-      `Invalid generated-effect spec: ${error instanceof Error ? error.message : String(error)}`
-    )
+    return fail(`Invalid generated-effect spec: ${errorMessage(error)}`)
   }
 }
 
@@ -56,7 +53,8 @@ function applyGeneratedEffect(
     return
   }
   if (!spec) {
-    if (node.type === 'INSTANCE') graphOf(figma).updateNode(node.id, { overrides: changes.overrides })
+    if (node.type === 'INSTANCE')
+      graphOf(figma).updateNode(node.id, { overrides: changes.overrides })
     graphOf(figma).clearNodeFields(node.id, ['generatedEffect'])
   } else {
     graphOf(figma).updateNode(node.id, changes)

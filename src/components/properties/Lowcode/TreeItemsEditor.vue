@@ -3,8 +3,9 @@ import { computed } from 'vue'
 
 import { treeItemDisabled } from '@open-pencil/core/plugins'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import type { TreeEditorCommit } from '@/app/lowcode/tree-editor'
 import { treeEditorCopy } from '@/app/lowcode/tree-editor/copy'
@@ -21,7 +22,7 @@ const { owner, config, label } = defineProps<{
   label: string
 }>()
 const emit = defineEmits<{ commit: [request: TreeEditorCommit] }>()
-const { locale } = useI18n(),
+const { locale } = useLocale(),
   text = computed(() => treeEditorCopy(locale.value, Array.isArray(config.initialPath))),
   active = useRetainedActivity()
 const { draft, rows, generation, invalid, dirty, begin, input, edit, apply, cancel } =

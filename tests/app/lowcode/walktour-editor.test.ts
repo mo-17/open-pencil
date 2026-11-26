@@ -8,7 +8,8 @@ import {
   createWalktourModuleInstance,
   resolveWalktourModule
 } from '@open-pencil/core/plugins'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import type { ModuleScalarCommit } from '@/app/lowcode/module-editor/scalar'
 import {
@@ -20,8 +21,6 @@ import {
   walktourTargetValue
 } from '@/app/lowcode/walktour-editor'
 import { useWalktourDraft } from '@/app/lowcode/walktour-editor/use'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 function fixture() {
   const editor = createEditor()

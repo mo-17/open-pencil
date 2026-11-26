@@ -2,14 +2,14 @@
 import { computed } from 'vue'
 
 import { readModuleInstance } from '@open-pencil/scene-graph/module'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import AppButton from '@/components/ui/button/AppButton.vue'
 
 const { paneId } = defineProps<{ paneId: string }>()
 const editor = useEditorStore()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const active = computed(() => editor.activePaneId.value === paneId && editor.state.contentEdit)
 const name = computed(() => {
   void editor.state.sceneVersion

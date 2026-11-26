@@ -1,7 +1,7 @@
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { LAYOUT_AFFECTING_KEYS } from '@open-pencil/scene-graph/fields'
 import { GLYPH_AFFECTING_KEYS } from '@open-pencil/scene-graph/text/picture'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { LayoutGraph } from './graph'
 

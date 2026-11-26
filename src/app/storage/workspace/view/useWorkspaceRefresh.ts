@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   activeStorageProfileID,
@@ -94,7 +94,7 @@ export function useWorkspaceRefresh({
   paintLocalDocuments,
   updateStatuses
 }: WorkspaceRefreshOptions) {
-  const { dialogs } = useI18n()
+  const dialogs = useMessages('dialogs')
   const { friendlyError } = useWorkspaceErrors()
   const loading = ref(false)
   const checkingChanges = ref(false)

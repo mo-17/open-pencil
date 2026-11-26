@@ -6,15 +6,15 @@ import {
   LOWCODE_APPLICATION_GUARD_FALLBACK_MAX_LENGTH,
   LOWCODE_APPLICATION_GUARD_MESSAGE_MAX_LENGTH
 } from '@open-pencil/lowcode'
-import { useCommonMessages, usePageMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { ApplicationGuardPanelModel } from '@/app/lowcode/application-mode/guards/types'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppInput from '@/components/ui/input/AppInput.vue'
 
 const { model } = defineProps<{ model: ApplicationGuardPanelModel }>()
-const messages = usePageMessages()
-const common = useCommonMessages()
+const messages = useMessages('pages')
+const common = useMessages('common')
 const id = useId()
 const enter = computed(() => model.kind === 'enter')
 const title = computed(() =>

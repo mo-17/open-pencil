@@ -1,6 +1,6 @@
 import * as nativePluginShellModule from '@tauri-apps/plugin-shell'
 
-import { asCLIOutputError } from '../cli-output'
+import { isAbortError, errorMessage, toError } from '@open-pencil/std/errors'
 
 const CODEPEN_SIDECAR = 'binaries/openpencil-codepen-sidecar'
 const MAX_REQUEST_BYTES = 64 * 1024 * 1024
@@ -56,7 +56,7 @@ export function createCodePenShowcaseAbortError(detail?: string): DOMException {
 }
 
 export function isCodePenShowcaseAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError'
+  return error instanceof DOMException && isAbortError(error)
 }
 
 function requestLine(value: string): string {
@@ -292,7 +292,7 @@ export async function runCodePenSidecarRequest<Result>(
         const result = parseResponse(responseLine(stdout))
         finish(() => resolve(result))
       } catch (error) {
-        finish(() => reject(asCLIOutputError(error)))
+        finish(() => reject(toError(error)))
       }
     })
     command.on('error', (error) => {
@@ -332,7 +332,7 @@ export async function runCodePenSidecarRequest<Result>(
           reject(
             signal?.aborted
               ? createCodePenShowcaseAbortError(
-                  `Compiler process could not start: ${error instanceof Error ? error.message : String(error)}`
+                  `Compiler process could not start: ${errorMessage(error)}`
                 )
               : new Error('CodePen sidecar could not accept the request.')
           )

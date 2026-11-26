@@ -1,3 +1,5 @@
+const TOAST_DISMISS_DELAY_MS = 3_600
+
 import { uniq } from 'es-toolkit'
 
 import { initializeAccountNavigation } from './account/navigation'
@@ -90,7 +92,7 @@ function showToast(text: string) {
   toast.hidden = false
   toastTimer = setTimeout(() => {
     toast.hidden = true
-  }, 3600)
+  }, TOAST_DISMISS_DELAY_MS)
 }
 
 async function copyText(text: string, successMessage: string) {

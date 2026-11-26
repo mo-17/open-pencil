@@ -11,6 +11,7 @@ import {
   type PluginDocumentLockEntryV1,
   type PluginDocumentLockV1
 } from '@open-pencil/scene-graph/plugin-lock'
+import { toError } from '@open-pencil/std/errors'
 
 import { inspectPluginModuleCompatibility } from './module/index'
 import type { InstalledAppPlugin } from './types'
@@ -107,7 +108,7 @@ export function readAppPluginDocumentLock(graph: SceneGraph): AppPluginDocumentL
     return {
       status: 'invalid',
       lock: null,
-      error: cause instanceof Error ? cause : new Error(String(cause))
+      error: toError(cause)
     }
   }
 }

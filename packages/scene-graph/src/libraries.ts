@@ -1,3 +1,5 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
+
 /* eslint-disable max-lines -- Library publication, validation, and graph cloning share one public protocol. */
 import { cloneNodeProps } from './copy'
 import { inspectImageBytes } from './image/inspection'
@@ -35,7 +37,7 @@ const VERSION_HASH_EXCLUDED_KEYS = new Set<keyof SceneNode | 'childIds'>([
 
 function randomHex(bytes: number): string {
   const buffer = crypto.getRandomValues(new Uint8Array(bytes))
-  return Array.from(buffer, (value) => value.toString(16).padStart(2, '0')).join('')
+  return bytesToHex(buffer)
 }
 
 export interface LibraryComponentManifestEntry {

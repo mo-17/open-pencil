@@ -1,6 +1,6 @@
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { SceneGraph, type NodeType } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 export function controlFoundationGraph() {
   const graph = new SceneGraph()

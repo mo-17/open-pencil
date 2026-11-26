@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { configureControlPaint } from '#core/canvas/control-content'
@@ -7,7 +6,7 @@ import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import * as preview from '#core/canvas/modules/preview'
 import type { ModuleCanvasAdapter } from '#core/canvas/modules/types'
 import { readModuleInitialValue, moduleControlState } from '#core/canvas/modules/value-controls'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { withTextParagraph } from '#core/canvas/text'
 import { parseColor } from '#core/color'
 import * as cascader from '#core/plugins/cascader'

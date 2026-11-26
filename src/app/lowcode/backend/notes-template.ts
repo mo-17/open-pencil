@@ -9,7 +9,7 @@ import type {
   DataFieldIR
 } from '@open-pencil/lowcode/backend'
 import type { ActionDef, DocumentStateDef, SceneNode, StateDef } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { AppBackendProviderDescriptor } from '@/app/plugins/host/backend-provider'
 
@@ -18,7 +18,6 @@ import {
   createBackendProviderDocumentRequest
 } from './document'
 import { BackendDraftOperationError } from './draft'
-import { backendTemplateListProps } from './notes-template/style'
 import { createNotesFeedback } from './notes-template/feedback'
 import {
   notesFieldControlType,
@@ -32,6 +31,7 @@ import {
   NOTES_PALETTE
 } from './notes-template/presentation'
 import { adaptNotesPagesToMobile } from './notes-template/responsive'
+import { backendTemplateListProps } from './notes-template/style'
 
 export type NotesTemplateEditor = Pick<
   Editor,

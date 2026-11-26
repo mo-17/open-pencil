@@ -1,3 +1,5 @@
+const SHADER_CONTENT_TIMEOUT_MS = 5_000
+
 import type { ShaderComponent, ShaderPreset } from '@open-pencil/scene-graph/shaders'
 
 /** Connect captured pixels through 4.0.4's ImageTexture and its public load notification. */
@@ -19,7 +21,7 @@ export async function shaderContentPreset(
     finish = resolve
     fail = () => reject(new DOMException('Shader content loading cancelled', 'AbortError'))
   })
-  const timeout = setTimeout(fail, 5_000)
+  const timeout = setTimeout(fail, SHADER_CONTENT_TIMEOUT_MS)
   void loaded.catch(() => undefined)
   // Install before the first frame composes the media source. The library publishes natural
   // size immediately before uploading; the promise continuation runs after that upload.

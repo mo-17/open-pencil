@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import MotionDetailsControls from '@/components/properties/motion-presets/MotionDetailsControls.vue'
 import MotionPrototypeAuthoring from '@/components/properties/motion-presets/MotionPrototypeAuthoring.vue'
@@ -16,7 +16,7 @@ import MotionPresetLibrary from '@/components/properties/MotionPresetLibrary.vue
 import MotionSceneTimeline from '@/components/properties/MotionSceneTimeline.vue'
 import PanelSection from '@/components/ui/panel/PanelSection.vue'
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const recipeLabels = computed<MotionRecipeLibraryLabels>(() => ({
   title: panels.value.motionRecipes,
   createNamePlaceholder: panels.value.motionRecipeNamePlaceholder,

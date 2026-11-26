@@ -1,12 +1,11 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import { LOWCODE_SWITCH_APPEARANCE, lowcodeSwitchGeometry } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { parseColor } from '#core/color'
 
 import { boundControlInitialValue } from './control-state'
-import type { SkiaRenderer } from './renderer'
+import type { SkiaRenderer } from './renderer/skia'
 
 function switchChecked(graph: SceneGraph, node: SceneNode): boolean {
   return boundControlInitialValue(graph, node, 'boolean') ?? node.interactiveProps?.checked === true

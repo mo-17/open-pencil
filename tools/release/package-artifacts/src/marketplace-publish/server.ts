@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import * as v from 'valibot'
 
-import { randomHex } from '@open-pencil/scene-graph/random'
+import { randomHex } from '@open-pencil/std/random'
 
 import { loadLiveSnapshot, preparePublishCandidate, PublishInputError } from './candidate'
 import type { PublishJobs } from './jobs'

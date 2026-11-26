@@ -191,7 +191,7 @@ export const setFontRange = defineTool({
         node.setRangeFills(start, end, [
           {
             type: 'SOLID',
-            color: parseColor(args.color),
+            color: parseColor(args.color, graphOf(figma).documentColorSpace),
             opacity: 1,
             visible: true
           }

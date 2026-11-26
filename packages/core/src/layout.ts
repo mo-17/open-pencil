@@ -1,4 +1,4 @@
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { computeLayout, computeLayoutSteps, runWithLayoutMutations } from './layout/compute'
 import { applyEffectiveGeneratedTextLayout } from './layout/effective-generated-text'
@@ -21,6 +21,7 @@ export {
 } from './layout/spacing-marks'
 export {
   estimateTextSize,
+  autoLineHeight,
   getTextMeasurer,
   installTextMeasurer,
   setTextMeasurer,

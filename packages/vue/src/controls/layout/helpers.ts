@@ -1,8 +1,7 @@
 import { computed, ref } from 'vue'
-import type { ComputedRef } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 
 import type { Editor } from '@open-pencil/core'
-import { isAutoLayoutMode } from '@open-pencil/scene-graph'
 import type {
   GridTrack,
   LayoutAlign,
@@ -12,6 +11,7 @@ import type {
   SceneGraph,
   SceneNode
 } from '@open-pencil/scene-graph'
+import { isAutoLayoutMode } from '@open-pencil/scene-graph'
 import {
   aspectRatioLockEditable,
   enforcedAspectRatio,
@@ -19,14 +19,14 @@ import {
   layoutSizingOptions,
   layoutSizingUpdates,
   lockedAspectRatioTarget,
-  sizeKeepingAspectRatio,
-  type LayoutSizingAxis
+  sizeKeepingAspectRatio
 } from '@open-pencil/scene-graph/layout'
+import type { LayoutSizingAxis } from '@open-pencil/scene-graph/layout'
 
 import { useNodePreview } from '#vue/controls/node-preview/use'
 import { usePanelSize } from '#vue/controls/panel-size/use'
 import { useSelectedNodeState } from '#vue/editor/selection-state/nodes'
-import type { useI18n } from '#vue/i18n'
+import type { MessagesOf } from '#vue/i18n'
 import {
   axisSizingForParent,
   axisSizingPatchForParent,
@@ -72,10 +72,7 @@ export const ALIGN_VERTICAL: AlignCell[] = [
   { primary: 'MAX', counter: 'MAX' }
 ]
 
-export function createLayoutSelectionState(
-  editor: Editor,
-  panels: ReturnType<typeof useI18n>['panels']
-) {
+export function createLayoutSelectionState(editor: Editor, panels: Ref<MessagesOf<'panels'>>) {
   const { node } = useSelectedNodeState(editor)
   const layoutDirection = computed<SceneNode['layoutDirection']>(
     () => node.value?.layoutDirection ?? 'AUTO'
@@ -89,7 +86,7 @@ export function createLayoutSelectionState(
   return { node, layoutDirection, gapAuto, alignGrid, ...sizingState }
 }
 
-export function createTrackSizingOptions(panels: ReturnType<typeof useI18n>['panels']['value']) {
+export function createTrackSizingOptions(panels: MessagesOf<'panels'>) {
   return [
     { value: 'FR' as const, label: panels.sizingFillFr },
     { value: 'FIXED' as const, label: panels.sizingFixedPx },

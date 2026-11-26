@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { exportFigFile, parseFigFile } from '@open-pencil/core/io'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
 import { SceneGraph, type SceneNode, type ActionDef } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
+import { appendAll } from '@open-pencil/std/arrays'
 import { uint8ArrayToArrayBuffer } from '@open-pencil/test-support/paths'
 
 setDefaultTimeout(30_000)

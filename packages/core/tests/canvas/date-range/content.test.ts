@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { renderDateRangeModulePreview } from '#core/canvas/modules/date-range'
 import { dateRangeTextNode } from '#core/canvas/modules/date-range/text'

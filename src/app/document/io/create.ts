@@ -71,6 +71,7 @@ export function createDocumentIOActions(
   return {
     renameDocument: sourceActions.renameDocument,
     onDocumentRenamed: sourceActions.onDocumentRenamed,
+    onAutosaveFailed: sourceActions.onAutosaveFailed,
     downloadBlob,
     fitCurrentPageToViewport,
     // Phase 3 §5: the lowcode deploy flow needs the on-disk path of the saved

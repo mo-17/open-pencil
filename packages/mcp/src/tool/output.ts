@@ -1,25 +1,19 @@
 import { constants } from 'node:fs'
-import {
-  type FileHandle,
-  lstat,
-  mkdir,
-  mkdtemp,
-  open,
-  readlink,
-  realpath,
-  rm,
-  writeFile
-} from 'node:fs/promises'
+import { lstat, mkdir, mkdtemp, open, readlink, realpath, rm, writeFile } from 'node:fs/promises'
+import type { FileHandle } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, parse, resolve, sep as osSep } from 'node:path'
 
 import { compact } from 'es-toolkit/array'
+import { omit } from 'es-toolkit/object'
 import { toUint8Array } from 'js-base64'
 
 import { decodeBase64 } from '@open-pencil/core/bytes'
 import { MotionExportCancelledError } from '@open-pencil/core/io/motion-export'
+import { MAX_REMOTE_FILE_BYTES } from '@open-pencil/core/io/remote'
 
 import { publishDirectoryNoClobber, publishFileNoClobber } from '#mcp/motion-export/no-clobber'
-import { type MCPResult, ok } from '#mcp/result'
+import { ok } from '#mcp/result'
+import type { MCPResult } from '#mcp/result'
 
 /** Returns true for filesystem errors that indicate a missing or unresolvable path (ENOENT, ENOTDIR, ELOOP). */
 function isMissingPathError(e: unknown): boolean {
@@ -453,13 +447,33 @@ const FILE_OUTPUTS: Record<
   export_pdf: (result) => (typeof result.base64 === 'string' ? toUint8Array(result.base64) : null)
 }
 
+const FILE_OUTPUT_HINTS: Partial<Record<string, string>> = {
+  get_jsx: 'Or pass path to write the complete JSX to a file.'
+}
+
+export function withoutOutputPath(
+  toolName: string,
+  args: Record<string, unknown>
+): Record<string, unknown> {
+  return writesFileOutput(toolName) ? omit(args, ['path']) : args
+}
+
+export function withFileOutputHint<T extends Record<string, unknown>>(
+  toolName: string,
+  result: T | undefined,
+  canWriteFiles: boolean
+): T | undefined {
+  const hint = FILE_OUTPUT_HINTS[toolName]
+  if (!canWriteFiles || !hint || result?.truncated !== true) {
+    return result
+  }
+  return { ...result, note: compact([result.note, hint]).join(' ') }
+}
+
 /** Whether a tool's `path` argument names a file it writes, rather than data of its own. */
 export function writesFileOutput(toolName: string): boolean {
   return toolName === 'export_motion_animation' || toolName in FILE_OUTPUTS
 }
-
-/** The largest document `/files` passes either way, as the app caps documents it fetches. */
-export const MAX_FILE_TRANSFER_BYTES = 64 * 1024 * 1024
 
 /** Write `content` to a path inside `root`, creating its folders, and return where it landed. */
 export async function writeInsideRoot(
@@ -500,8 +514,8 @@ async function readBounded(handle: FileHandle, name: string): Promise<Uint8Array
     const { bytesRead } = await handle.read(chunk, 0, chunk.length, total)
     if (bytesRead === 0) break
     total += bytesRead
-    if (total > MAX_FILE_TRANSFER_BYTES) {
-      throw new Error(`"${name}" is larger than ${MAX_FILE_TRANSFER_BYTES} bytes`)
+    if (total > MAX_REMOTE_FILE_BYTES) {
+      throw new Error(`"${name}" is larger than ${MAX_REMOTE_FILE_BYTES} bytes`)
     }
     chunks.push(chunk.subarray(0, bytesRead))
   }
@@ -514,7 +528,7 @@ async function readBounded(handle: FileHandle, name: string): Promise<Uint8Array
   return bytes
 }
 
-/** Read a file inside `root`, refusing one larger than `MAX_FILE_TRANSFER_BYTES`. */
+/** Read a file inside `root`, refusing one larger than `MAX_REMOTE_FILE_BYTES`. */
 export async function readInsideRoot(
   filePath: string,
   root: string
@@ -527,8 +541,8 @@ export async function readInsideRoot(
   try {
     const stats = await handle.stat()
     if (!stats.isFile()) throw new Error(`"${basename(realPath)}" is not a file`)
-    if (stats.size > MAX_FILE_TRANSFER_BYTES) {
-      throw new Error(`"${basename(realPath)}" is larger than ${MAX_FILE_TRANSFER_BYTES} bytes`)
+    if (stats.size > MAX_REMOTE_FILE_BYTES) {
+      throw new Error(`"${basename(realPath)}" is larger than ${MAX_REMOTE_FILE_BYTES} bytes`)
     }
     await resolveSafePath(realPath, root)
     return await readBounded(handle, basename(realPath))

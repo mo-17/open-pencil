@@ -8,7 +8,7 @@ import {
   parseMarketplacePublicationHandoffBytes,
   type MarketplaceStateV1
 } from '@open-pencil/marketplace'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 export function publicationArtifactDigests(state: MarketplaceStateV1, publicBaseURL: string) {
   const digestFromURL = (value: string) => {

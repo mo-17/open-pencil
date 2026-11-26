@@ -1,4 +1,4 @@
-import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
+import { maxOf, minOf } from '@open-pencil/std/arrays'
 
 import { expect, test, useEditorSetup } from '#tests/e2e/fixtures'
 

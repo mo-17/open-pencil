@@ -1,5 +1,5 @@
 import { findCodePenSecretKinds } from '@open-pencil/lowcode'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { PreviewFiles } from '../vfs'
 import type { CodePenShowcaseDiagnostic, CodePenShowcaseOptions } from './types'

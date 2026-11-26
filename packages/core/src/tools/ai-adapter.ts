@@ -1,21 +1,27 @@
+import type { JSONValue, ToolResultPart, ToolSet, tool as createTool } from 'ai'
 /**
  * Adapter: tool definitions → Vercel AI SDK `tool()` objects.
  *
  * Uses each tool’s input schema and wraps execute
  * functions with FigmaAPI instantiation.
  */
-
-import type { JSONValue, ToolResultPart, ToolSet, tool as createTool } from 'ai'
 import { isEmptyObject } from 'es-toolkit'
 import type * as valibot from 'valibot'
 
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { abortError, isAbortError } from '#core/async-work'
 import type { FigmaAPI } from '#core/figma-api'
 import { graphOf } from '#core/figma-api/graph'
 
-import { isAtomicTool, isToolExposed, toolStandardJSONSchema, type ToolCtx, type ToolDef } from './schema'
+import {
+  isAtomicTool,
+  isToolExposed,
+  toolInputFor,
+  toolStandardJSONSchema,
+  type ToolCtx,
+  type ToolDef
+} from './schema'
 
 export interface ToolLogEntry {
   tool: string
@@ -411,7 +417,7 @@ export function toolsToAI(
 
     const toolOpts: Record<string, unknown> = {
       description: def.description,
-      inputSchema: toolStandardJSONSchema(def.input),
+      inputSchema: toolStandardJSONSchema(toolInputFor(def, 'ai')),
       execute: (
         args: Record<string, unknown>,
         execution?: { abortSignal?: AbortSignal; toolCallId?: string }

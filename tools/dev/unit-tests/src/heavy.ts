@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
-
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import {
   cancellationCode,
@@ -56,7 +56,7 @@ if (import.meta.main) {
       signal: cancellation.signal
     })
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error))
+    console.error(errorMessage(error))
     process.exitCode = 1
   } finally {
     cancellation.dispose()

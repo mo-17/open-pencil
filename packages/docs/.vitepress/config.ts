@@ -9,7 +9,6 @@ import ts from 'typescript'
 import { defineConfig } from 'vitepress'
 
 import { ensureBrandAssets } from '@open-pencil/brand-tools'
-import { ensureDemoDocument } from '@open-pencil/demo-tools'
 import { landingPosterFingerprint } from '@open-pencil/landing-posters-tools/fingerprint'
 import { appSourceConfig } from '@open-pencil/vite-config/app-source'
 
@@ -27,7 +26,7 @@ import { rootThemeConfig } from './root-theme'
 import { securityTxt } from './security-txt.ts'
 import { BASE, applyPageSeo, siteHead, withAlternateSitemapLinks } from './seo'
 
-await Promise.all([ensureBrandAssets(['docs']), ensureDemoDocument()])
+await ensureBrandAssets(['docs'])
 
 // The landing page mounts the app's own components, compiled from source.
 const appSource = appSourceConfig()
@@ -150,6 +149,9 @@ export default defineConfig({
                   '@open-pencil/vue': ['packages/vue/src/index.ts'],
                   '@open-pencil/vue/*': ['packages/vue/src/*'],
                   '#vue/*': ['packages/vue/src/*'],
+                  '@open-pencil/std/*': ['packages/std/src/*'],
+                  '@open-pencil/theme': ['packages/theme/src/index.ts'],
+                  '@open-pencil/theme/*': ['packages/theme/src/*'],
                   '@open-pencil/scene-graph': ['packages/scene-graph/src/index.ts'],
                   '@open-pencil/scene-graph/*': ['packages/scene-graph/src/*'],
                   '#scene-graph/*': ['packages/scene-graph/src/*']

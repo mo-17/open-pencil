@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { MotionPresetLibraryItem } from '@/app/motion-presets/types'
 import Tip from '@/components/ui/overlay/Tip.vue'
@@ -26,7 +26,7 @@ const {
   canUpdateCurrent?: boolean
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 const emit = defineEmits<{
   apply: [item: MotionPresetLibraryItem]

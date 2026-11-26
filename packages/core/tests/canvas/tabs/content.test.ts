@@ -99,7 +99,8 @@ test('Tabs labels use the shared paragraph fallback with the real host identity'
       size: null,
       value: null,
       sectionTitle: null,
-      componentLabel: null
+      componentLabel: null,
+      hud: null
     },
     fontProvider: asDouble<TypefaceFontProvider>({}),
     fontsLoaded: true,

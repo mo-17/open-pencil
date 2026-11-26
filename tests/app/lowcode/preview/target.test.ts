@@ -9,6 +9,8 @@ import {
   resolveLowcodeApplicationPages
 } from '@open-pencil/lowcode'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { createDeferred } from '@open-pencil/std/async'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { previewSidecarCommandArgs } from '@/app/lowcode/preview-pane/host/tauri/sidecar'
 import { createPreviewSourcePreparation } from '@/app/lowcode/preview-pane/source-preparation'
@@ -16,9 +18,7 @@ import {
   parsePreviewSidecarReady,
   previewCompilerOverrides
 } from '@/app/lowcode/preview-pane/use-compile-on-change'
-import { createDeferred } from '@/app/runtime/deferred'
 
-import { expectDefined } from '@open-pencil/test-support/assert'
 import { applicationModeFixture } from '#tests/helpers/compiler/application-mode/fixture'
 
 function settings(target: 'react' | 'vue') {

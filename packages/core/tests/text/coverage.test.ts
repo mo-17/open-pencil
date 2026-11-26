@@ -62,7 +62,7 @@ describe('font fallback coverage indexing', () => {
 
     const requirements = collectGraphFontRequirements(graph, [input.id, textarea.id])
 
-    expect(requirements.characters).toBe('请输入姓名備註')
+    expect(requirements.characters).toBe('请输入姓名…備註')
     expect(requirements.nodes.map((node) => [node.id, node.type, node.text])).toEqual([
       [input.id, 'TEXT', '请输入姓名'],
       [textarea.id, 'TEXT', '備註']
@@ -116,6 +116,24 @@ describe('font fallback coverage indexing', () => {
     ).toEqual(['2024-02-29', 'YYYY-MM-DD', 'YYYY-MM-DD'])
     expect(invalid.interactiveProps?.value).toBe('2026-02-30')
     expect(empty.interactiveProps?.value).toBe('')
+  })
+
+  test('collects the list markers and the ellipsis a layout adds to the text', () => {
+    const graph = new SceneGraph()
+    const item = (listType: 'ORDERED' | 'UNORDERED') => ({ listType, indentation: 1 })
+    const list = graph.createNode('TEXT', pageId(graph), {
+      text: 'a\nb',
+      textParagraphs: [item('UNORDERED'), item('ORDERED')]
+    })
+    const truncated = graph.createNode('TEXT', pageId(graph), {
+      text: 'c',
+      textTruncation: 'ENDING'
+    })
+
+    expect(new Set(collectGraphFontRequirements(graph, [list.id]).characters)).toEqual(
+      new Set('a\nb•1.')
+    )
+    expect(collectGraphFontRequirements(graph, [truncated.id]).characters).toBe('c…')
   })
 
   test('detects supplementary-plane Han code points', async () => {

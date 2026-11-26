@@ -13,9 +13,9 @@ import {
   contentShaderFilter,
   contentShaderPreset,
   setShaderEffectProp,
-  useEditorEvent,
-  useI18n
+  useEditorEvent
 } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { shaderPresetCopy } from '@/app/editor/shaders/preset-copy'
@@ -41,7 +41,8 @@ const {
   selectedNodeIds?: readonly string[]
 }>()
 const store = useEditorStore()
-const { panels, locale } = useI18n()
+const panels = useMessages('panels')
+const { locale } = useLocale()
 const copy = computed(() => shaderPresetCopy(locale.value))
 const targets = computed(() => {
   if (selectedNodeIds.length > 0) return selectedNodeIds

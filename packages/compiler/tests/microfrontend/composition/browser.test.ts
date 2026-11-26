@@ -28,6 +28,8 @@ import {
 } from '@open-pencil/compiler/microfrontend'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
+type CompositionTestWindow = Window & { __openpencilTestEvents?: string[] }
+
 const CONTENT_TYPES: Record<string, string> = {
   '.css': 'text/css',
   '.html': 'text/html',
@@ -334,7 +336,7 @@ describe('microfrontend composition browser runtime', () => {
     await playwrightExpect(navigation).toHaveAttribute('data-updated-path', '/suite/home')
 
     const events = await page.evaluate(
-      () => (window as Window & { __openpencilTestEvents?: string[] }).__openpencilTestEvents
+      () => (window as CompositionTestWindow).__openpencilTestEvents
     )
     expect(events).toContain('orders:mount:/suite/orders/detail')
     expect(events).toContain('orders:unmount')
@@ -364,7 +366,7 @@ describe('microfrontend composition browser runtime', () => {
     await playwrightExpect(main.locator('[data-openpencil-error-message]')).toBeVisible()
 
     const events = await page.evaluate(
-      () => (window as Window & { __openpencilTestEvents?: string[] }).__openpencilTestEvents ?? []
+      () => (window as CompositionTestWindow).__openpencilTestEvents ?? []
     )
     expect(events.filter((event) => event === 'throwing:bootstrap')).toHaveLength(2)
     expect(events.filter((event) => event === 'throwing:mount')).toHaveLength(2)
@@ -382,7 +384,7 @@ describe('microfrontend composition browser runtime', () => {
     )
     await playwrightExpect(page.locator('[data-test-app="faulty"]')).toHaveCount(0)
     const events = await page.evaluate(
-      () => (window as Window & { __openpencilTestEvents?: string[] }).__openpencilTestEvents ?? []
+      () => (window as CompositionTestWindow).__openpencilTestEvents ?? []
     )
     expect(events).toContain('faulty:update')
     expect(events).toContain('faulty:unmount')

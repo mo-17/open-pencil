@@ -1,9 +1,8 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
 import { configureControlPaint } from '#core/canvas/control-content'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import type { EffectPickConfigV1 } from '#core/plugins/effect-pick'
 
 import { drawFamilyBox, drawFamilyLine, drawFamilyPath, familyPoint } from './drawing'

@@ -1,4 +1,4 @@
-import type { useCodeMessages } from '@open-pencil/vue'
+import type { MessagesOf } from '@open-pencil/vue/i18n'
 
 import type {
   PreviewAdaptationDiagnosticItem,
@@ -9,7 +9,7 @@ export interface AdaptationDiagnosticViewItem extends PreviewAdaptationDiagnosti
   nodeName: string
 }
 
-type CodeMessages = ReturnType<typeof useCodeMessages>['value']
+type CodeMessages = MessagesOf<'code'>
 export type AdaptationDiagnosticMessages = {
   [
     Key in keyof Pick<

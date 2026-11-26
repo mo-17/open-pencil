@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue'
 
-import { useCodeMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 
 const DesignBriefDialog = defineAsyncComponent(() => import('./DesignBriefDialog.vue'))
-const messages = useCodeMessages()
+const messages = useMessages('code')
 const open = ref(false)
 const loaded = ref(false)
 

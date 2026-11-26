@@ -1,3 +1,6 @@
+const BACKEND_HEALTH_TIMEOUT_MS = 2_000
+const BACKEND_PROXY_TIMEOUT_MS = 10_000
+
 import { request as httpRequest, type IncomingMessage, type ServerResponse } from 'node:http'
 import { Transform } from 'node:stream'
 
@@ -44,7 +47,7 @@ function message(unavailable: boolean): Error {
 async function inspectContract(connection: PreviewLocalBackendConnection): Promise<void> {
   const response = await fetch(`http://127.0.0.1:${connection.apiPort}${CONTRACT_PATH}`, {
     redirect: 'manual',
-    signal: AbortSignal.timeout(2000)
+    signal: AbortSignal.timeout(BACKEND_HEALTH_TIMEOUT_MS)
   })
   if (
     response.status !== 200 ||
@@ -148,7 +151,9 @@ function forward(
       done(null, chunk)
     }
   })
-  upstream.setTimeout(10000, () => upstream.destroy(new Error('Preview API timeout.')))
+  upstream.setTimeout(BACKEND_PROXY_TIMEOUT_MS, () =>
+    upstream.destroy(new Error('Preview API timeout.'))
+  )
   upstream.on('error', () =>
     reject(
       response,

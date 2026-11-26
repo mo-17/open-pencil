@@ -1,3 +1,5 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
+
 import { VR_TOUR_SAMPLE_ASSETS, type VRTourSampleAsset } from '@open-pencil/core/plugins'
 import { computeImageHash } from '@open-pencil/scene-graph/images'
 
@@ -13,7 +15,7 @@ export async function validateVRTourSampleBytes(
   // Copy before awaiting so callers cannot mutate the bytes being verified.
   const copy = Uint8Array.from(bytes)
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', copy))
-  const sha256 = [...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  const sha256 = bytesToHex(digest)
   if (sha256 !== asset.sha256 || computeImageHash(copy) !== asset.sha1)
     throw new VRTourSampleAssetError('integrity')
   return copy

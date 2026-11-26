@@ -5,7 +5,7 @@ import {
   SHARED_MOTION_PRESET_LIMITS,
   type SharedMotionPresetLibraryState
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import Tip from '@/components/ui/overlay/Tip.vue'
 
@@ -26,7 +26,7 @@ const emit = defineEmits<{
   remove: [libraryId: string]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const open = ref(false)
 const manifestJSON = ref('')
 

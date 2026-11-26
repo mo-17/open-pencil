@@ -3,7 +3,8 @@ import { useResizeObserver } from '@vueuse/core'
 import { computed, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 
 import { getEffectPickCatalogEntry, type EffectPickConfigV1 } from '@open-pencil/core/plugins'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { createEffectPickPreview } from '@/app/effect-pick/preview'
 import { animationsEnabled } from '@/app/shell/motion'
@@ -18,7 +19,7 @@ const { nodeId, config, width, height } = defineProps<{
   width: number
   height: number
 }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const retainedActivity = useRetainedActivity()
 const active = computed(() => retainedActivity?.value ?? true)
 const frame = useTemplateRef<HTMLIFrameElement>('frame')

@@ -12,6 +12,7 @@ import type {
   SeoMetadata,
   SupabaseConfig
 } from '@open-pencil/scene-graph'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { isPlainObject, fail, type FieldResult } from './validation'
 
@@ -398,7 +399,7 @@ export function applyHeadMetadataField(
     patch.lowcodeHeadMetadata = Object.keys(r.metadata).length > 0 ? r.metadata : undefined
     return { ok: true }
   } catch (err) {
-    return fail(err instanceof Error ? err.message : String(err))
+    return fail(errorMessage(err))
   }
 }
 

@@ -5,9 +5,8 @@ import IconImageDown from '~icons/lucide/image-down'
 import IconSave from '~icons/lucide/save'
 import IconZoomIn from '~icons/lucide/zoom-in'
 
-import { useDialogMessages } from '@open-pencil/vue'
 import { useEditorCommands } from '@open-pencil/vue/editor/commands'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { isCloudBinding, openCloudShare, saveDocument } from '@/app/cloud/integration'
 import { presenceEditingLabel } from '@/app/collab/presence-label'
@@ -33,8 +32,9 @@ function createMobileHudContext() {
   const collab = useCollabInjected()
   const store = useEditorStore()
   const { send } = useSendLink()
-  const { common, collaboration } = useI18n()
-  const dialogs = useDialogMessages()
+  const common = useMessages('common')
+  const collaboration = useMessages('collaboration')
+  const dialogs = useMessages('dialogs')
   const notifications = useNotificationMessages()
   const { getCommand } = useEditorCommands()
 
@@ -78,7 +78,8 @@ function createMobileHudContext() {
       action: () =>
         void saveWithFeedback(() => saveDocument(store), {
           key: store,
-          isOpen: () => getTabForStore(store) !== undefined
+          isOpen: () => getTabForStore(store) !== undefined,
+          hasUnsavedChanges: () => store.hasUnsavedChanges()
         })
     },
     { icon: IconImageDown, label: 'Export…', action: () => void store.exportSelection(1, 'png') },

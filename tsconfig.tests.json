@@ -100,6 +100,7 @@
       "@open-pencil/core/library": ["./packages/core/src/library/index.ts"],
       "@open-pencil/core/lint": ["./packages/core/src/lint/index.ts"],
       "@open-pencil/core/io": ["./packages/core/src/io/index.ts"],
+      "@open-pencil/core/io/remote": ["./packages/core/src/io/remote/index.ts"],
       "@open-pencil/core/io/formats/fig": ["./packages/core/src/io/formats/fig/index.ts"],
       "@open-pencil/core/io/formats/html": ["./packages/core/src/io/formats/html/index.ts"],
       "@open-pencil/core/io/formats/html/import": ["./packages/core/src/io/formats/html/import.ts"],

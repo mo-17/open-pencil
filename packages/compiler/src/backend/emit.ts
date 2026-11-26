@@ -2,7 +2,7 @@ import {
   containsBackendSecretLikeMaterial,
   type BackendDiagnostic
 } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import {
   RuntimeReadonlyBackendFiles,

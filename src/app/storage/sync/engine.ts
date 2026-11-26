@@ -1,4 +1,5 @@
 import { IS_BROWSER } from '@open-pencil/core/constants'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import {
   describeDiagnosticError,
@@ -274,7 +275,7 @@ async function handleJobFailure(job: OutboxJob, error: unknown): Promise<void> {
     errorCode,
     retryable
   })
-  const message = error instanceof Error ? error.message : String(error)
+  const message = errorMessage(error)
   // A newer enqueue may have superseded this in-flight job. Never resurrect
   // its durable record or let its late result mutate the replacement row.
   if (!(await outbox.list()).some((queued) => queued.id === job.id)) {

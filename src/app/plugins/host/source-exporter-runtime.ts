@@ -17,7 +17,8 @@ import {
   resolveLowcodeApplicationPages,
   resolveLowcodeApplicationShell
 } from '@open-pencil/lowcode'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
+import { hasErrorName } from '@open-pencil/std/errors'
 
 import { chooseTauriExportPath, writeTauriExportFile } from '@/app/document/export/files'
 import {
@@ -480,7 +481,7 @@ export async function choosePluginFileExportDestination(
         typeof cause === 'object' &&
         cause !== null &&
         'name' in cause &&
-        cause.name === 'AbortError'
+        hasErrorName(cause, 'AbortError')
       ) {
         return null
       }

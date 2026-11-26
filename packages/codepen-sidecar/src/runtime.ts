@@ -6,7 +6,7 @@ import { compile as compileTailwind } from 'tailwindcss'
 
 import { findCodePenSecretKinds } from '@open-pencil/lowcode'
 /* eslint-disable max-lines -- Browser bundling and final Prefill auditing share one trust boundary. */
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import {
   CodePenCSSAssetError,

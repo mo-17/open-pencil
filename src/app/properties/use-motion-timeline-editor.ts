@@ -1,7 +1,5 @@
 import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from 'vue'
 
-/* oxlint-disable eslint/max-lines -- One controller owns atomic selection, preview, undo, and collaborative presence while visual controls remain split. */
-import { minOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_LIMITS,
   upgradeMotionSpecV3,
@@ -10,7 +8,9 @@ import {
   type MotionTrack,
   type MotionTrigger
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+/* oxlint-disable eslint/max-lines -- One controller owns atomic selection, preview, undo, and collaborative presence while visual controls remain split. */
+import { minOf } from '@open-pencil/std/arrays'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useCollabInjected } from '@/app/collab/context'
 import { useEditorStore } from '@/app/editor/active-store'
@@ -81,7 +81,7 @@ export function useMotionTimelineEditor(nodeId: () => string, motion: () => Moti
   const store = useEditorStore()
   const componentInstance = getCurrentInstance()
   const collab = componentInstance ? useCollabInjected() : undefined
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
   const selectedTrackId = ref(motion().tracks[0]?.id ?? '')
   const selectedKeyframeIndex = ref(0)
   const playheadMs = ref(0)

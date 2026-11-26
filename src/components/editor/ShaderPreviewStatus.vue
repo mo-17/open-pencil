@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 
 import type { ShaderFrameStatus } from '@open-pencil/core'
 import { readShaderPaints } from '@open-pencil/scene-graph/shaders'
-import { useEditorEvent, useI18n } from '@open-pencil/vue'
+import { useEditorEvent } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import AppBadge from '@/components/ui/feedback/AppBadge.vue'
@@ -18,7 +19,7 @@ type PreviewPhase =
   | 'unsupported'
 
 const store = useEditorStore()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const revision = ref(0)
 useEditorEvent('shader:status-changed', () => revision.value++)
 const labels = computed(() => ({

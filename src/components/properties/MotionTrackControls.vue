@@ -11,7 +11,7 @@ import {
   type MotionTrack,
   type MotionTrigger
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { MotionTrackTimingPatch } from '@/app/properties/motion/timeline'
 import NumberField from '@/components/inputs/NumberField.vue'
@@ -45,7 +45,7 @@ const emit = defineEmits<{
   move: [delta: -1 | 1]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const triggerOptions = computed<Array<{ value: MotionTrigger; label: string }>>(() => [
   { value: 'mount', label: panels.value.motionTriggerMount },
   { value: 'pageEnter', label: panels.value.motionTriggerPageEnter },

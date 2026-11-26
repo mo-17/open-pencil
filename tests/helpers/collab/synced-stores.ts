@@ -5,13 +5,14 @@ import * as Y from 'yjs'
 import {
   bindCollabGraphEvents,
   createYjsGraphSync,
+  followRoomPages,
   registerYjsObservers
 } from '@open-pencil/collab'
 import type { MotionTimelineConflict } from '@open-pencil/collab/motion-timeline-yjs'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { getNodeOrThrow } from '@open-pencil/test-support/assert'
 
-import { collabEditor, followRoomPages } from '@/app/collab/editor'
+import { collabEditor } from '@/app/collab/editor'
 import { createEditorStore } from '@/app/editor/session'
 
 import { connectYDocs } from '#tests/helpers/yjs'
@@ -39,7 +40,7 @@ function createSyncPeer(doc: Y.Doc, options: SyncedStoreOptions) {
     : undefined
   const motionConflicts: MotionTimelineConflict[] = []
   const editor = collabEditor(store)
-  const followPages = followRoomPages(store)
+  const followPages = followRoomPages(editor, (message, error) => console.error(message, error))
   let suppressYjsEvents = false
   let suppressGraphSync = false
   const sync = createYjsGraphSync({

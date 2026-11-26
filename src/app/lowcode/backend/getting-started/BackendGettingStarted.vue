@@ -3,7 +3,7 @@ import { tv } from 'tailwind-variants'
 import { computed, ref, watch } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 import { AppDialogRoot, AppDialogHeader } from '@/components/ui/dialog'
@@ -24,7 +24,7 @@ const emit = defineEmits<{
   modules: []
   openPage: [id: string]
 }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const copy = computed(() => backendGettingStartedViewCopy(locale.value))
 const styles = tv(theme)()
 const open = ref(false)

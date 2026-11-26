@@ -1,15 +1,21 @@
-import { uniq } from 'es-toolkit'
+import { pickBy, uniq } from 'es-toolkit'
 
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { throwIfAborted, yieldToHost } from '../async-work'
 import { componentPropNames } from '../components/instances'
 import { elementProps, elementSchema } from '../elements'
 import { ENUM_PROPS } from '../enums'
 import * as React from '../mini-react'
+import { normalizeStyleProps } from '../overrides'
 import { parseSafeDesignJSX } from '../safe-render'
-import { elementPropWarnings, gridPropsSchema } from '../schema'
+import {
+  elementPropWarnings,
+  gridPropsSchema,
+  layerPropsSchema,
+  svgLayerPropsSchema
+} from '../schema'
 import type { DesignJSXServices } from '../services'
 import { TEXT_CONTENT_NAMES } from '../text-content'
 import { isTreeNode, resolveToTreeAsync, type TreeNode } from '../tree'
@@ -39,6 +45,15 @@ async function unsupportedPropWarnings(
     const schema = elementSchema(current.type)
     const element = TEXT_CONTENT_NAMES[current.type] ?? current.type
     if (schema) appendAll(warnings, elementPropWarnings(schema, current.props, element))
+    // The layer props an element takes are read by one schema, which its own schema may restate,
+    // with the values its `style` gives where the props leave them unset, as rendering reads them.
+    const layerSchema = current.type === 'svg' ? svgLayerPropsSchema : layerPropsSchema
+    const layerProps = pickBy(
+      normalizeStyleProps(current.props),
+      (_, key) => supported.has(key) && !(schema && Object.hasOwn(schema.entries, key))
+    )
+    appendAll(warnings, elementPropWarnings(layerSchema, layerProps, element))
+    // Every layer reads a grid placement inside a grid, whatever element it is.
     appendAll(warnings, elementPropWarnings(gridPropsSchema, current.props, element))
     const properties = componentPropNames(graph, current.props, rendered.get(current))
     for (const [key, value] of Object.entries(current.props)) {

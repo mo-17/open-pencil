@@ -22,6 +22,12 @@ export const zhCn: LandingMessages = {
         '自动布局、约束、填充、描边、效果与文字排版，都有对应的编辑控件。组件支持插槽，让实例保留设计并填入自己的内容。所有操作都能撤销，无需等待服务器。',
       hint: '将指针移到选中的封面上，拖动角点调整圆角。其他播放器通过 Artwork 插槽使用各自的封面。'
     },
+    board: {
+      title: '在白板上一起规划',
+      detail:
+        '白板支持便签、形状、连线和分区，可以打开并保存 Figma 支持的 .jam 文件。粘贴 Mermaid 流程图或打开 draw.io 图表，即可将它们转为可编辑图层。智能体也能使用同样的工具绘制白板。',
+      hint: '拖动便签或形状，连线会跟随移动。也可以从工具栏选择工具添加自己的内容。'
+    },
     interactive: {
       title: '真正可交互的组件',
       detail:
@@ -144,36 +150,57 @@ export const zhCn: LandingMessages = {
     },
     next: {
       label: '下一步',
-      lead: {
-        title: '自行托管 OpenPencil',
-        detail:
-          '将整个工作区部署在自己的网络内，实现同步、分享、评论和团队组件库，无需将文件发送给外部服务。',
-        features: [
-          { title: '自己的存储', detail: '文档保存在自己的存储桶和指定区域。' },
-          {
-            title: '自己的身份系统',
-            detail: '通过 OIDC 或 SSO 提供商登录，并管理角色。'
-          },
-          {
-            title: '自己的网络',
-            detail: '在防火墙内运行协作中继。'
-          },
-          {
-            title: '自己的运维',
-            detail: '提供部署、升级、备份与保留策略指引。'
-          }
-        ]
-      },
+      leads: [
+        {
+          title: '自行托管 OpenPencil',
+          detail:
+            '将整个工作区部署在自己的网络内，实现同步、分享、评论和团队组件库，无需将文件发送给外部服务。',
+          features: [
+            { title: '自己的存储', detail: '文档保存在自己的存储桶和指定区域。' },
+            {
+              title: '自己的身份系统',
+              detail: '通过 OIDC 或 SSO 提供商登录，并管理角色。'
+            },
+            {
+              title: '自己的网络',
+              detail: '在防火墙内运行协作中继。'
+            },
+            {
+              title: '自己的运维',
+              detail: '提供部署、升级、备份与保留策略指引。'
+            }
+          ]
+        },
+        {
+          title: '手机与平板',
+          detail: '让 iOS 和 Android 设备参与协作，也能在平板上直接编辑设计。',
+          features: [
+            { title: '移动端伴侣', detail: '打开 Cloud 文件，实时跟随房间，回复评论和智能体。' },
+            { title: '设备预览', detail: '设计时将桌面画框实时镜像到手机。' },
+            { title: '平板编辑', detail: '支持触控和手写笔，面板适配小屏幕。' },
+            { title: '共享文档', detail: '沿用现有编辑器和 Cloud 文档。' }
+          ]
+        },
+        {
+          title: '演示文稿',
+          detail: '在设计和白板之外，使用同一套设计系统制作幻灯片。',
+          features: [
+            { title: '复用组件', detail: '沿用设计中的组件、变量和组件库。' },
+            { title: '演讲者视图', detail: '查看讲稿，全屏演示，让观众实时跟随。' },
+            {
+              title: 'Figma Slides 文件',
+              detail: '打开和保存 .deck 文件，导出 PDF 和 PowerPoint。'
+            },
+            { title: 'AI 草拟幻灯片', detail: '根据提纲或文档，按演示文稿主题起草幻灯片。' }
+          ]
+        }
+      ],
       entries: [
         {
           title: '版本历史',
           detail: '自动快照、命名检查点与恢复。'
         }
-      ],
-      cloud: {
-        title: 'OpenPencil Cloud',
-        detail: '为团队托管的工作区，提供实时同步、分享、组件库与 AI，无需自行运维。'
-      }
+      ]
     },
     later: {
       label: '后续',
@@ -189,6 +216,9 @@ export const zhCn: LandingMessages = {
   cloud: {
     badge: '抢先体验',
     title: 'OpenPencil Cloud',
+    signUp: '试用 OpenPencil Cloud',
+    plans: '查看套餐',
+    community: '浏览社区文件',
     lede: '为团队托管的设计工作区。所有人实时编辑同一份文件，通过链接分享，并与 AI 一起设计，无需安装或维护服务。文件始终保持开放，随时可以导出为 .fig。',
     features: [
       {
@@ -210,25 +240,11 @@ export const zhCn: LandingMessages = {
       }
     ]
   },
-  waitlist: {
-    label: '电子邮箱',
-    placeholder: 'you@example.com',
-    submit: '加入候补名单',
-    confirmHuman: '请完成人机验证',
-    invalid: '请输入有效的电子邮箱地址。',
-    joined: '请查看收件箱',
-    joinedDetail: '打开我们发送的链接，确认你的邮箱地址。',
-    failed: '无法连接候补名单服务，请检查网络后重试。',
-    privacy: '我们只会向你发送有关 OpenPencil Cloud 的邮件。',
-    refused: '人机验证未通过，请重试。',
-    limited: '尝试次数过多，请稍后再试。',
-    unavailable: '此页面无法加入候补名单，请前往 openpencil.dev。'
-  },
   closing: {
     title: '让设计始终随你同行。',
     download: '下载 OpenPencil 官方版',
     docs: '阅读文档',
-    cloud: '加入 Cloud 候补名单'
+    cloud: '试用 OpenPencil Cloud'
   },
   clipboard: {
     copy: '复制',
@@ -312,16 +328,16 @@ export const zhCn: LandingMessages = {
         action: '构建说明'
       }
     },
-    beta: {
-      badge: 'Beta',
-      title: '体验下一版本',
-      lede: 'Beta 版可以提前体验下一版本的功能。',
+    nightly: {
+      badge: 'Nightly',
+      title: '体验最新功能',
+      lede: 'Nightly 版每天从最新代码构建，在功能合入后即可体验。',
       caveats: [
-        '稳定版应用不会自动更新到 Beta 版，需要单独安装。',
-        '在 Linux 上，请先卸载通过 .deb 或 .rpm 安装的 Beta 版，再安装正式版。',
-        'CLI 与 SDK 的 Beta 版通过 npm 的 next 标签发布。'
+        'Nightly 版尚未经过正式发布测试，请备份正在编辑的文档。',
+        '已安装应用时，可以在设置的更新频道中选择 Nightly。',
+        'Nightly 会更新到下一次每日构建。需要返回正式版时，将更新频道改回 Stable。'
       ],
-      notes: '更新内容'
+      onGitHub: '在 GitHub 查看最新 Nightly'
     }
   }
 }

@@ -1,7 +1,8 @@
+import { toError } from '@open-pencil/std/errors'
+
 import { createPluginExportAbortError } from '@/app/plugins/host/exporter-abort'
 import {
   hasCorrelatedWorkerRequestId,
-  normalizeWorkerError,
   postWorkerRequestWithoutTransfer
 } from '@/app/workers/correlation'
 
@@ -73,7 +74,7 @@ export function runVueSourceWorkerRequest<TRequest, TResponse, TResult>(
         const result = options.readResponse(response)
         finish(() => resolve(result))
       } catch (cause) {
-        finish(() => reject(normalizeWorkerError(cause)))
+        finish(() => reject(toError(cause)))
       }
     }
     worker.onerror = (event) => finish(() => reject(new Error(event.message || `${label} failed`)))

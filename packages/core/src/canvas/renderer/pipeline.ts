@@ -4,7 +4,7 @@ import type { SceneGraph } from '@open-pencil/scene-graph'
 
 import { needsImagePreviews } from '#core/canvas/images/previews'
 import { paintPageBackground } from '#core/canvas/page/background'
-import type { RenderOverlays, SkiaRenderer } from '#core/canvas/renderer'
+import type { RenderOverlays, SkiaRenderer } from '#core/canvas/renderer/skia'
 import { warmUpEffectPrograms } from '#core/canvas/warm-up'
 import { playIslandRoots } from '#core/editor/play/islands'
 import type { EditorState } from '#core/editor/types'
@@ -14,6 +14,7 @@ import { computeMotionLayoutPreview } from '#core/layout'
 import { emitNavigationTrace } from '#core/profiler'
 
 import { prepareContentEditCache, renderContentEditRoot } from './content-edit'
+import { documentSurfaceFor, presentDocumentSurface } from './document-surface'
 import { drawChromePass, drawLabelPass, drawOverlayPass } from './overlay-pass'
 import { withIsolatedDocumentCaches } from './state'
 import { hasTransientPreviews, renderPageWithPreviews } from './transient-previews'
@@ -27,6 +28,8 @@ export function renderSceneToCanvas(
   overlays: RenderOverlays = {}
 ): void {
   withIsolatedDocumentCaches(r, graph, pageId, () => {
+    const colorSpace = r.documentColorSpace
+    r.useDocumentColorSpace(graph.documentColorSpace)
     const viewport = r.worldViewport
     const previews = r.viewportImageRendering
     const editing = r.editingTextId
@@ -42,6 +45,7 @@ export function renderSceneToCanvas(
         for (const id of graph.getNode(pageId)?.childIds ?? [])
           r.renderNode(canvas, graph, id, effective)
     } finally {
+      r.useDocumentColorSpace(colorSpace)
       r.worldViewport = viewport
       r.viewportImageRendering = previews
       r.editingTextId = editing
@@ -121,6 +125,8 @@ export function renderFromEditorState(
   layer: RenderLayer = 'full',
   interactive = false
 ): void {
+  r.useDocumentColorSpace(graph.documentColorSpace)
+  r.recordPicturesIn(graph.documentColorSpace)
   const previewMode = r.images.previews.enabled && needsImagePreviews(graph)
   if (
     r.images.memoryGraph !== graph ||
@@ -328,6 +334,23 @@ function renderTiledScene(
   }
 }
 
+function rememberRecoveryFrame(r: SkiaRenderer, graph: SceneGraph, layer: RenderLayer): void {
+  if (
+    layer !== 'overlays' &&
+    (layer === 'full' || r.tiledSceneCovered) &&
+    typeof r.surface.makeImageSnapshot === 'function'
+  ) {
+    try {
+      const image = r.surface.makeImageSnapshot()
+      r.recoveryFrame?.image.delete()
+      r.recoveryFrame = { image, pageId: r.pageId, graph }
+    } catch (error) {
+      console.warn('Recovery frame snapshot failed', error)
+      /* A recovery snapshot must not turn a flushed frame into a failed render. */
+    }
+  }
+}
+
 export function render(
   r: SkiaRenderer,
   graph: SceneGraph,
@@ -339,6 +362,9 @@ export function render(
 ): void {
   prepareContentEditCache(r, overlays.contentRootId)
   prepareDocumentRenderCaches(r, graph)
+  // Every entry point draws in the profile of the graph it is given.
+  r.useDocumentColorSpace(graph.documentColorSpace)
+  r.recordPicturesIn(graph.documentColorSpace)
   r.editingTextId = overlays.editingTextId ?? null
   emitNavigationTrace('render:start', {
     layer,
@@ -360,13 +386,16 @@ export function render(
   graph.clearAbsPosCache()
 
   const canvas = r.surface.getCanvas()
+  const documentSurface = layer === 'overlays' ? null : documentSurfaceFor(r)
+  const sceneCanvas = documentSurface?.getCanvas() ?? canvas
+  const sceneSaveCount = sceneCanvas.getSaveCount()
   const initialSaveCount = canvas.getSaveCount()
   let surfaceFlushed = false
   try {
     if (layer === 'overlays') {
       canvas.clear(r.ck.Color4f(0, 0, 0, 0))
     } else {
-      paintPageBackground(r, canvas, { x: r.panX * r.dpr, y: r.panY * r.dpr }, r.zoom * r.dpr)
+      paintPageBackground(r, sceneCanvas, { x: r.panX * r.dpr, y: r.panY * r.dpr }, r.zoom * r.dpr)
     }
 
     r.worldViewport = {
@@ -392,18 +421,18 @@ export function render(
         r.tiledScenePending = false
         r.tiledSceneCovered = true
       }
-      canvas.save()
-      canvas.scale(r.dpr, r.dpr)
+      sceneCanvas.save()
+      sceneCanvas.scale(r.dpr, r.dpr)
 
       p.beginPhase('render:scene')
       if (layer === 'scene' && !requiresUncachedSceneRender) {
-        renderTiledScene(r, canvas, graph, overlays, sceneVersion)
+        renderTiledScene(r, sceneCanvas, graph, overlays, sceneVersion)
       } else {
-        canvas.translate(r.panX, r.panY)
-        canvas.scale(r.zoom, r.zoom)
+        sceneCanvas.translate(r.panX, r.panY)
+        sceneCanvas.scale(r.zoom, r.zoom)
         renderSceneContent(
           r,
-          canvas,
+          sceneCanvas,
           graph,
           overlays,
           sceneVersion,
@@ -414,7 +443,8 @@ export function render(
       }
       p.endPhase('render:scene')
 
-      canvas.restore()
+      sceneCanvas.restore()
+      if (documentSurface) presentDocumentSurface(canvas, documentSurface)
     }
 
     if (layer !== 'scene') drawAboveScene(r, canvas, graph, selectedIds, overlays, sceneVersion)
@@ -422,20 +452,7 @@ export function render(
     p.beginPhase('render:flush')
     const { duration: flushDuration } = measure(() => r.surface.flush())
     surfaceFlushed = true
-    if (
-      layer !== 'overlays' &&
-      (layer === 'full' || r.tiledSceneCovered) &&
-      typeof r.surface.makeImageSnapshot === 'function'
-    ) {
-      try {
-        const image = r.surface.makeImageSnapshot()
-        r.recoveryFrame?.image.delete()
-        r.recoveryFrame = { image, pageId: r.pageId, graph }
-      } catch (error) {
-        console.warn('Recovery frame snapshot failed', error)
-        /* A recovery snapshot must not turn a flushed frame into a failed render. */
-      }
-    }
+    rememberRecoveryFrame(r, graph, layer)
     p.setFlushTime(flushDuration)
     p.endPhase('render:flush')
 
@@ -452,6 +469,7 @@ export function render(
       culledNodes: r.drawCounts.culled
     })
   } finally {
+    if (sceneCanvas !== canvas) sceneCanvas.restoreToCount(sceneSaveCount)
     canvas.restoreToCount(initialSaveCount)
     if (!surfaceFlushed) p.endFrame()
   }

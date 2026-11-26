@@ -4,9 +4,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { createEditor } from '@open-pencil/core'
 import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
 import { parseFigBuffer } from '@open-pencil/fig'
+import { guidToString } from '@open-pencil/kiwi/fig/guid'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 import { reconcileVariableBindings } from '@open-pencil/scene-graph/variables'
 
@@ -23,6 +25,46 @@ function target(graph: SceneGraph) {
 function buffer(bytes: Uint8Array): ArrayBuffer {
   return bytes.slice().buffer
 }
+
+test('saving a legacy color edit preserves unrelated archive fields', async () => {
+  const input = readFileSync(fixture)
+  const before = parseFigBuffer(buffer(input)).nodeChanges
+  const graph = await parseFigFile(buffer(input))
+  const node = target(graph)
+  const variableId = node.boundVariables['fills/0/color']
+  const variable = graph.variables.get(variableId)
+  const collection = variable && graph.variableCollections.get(variable.collectionId)
+  if (!collection) throw new Error('Legacy fill must have a color variable collection')
+
+  const color = { r: 0.25, g: 0.5, b: 0.75, a: 1 }
+  createEditor({ graph }).updateVariableValue(variableId, collection.defaultModeId, color)
+  const output = mkdtempSync(join(tmpdir(), 'open-pencil-legacy-color-'))
+  const path = join(output, 'edited.fig')
+  writeFileSync(path, await exportFigFile(graph))
+  const saved = readFileSync(path)
+  const after = parseFigBuffer(buffer(saved)).nodeChanges
+
+  const recordById = (id: string) =>
+    before.find((record) => record.guid && guidToString(record.guid) === id)
+  const value = recordById(variableId)?.variableDataValues?.entries?.find(
+    (entry) => guidToString(entry.modeID) === collection.defaultModeId
+  )?.variableData.value
+  const record = recordById(node.source.id ?? '')
+  const fill = record?.fillPaints?.[0]
+  const stroke = record?.strokePaints?.[0]
+  if (!value || !fill || !stroke) throw new Error('Missing source color fields')
+  value.colorValue = color
+  fill.color = color
+  stroke.color = color
+  expect(after).toEqual(before)
+
+  const reopened = await parseFigFile(buffer(saved))
+  const restored = target(reopened)
+  expect(restored.boundVariables['fills/0/color']).toBe(variableId)
+  expect(restored.boundVariables['strokes/0/color']).toBe(variableId)
+  expect(restored.fills[0]?.color).toEqual(color)
+  expect(restored.strokes[0]?.color).toEqual(color)
+})
 
 test('legacy codec aliases survive an edited unique copy, mode changes and explicit unbinding', async () => {
   const input = readFileSync(fixture)

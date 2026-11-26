@@ -1,9 +1,9 @@
 import { wcagLuminance } from 'culori'
 
 import type { Fill, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
+import { convertColor } from '@open-pencil/scene-graph/color'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
-import { resolveFillColor } from '#core/canvas/renderer/colors'
 import { colorToHex } from '#core/color'
 import { TRANSPARENT } from '#core/constants'
 import { firstVisibleSolidTextFill } from '#core/text/paint'
@@ -98,7 +98,7 @@ function resolveSolidFillStack(node: SceneNode, graph: SceneGraph): Premultiplie
     if (fill.type !== 'SOLID' || !isSourceOverFill(fill)) return null
     const binding = node.boundVariables[`fills/${index}/color`]
     if (binding && graph.resolveColorVariableForNode(node.id, binding) === undefined) return null
-    const color = resolveFillColor(fill, index, node, graph, 'srgb')
+    const color = convertColor(fill.color, graph.documentColorSpace, 'srgb', 'map')
     painted = sourceOver(premultiply(color, fill.opacity), painted)
   }
   return painted
@@ -106,12 +106,14 @@ function resolveSolidFillStack(node: SceneNode, graph: SceneGraph): Premultiplie
 
 function resolveStyleRunPaint(
   fills: readonly Fill[],
-  node: SceneNode,
   graph: SceneGraph
 ): PremultipliedColor | null {
   const fill = firstVisibleSolidTextFill(fills)
   if (!fill || !isSourceOverFill(fill)) return null
-  return premultiply(resolveFillColor(fill, fills.indexOf(fill), node, graph, 'srgb'), fill.opacity)
+  return premultiply(
+    convertColor(fill.color, graph.documentColorSpace, 'srgb', 'map'),
+    fill.opacity
+  )
 }
 
 /** Resolve every color that paints at least one character. Rich-text rendering
@@ -143,7 +145,7 @@ function resolveTextPaints(node: SceneNode, graph: SceneGraph): PremultipliedCol
       baseIsUsed = true
       continue
     }
-    const paint = resolveStyleRunPaint(fills, node, graph)
+    const paint = resolveStyleRunPaint(fills, graph)
     if (!paint) return null
     paints.push(paint)
   }

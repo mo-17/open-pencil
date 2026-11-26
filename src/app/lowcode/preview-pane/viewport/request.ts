@@ -1,13 +1,12 @@
 import { computed, onScopeDispose, shallowRef, watch } from 'vue'
 
-import type { Editor } from '@open-pencil/core'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+
+import type { EditorPageView } from '@/app/editor/session/types'
 
 import { PREVIEW_MAX_DIMENSION, PREVIEW_MIN_DIMENSION } from './dimensions'
 
-export type WebPreviewWidthOwner = Readonly<Pick<Editor, 'graph'>> & {
-  readonly state: Readonly<Pick<Editor['state'], 'currentPageId' | 'sceneVersion'>>
-}
+export type WebPreviewWidthOwner = EditorPageView
 
 export interface WebPreviewWidthRequest {
   readonly serial: number

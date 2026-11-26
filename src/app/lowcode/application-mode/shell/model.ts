@@ -5,7 +5,7 @@ import {
   validateLowcodeApplication
 } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { applicationDocumentEditable, applicationRawEntry } from '../model'
 import type { ApplicationModeEditor, ApplicationModeOption } from '../types'

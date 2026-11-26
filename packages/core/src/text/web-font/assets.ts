@@ -1,7 +1,7 @@
 import type { RemoteFontSource, ResolveFontResult } from 'unifont'
 
 import type { WebFontFaceAsset, WebFontFaceRequest } from '@open-pencil/dom-css/export'
-import { appendAll, minOf } from '@open-pencil/scene-graph/arrays'
+import { appendAll, minOf } from '@open-pencil/std/arrays'
 
 import { WEB_FONT_LICENSE_POLICIES } from '#core/text/font/license/display'
 import {

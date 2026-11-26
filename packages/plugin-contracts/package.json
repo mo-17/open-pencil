@@ -1,6 +1,6 @@
 {
   "name": "@open-pencil/plugin-contracts",
-  "version": "0.17.0-beta.4",
+  "version": "0.17.0",
   "description": "Portable declarative plugin, trust, catalog, marketplace, and isolated runtime contracts for OpenPencil.",
   "license": "MIT",
   "repository": {
@@ -8,6 +8,7 @@
     "url": "git+https://github.com/open-pencil/open-pencil.git",
     "directory": "packages/plugin-contracts"
   },
+  "funding": "https://ko-fi.com/dannote",
   "files": [
     "dist",
     "src",
@@ -52,6 +53,7 @@
     "@open-pencil/scene-graph": "workspace:*"
   },
   "dependencies": {
+    "@open-pencil/std": "workspace:*",
     "es-toolkit": "^1.52.0",
     "js-base64": "^3.9.3"
   },

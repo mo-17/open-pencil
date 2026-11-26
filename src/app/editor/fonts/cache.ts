@@ -1,3 +1,4 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
 import { sumBy } from 'es-toolkit'
 import { uniq } from 'es-toolkit/array'
 
@@ -8,8 +9,8 @@ import {
   type ImportedFontFormat,
   type ImportedFontInspection
 } from '@open-pencil/core/text'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
 import { styleToWeight } from '@open-pencil/scene-graph/font-style'
+import { maxOf } from '@open-pencil/std/arrays'
 
 import {
   readCacheBytes,
@@ -200,7 +201,7 @@ async function restoreManifestEntry(
 }
 
 function hexDigest(data: ArrayBuffer) {
-  return [...new Uint8Array(data)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  return bytesToHex(new Uint8Array(data))
 }
 
 async function readManifest(): Promise<FontCacheManifest> {

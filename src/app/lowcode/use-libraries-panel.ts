@@ -9,7 +9,9 @@ import {
   type LibraryComponentManifestEntry,
   type LibraryManifest
 } from '@open-pencil/scene-graph/libraries'
-import { useI18n, useSceneComputed } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import { useSceneComputed } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   getActiveEditorStore,
@@ -40,7 +42,7 @@ type MutationResult = { component: { key: string }; warnings?: string[] } | { er
 export function useLibrariesPanel() {
   const editor = useEditorStore()
   const activeEditor = useActiveEditorStoreRef()
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
   const manifest = ref<LibraryManifest | null>(null)
   const libraryGraph = shallowRef<SceneGraph | null>(null)
   const remoteCandidate = shallowRef<StagedRemoteLibrary | null>(null)
@@ -474,7 +476,3 @@ export function useLibrariesPanel() {
 }
 
 export type LibrariesPanelController = ReturnType<typeof useLibrariesPanel>
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}

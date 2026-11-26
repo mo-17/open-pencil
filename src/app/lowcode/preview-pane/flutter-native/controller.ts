@@ -8,6 +8,7 @@ import type {
 } from '@open-pencil/compiler/flutter-preview'
 import { IS_TAURI } from '@open-pencil/core/constants'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import type { DocumentSaveStatus } from '@/app/document/io/save/actions'
 import {
@@ -150,7 +151,7 @@ export function createFlutterNativePreview(
         return request.isCurrent() ? 'pushed' : 'superseded'
       } catch (cause) {
         if (!isCurrent(generation)) return 'superseded'
-        error.value = cause instanceof Error ? cause.message : String(cause)
+        error.value = errorMessage(cause)
         state.value = { ...state.value, phase: 'failed' }
         active = false
         const owned = process
@@ -209,8 +210,7 @@ export function createFlutterNativePreview(
       if (!devices.value.some((device) => device.id === deviceId.value))
         deviceId.value = devices.value[0]?.id ?? ''
     } catch (cause) {
-      if (generation === epoch && !disposed)
-        error.value = cause instanceof Error ? cause.message : String(cause)
+      if (generation === epoch && !disposed) error.value = errorMessage(cause)
     } finally {
       if (generation === epoch && !disposed) busy.value = false
     }

@@ -6,7 +6,7 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 import type { Fill } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
-import { applyFill } from '#core/canvas/fills'
+import { applyFill } from '#core/canvas/fills/paint'
 
 import { asRenderer } from './helpers'
 

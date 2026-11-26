@@ -3,7 +3,7 @@ import { tryOnScopeDispose, useObjectUrl } from '@vueuse/core'
 import { computed, onActivated, onDeactivated, ref, shallowRef, watch } from 'vue'
 
 import { useExport } from '@open-pencil/vue/document/export'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 import { useRetainedActivity } from '@open-pencil/vue/lifecycle/retention'
 
 import { exportPreflightReport } from '@/app/document/export/preflight/state'
@@ -20,7 +20,7 @@ import AppSelect from '@/components/ui/select/AppSelect.vue'
 import { CHECKERBOARD_BACKGROUND } from '@/theme/paint/checkerboard'
 
 const editorStore = useEditorStore()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const {
   activeTarget,
   activeName,

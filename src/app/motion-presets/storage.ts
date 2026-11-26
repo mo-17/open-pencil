@@ -2,11 +2,8 @@ import { readLocalStorageText, removeLocalStorageText, writeLocalStorageText } f
 
 export const MOTION_PRESET_LIBRARY_STORAGE_KEY = 'open-pencil:motion-preset-library:v1'
 
-export interface MotionPresetKeyValueStorage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem?(key: string): void
-}
+export type MotionPresetKeyValueStorage = Pick<Storage, 'getItem' | 'setItem'> &
+  Partial<Pick<Storage, 'removeItem'>>
 
 export interface MotionPresetStorageReadResult {
   value: string | null

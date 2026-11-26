@@ -7,13 +7,13 @@ import {
   type MotionVisualState
 } from '@open-pencil/motion'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   type MotionChannels,
   type MotionKeyframe,
   type MotionSpec,
   type MotionTrack
 } from '@open-pencil/scene-graph/motion'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { lowerKeyframe, lowerTrackTiming, lowerTrackComposition } from './keyframes'
 

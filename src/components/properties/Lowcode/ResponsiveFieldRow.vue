@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ResponsiveBreakpoint } from '@open-pencil/scene-graph'
-import { usePanelMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import IconButton from '@/components/ui/button/IconButton.vue'
 
@@ -16,7 +16,7 @@ const {
   disabled?: boolean
 }>()
 const emit = defineEmits<{ restore: []; override: [] }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 </script>
 
 <template>

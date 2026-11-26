@@ -12,6 +12,12 @@ describe('@open-pencil/dom-css runtime', () => {
     expect(serializeHTML(cardDocument)).toContain('OpenPencil')
   })
 
+  it('keeps attributes without a value, which selectors such as scoped styles match', () => {
+    const html = serializeHTML(parseHTMLDocument('<div class="nav" data-v-8c3dd060 hidden></div>'))
+
+    expect(html).toContain('<div class="nav" data-v-8c3dd060 hidden>')
+  })
+
   it('keeps images with invalid Base64 inline instead of extracting them', async () => {
     const src = 'data:image/png;base64,A'
     const bundle = await exportHTMLBundle(

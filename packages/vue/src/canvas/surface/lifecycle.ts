@@ -6,11 +6,9 @@ import {
   normalizeCanvasPerformanceMode,
   SkiaRenderer
 } from '@open-pencil/core/canvas'
+import type { ColorProfile } from '@open-pencil/scene-graph'
 
-import {
-  type PresentationColorSpace,
-  supportsWideGamutPresentation
-} from '#vue/canvas/surface/color-space'
+import { supportsWideGamutPresentation } from '#vue/canvas/surface/color-space'
 import {
   type CanvasGLContext,
   type CanvasGLHandle,
@@ -19,10 +17,11 @@ import {
   sizeCanvas
 } from '#vue/canvas/surface/gl-surface'
 import { createImagePreviewDecoder } from '#vue/canvas/surface/image-preview'
+import { createCanvasOriginTracker } from '#vue/canvas/surface/origin'
 import { createCanvasRenderLoop } from '#vue/canvas/surface/render-loop'
 import { createShaderRasterizer } from '#vue/canvas/surface/shader/rasterizer'
 import type { UseCanvasOptions } from '#vue/canvas/surface/types'
-import { editorMessages } from '#vue/i18n/messages/editor'
+import { messageStores } from '#vue/i18n'
 
 /**
  * The device's memory in bytes where the browser reports it. Browsers round it and stop at 8 GB,
@@ -41,7 +40,7 @@ type SurfaceManagerState = {
   glHandle: CanvasGLHandle | null
   /** The canvas the WebGL context belongs to, kept until the context is released. */
   glCanvas: HTMLCanvasElement | null
-  presentation: PresentationColorSpace | null
+  presentation: ColorProfile | null
   contextLost: boolean
 }
 
@@ -96,13 +95,15 @@ export function createCanvasSurfaceManager({
   let surfaceRecoveryAttempts = 0
   let performanceMode = normalizeCanvasPerformanceMode(initialPerformanceMode)
 
+  const origin = createCanvasOriginTracker(options?.onViewportMove)
+
   // The scene of an editing canvas shows an empty sticky note's placeholder, and every layer an
   // empty connector label's while it is typed into, as the overlays draw the text being edited,
   // in the interface language, and draws them again when the language changes.
   const showsStickyPlaceholder = options?.layer !== 'overlays'
-  let stickyPlaceholder: string = editorMessages.get().stickyPlaceholder
-  let connectorLabelPlaceholder: string = editorMessages.get().connectorLabelPlaceholder
-  const stopPlaceholders = editorMessages.subscribe((messages) => {
+  let stickyPlaceholder: string = messageStores.editor.get().stickyPlaceholder
+  let connectorLabelPlaceholder: string = messageStores.editor.get().connectorLabelPlaceholder
+  const stopPlaceholders = messageStores.editor.subscribe((messages) => {
     if (
       messages.stickyPlaceholder === stickyPlaceholder &&
       messages.connectorLabelPlaceholder === connectorLabelPlaceholder
@@ -277,7 +278,7 @@ export function createCanvasSurfaceManager({
 
     const previousRenderer = state.renderer
 
-    sizeCanvas(canvas, editor, options?.onViewportResize)
+    origin.place(sizeCanvas(canvas, editor, options?.onViewportResize))
     const surface = makeReplacementSurface(ck, canvas, previousRenderer)
     if (!surface) return false
     const renderer = makeReplacementRenderer(ck, surface, canvas, previousRenderer)
@@ -452,7 +453,7 @@ export function createCanvasSurfaceManager({
       return
     }
 
-    sizeCanvas(canvas, editor, options?.onViewportResize)
+    origin.place(sizeCanvas(canvas, editor, options?.onViewportResize))
 
     const previousContext = state.glContext
     const previousHandle = state.glHandle
@@ -463,10 +464,7 @@ export function createCanvasSurfaceManager({
       return
     }
     const presentation = state.presentation ?? 'srgb'
-    const sameContext =
-      previousContext === state.glContext &&
-      previousHandle === state.glHandle &&
-      state.renderer.presentationColorSpace === presentation
+    const sameContext = previousContext === state.glContext && previousHandle === state.glHandle
     state.renderer.presentationColorSpace = presentation
     state.renderer.replaceSurface(surface, { sameContext })
     renderNow()

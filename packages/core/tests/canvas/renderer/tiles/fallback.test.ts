@@ -3,7 +3,7 @@ import { beforeAll, expect, spyOn, test } from 'bun:test'
 import type { CanvasKit } from '@open-pencil/canvaskit'
 import { initCanvasKit } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
+import { maxOf } from '@open-pencil/std/arrays'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { SkiaRenderer } from '#core/canvas'

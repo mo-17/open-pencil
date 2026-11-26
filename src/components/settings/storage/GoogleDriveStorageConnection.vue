@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { IS_TAURI } from '@open-pencil/core/constants'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   activeStorageProfileID,
@@ -64,7 +64,7 @@ type ActiveOperation = {
 const emit = defineEmits<{
   ready: [providerId: typeof GOOGLE_DRIVE_STORAGE_PROVIDER_ID, ready: boolean]
 }>()
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const copy = useGoogleDriveConnectionCopy()
 const buildClientId = resolveGoogleDriveClientId({})
 const connectionState = ref<ConnectionState>({

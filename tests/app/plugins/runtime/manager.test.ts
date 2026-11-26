@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { signPluginManifest, verifyPluginPackage } from '@open-pencil/plugin-contracts'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 import { pluginPayload } from '@open-pencil/test-support/plugins/manifest'
 
 import {

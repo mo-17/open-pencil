@@ -3,7 +3,8 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { resolveDataGridModule } from '@open-pencil/core/plugins'
 import type { WorkflowDef } from '@open-pencil/scene-graph'
-import { usePanelMessages, useSceneComputed, useSelectionState, useI18n } from '@open-pencil/vue'
+import { useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { usePresenceTarget } from '@/app/editor/presence/use-presence-target'
@@ -27,8 +28,8 @@ import ActionList from './ActionList.vue'
  */
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
-const panels = usePanelMessages()
-const { locale } = useI18n()
+const panels = useMessages('panels')
+const { locale } = useLocale()
 const gridSelectionHint = computed(() => {
   if (!resolveDataGridModule(selectedNode.value?.interactiveProps?.module)?.ok) return undefined
   return locale.value.startsWith('zh')

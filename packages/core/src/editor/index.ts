@@ -40,7 +40,7 @@ export {
   pickEditorViewState
 } from './state/view'
 export { createDefaultEditorState, createEditor } from './create'
-export { DEFAULT_VIEWPORT_CHROME, type ViewportInsets } from './viewport'
+export { DEFAULT_VIEWPORT_CHROME, type ViewportInsets } from './viewport/actions'
 export { executeAtomicTool, type AtomicToolOptions } from './history/atomic-tool'
 export { pageSnapshotPageId } from './history/snapshot/page'
 export { isEmptyDocumentChange, type DocumentChange } from './history/document-change'

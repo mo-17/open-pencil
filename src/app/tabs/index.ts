@@ -2,6 +2,8 @@ import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { readFigSource } from '@open-pencil/core/io/formats/fig'
 import { computeAllLayouts } from '@open-pencil/core/layout'
 import { type SceneGraph } from '@open-pencil/scene-graph'
+import { createDeferred } from '@open-pencil/std/async'
+import { errorMessage } from '@open-pencil/std/errors'
 import { nextShownFrame } from '@open-pencil/vue/shared/frame'
 
 import { describeDiagnosticError, recordStorageFailure } from '@/app/diagnostics'
@@ -32,7 +34,6 @@ import {
   type StorageTransferOptions
 } from '@/app/integrations/storage'
 import { rememberRecentStorageDocument } from '@/app/recent-files'
-import { createDeferred } from '@/app/runtime/deferred'
 import { toast } from '@/app/shell/ui'
 import { assertCloudStorageDurability } from '@/app/storage/durability'
 import { getLocalCanvasStore } from '@/app/storage/local-store'
@@ -43,7 +44,8 @@ import { refreshOpenedFigCover, watchOpenedFigCover } from '@/app/tabs/open/cove
 import {
   exactArrayBuffer,
   isDeferredOpenFile,
-  type OpenFileSource
+  type OpenFileSource,
+  type OpenInTabOptions
 } from '@/app/tabs/open/file/source'
 import { findTabByFileIdentity } from '@/app/tabs/open/identity'
 import { readCachedStorageDocument } from '@/app/tabs/open/storage'
@@ -134,16 +136,15 @@ async function readDeferredFile(source: OpenFileSource, signal?: AbortSignal): P
 async function openDOMSource(
   store: EditorStore,
   source: OpenFileSource,
-  handle?: FileSystemFileHandle,
-  path?: string,
-  load?: DocumentLoadSession
+  options: OpenInTabOptions,
+  load: DocumentLoadSession
 ): Promise<void> {
-  load?.signal.throwIfAborted()
+  load.signal.throwIfAborted()
   const file = isDeferredOpenFile(source)
     ? new File([exactArrayBuffer(await source.read())], source.name, { type: source.type })
     : source
-  load?.signal.throwIfAborted()
-  await store.openDOMFile(file, { handle, path, preparation: load })
+  load.signal.throwIfAborted()
+  await store.openDOMFile(file, { ...options, preparation: load })
 }
 
 function storageOpenPath(binding: StorageDocumentBindingInput): string {
@@ -454,7 +455,7 @@ export async function openStorageDocumentInNewTab(
         toast.error(
           notificationMessages.get().openFileFailed({
             name: document.name,
-            error: error instanceof Error ? error.message : String(error)
+            error: errorMessage(error)
           })
         )
       }
@@ -469,62 +470,72 @@ export async function openStorageDocumentInNewTab(
 
 export async function openFileInNewTab(
   file: OpenFileSource,
-  handle?: FileSystemFileHandle,
-  path?: string
+  options: OpenInTabOptions = {}
 ): Promise<EditorStore> {
+  const { handle, path, webPage, signal } = options
+  signal?.throwIfAborted()
+  const isDOM = webPage !== undefined || isDOMImportFile(file)
   const identity: DocumentSourceIdentity = {
     handle: handle ?? null,
     path: path ?? null
   }
   const decision = await decideDocumentOpen(
     identity,
-    file.name.replace(/\.[^.]+$/i, ''),
+    webPage?.title ?? file.name.replace(/\.[^.]+$/i, ''),
     () => findTabByFileIdentity(tabsRef.value, identity),
-    isDOMImportFile(file) ? 'dom-import' : 'document-open'
+    isDOM ? 'dom-import' : 'document-open'
   )
 
   return completeDocumentOpen(decision, async (store, load) => {
-    if (isDOMImportFile(file)) {
-      await openDOMSource(store, file, handle, path, load)
-      return
-    }
+    const cancel = () => load.cancel('user')
+    signal?.addEventListener('abort', cancel, { once: true })
+    try {
+      if (signal?.aborted) cancel()
+      load.signal.throwIfAborted()
+      if (isDOM) {
+        await openDOMSource(store, file, options, load)
+        return
+      }
 
-    await nextShownFrame({ signal: load.signal })
-    load.signal.throwIfAborted()
-    load.update({ phase: 'reading', detail: file.name })
-    const isFig = isFigArchiveName(file.name)
-    let imported: SceneGraph
-    let sourceFormat: string
-    if (isFig) {
-      load.update({ phase: 'decoding', detail: file.name })
-      imported = await readFigForTab(file, store, load)
-      sourceFormat = 'fig'
-    } else {
-      const result = await io.readDocument(
-        {
-          name: file.name,
-          mimeType: file.type || undefined,
-          data: await readDeferredFile(file, load.signal),
-          readAsset: documentAssetReader(path)
+      await nextShownFrame({ signal: load.signal })
+      load.signal.throwIfAborted()
+      load.update({ phase: 'reading', detail: file.name })
+      const isFig = isFigArchiveName(file.name)
+      let imported: SceneGraph
+      let sourceFormat: string
+      if (isFig) {
+        load.update({ phase: 'decoding', detail: file.name })
+        imported = await readFigForTab(file, store, load)
+        sourceFormat = 'fig'
+      } else {
+        const result = await io.readDocument(
+          {
+            name: file.name,
+            mimeType: file.type || undefined,
+            data: await readDeferredFile(file, load.signal),
+            readAsset: documentAssetReader(path)
+          },
+          { icons: appIcons }
+        )
+        imported = result.graph
+        sourceFormat = result.sourceFormat
+        const firstPageId = imported.getPages()[0]?.id
+        if (firstPageId) computeAllLayouts(imported, firstPageId)
+      }
+
+      await showImportedGraph(
+        store,
+        imported,
+        () => {
+          store.setDocumentSource(file.name, sourceFormat, handle, path)
+          if (isFig && path) watchOpenedFigCover(path, store)
         },
-        { icons: appIcons }
+        load
       )
-      imported = result.graph
-      sourceFormat = result.sourceFormat
-      const firstPageId = imported.getPages()[0]?.id
-      if (firstPageId) computeAllLayouts(imported, firstPageId)
+      if (isFig && path) refreshOpenedFigCover(path, store)
+    } finally {
+      signal?.removeEventListener('abort', cancel)
     }
-
-    await showImportedGraph(
-      store,
-      imported,
-      () => {
-        store.setDocumentSource(file.name, sourceFormat, handle, path)
-        if (isFig && path) watchOpenedFigCover(path, store)
-      },
-      load
-    )
-    if (isFig && path) refreshOpenedFigCover(path, store)
   })
 }
 

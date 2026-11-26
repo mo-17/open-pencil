@@ -2,7 +2,7 @@ import type { ApplicationRuntimeAudit } from '@open-pencil/lowcode/application-r
 import type { BackendReleaseStateV1 } from '@open-pencil/lowcode/backend'
 import { parsePluginObjectParameterValue } from '@open-pencil/plugin-contracts'
 import type { SceneGraph } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import type { EditorStore } from '@/app/editor/active-store'
 import { prepareBackendProviderDeployHandoff } from '@/app/lowcode/preview-pane/deploy/backend-handoff'

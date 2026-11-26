@@ -3,7 +3,7 @@ import { expect, mock, test } from 'bun:test'
 import { asCanvas } from '#core-tests/canvas/helpers'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { renderChartModulePreview } from '#core/canvas/modules/chart'
 import { chartDataProjection } from '#core/canvas/modules/chart/data'

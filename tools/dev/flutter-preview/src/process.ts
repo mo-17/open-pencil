@@ -1,3 +1,5 @@
+const FLUTTER_TERMINATION_GRACE_MS = 2_000
+
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 
 import { aborted, checkSignal, FlutterPreviewError } from './errors'
@@ -124,9 +126,9 @@ export function manageFlutterChild(
                     'The owned Flutter child did not close after termination.'
                   )
                 ),
-              2_000
+              FLUTTER_TERMINATION_GRACE_MS
             )
-          }, 2_000)
+          }, FLUTTER_TERMINATION_GRACE_MS)
         })
         try {
           await Promise.race([completed, deadline])

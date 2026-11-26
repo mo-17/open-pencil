@@ -4,14 +4,15 @@ import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from 'vue'
 
 import { prepareMotionScenePlan, type MotionScenePlanIssue } from '@open-pencil/motion'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_SCENE_LIMITS,
   type MotionSceneCue,
   type MotionSceneSpec,
   type MotionSceneSequence
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { maxOf } from '@open-pencil/std/arrays'
+import { errorMessage as sharedErrorMessage } from '@open-pencil/std/errors'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useCollabInjected } from '@/app/collab/context'
 import { useEditorStore } from '@/app/editor/active-store'
@@ -79,7 +80,7 @@ export function useMotionSceneTimelineEditor() {
   const store = useEditorStore()
   const componentInstance = getCurrentInstance()
   const collab = componentInstance ? useCollabInjected() : undefined
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
   const selectedSequenceId = ref('')
   const selectedCueIds = ref<Set<string>>(new Set())
   const availableTrackKey = ref('')
@@ -274,7 +275,7 @@ export function useMotionSceneTimelineEditor() {
   )
 
   function setAuthoringError(error: unknown): void {
-    errorMessage.value = error instanceof Error ? error.message : String(error)
+    errorMessage.value = sharedErrorMessage(error)
   }
 
   function commitScene(next: MotionSceneSpec, coalesceKey?: string): boolean {

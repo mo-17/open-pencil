@@ -1,4 +1,4 @@
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { normalizeEndpoint, resolveS3Region } from './endpoint'
 

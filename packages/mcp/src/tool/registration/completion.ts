@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer'
 
 import type { MotionAnimationEncoder } from '@open-pencil/core/io/motion-export'
+import { hasErrorName } from '@open-pencil/std/errors'
 
 import type { RPCJSONObject } from '#mcp/json'
 import {
@@ -15,10 +16,10 @@ import {
   ok,
   resultTooLargeMessage
 } from '#mcp/result'
-import { writeToolOutput } from '#mcp/tool/output'
+import { withFileOutputHint, writeToolOutput } from '#mcp/tool/output'
 
 export function failUnlessAborted(error: unknown, meta?: Record<string, unknown>) {
-  if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') {
+  if (error && typeof error === 'object' && 'name' in error && hasErrorName(error, 'AbortError')) {
     if (error instanceof Error) throw error
     const abort = new Error('MCP request cancelled', { cause: error })
     abort.name = 'AbortError'
@@ -166,7 +167,9 @@ export async function completeToolCall(options: CompleteToolCallOptions): Promis
     if (written) return attachMeta(written, meta)
   }
   const image = result && imageToolResult(toolName, result)
-  return image ? attachMeta(image, meta) : ok(result, toolName, meta)
+  return image
+    ? attachMeta(image, meta)
+    : ok(withFileOutputHint(toolName, result, resolvedRoot !== null), toolName, meta)
 }
 
 /**

@@ -6,7 +6,7 @@ import { expectDefined } from '@open-pencil/test-support/assert'
 import { repoPath } from '@open-pencil/test-support/paths'
 
 import { renderDatePickerContent } from '#core/canvas/datepicker'
-import { SkiaRenderer } from '#core/canvas/renderer'
+import { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { fontManager } from '#core/text/font/manager'
 
 let ck: Awaited<ReturnType<typeof initCanvasKit>>

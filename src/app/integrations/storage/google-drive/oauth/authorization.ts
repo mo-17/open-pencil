@@ -1,4 +1,5 @@
-import { randomHex } from '@open-pencil/scene-graph/random'
+import { isAbortError } from '@open-pencil/std/errors'
+import { randomHex } from '@open-pencil/std/random'
 
 import { credentialRef } from '@/app/settings/credentials/reference'
 import {
@@ -129,8 +130,7 @@ export function parsePreviousRefreshCredential(
 export function nativeFailure(error: unknown): GoogleDriveOAuthError {
   if (error instanceof GoogleDriveOAuthError) return error
   const cancelled =
-    (error instanceof GoogleDriveNativeError && error.code === 'cancelled') ||
-    (error instanceof Error && error.name === 'AbortError')
+    (error instanceof GoogleDriveNativeError && error.code === 'cancelled') || isAbortError(error)
   if (cancelled) {
     return new GoogleDriveOAuthError('cancelled', 'Google Drive authorization was cancelled', {
       cause: error

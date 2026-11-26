@@ -11,6 +11,7 @@ import { computed, ref, type ComputedRef } from 'vue'
 
 import { validateStateName } from '@open-pencil/lowcode'
 import type { StateDef, StateValueType } from '@open-pencil/scene-graph'
+import { errorMessage } from '@open-pencil/std/errors'
 
 export const STATE_VALUE_TYPES: StateValueType[] = [
   'string',
@@ -105,7 +106,7 @@ export function useStateRowEditor(options: StateRowEditorOptions) {
         valueErrors.value.delete(id)
         commit(states.value.map((s) => (s.id === id ? { ...s, defaultValue: parsed } : s)))
       } catch (err) {
-        valueErrors.value.set(id, err instanceof Error ? err.message : String(err))
+        valueErrors.value.set(id, errorMessage(err))
       }
       return
     }

@@ -9,8 +9,8 @@ import {
   type ModuleDefinition,
   type ModulePropertyField
 } from '@open-pencil/core/plugins'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { valueControlNumberField } from '@/app/lowcode/value-controls/properties'
 import NumberField from '@/components/inputs/NumberField.vue'
@@ -29,7 +29,7 @@ const emit = defineEmits<{
   commitBoolean: [event: Event]
   commitJson: [source: string]
 }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 const isUploadModule = computed(
   () =>

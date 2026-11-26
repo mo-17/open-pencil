@@ -9,7 +9,7 @@ import {
   type MotionSpec,
   type MotionTrack
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { MOTION_CHANNELS, type MotionChannel } from '@/app/properties/motion/timeline'
 import type {
@@ -67,7 +67,7 @@ const emit = defineEmits<{
   commitStructured: [spec: MotionSpec, undoLabel: string]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const channelLabels = computed<Record<MotionChannel, string>>(() => ({
   opacity: panels.value.motionChannelOpacity,
   x: panels.value.motionChannelX,

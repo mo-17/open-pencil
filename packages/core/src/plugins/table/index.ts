@@ -5,7 +5,8 @@ import {
   validateModuleInstance,
   type ModuleInstanceV1
 } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import { errorMessage } from '@open-pencil/std/errors'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { createModuleFrameOverrides } from '#core/plugins/module-frame'
 import type { ModuleDefinition, ModulePropertyField, ModuleResolution } from '#core/plugins/types'
@@ -143,7 +144,7 @@ function parseTableConfig(value: unknown): ParseResult {
   try {
     table = parseTableData(value.table)
   } catch (cause) {
-    return { ok: false, reason: cause instanceof Error ? cause.message : String(cause) }
+    return { ok: false, reason: errorMessage(cause) }
   }
   if (typeof value.showHeader !== 'boolean' || typeof value.striped !== 'boolean') {
     return { ok: false, reason: 'table config showHeader and striped must be booleans' }

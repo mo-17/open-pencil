@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ActionDef, DocumentStateDef, StateDef, WorkflowDef } from '@open-pencil/scene-graph'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { makeAction } from '@/app/lowcode/action/factory'
 import type { ServerWorkflowOption } from '@/app/lowcode/action/server-workflow-options'
@@ -46,7 +46,7 @@ const emit = defineEmits<{
   'update:actions': [ActionDef[]]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 function replaceAt(index: number, next: ActionDef): void {
   emit(

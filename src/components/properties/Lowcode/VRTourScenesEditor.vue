@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { useStore } from '@nanostores/vue'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 
 import { VR_TOUR_MODULE_LIMITS, type VRTourSceneV1 } from '@open-pencil/core/plugins'
-import { locale } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { vrTourEditorCopy } from '@/app/plugins/vr-tour/copy'
 import {
@@ -16,7 +15,7 @@ import ui from '@/theme/vr-tour-editor'
 
 const { modelValue, label } = defineProps<{ modelValue: readonly VRTourSceneV1[]; label: string }>()
 const emit = defineEmits<{ commit: [value: VRTourSceneV1[]] }>()
-const currentLocale = useStore(locale)
+const { locale: currentLocale } = useLocale()
 const copy = computed(() => vrTourEditorCopy(currentLocale.value))
 const draft = ref(cloneTourScenes(modelValue))
 const root = useTemplateRef<HTMLDivElement>('root')

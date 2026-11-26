@@ -45,7 +45,8 @@ export function makeExportDocumentNodeChange(
   graph: SceneGraph,
   docGuid: GUID,
   blobs: Uint8Array[],
-  blobIndexByHex: Map<string, number>
+  blobIndexByHex: Map<string, number>,
+  withoutComments = false
 ): KiwiNodeChange {
   const documentNc = makeDocumentNodeChange(docGuid, graph.documentColorSpace)
   const rootNode = graph.getNode(graph.rootId)
@@ -58,7 +59,7 @@ export function makeExportDocumentNodeChange(
     blobs,
     blobIndexByHex
   )
-  applyDocumentPluginData(documentNc, graph)
+  applyDocumentPluginData(documentNc, graph, { withoutComments })
   const rootLowcode = serializeLowcodeFields(rootNode)
   const rootPluginData = (documentNc.pluginData ?? []).map((entry) => ({
     pluginId: entry.pluginID,
@@ -127,6 +128,13 @@ export function remapExportedFigmaNodeReferences(
     remapFigmaNodeReferences(
       nodeChange,
       (sourceGuid, path) => {
+        // Slide transitions are computed during serialization with the target's output GUID.
+        if (
+          nodeChange.type === 'SLIDE' &&
+          path === 'action.transitionNodeID' &&
+          emittedGuidToNodeId.has(guidToString(sourceGuid))
+        )
+          return sourceGuid
         if (path === 'paint.sourceNodeId') {
           const runtimeGuid = nodeIdToGuid.get(guidToString(sourceGuid))
           if (runtimeGuid) return runtimeGuid

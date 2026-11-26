@@ -4,8 +4,8 @@ import { canvasMock, createMockCanvas } from '#core-tests/canvas/effects/helpers
 import { asCanvas } from '#core-tests/canvas/helpers'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { renderRichTextModulePreview, richTextPreviewLines } from '#core/canvas/modules'
 import { renderShapeUncached } from '#core/canvas/scene'

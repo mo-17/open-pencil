@@ -9,8 +9,8 @@ import type { MotionSpec } from '@open-pencil/scene-graph/motion'
 
 import { createRendererImages } from '#core/canvas/images/state'
 import { NodePathCaches } from '#core/canvas/paths/cache'
-import type { SkiaRenderer } from '#core/canvas/renderer'
 import { createTextFontState } from '#core/canvas/renderer/fonts'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { RenderedBoundsCache } from '#core/canvas/renderer/visual-bounds'
 import { renderNode } from '#core/canvas/scene'
 import { createTextCaches } from '#core/canvas/text/caches'
@@ -98,6 +98,7 @@ function rendererFixture(value: object): SkiaRenderer {
 
 export function isolatedRendererFixture(value: object): SkiaRenderer {
   return rendererFixture({
+    useDocumentColorSpace: mock(() => undefined),
     images: createRendererImages(),
     textFonts: createTextFontState(),
     textCaches: createTextCaches(),

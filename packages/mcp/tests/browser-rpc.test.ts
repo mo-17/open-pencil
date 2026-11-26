@@ -2,8 +2,9 @@ import { describe, expect, test, afterEach } from 'bun:test'
 import { type Server } from 'node:http'
 
 import * as v from 'valibot'
-import type { WebSocketServer } from 'ws'
+import type { WebSocket, WebSocketServer } from 'ws'
 
+import { createMCPAccess } from '#mcp/auth'
 import { createBrowserRPCBridge } from '#mcp/browser-rpc'
 
 import {
@@ -37,7 +38,7 @@ describe('BrowserRpcBridge reconnection', () => {
     track(pairB)
 
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined
     })
 
@@ -80,7 +81,7 @@ describe('BrowserRpcBridge reconnection', () => {
       markReplacementRegistered = resolve
     })
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: (connected) => {
         if (connected && (connectedCount += 1) === 2) markReplacementRegistered()
       },
@@ -163,7 +164,7 @@ describe('BrowserRpcBridge reconnection', () => {
     track(pair)
 
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined
     })
 
@@ -210,7 +211,7 @@ describe('BrowserRpcBridge reconnection', () => {
     track(pairA)
 
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined
     })
 
@@ -283,7 +284,7 @@ describe('BrowserRpcBridge reconnection', () => {
 
   test('sendRPC rejects after timeout when browser never connects', async () => {
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined,
       appWaitTimeoutMs: 50
     })
@@ -296,7 +297,7 @@ describe('BrowserRpcBridge reconnection', () => {
     const pair = await setupWsPair()
     track(pair)
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined
     })
     await registerBrowser(pair.serverWs, pair.clientWs, bridge)
@@ -345,7 +346,7 @@ describe('BrowserRpcBridge reconnection', () => {
     const pair = await setupWsPair()
     track(pair)
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined,
       resolveTimeoutMs: () => 10
     })
@@ -371,7 +372,7 @@ describe('BrowserRpcBridge reconnection', () => {
     const pair = await setupWsPair()
     track(pair)
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined,
       rpcTimeoutMs: 50
     })
@@ -388,5 +389,42 @@ describe('BrowserRpcBridge reconnection', () => {
     await expect(bridge.sendRPC(RPC_BODY)).rejects.toThrow('RPC timeout')
     await cancelled
     expect(received.get('cancel')).toEqual({ type: 'cancel', id: received.get('request')?.id })
+  })
+
+  test('ignores malformed JSON but closes sockets that send malformed messages', async () => {
+    const bridge = createBrowserRPCBridge({
+      access: createMCPAccess(AUTH_TOKEN, null),
+      onConnectionChange: () => undefined
+    })
+    const closed = (ws: WebSocket) =>
+      new Promise<void>((resolve) => {
+        ws.once('close', () => resolve())
+      })
+
+    const pair = await setupWsPair()
+    track(pair)
+    pair.serverWs.on('message', (raw: Buffer) => {
+      bridge.handleMessage(raw.toString(), pair.serverWs)
+    })
+    pair.clientWs.send('{not json')
+    pair.clientWs.send(JSON.stringify({ type: 'register', token: AUTH_TOKEN }))
+    for (let i = 0; i < 200 && !bridge.isConnected(); i++) {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 5)
+      })
+    }
+    expect(bridge.isConnected()).toBe(true)
+    const arrayClosed = closed(pair.clientWs)
+    pair.clientWs.send('[]')
+    await arrayClosed
+
+    const mistyped = await setupWsPair()
+    track(mistyped)
+    mistyped.serverWs.on('message', (raw: Buffer) => {
+      bridge.handleMessage(raw.toString(), mistyped.serverWs)
+    })
+    const tokenClosed = closed(mistyped.clientWs)
+    mistyped.clientWs.send(JSON.stringify({ type: 'auth', token: 42 }))
+    await tokenClosed
   })
 })

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { moduleDataBindingCopy } from '@/app/lowcode/value-controls/data/copy'
 import { useModuleDataBinding } from '@/app/lowcode/value-controls/data/use'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 
 const { owner, rows, panels, bind } = useModuleDataBinding()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const copy = computed(() => moduleDataBindingCopy(locale.value))
 </script>
 

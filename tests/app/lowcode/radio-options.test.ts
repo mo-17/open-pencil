@@ -1,11 +1,10 @@
 import { expect, test } from 'bun:test'
 
 import { createEditor } from '@open-pencil/core'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { editRadioOptions, selectRadioDefault } from '@/app/lowcode/controls/radio-options'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 test('renaming the selected option moves its default in the same undo entry', () => {
   const editor = createEditor()

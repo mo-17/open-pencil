@@ -30,6 +30,7 @@ import {
   satisfiesStableEngineRange,
   stableSemverParts
 } from '@open-pencil/scene-graph/signed-manifest'
+import { errorMessage, toError } from '@open-pencil/std/errors'
 
 import {
   sameReviewedInstalledPublisherAuthority,
@@ -582,7 +583,7 @@ async function verifyStoredInstalledState(
   } catch (cause) {
     return {
       state,
-      blockedReason: cause instanceof Error ? cause.message : String(cause)
+      blockedReason: errorMessage(cause)
     }
   }
 }
@@ -637,7 +638,7 @@ export function createAppPluginStore(options: CreateAppPluginStoreOptions) {
         ? undefined
         : `Plugin activation is incompatible: ${compatibility.reason}`
     } catch (cause) {
-      const reason = cause instanceof Error ? cause.message : String(cause)
+      const reason = errorMessage(cause)
       return `Plugin activation compatibility check failed: ${reason}`
     }
   }
@@ -692,7 +693,7 @@ export function createAppPluginStore(options: CreateAppPluginStoreOptions) {
       })
       return undefined
     } catch (cause) {
-      return cause instanceof Error ? cause.message : String(cause)
+      return errorMessage(cause)
     }
   }
 
@@ -1064,7 +1065,7 @@ export function createAppPluginStore(options: CreateAppPluginStoreOptions) {
           return {
             ok: false as const,
             entry,
-            error: cause instanceof Error ? cause : new Error(String(cause))
+            error: toError(cause)
           }
         }
       })
@@ -1391,7 +1392,7 @@ export function createAppPluginStore(options: CreateAppPluginStoreOptions) {
       const persisted = parsePersistedState(candidate, { trustedKeyring, now: loadNow })
       await restorePersistedPlugin(persisted, nextCatalog, nextPublicKeys, loadNow, result)
     } catch (cause) {
-      const error = cause instanceof Error ? cause : new Error(String(cause))
+      const error = toError(cause)
       const issue = storedPluginRecordIssue(
         cause,
         metadata.resettablePluginId,
@@ -1491,7 +1492,7 @@ export function createAppPluginStore(options: CreateAppPluginStoreOptions) {
       trustedKeyring = options.marketplaceTrustBundleLoader ? undefined : configuredTrustedKeyring
       marketplaceTrustLease = undefined
       marketplaceTrustRequired = Boolean(options.marketplaceTrustBundleLoader)
-      fatalError = cause instanceof Error ? cause : new Error(String(cause))
+      fatalError = toError(cause)
       recordErrors = []
       pinnedDigestMismatches = new Map()
       catalog = new Map()

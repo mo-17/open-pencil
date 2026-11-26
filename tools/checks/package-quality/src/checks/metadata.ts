@@ -1,12 +1,10 @@
 import { join } from 'node:path'
 
-import {
-  readPackageManifest,
-  validateManifest,
-  type PackageDiagnostic
-} from '@open-pencil/package-artifacts-tools'
+import { readPackageManifest, validateManifest } from '@open-pencil/package-artifacts-tools'
+import type { PackageDiagnostic } from '@open-pencil/package-artifacts-tools'
 
 import { publicPackages, repositoryRoot, usingPreparedPublishDirectories } from '../packages'
+import { validateFunding } from './funding'
 
 export async function validatePackageMetadata(root: string): Promise<PackageDiagnostic[]> {
   const packages = await publicPackages(root)
@@ -17,7 +15,10 @@ export async function validatePackageMetadata(root: string): Promise<PackageDiag
   }
 
   const { version: expectedVersion } = await readPackageManifest(join(root, 'package.json'))
-  const diagnostics = packages.flatMap(({ manifest }) => validateManifest(manifest))
+  const diagnostics = packages.flatMap(({ manifest }) => [
+    ...validateManifest(manifest),
+    ...validateFunding(manifest)
+  ])
   for (const { manifest } of packages) {
     if (manifest.version !== expectedVersion) {
       diagnostics.push({

@@ -5,7 +5,7 @@ import {
   type PluginConnectorOperationRequestV1,
   type PluginConnectorOperationV1
 } from '@open-pencil/plugin-contracts'
-import type { Locale } from '@open-pencil/vue'
+import type { Locale } from '@open-pencil/vue/i18n'
 
 import { localizedAppPluginContributionText } from '@/app/plugins/localization'
 import { credentialRef } from '@/app/settings/credentials/reference'

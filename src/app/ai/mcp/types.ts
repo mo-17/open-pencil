@@ -1,3 +1,4 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
 export const REMOTE_MCP_SETTINGS_VERSION = 1 as const
 export const MAX_REMOTE_MCP_SERVERS = 16
 export const MAX_REMOTE_MCP_SERVERS_PER_MODEL = 8
@@ -56,7 +57,7 @@ export function isRemoteMCPServerId(value: unknown): value is RemoteMCPServerId 
 
 export function createRemoteMCPServerId(): RemoteMCPServerId {
   const bytes = crypto.getRandomValues(new Uint8Array(8))
-  const suffix = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  const suffix = bytesToHex(bytes)
   return `mcp-${suffix}`
 }
 

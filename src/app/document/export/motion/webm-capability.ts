@@ -7,6 +7,7 @@ import {
   type MotionGraphExportPlan,
   type PlanGraphMotionExportOptions
 } from '@open-pencil/core/io/motion-export'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import {
   probeWebCodecsWebmMotionEncoder,
@@ -57,10 +58,6 @@ interface MotionWebmCapabilityPreflightDependencies {
     input: WebCodecsWebmCapabilityInput,
     signal?: AbortSignal
   ) => Promise<WebCodecsWebmCapabilityResult>
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function isCancellation(error: unknown): boolean {

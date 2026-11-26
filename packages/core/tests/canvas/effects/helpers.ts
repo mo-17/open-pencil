@@ -3,10 +3,11 @@ import { mock, type Mock } from 'bun:test'
 import type { Canvas, InputRect, Paint } from '@open-pencil/canvaskit'
 import { SceneGraph, type Fill, type SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import type { Color } from '@open-pencil/scene-graph/primitives'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { RenderedBoundsCache } from '#core/canvas/renderer/visual-bounds'
-import { renderEffects } from '#core/canvas/shadows'
+import { renderEffects } from '#core/canvas/shadows/render'
 
 type RendererMockMethods =
   | 'color4f'
@@ -21,7 +22,6 @@ type RendererMockMethods =
   | 'drawNodeFill'
   | 'drawNodeStroke'
   | 'drawStrokeWithAlign'
-  | 'resolveStrokeColor'
   | 'isRectangularType'
 export type MockRenderer = SkiaRenderer & { [K in RendererMockMethods]: Mock<SkiaRenderer[K]> }
 
@@ -157,6 +157,8 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
         MakeMatrix: mock(() => ({ delete: () => undefined }))
       }
     },
+    documentColorSpace: 'srgb',
+    renderColor: (color: Color) => color,
     auxFill: {
       ...mockCanvasPaint(),
       setMaskFilter: mock(() => undefined),
@@ -223,15 +225,14 @@ export function createMockRenderer(overrides: Partial<SkiaRenderer> = {}): MockR
     drawNodeFill: mock(() => undefined),
     drawNodeStroke: mock(() => undefined),
     drawStrokeWithAlign: mock(() => undefined),
-    resolveStrokeColor: mock(() => ({ r: 0, g: 0, b: 0, a: 1 })),
     nodePictures: {
       get: mock(() => undefined),
       set: mock(() => undefined),
       delete: mock(() => false)
     },
-    isRectangularType: mock(() => true),
     drawCounts: { nodes: 0, culled: 0 },
     worldViewport: { x: 0, y: 0, w: 1000, h: 1000 },
+    isRectangularType: mock(() => true),
     ...overrides
   })
 }

@@ -3,7 +3,7 @@ import { mock } from 'bun:test'
 import type { Canvas, Paragraph } from '@open-pencil/canvaskit'
 import type { SceneNode } from '@open-pencil/scene-graph'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import type { TextLayout } from '#core/canvas/text'
 
 import { createMockRenderer } from '../effects/helpers'
@@ -46,7 +46,8 @@ export function moduleTextRenderer(overrides: Partial<SkiaRenderer> = {}) {
       size: null,
       value: null,
       sectionTitle: null,
-      componentLabel: null
+      componentLabel: null,
+      hud: null
     },
     fontProvider: {} as SkiaRenderer['fontProvider'],
     fontsLoaded: true,

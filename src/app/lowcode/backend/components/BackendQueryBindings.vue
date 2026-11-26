@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import type { BackendHttpAPIResourceIRV1 } from '@open-pencil/lowcode/backend'
 import type { BackendListQueryBinding } from '@open-pencil/scene-graph/backend-client'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { nestJSUICopy } from './nestjs-ui-copy'
 
@@ -12,7 +12,7 @@ const { query, resource } = defineProps<{
   resource: BackendHttpAPIResourceIRV1 | undefined
 }>()
 const emit = defineEmits<{ 'update:query': [Partial<BackendListQueryBinding>] }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const text = computed(() => nestJSUICopy(locale.value))
 const hasBindings = computed(() =>
   Boolean(query.filterEntries?.length || query.searchExpr || query.sortField || query.sortDirection)

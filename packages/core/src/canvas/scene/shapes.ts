@@ -5,33 +5,34 @@ import { isLayerContainer } from '@open-pencil/scene-graph/node-defaults'
 import { renderCheckboxContent } from '#core/canvas/checkbox'
 import { controlDesignDependencies } from '#core/canvas/control-state'
 import { renderDatePickerContent } from '#core/canvas/datepicker'
-import { drawVectorMultiStyleFills, paintFills } from '#core/canvas/fills'
+import { renderLeafWithEffects } from '#core/canvas/effects'
+import { drawVectorMultiStyleFills, paintFills } from '#core/canvas/fills/paint'
 import { renderButtonLabel, renderTextInputContent } from '#core/canvas/lowcode'
 import { renderModulePreview } from '#core/canvas/modules'
 import { avatarOwnsFills } from '#core/canvas/modules/avatar'
 import { hasMotionDynamicStroke } from '#core/canvas/motion-projection'
 import { renderRadioContent } from '#core/canvas/radio'
-import { type SkiaRenderer } from '#core/canvas/renderer'
 import { drawShapeThroughNodePicture } from '#core/canvas/renderer/node-pictures'
+import { type SkiaRenderer } from '#core/canvas/renderer/skia'
 import { renderSelectContent } from '#core/canvas/select'
-import { isolatesInnerShadows } from '#core/canvas/shadows'
-import {
-  configureStrokePaint,
-  drawDashedRRectWithSolidCorners,
-  drawRRectStrokeWithAlign,
-  drawStyledRRectStroke,
-  forVisibleStrokes
-} from '#core/canvas/strokes'
+import { isolatesInnerShadows } from '#core/canvas/shadows/render'
 import {
   drawFigmaDashes,
   isPathTextWithStrokeGeometry,
   paintNodeStrokes,
   vectorStrokePaths
 } from '#core/canvas/strokes/dispatch'
+import {
+  configureStrokePaint,
+  drawDashedRRectWithSolidCorners,
+  drawRRectStrokeWithAlign,
+  drawStyledRRectStroke,
+  forVisibleStrokes
+} from '#core/canvas/strokes/draw'
 import { drawIndividualSideStrokes } from '#core/canvas/strokes/sides'
 import { renderSwitchContent, withSwitchSurface } from '#core/canvas/switch'
 import { drawReflowedPathTextSilhouettes, isReflowedPathText } from '#core/canvas/text/derived'
-import { drawTextEmoji } from '#core/canvas/text/render'
+import { drawTextEmoji } from '#core/canvas/text/draw/text'
 
 function drawVisibleFills(
   r: SkiaRenderer,
@@ -223,9 +224,9 @@ function drawShapeContent(
   node: SceneNode,
   graph: SceneGraph
 ): void {
-  r.renderEffects(canvas, node, graph, 'behind')
-  paintShapeContent(r, canvas, node, graph, () => r.renderEffects(canvas, node, graph, 'inner'))
-  r.renderEffects(canvas, node, graph, 'front')
+  renderLeafWithEffects(r, canvas, node, graph, (inner) =>
+    paintShapeContent(r, canvas, node, graph, inner)
+  )
 }
 
 function paintInteractiveContent(

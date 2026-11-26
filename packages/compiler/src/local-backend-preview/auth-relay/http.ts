@@ -1,3 +1,5 @@
+const AUTH_RELAY_BODY_TIMEOUT_MS = 5_000
+
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { setTimeout, clearTimeout } from 'node:timers'
 
@@ -97,7 +99,7 @@ export function readAuthBody(request: IncomingMessage): Promise<unknown> {
       }
     }
     const onError = () => fail(400)
-    const timer = setTimeout(() => fail(408), 5000)
+    const timer = setTimeout(() => fail(408), AUTH_RELAY_BODY_TIMEOUT_MS)
     unrefTimer(timer)
     request.on('data', onData)
     request.once('end', onEnd)

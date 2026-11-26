@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 import { useRetainedActivity } from '@open-pencil/vue'
 
 import { useModuleTextDraft } from '@/app/lowcode/module-editor/multiline'

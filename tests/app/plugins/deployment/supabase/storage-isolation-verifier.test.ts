@@ -5,7 +5,7 @@ import {
   type BackendApplicationSpecV1,
   type BackendReleaseProviderAuthorityV1
 } from '@open-pencil/lowcode/backend'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
+import { maxOf } from '@open-pencil/std/arrays'
 
 import {
   createSupabaseStorageIsolationVerification,

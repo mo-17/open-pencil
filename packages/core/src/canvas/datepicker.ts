@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import {
   DEFAULT_LOWCODE_PLACEHOLDER_COLOR,
   DEFAULT_LOWCODE_TEXT_COLOR,
@@ -11,7 +10,7 @@ import { datePickerTextProjection } from '#core/text/lowcode'
 
 import { clipControlContent, configureControlPaint, controlContentBox } from './control-content'
 import { boundControlInitialValue } from './control-state'
-import type { SkiaRenderer } from './renderer'
+import type { SkiaRenderer } from './renderer/skia'
 
 /** The calendar glyph is vector geometry, independent of installed icon fonts. */
 export function drawCalendar(

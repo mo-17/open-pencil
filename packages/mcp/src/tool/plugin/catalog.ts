@@ -1,6 +1,8 @@
 import type { McpServer as MCPServer, RegisteredTool } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 
+import { hasErrorName } from '@open-pencil/std/errors'
+
 import { fail, getDomainFailure, ok } from '#mcp/result'
 import type { MCPResult } from '#mcp/result'
 import { unrefTimer } from '#mcp/timers'
@@ -297,7 +299,12 @@ async function callPluginTool(
     if (domainFailure) return pluginToolFailure(domainFailure.error, meta, hasOutputSchema)
     return ok(response.result, descriptor.name, meta)
   } catch (error) {
-    if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') {
+    if (
+      error &&
+      typeof error === 'object' &&
+      'name' in error &&
+      hasErrorName(error, 'AbortError')
+    ) {
       throw error
     }
     return pluginToolFailure(error, meta, hasOutputSchema)

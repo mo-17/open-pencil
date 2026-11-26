@@ -9,7 +9,7 @@ import {
   VR_TOUR_MODULE_TYPE,
   VR_TOUR_PLUGIN_ID
 } from '@open-pencil/core/plugins'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { feedbackControlHint } from '@/app/lowcode/feedback-controls/properties'
 import { useSectionUI } from '@/components/ui/section'
@@ -24,7 +24,7 @@ import PaginationBindingPanel from './PaginationBindingPanel.vue'
 import StepperBindingPanel from './StepperBindingPanel.vue'
 import VRTourSamplesPanel from './VRTourSamplesPanel.vue'
 
-const { locale } = useI18n()
+const { locale } = useLocale()
 const sectionCls = useSectionUI()
 const {
   canCreateContent,

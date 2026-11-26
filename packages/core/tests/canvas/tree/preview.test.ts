@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { renderTreeModulePreview } from '#core/canvas/modules/tree'
 import { treeTextNode } from '#core/canvas/modules/tree/text'

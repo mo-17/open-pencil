@@ -1,6 +1,7 @@
 import { isEqual } from 'es-toolkit'
 import { computed, ref, watch } from 'vue'
 
+import { providerKind } from '@open-pencil/core/constants'
 
 import { remoteMCPCredentialRevision, remoteMCPSettings } from '@/app/ai/mcp'
 import {
@@ -9,8 +10,8 @@ import {
   designCustomModelID,
   designMaxOutputTokens,
   designModelConnection,
-  designModelProfile,
   designModelID,
+  designModelProfile,
   designProviderDefinition,
   designProviderID,
   modelConnectionCredentialRef,
@@ -44,8 +45,8 @@ export const providerDef = designProviderDefinition
 
 export const apiKeyStatus = ref<CredentialStatus>('missing')
 
-export const isACPProvider = computed(() => providerID.value.startsWith('acp:'))
-export const isHarnessProvider = computed(() => providerID.value === 'harness:pi')
+export const isACPProvider = computed(() => providerKind(providerID.value) === 'acp')
+export const isHarnessProvider = computed(() => providerKind(providerID.value) === 'harness')
 export const isAgentProvider = computed(() => isACPProvider.value || isHarnessProvider.value)
 
 export const isConfigured = computed(() => {
@@ -72,7 +73,7 @@ async function refreshStatus(reference: CredentialRef): Promise<CredentialStatus
 
 function designCredentialReference(): CredentialRef | null {
   const connection = designModelConnection.value
-  if (!connection || connection.providerID.startsWith('acp:')) return null
+  if (!connection || providerKind(connection.providerID) === 'acp') return null
   return modelConnectionCredentialRef(connection)
 }
 
@@ -98,7 +99,7 @@ export async function resolveAPIKey(): Promise<string | null> {
 
 export async function setAPIKey(key: string): Promise<void> {
   const connection = designModelConnection.value
-  if (!connection || connection.providerID.startsWith('acp:')) return
+  if (!connection || providerKind(connection.providerID) === 'acp') return
   const reference = modelConnectionCredentialRef(connection)
   await initializeCredentialMigration()
   await setModelConnectionAPIKey(connection.id, key)

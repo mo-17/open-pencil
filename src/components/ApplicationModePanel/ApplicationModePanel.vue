@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import { useCommonMessages, usePageMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type {
   ApplicationModeOption,
@@ -17,8 +17,8 @@ import RouteField from './RouteField.vue'
 import ShellSettings from './ShellSettings.vue'
 
 const { model } = defineProps<{ model: ApplicationModePanelModel }>()
-const messages = usePageMessages()
-const common = useCommonMessages()
+const messages = useMessages('pages')
+const common = useMessages('common')
 const id = useId()
 const roles = computed(() => [
   { value: 'application', label: messages.value.applicationModeApplication },

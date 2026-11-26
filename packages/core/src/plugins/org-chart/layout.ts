@@ -1,4 +1,4 @@
-import { maxOf } from '@open-pencil/scene-graph/arrays'
+import { maxOf } from '@open-pencil/std/arrays'
 
 import type { OrgChartCard, OrgChartItem, OrgChartLayout, OrgChartModuleConfigV1 } from './types'
 

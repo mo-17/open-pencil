@@ -8,7 +8,7 @@ import {
   createChartModuleFrameOverrides
 } from '@open-pencil/core/plugins'
 import { readModuleInstance } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import {
   chartDataRows,

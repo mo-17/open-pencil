@@ -3,7 +3,7 @@ import { useElementSize } from '@vueuse/core'
 import { tv } from 'tailwind-variants'
 import { nextTick, useTemplateRef, watch } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import Tip from '@/components/ui/overlay/Tip.vue'
 import { inspectorToolbar as inspectorToolbarSlots } from '@/theme/panel/inspector'
@@ -19,7 +19,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
   resize: [height: number]
 }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const root = useTemplateRef<HTMLElement>('root')
 const { height } = useElementSize(root, undefined, { box: 'border-box' })
 watch(height, (value) => emit('resize', value), { immediate: true })

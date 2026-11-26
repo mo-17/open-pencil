@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, useAttrs } from 'vue'
 
-import { usePageMessages, useRetainedActivity } from '@open-pencil/vue'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { applicationRouteValid } from '@/app/lowcode/application-mode/model'
 import { useApplicationRouteDraft } from '@/app/lowcode/application-mode/route'
@@ -17,7 +18,7 @@ const { modelValue, version, disabled, label, id } = defineProps<{
 const emit = defineEmits<{ commit: [value: string] }>()
 defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
-const messages = usePageMessages()
+const messages = useMessages('pages')
 const field = useApplicationRouteDraft(
   () => ({
     value: modelValue,

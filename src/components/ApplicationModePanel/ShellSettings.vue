@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import { useCommonMessages, usePageMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { ApplicationShellPanelModel } from '@/app/lowcode/application-mode/shell/types'
 import type { ApplicationModeOption } from '@/app/lowcode/application-mode/types'
@@ -10,8 +10,8 @@ import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 
 const { model } = defineProps<{ model: ApplicationShellPanelModel }>()
-const messages = usePageMessages()
-const common = useCommonMessages()
+const messages = useMessages('pages')
+const common = useMessages('common')
 const id = useId()
 function withUnavailable(value: string, options: ApplicationModeOption[]) {
   if (!value || options.some((option) => option.value === value)) return options

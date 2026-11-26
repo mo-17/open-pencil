@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+const VITE_CLOSE_GRACE_MS = 1_000
+
 // Bun-only. Imports Vite, its React/Vue framework plugins, and Tailwind — none
 // safe to load in a browser bundle. The Vue editor talks to this over stdio
 // after spawning it via @tauri-apps/plugin-shell. Entrypoints:
@@ -17,6 +19,8 @@ import vue from '@vitejs/plugin-vue'
 import { uniq } from 'es-toolkit'
 import * as v from 'valibot'
 import { createServer, type PluginOption, type Update, type ViteDevServer } from 'vite'
+
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { APPLICATION_SESSION_FILE } from './adapters/application-session/runtime'
 import { reactModuleOptimizeDepsForFiles } from './adapters/react/modules/registry'
@@ -436,12 +440,12 @@ async function runCLI(): Promise<void> {
       try {
         const cmd = v.parse(v.pipe(v.string(), v.parseJson(), incomingCommandSchema), line)
         handleCommand(server, cmd, decodeCache).catch((e) => {
-          emit({ type: 'error', message: e instanceof Error ? e.message : String(e) })
+          emit({ type: 'error', message: errorMessage(e) })
         })
       } catch (e) {
         emit({
           type: 'error',
-          message: `bad command: ${e instanceof Error ? e.message : String(e)}`
+          message: `bad command: ${errorMessage(e)}`
         })
       }
     }
@@ -455,7 +459,7 @@ async function runCLI(): Promise<void> {
     // Hard-exit fallback: Vite's close() can hang on Bun if a watcher is
     // still holding a handle, leaving a zombie that holds the listening
     // port. 1s grace then SIGKILL ourselves.
-    const exitTimer = setTimeout(() => process.exit(0), 1000)
+    const exitTimer = setTimeout(() => process.exit(0), VITE_CLOSE_GRACE_MS)
     unrefTimer(exitTimer)
     try {
       await server.close()

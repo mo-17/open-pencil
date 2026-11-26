@@ -1,5 +1,3 @@
-/* eslint-disable max-lines -- The fixed result schema, static finding copy, bounded scanner, and host authority stay one reviewable security boundary. */
-
 import {
   auditApplicationRuntime,
   detectSupabaseSecretKey,
@@ -8,6 +6,7 @@ import {
   unsafeLowcodeHeadMetaRefreshURL,
   validateAnalyticsConfig
 } from '@open-pencil/lowcode'
+/* eslint-disable max-lines -- The fixed result schema, static finding copy, bounded scanner, and host authority stay one reviewable security boundary. */
 import type { ApplicationRuntimeIssue } from '@open-pencil/lowcode'
 import type {
   PluginContributionDataContractV2,
@@ -21,8 +20,8 @@ import type {
   SupabaseConfig,
   WorkflowDef
 } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import { appendAll } from '@open-pencil/std/arrays'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import type { EditorStore } from '@/app/editor/active-store'
 

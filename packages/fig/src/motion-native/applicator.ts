@@ -1,3 +1,5 @@
+import { errorMessage } from '@open-pencil/std/errors'
+
 import type {
   FigmaNativeMotionFieldName,
   FigmaNativeMotionOperation,
@@ -124,18 +126,24 @@ export function applyFigmaNativeMotionTransaction(
   target: FigmaNativeMotionTransactionTarget | null,
   requestInput: unknown
 ): FigmaNativeMotionTransactionResult {
-  return runFigmaMotionTransaction(host, target, requestInput, createFigmaMotionTransactionTools())
+  return runFigmaMotionTransaction(
+    host,
+    target,
+    requestInput,
+    createFigmaMotionTransactionTools(errorMessage)
+  )
 }
 
 /** A standalone expression for the same validation, mutation, and rollback used by package callers. */
 export function getFigmaNativeMotionTransactionSource(): string {
   const run = Function.prototype.toString.call(runFigmaMotionTransaction)
   const createTools = Function.prototype.toString.call(createFigmaMotionTransactionTools)
-  if (run.includes('[native code]') || createTools.includes('[native code]')) {
+  const messageOf = Function.prototype.toString.call(errorMessage)
+  if ([run, createTools, messageOf].some((source) => source.includes('[native code]'))) {
     throw new Error('Figma Motion transaction source is not serializable')
   }
   return `(function applyFigmaNativeMotionTransaction(host, target, requestInput) {
-    return (${run})(host, target, requestInput, (${createTools})());
+    return (${run})(host, target, requestInput, (${createTools})(${messageOf}));
   })`
 }
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { minOf } from '@open-pencil/scene-graph/arrays'
+import { minOf } from '@open-pencil/std/arrays'
 
 import {
   buildChartLayout,

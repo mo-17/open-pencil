@@ -10,6 +10,7 @@ import {
   type MotionRecipeInstantiationInput,
   type MotionSpec
 } from '@open-pencil/scene-graph/motion'
+import { errorMessage } from '@open-pencil/std/errors'
 
 export interface MotionRecipeAuthoringNode {
   readonly id: string
@@ -132,7 +133,7 @@ export function checkMotionRecipeMapping(
     return {
       compatible: false,
       assignmentCount: 0,
-      error: cause instanceof Error ? cause.message : String(cause),
+      error: errorMessage(cause),
       instance: null
     }
   }

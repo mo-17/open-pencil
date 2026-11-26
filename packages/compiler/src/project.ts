@@ -1,7 +1,7 @@
 import { compact } from 'es-toolkit'
 
 import { validateLowcodeCustomCSS, validateLowcodeHeadMeta } from '@open-pencil/lowcode'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { CompilerOptions, HTMLMetadata, LowcodeThemeSwitchPosition } from './types'
 

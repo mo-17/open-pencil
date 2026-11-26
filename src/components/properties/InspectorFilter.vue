@@ -2,12 +2,12 @@
 import { tv } from 'tailwind-variants'
 import { useTemplateRef } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { inspectorFilter as inspectorFilterSlots } from '@/theme/panel/inspector'
 const inspectorFilter = tv(inspectorFilterSlots)
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const { modelValue } = defineProps<{ modelValue: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const input = useTemplateRef<HTMLInputElement>('input')

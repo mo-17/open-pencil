@@ -2,9 +2,14 @@ import { uniq } from 'es-toolkit/array'
 import { pick } from 'es-toolkit/object'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { findInstanceAncestor, recordInstanceOverride } from '@open-pencil/scene-graph/instances'
+import {
+  findInstanceAncestor,
+  instanceOverrideFields,
+  recordInstanceOverride
+} from '@open-pencil/scene-graph/instances'
 import { cloneInstanceOverrideState } from '@open-pencil/scene-graph/instances/overrides'
 import { styleDetachmentChanges } from '@open-pencil/scene-graph/shared-styles'
+import { strokeLineChanges } from '@open-pencil/scene-graph/strokes'
 import { regionFillChanges } from '@open-pencil/scene-graph/vector-network'
 
 import {
@@ -87,12 +92,14 @@ export function createNodeActions(ctx: EditorContext) {
     // (path text is textAutoResize NONE so they don't collide today).
     const nextChanges = styleDetachmentChanges(node, {
       ...changes,
+      ...strokeLineChanges(node, changes),
       ...regionFillChanges(node, changes),
       ...textAutoResizeChanges(node, changes),
       ...pathTextEditChanges(node, changes)
     })
+    const overridden = instanceOverrideFields(node, nextChanges)
     ctx.graph.updateNode(id, nextChanges)
-    if (authored) recordInstanceOverride(ctx.graph, id, Object.keys(nextChanges))
+    if (authored) recordInstanceOverride(ctx.graph, id, overridden)
     runChangedLayout(id, nextChanges)
   }
 
@@ -117,6 +124,7 @@ export function createNodeActions(ctx: EditorContext) {
     // Same ordering rationale as updateNode: reflowed path-text glyphs win.
     const nextChanges = styleDetachmentChanges(node, {
       ...changes,
+      ...strokeLineChanges(node, changes),
       ...regionFillChanges(node, changes),
       ...textAutoResizeChanges(node, changes),
       ...pathTextEditChanges(node, changes)
@@ -125,6 +133,7 @@ export function createNodeActions(ctx: EditorContext) {
     const previousOverrides = owner
       ? cloneInstanceOverrideState(owner.instanceOverrides)
       : undefined
+    const overridden = instanceOverrideFields(node, nextChanges)
     const patchFields = Object.keys(nextChanges) as (keyof SceneNode)[]
     const keys = undoneFields(nextChanges)
     const previous = structuredClone(pick(node, keys)) as Partial<SceneNode>
@@ -136,7 +145,7 @@ export function createNodeActions(ctx: EditorContext) {
       ) as Partial<SceneNode>
       if (Object.keys(setPatch).length > 0) ctx.graph.updateNode(id, setPatch)
       if (clearKeys.length > 0) ctx.graph.clearNodeFields(id, clearKeys)
-      if (authored) recordInstanceOverride(ctx.graph, id, patchFields)
+      if (authored) recordInstanceOverride(ctx.graph, id, overridden)
       else if (owner && previousOverrides)
         ctx.graph.updateNode(owner.id, {
           instanceOverrides: cloneInstanceOverrideState(previousOverrides)

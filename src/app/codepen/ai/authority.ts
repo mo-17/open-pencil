@@ -1,3 +1,5 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
+
 import type { AIShadowCommitResult, AIShadowDiagnosticCode } from '@open-pencil/core/ai-draft'
 
 import type { EditorStore } from '@/app/editor/session'
@@ -69,7 +71,7 @@ export function finiteCodePenCoordinate(
 export function createCodePenDraftID(): string {
   const bytes = new Uint8Array(12)
   crypto.getRandomValues(bytes)
-  return `cp_${[...bytes].map((value) => value.toString(16).padStart(2, '0')).join('')}`
+  return `cp_${bytesToHex(bytes)}`
 }
 
 export function codePenSealedSummary(record: CodePenAIDraftRecord): CodePenAISealedDraftSummary {

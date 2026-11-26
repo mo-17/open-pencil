@@ -6,7 +6,7 @@ import type {
   SupabaseFilter,
   SupabasePayloadEntry
 } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { commandsForSupabaseAction } from '../rls-action-commands'
 import { collectRlsRequirements, type RlsTableRequirement, type SqlCommand } from '../rls-advisor'

@@ -1,3 +1,5 @@
+const SHARED_PRESET_FETCH_TIMEOUT_MS = 10_000
+
 import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
 
 import {
@@ -35,7 +37,8 @@ export async function readSharedMotionPresetManifestSource(
   const read = dependencies.readFile ?? fs?.readFile
   const inspect = dependencies.stat ?? fs?.stat
   const request =
-    dependencies.fetch ?? ((url: string) => fetch(url, { signal: AbortSignal.timeout(10_000) }))
+    dependencies.fetch ??
+    ((url: string) => fetch(url, { signal: AbortSignal.timeout(SHARED_PRESET_FETCH_TIMEOUT_MS) }))
   return loadSharedMotionPresetManifestSource(source, {
     readFile:
       read && inspect

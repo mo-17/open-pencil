@@ -1,15 +1,15 @@
 import { mapValues, omitBy } from 'es-toolkit/object'
 import { isEqual, isPlainObject } from 'es-toolkit/predicate'
 
-import {
-  type DocumentColorSpace,
-  type DocumentKind,
-  type EnabledLibraryBinding,
-  type NodeMutationOrigin,
-  type SceneGraph,
-  type SceneNode,
-  type Variable,
-  type VariableCollection
+import type {
+  ColorProfile,
+  DocumentKind,
+  EnabledLibraryBinding,
+  NodeMutationOrigin,
+  SceneGraph,
+  SceneNode,
+  Variable,
+  VariableCollection
 } from '@open-pencil/scene-graph'
 
 /**
@@ -39,7 +39,7 @@ interface ArchiveChanges {
 
 /** The document's own settings, which its record holds rather than any layer. */
 export interface SettingsSnapshot {
-  colorSpace: DocumentColorSpace
+  colorSpace: ColorProfile
   kind: DocumentKind
   libraries: Array<[string, EnabledLibraryBinding]>
 }

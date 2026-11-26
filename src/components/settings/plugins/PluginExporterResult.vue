@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
-import { useI18n } from '@open-pencil/vue'
+import type { JSONValue } from '@open-pencil/std/json'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 interface ExportWarningView {
   code: string
@@ -19,7 +19,7 @@ interface ExportResultView {
 }
 
 const { data } = defineProps<{ data?: JSONValue }>()
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)

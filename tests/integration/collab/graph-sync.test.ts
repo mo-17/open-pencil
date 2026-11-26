@@ -190,7 +190,7 @@ describe('collab yjs-sync', () => {
           rejectSwitch(error)
           await pending.catch(() => undefined)
           await Promise.resolve()
-          expect(log).toHaveBeenCalledWith('[Collab] Failed to switch to a synced page:', error)
+          expect(log).toHaveBeenCalledWith('Failed to switch to a synced page', error)
         } finally {
           switchPage.mockRestore()
           log.mockRestore()

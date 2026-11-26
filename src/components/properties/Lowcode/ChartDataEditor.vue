@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import type { ChartDataCommit } from '@/app/lowcode/chart-editor'
 import { chartEditorCopy } from '@/app/lowcode/chart-editor/copy'
@@ -14,7 +15,7 @@ import AppInput from '@/components/ui/input/AppInput.vue'
 
 const { owner, config } = defineProps<{ owner?: SceneNode; config: JSONObject }>()
 const emit = defineEmits<{ commit: [request: ChartDataCommit] }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const copy = computed(() => chartEditorCopy(locale.value))
 const { rows, dirty, error, generation, beginInput, input, add, remove, cancel, apply } =
   useChartDataDraft(

@@ -3,6 +3,7 @@ import * as v from 'valibot'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { parseFontStyle, standardStyleName } from '@open-pencil/scene-graph/font-style'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { DEFAULT_FONT_FAMILY } from '#core/constants'
 import type { FigmaAPI } from '#core/figma-api'
@@ -92,10 +93,6 @@ function expectedFont(family?: string, style?: string): FontRenderingCheckResult
     ...(family ? { family } : {}),
     ...(style ? { style: canonicalStyle(style) } : {})
   }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function faceMode(

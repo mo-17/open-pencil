@@ -6,7 +6,7 @@ import {
   AlertDialogTitle
 } from 'reka-ui'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { AppAlertDialogRoot, AppDialogBody, AppDialogFooter } from '@/components/ui/dialog'
 
@@ -24,7 +24,7 @@ const emit = defineEmits<{
   confirm: []
 }>()
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 </script>
 
 <template>

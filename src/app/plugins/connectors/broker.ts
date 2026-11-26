@@ -7,7 +7,7 @@ import {
   type PluginConnectorOperationRequestV1,
   type PluginParameterValue
 } from '@open-pencil/plugin-contracts'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import type { InstalledAppPlugin } from '@/app/plugins/types'
 import type { CredentialResolver } from '@/app/settings/credentials'

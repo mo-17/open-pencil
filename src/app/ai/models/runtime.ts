@@ -1,33 +1,31 @@
-import { type LanguageModel, type ToolLoopAgentSettings, type ToolSet } from 'ai'
+import type { LanguageModel, ToolLoopAgentSettings, ToolSet } from 'ai'
 import { readonly, ref } from 'vue'
 
-import type { ReasoningEffort } from '@open-pencil/core/constants'
+import { acpAgentFor, providerKind } from '@open-pencil/core/constants'
+import type { ACPAgentDef, ReasoningEffort } from '@open-pencil/core/constants'
 
 import {
-  createRemoteMCPRuntime,
   MAX_REMOTE_MCP_TOOL_PAGES,
   MAX_REMOTE_MCP_TRANSPORT_RESPONSE_BYTES,
-  mergeRemoteMCPTools,
   REMOTE_MCP_DISCOVERY_TIMEOUT_MS,
   REMOTE_MCP_INITIALIZATION_TIMEOUT_MS,
-  type RemoteMCPRuntime
+  createRemoteMCPRuntime,
+  mergeRemoteMCPTools
 } from '@/app/ai/mcp'
+import type { RemoteMCPRuntime } from '@/app/ai/mcp'
 import {
   createLanguageModel,
   createProviderModelRuntime,
+  profileModelID,
   resolveLanguageModelID
 } from '@/app/ai/models/language-model'
 import { resolveProviderModel } from '@/app/ai/models/reasoning/floors'
 import { modelConnection, resolveAIModelRole } from '@/app/ai/models/store'
-import {
-  type AIModelConnection,
-  type AIModelRole,
-  type ResolvedAIModelRole
-} from '@/app/ai/models/types'
+import type { AIModelConnection, AIModelRole, ResolvedAIModelRole } from '@/app/ai/models/types'
 import { cloudModelConfig } from '@/app/ai/providers/openpencil/model'
 import { OPENPENCIL_AI_PROVIDER } from '@/app/ai/providers/openpencil/provider'
 import { directRuntime } from '@/app/ai/providers/runtime'
-import { type ModelCredentialStore, type ProviderCapabilityReport } from '@/app/ai/providers/types'
+import type { ModelCredentialStore, ProviderCapabilityReport } from '@/app/ai/providers/types'
 import { settleRuntimeDisposals } from '@/app/ai/runtime-disposal'
 import { cloudAIClient } from '@/app/cloud/integration'
 import { appCredentialServices } from '@/app/settings/credentials/app'
@@ -35,7 +33,7 @@ import {
   initializeCredentialMigration,
   providerCredentialRef
 } from '@/app/settings/credentials/migration'
-import { type CredentialRef, type CredentialStatus } from '@/app/settings/credentials/types'
+import type { CredentialRef, CredentialStatus } from '@/app/settings/credentials/types'
 
 export type DirectAIModelRuntime = {
   kind: 'direct'
@@ -51,11 +49,16 @@ export type DirectAIModelRuntime = {
 export type ACPModelRuntime = {
   kind: 'acp'
   role: ResolvedAIModelRole
+  agent: ACPAgentDef
+  /** The model the profile names, which the agent's sessions are put on; empty keeps its own. */
+  model: string
 }
 
 export type HarnessModelRuntime = {
   kind: 'harness'
   role: ResolvedAIModelRole
+  /** The model the profile names; empty leaves it to the companion's agent. */
+  model: string
 }
 
 export type AIModelRuntime = DirectAIModelRuntime | ACPModelRuntime | HarnessModelRuntime
@@ -96,13 +99,13 @@ export async function modelConnectionCredentialStatus(
   connectionId: string
 ): Promise<CredentialStatus> {
   const connection = modelConnection(connectionId)
-  if (!connection || connection.providerID.startsWith('acp:')) return 'missing'
+  if (!connection || providerKind(connection.providerID) === 'acp') return 'missing'
   return appCredentialServices.manager.status(modelConnectionCredentialRef(connection))
 }
 
 export async function setModelConnectionAPIKey(connectionId: string, value: string): Promise<void> {
   const connection = modelConnection(connectionId)
-  if (!connection || connection.providerID.startsWith('acp:')) return
+  if (!connection || providerKind(connection.providerID) === 'acp') return
   const reference = modelConnectionCredentialRef(connection)
   const key = value.trim()
   try {
@@ -116,7 +119,7 @@ export async function setModelConnectionAPIKey(connectionId: string, value: stri
 export async function resolveModelConnectionAPIKey(connectionId: string): Promise<string | null> {
   await initializeCredentialMigration()
   const connection = modelConnection(connectionId)
-  if (!connection || connection.providerID.startsWith('acp:')) return null
+  if (!connection || providerKind(connection.providerID) === 'acp') return null
   return appCredentialServices.resolver.resolve(modelConnectionCredentialRef(connection))
 }
 
@@ -143,9 +146,10 @@ export class CloudAIUnavailableError extends Error {
 }
 
 async function openPencilLanguageModel(resolved: ResolvedAIModelRole): Promise<LanguageModel> {
-  const client = cloudAIClient(resolved.connection.cloudWorkspaceId ?? '')
+  const workspaceId = resolved.connection.cloudWorkspaceId ?? ''
+  const client = cloudAIClient(workspaceId)
   if (!client) throw new CloudAIUnavailableError()
-  const { config, runtime } = cloudModelConfig(client, resolved.profile.modelID)
+  const { config, runtime } = cloudModelConfig(client, resolved.profile.modelID, workspaceId)
   return createLanguageModel(config, runtime)
 }
 
@@ -158,21 +162,22 @@ export async function createAIModelRuntime(role: AIModelRole): Promise<AIModelRu
   if (role === 'vision' && !resolved.profile.capabilities.includes('vision')) {
     throw new Error('The Vision model must support image input')
   }
-  if (resolved.connection.providerID === 'harness:pi') {
-    if (role !== 'design') {
-      throw new Error('Harness agents can only be assigned to the Design agent role')
-    }
-    return { kind: 'harness', role: resolved }
+  const kind = providerKind(resolved.connection.providerID)
+  if (kind === 'harness') {
+    return { kind, role: resolved, model: profileModelID(resolved.profile) }
   }
-  if (resolved.connection.providerID.startsWith('acp:')) {
-    if (role !== 'design') {
-      throw new Error('ACP agents can only be assigned to the Design agent role')
-    }
-    return { kind: 'acp', role: resolved }
+  if (kind === 'acp') {
+    const agent = acpAgentFor(resolved.connection.providerID)
+    if (!agent) throw new Error(`Unknown ACP agent: ${resolved.connection.providerID}`)
+    return { kind, role: resolved, agent, model: profileModelID(resolved.profile) }
   }
 
   if (resolved.connection.providerID === OPENPENCIL_AI_PROVIDER) {
-    return { kind: 'direct', role: resolved, ...directRuntime(await openPencilLanguageModel(resolved)) }
+    return {
+      kind: 'direct',
+      role: resolved,
+      ...directRuntime(await openPencilLanguageModel(resolved))
+    }
   }
 
   const apiKey = await resolveModelConnectionAPIKey(resolved.connection.id)

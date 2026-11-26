@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import * as v from 'valibot'
 
-import { randomHex } from '@open-pencil/scene-graph/random'
+import { randomHex } from '@open-pencil/std/random'
 
 import type { PublishCandidate } from './candidate'
 import type { PublishProfile } from './profile'

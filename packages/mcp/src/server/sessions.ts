@@ -12,6 +12,8 @@ import {
   MCP_DEFERS_TOOLS_HEADER,
   MCP_CHAT_HEADER
 } from '@open-pencil/core/constants'
+import { errorMessage } from '@open-pencil/std/errors'
+import { MINUTE_MS } from '@open-pencil/std/timing'
 
 import { MCP_SERVER_INSTRUCTIONS } from '#mcp/instructions'
 import { createPendingRequests } from '#mcp/server/pending-requests'
@@ -67,20 +69,16 @@ export function sessionOpener(header: (name: string) => string | undefined): MCP
   if (header(MCP_DEFERS_TOOLS_HEADER) === '1') opener.defersTools = true
   return opener
 }
-const MCP_SESSION_IDLE_TIMEOUT_MS = 15 * 60_000
+const MCP_SESSION_IDLE_TIMEOUT_MS = 15 * MINUTE_MS
 const MAX_SWEEP_INTERVAL_MS = 60_000
 // The MCP SDK's close() does not enforce a timeout internally.
 const SESSION_CLOSE_TIMEOUT_MS = 5_000
-
-function describeError(e: unknown): string {
-  return e instanceof Error ? e.message : String(e)
-}
 
 function disposePluginTools(pluginTools?: { dispose: () => void }): void {
   try {
     pluginTools?.dispose()
   } catch (e) {
-    process.stderr.write(`  MCP session: plugin tool cleanup warning (${describeError(e)})\n`)
+    process.stderr.write(`  MCP session: plugin tool cleanup warning (${errorMessage(e)})\n`)
   }
 }
 
@@ -92,13 +90,13 @@ async function closeSession(
     await withTimeout(() => session.transport.close(), SESSION_CLOSE_TIMEOUT_MS)
   } catch (e) {
     // Best-effort: the transport may already be closed or in a bad state
-    process.stderr.write(`  MCP session: transport close warning (${describeError(e)})\n`)
+    process.stderr.write(`  MCP session: transport close warning (${errorMessage(e)})\n`)
   }
   try {
     await withTimeout(() => session.server.close(), SESSION_CLOSE_TIMEOUT_MS)
   } catch (e) {
     // Best-effort
-    process.stderr.write(`  MCP session: server close warning (${describeError(e)})\n`)
+    process.stderr.write(`  MCP session: server close warning (${errorMessage(e)})\n`)
   }
 }
 
@@ -131,7 +129,7 @@ export function createMCPSessionManager({
       if (session.initialized) onSessionClosed?.(id)
     } catch (e) {
       // Application notification must not prevent resource cleanup.
-      process.stderr.write(`  MCP session: close notification warning (${describeError(e)})\n`)
+      process.stderr.write(`  MCP session: close notification warning (${errorMessage(e)})\n`)
     }
     const task = closeSession(session).finally(() => closing.delete(id))
     closing.set(id, task)
@@ -143,7 +141,7 @@ export function createMCPSessionManager({
       onSessionOpened?.(agent)
     } catch (e) {
       // Application notification must not fail the client's initialize.
-      process.stderr.write(`  MCP session: open notification warning (${describeError(e)})\n`)
+      process.stderr.write(`  MCP session: open notification warning (${errorMessage(e)})\n`)
     }
   }
 

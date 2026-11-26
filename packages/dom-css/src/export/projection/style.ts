@@ -1,13 +1,13 @@
-import { type DesignElement, type DesignStyleDeclaration } from '#dom-css/types'
+import type { DesignElement, DesignStyleDeclaration } from '#dom-css/types'
+import { isEqual } from 'es-toolkit/predicate'
 
 import {
-  type Fill,
   isAutoLayoutMode,
+  type ColorProfile,
   type SceneGraph,
   type SceneNode
 } from '@open-pencil/scene-graph'
 import { BLACK } from '@open-pencil/scene-graph/constants'
-import { CSS_BLEND_MODE } from '@open-pencil/scene-graph/css'
 import { imageDataURL } from '@open-pencil/scene-graph/images'
 import { layoutSizingInParent } from '@open-pencil/scene-graph/layout'
 import { shaderOfPaint } from '@open-pencil/scene-graph/shaders'
@@ -17,23 +17,47 @@ import {
   cssColor,
   effectsToCSS,
   fillToCSS,
-  gradientToCSS,
+  letterSpacingRoomCSS,
   letterSpacingToCSS,
   lineHeightToCSS,
-  strokeColorToCSS,
   textEffectsToCSS
 } from '../css'
 import { addGridContainer, addGridPlacement } from '../grid'
+import { addBackground, addImageStyle, addStroke, type FieldCSS } from '../paint-style'
 import { addPositioning, constraintSizes, placement } from '../position'
-import { textCaseToCSS } from '../text'
+import type { CanvasMetrics } from '../projection'
+import { addFlexGap, addPadding } from '../spacing'
+import { textCaseToCSS, uniformLetterSpacing } from '../text'
 
-/** What a box draws itself, which the SVG of a vector layer draws instead. */
+export { addImageStyle, type FieldCSS }
 export const BOX_PAINT = /^(background|border|box-shadow|outline|filter)/
-
-/** A field's CSS: its token reference where one is faithful, otherwise the literal value. */
-export type FieldCSS = (field: string, literal: string) => string
-
 const px = (value: number) => `${value}px`
+
+/**
+ * The shader a layer's fill draws, which the projection keeps as the shader rather than the
+ * image of its still frame: the shader of its first fill, as the projection reads one fill.
+ */
+export function layerShader(graph: SceneGraph, node: SceneNode): DesignElement['shader'] {
+  const fill = node.fills.at(0)
+  const shader = fill?.visible ? shaderOfPaint(node, fill) : null
+  if (!shader || shader.input) return undefined
+  const bytes = graph.images.get(shader.image)
+  const frame = bytes ? imageDataURL(bytes) : undefined
+  return { preset: shader.preset, frame }
+}
+
+const POSITIONED = new Set(['relative', 'absolute', 'fixed', 'sticky'])
+
+/** Whether a `position` value makes an element the containing block of what it places. */
+export function isPositioned(position: unknown): boolean {
+  return typeof position === 'string' && POSITIONED.has(position)
+}
+
+/** A shader layer contains what plays behind its content, beneath everything it holds. */
+export function addShaderLayerStyle(style: DesignStyleDeclaration): void {
+  if (!isPositioned(style.position)) style.position = 'relative'
+  style.isolation = 'isolate'
+}
 
 function justifyContentToCSS(value: SceneNode['primaryAxisAlign']): string | undefined {
   if (value === 'CENTER') return 'center'
@@ -134,149 +158,27 @@ function addCornerRadii(style: DesignStyleDeclaration, node: SceneNode, css: Fie
   if (node.cornerRadius > 0) style['border-radius'] = css('cornerRadius', px(node.cornerRadius))
 }
 
-function addStroke(style: DesignStyleDeclaration, node: SceneNode, css: FieldCSS): void {
-  const stroke = node.strokes.at(0)
-  const literalColor = strokeColorToCSS(stroke)
-  if (!literalColor || !stroke) return
-  const color = css('strokes/0/color', literalColor)
-  const borderStyle = node.dashPattern.length > 0 ? 'dashed' : 'solid'
-  if (!node.independentStrokeWeights) {
-    style.border = `${css('strokeWeight', px(stroke.weight))} solid ${color}`
-    if (borderStyle !== 'solid') style['border-style'] = borderStyle
-    return
-  }
-
-  style['border-style'] = borderStyle
-  style['border-color'] = color
-  style['border-top-width'] = css('borderTopWeight', px(node.borderTopWeight))
-  style['border-right-width'] = css('borderRightWeight', px(node.borderRightWeight))
-  style['border-bottom-width'] = css('borderBottomWeight', px(node.borderBottomWeight))
-  style['border-left-width'] = css('borderLeftWeight', px(node.borderLeftWeight))
-}
-
-const PADDING_FIELDS = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'] as const
-
-/** Sides compare by their CSS, so a token and a literal of the same size stay separate. */
-function addPadding(style: DesignStyleDeclaration, node: SceneNode, css: FieldCSS): void {
-  const [top, right, bottom, left] = PADDING_FIELDS.map((field) => css(field, px(node[field])))
-  const zero = px(0)
-  if ([top, right, bottom, left].every((value) => value === zero)) return
-
-  if (top === right && right === bottom && bottom === left) {
-    style.padding = top
-    return
-  }
-
-  if (top === bottom && right === left) {
-    if (top !== zero) style['padding-block'] = top
-    if (right !== zero) style['padding-inline'] = right
-    return
-  }
-
-  if (top !== zero) style['padding-top'] = top
-  if (right !== zero) style['padding-right'] = right
-  if (bottom !== zero) style['padding-bottom'] = bottom
-  if (left !== zero) style['padding-left'] = left
-}
-
-function addFlexGap(style: DesignStyleDeclaration, node: SceneNode, css: FieldCSS): void {
-  const counterAxisSpacing = node.counterAxisSpacing ?? 0
-  if (node.itemSpacing <= 0 && counterAxisSpacing <= 0) return
-  const item = css('itemSpacing', px(node.itemSpacing))
-  if (counterAxisSpacing <= 0) {
-    style.gap = item
-    return
-  }
-
-  const counter = css('counterAxisSpacing', px(counterAxisSpacing))
-  if (node.layoutMode === 'HORIZONTAL') {
-    if (node.itemSpacing > 0) style['column-gap'] = item
-    style['row-gap'] = counter
-    return
-  }
-
-  if (node.itemSpacing > 0) style['row-gap'] = item
-  style['column-gap'] = counter
-}
-
-/**
- * The shader a layer's fill draws, which the projection keeps as the shader rather than the
- * image of its still frame: the shader of its first fill, as the projection reads one fill.
- */
-export function layerShader(graph: SceneGraph, node: SceneNode): DesignElement['shader'] {
-  const fill = node.fills.at(0)
-  const shader = fill?.visible ? shaderOfPaint(node, fill) : null
-  if (!shader || shader.input) return undefined
-  const bytes = graph.images.get(shader.image)
-  const frame = bytes ? imageDataURL(bytes) : undefined
-  return { preset: shader.preset, frame }
-}
-
-const POSITIONED = new Set(['relative', 'absolute', 'fixed', 'sticky'])
-
-/** Whether a `position` value makes an element the containing block of what it places. */
-export function isPositioned(position: unknown): boolean {
-  return typeof position === 'string' && POSITIONED.has(position)
-}
-
-/** A shader layer contains what plays behind its content, beneath everything it holds. */
-export function addShaderLayerStyle(style: DesignStyleDeclaration): void {
-  if (!isPositioned(style.position)) style.position = 'relative'
-  style.isolation = 'isolate'
-}
-
-/**
- * The layer's visible fills, painted bottom to top: its lowest solid fill as `background-color`,
- * and every gradient and every colour stacked above another fill as `background-image`, the top
- * one first, as CSS stacks them. A colour can only stack as an image, so it is written as a
- * gradient of itself. An image fill is the element's own image.
- */
-function addBackground(style: DesignStyleDeclaration, node: SceneNode, css: FieldCSS): void {
-  const layers: { image: string; blend: string }[] = []
-  let color: string | undefined
-  node.fills.forEach((fill, index) => {
-    if (!fill.visible) return
-    const blend = layerBlendMode(fill.blendMode)
-    if (fill.type === 'SOLID') {
-      const value = css(`fills/${index}/color`, fillToCSS(fill) ?? '')
-      if (color === undefined && layers.length === 0) color = value
-      else layers.unshift({ image: `linear-gradient(${value}, ${value})`, blend })
-      return
-    }
-    const gradient = gradientToCSS(fill, node.width, node.height)
-    if (gradient) layers.unshift({ image: gradient, blend })
-    // A paint below every colour, such as an image, leaves no colour for the bottom.
-    else if (color === undefined) color = ''
-  })
-  if (layers.length > 0) {
-    style['background-image'] = layers.map((layer) => layer.image).join(', ')
-    if (layers.some((layer) => layer.blend !== 'normal')) {
-      style['background-blend-mode'] = layers.map((layer) => layer.blend).join(', ')
-    }
-  }
-  if (color) style['background-color'] = color
-}
-
-/**
- * A fill's blend mode as `background-blend-mode` takes it, which has no `plus-` modes: linear
- * burn and dodge blend normally there.
- */
-function layerBlendMode(mode: Fill['blendMode']): string {
-  const css = mode ? CSS_BLEND_MODE[mode] : undefined
-  return css && !css.startsWith('plus-') ? css : 'normal'
-}
-
-export function addImageStyle(style: DesignStyleDeclaration, node: SceneNode): void {
-  const fill = node.fills.at(0)
-  if (
-    fill?.type !== 'IMAGE' ||
-    !fill.visible ||
-    (shaderOfPaint(node, fill) && !shaderOfPaint(node, fill)?.input)
+/** Whether something other than its children may set the height of a column. */
+function heightIsLimited(column: SceneNode): boolean {
+  return (
+    column.primaryAxisSizing !== 'HUG' ||
+    column.maxHeight !== null ||
+    column.layoutGrow > 0 ||
+    column.layoutAlignSelf === 'STRETCH' ||
+    column.verticalConstraint === 'STRETCH' ||
+    column.verticalConstraint === 'SCALE'
   )
-    return
-  if (node.width > 0 && node.height > 0) style['aspect-ratio'] = `${node.width} / ${node.height}`
-  if (fill.imageScaleMode === 'FIT') style['object-fit'] = 'contain'
-  if (fill.imageScaleMode === 'FILL') style['object-fit'] = 'cover'
+}
+
+/**
+ * Whether flexbox could shrink a layer where auto layout lets it overflow: auto layout shrinks
+ * only layers that fill. A column as tall as its children never runs out of height, so they need
+ * no say.
+ */
+function keepsSize(node: SceneNode, parent: SceneNode): boolean {
+  if (node.layoutPositioning === 'ABSOLUTE' || node.layoutGrow > 0) return false
+  if (parent.layoutMode === 'HORIZONTAL') return true
+  return parent.layoutMode === 'VERTICAL' && heightIsLimited(parent)
 }
 
 /** Styles a node takes from its parent's layout, and its own rotation. */
@@ -288,6 +190,7 @@ function addLayoutChild(
   if (parent?.layoutMode === 'GRID') addGridPlacement(style, node)
   else if (parent && isAutoLayoutMode(parent.layoutMode) && node.layoutGrow > 0)
     style['flex-grow'] = '1'
+  if (parent && keepsSize(node, parent)) style['flex-shrink'] = '0'
   if (node.rotation !== 0) style.transform = `rotate(${node.rotation}deg)`
 }
 
@@ -307,7 +210,7 @@ function addBoxSizing(style: DesignStyleDeclaration): void {
   if (sized && boxed) style['box-sizing'] = 'border-box'
 }
 
-export function styleFromSceneNode(
+function placementStyle(
   node: SceneNode,
   parent: SceneNode | undefined,
   css: FieldCSS
@@ -315,23 +218,34 @@ export function styleFromSceneNode(
   const style: DesignStyleDeclaration = {}
   addSize(style, node, parent, css)
   addPositioning(style, node, parent)
+  addLayoutChild(style, node, parent)
+  return style
+}
+
+export function styleFromSceneNode(
+  node: SceneNode,
+  parent: SceneNode | undefined,
+  css: FieldCSS,
+  profile: ColorProfile,
+  metrics: CanvasMetrics | undefined
+): DesignStyleDeclaration {
+  const style = placementStyle(node, parent, css)
   addSizeConstraints(style, node, css)
-  addBackground(style, node, css)
+  addBackground(style, node, css, profile)
   addImageStyle(style, node)
-  addStroke(style, node, css)
-  Object.assign(style, effectsToCSS(node.effects, css))
+  addStroke(style, node, css, profile)
+  Object.assign(style, effectsToCSS(node.effects, css, profile))
   if (node.opacity < 1) style.opacity = css('opacity', String(node.opacity))
   addCornerRadii(style, node, css)
   if (node.clipsContent) style.overflow = 'hidden'
   const alignSelf = alignToCSS(node.layoutAlignSelf)
   if (alignSelf) style['align-self'] = alignSelf
 
-  addLayoutChild(style, node, parent)
   if (node.layoutDirection === 'RTL') style.direction = 'rtl'
 
   if (node.layoutMode === 'GRID') {
     addGridContainer(style, node, css)
-    addPadding(style, node, css)
+    addPadding(style, node, css, metrics !== undefined)
   } else if (isAutoLayoutMode(node.layoutMode)) {
     style.display = 'flex'
     // Row is the flexbox default.
@@ -342,7 +256,7 @@ export function styleFromSceneNode(
     if (alignItems) style['align-items'] = alignItems
     if (node.layoutWrap === 'WRAP') style['flex-wrap'] = 'wrap'
     addFlexGap(style, node, css)
-    addPadding(style, node, css)
+    addPadding(style, node, css, metrics !== undefined)
   }
 
   addBoxSizing(style)
@@ -352,29 +266,36 @@ export function styleFromSceneNode(
 export function styleFromTextNode(
   node: SceneNode,
   parent: SceneNode | undefined,
-  css: FieldCSS
+  css: FieldCSS,
+  profile: ColorProfile,
+  metrics: CanvasMetrics | undefined
 ): DesignStyleDeclaration {
-  const style: DesignStyleDeclaration = {}
-  addSize(style, node, parent, css)
-  addPositioning(style, node, parent)
-  addLayoutChild(style, node, parent)
+  const style = placementStyle(node, parent, css)
   if (resolveNodeTextDirection(node) === 'RTL') style.direction = 'rtl'
-  const color = fillToCSS(node.fills.at(0))
-  style.color = color ? css('fills/0/color', color) : cssColor(BLACK)
+  const color = fillToCSS(node.fills.at(0), profile)
+  style.color = color ? css('fills/0/color', color) : cssColor(BLACK, profile)
   style['font-family'] = node.fontFamily
   style['font-size'] = css('fontSize', px(node.fontSize))
   style['font-weight'] = String(node.fontWeight)
   if (node.italic) style['font-style'] = 'italic'
   if (node.lineHeight !== null) {
     style['line-height'] = css('lineHeight', lineHeightToCSS(node.lineHeight))
+  } else {
+    const auto = metrics?.autoLineHeight(node)
+    if (auto !== undefined) style['line-height'] = px(auto)
   }
-  if (node.letterSpacing.value !== 0) {
-    style['letter-spacing'] = css('letterSpacing', letterSpacingToCSS(node.letterSpacing))
+  const spacing = css('letterSpacing', letterSpacingToCSS(node.letterSpacing))
+  if (node.letterSpacing.value !== 0) style['letter-spacing'] = spacing
+  // The spacing after a line's last letter needs room only when one spacing ends every line.
+  const ending = uniformLetterSpacing(node)
+  if (ending && ending.value !== 0) {
+    const written = isEqual(ending, node.letterSpacing) ? spacing : letterSpacingToCSS(ending)
+    Object.assign(style, letterSpacingRoomCSS(ending, written, style.width))
   }
   if (node.textAlignHorizontal !== 'LEFT')
     style['text-align'] = node.textAlignHorizontal.toLowerCase()
   if (node.opacity < 1) style.opacity = css('opacity', String(node.opacity))
-  Object.assign(style, textEffectsToCSS(node.effects, css))
+  Object.assign(style, textEffectsToCSS(node.effects, css, profile))
   if (node.textDecoration !== 'NONE') {
     style['text-decoration-line'] =
       node.textDecoration === 'UNDERLINE' ? 'underline' : 'line-through'

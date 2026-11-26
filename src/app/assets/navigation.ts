@@ -2,9 +2,9 @@ import { computed, onScopeDispose, shallowRef, watch } from 'vue'
 
 import type { Editor } from '@open-pencil/core'
 
-export type AssetLibraryOwner = Readonly<Pick<Editor, 'graph'>> & {
-  readonly state: Readonly<Pick<Editor['state'], 'currentPageId' | 'sceneVersion'>>
-}
+import type { EditorPageView } from '@/app/editor/session/types'
+
+export type AssetLibraryOwner = EditorPageView
 
 export type AssetLibraryRequest = Readonly<Pick<Editor, 'graph'>> & { readonly pageId: string }
 

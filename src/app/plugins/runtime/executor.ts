@@ -2,9 +2,10 @@ import {
   PLUGIN_RUNTIME_COMPUTE_ABI,
   PLUGIN_RUNTIME_PACKAGE_LIMITS
 } from '@open-pencil/plugin-contracts'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
-import { randomHex } from '@open-pencil/scene-graph/random'
 import { canonicalManifestValue } from '@open-pencil/scene-graph/signed-manifest'
+import { toError } from '@open-pencil/std/errors'
+import type { JSONValue } from '@open-pencil/std/json'
+import { randomHex } from '@open-pencil/std/random'
 
 import {
   PLUGIN_RUNTIME_WORKER_PROTOCOL_VERSION,
@@ -40,10 +41,6 @@ export interface ExecuteWasmPluginOptions {
 
 export interface CreateWasmPluginExecutorOptions {
   workerFactory?: () => PluginRuntimeWorkerLike
-}
-
-function asError(value: unknown): Error {
-  return value instanceof Error ? value : new Error(String(value))
 }
 
 function defaultWorkerFactory(): PluginRuntimeWorkerLike {
@@ -179,7 +176,7 @@ export function createWasmPluginExecutor(options: CreateWasmPluginExecutorOption
         operation()
       }
       const abort = () =>
-        finish(() => reject(asError(execution.signal?.reason ?? new Error('Aborted'))))
+        finish(() => reject(toError(execution.signal?.reason ?? new Error('Aborted'))))
       const timer = setTimeout(
         () => finish(() => reject(new Error(`Plugin runtime exceeded ${timeoutMs}ms`))),
         timeoutMs
@@ -195,7 +192,7 @@ export function createWasmPluginExecutor(options: CreateWasmPluginExecutorOption
           const output = parseOutput(response.outputJson, maxOutputBytes)
           finish(() => resolve(output))
         } catch (cause) {
-          finish(() => reject(asError(cause)))
+          finish(() => reject(toError(cause)))
         }
       }
       worker.onerror = (event) =>
@@ -208,7 +205,7 @@ export function createWasmPluginExecutor(options: CreateWasmPluginExecutorOption
       try {
         worker.postMessage(request, [buffer])
       } catch (cause) {
-        finish(() => reject(asError(cause)))
+        finish(() => reject(toError(cause)))
       }
     })
   }

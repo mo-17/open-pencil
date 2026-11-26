@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test'
 
 import { computed } from 'vue'
 
+import { createMemoryRooms } from '@open-pencil/test-support/collab/memory-transport'
+
 import type { CursorBroadcastScheduler } from '@/app/collab/cursor-broadcast'
 import { openRoomSession, type RoomSession, type RoomSessionOptions } from '@/app/collab/session'
 import { createEditorStore, type EditorStore } from '@/app/editor/session'
 import { follow, presenceOf } from '@/app/presence/registry'
-
-import { createMemoryRooms } from '#tests/helpers/collab/memory-transport'
 
 const ROOM = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 const color = { r: 1, g: 0, b: 0, a: 1 }

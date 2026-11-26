@@ -19,6 +19,7 @@ import type {
 } from './motion'
 import type { Color, Matrix, Rect, Vector } from './primitives'
 import type { ShapeWithTextType } from './shape-with-text/kinds'
+import type { SlideSettings } from './slides/types'
 
 export type NodeMutationOrigin =
   | 'derived-component-sync'
@@ -94,7 +95,11 @@ export interface NodeChangeObserver {
   resume?: () => void
 }
 
-export type DocumentColorSpace = 'srgb' | 'display-p3'
+/**
+ * A color profile: the one a document's colors are stored in, or the one they are shown or
+ * exported in. Figma files are sRGB or Display P3.
+ */
+export type ColorProfile = 'srgb' | 'display-p3'
 
 export type LibrarySource =
   | {
@@ -129,8 +134,8 @@ export type FigmaRawStructuralField =
   | 'frameMaskDisabled'
 
 export type FigmaRawStructuralFieldPresence = Record<FigmaRawStructuralField, boolean>
-/** What a document is for, as Figma keeps design files and FigJam boards apart. */
-export type DocumentKind = 'design' | 'board'
+/** What a document is for, as Figma keeps design files, FigJam boards and Slides decks apart. */
+export type DocumentKind = 'design' | 'board' | 'slides'
 
 export interface FigmaSourcePayload {
   /** Original Kiwi node type when OpenPencil projects an unsupported Figma node as a rectangle. */
@@ -143,6 +148,11 @@ export interface FigmaSourcePayload {
   layout: FigmaLayoutMetadata | null
   symbolOverrides: unknown[]
   componentPropAssignments: unknown[]
+  /**
+   * An instance's saved assignments of slot content that no layer shows, as when its variant
+   * has no frame for the slot. Figma keeps them, and the content, for a variant that does.
+   */
+  hiddenSlotAssignments: unknown[]
   derivedSymbolData: unknown[]
   derivedSymbolDataLayoutVersion: number | null
   uniformScaleFactor: number | null
@@ -349,6 +359,9 @@ export type NodeType =
   | 'DATEPICKER'
   | 'SWITCH'
   | 'STICKY'
+  | 'SLIDE'
+  | 'SLIDE_ROW'
+  | 'SLIDE_GRID'
 
 export type FillType =
   | 'SOLID'
@@ -393,6 +406,17 @@ export interface GradientStop {
 
 export type GradientTransform = Matrix
 
+/** Figma's adjustments of an image paint, each from -1 to 1; 0 leaves the image as it is. */
+export interface ImageFilters {
+  exposure?: number
+  contrast?: number
+  saturation?: number
+  temperature?: number
+  tint?: number
+  highlights?: number
+  shadows?: number
+}
+
 export interface Fill {
   type: FillType
   color: Color
@@ -410,6 +434,8 @@ export interface Fill {
   imageTransform?: GradientTransform
   /** Clockwise turn of a Fill, Fit or Tile image, in multiples of 90°; a crop holds its own. */
   imageRotation?: number
+  /** An image's adjustments, in Figma's plugin API units. */
+  filters?: ImageFilters
   sourceNodeId?: string
   scale?: number
   spacing?: number
@@ -496,6 +522,33 @@ export interface ProgressiveBlur {
   endOffset: Vector
 }
 
+/**
+ * A Noise effect's grain, in Figma's plugin terms: `MONOTONE` grains in the effect's colour,
+ * `DUOTONE` in it and `secondaryColor`, `MULTITONE` in many colours at `opacity`. `noiseSize` is a
+ * grain's size in px, which Figma keeps within 0 to 100, and `density` how much of the layer the
+ * grains cover, 0 to 1. `seed` picks the pattern; Figma's plugin API neither shows nor sets it.
+ */
+export interface NoiseEffectParams {
+  noiseType: NoiseType
+  noiseSize: Vector
+  density: number
+  secondaryColor?: Color
+  opacity?: number
+  seed?: number
+}
+
+/**
+ * A Texture effect's grain, which roughens the layer's edges: `noiseSize` is the grain's size in
+ * px, within 0 to 100 as Figma keeps it, and `clipToShape` keeps the roughened layer inside its
+ * own outline. The effect's `radius` is how far the grain moves the edges. `.fig` files name the
+ * effect `GRAIN`.
+ */
+export interface TextureEffectParams {
+  noiseSize: Vector
+  clipToShape: boolean
+  seed?: number
+}
+
 export interface Effect {
   type:
     | 'DROP_SHADOW'
@@ -504,6 +557,8 @@ export interface Effect {
     | 'BACKGROUND_BLUR'
     | 'FOREGROUND_BLUR'
     | 'GLASS'
+    | 'NOISE'
+    | 'TEXTURE'
   color: Color
   offset: Vector
   radius: number
@@ -515,6 +570,10 @@ export interface Effect {
   glass?: GlassEffectParams
   /** Set on a layer or background blur that is progressive, and only there. */
   progressive?: ProgressiveBlur
+  /** Set on a `NOISE` effect, and only there. */
+  noise?: NoiseEffectParams
+  /** Set on a `TEXTURE` effect, and only there. */
+  texture?: TextureEffectParams
 }
 
 export type ConstraintType = 'MIN' | 'CENTER' | 'MAX' | 'STRETCH' | 'SCALE'
@@ -881,6 +940,8 @@ export interface CommentReply {
   author: string
   /** The author's collaboration color when they wrote it, for their avatar. */
   authorColor?: Color
+  /** The agent that wrote it, for `author` or as itself. */
+  agent?: string
   /** Markdown: bold, italic, strikethrough, links and lists. */
   text: string
   createdAt: string
@@ -905,6 +966,8 @@ export interface CommentThread {
   author: string
   /** The author's collaboration color when they wrote it, for their avatar. */
   authorColor?: Color
+  /** The agent that wrote it, for `author` or as itself. */
+  agent?: string
   /** Markdown: bold, italic, strikethrough, links and lists. */
   text: string
   createdAt: string
@@ -1123,6 +1186,8 @@ export interface SceneNode {
   starInnerRadius: number
   /** The FigJam kind a SHAPE_WITH_TEXT draws; its label is the node's own text. */
   shapeWithTextType: ShapeWithTextType
+  /** What a slide keeps besides its layers; null on other layers. */
+  slide: SlideSettings | null
   /** The height a shape with text was given; it grows past it to fit its label. 0 is unset. */
   shapeUserHeight: number
   /**
@@ -1208,9 +1273,10 @@ export interface SceneNode {
   textPicture: Uint8Array | null
   derivedTextGlyphs: DerivedTextGlyph[] | null
   /**
-   * How far a text's lines reach down from its top: measured at its width when its text or width
-   * changes, or read from the lines a file saved, and never saved itself. A fixed-size box does not
-   * clip them, as in Figma, so its visual bounds reach this far. Null when not known.
+   * How tall a text's lines are, from the top of the first to the bottom of the last: measured at
+   * its width when its text or width changes, or read from the lines a file saved, and never saved
+   * itself. A fixed-size box does not clip them, as in Figma, so its visual bounds reach past the
+   * box on the side away from its vertical alignment (`textLinesReach`). Null when not known.
    */
   derivedTextHeight: number | null
   /** Format-neutral layout path for text-on-path nodes. */
@@ -1446,7 +1512,62 @@ export interface ComponentPropertyDefinition {
   slotSettings?: SlotSettings
 }
 
-export type VariableType = 'COLOR' | 'FLOAT' | 'STRING' | 'BOOLEAN'
+/** A TIMING variable holds a duration in seconds; an EASING one, an `Easing`. */
+export const VARIABLE_TYPES = ['COLOR', 'FLOAT', 'STRING', 'BOOLEAN', 'EASING', 'TIMING'] as const
+export type VariableType = (typeof VARIABLE_TYPES)[number]
+
+/**
+ * The curves and springs an easing can be, by the names `.fig` files give them. `CUSTOM_CUBIC`
+ * and `CUSTOM_SPRING` hold the curve or spring they were given; the rest are presets, and
+ * `HOLD` jumps to the end without easing.
+ */
+export const EASING_CURVES = [
+  'IN_CUBIC',
+  'OUT_CUBIC',
+  'INOUT_CUBIC',
+  'LINEAR',
+  'IN_BACK_CUBIC',
+  'OUT_BACK_CUBIC',
+  'INOUT_BACK_CUBIC',
+  'CUSTOM_CUBIC',
+  'SPRING',
+  'GENTLE_SPRING',
+  'CUSTOM_SPRING',
+  'SPRING_PRESET_ONE',
+  'SPRING_PRESET_TWO',
+  'SPRING_PRESET_THREE',
+  'HOLD',
+  'EASE_IN'
+] as const
+export type EasingCurve = (typeof EASING_CURVES)[number]
+
+/** A CSS `cubic-bezier()`: the two control points between (0, 0) and (1, 1). */
+export interface CubicBezier {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+/**
+ * A spring as its physics. `type` says how it is edited: by its bounce (`NORMALIZED`, the
+ * default) or by these three numbers (`PHYSICAL`), whose meaning `platform` sets.
+ */
+export interface Spring {
+  stiffness: number
+  damping: number
+  mass: number
+  type?: 'NORMALIZED' | 'PHYSICAL'
+  platform?: 'IOS_WEB' | 'ANDROID'
+}
+
+/** An EASING variable's value: a curve or spring, and the numbers it holds as a file saves them. */
+export interface Easing {
+  easing: EasingCurve
+  bezier?: CubicBezier
+  spring?: Spring
+}
+
 export interface VariableAlias {
   aliasId: string
 }
@@ -1458,7 +1579,10 @@ export interface VariableColorExpression {
   opacity: number | VariableAlias
 }
 
-export type VariableLiteral = Color | number | string | boolean
+export type VariableLiteral = Color | number | string | boolean | Easing
+/** The types a formula computes with and gives; easings and timings are not among them. */
+export type VariableFormulaType = 'COLOR' | 'FLOAT' | 'STRING' | 'BOOLEAN'
+export type VariableFormulaLiteral = Color | number | string | boolean
 /** The arithmetic, comparison, logic and conversions a formula combines values with. */
 export const VARIABLE_FORMULA_OPERATORS = [
   'add',
@@ -1484,10 +1608,10 @@ export interface VariableFormulaOperation {
   operator: VariableFormulaOperator
   operands: VariableFormulaNode[]
 }
-export type VariableFormulaNode = VariableLiteral | VariableAlias | VariableFormulaOperation
+export type VariableFormulaNode = VariableFormulaLiteral | VariableAlias | VariableFormulaOperation
 export interface VariableFormula {
   expression: 'FORMULA'
-  type: VariableType
+  type: VariableFormulaType
   value: VariableFormulaNode
 }
 /**
@@ -1584,6 +1708,11 @@ export interface Variable {
   key?: string
   /** Published library version (from NodeChange.version). Used for assetRef resolution in colorVar. */
   version?: string
+  /**
+   * Deleted as Figma deletes a variable: gone from its collection's `variableIds` and from every
+   * list of variables, while layers bound to it still resolve it and the file keeps it.
+   */
+  deleted?: true
 }
 
 /** Scalar numeric node fields accepted by numeric property controls; some may also be null. */
@@ -1598,6 +1727,12 @@ export type NumericNodeProperty = {
 export interface VariableCollectionMode {
   modeId: string
   name: string
+  /**
+   * The library mode this one came from, for a mode of a collection copied from a library. A
+   * library that renames its mode renames this one with it, so the layers and the document set
+   * to it keep following the library.
+   */
+  libraryModeId?: string
   /**
    * Where the mode applies in CSS: a selector (`[data-theme="dark"]`, `.compact`) or an
    * at-rule prelude (`@media (max-width: 640px)`). Absent means the default for its axis.
@@ -1627,6 +1762,11 @@ export interface VariableCollection {
   key?: string
   /** Published library version, which references by key carry with it. */
   version?: string
+  /**
+   * Deleted as Figma deletes a collection: gone from every list of collections, with its variables
+   * deleted too, while layers bound to them still resolve them and the file keeps them.
+   */
+  deleted?: true
 }
 
 /** Whether a collection is a library's copy, which takes no variables or modes of the file's. */

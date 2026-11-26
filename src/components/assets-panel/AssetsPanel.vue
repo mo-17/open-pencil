@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import {
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuPortal,
-  ContextMenuTrigger
-} from 'reka-ui'
+import { ContextMenuContent, ContextMenuItem, ContextMenuPortal } from 'reka-ui'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
-import { useCommandMessages, useDialogMessages, usePanelMessages } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import { focusStyles } from '@open-pencil/theme'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { componentAssetKey, matchesAssetQuery } from '@/app/assets/catalog'
 import { consumeAssetLibraryRequest, pendingAssetLibraryRequest } from '@/app/assets/navigation'
@@ -35,13 +32,13 @@ import AppAlert from '@/components/ui/feedback/AppAlert.vue'
 import AppPlaceholder from '@/components/ui/feedback/AppPlaceholder.vue'
 import AppInput from '@/components/ui/input/AppInput.vue'
 import AppContextMenuRoot from '@/components/ui/menu/AppContextMenuRoot.vue'
+import AppContextMenuTrigger from '@/components/ui/menu/AppContextMenuTrigger.vue'
 import { useMenuUI } from '@/components/ui/menu/menu'
 import MenuScrollArea from '@/components/ui/menu/MenuScrollArea.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 import SegmentedControl from '@/components/ui/select/SegmentedControl.vue'
 import { ASSET_GRID_THUMBNAIL_SIZE, ASSET_LIST_THUMBNAIL_SIZE } from '@/constants'
-import { focusStyles } from '@/theme/focus/styles'
 
 type AssetView = 'grid' | 'list'
 
@@ -54,9 +51,10 @@ type AssetGroup = {
 const editor = useEditorStore()
 const libraryService = useLibraryService()
 const remoteAssets = libraryService.enabledAssets
-const panels = usePanelMessages()
-const commands = useCommandMessages()
-const dialogs = useDialogMessages()
+const panels = useMessages('panels')
+const panelLibrariesMessages = useMessages('panels/libraries')
+const commands = useMessages('commands')
+const dialogs = useMessages('dialogs')
 const {
   query,
   source,
@@ -110,8 +108,8 @@ const insertButton = {
 }
 const contextMenu = useMenuUI({ content: 'min-w-44' })
 const viewOptions = computed(() => [
-  { value: 'grid', label: panels.value.gridView },
-  { value: 'list', label: panels.value.listView }
+  { value: 'grid', label: panelLibrariesMessages.value.gridView },
+  { value: 'list', label: panelLibrariesMessages.value.listView }
 ])
 const viewUI = { root: 'w-16', item: 'px-1' }
 
@@ -310,7 +308,7 @@ async function insertAsset(asset: LocalAsset): Promise<boolean> {
     notice.value = panels.value.assetInsertedHint
     return true
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : String(cause)
+    error.value = errorMessage(cause)
     return false
   } finally {
     insertingAssetId.value = null
@@ -377,7 +375,11 @@ const hasNoResults = computed(
       <AppButton
         v-bind="insertButton"
         class="relative"
-        :aria-label="libraryUpdateCount > 0 ? panels.reviewLibraryUpdates : panels.manageLibraries"
+        :aria-label="
+          libraryUpdateCount > 0
+            ? panelLibrariesMessages.reviewLibraryUpdates
+            : panelLibrariesMessages.manageLibraries
+        "
         @click="openLibraries"
       >
         <icon-lucide-library class="size-3.5" />
@@ -392,7 +394,7 @@ const hasNoResults = computed(
         v-model="assetView"
         data-test-id="assets-view-toggle"
         :options="viewOptions"
-        :label="panels.assetView"
+        :label="panelLibrariesMessages.assetView"
         :ui="viewUI"
       >
         <template #option="{ option }">
@@ -451,7 +453,7 @@ const hasNoResults = computed(
         </h2>
         <div :class="assetView === 'grid' ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-0.5'">
           <AppContextMenuRoot v-for="asset in group.assets" :key="asset.id">
-            <ContextMenuTrigger as-child>
+            <AppContextMenuTrigger as-child>
               <div
                 role="button"
                 tabindex="0"
@@ -504,7 +506,7 @@ const hasNoResults = computed(
                         data-test-id="asset-library-badge"
                         class="shrink-0 rounded bg-component/15 px-1 py-px text-[0.5625rem] font-medium text-component uppercase"
                       >
-                        {{ panels.assetLibraryBadge }}
+                        {{ panelLibrariesMessages.assetLibraryBadge }}
                       </span>
                     </span>
                     <span
@@ -585,7 +587,7 @@ const hasNoResults = computed(
                   </div>
                 </div>
               </div>
-            </ContextMenuTrigger>
+            </AppContextMenuTrigger>
             <ContextMenuPortal>
               <ContextMenuContent :class="contextMenu.content">
                 <MenuScrollArea>
@@ -602,7 +604,7 @@ const hasNoResults = computed(
                     :class="contextMenu.item"
                     @select="void openDetails(asset)"
                   >
-                    {{ panels.viewDetails }}
+                    {{ panelLibrariesMessages.viewDetails }}
                   </ContextMenuItem>
                 </MenuScrollArea>
               </ContextMenuContent>
@@ -646,7 +648,7 @@ const hasNoResults = computed(
       </div>
       <div class="mt-auto flex flex-wrap gap-1 border-t border-border pt-2">
         <AppButton color="neutral" variant="ghost" size="sm" @click="openLibraries">{{
-          panels.manageLibraries
+          panelLibrariesMessages.manageLibraries
         }}</AppButton>
         <AppButton
           color="neutral"

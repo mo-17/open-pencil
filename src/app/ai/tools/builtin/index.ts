@@ -1,7 +1,7 @@
 import { dynamicTool, jsonSchema } from 'ai'
 import type { ToolExecutionOptions, ToolSet } from 'ai'
 
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { makeFigmaFromStore } from '@/app/automation/bridge/figma-factory'
 import { createAutomationPluginMCPHandlers } from '@/app/automation/bridge/plugin/mcp/handler'

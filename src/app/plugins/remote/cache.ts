@@ -1,3 +1,4 @@
+import type { PluginRecordStorage } from '@/app/plugins/storage/types'
 import { openIdb, runIdbReadonlyRequest, txDone } from '@/app/storage/idb'
 
 import { REMOTE_PLUGIN_TRANSPORT_LIMITS, type RemotePluginCacheValidators } from './transport'
@@ -29,12 +30,7 @@ export interface RemotePluginCacheRecordV1 {
   expiresAt: number | null
 }
 
-export interface RemotePluginCacheStorage {
-  get(cacheKey: string): Promise<unknown>
-  list(): Promise<unknown[]>
-  put(record: unknown): Promise<void>
-  delete(cacheKey: string): Promise<void>
-}
+export type RemotePluginCacheStorage = PluginRecordStorage
 
 export function remotePluginCacheValidators(
   record: RemotePluginCacheRecordV1 | null

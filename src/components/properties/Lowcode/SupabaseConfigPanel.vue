@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const COPY_STATUS_DURATION_MS = 1_500
+
 import { computed, ref, watch } from 'vue'
 
 import {
@@ -8,7 +10,9 @@ import {
 } from '@open-pencil/lowcode'
 import { auditApplicationRuntime } from '@open-pencil/lowcode/application-runtime'
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
-import { useI18n, useSceneComputed } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import { useSceneComputed } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { usePresenceConflictBanner } from '@/app/editor/presence/use-presence-conflict-banner'
@@ -19,7 +23,7 @@ import { useSectionUI } from '@/components/ui/section'
 
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const presence = usePresenceTarget('supabaseConfig')
 const conflictBanner = usePresenceConflictBanner('supabaseConfig')
 
@@ -84,7 +88,7 @@ async function copyRlsSql(req: RlsTableRequirement): Promise<void> {
     copiedTable.value = requirementKey(req)
     setTimeout(() => {
       if (copiedTable.value === requirementKey(req)) copiedTable.value = ''
-    }, 1500)
+    }, COPY_STATUS_DURATION_MS)
   } catch (err) {
     // Clipboard unavailable (rare in WKWebView) — the SQL is still visible
     // in the <pre> for manual selection, so a copy failure is non-fatal.
@@ -187,7 +191,7 @@ async function testConnection(): Promise<void> {
     testStatus.value = 'ok'
   } catch (err) {
     testStatus.value = 'error'
-    testError.value = err instanceof Error ? err.message : String(err)
+    testError.value = errorMessage(err)
   }
 }
 </script>

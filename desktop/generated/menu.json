@@ -22,6 +22,10 @@
         "accelerator": "CmdOrCtrl+O"
       },
       {
+        "id": "open-url",
+        "label": "Open from URL…"
+      },
+      {
         "id": "open-recent",
         "label": "Open Recent"
       },
@@ -32,6 +36,11 @@
       {
         "id": "open-storage-workspace",
         "label": "Open Storage Workspace…"
+      },
+      {
+        "id": "place",
+        "label": "Place…",
+        "feature": "document"
       },
       {
         "type": "separator"
@@ -831,6 +840,11 @@
       {
         "id": "application-runtime-guide",
         "label": "Application Runtime Guide"
+      },
+      {
+        "id": "check-updates",
+        "label": "Check for Updates…",
+        "feature": "self-update"
       },
       {
         "type": "separator"

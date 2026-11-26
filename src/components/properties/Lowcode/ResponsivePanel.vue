@@ -6,12 +6,8 @@ import {
   type ResponsiveBreakpoint,
   type ResponsiveOverride
 } from '@open-pencil/scene-graph'
-import {
-  useEditorEvent,
-  usePanelMessages,
-  useSceneComputed,
-  useSelectionState
-} from '@open-pencil/vue'
+import { useEditorEvent, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { getActiveEditorStore, useEditorStore } from '@/app/editor/active-store'
 import { usePresenceTarget } from '@/app/editor/presence/use-presence-target'
@@ -35,7 +31,7 @@ import ResponsiveFields from './ResponsiveFields.vue'
 
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const { selectedNode } = useSelectionState()
 const presence = usePresenceTarget('responsiveOverrides', () => selectedNode.value?.id)
 const breakpoint = ref<ResponsiveBreakpoint>('compact')

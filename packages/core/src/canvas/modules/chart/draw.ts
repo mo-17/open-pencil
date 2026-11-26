@@ -2,7 +2,7 @@ import type { Canvas } from '@open-pencil/canvaskit'
 
 import { configureControlPaint } from '#core/canvas/control-content'
 import { configureModulePreviewPaint } from '#core/canvas/modules/preview'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import type { ChartLayout } from '#core/plugins/chart'
 
 export function drawChartGeometry(

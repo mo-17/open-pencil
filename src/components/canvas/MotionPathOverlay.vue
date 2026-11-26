@@ -3,7 +3,7 @@ import { templateRef, useResizeObserver } from '@vueuse/core'
 import { computed, onBeforeUnmount, watch, watchEffect } from 'vue'
 
 import type { MotionPathPoint } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { MOTION_PATH_OVERLAY } from '@/app/motion-path/constants'
@@ -32,7 +32,7 @@ interface ScreenMotionPathHandle {
 }
 
 const store = useEditorStore()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const overlayRef = templateRef<HTMLCanvasElement>('overlayRef')
 let drawFrame: number | null = null
 let dragBatchOpen = false

@@ -1,6 +1,6 @@
 import type { Canvas, Path } from '@open-pencil/canvaskit'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   UPLOAD_BUTTON_MODULE_TYPE,
   UPLOAD_BUTTON_PLUGIN_ID,

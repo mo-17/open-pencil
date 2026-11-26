@@ -1,3 +1,5 @@
+const EFFECT_PREVIEW_START_TIMEOUT_MS = 10_000
+
 import { findEffectPickArtifact, requireEffectPickConfig } from '@open-pencil/core/plugins'
 
 import { buildEffectPickPreviewDocument } from './document'
@@ -130,7 +132,10 @@ export function createEffectPickPreview(
     iframe.setAttribute('sandbox', 'allow-scripts')
     iframe.setAttribute('referrerpolicy', 'no-referrer')
     iframe.srcdoc = buildEffectPickPreviewDocument(config, instanceId, ownerWindow.location.origin)
-    bootTimer = setTimeout(() => fail('Effect preview did not initialize'), 10_000)
+    bootTimer = setTimeout(
+      () => fail('Effect preview did not initialize'),
+      EFFECT_PREVIEW_START_TIMEOUT_MS
+    )
   }
 
   function destroy() {

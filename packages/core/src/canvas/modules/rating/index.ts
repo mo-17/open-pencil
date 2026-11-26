@@ -1,5 +1,4 @@
 import type { Canvas, Path } from '@open-pencil/canvaskit'
-
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { pixelLength } from '@open-pencil/scene-graph/text'
 
@@ -16,7 +15,7 @@ import {
   moduleNumericValue,
   moduleControlState
 } from '#core/canvas/modules/value-controls'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { withTextParagraph } from '#core/canvas/text'
 import { parseColor } from '#core/color'
 import {

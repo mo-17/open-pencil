@@ -13,8 +13,9 @@ import {
 
 import type { DesignTokenBundle } from '@open-pencil/core/io/formats/design-tokens'
 import type { VariableCollection } from '@open-pencil/scene-graph'
+import { errorMessage } from '@open-pencil/std/errors'
 import { useDocumentShortcuts } from '@open-pencil/vue/editor/keyboard'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { createTokenCopy } from '@/app/editor/tokens/copy'
@@ -44,7 +45,8 @@ const open = computed({
 /** Undo and redo reach the document from inside the dialog, as they do on the canvas. */
 const onKeydown = useDocumentShortcuts()
 
-const { variables, common } = useI18n()
+const variables = useMessages('variables/panel')
+const common = useMessages('common')
 /** Expanding gives a large design system most of the window; it is kept for this session. */
 const expanded = ref(false)
 const presetsOpen = ref(false)
@@ -72,11 +74,7 @@ const importBundle = shallowRef<DesignTokenBundle | null>(null)
 const importOpen = ref(false)
 
 function reportFailure(error: unknown) {
-  toast.error(
-    notificationMessages
-      .get()
-      .operationFailed({ error: error instanceof Error ? error.message : String(error) })
-  )
+  toast.error(notificationMessages.get().operationFailed({ error: errorMessage(error) }))
 }
 
 /** The latest import asked for; an earlier one still reading does not replace its preview. */

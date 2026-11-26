@@ -1,4 +1,4 @@
-import type { Locale } from '@open-pencil/vue'
+import type { Locale } from '@open-pencil/vue/i18n'
 
 import { ZH_CN_EDITOR_PLUGINS } from './localization/editor'
 import type {

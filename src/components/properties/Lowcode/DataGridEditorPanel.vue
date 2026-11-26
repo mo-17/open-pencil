@@ -3,8 +3,9 @@ import { computed, ref } from 'vue'
 
 import { DATA_GRID_MODULE_LIMITS, resolveDataGridModule } from '@open-pencil/core/plugins'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { dataGridEditorCopy } from '@/app/lowcode/data-grid-editor/copy'
 import { useDataGridEditor } from '@/app/lowcode/data-grid-editor/use'
@@ -16,7 +17,7 @@ import AppSelect from '@/components/ui/select/AppSelect.vue'
 import DataGridCsvEditor from './DataGridCsvEditor.vue'
 
 const { owner, config } = defineProps<{ owner?: SceneNode; config: JSONObject }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const copy = computed(() => dataGridEditorCopy(locale.value))
 const tab = ref<'columns' | 'rows'>('columns')
 const {

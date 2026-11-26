@@ -12,7 +12,7 @@ import {
   type FormControlBindingStatus
 } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode, StateDef, StateValueType } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { inspectFormSubmission } from './submission'
 import type { FormOverview, FormOverviewField } from './types'

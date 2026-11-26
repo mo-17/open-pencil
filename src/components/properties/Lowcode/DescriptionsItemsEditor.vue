@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useDescriptionsDraft } from '@/app/lowcode/descriptions-editor/use'
 import type { ModuleScalarCommit } from '@/app/lowcode/module-editor/scalar'
@@ -13,7 +14,7 @@ import AppInput from '@/components/ui/input/AppInput.vue'
 
 const { owner, config } = defineProps<{ owner?: SceneNode; config: JSONObject }>()
 const emit = defineEmits<{ commit: [request: ModuleScalarCommit] }>()
-const p = usePanelMessages()
+const p = useMessages('panels')
 const { rows, generation, invalid, dirty, begin, input, add, remove, cancel, apply } =
   useDescriptionsDraft(
     () => owner,

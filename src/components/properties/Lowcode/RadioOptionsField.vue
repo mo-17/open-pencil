@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { usePanelMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   editRadioOptions,
@@ -22,7 +22,7 @@ const { owner, properties, valueBound } = defineProps<{
 const emit = defineEmits<{
   commit: [properties: Record<string, unknown>, owner: SceneNode | undefined]
 }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const options = computed(() => radioOptions(properties.options))
 const selected = computed(() => {
   const value = properties.value

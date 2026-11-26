@@ -2,6 +2,7 @@ import { shallowRef } from 'vue'
 
 import { IS_BROWSER } from '@open-pencil/core/constants'
 import { VR_TOUR_PLUGIN_ID } from '@open-pencil/core/plugins'
+import { toError } from '@open-pencil/std/errors'
 
 import { getActiveEditorStoreOrNull, type EditorStore } from '@/app/editor/active-store'
 
@@ -183,7 +184,7 @@ function unavailableRemoteCatalog(cause: unknown): RemotePluginCatalogLoadResult
     packages: [],
     diagnostics: [],
     issues: [],
-    refreshError: cause instanceof Error ? cause : new Error(String(cause))
+    refreshError: toError(cause)
   }
 }
 
@@ -192,7 +193,7 @@ function unavailableMarketplace(cause: unknown): MarketplaceSnapshotLoadResult {
     status: 'unavailable',
     snapshot: null,
     source: null,
-    refreshError: cause instanceof Error ? cause : new Error(String(cause))
+    refreshError: toError(cause)
   }
 }
 

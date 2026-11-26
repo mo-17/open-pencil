@@ -1,10 +1,10 @@
-import type { Canvas } from '@open-pencil/canvaskit'
 import { compact } from 'es-toolkit'
 
+import type { Canvas } from '@open-pencil/canvaskit'
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { ellipsizeLabelText } from '#core/canvas/labels/text'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { HTML_MODULE_TYPE, HTML_PLUGIN_ID, resolveHTMLModule } from '#core/plugins/html'
 
 import { configureModulePreviewPaint, modulePreviewFrame } from './preview'

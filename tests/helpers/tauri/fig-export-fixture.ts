@@ -23,7 +23,7 @@ await mockTauriIPC((cmd, body, options) => {
       `x-fig-schema-length ${schemaLength} does not split a ${body.byteLength} byte body`
     )
   }
-  if (headers.get('x-fig-board') !== 'false') throw new Error('a new design is no board')
+  if (headers.get('x-fig-kind') !== 'design') throw new Error('a new document is a design')
   if (headers.get('x-fig-version') !== '77') throw new Error('Expected custom Kiwi version')
   return CANVAS.buffer
 })
@@ -35,7 +35,9 @@ graph.images.set('test-image', new Uint8Array([1, 2, 3, 4]))
 for (let attempt = 0; attempt < 2; attempt++) {
   const entries = unzipSync(await exportFigFile(graph))
   if (entries['canvas.fig']?.join(',') !== CANVAS.join(',')) {
-    throw new Error(`canvas.fig is not what the host compressed: ${entries['canvas.fig']?.join(',')}`)
+    throw new Error(
+      `canvas.fig is not what the host compressed: ${entries['canvas.fig']?.join(',')}`
+    )
   }
   if (!entries['thumbnail.png']?.length || !entries['meta.json']?.length) {
     throw new Error('the archive around the host-compressed document is incomplete')

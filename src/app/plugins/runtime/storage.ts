@@ -9,6 +9,7 @@ import {
   parseSha256Base64URL
 } from '@open-pencil/scene-graph/signed-manifest'
 
+import type { PluginRecordStorage } from '@/app/plugins/storage/types'
 import { openIdb, runIdbReadonlyRequest, txDone } from '@/app/storage/idb'
 
 import { parseAppPluginMarketplaceAuthority, type AppPluginMarketplaceAuthority } from '../types'
@@ -64,12 +65,7 @@ export interface PluginRuntimePolicyRecordV2 {
 
 export type PluginRuntimePolicyRecord = PluginRuntimePolicyRecordV1 | PluginRuntimePolicyRecordV2
 
-export interface PluginRuntimePolicyStorage {
-  get(pluginId: string): Promise<unknown>
-  list(): Promise<unknown[]>
-  put(record: unknown): Promise<void>
-  delete(pluginId: string): Promise<void>
-}
+export type PluginRuntimePolicyStorage = PluginRecordStorage
 
 const POLICY_V1_KEYS = new Set([
   'schemaVersion',

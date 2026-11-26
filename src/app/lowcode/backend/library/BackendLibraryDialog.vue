@@ -3,7 +3,7 @@ import { tv } from 'tailwind-variants'
 import { computed, ref, useTemplateRef, watch } from 'vue'
 
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 import { AppDialogRoot, AppDialogHeader, AppDialogFooter } from '@/components/ui/dialog'
@@ -55,7 +55,7 @@ const emit = defineEmits<{
   addModule: [kind: BusinessTemplateId, reviewKey: string]
 }>()
 const open = defineModel<boolean>('open', { required: true })
-const { locale } = useI18n()
+const { locale } = useLocale()
 const copy = computed(() => backendLibraryViewCopy(locale.value))
 const styles = tv(theme)()
 const query = ref<string | number>('')

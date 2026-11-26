@@ -1,3 +1,4 @@
+import type { StorageRetryErrorOptions } from '@/app/integrations/storage/types'
 import { type CredentialManager, type CredentialResolver } from '@/app/settings/credentials/types'
 import {
   type GoogleDriveNativeAuthorizeResult,
@@ -48,9 +49,7 @@ export type GoogleDriveOAuthErrorCode =
   | 'persistence-failed'
   | 'native-failed'
 
-type GoogleDriveOAuthErrorOptions = ErrorOptions & {
-  retryAfterMs?: number
-}
+type GoogleDriveOAuthErrorOptions = StorageRetryErrorOptions
 
 export class GoogleDriveOAuthError extends Error {
   readonly retryAfterMs: number | undefined

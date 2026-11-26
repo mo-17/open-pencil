@@ -9,7 +9,7 @@ import { managedSchema } from '#compiler/managed-preview/schema'
 
 import { planNestJSLocalPreviewMigration } from '@open-pencil/compiler/backend'
 import type { BackendApplicationSpecV1, DataFieldIR } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { browserApplication } from '#tests/helpers/compiler/backend/nestjs/browser-client/helpers'
 import {

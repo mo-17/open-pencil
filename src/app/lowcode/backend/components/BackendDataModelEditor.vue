@@ -10,7 +10,7 @@ import {
   type DataEntityIR,
   type DataFieldIR
 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import {
   BackendDraftOperationError,
@@ -39,7 +39,8 @@ const { application, nestjs = false } = defineProps<{
   application: BackendApplicationSpecV1
   nestjs?: boolean
 }>()
-const { panels, locale } = useI18n()
+const panels = useMessages('panels')
+const { locale } = useLocale()
 const operationError = ref('')
 const newEntityModuleId = ref('')
 const moduleLabel = computed(() =>

@@ -1,5 +1,7 @@
 import { expect, mock, test } from 'bun:test'
 
+import type { DisposableMock } from '#core-tests/helpers/disposable-mock'
+
 import type {
   Font,
   Image as CKImage,
@@ -8,32 +10,31 @@ import type {
   Paint,
   Surface
 } from '@open-pencil/canvaskit'
-
 import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { createImageFilterCache, createMaskFilterCache } from '#core/canvas/effects'
+import { createGlassMapCache } from '#core/canvas/glass/map'
 import { createRendererImages } from '#core/canvas/images/state'
 import { IssueMarkerStage } from '#core/canvas/issues/stage'
-import type { NodeEditPaints } from '#core/canvas/node-edit-overlay'
+import type { NodeEditPaints } from '#core/canvas/overlays/node-edit'
 import { createDashEffectCache } from '#core/canvas/overlays/outline'
 import { NodePathCaches } from '#core/canvas/paths/cache'
-import type { SkiaRenderer } from '#core/canvas/renderer'
 import { destroyRenderer } from '#core/canvas/renderer/lifecycle'
 import { createCompiledShaders } from '#core/canvas/renderer/shaders'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   createWholeScenePicture,
   transferLastGoodFrame,
   withIsolatedDocumentCaches
 } from '#core/canvas/renderer/state'
 import { RenderedBoundsCache } from '#core/canvas/renderer/visual-bounds'
-import { createGlassMapCache } from '#core/canvas/glass/map'
 import { createTextCaches } from '#core/canvas/text/caches'
 import { TextPreparationCache } from '#core/canvas/text/preparation/cache'
 
 import { asDouble, asRenderer } from '../helpers'
 
 function deletable<T>() {
-  return { delete: mock() } as T & { delete: ReturnType<typeof mock> }
+  return { delete: mock() } as DisposableMock<T>
 }
 
 function filterPaint() {
@@ -68,7 +69,8 @@ function createRenderer() {
       size: deletable<Font>(),
       value: null,
       sectionTitle: deletable<Font>(),
-      componentLabel: deletable<Font>()
+      componentLabel: deletable<Font>(),
+      hud: null
     },
     generatedEffectPaint: deletable<Paint>(),
     fontProvider: null,
@@ -101,7 +103,7 @@ function createRenderer() {
     renderCacheGraph: null,
     renderCachePageId: null,
     profiler: { destroy: mock() } as Partial<SkiaRenderer['profiler']> as SkiaRenderer['profiler'],
-    surface: deletable<Surface>()
+    surface: asDouble<Surface>({ dispose: mock() })
   }
   return asRenderer(renderer)
 }

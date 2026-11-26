@@ -99,6 +99,8 @@ export function createOpenPencilAliases(rootDir: string, options: { cloud?: bool
       replacement: resolve(rootDir, 'packages/scene-graph/src/image/inspection.ts')
     },
     { find: '@open-pencil/scene-graph', replacement: resolve(rootDir, 'packages/scene-graph/src') },
+    { find: '#std', replacement: resolve(rootDir, 'packages/std/src') },
+    { find: '@open-pencil/std', replacement: resolve(rootDir, 'packages/std/src') },
     { find: '#cloud', replacement: resolve(rootDir, 'packages/cloud/src') },
     {
       find: /^@open-pencil\/cloud\/(contract|client|email)$/,
@@ -127,6 +129,9 @@ export function createOpenPencilAliases(rootDir: string, options: { cloud?: bool
       find: /^@open-pencil\/mcp\/transport$/,
       replacement: resolve(rootDir, 'packages/mcp/src/transport/paths.ts')
     },
+    { find: '#theme', replacement: resolve(rootDir, 'packages/theme/src') },
+    { find: /^@open-pencil\/theme$/, replacement: resolve(rootDir, 'packages/theme/src/index.ts') },
+    { find: '@open-pencil/theme', replacement: resolve(rootDir, 'packages/theme/src') },
     { find: /^@open-pencil\/vue$/, replacement: resolve(rootDir, 'packages/vue/src/index.ts') },
     { find: '@open-pencil/vue', replacement: resolve(rootDir, 'packages/vue/src') },
     // Bundled fonts ship beside the sources, not inside them.

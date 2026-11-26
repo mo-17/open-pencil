@@ -4,7 +4,8 @@ import { tv } from 'tailwind-variants'
 import { computed, watchEffect, watch } from 'vue'
 
 import { resolveEditorProfile } from '@open-pencil/core'
-import { useDesignCheckMessages, useI18n } from '@open-pencil/vue/i18n'
+import { errorMessage } from '@open-pencil/std/errors'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useAIChat } from '@/app/ai/chat/use'
 import {
@@ -35,8 +36,10 @@ import Tip from './ui/overlay/Tip.vue'
 const propertiesTabs = tv(propertiesTabsTheme)
 
 const { activeTab } = useAIChat()
+const panels = useMessages('panels')
+const checkMessages = useMessages('design-check')
 const store = useEditorStore()
-const { dialogs, panels } = useI18n()
+const dialogs = useMessages('dialogs')
 const desktopAvailable = isTauri()
 const aiPopoutCommand = computed(() => {
   void appPluginStoreSnapshot.value
@@ -57,7 +60,7 @@ async function openOrFocusAIPopout(): Promise<void> {
     }
     await runInstalledPluginCommand(store, installed.plugin, installed.contribution)
   } catch (cause) {
-    toast.error(cause instanceof Error ? cause.message : String(cause))
+    toast.error(errorMessage(cause))
   }
 }
 
@@ -68,7 +71,6 @@ watch(
   },
   { immediate: true }
 )
-const checkMessages = useDesignCheckMessages()
 
 const tabStyles = propertiesTabs()
 /** The Comment tool turns the sidebar into the comments list, as in Figma; the tabs keep their state. */

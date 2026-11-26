@@ -7,7 +7,7 @@ import type {
   BackendProviderAdapterContextV2
 } from '#compiler/backend/v2/contracts'
 
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import { emitSupabaseAtomicTransactionClientV2 } from './client'
 import {

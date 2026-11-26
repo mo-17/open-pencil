@@ -1,5 +1,3 @@
-/* eslint-disable max-lines -- Signed Team Motion verification, registry transitions, and atomic apply share one trust boundary */
-import { graphOf } from '#core/figma-api'
 import {
   TEAM_MOTION_LIBRARY_LIMITS,
   acceptTeamMotionLibraryReview,
@@ -15,7 +13,10 @@ import {
   type TeamMotionLibraryRegistryState,
   type VerifiedTeamMotionLibrarySnapshot
 } from '@open-pencil/scene-graph/motion'
+import { errorMessage } from '@open-pencil/std/errors'
 
+/* eslint-disable max-lines -- Signed Team Motion verification, registry transitions, and atomic apply share one trust boundary */
+import { graphOf } from '#core/figma-api'
 import { defineTool, type ToolCtx } from '#core/tools/schema'
 
 import { applyMotionToTargets, validateMotionNodeCapabilities, type MotionTarget } from './motion'
@@ -43,10 +44,6 @@ const MAX_TEAM_PUBLIC_KEY_BYTES = 32_768
 
 function fail<T = never>(error: string): TeamMotionToolResult<T> {
   return { ok: false, error }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function isJSONObject(value: unknown): value is TeamMotionJSONObject {

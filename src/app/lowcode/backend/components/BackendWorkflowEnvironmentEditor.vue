@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { BACKEND_LIMITS, type BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { BackendDraftOperationError } from '../draft'
 import {
@@ -13,7 +13,7 @@ import {
 } from '../workflow-environment'
 
 const { application } = defineProps<{ application: BackendApplicationSpecV1 }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const name = ref('')
 const operationError = ref('')
 const references = computed(() => backendWorkflowEnvironmentReferences(application))

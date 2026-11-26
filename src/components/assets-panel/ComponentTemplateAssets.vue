@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { tv } from 'tailwind-variants'
 
-import { usePanelMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { componentTemplateAssetKey } from '@/app/assets/component-templates'
 import type { useAssetWorkbench } from '@/app/assets/use'
@@ -21,7 +21,7 @@ const emit = defineEmits<{
   favorite: [key: string]
   plugins: []
 }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const styles = componentTemplates()
 </script>
 

@@ -2,7 +2,8 @@
 import { tv } from 'tailwind-variants'
 import { computed } from 'vue'
 
-import { usePanelMessages, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { inspectFormOverview, type FormOverviewTarget } from '@/app/lowcode/form-overview'
@@ -13,7 +14,7 @@ const formOverviewTheme = tv(formOverviewThemeSlots)
 
 const emit = defineEmits<{ reveal: [target: FormOverviewTarget] }>()
 const editor = useEditorStore()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const styles = formOverviewTheme()
 const { selectedNode } = useSelectionState()
 const overview = useSceneComputed(() => {

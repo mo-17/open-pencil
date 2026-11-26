@@ -7,6 +7,7 @@ import {
   type FigmaNativeMotionTransactionTarget,
   type FigmaNativeMotionTransactionResult
 } from '@open-pencil/fig'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import {
   applyFigmaNativeMotionTransaction,
@@ -78,7 +79,7 @@ function processTarget(
       applyFigmaNativeMotionTransaction(host, adaptTransactionTarget(target), request)
     )
   } catch (error) {
-    return simpleResult(target, 'failed', 'scan-failed', messageOf(error))
+    return simpleResult(target, 'failed', 'scan-failed', errorMessage(error))
   }
 }
 
@@ -183,8 +184,4 @@ function countResults(results: FigmaMotionNodeResult[]): FigmaMotionAdapterCount
   }
   for (const result of results) counts[result.status]++
   return counts
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

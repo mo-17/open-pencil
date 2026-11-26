@@ -1,5 +1,4 @@
 import type { PluginDataEntry, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   remapMotionDriverNodeReferences,
   remapMotionSceneNodeReferences,
@@ -11,6 +10,7 @@ import {
   validateMotionTransitionKey,
   validatePrototypeSpec
 } from '@open-pencil/scene-graph/motion'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { LOWCODE_OVERRIDES_KEY } from './keys'
 import { makeEntry, type ContractValidationResult } from './write'

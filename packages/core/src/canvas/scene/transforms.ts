@@ -1,19 +1,14 @@
 import type { Canvas } from '@open-pencil/canvaskit'
 import { type MotionVisualState } from '@open-pencil/motion'
 import { type SceneNode, type SceneGraph } from '@open-pencil/scene-graph'
-import { clipsChildren } from '@open-pencil/scene-graph/node-defaults'
+import Matrix from '@open-pencil/scene-graph/matrix'
 
-import { type SkiaRenderer, type RenderOverlays } from '#core/canvas/renderer'
-import { hasOverflowPathTextPaint } from '#core/canvas/text/render'
+import { type SkiaRenderer, type RenderOverlays } from '#core/canvas/renderer/skia'
+import { mapLayerBounds } from '#core/canvas/renderer/visual-bounds'
+import { hasOverflowPathTextPaint } from '#core/canvas/text/draw/text'
 import { createSceneGeometry, nodeOrientationMatrix } from '#core/geometry'
 
 import { hasMotionScaleOrRotation } from './motion'
-
-/**
- * The frame a node's children are placed in, composed on the way down: null while every ancestor
- * is an unrotated, unflipped translation, which `absX`/`absY` carry more cheaply; from the first
- * transformed layer on, its world matrix, so no node below it walks to the root to find its own.
- */
 
 export function isCulled(
   r: SkiaRenderer,
@@ -22,38 +17,29 @@ export function isCulled(
   absX: number,
   absY: number,
   visual: MotionVisualState,
-  effectiveRotation: number,
   hasTransformedAncestor: boolean,
   hasTransientTransformedAncestor: boolean,
   preview?: RenderOverlays['rotationPreview']
 ): boolean {
-  const canCull = node.childIds.length === 0 || clipsChildren(node)
-  if (!canCull || hasOverflowPathTextPaint(node)) return false
+  if (hasOverflowPathTextPaint(node)) return false
 
-  const vp = r.worldViewport
-  // The authored world matrix cannot represent ancestor Motion/preview transforms. Culling is an
-  // optimization, so retain correctness by drawing the subtree while such a transform is active.
-  if (hasTransientTransformedAncestor) return false
-  if (hasTransformedAncestor) {
-    if (hasMotionScaleOrRotation(visual) || effectiveRotation !== node.rotation) return false
-    const transformedNode =
-      visual.x === 0 && visual.y === 0
-        ? node
-        : { ...node, x: node.x + visual.x, y: node.y + visual.y }
-    const bounds = createSceneGeometry(graph, preview).bounds(transformedNode)
-    return isRectOutsideViewport(vp, bounds.x, bounds.y, bounds.width, bounds.height)
-  }
-  const bw = node.width * Math.abs(visual.scaleX)
-  const bh = node.height * Math.abs(visual.scaleY)
-  const scaledX = absX + (node.width - bw) / 2
-  const scaledY = absY + (node.height - bh) / 2
-  if (effectiveRotation + visual.rotate !== 0) {
-    const diag = Math.hypot(bw, bh)
-    const cx = absX + node.width / 2
-    const cy = absY + node.height / 2
-    return isRectOutsideViewport(vp, cx - diag / 2, cy - diag / 2, diag, diag)
-  }
-  return isRectOutsideViewport(vp, scaledX, scaledY, bw, bh)
+  // The bounds describe authored paint. Keep active transform previews visible.
+  if (hasTransientTransformedAncestor || hasMotionScaleOrRotation(visual)) return false
+  const projection =
+    hasTransformedAncestor && (visual.x !== 0 || visual.y !== 0)
+      ? { ...node, x: node.x + visual.x, y: node.y + visual.y }
+      : node
+  const world = hasTransformedAncestor
+    ? createSceneGeometry(graph, preview).worldMatrix(projection)
+    : Matrix.multiply(Matrix.translated(absX, absY), nodeOrientationMatrix(node, preview))
+  const bounds = mapLayerBounds(world, r.renderedBounds.ownAxes(graph, node, preview))
+  const viewport = r.worldViewport
+  return (
+    bounds.minX > viewport.x + viewport.w ||
+    bounds.minY > viewport.y + viewport.h ||
+    bounds.maxX < viewport.x ||
+    bounds.maxY < viewport.y
+  )
 }
 
 export function applyNodeTransforms(
@@ -76,19 +62,4 @@ export function applyNodeTransforms(
     canvas.scale(visual.scaleX, visual.scaleY)
     canvas.translate(-originX, -originY)
   }
-}
-
-function isRectOutsideViewport(
-  viewport: SkiaRenderer['worldViewport'],
-  x: number,
-  y: number,
-  width: number,
-  height: number
-): boolean {
-  return (
-    x > viewport.x + viewport.w ||
-    y > viewport.y + viewport.h ||
-    x + width < viewport.x ||
-    y + height < viewport.y
-  )
 }

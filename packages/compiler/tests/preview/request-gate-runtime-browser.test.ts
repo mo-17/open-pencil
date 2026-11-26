@@ -4,8 +4,9 @@ import { chromium, type Browser, type Page } from '@playwright/test'
 
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
-
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
+
+type RequestClockWindow = Window & { __advanceRequestClock?: (ms: number) => void }
 
 const REQUEST_URL = 'https://request-gate.test/tasks'
 const CHANGE_URL = 'https://request-gate.test/search'
@@ -127,9 +128,7 @@ describe('preview browser — request single-flight gate', () => {
       await page.evaluate(() => {
         let now = Date.now()
         Date.now = () => now
-        ;(
-          window as Window & { __advanceRequestClock?: (ms: number) => void }
-        ).__advanceRequestClock = (ms) => {
+        ;(window as RequestClockWindow).__advanceRequestClock = (ms) => {
           now += ms
         }
       })
@@ -163,9 +162,7 @@ describe('preview browser — request single-flight gate', () => {
       expect(requestCount).toBe(1)
 
       await page.evaluate(() => {
-        ;(
-          window as Window & { __advanceRequestClock?: (ms: number) => void }
-        ).__advanceRequestClock?.(301)
+        ;(window as RequestClockWindow).__advanceRequestClock?.(301)
       })
       const secondRequest = page.waitForRequest(REQUEST_URL)
       await button.click()

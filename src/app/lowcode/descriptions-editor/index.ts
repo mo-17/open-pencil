@@ -2,7 +2,7 @@ import {
   createDescriptionsModuleInstance,
   type DescriptionsItemV1
 } from '@open-pencil/core/plugins'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 export function descriptionsRows(config: JSONObject): DescriptionsItemV1[] {
   if (!Array.isArray(config.items)) return []

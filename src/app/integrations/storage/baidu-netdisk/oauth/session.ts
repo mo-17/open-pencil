@@ -1,8 +1,11 @@
 /* oxlint-disable eslint/max-lines -- One session owns strict mode isolation, durable grant replacement, and single-use refresh rotation. */
+import { isAbortError } from '@open-pencil/std/errors'
+import { randomHex } from '@open-pencil/std/random'
 
-import { randomHex } from '@open-pencil/scene-graph/random'
-
-import type { StorageDocumentAuthority } from '@/app/integrations/storage/types'
+import type {
+  StorageDocumentAuthority,
+  StorageRetryErrorOptions
+} from '@/app/integrations/storage/types'
 import { credentialRef } from '@/app/settings/credentials/reference'
 import {
   CredentialStoreError,
@@ -79,7 +82,7 @@ export type BaiduNetdiskOAuthErrorCode =
   | 'persistence-failed'
   | 'native-failed'
 
-type BaiduNetdiskOAuthErrorOptions = ErrorOptions & { retryAfterMs?: number }
+type BaiduNetdiskOAuthErrorOptions = StorageRetryErrorOptions
 
 export class BaiduNetdiskOAuthError extends Error {
   readonly retryAfterMs: number | undefined
@@ -264,10 +267,7 @@ function nativeRetryAfterMs(error: unknown): number | undefined {
 
 function nativeFailure(error: unknown): BaiduNetdiskOAuthError {
   if (error instanceof BaiduNetdiskOAuthError) return error
-  if (
-    (error instanceof Error && error.name === 'AbortError') ||
-    nativeCode(error) === 'cancelled'
-  ) {
+  if (isAbortError(error) || nativeCode(error) === 'cancelled') {
     return new BaiduNetdiskOAuthError('cancelled', 'Baidu authorization was cancelled', {
       cause: error
     })

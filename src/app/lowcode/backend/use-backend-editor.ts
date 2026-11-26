@@ -3,7 +3,8 @@ import { computed, nextTick, onScopeDispose, ref, toRaw, watch } from 'vue'
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 import type { PluginDataEntry } from '@open-pencil/scene-graph'
 import { canonicalManifestJSON } from '@open-pencil/scene-graph/signed-manifest'
-import { useI18n, useSceneComputed } from '@open-pencil/vue'
+import { useSceneComputed } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { appPluginStore, appPluginStoreSnapshot } from '@/app/plugins/app'
@@ -51,7 +52,8 @@ export {
 
 export function useBackendEditor() {
   const editor = useEditorStore()
-  const { panels, locale } = useI18n()
+  const panels = useMessages('panels')
+  const { locale } = useLocale()
   const createDefaultApplication = (): BackendApplicationSpecV1 => {
     const rootId = editor.graph.rootId || createBackendDraftId('document')
     return createEmptyBackendApplication(`app:${rootId}`.slice(0, 64))

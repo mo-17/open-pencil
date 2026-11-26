@@ -3,7 +3,8 @@ import { computed, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
 import { isIsoLocalDateTime, isIsoTime } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import AppInput from '@/components/ui/input/AppInput.vue'
 
@@ -32,7 +33,7 @@ const emit = defineEmits<{ commit: [value: string, owner: SceneNode | undefined]
 defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
 const active = useRetainedActivity()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const draft = ref(modelValue)
 const validationMessage = computed(() => validateValue?.(draft.value))
 const invalid = computed(

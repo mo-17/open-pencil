@@ -9,7 +9,7 @@ import {
   type PluginObjectParameterSchemaV2,
   type PluginParameterValue
 } from '@open-pencil/plugin-contracts'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import {
   SUPABASE_MANAGEMENT_API_ORIGIN,

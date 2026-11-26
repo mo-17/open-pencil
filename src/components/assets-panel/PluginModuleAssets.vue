@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usePanelMessages, useDialogMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { useAssetWorkbench } from '@/app/assets/use'
 import AppButton from '@/components/ui/button/AppButton.vue'
@@ -16,8 +16,8 @@ const emit = defineEmits<{
   ]
   favorite: [key: string]
 }>()
-const panels = usePanelMessages()
-const dialogs = useDialogMessages()
+const panels = useMessages('panels')
+const dialogs = useMessages('dialogs')
 </script>
 <template>
   <section v-if="items.length" class="mb-3" :aria-label="panels.assetSourcePlugin">

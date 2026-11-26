@@ -1,10 +1,11 @@
-import { getRelaySockets, joinRoom as joinTrysteroRoom, type Room } from '@trystero-p2p/mqtt'
+import { getRelaySockets, joinRoom as joinTrysteroRoom } from '@trystero-p2p/mqtt'
+import type { Room } from '@trystero-p2p/mqtt'
 import type { Room as LegacyRoom } from 'trystero'
 import { joinRoom as joinSupabaseRoom } from 'trystero/supabase'
 
-import { buildCollabNetworkConfig } from '@/app/collab/network-config'
+import type { CollabAction, CollabMediaTransport, JoinCollabRoom } from '@open-pencil/collab'
 
-import type { CollabAction, CollabMediaTransport, JoinCollabRoom } from './types'
+import { buildCollabNetworkConfig } from '@/app/collab/network-config'
 
 /**
  * Trystero announces a newcomer to the room's brokers four times in its first 7.5 seconds, so

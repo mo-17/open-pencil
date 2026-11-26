@@ -2,7 +2,7 @@
 import { isAutoLayoutMode } from '@open-pencil/scene-graph'
 import { isGeneratedFrame } from '@open-pencil/scene-graph/generated'
 import { LAYOUT_CONTAINER_TYPES } from '@open-pencil/vue/controls/selection-layout'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 import { LayoutControlsRoot } from '@open-pencil/vue/primitives/LayoutControls'
 
 import ClipContentControl from '@/components/properties/layout/ClipContentControl.vue'
@@ -17,7 +17,7 @@ import TextResizingControl from '@/components/properties/layout/TextResizingCont
 import PanelSection from '@/components/ui/panel/PanelSection.vue'
 import AppSwitch from '@/components/ui/toggle/AppSwitch.vue'
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 const CONTAINER_TYPES = ['FRAME', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE', 'FORM', 'LIST']
 </script>

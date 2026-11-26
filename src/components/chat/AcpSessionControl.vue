@@ -3,7 +3,7 @@ import { refAutoReset, useClipboard } from '@vueuse/core'
 import { PopoverContent, PopoverPortal, PopoverTrigger } from 'reka-ui'
 import { computed, ref } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type {
   ACPSessionHistoryItem,
@@ -32,7 +32,7 @@ const emit = defineEmits<{
   resume: [sessionId: string]
 }>()
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const { copy } = useClipboard()
 const copiedSessionId = refAutoReset<string | null>(null, 1_500)
 const popoverOpen = ref(false)

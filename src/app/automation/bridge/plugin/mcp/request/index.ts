@@ -8,10 +8,10 @@ import {
   type DeclarativeCommandContributionV2,
   type DeclarativeExporterContributionV2
 } from '@open-pencil/plugin-contracts'
-import type { JSONObject, JSONValue } from '@open-pencil/scene-graph/primitives'
 import { canonicalManifestValue } from '@open-pencil/scene-graph/signed-manifest'
+import type { JSONObject, JSONValue } from '@open-pencil/std/json'
+import { isRecord } from '@open-pencil/std/records'
 
-import { isUnknownRecord } from '@/app/automation/bridge/target'
 import { PLUGIN_MCP_LIMITS } from '@/app/plugins/mcp'
 import type {
   AppPluginCommandContribution,
@@ -75,7 +75,7 @@ function exactRecord(
   label: string,
   allowedKeys: ReadonlySet<string>
 ): PluginMCPRequestRecord {
-  if (!isUnknownRecord(value)) throw new TypeError(`${label} must be an object`)
+  if (!isRecord(value)) throw new TypeError(`${label} must be an object`)
   const prototype = Object.getPrototypeOf(value)
   if (prototype !== Object.prototype && prototype !== null) {
     throw new TypeError(`${label} must be a plain object`)
@@ -126,7 +126,7 @@ function jsonValue(value: unknown, state: { count: number }, depth = 0): JSONVal
     return value
   }
   if (Array.isArray(value)) return value.map((entry) => jsonValue(entry, state, depth + 1))
-  if (!isUnknownRecord(value)) throw new TypeError('Plugin MCP config must contain JSON values')
+  if (!isRecord(value)) throw new TypeError('Plugin MCP config must contain JSON values')
   const prototype = Object.getPrototypeOf(value)
   if (prototype !== Object.prototype && prototype !== null) {
     throw new TypeError('Plugin MCP config must contain plain objects')
@@ -142,7 +142,7 @@ function jsonValue(value: unknown, state: { count: number }, depth = 0): JSONVal
 
 function boundedConfig(value: unknown): JSONObject {
   const normalized = jsonValue(value, { count: 0 })
-  if (!isUnknownRecord(normalized)) throw new TypeError('Plugin MCP config must be an object')
+  if (!isRecord(normalized)) throw new TypeError('Plugin MCP config must be an object')
   const canonical = canonicalManifestValue(normalized) as JSONObject
   const bytes = new TextEncoder().encode(JSON.stringify(canonical)).byteLength
   if (bytes > PLUGIN_MCP_LIMITS.maxConfigBytes) {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MOTION_LIMITS, type MotionColor } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { MotionColorComponent } from '@/app/properties/motion/v2'
 import NumberField from '@/components/inputs/NumberField.vue'
@@ -19,7 +19,7 @@ const emit = defineEmits<{
   update: [component: MotionColorComponent, value: number]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const components: readonly MotionColorComponent[] = ['r', 'g', 'b', 'a']
 
 function componentLabel(component: MotionColorComponent): string {

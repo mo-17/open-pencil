@@ -4,7 +4,6 @@ import {
   type MotionDriverSourceGraph
 } from '@open-pencil/motion'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   cloneMotionDriverSpec,
   parseMotionDriverSpec,
@@ -12,6 +11,7 @@ import {
   type MotionDriverSource,
   type MotionDriverSpecV1
 } from '@open-pencil/scene-graph/motion'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { MotionMutationEditor } from '../motion'
 

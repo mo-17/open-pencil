@@ -1,4 +1,5 @@
 import { MotionValidationError, MotionSceneValidationError } from '@open-pencil/scene-graph/motion'
+import { errorMessage } from '@open-pencil/std/errors'
 
 export type ModifyResult<T> = { ok: true; data: T } | { ok: false; error: string }
 
@@ -12,7 +13,7 @@ export function validationError(error: unknown): string {
   if (error instanceof MotionValidationError || error instanceof MotionSceneValidationError) {
     return error.message
   }
-  return error instanceof Error ? error.message : String(error)
+  return errorMessage(error)
 }
 
 export function parseBoundedJSON<T>(

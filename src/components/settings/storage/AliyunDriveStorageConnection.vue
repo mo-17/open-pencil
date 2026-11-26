@@ -2,7 +2,7 @@
 /* eslint-disable max-lines -- OAuth, durable grant repair, and connection UI share one lifecycle boundary. */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   ALIYUN_DRIVE_STORAGE_PROVIDER_ID,
@@ -61,7 +61,7 @@ const emit = defineEmits<{
   ready: [providerId: typeof ALIYUN_DRIVE_STORAGE_PROVIDER_ID, ready: boolean]
 }>()
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const publisherConfig = resolveAliyunDrivePublisherOAuthConfig()
 const metadataStore = new LocalAliyunDriveOAuthMetadataStore()
 const connectionState = ref<ConnectionState>({

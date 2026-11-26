@@ -1,6 +1,6 @@
 import { compact } from 'es-toolkit/array'
 
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 export const SUPABASE_SCHEMA_CATALOG_VERSION = 1 as const
 
 export const SUPABASE_SCHEMA_CATALOG_LIMITS = Object.freeze({

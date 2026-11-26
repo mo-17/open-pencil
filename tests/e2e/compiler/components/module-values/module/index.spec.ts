@@ -3,6 +3,8 @@ import * as v from 'valibot'
 
 import { withFormModules } from '#tests/helpers/compiler/components/form-modules/browser'
 
+type ModuleInputTestWindow = Window & { oldModuleInput?: Element }
+
 async function submission(page: Page) {
   return v.parse(
     v.pipe(v.string(), v.parseJson(), v.array(v.tuple([v.string(), v.string()]))),
@@ -162,11 +164,11 @@ for (const target of ['react', 'vue'] as const) {
       await page.getByRole('button', { name: 'Submit unrelated', exact: true }).click()
       expect(await submission(page)).toEqual([])
       await lower.evaluate((element) => {
-        ;(window as Window & { oldModuleInput?: Element }).oldModuleInput = element
+        ;(window as ModuleInputTestWindow).oldModuleInput = element
       })
       await page.getByRole('button', { name: 'Mount', exact: true }).click()
       await page.evaluate(() => {
-        const old = (window as Window & { oldModuleInput?: Element }).oldModuleInput
+        const old = (window as ModuleInputTestWindow).oldModuleInput
         old?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
         old?.dispatchEvent(new Event('input', { bubbles: true }))
       })

@@ -1,20 +1,20 @@
 import type { Fill, SceneNode, Stroke, VectorNetwork } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { nodeHasRadius, nodeHasSmoothCorners } from '@open-pencil/scene-graph/corners'
 import { looseSegments, regionSVGPaths } from '@open-pencil/scene-graph/vector-network'
+import { appendAll } from '@open-pencil/std/arrays'
 
-import { normalizeDashPattern } from '#core/canvas/strokes'
+import { normalizeDashPattern } from '#core/canvas/strokes/draw'
 import { lineStrokePath } from '#core/canvas/strokes/line'
 import { fittedDashPattern } from '#core/canvas/strokes/sides'
 
 import { arrowHeadElements, openPathElements, vectorArrowHeads } from './arrows'
+import { booleanOutlines } from './boolean/outline'
 import type { SVGExportContext } from './defs'
 import { svg, type SVGNode } from './node'
 import {
   arcPath,
   boxOutlinePath,
   geometryBlobToSVGPath,
-  hasRadius,
-  hasSmoothCorners,
   makePolygonPoints,
   round,
   roundedPolygonPath,
@@ -49,7 +49,12 @@ export function vectorShapeElements(
 ): SVGNode[] {
   const elements: SVGNode[] = []
   const filled = fillOutlines(node)
-  appendAll(elements, outlineElements(node, filled?.outlines ?? [], common, ctx, fallbackFills))
+  const bakedStroke = includeStrokeGeometry && node.strokeGeometry.length > 0
+  const fillAndStroke = bakedStroke ? { ...common, stroke: 'none' } : common
+  appendAll(
+    elements,
+    outlineElements(node, filled?.outlines ?? [], fillAndStroke, ctx, fallbackFills)
+  )
   const network = node.vectorNetwork
   if (network && !filled) appendAll(elements, networkElements(node, network, common))
   // Traced regions leave the open segments, which the canvas strokes, to add here.
@@ -66,12 +71,20 @@ export function vectorShapeElements(
       if (d) {
         elements.push(
           svg('path', {
-            ...common,
             d,
             fill: strokeAttrs.stroke,
             'fill-opacity': strokeAttrs['stroke-opacity'],
             stroke: 'none',
-            'data-op-paint': 'stroke-outline'
+            ...(ctx.includeNodeIds
+              ? {
+                  ...common,
+                  d,
+                  fill: strokeAttrs.stroke,
+                  'fill-opacity': strokeAttrs['stroke-opacity'],
+                  stroke: 'none',
+                  'data-op-paint': 'stroke-outline'
+                }
+              : {})
           })
         )
       }
@@ -116,6 +129,7 @@ export function nodeShapeElements(
 
   switch (node.type) {
     case 'ELLIPSE': {
+      if (node.fillGeometry.length > 0) return vectorShapeElements(node, common, strokeAttrs, ctx)
       if (node.arcData) {
         return [svg('path', { d: arcPath(node), ...common })]
       }
@@ -162,17 +176,10 @@ export function nodeShapeElements(
     case 'VECTOR':
       return vectorShapeElements(node, common, strokeAttrs, ctx)
 
-    case 'BOOLEAN_OPERATION':
-      if (node.fillGeometry.length > 0) {
-        // CanvasKit paints/strokes the resolved boolean path itself. Imported
-        // strokeGeometry is a cache for vector outlines, not an additional
-        // boolean result path, so do not render it a second time here.
-        return vectorShapeElements(node, common, strokeAttrs, ctx, undefined, false)
-      }
-      // Headless SVG export cannot evaluate child-only boolean operations. Fail
-      // closed instead of inventing a rectangle or rendering the uncombined
-      // source children as though they were the boolean result.
-      return []
+    case 'BOOLEAN_OPERATION': {
+      const outlines = booleanOutlines(node, ctx)
+      return outlines ? outlineElements(node, outlines, common, ctx, undefined) : []
+    }
 
     case 'SHAPE_WITH_TEXT':
       return shapeWithTextElements(node, common, strokeAttrs, ctx)
@@ -192,8 +199,8 @@ export function boxOutlineElement(
 ): SVGNode {
   const width = round(node.width)
   const height = round(node.height)
-  if (!hasRadius(node)) return svg('rect', { width, height, ...attrs })
-  if (node.independentCorners || hasSmoothCorners(node)) {
+  if (!nodeHasRadius(node)) return svg('rect', { width, height, ...attrs })
+  if (node.independentCorners || nodeHasSmoothCorners(node)) {
     return svg('path', { d: boxOutlinePath(node), ...attrs })
   }
   // SVG clamps rx and ry to their own sides; the canvas keeps a too-large radius circular.

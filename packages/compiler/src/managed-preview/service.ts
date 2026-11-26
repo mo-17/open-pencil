@@ -1,3 +1,5 @@
+const PREVIEW_HEALTH_POLL_INTERVAL_MS = 100
+
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createServer } from 'node:net'
@@ -395,7 +397,7 @@ export class ManagedPreviewService {
             )
         }
         await new Promise((resolve) => {
-          setTimeout(resolve, 100)
+          setTimeout(resolve, PREVIEW_HEALTH_POLL_INTERVAL_MS)
         })
       }
       signal.throwIfAborted()

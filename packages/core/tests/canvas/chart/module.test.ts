@@ -3,8 +3,8 @@ import { describe, expect, mock, spyOn, test } from 'bun:test'
 import { asCanvas } from '#core-tests/canvas/helpers'
 
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { ModuleCanvasAdapterRegistry, renderChartModulePreview } from '#core/canvas/modules'
 import { chartTextNode } from '#core/canvas/modules/chart/text'

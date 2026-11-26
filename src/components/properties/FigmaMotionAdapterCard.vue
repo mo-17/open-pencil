@@ -2,12 +2,13 @@
 import { computed, ref, watch } from 'vue'
 
 import type { MotionSpec } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { createFigmaMotionAdapterView } from '@/app/properties/figma-motion-adapter'
 
 const { motion, opacity } = defineProps<{ motion: MotionSpec; opacity: number }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const copied = ref(false)
 const copyError = ref('')
 const adapter = computed(() => createFigmaMotionAdapterView({ motion, opacity }))
@@ -30,7 +31,7 @@ async function copyScript() {
     copyError.value = ''
   } catch (error) {
     copied.value = false
-    copyError.value = error instanceof Error ? error.message : String(error)
+    copyError.value = errorMessage(error)
   }
 }
 </script>

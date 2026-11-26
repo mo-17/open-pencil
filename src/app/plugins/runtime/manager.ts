@@ -4,7 +4,8 @@ import {
   type VerifiedIndexedPluginRuntimePackage,
   type VerifiedPluginPackage
 } from '@open-pencil/plugin-contracts'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import { toError } from '@open-pencil/std/errors'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import {
   parseAppPluginMarketplaceAuthority,
@@ -76,10 +77,6 @@ export interface CreatePluginRuntimeManagerOptions {
 }
 
 type Listener = (snapshot: PluginRuntimeManagerSnapshot) => void
-
-function asError(value: unknown): Error {
-  return value instanceof Error ? value : new Error(String(value))
-}
 
 export function createPluginRuntimeManager(options: CreatePluginRuntimeManagerOptions) {
   const storage = options.storage ?? createMemoryPluginRuntimePolicyStorage()
@@ -189,7 +186,7 @@ export function createPluginRuntimeManager(options: CreatePluginRuntimeManagerOp
             observeAuditTime(policy.revokedAt)
             for (const event of policy.audit) observeAuditTime(event.occurredAt)
           } catch (cause) {
-            nextIssues.push({ pluginId: null, reason: asError(cause).message })
+            nextIssues.push({ pluginId: null, reason: toError(cause).message })
           }
         }
         policies.clear()
@@ -197,7 +194,7 @@ export function createPluginRuntimeManager(options: CreatePluginRuntimeManagerOp
         issues = nextIssues
         error = null
       } catch (cause) {
-        error = asError(cause)
+        error = toError(cause)
       }
       ready = true
       emit()
@@ -441,7 +438,7 @@ export function createPluginRuntimeManager(options: CreatePluginRuntimeManagerOp
               )
             } catch (auditCause) {
               throw new AggregateError(
-                [asError(executionCause), asError(auditCause)],
+                [toError(executionCause), toError(auditCause)],
                 'Plugin runtime execution failed and its failure audit could not be persisted'
               )
             }

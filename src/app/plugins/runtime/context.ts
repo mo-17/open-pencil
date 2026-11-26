@@ -1,6 +1,6 @@
 import type { PluginRuntimeCapabilityV1 } from '@open-pencil/plugin-contracts'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import { getActiveEditorStoreOrNull, type EditorStore } from '@/app/editor/active-store'
 

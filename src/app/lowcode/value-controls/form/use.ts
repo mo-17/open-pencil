@@ -6,7 +6,7 @@ import {
   resolveModuleFieldName,
   validModuleFieldName
 } from '@open-pencil/core/plugins'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { currentModuleEditorOwner } from '@/app/lowcode/module-editor/owner'
 

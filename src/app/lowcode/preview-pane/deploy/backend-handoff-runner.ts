@@ -5,6 +5,7 @@ import {
   parseBackendProviderDeployMessage,
   type BackendProviderDeployMessage
 } from '@open-pencil/compiler/backend'
+import { toError } from '@open-pencil/std/errors'
 
 import { decodeTauriStderr } from '@/app/shell/ui'
 
@@ -84,7 +85,7 @@ export function runBackendProviderDeployCommand(
 
     function fail(cause: unknown): void {
       if (settled || pendingFailure) return
-      const error = cause instanceof Error ? cause : new Error(String(cause))
+      const error = toError(cause)
       if (readyFrame && child && !authorizeStarted && !closed) {
         pendingFailure = error
         clearTimeout(timer)

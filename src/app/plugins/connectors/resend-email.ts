@@ -6,11 +6,11 @@ import {
   type PluginConnectorOperationV1,
   type PluginParameterValue
 } from '@open-pencil/plugin-contracts'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 import {
   parseBoundedManifestArray,
   parseExactManifestRecord
 } from '@open-pencil/scene-graph/signed-manifest'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { credentialRef } from '@/app/settings/credentials/reference'
 

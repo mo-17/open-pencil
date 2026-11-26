@@ -5,7 +5,7 @@ import {
   USER_MOTION_PRESET_LIMITS,
   type MotionPresetMergePolicy
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { isTauri } from '@/app/tauri/env'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
@@ -22,7 +22,7 @@ const emit = defineEmits<{
   'export-file': []
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const open = ref(false)
 const importJSON = ref('')
 const importPolicy = ref<MotionPresetMergePolicy>('error')

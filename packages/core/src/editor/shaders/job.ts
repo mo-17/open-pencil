@@ -1,3 +1,5 @@
+const SHADER_JOB_TIMEOUT_MS = 10_000
+
 /** A bounded GPU operation; cancellation releases its waiter even if a driver never resolves. */
 export function createShaderFrameJob(signal?: AbortSignal) {
   const controller = new AbortController()
@@ -7,7 +9,7 @@ export function createShaderFrameJob(signal?: AbortSignal) {
   const timeout = setTimeout(() => {
     timedOut = true
     abort()
-  }, 10_000)
+  }, SHADER_JOB_TIMEOUT_MS)
   let cancel: () => void = () => {
     /* Installed synchronously by the Promise constructor. */
   }

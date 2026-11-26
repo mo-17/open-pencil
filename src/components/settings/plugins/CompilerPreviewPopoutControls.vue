@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { CompilerPreviewPopoutControls } from '@/app/lowcode/preview-pane/popout/controls'
 import {
@@ -11,7 +11,7 @@ import {
 import AppSwitch from '@/components/ui/toggle/AppSwitch.vue'
 
 const { disabled = false } = defineProps<{ disabled?: boolean }>()
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 
 function controlModel(key: keyof CompilerPreviewPopoutControls) {
   return computed<boolean>({

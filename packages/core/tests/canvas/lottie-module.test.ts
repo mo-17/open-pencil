@@ -57,7 +57,8 @@ function rendererWithFont() {
       size: null,
       value: null,
       sectionTitle: null,
-      componentLabel: null
+      componentLabel: null,
+      hud: null
     }
   })
 }

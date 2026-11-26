@@ -1,5 +1,4 @@
-import { useDialogMessages } from '@open-pencil/vue'
-import { useCollaborationMessages } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { parseRoomInvite } from '@/app/collab/room/id'
 import { joinRoom } from '@/app/collab/rooms'
@@ -10,8 +9,8 @@ import { toast } from '@/app/shell/ui'
  * is refused, so the caller can ask for a fresh invitation instead of joining without a key.
  */
 export function useJoinRoom() {
-  const dialogs = useDialogMessages()
-  const messages = useCollaborationMessages()
+  const dialogs = useMessages('dialogs')
+  const messages = useMessages('collaboration')
   return (input: string): boolean => {
     const invite = parseRoomInvite(input)
     if (!invite) return false

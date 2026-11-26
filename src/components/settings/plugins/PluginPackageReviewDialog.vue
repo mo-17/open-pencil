@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { AlertDialogCancel, AlertDialogDescription, AlertDialogTitle } from 'reka-ui'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { ResolvedPluginPackage } from '@/app/plugins'
 import type { PluginV2ContractSummary as PluginV2ContractSummaryModel } from '@/app/plugins/settings-view-model'
@@ -31,7 +31,7 @@ const emit = defineEmits<{
   confirm: []
 }>()
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 
 function catalogSourceLabel(source: 'network' | 'cache'): string {
   return source === 'network' ? dialogs.value.pluginRemoteFresh : dialogs.value.pluginRemoteCached

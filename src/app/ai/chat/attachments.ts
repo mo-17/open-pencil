@@ -3,7 +3,7 @@ import { isFileUIPart, type FileUIPart, type UIMessage } from 'ai'
 
 import { encodeBase64 } from '@open-pencil/core/bytes'
 import type { Size } from '@open-pencil/scene-graph/primitives'
-import { randomHex } from '@open-pencil/scene-graph/random'
+import { randomHex } from '@open-pencil/std/random'
 
 export const SUPPORTED_VISUAL_ATTACHMENT_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
 export const MAX_VISUAL_ATTACHMENTS = 4

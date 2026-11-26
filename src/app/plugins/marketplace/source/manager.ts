@@ -2,6 +2,7 @@ import {
   verifyMarketplaceSnapshot,
   type VerifiedMarketplaceSnapshot
 } from '@open-pencil/plugin-contracts'
+import { toError } from '@open-pencil/std/errors'
 
 import {
   stateJSON,
@@ -97,10 +98,6 @@ type Listener = (snapshot: MarketplaceSourceManagerSnapshot) => void
 
 function defaultIdFactory(kind: 'source' | 'trust-domain' | 'stage'): string {
   return `${kind}:${crypto.randomUUID()}`
-}
-
-function errorOf(value: unknown): Error {
-  return value instanceof Error ? value : new Error(String(value))
 }
 
 function publicError(value: Error | null): Error | null {
@@ -323,7 +320,7 @@ export function createMarketplaceSourceManager(options: CreateMarketplaceSourceM
           managedCandidate = null
         }
       } catch (cause) {
-        fatalError = errorOf(cause)
+        fatalError = toError(cause)
         managedCandidate = null
       }
       ready = true

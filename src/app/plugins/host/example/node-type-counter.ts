@@ -2,7 +2,7 @@ import type {
   PluginContributionDataContractV2,
   PluginHostPermissionV2
 } from '@open-pencil/plugin-contracts'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import {
   collectExampleVisibleDocumentNodes,

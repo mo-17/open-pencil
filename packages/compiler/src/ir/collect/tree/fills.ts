@@ -2,8 +2,8 @@ import type { IRAsset } from '#compiler/ir/types'
 
 import { gradientFillCSS } from '@open-pencil/core/io'
 import { type Fill, type SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { colorToHex8 } from '@open-pencil/scene-graph/color'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { WalkCtx } from './context'
 import { joinClass } from './semantics'

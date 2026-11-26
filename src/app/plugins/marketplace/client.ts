@@ -3,6 +3,7 @@ import {
   verifyMarketplaceSnapshot,
   type VerifiedMarketplaceSnapshot
 } from '@open-pencil/plugin-contracts'
+import { toError } from '@open-pencil/std/errors'
 
 import {
   REMOTE_PLUGIN_CACHE_SCHEMA_VERSION,
@@ -38,10 +39,6 @@ export interface CreateMarketplaceSnapshotClientOptions {
   transport?: Pick<ReturnType<typeof createRemotePluginTransport>, 'loadMarketplace'>
   transportOptions?: CreateRemotePluginTransportOptions
   now?: () => number
-}
-
-function asError(value: unknown): Error {
-  return value instanceof Error ? value : new Error(String(value))
 }
 
 function cachedJSON(record: RemotePluginCacheRecordV1): unknown {
@@ -147,14 +144,14 @@ export function createMarketplaceSnapshotClient(options: CreateMarketplaceSnapsh
       return { status: 'fresh', snapshot, source: 'network', refreshError: null }
     } catch (cause) {
       if (!cached) {
-        return { status: 'unavailable', snapshot: null, source: null, refreshError: asError(cause) }
+        return { status: 'unavailable', snapshot: null, source: null, refreshError: toError(cause) }
       }
       try {
         return {
           status: 'cached',
           snapshot: await verify(cachedJSON(cached), at),
           source: 'cache',
-          refreshError: asError(cause)
+          refreshError: toError(cause)
         }
       } catch (cachedCause) {
         return {
@@ -162,7 +159,7 @@ export function createMarketplaceSnapshotClient(options: CreateMarketplaceSnapsh
           snapshot: null,
           source: null,
           refreshError: new AggregateError(
-            [asError(cause), asError(cachedCause)],
+            [toError(cause), toError(cachedCause)],
             'Marketplace network and cache verification failed'
           )
         }

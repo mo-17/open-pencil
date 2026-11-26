@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useMotionAnimationExport } from '@/app/document/export/motion/use-motion-animation-export'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 
 const motionExport = useMotionAnimationExport()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 const formatOptions = computed(() =>
   [

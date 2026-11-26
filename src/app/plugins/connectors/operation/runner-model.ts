@@ -1,3 +1,5 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
+
 import {
   parsePluginObjectParameterValue,
   type PluginConnectorOperationV1,
@@ -122,7 +124,7 @@ export async function connectorParameterFingerprint(
   const digest = new Uint8Array(
     await globalThis.crypto.subtle.digest('SHA-256', TEXT_ENCODER.encode(serialized))
   )
-  return `sha256-${[...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`
+  return `sha256-${bytesToHex(digest)}`
 }
 
 function reviewedAuthority(operation: PluginConnectorOperationV1): {

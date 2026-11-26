@@ -1,7 +1,7 @@
 import type { UIMessage } from 'ai'
 
 import type { ToolDebugLog } from '@open-pencil/core/tools'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { formatACPDiagnostics, getACPDiagnostics } from '@/app/ai/agents/acp/diagnostics'
 import { diagnostics } from '@/app/diagnostics'

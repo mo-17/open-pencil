@@ -3,7 +3,7 @@ import {
   parseBoundedPluginText,
   parseCanonicalPluginColor
 } from '@open-pencil/plugin-contracts/adapter-helpers'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import type { ModulePropertyField } from '#core/plugins/types'
 

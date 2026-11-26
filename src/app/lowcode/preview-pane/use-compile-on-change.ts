@@ -1,10 +1,10 @@
+import { onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue'
 // Serializes SceneGraph updates and successful saves using the selected sync policy.
 // Tauri uses its Bun/Vite sidecar; browsers use a bounded Worker and Blob iframe.
 // Page switches use bridge navigation. Generation/abort guards discard obsolete artifacts.
 
-import { onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue'
-
 import { withDefaults, type CompilerOptions, type CompileWarning } from '@open-pencil/compiler'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { importedFontRevision } from '@/app/editor/fonts'
@@ -390,7 +390,7 @@ export function useCompileOnChange(settings?: PreviewCompileSettings): UseCompil
       return publishHostResult(activeHost, generation, result)
     } catch (cause) {
       if (!source.isCurrent()) return 'superseded'
-      const message = cause instanceof Error ? cause.message : String(cause)
+      const message = errorMessage(cause)
       publishDiagnostics([], message)
       status.value = { kind: 'error', message }
       if (localBackend.connection.value) void localBackend.fail(message)
@@ -486,7 +486,7 @@ export function useCompileOnChange(settings?: PreviewCompileSettings): UseCompil
       scheduler.requestInitial()
     } catch (cause) {
       if (launchIsStale()) return
-      const message = cause instanceof Error ? cause.message : String(cause)
+      const message = errorMessage(cause)
       publishDiagnostics([], message)
       status.value = { kind: 'error', message }
       if (localBackend.connection.value) void localBackend.fail(message)

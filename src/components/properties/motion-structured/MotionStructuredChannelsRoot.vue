@@ -12,6 +12,7 @@ import type {
   MotionSpec,
   MotionVectorMorph
 } from '@open-pencil/scene-graph/motion'
+import { errorMessage as sharedErrorMessage } from '@open-pencil/std/errors'
 
 import {
   addMotionStructuredTarget,
@@ -68,7 +69,7 @@ function commit(action: () => MotionSpec, label: string): void {
     errorMessage.value = ''
     emit('commit', action(), label)
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : String(error)
+    errorMessage.value = sharedErrorMessage(error)
   }
 }
 

@@ -3,7 +3,8 @@ import { onScopeDispose, ref, watch } from 'vue'
 
 import { isHexColorInputValue } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import InteractiveTextField from './InteractiveTextField.vue'
 
@@ -13,7 +14,7 @@ const { modelValue, owner, label } = defineProps<{
   label: string
 }>()
 const emit = defineEmits<{ commit: [value: string, owner: SceneNode | undefined] }>()
-const panels = usePanelMessages(),
+const panels = useMessages('panels'),
   active = useRetainedActivity(),
   generation = ref(0)
 let pickerOwner: SceneNode | undefined,

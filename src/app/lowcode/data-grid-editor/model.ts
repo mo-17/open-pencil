@@ -5,7 +5,7 @@ import {
   type DataGridDataV1,
   type DataGridModuleConfigV1
 } from '@open-pencil/core/plugins'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 export interface GridColumnDraft {
   key: string

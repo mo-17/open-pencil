@@ -10,6 +10,8 @@ import { chromium, type Browser, type Page } from '@playwright/test'
 
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
 
+type ClipboardTestWindow = typeof window & { __openPencilCopiedCode?: string }
+
 const ORIGINAL_PDF_URL = 'https://assets.example.com/original.pdf'
 const ALTERNATE_PDF_URL = 'https://assets.example.com/alternate.pdf'
 const ORIGINAL_AUDIO_URL = 'https://assets.example.com/original.mp3'
@@ -187,11 +189,7 @@ describe('preview browser — phase 6 content module runtimes', () => {
         configurable: true,
         value: {
           async writeText(value: string) {
-            ;(
-              window as typeof window & {
-                __openPencilCopiedCode?: string
-              }
-            ).__openPencilCopiedCode = value
+            ;(window as ClipboardTestWindow).__openPencilCopiedCode = value
           }
         }
       })
@@ -292,10 +290,7 @@ describe('preview browser — phase 6 content module runtimes', () => {
       ).toBeUndefined()
       await codeBlock.getByRole('button', { name: 'Copy' }).click()
       expect(
-        await page.evaluate(
-          () =>
-            (window as typeof window & { __openPencilCopiedCode?: string }).__openPencilCopiedCode
-        )
+        await page.evaluate(() => (window as ClipboardTestWindow).__openPencilCopiedCode)
       ).toBe(INERT_CODE)
       expect(await codeBlock.locator('[aria-live="polite"]').textContent()).toBe('Copied')
     },

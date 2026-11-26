@@ -12,6 +12,7 @@ import {
   type MotionDriverSource,
   type MotionDriverSpecV1
 } from '@open-pencil/scene-graph/motion'
+import { errorMessage } from '@open-pencil/std/errors'
 import { useSelectionState } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'
@@ -39,10 +40,6 @@ export const MOTION_DRIVER_SOURCE_KINDS = [
 
 type MotionDriverSourceKind = (typeof MOTION_DRIVER_SOURCE_KINDS)[number]
 type MotionDriverAxis = Extract<MotionDriverSource, { axis: unknown }>['axis']
-
-function errorMessage(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
-}
 
 function sourceForKind(
   kind: MotionDriverSourceKind,

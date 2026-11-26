@@ -1,3 +1,5 @@
+import { errorMessage } from '@open-pencil/std/errors'
+
 import {
   SHARED_MOTION_PRESET_LIMITS,
   parseSharedMotionPresetManifestJSON,
@@ -89,7 +91,7 @@ async function fileBytes(
     return await dependencies.readFile(source.ref, SHARED_MOTION_PRESET_LIMITS.maxManifestJsonBytes)
   } catch (cause) {
     if (cause instanceof SharedMotionPresetSourceError) throw cause
-    throw sourceError(source, cause instanceof Error ? cause.message : String(cause), cause)
+    throw sourceError(source, errorMessage(cause), cause)
   }
 }
 
@@ -105,11 +107,7 @@ async function urlBytes(
       SHARED_MOTION_PRESET_LIMITS.maxManifestJsonBytes
     )
   } catch (cause) {
-    throw sourceError(
-      source,
-      `network request failed: ${cause instanceof Error ? cause.message : String(cause)}`,
-      cause
-    )
+    throw sourceError(source, `network request failed: ${errorMessage(cause)}`, cause)
   }
   if (!response.ok) {
     throw sourceError(
@@ -122,7 +120,7 @@ async function urlBytes(
   try {
     return new Uint8Array(await response.arrayBuffer())
   } catch (cause) {
-    throw sourceError(source, cause instanceof Error ? cause.message : String(cause), cause)
+    throw sourceError(source, errorMessage(cause), cause)
   }
 }
 
@@ -152,7 +150,7 @@ export async function loadSharedMotionPresetManifestSource(
     manifest = parseSharedMotionPresetManifestJSON(decode(source, bytes))
   } catch (cause) {
     if (cause instanceof SharedMotionPresetSourceError) throw cause
-    throw sourceError(source, cause instanceof Error ? cause.message : String(cause), cause)
+    throw sourceError(source, errorMessage(cause), cause)
   }
   assertDeclaredSource(source, manifest)
   return manifest

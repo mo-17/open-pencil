@@ -1,3 +1,5 @@
+const PRESET_FETCH_TIMEOUT_MS = 10_000
+
 import { readFile, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -28,7 +30,7 @@ function canonicalSource(source: SharedMotionPresetSource): SharedMotionPresetSo
 }
 
 async function defaultFetch(url: string): Promise<MotionPresetSourceResponse> {
-  return fetch(url, { signal: AbortSignal.timeout(10_000) })
+  return fetch(url, { signal: AbortSignal.timeout(PRESET_FETCH_TIMEOUT_MS) })
 }
 
 export function parseMotionPresetSource(kind: string, ref: string): SharedMotionPresetSource {

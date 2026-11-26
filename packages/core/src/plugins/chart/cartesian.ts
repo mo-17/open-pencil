@@ -1,4 +1,4 @@
-import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
+import { maxOf, minOf } from '@open-pencil/std/arrays'
 
 import type { ChartModuleConfigV1 } from '#core/plugins/chart'
 

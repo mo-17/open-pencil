@@ -8,7 +8,8 @@ import {
   type GeneratedEffectPreset,
   type GeneratedEffectSpecV1
 } from '@open-pencil/scene-graph/motion'
-import { useI18n, useSelectionState } from '@open-pencil/vue'
+import { useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import {
@@ -18,7 +19,7 @@ import {
 } from '@/app/properties/generated-effect'
 
 const editor = useEditorStore()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const { selectedNode } = useSelectionState()
 
 const effect = computed(() => selectedNode.value?.generatedEffect)

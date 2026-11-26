@@ -1,4 +1,4 @@
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import {
   inspectThirdPartyPluginAIEligibility,

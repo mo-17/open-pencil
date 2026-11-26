@@ -6,7 +6,7 @@ import {
   withModulePreviewRectClip,
   type ResolvedModulePreviewFrame
 } from '#core/canvas/modules/preview'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import type { CodeBlockModuleConfigV1 } from '#core/plugins/code-block'
 import { CODE_BLOCK_LAYOUT as L, codeBlockCanvasLine } from '#core/plugins/code-block/layout'
 

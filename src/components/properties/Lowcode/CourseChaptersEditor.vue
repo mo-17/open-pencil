@@ -6,8 +6,8 @@ import {
   parseCoursePlayerConfig,
   type CourseChapter
 } from '@open-pencil/core/plugins'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
@@ -20,7 +20,7 @@ interface ChapterDraft {
 }
 const { config } = defineProps<{ config: JSONObject }>()
 const emit = defineEmits<{ commit: [chapters: CourseChapter[]] }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const zh = computed(() => locale.value.startsWith('zh'))
 const chapters = ref<ChapterDraft[]>([])
 const selected = ref('0')

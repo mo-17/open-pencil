@@ -26,6 +26,7 @@ export {
   GOOGLE_DRIVE_STORAGE_PROVIDER,
   ONEDRIVE_STORAGE_PROVIDER,
   S3_STORAGE_PROVIDER,
+  storageKeepsComments,
   storageProviderRegistry
 } from './providers'
 export {

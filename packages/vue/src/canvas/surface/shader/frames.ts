@@ -4,7 +4,8 @@ import type { Editor } from '@open-pencil/core'
 
 /**
  * Draws one fresh frame of a shader. The source is a WebGPU canvas that keeps the frame only
- * until the current task ends, so it is drawn from at once, never kept.
+ * until the current task ends, so it is drawn from at once, never kept. Null means its player
+ * stopped, as when the system asks for reduced motion: show the still frame again.
  */
 export type ShaderFrameListener = (source: CanvasImageSource | null) => void
 

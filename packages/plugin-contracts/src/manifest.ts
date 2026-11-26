@@ -1,4 +1,3 @@
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 import {
   canonicalManifestValue,
   normalizeStableEngineRange,
@@ -7,6 +6,7 @@ import {
   parseSignedManifestIntegrity,
   parseStableSemver
 } from '@open-pencil/scene-graph/signed-manifest'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { type PluginBackendProviderContributionV1 } from './backend/contract'
 import { type PluginConnectorContractV1 } from './connector-contract'

@@ -1,3 +1,5 @@
+const CATALOG_FETCH_TIMEOUT_MS = 15_000
+
 import {
   parseMarketplaceSnapshotJSON,
   verifyMarketplaceSnapshot
@@ -47,7 +49,7 @@ export async function loadCatalog(options: CatalogLoadOptions = {}): Promise<Cat
     credentials: 'omit',
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(15_000)
+    signal: AbortSignal.timeout(CATALOG_FETCH_TIMEOUT_MS)
   })
   if (!response.ok) throw new Error(`市场目录暂时不可用（HTTP ${response.status}）。`)
   const snapshot = parseMarketplaceSnapshotJSON(await response.text())

@@ -4,7 +4,7 @@ import { nestJSEnum } from '#compiler/backend/nestjs/schema/fields'
 import { nestJSConstraintName } from '#compiler/backend/nestjs/schema/names'
 
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { managedModelCatalog } from './catalog'
 

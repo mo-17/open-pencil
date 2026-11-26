@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import {
@@ -10,7 +9,7 @@ import {
   withModulePreviewRectClip
 } from '#core/canvas/modules/preview'
 import type { ModuleCanvasAdapter } from '#core/canvas/modules/types'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { withTextParagraph } from '#core/canvas/text'
 import { parseColor } from '#core/color'
 import { TOOLTIP_PLUGIN_ID, TOOLTIP_MODULE_TYPE, resolveTooltipModule } from '#core/plugins/tooltip'

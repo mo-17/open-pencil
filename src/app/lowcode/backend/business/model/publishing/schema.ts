@@ -1,5 +1,5 @@
 import type { BackendApplicationSpecV1, DataEntityIR } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { addBusinessUsers } from '../directory'
 import {

@@ -12,7 +12,7 @@ import type {
   SupabasePayloadEntry,
   WorkflowDef
 } from '@open-pencil/scene-graph'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import {
   authNeedsEmail,
@@ -75,7 +75,8 @@ const emit = defineEmits<{
   remove: []
 }>()
 
-const { panels, locale } = useI18n()
+const panels = useMessages('panels')
+const { locale } = useLocale()
 const eventStyles = lowcodeEventsTheme()
 
 const API_METHODS = ['GET', 'POST'] as const

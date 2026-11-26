@@ -1,11 +1,10 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import { isHexColorInputValue } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
 import { configureControlPaint } from './control-content'
-import type { SkiaRenderer } from './renderer'
+import type { SkiaRenderer } from './renderer/skia'
 
 /** A design preview, not a write: unresolved/invalid business colors never become black. */
 export function renderColorInputContent(

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useCodeMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { PreviewTextScale } from '../iframe/messages'
 import { boundPreviewDimension, PREVIEW_MIN_DIMENSION, PREVIEW_MAX_DIMENSION } from './dimensions'
@@ -12,7 +12,7 @@ const textScale = defineModel<PreviewTextScale>('textScale', { required: true })
 const keyboard = defineModel<boolean>('keyboard', { required: true })
 const diagnostics = defineModel<boolean>('diagnostics', { required: true })
 const { simulationAvailable = true } = defineProps<{ simulationAvailable?: boolean }>()
-const messages = useCodeMessages()
+const messages = useMessages('code')
 
 function commitDimension(event: Event, dimension: 'width' | 'height') {
   if (!(event.target instanceof HTMLInputElement)) return

@@ -1,7 +1,7 @@
 import { vi } from 'bun:test'
 
 import type * as storageModule from '@/app/integrations/storage'
-import { getTabsSnapshot } from '@/app/tabs'
+import { getTabsSnapshot, type Tab } from '@/app/tabs'
 
 export function storageAdapter(
   overrides: Partial<storageModule.StorageAdapter>
@@ -47,23 +47,30 @@ export function setupGlobals() {
   globalThis.cancelAnimationFrame = window.cancelAnimationFrame
 }
 
-function acknowledgePendingPresentation(): void {
+function acknowledgePresentation(store: Tab['store']): void {
+  store.preparationController.acknowledgePresentation(store.state)
+}
+
+function acknowledgePendingPresentation(present: (store: Tab['store']) => void): void {
   for (const tab of getTabsSnapshot()) {
     if (tab.store.state.preparation?.phase !== 'preparing-render') continue
-    tab.store.preparationController.acknowledgePresentation(tab.store.state)
+    present(tab.store)
   }
 }
 
 type FileOpenOutcome = { status: 'fulfilled' } | { status: 'rejected'; reason: unknown }
 
-export async function settleFileOpen(opening: Promise<unknown>): Promise<void> {
+export async function settleFileOpen(
+  opening: Promise<unknown>,
+  present: (store: Tab['store']) => void = acknowledgePresentation
+): Promise<void> {
   const outcome: Promise<FileOpenOutcome> = opening.then(
     () => ({ status: 'fulfilled' }),
     (reason: unknown) => ({ status: 'rejected', reason })
   )
 
   const awaitOutcome = async (): Promise<FileOpenOutcome> => {
-    acknowledgePendingPresentation()
+    acknowledgePendingPresentation(present)
     const result = await Promise.race([
       outcome,
       new Promise<null>((resolve) => {

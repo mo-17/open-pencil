@@ -2,11 +2,8 @@ import { readLocalStorageText, removeLocalStorageText, writeLocalStorageText } f
 
 export const MOTION_RECIPE_LIBRARY_STORAGE_KEY = 'open-pencil:motion-recipe-library:v1'
 
-export interface MotionRecipeKeyValueStorage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem?(key: string): void
-}
+export type MotionRecipeKeyValueStorage = Pick<Storage, 'getItem' | 'setItem'> &
+  Partial<Pick<Storage, 'removeItem'>>
 
 export function browserMotionRecipeStorage(): MotionRecipeKeyValueStorage | null {
   return {

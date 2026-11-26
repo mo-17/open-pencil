@@ -4,7 +4,7 @@ import type {
   DeclarativeCommandContributionV2,
   DeclarativeExporterContributionV1
 } from '@open-pencil/plugin-contracts'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import {
   inspectPluginCommandCompatibility,

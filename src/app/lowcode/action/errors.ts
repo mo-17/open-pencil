@@ -12,6 +12,7 @@ import type {
   SupabasePayloadEntry,
   WorkflowDef
 } from '@open-pencil/scene-graph'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import type { MotionActionTargetOption } from '../motion-action-options'
 
@@ -130,7 +131,7 @@ function apiCallErrors(
       try {
         JSON.parse(raw)
       } catch (err) {
-        e.body = err instanceof Error ? err.message : String(err)
+        e.body = errorMessage(err)
       }
     }
   }
@@ -192,7 +193,7 @@ function supabaseMutationErrors(
     try {
       JSON.parse(raw)
     } catch (err) {
-      e.payload = err instanceof Error ? err.message : String(err)
+      e.payload = errorMessage(err)
     }
   }
   const fe = filterErrors(action.filters)

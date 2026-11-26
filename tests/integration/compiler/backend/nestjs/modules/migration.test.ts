@@ -6,7 +6,7 @@ import {
   deriveBackendApplicationCapabilities,
   type BackendApplicationSpecV1
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 import { expectDefined } from '@open-pencil/test-support/assert'
 
 import { composeBusinessModules } from '@/app/lowcode/backend/business/composition'

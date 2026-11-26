@@ -1,5 +1,5 @@
 import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { idOf, parentIdOf, type SourceIndex } from '../instance-overrides/source-index'
 import { isComponentSetRecord } from '../node-change/convert'
@@ -69,7 +69,9 @@ export function collectSceneDependencies(
   index: SourceIndex,
   /** The whole record for one of `changes`, when they are headers that leave fields out. */
   whole: (record: NodeChange) => NodeChange = (record) => record,
-  sourceDependencies?: SourceDependencySelector
+  sourceDependencies?: SourceDependencySelector,
+  /** Records read with what they depend on besides the pages, such as a variant built on demand. */
+  rootIds: readonly string[] = []
 ): SceneDependencyClosure {
   const resolveReference = createResourceResolver(changes)
   const { sources, children } = index
@@ -125,6 +127,7 @@ export function collectSceneDependencies(
     for (const node of changes)
       if (node.type === 'DOCUMENT' || node.type === 'CANVAS')
         appendAll(pending, hostDependencies(node))
+  appendAll(pending, rootIds)
   while (pending.length) {
     const id = pending.pop()
     if (!id || contentIds.has(id)) continue

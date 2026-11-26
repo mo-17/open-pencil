@@ -2,7 +2,7 @@
 import { onBeforeUnmount, reactive, ref, watch } from 'vue'
 
 import { TEAM_MOTION_LIBRARY_LIMITS } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   TEAM_MOTION_LIBRARY_STORE_LIMITS,
@@ -11,7 +11,7 @@ import {
 
 import { useTeamMotionLibrary } from './use/team-motion-library'
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const open = ref(false)
 const tokenValues = reactive<Record<string, Record<string, number>>>({})
 const {

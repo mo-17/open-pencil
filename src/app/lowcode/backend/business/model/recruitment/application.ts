@@ -1,5 +1,5 @@
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { createBusinessBase, finishBusinessApplication } from '../base'
 import { recruitmentCandidateCommands } from './candidates'

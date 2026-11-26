@@ -3,7 +3,7 @@ import { onTestFinished } from 'bun:test'
 import type { Canvas, CanvasKit, Paragraph, TypefaceFontProvider } from '@open-pencil/canvaskit'
 import { asDouble } from '@open-pencil/test-support/doubles'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { fontManager } from '#core/text/font/manager'
 import type { TextLayout } from '#core/canvas/text'
 export { asDouble }

@@ -1,6 +1,6 @@
 import { validateExpression } from '@open-pencil/lowcode'
 import type { ActionDef, EventName, SceneNode, WorkflowDef } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 export interface WorkflowGraphEdge {
   fromId: string

@@ -1,3 +1,4 @@
+import { bytesToHex } from 'npm:@noble/hashes@2.4.0/utils.js'
 const SIGNATURE_TOLERANCE_SECONDS = 300
 
 const STRIPE_WEBHOOK_SECRET_PREFIX = `wh${'sec'}_`
@@ -28,7 +29,7 @@ function parseStripeSignature(header: string): { timestamp: number; signatures: 
 }
 
 function hex(bytes: Uint8Array): string {
-  return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  return bytesToHex(bytes)
 }
 
 function constantTimeEqual(a: string, b: string): boolean {

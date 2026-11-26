@@ -2,7 +2,7 @@
 import { tv } from 'tailwind-variants'
 import { computed, useId } from 'vue'
 
-import { useCodeMessages, useCommonMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { DESIGN_BRIEF_NOTE_LIMIT } from '@/app/design-brief/state'
 import { useDesignBrief } from '@/app/design-brief/use'
@@ -19,8 +19,8 @@ import { designBrief as designBriefSlots } from '@/theme/design/brief'
 const designBrief = tv(designBriefSlots)
 
 const open = defineModel<boolean>('open', { default: false })
-const code = useCodeMessages()
-const common = useCommonMessages()
+const code = useMessages('code')
+const common = useMessages('common')
 const id = useId()
 const cls = designBrief()
 const {

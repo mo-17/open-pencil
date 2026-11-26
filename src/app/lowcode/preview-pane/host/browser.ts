@@ -1,4 +1,5 @@
 import { fontManager } from '@open-pencil/core/text'
+import { isAbortError } from '@open-pencil/std/errors'
 
 import { createBrowserPreviewWorkerClient } from '../browser-worker/client'
 import type {
@@ -102,10 +103,6 @@ function staleResult(
   metrics: PreviewHostBuildMetrics = EMPTY_PREVIEW_HOST_METRICS
 ): PreviewHostBuildResult {
   return { status: 'stale', generation, diagnostics: [], metrics: { ...metrics } }
-}
-
-function isAbortError(value: unknown): boolean {
-  return value instanceof Error && value.name === 'AbortError'
 }
 
 function throwIfBuildAborted(signal: AbortSignal): void {

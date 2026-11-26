@@ -177,7 +177,7 @@ export const values = [SceneGraph, readFileSync]
     const result = noBackendProviderRuntimeAuthorityInCompiler.check(
       fixture(`
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+
 export type Payload = BackendApplicationSpecV1 | JSONValue
 `)
     )

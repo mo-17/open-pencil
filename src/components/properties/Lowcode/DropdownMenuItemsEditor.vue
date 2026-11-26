@@ -6,7 +6,7 @@ import {
   type DropdownMenuEntryV1,
   type DropdownMenuItemV1
 } from '@open-pencil/core/plugins'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 const {
   modelValue,
@@ -22,7 +22,7 @@ const emit = defineEmits<{
   commit: [value: DropdownMenuEntryV1[]]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const draft = ref(cloneEntries(modelValue))
 const editorRoot = ref<HTMLElement | null>(null)
 const addItemButton = ref<HTMLButtonElement | null>(null)

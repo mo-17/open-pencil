@@ -23,6 +23,8 @@ import {
 } from '@/app/plugins/host/backend-provider'
 import { NESTJS_BACKEND_PROVIDER_PLUGIN_ID } from '@/app/plugins/host/nestjs/backend-provider'
 
+import type { AppAIToolFixture } from '#tests/helpers/ai/tool'
+
 let previousWindow: typeof globalThis.window | undefined
 beforeEach(() => {
   previousWindow = globalThis.window
@@ -32,14 +34,6 @@ afterEach(() => {
   if (previousWindow) Object.assign(globalThis, { window: previousWindow })
   else Reflect.deleteProperty(globalThis, 'window')
 })
-
-interface AppAITool {
-  inputSchema: unknown
-  execute(
-    args: Record<string, unknown>,
-    execution?: { abortSignal?: AbortSignal }
-  ): Promise<Record<string, unknown>>
-}
 
 async function fixture() {
   const catalog = createBundledPluginCatalog().filter(({ manifest }) =>
@@ -59,7 +53,12 @@ async function fixture() {
   const tools = createAITools(editor, {
     singleSkuShop: { pluginStore, ready: () => Promise.resolve() }
   })
-  return { editor, pluginStore, tools, tool: tools[SINGLE_SKU_SHOP_AI_TOOL_NAME] as AppAITool }
+  return {
+    editor,
+    pluginStore,
+    tools,
+    tool: tools[SINGLE_SKU_SHOP_AI_TOOL_NAME] as AppAIToolFixture
+  }
 }
 
 async function createShop() {
@@ -150,7 +149,7 @@ describe('single-SKU shop built-in AI authoring and admission', () => {
 
   test('retains commands through the actual AI eval document roundtrip and rejects malformed readmission', async () => {
     const { editor, pluginStore, tools, request } = await createShop()
-    const tool = tools.eval as AppAITool
+    const tool = tools.eval as AppAIToolFixture
     const before = editor.snapshotDocument()
     const result = await tool.execute({
       code: `const key = 'lowcode/backendProvider.v1'; const request = JSON.parse(figma.root.getPluginData(key)); request.application.commands.commands[0].name = 'Cancel safely'; figma.root.setPluginData(key, JSON.stringify(request)); return request.application.commands;`
@@ -270,7 +269,7 @@ describe('single-SKU shop built-in AI authoring and admission', () => {
             }))
         }
       }
-    })[SINGLE_SKU_SHOP_AI_TOOL_NAME] as AppAITool
+    })[SINGLE_SKU_SHOP_AI_TOOL_NAME] as AppAIToolFixture
     expect(await changed.execute({ authentication: 'local-keycloak' })).toHaveProperty('error')
     expect(editor.documentSnapshotChanged(before)).toBe(false)
   })
@@ -285,7 +284,7 @@ describe('single-SKU shop built-in AI authoring and admission', () => {
           await pluginStore.setEnabled(NESTJS_BACKEND_PROVIDER_PLUGIN_ID, false)
         }
       }
-    })[SINGLE_SKU_SHOP_AI_TOOL_NAME] as AppAITool
+    })[SINGLE_SKU_SHOP_AI_TOOL_NAME] as AppAIToolFixture
     expect(await tool.execute({ authentication: 'local-keycloak' })).toHaveProperty('error')
     const controller = new AbortController()
     const cancelled = createAITools(editor, {
@@ -295,7 +294,7 @@ describe('single-SKU shop built-in AI authoring and admission', () => {
           controller.abort()
         }
       }
-    })[SINGLE_SKU_SHOP_AI_TOOL_NAME] as AppAITool
+    })[SINGLE_SKU_SHOP_AI_TOOL_NAME] as AppAIToolFixture
     await expect(
       cancelled.execute({ authentication: 'local-keycloak' }, { abortSignal: controller.signal })
     ).rejects.toHaveProperty('name', 'AbortError')

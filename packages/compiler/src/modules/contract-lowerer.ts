@@ -1,6 +1,6 @@
 import type { ModuleResolution } from '@open-pencil/core/plugins'
 import type { NodeType } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import type { CompilerModuleLowerer, CompilerModulePayload } from './types'
 

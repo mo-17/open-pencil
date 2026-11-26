@@ -1,7 +1,7 @@
 import type { ModulePropertyFieldKind } from '@open-pencil/plugin-contracts'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 export type { ModulePropertyFieldKind } from '@open-pencil/plugin-contracts'
 

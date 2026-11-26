@@ -29,7 +29,6 @@ import {
   validateServerWorkflows
 } from '@open-pencil/lowcode'
 import type { PluginDataEntry, SceneNode, SeoMetadata } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   validateGeneratedEffectSpec,
   validateMotionDriverSpec,
@@ -38,7 +37,8 @@ import {
   validateMotionTransitionKey,
   validatePrototypeSpec
 } from '@open-pencil/scene-graph/motion'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import { appendAll } from '@open-pencil/std/arrays'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { serializeControlTypography } from '#core/kiwi/fig/node-change/control-typography-plugin-data'
 import { serializeGridLayout } from '#core/kiwi/fig/node-change/grid-layout-plugin-data'

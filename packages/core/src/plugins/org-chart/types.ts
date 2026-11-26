@@ -1,4 +1,5 @@
-import type { JSONObject, Vector } from '@open-pencil/scene-graph/primitives'
+import type { Vector } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 export interface OrgChartItem extends JSONObject {
   id: string

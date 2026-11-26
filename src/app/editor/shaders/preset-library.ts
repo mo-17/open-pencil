@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 
-import { randomHex } from '@open-pencil/scene-graph/random'
 import { shaderPresetSchema, type ShaderPreset } from '@open-pencil/scene-graph/shaders'
+import { randomHex } from '@open-pencil/std/random'
 import { contentShaderFilter } from '@open-pencil/vue'
 
 export const SHADER_PRESET_LIBRARY_KEY = 'open-pencil:content-shader-presets:v1'

@@ -8,7 +8,7 @@ import { readIcon } from '@open-pencil/scene-graph/icons'
 import { useComponentProperties } from '@open-pencil/vue'
 import { useEditorCommands } from '@open-pencil/vue/editor/commands'
 import { useSelectionState } from '@open-pencil/vue/editor/selection-state'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 import { useSceneComputed } from '@open-pencil/vue/internal/scene-computed'
 
 import { useEditorStore } from '@/app/editor/active-store'
@@ -212,7 +212,9 @@ const supportsLayoutGuides = useSceneComputed(() => {
   const nodes = store.getSelectedNodes()
   return nodes.length > 0 && nodes.every((selected) => LAYOUT_GUIDE_TYPES.has(selected.type))
 })
-const { dialogs, panels, tools } = useI18n()
+const dialogs = useMessages('dialogs')
+const panels = useMessages('panels')
+const tools = useMessages('tools')
 const focusedShowAll = ref(false)
 const workspaceBar = ref<InspectorWorkspaceBarHandle | null>(null)
 const panelContext = computed<DesignPanelContext>(() => {

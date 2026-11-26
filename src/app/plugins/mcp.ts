@@ -6,8 +6,8 @@ import type {
   PluginMCPToolAuthority
 } from '@open-pencil/mcp/plugin-contract'
 import type { PluginConnectorOperationV1 } from '@open-pencil/plugin-contracts'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import { appendAll } from '@open-pencil/std/arrays'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import {
   inspectPluginCommandMCPExposure,

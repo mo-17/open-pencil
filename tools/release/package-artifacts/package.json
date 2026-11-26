@@ -19,6 +19,7 @@
     "@open-pencil/marketplace": "workspace:*",
     "@open-pencil/plugin-contracts": "workspace:*",
     "@open-pencil/scene-graph": "workspace:*",
+    "@open-pencil/std": "workspace:*",
     "@publint/pack": "^0.1.5",
     "es-toolkit": "^1.52.0",
     "pkg-types": "^2.3.1",

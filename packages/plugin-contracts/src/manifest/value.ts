@@ -1,5 +1,5 @@
 import { validateModuleIdentity, validateModuleInstance } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 export const PLUGIN_MANIFEST_LIMITS = Object.freeze({
   maxJsonBytes: 1024 * 1024,

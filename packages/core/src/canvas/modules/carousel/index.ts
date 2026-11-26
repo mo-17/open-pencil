@@ -1,12 +1,11 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
 import { configureControlPaint } from '#core/canvas/control-content'
 import { renderResolvedModulePreview, withModulePreviewSurface } from '#core/canvas/modules/preview'
 import type { ModuleCanvasAdapter } from '#core/canvas/modules/types'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   CAROUSEL_MODULE_TYPE,
   CAROUSEL_PLUGIN_ID,

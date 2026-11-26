@@ -1,3 +1,5 @@
+import { errorMessage } from '@open-pencil/std/errors'
+
 import { runFigmaMotionAdapter } from './run'
 
 function resultMessage(summary: ReturnType<typeof runFigmaMotionAdapter>): string {
@@ -14,7 +16,7 @@ function main(): void {
     console.debug('[OpenPencil Motion Adapter]', summary)
     figma.closePlugin(resultMessage(summary))
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+    const message = errorMessage(error)
     console.error('[OpenPencil Motion Adapter]', { status: 'failed', message })
     figma.closePlugin(`OpenPencil Motion failed: ${message}`)
   }

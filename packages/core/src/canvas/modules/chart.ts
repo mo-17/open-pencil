@@ -1,8 +1,7 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { CHART_MODULE_TYPE, CHART_PLUGIN_ID, resolveChartModule } from '#core/plugins/chart'
 
 import { chartDataProjection } from './chart/data'

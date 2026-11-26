@@ -1,3 +1,4 @@
+import { hasErrorName } from '@open-pencil/std/errors'
 export interface CooperativeExecution {
   signal?: AbortSignal
   workSinceYield: number
@@ -88,7 +89,7 @@ export function abortError(message: string): Error {
 export function isAbortError(error: unknown, signal?: AbortSignal): boolean {
   return Boolean(
     signal?.aborted ||
-    (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError')
+    (error && typeof error === 'object' && 'name' in error && hasErrorName(error, 'AbortError'))
   )
 }
 

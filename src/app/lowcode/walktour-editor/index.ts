@@ -1,7 +1,7 @@
 import { parseWalktourSteps, type WalktourStep } from '@open-pencil/core/plugins'
 import type { LowcodeSelectOption } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 export type WalktourTargetOption = LowcodeSelectOption
 export type WalktourStepEdit =

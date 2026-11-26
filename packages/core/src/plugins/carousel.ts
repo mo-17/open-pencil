@@ -15,7 +15,8 @@ import {
   validateModuleInstance,
   type ModuleInstanceV1
 } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import { errorMessage } from '@open-pencil/std/errors'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { createModuleFrameOverrides } from './module-frame'
 import type { ModuleDefinition, ModulePropertyField, ModuleResolution } from './types'
@@ -371,7 +372,7 @@ function parseCarouselConfig(
     )
     return { ok: true, config }
   } catch (cause) {
-    return { ok: false, reason: cause instanceof Error ? cause.message : String(cause) }
+    return { ok: false, reason: errorMessage(cause) }
   }
 }
 

@@ -8,7 +8,7 @@ import {
   type RichTextDocumentV1,
   type RichTextInlineV1
 } from '@open-pencil/core/plugins'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   RICH_TEXT_EDITOR_BLOCK_KINDS,
@@ -22,7 +22,7 @@ import RichTextInlineEditor from './RichTextInlineEditor.vue'
 
 const { modelValue } = defineProps<{ modelValue: RichTextDocumentV1 }>()
 const emit = defineEmits<{ commit: [value: RichTextDocumentV1] }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const nextBlockKind = ref<RichTextEditorBlockKind>('paragraph')
 
 const blockTypeLabels: Record<RichTextEditorBlockKind, () => string> = {

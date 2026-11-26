@@ -1,6 +1,6 @@
 import type { Canvas, Path } from '@open-pencil/canvaskit'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   DROPDOWN_MENU_MODULE_TYPE,
   DROPDOWN_MENU_PLUGIN_ID,

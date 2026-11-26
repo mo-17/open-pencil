@@ -4,7 +4,7 @@ import { compile, withDefaults } from '@open-pencil/compiler'
 import { parseFigFile } from '@open-pencil/core/io'
 import { exportFigFile } from '@open-pencil/core/io/formats/fig'
 import { initCodec } from '@open-pencil/kiwi/fig/codec'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { createComponentTemplate, getComponentTemplates } from '@/app/lowcode/component-templates'
 

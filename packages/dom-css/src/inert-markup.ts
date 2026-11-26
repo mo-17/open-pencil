@@ -1,5 +1,8 @@
+import { joinAdjacentText } from '#dom-css/import/adjacent-text'
 import { parse, parseFragment, type DefaultTreeAdapterTypes } from 'parse5'
 import valueParser, { type Node as ParsedNode } from 'postcss-value-parser'
+
+import { parseDataURL } from '@open-pencil/scene-graph/images'
 
 import { INLINE_TAGS } from './import/flow'
 import type { DesignDocument, DesignNode, DesignStyleDeclaration } from './types'
@@ -320,21 +323,30 @@ function parsedChildToDesignNode(
   const rawAttrs = attrsToRecord(node.attrs)
   const attrs = sanitizeAttrs(tagName, rawAttrs, false)
   const inlineStyle = sanitizeStyle(parseStyleAttribute(rawAttrs.style), false)
+  // Keep an SVG picture for vector import while omitting its URL from serialized markup.
+  const inlineSVG = tagName === 'img' && rawAttrs.src ? parseDataURL(rawAttrs.src) : null
+  const image =
+    inlineSVG?.mimeType === 'image/svg+xml'
+      ? { url: rawAttrs.src, bytes: inlineSVG.bytes, contentType: inlineSVG.mimeType }
+      : undefined
   return {
+    ...(image ? { image } : {}),
     type: 'element',
     tagName,
     attrs,
-    children: node.childNodes
-      .map((child, index) =>
-        parsedChildToDesignNode(
-          child,
-          parseStyleAttribute,
-          INLINE_TAGS.has(tagName.toLowerCase()),
-          node.childNodes,
-          index
+    children: joinAdjacentText(
+      node.childNodes
+        .map((child, index) =>
+          parsedChildToDesignNode(
+            child,
+            parseStyleAttribute,
+            INLINE_TAGS.has(tagName.toLowerCase()),
+            node.childNodes,
+            index
+          )
         )
-      )
-      .filter((child): child is DesignNode => child !== null),
+        .filter((child): child is DesignNode => child !== null)
+    ),
     ...(inlineStyle ? { inlineStyle } : {})
   }
 }
@@ -346,11 +358,13 @@ export function parseInertHTML(
   const fragment = parseFragment(html)
   return {
     type: 'document',
-    children: fragment.childNodes
-      .map((node, index) =>
-        parsedChildToDesignNode(node, parseStyleAttribute, false, fragment.childNodes, index)
-      )
-      .filter((node): node is DesignNode => node !== null)
+    children: joinAdjacentText(
+      fragment.childNodes
+        .map((node, index) =>
+          parsedChildToDesignNode(node, parseStyleAttribute, false, fragment.childNodes, index)
+        )
+        .filter((node): node is DesignNode => node !== null)
+    )
   }
 }
 

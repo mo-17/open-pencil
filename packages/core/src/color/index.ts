@@ -16,17 +16,6 @@ export {
   contrastRatio,
   darkenForContrast,
   readableForeground,
-  resolveOkHCLForPreview,
-  parseDisplayableColor,
-  resolveRGBAForPreview,
-  resolveNodeFillColor,
-  resolveNodeStrokeColor,
-  colorToDisplayCSS,
-  getDefaultRenderColorSpace,
-  type RenderColorSpace,
-  type ColorIntentSpace,
-  type ColorPreviewOptions,
-  type ResolvedRenderColor,
   okhclToRGBA,
   rgbaToOkHCL,
   serializeOkHCLPayload,
@@ -39,6 +28,5 @@ export {
   getFillOkHCL,
   getStrokeOkHCL,
   type OkHCLColor,
-  type OkHCLPayload,
-  type OkHCLColorSpace
+  type OkHCLPayload
 } from '@open-pencil/scene-graph/color'

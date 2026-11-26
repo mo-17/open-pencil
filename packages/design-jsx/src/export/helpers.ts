@@ -20,7 +20,7 @@ export function formatShadow(e: Effect): string | null {
   return `${e.offset.x} ${e.offset.y} ${e.radius} ${formatColor(e.color, e.color.a)}`
 }
 
-export const escapeJSXText = jsx.escapeTextEntities
+export const escapeJSXText: (text: string) => string = jsx.escapeTextEntities
 
 export function formatProp(key: string, value: unknown): string {
   if (typeof value === 'string') {

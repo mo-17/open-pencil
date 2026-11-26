@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { ModuleScalarCommit } from '@/app/lowcode/module-editor/scalar'
 import { orgChartParentChoices, orgChartParentValue } from '@/app/lowcode/org-chart-editor'
@@ -14,7 +15,7 @@ import AppCheckbox from '@/components/ui/toggle/AppCheckbox.vue'
 
 const { owner, config } = defineProps<{ owner?: SceneNode; config: JSONObject }>()
 const emit = defineEmits<{ commit: [request: ModuleScalarCommit] }>()
-const p = usePanelMessages()
+const p = useMessages('panels')
 const chart = useOrgChartDraft(
   () => owner,
   () => config,

@@ -1,4 +1,4 @@
-import { minOf } from '@open-pencil/scene-graph/arrays'
+import { minOf } from '@open-pencil/std/arrays'
 
 import { type OutboxJob, PARKED_ATTEMPT_AT } from '@/app/storage/sync/types'
 

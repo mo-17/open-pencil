@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   designPanelWorkspace,
@@ -12,7 +12,7 @@ import {
   type PreviewToolbarLayout
 } from '@/app/settings/preview-toolbar-layout'
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 
 const workspaceOptions = computed<
   Array<{ value: DesignPanelWorkspace; label: string; hint: string }>

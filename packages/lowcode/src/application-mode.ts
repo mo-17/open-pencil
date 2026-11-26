@@ -7,7 +7,7 @@ import type {
   SceneGraph,
   SceneNode
 } from '@open-pencil/scene-graph'
-import { insertAll } from '@open-pencil/scene-graph/arrays'
+import { insertAll } from '@open-pencil/std/arrays'
 
 import { validateLowcodeApplicationGuardRoutes } from './application-mode/guards/routes'
 import {

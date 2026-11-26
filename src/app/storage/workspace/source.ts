@@ -10,6 +10,7 @@ import {
   storageLocationOf,
   storageProfileId
 } from '@/app/integrations/storage'
+import type { StorageLocationInput } from '@/app/integrations/storage/location'
 import {
   getLocalCanvasStore,
   type LocalCanvasMeta,
@@ -64,12 +65,8 @@ export function createStorageWorkspaceSource(
   let generation = 0
   const isCurrent = async (requested: StorageLocation) =>
     sameStorageLocation(requested, await authorizedLocation(location()))
-  const isHere = (
-    metadata: Omit<StorageLocation, 'authority'> & {
-      authority?: StorageLocation['authority'] | null
-    },
-    requested: StorageLocation
-  ) => sameStorageLocation(storageLocationOf(metadata), requested)
+  const isHere = (metadata: StorageLocationInput, requested: StorageLocation) =>
+    sameStorageLocation(storageLocationOf(metadata), requested)
 
   return {
     subscribe(listener: () => void): () => void {

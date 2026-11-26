@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { AlertDialogCancel, AlertDialogDescription, AlertDialogTitle } from 'reka-ui'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { AppAlertDialogRoot, AppDialogBody, AppDialogFooter } from '@/components/ui/dialog'
 import { useHeldContent } from '@/components/ui/overlay/held'
@@ -20,7 +20,7 @@ const emit = defineEmits<{
   confirm: []
 }>()
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const heldReview = useHeldContent(() => review)
 </script>
 

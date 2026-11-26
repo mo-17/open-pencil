@@ -1,6 +1,7 @@
 import { zipSync, type Zippable } from 'fflate'
 
 import { digestCanonicalManifest } from '@open-pencil/scene-graph/signed-manifest'
+import { isAbortError } from '@open-pencil/std/errors'
 
 import type { SupabaseManagementAccountAuthorityV1 } from '@/app/lowcode/supabase/management-client'
 /* oxlint-disable max-lines, typescript-eslint/no-unnecessary-condition, typescript-eslint/no-unnecessary-boolean-literal-compare -- Host transport inputs are runtime trust-boundary data despite their literal TypeScript fields; its release flow stays together for auditability. */
@@ -137,10 +138,7 @@ const waitForAbortable = createManagementOperationWaiter('Supabase Edge Function
 function fetchFailure(cause: unknown, signal: AbortSignal | undefined): never {
   if (signal?.aborted) return releaseError('aborted')
   if (cause instanceof SupabaseEdgeFunctionReleaseError) throw cause
-  if (
-    cause instanceof DOMException &&
-    (cause.name === 'TimeoutError' || cause.name === 'AbortError')
-  ) {
+  if (cause instanceof DOMException && (cause.name === 'TimeoutError' || isAbortError(cause))) {
     return releaseError(cause.name === 'TimeoutError' ? 'timeout' : 'aborted')
   }
   return releaseError('network-failed')

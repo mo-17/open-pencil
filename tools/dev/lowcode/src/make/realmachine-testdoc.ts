@@ -19,8 +19,8 @@ import { fontManager } from '@open-pencil/core/text'
 import { resolveWorkspaceRoot } from '@open-pencil/package-artifacts-tools'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import type { ActionDef, Fill, SceneNode, WorkflowDef } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { Color } from '@open-pencil/scene-graph/primitives'
+import { appendAll } from '@open-pencil/std/arrays'
 
 await fontManager.loadFont('Inter', 'Regular')
 await fontManager.loadFont('Inter', 'SemiBold')

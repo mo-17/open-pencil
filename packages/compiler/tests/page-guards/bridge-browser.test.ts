@@ -217,8 +217,7 @@ async function loadFixture(page: Page, transport: Transport): Promise<LoadedFixt
         .evaluate(
           () =>
             Boolean((window as FixtureWindow).__GUARD_FIXTURE__) &&
-            (window as Window & { __openPencilPreviewBridge?: boolean })
-              .__openPencilPreviewBridge === true
+            Reflect.get(window, '__openPencilPreviewBridge') === true
         )
     )
     .toBe(true)

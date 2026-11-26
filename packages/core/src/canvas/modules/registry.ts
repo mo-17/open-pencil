@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import {
   moduleDefinitionKey,
@@ -8,7 +7,7 @@ import {
 } from '@open-pencil/scene-graph/module'
 
 import { renderMapModulePreview } from '#core/canvas/lowcode'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { MAP_MODULE_TYPE, MAP_PLUGIN_ID } from '#core/plugins/map'
 
 import { ACCORDION_MODULE_CANVAS_ADAPTER, renderAccordionModulePreview } from './accordion'

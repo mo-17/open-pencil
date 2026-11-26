@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useCollabInjected } from '@/app/collab/use'
 
@@ -23,7 +23,7 @@ const TARGET_KEY = {
 
 export function usePresenceConflictBanner(kind: ConflictBannerKind) {
   const collab = useCollabInjected()
-  const { dialogs } = useI18n()
+  const dialogs = useMessages('dialogs')
 
   return computed<string | null>(() => {
     if (!collab?.state.value.connected) return null

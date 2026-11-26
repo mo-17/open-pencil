@@ -1,5 +1,5 @@
 import type { NodeType } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { parseBackendResourceDataSource } from './backend/client-bindings/shape'
 import { validateColorInputProps } from './color-input'

@@ -1,6 +1,7 @@
+import { isAbortError, errorMessage, toError } from '@open-pencil/std/errors'
+
 import { decodeTauriStderr } from '@/app/shell/ui'
 
-import { asCLIOutputError } from '../cli-output'
 import { createPreviewNativeCommand } from '../host/native-command'
 import {
   buildMicrofrontendExportArgs,
@@ -46,7 +47,7 @@ export function createMicrofrontendExportAbortError(): DOMException {
 }
 
 export function isMicrofrontendExportAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError'
+  return error instanceof DOMException && isAbortError(error)
 }
 
 export async function runMicrofrontendExportCLI(
@@ -97,7 +98,7 @@ export async function runMicrofrontendExportCLI(
       if (!cancelRequested || !child || killStarted || settled) return
       killStarted = true
       void child.kill().catch((error: unknown) => {
-        const detail = error instanceof Error ? error.message : String(error)
+        const detail = errorMessage(error)
         stderrTail = `${stderrTail}\nFailed to stop microfrontend build: ${detail}`.slice(
           -MAX_STDERR_TAIL
         )
@@ -138,7 +139,7 @@ export async function runMicrofrontendExportCLI(
         }
         finish(() => resolve(result))
       } catch (error) {
-        finish(() => reject(asCLIOutputError(error)))
+        finish(() => reject(toError(error)))
       }
     })
     command.on('error', (error: string) =>
@@ -161,9 +162,7 @@ export async function runMicrofrontendExportCLI(
         }
         const hint =
           'Failed to spawn `bun`. Ensure bun is available to the desktop app launching environment.'
-        finish(() =>
-          reject(new Error(`${error instanceof Error ? error.message : String(error)} — ${hint}`))
-        )
+        finish(() => reject(new Error(`${errorMessage(error)} — ${hint}`)))
       })
   })
 }

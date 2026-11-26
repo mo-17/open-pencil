@@ -1,7 +1,7 @@
 import type { ActionDef, DocumentStateDef, NodeType, SceneNode } from '@open-pencil/scene-graph'
 import { parseColor } from '@open-pencil/scene-graph/color'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 import { lineHeightPixels, pixelLength } from '@open-pencil/scene-graph/text'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import type { ComponentTemplateEditor } from './types'
 

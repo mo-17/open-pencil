@@ -1,19 +1,20 @@
 import { isEqual, omitBy, pick } from 'es-toolkit'
 
 import type { ArcData, NodeType, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { DEFAULT_FONT_FAMILY } from '@open-pencil/scene-graph/constants'
 import { counterAxisSpacingOf, layoutSizing } from '@open-pencil/scene-graph/layout'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 import { resolveNodeTextDirection } from '@open-pencil/scene-graph/text/direction'
 import { vectorNetworkPaths } from '@open-pencil/scene-graph/vector-network'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { BLEND_MODE, TEXT_ALIGN, TEXT_ALIGN_VERTICAL, TEXT_CASE, TEXT_DECORATION } from '../enums'
 import { textLengthJSX } from '../overrides/text'
 import { withPropertyBindings } from './components/properties'
-import { type ComponentReference, componentReferences } from './components/references'
+import { componentReferences } from './components/references'
+import type { ComponentReference } from './components/references'
 import { collectDecorationProps } from './decoration'
-import { collectFontSettingProps, FONT_SETTING_FIELDS } from './font'
+import { FONT_SETTING_FIELDS, collectFontSettingProps } from './font'
 import {
   collectCornerRadii,
   collectPadding,
@@ -23,8 +24,10 @@ import {
 } from './helpers'
 import { collectEffectProps, collectFillProps, collectStrokeProps } from './paints'
 import { collectStateProps } from './state'
-import { type JSXProp, plainValue } from './value'
-import { type VariableExport, variableReferences } from './variables'
+import type { JSXProp } from './value'
+import { plainValue } from './value'
+import { variableReferences } from './variables'
+import type { VariableExport } from './variables'
 
 export type { JSXProp } from './value'
 

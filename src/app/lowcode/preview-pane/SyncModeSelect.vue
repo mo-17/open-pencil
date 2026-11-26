@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { useCodeMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { PreviewRefreshPolicy } from './compile-scheduler'
 
 const policy = defineModel<PreviewRefreshPolicy>({ required: true })
 const { disabled = false, id } = defineProps<{ disabled?: boolean; id?: string }>()
-const messages = useCodeMessages()
+const messages = useMessages('code')
 </script>
 
 <template>

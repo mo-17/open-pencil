@@ -2,6 +2,7 @@
 import { PopoverContent, PopoverPortal, PopoverTrigger } from 'reka-ui'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
+import { errorMessage } from '@open-pencil/std/errors'
 import { useSceneComputed } from '@open-pencil/vue'
 
 import {
@@ -159,7 +160,7 @@ async function submit(): Promise<void> {
     runtimeConfig = currentRuntimeConfig()
     runtimeError.value = null
   } catch (error) {
-    runtimeError.value = error instanceof Error ? error.message : String(error)
+    runtimeError.value = errorMessage(error)
     return
   }
   await deploy(
@@ -206,7 +207,7 @@ async function restoreProviderDeploy(entry: DeployHistoryEntry): Promise<void> {
     })
     rollbackNotice.value = `Restored Netlify deploy ${result.deployId}${result.url ? ` · ${result.url}` : ''}.`
   } catch (e) {
-    rollbackNotice.value = e instanceof Error ? e.message : String(e)
+    rollbackNotice.value = errorMessage(e)
   }
 }
 
@@ -240,7 +241,7 @@ function saveCurrentTarget(): void {
     )
     runtimeError.value = null
   } catch (error) {
-    runtimeError.value = error instanceof Error ? error.message : String(error)
+    runtimeError.value = errorMessage(error)
     return
   }
   targetNotice.value = `Saved ${environment.value} target.`

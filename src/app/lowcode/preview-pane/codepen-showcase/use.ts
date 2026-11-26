@@ -1,3 +1,4 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
 import * as nativeCoreModule from '@tauri-apps/api/core'
 import { onScopeDispose } from 'vue'
 
@@ -116,7 +117,7 @@ function effectiveInput(input: CodePenShowcaseInput): Readonly<Record<string, un
 export async function digestCodePenShowcaseInput(input: CodePenShowcaseInput): Promise<string> {
   const bytes = new TextEncoder().encode(JSON.stringify(effectiveInput(input)))
   const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes))
-  return [...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  return bytesToHex(digest)
 }
 
 const DEFAULT_DEPENDENCIES: CodePenShowcaseDependencies = Object.freeze({

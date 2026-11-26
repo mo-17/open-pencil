@@ -8,7 +8,11 @@ import { enforcedAspectRatio } from '@open-pencil/scene-graph/layout'
 import { collectResizeDescendants, createResizeSnapshot } from '@open-pencil/scene-graph/resize'
 import { webCryptoBuffer } from '@open-pencil/scene-graph/signed-manifest'
 
-import { applyResize, cancelResizePreview, commitResizePreview } from '#vue/shared/input/resize'
+import {
+  applyResize,
+  cancelResizePreview,
+  commitResizePreview
+} from '#vue/shared/input/resize/apply'
 import type { DragResize } from '#vue/shared/input/types'
 
 const editors: Editor[] = []

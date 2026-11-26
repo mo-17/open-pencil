@@ -1,6 +1,7 @@
 import { ref, watch, type Ref } from 'vue'
 
 import { encodeBase64Text } from '@open-pencil/core/bytes'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { parseAIPopoutControls, type AIPopoutControls } from '@/app/ai/popout/controls'
 import {
@@ -70,10 +71,6 @@ export interface AIPopoutSessionController {
   setAIPopoutDisabled(disabled: boolean): Promise<void>
   notifyAIPopoutDestroyed(payload: unknown): void
   dispatchAIPopoutIntent(payload: unknown): Promise<void>
-}
-
-function errorMessage(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
 }
 
 function isExactObject(value: unknown, keys: readonly string[]): value is object {

@@ -8,7 +8,7 @@ import {
   type MotionSceneMarker,
   type MotionSceneTrigger
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useCollabInjected } from '@/app/collab/context'
 import { MOTION_CHANNELS, type MotionChannel } from '@/app/properties/motion/timeline'
@@ -17,7 +17,7 @@ import { useMotionSceneTimelineEditor } from '@/app/properties/use-motion-scene-
 export const MOTION_SCENE_MIXED_NUMBER = Symbol('motion-scene-mixed-number')
 
 function createMotionSceneTimelineView() {
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
   const collab = useCollabInjected()
   const editor = useMotionSceneTimelineEditor()
   const translateDeltaMs = ref(100)

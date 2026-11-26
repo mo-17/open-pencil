@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useStore } from '@nanostores/vue'
 import {
   ToolbarButton,
   DropdownMenuContent,
@@ -11,7 +10,8 @@ import { tv } from 'tailwind-variants'
 import { computed } from 'vue'
 import IconPuzzle from '~icons/lucide/puzzle'
 
-import { locale as appLocale, usePanelMessages, useDialogMessages } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { insertModuleAsset } from '@/app/assets/module-insertion'
 import { useEditorStore } from '@/app/editor/active-store'
@@ -41,9 +41,9 @@ const { ui, mobile = false } = defineProps<{
 
 const editor = useEditorStore()
 const { showActionToast } = useActionToast()
-const panels = usePanelMessages()
-const dialogs = useDialogMessages()
-const locale = useStore(appLocale)
+const panels = useMessages('panels')
+const dialogs = useMessages('dialogs')
+const { locale } = useLocale()
 const toolbar = tv(toolbarTheme)
 const styles = computed(() => toolbar({ mobile }))
 const menuCls = useMenuUI({ content: 'min-w-48' })
@@ -93,7 +93,7 @@ async function addModule(module: InstalledPluginModule): Promise<void> {
   } catch (cause) {
     showActionToast(
       dialogs.value.pluginOperationFailed({
-        error: cause instanceof Error ? cause.message : String(cause)
+        error: errorMessage(cause)
       })
     )
   }

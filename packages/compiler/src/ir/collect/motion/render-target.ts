@@ -64,15 +64,21 @@ function addMotionTargetAdvanced(
     }))
   }
   if (channels.effects) {
-    target.effects = node.effects.map((effect) => ({
-      type: effect.type,
-      color: { ...effect.color },
-      x: effect.offset.x,
-      y: effect.offset.y,
-      radius: effect.radius,
-      spread: effect.spread,
-      visible: effect.visible
-    }))
+    target.effects = node.effects.flatMap((effect) =>
+      effect.type === 'NOISE' || effect.type === 'TEXTURE'
+        ? []
+        : [
+            {
+              type: effect.type,
+              color: { ...effect.color },
+              x: effect.offset.x,
+              y: effect.offset.y,
+              radius: effect.radius,
+              spread: effect.spread,
+              visible: effect.visible
+            }
+          ]
+    )
   }
   if (channels.cornerRadii) {
     target.cornerRadii = node.independentCorners

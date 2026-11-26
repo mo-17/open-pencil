@@ -7,7 +7,8 @@ import type {
   SceneGraph,
   SceneNode
 } from '@open-pencil/scene-graph'
-import { MIXED, usePanelMessages } from '@open-pencil/vue'
+import { MIXED } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   responsiveFieldState,
@@ -33,7 +34,7 @@ const { node, graph, breakpoint, context } = defineProps<{
   breakpoint: ResponsiveBreakpoint
   context: ResponsiveEditContext
 }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const { active, setField, clearBreakpoint } = useResponsiveFields({
   node: () => node,
   graph: graph,

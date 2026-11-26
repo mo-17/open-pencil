@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 
 import { parsePluginObjectParameterValue } from '@open-pencil/plugin-contracts'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
-import { useI18n } from '@open-pencil/vue'
+import type { JSONValue } from '@open-pencil/std/json'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import {
   APPLICATION_SECURITY_READINESS_RESULT,
@@ -14,7 +14,7 @@ import {
 import AppBadge from '@/components/ui/feedback/AppBadge.vue'
 
 const { data } = defineProps<{ data?: JSONValue }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false

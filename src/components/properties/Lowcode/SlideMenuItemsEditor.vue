@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 
 import { SLIDE_MENU_MODULE_LIMITS, type SlideMenuItemV1 } from '@open-pencil/core/plugins'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 const {
   modelValue,
@@ -18,7 +18,7 @@ const emit = defineEmits<{
   commit: [value: SlideMenuItemV1[]]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const draft = ref(cloneItems(modelValue))
 
 watch(

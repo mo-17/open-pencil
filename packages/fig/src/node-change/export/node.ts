@@ -1,24 +1,7 @@
-import { variantSet } from '#fig/document/component/links'
-import type { DerivedSymbolOverride } from '#fig/instance-overrides/types'
-import {
-  effectiveFigmaRawNodeFields,
-  effectiveFigmaSourcePayload,
-  staleFigmaRawFields
-} from '#fig/source-metadata'
-import { compact } from 'es-toolkit/array'
+import { effectiveFigmaRawNodeFields } from '#fig/source-metadata'
 
-import type { NodeChange } from '@open-pencil/kiwi/fig/codec'
-import { guidToString } from '@open-pencil/kiwi/fig/guid'
-import {
-  type ComponentPropertyDefinition,
-  type ComponentPropertyReferenceField,
-  type LayoutGrid,
-  type SceneGraph,
-  type SceneNode,
-  type VariantPropSpec
-} from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
-import { variantOptions } from '@open-pencil/scene-graph/components'
+import type { Effect as KiwiEffect, NodeChange } from '@open-pencil/kiwi/fig/codec'
+import { type LayoutGrid, type SceneNode } from '@open-pencil/scene-graph'
 import {
   DEFAULT_STROKE_MITER_LIMIT,
   DEFAULT_STROKE_WEIGHT
@@ -32,13 +15,11 @@ import {
 } from '@open-pencil/scene-graph/layout'
 import { siblingOrderKeys } from '@open-pencil/scene-graph/order-keys'
 import { OPEN_PENCIL_PLUGIN_DATA, withPluginData } from '@open-pencil/scene-graph/plugin-data'
-import { type GUID, type Matrix, type Vector } from '@open-pencil/scene-graph/primitives'
+import type { GUID } from '@open-pencil/scene-graph/primitives'
 
-/* eslint-disable max-lines */
-import { bytesToHex } from '../bytes'
 import { exportCanvasGuides } from '../canvas-guides'
-import { instanceExportAddress, snapshotInstanceGeometry } from '../instance/geometry'
 import { applyLayoutPreferences } from '../layout-preferences'
+import { modeledEffectIndexes } from '../paint'
 import {
   applyExportSettingsPluginData,
   applyLibrarySourcePluginData,
@@ -46,36 +27,33 @@ import {
   mergePluginData,
   serializePluginRelaunchData
 } from '../plugin-data'
+import { serializeSlide } from '../slides'
 import { serializeNodeStatus } from '../status'
+import { exportNodeSize, exportNodeTransform, savedInFigmaBox } from './box'
 import {
-  componentPropAssignment,
-  componentPropertyValue,
-  componentPropertyVariableValue
-} from './assignments/values'
-import {
-  applyColorVariableBinding,
-  bindKiwiEffects,
   createEffects,
   createFillPaints,
   createStrokePaints,
   exportedStyleReference,
   getOrCreateNodeGuid,
-  getOrCreatePropertyGuid,
-  instanceGuidResolver,
   type KiwiNodeChange,
-  type KiwiSymbolOverridePayload,
-  parseGuidOrNull,
-  resolveInstanceComponentId,
   type SceneNodeToKiwiContext
 } from './context'
 import { generatedFrameRecord, writesGeneratedFrame } from './generated'
-import { writeOwnInstanceName } from './instance-name'
-import { mergeOverrides, serializeRuntimePropertyOverrides } from './override-claims'
-import { boundPropertyGuid, variantPropertyCopies, writtenSetProperties } from './property-copies'
+import { applyComponentMetadata, applyStateGroup, mergeParameterBindings } from './properties'
+import {
+  applyRawFigmaNodeFields,
+  materializeFigmaPayload,
+  suppressAbsentOpaqueStructuralFields
+} from './raw-fields'
 import { exportedNode } from './resolved-bindings'
-import { slotDefinitionFields } from './slots'
+import { applyInstancePayload } from './symbol-data'
 import { serializeText } from './text'
 import { applyVariableModes } from './variable-modes'
+
+export { buildComponentPropIndex } from './properties'
+export { materializeFigmaPayload } from './raw-fields'
+export type { MaterializeFigmaPayloadOptions } from './raw-fields'
 
 export type { KiwiNodeChange, SceneNodeToKiwiContext } from './context'
 
@@ -122,826 +100,10 @@ function exportOrderKey(
   return entry.keyById.get(node.id) ?? context.fractionalPosition(childIndex)
 }
 
-const OPAQUE_STRUCTURAL_FIELD_EDIT_KEYS = {
-  name: ['name'],
-  visible: ['visible'],
-  opacity: ['opacity'],
-  size: ['width', 'height'],
-  transform: ['x', 'y', 'rotation', 'flipX', 'flipY'],
-  frameMaskDisabled: ['clipsContent']
-} as const
-
-type OpaqueStructuralField = keyof typeof OPAQUE_STRUCTURAL_FIELD_EDIT_KEYS
-
-function deleteOpaqueStructuralField(
-  nodeChange: KiwiNodeChange,
-  field: OpaqueStructuralField
-): void {
-  switch (field) {
-    case 'name':
-      delete nodeChange.name
-      break
-    case 'visible':
-      delete nodeChange.visible
-      break
-    case 'opacity':
-      delete nodeChange.opacity
-      break
-    case 'size':
-      delete nodeChange.size
-      break
-    case 'transform':
-      delete nodeChange.transform
-      break
-    case 'frameMaskDisabled':
-      delete nodeChange.frameMaskDisabled
-      break
-  }
-}
-
 type KiwiBooleanOperation = NonNullable<NodeChange['booleanOperation']>
 
 function toKiwiBooleanOperation(operation: SceneNode['booleanOperation']): KiwiBooleanOperation {
   return operation === 'EXCLUDE' ? 'XOR' : (operation ?? 'UNION')
-}
-
-function componentPropertyTypeForKiwi(type: string) {
-  if (type === 'BOOLEAN') return 'BOOL'
-  return type
-}
-
-const FIGMA_PAYLOAD_VARIABLE_MAP_FIELDS = new Set([
-  'variableConsumptionMap',
-  'parameterConsumptionMap'
-])
-const FIGMA_PAYLOAD_PAINT_VARIABLE_FIELDS = new Set([
-  'colorVar',
-  'colorVariableBinding',
-  'opacityVar'
-])
-
-const SUPPORTED_VARIABLE_DATA_TYPES = new Set([
-  'BOOLEAN',
-  'FLOAT',
-  'STRING',
-  'ALIAS',
-  'COLOR',
-  'SYMBOL_ID',
-  'TEXT_DATA',
-  'PROP_REF'
-])
-
-interface FigmaPayloadVariableMap {
-  entries?: unknown[]
-}
-
-interface FigmaPayloadVariableMapEntry {
-  variableData?: { dataType?: string; value?: { propRefValue?: unknown } }
-}
-
-function isFigmaPayloadVariableMap(value: unknown): value is FigmaPayloadVariableMap {
-  return !!value && typeof value === 'object' && !Array.isArray(value) && 'entries' in value
-}
-
-function isFigmaPayloadVariableMapEntry(value: unknown): value is FigmaPayloadVariableMapEntry {
-  return !!value && typeof value === 'object' && !Array.isArray(value)
-}
-
-function isSupportedVariableMapEntry(value: unknown): boolean {
-  if (!isFigmaPayloadVariableMapEntry(value)) return false
-  const entry = value
-  const dataType = entry.variableData?.dataType
-  return (
-    (typeof dataType === 'string' && SUPPORTED_VARIABLE_DATA_TYPES.has(dataType)) ||
-    !!entry.variableData?.value?.propRefValue
-  )
-}
-
-function isPropRefVariableMapEntry(value: unknown): boolean {
-  if (!isFigmaPayloadVariableMapEntry(value)) return false
-  const entry = value
-  return entry.variableData?.dataType === 'PROP_REF' || !!entry.variableData?.value?.propRefValue
-}
-
-function materializeSafeVariableMap(
-  value: unknown,
-  blobs: Uint8Array[],
-  options: MaterializeFigmaPayloadOptions,
-  predicate: (value: unknown) => boolean
-): unknown {
-  if (!isFigmaPayloadVariableMap(value)) return undefined
-  const entries = value.entries?.filter(predicate) ?? []
-  if (entries.length === 0) return undefined
-  return {
-    entries: entries.map((entry) => materializeFigmaPayload(entry, blobs, options))
-  }
-}
-
-export interface MaterializeFigmaPayloadOptions {
-  blobIndexByHex?: Map<string, number>
-  includePaintVariables?: boolean
-  includeVariableMaps?: boolean
-}
-
-function materializeFigmaBlob(
-  value: { __openPencilFigmaBlob?: Uint8Array | Record<string, number> },
-  blobs: Uint8Array[],
-  options: MaterializeFigmaPayloadOptions
-): number {
-  const blob = value.__openPencilFigmaBlob
-  const bytes = blob instanceof Uint8Array ? blob : new Uint8Array(Object.values(blob ?? {}))
-  const key = bytesToHex(bytes)
-  const existing = options.blobIndexByHex?.get(key)
-  if (existing !== undefined) return existing
-  const index = blobs.length
-  blobs.push(bytes)
-  options.blobIndexByHex?.set(key, index)
-  return index
-}
-
-function normalizeFigmaPayloadValue(key: string, value: unknown): unknown {
-  if (key === 'stackCounterAlignItems' && value === 'STRETCH') return 'MIN'
-  if (
-    (key === 'stackJustify' ||
-      key === 'stackPrimaryAlignItems' ||
-      key === 'stackCounterAlign' ||
-      key === 'stackCounterAlignItems') &&
-    value === 'SPACE_EVENLY'
-  ) {
-    return 'SPACE_BETWEEN'
-  }
-  return value
-}
-
-export function materializeFigmaPayload(
-  value: unknown,
-  blobs: Uint8Array[],
-  options: MaterializeFigmaPayloadOptions = {}
-): unknown {
-  if (value instanceof Uint8Array) return value
-  if (Array.isArray(value))
-    return value.map((item) => materializeFigmaPayload(item, blobs, options))
-  if (!value || typeof value !== 'object') return value
-  if ('__openPencilFigmaBlob' in value) {
-    return materializeFigmaBlob(
-      value as { __openPencilFigmaBlob?: Uint8Array | Record<string, number> },
-      blobs,
-      options
-    )
-  }
-
-  const materialized: Record<string, unknown> = {}
-  for (const [key, child] of Object.entries(value)) {
-    if (FIGMA_PAYLOAD_PAINT_VARIABLE_FIELDS.has(key) && !options.includePaintVariables) continue
-    if (FIGMA_PAYLOAD_VARIABLE_MAP_FIELDS.has(key)) {
-      const variableMap = materializeSafeVariableMap(
-        child,
-        blobs,
-        options,
-        options.includeVariableMaps ? isSupportedVariableMapEntry : isPropRefVariableMapEntry
-      )
-      if (variableMap !== undefined) materialized[key] = variableMap
-      continue
-    }
-    materialized[key] = normalizeFigmaPayloadValue(
-      key,
-      materializeFigmaPayload(child, blobs, options)
-    )
-  }
-  return materialized
-}
-
-/**
- * Fields that are ALWAYS set by explicit serialization and must NOT be
- * overwritten by rawNodeFields (which may contain stale Figma defaults).
- * rawNodeFields is a fallback for fields NOT covered by the explicit path.
- *
- * Additionally, applyRawFigmaNodeFields skips any key already present on `nc`,
- * so conditionally-set fields (fontVariations, derivedTextData, strokeJoin,
- * strokeWeight, miterLimit, etc.) are automatically protected when set.
- *
- * NOTE: fillGeometry, strokeGeometry, and vectorData are deliberately NOT
- * listed here. When nodeForGeometryExport suppresses explicit serialization
- * (because raw geometry exists), rawNodeFields must supply these fields.
- */
-const RAW_FIELDS_OVERRIDE_BLOCKLIST = new Set([
-  // Fields that are structurally dangerous if overwritten by stale raw data:
-  'pageType',
-  'derivedSymbolData',
-  'derivedSymbolDataLayoutVersion',
-  'sourceLibraryKey',
-  'minSize',
-  'maxSize',
-  // Variable consumption maps: explicit serialization always sets these when
-  // bindings exist, and our VARIABLE_BINDING_FIELDS mapping may produce different
-  // kiwi field names than the original raw data for library variable references.
-  'variableConsumptionMap',
-  'parameterConsumptionMap'
-])
-
-/**
- * Resize reflowed this path-text node (glyphs regenerated, strokeGeometry
- * cleared). The raw strokeGeometry silhouettes are still at the pre-resize
- * size, so exporting them would paint stale full-size outlines.
- */
-function isReflowedStrokedPathText(node: SceneNode): boolean {
-  if (node.type !== 'TEXT' || node.textPathData === null) return false
-  if ((node.derivedTextGlyphs?.length ?? 0) === 0 || node.textPathBox === null) return false
-  if (node.strokeGeometry.length !== 0) return false
-  // Only when the node has stroke paint but its baked silhouettes were
-  // cleared by reflow (see resize.ts). Fill-only path text (no stroke paint,
-  // so strokeGeometry is always empty) is untouched and keeps its raw
-  // derivedTextData verbatim.
-  //
-  // This must key off live node.strokes, not rawNodeFields.strokeGeometry:
-  // clearResizedRawGeometry (resize.ts) deletes that raw field on every
-  // resize commit, so it's already gone by the time a reflowed node reaches
-  // export and can never be used to detect reflow here.
-  return node.strokes.length > 0
-}
-
-/**
- * An imported path-text node that was edited after import — moving/rotating
- * clears rawTransform (see clearEditedSourceMetadata), so the transform + size
- * are recomputed from the node's post-expand box (exportNodeTransform /
- * exportNodeSize). But the raw derivedTextData + baked silhouettes are still the
- * PRE-expand (un-shifted) payload — exporting them against the shifted box
- * re-triggers the import expand on reimport and drifts the node. Rebuild
- * derivedTextData from the live (shifted) glyphs and re-derive silhouettes,
- * exactly like the reflow path. rawTransform === null is the "edited" signal;
- * pristine nodes keep rawTransform and their raw payload verbatim.
- */
-function isEditedPathText(node: SceneNode): boolean {
-  return (
-    node.type === 'TEXT' &&
-    node.textPathData !== null &&
-    // "Edited" = the raw transform no longer backs the node. Editing does not
-    // clear source.fig.rawTransform directly; effectiveFigmaSourcePayload
-    // derives it from source.editedFields, so ask that, not the raw field.
-    effectiveFigmaSourcePayload(node).rawTransform === null &&
-    (node.derivedTextGlyphs?.length ?? 0) > 0
-  )
-}
-
-/** The raw fields a node writes, without the ones it writes from its current state instead. */
-function writableRawFields(
-  context: SceneNodeToKiwiContext,
-  node: SceneNode
-): Record<string, unknown> {
-  let rawFields = effectiveFigmaRawNodeFields(node)
-  // A variant writes its copies of its set's properties from the set (`variantPropertyCopies`).
-  if (variantSet(context.graph, node) && 'componentPropDefs' in rawFields) {
-    rawFields = { ...rawFields }
-    delete rawFields.componentPropDefs
-  }
-  if (isReflowedStrokedPathText(node) || isEditedPathText(node)) {
-    // Strip before materializing so the stale blobs never enter the file:
-    // silhouettes are re-derived from glyphs by Figma/reimport, and
-    // derivedTextData was rebuilt from the reflowed glyphs by
-    // serializeTextProps (raw would clobber the new positions).
-    rawFields = { ...rawFields }
-    delete rawFields.strokeGeometry
-    delete rawFields.derivedTextData
-  }
-  return rawFields
-}
-
-function applyRawFigmaNodeFields(
-  context: SceneNodeToKiwiContext,
-  node: SceneNode,
-  nc: KiwiNodeChange
-): void {
-  const rawFields = writableRawFields(context, node)
-  const materialized = materializeFigmaPayload(rawFields, context.blobs, {
-    blobIndexByHex: context.blobIndexByHex,
-    includePaintVariables: true,
-    includeVariableMaps: true
-  }) as Partial<KiwiNodeChange>
-  for (const key of Object.keys(materialized) as (keyof KiwiNodeChange)[]) {
-    if (RAW_FIELDS_OVERRIDE_BLOCKLIST.has(String(key))) continue
-    // For paint arrays on imported nodes, the raw NC data preserves the
-    // original opacity/color.a split (e.g. opacity=0 for invisible strokes).
-    // The scene model may lose this distinction for instance children whose
-    // strokes are resolved from component overrides. Prefer the raw data,
-    // except for a bound color: Figma draws the color a paint saves, so it
-    // takes what its variable resolves to now.
-    if ((key === 'fillPaints' || key === 'strokePaints') && node.source.id) {
-      const paints = materialized[key]
-      const current = key === 'fillPaints' ? node.fills : node.strokes
-      nc[key] = paints?.map((paint, index) => {
-        const field = `${key === 'fillPaints' ? 'fills' : 'strokes'}/${index}/color`
-        const bound = applyColorVariableBinding(context, node, paint, field)
-        const resolved = node.boundVariables[field] ? current[index] : undefined
-        return resolved
-          ? {
-              ...bound,
-              color: context.safeColor(resolved.color),
-              opacity: resolved.opacity
-            }
-          : bound
-      })
-      continue
-    }
-    // Imported effects keep what OpenPencil does not model, and take the node's bindings.
-    if (key === 'effects' && node.source.id && materialized.effects) {
-      nc.effects = bindKiwiEffects(context, node, materialized.effects, true)
-      continue
-    }
-    if (key === 'derivedTextData' && node.source.id) {
-      nc.derivedTextData = materialized.derivedTextData
-      continue
-    }
-    if (key === 'textDecorationFillPaints' && node.source.id) {
-      nc.textDecorationFillPaints = materialized.textDecorationFillPaints
-      continue
-    }
-    // Skip any key already set on nc — explicit serialization takes priority
-    if (key in nc) continue
-    nc[key] = materialized[key]
-  }
-}
-
-function suppressAbsentOpaqueStructuralFields(node: SceneNode, nc: KiwiNodeChange): void {
-  if (!node.source.fig.rawNodeType) return
-  const presence = node.source.fig.rawStructuralFieldPresence
-  if (!presence) return
-  const editedFields = new Set(node.source.editedFields)
-  for (const field of Object.keys(OPAQUE_STRUCTURAL_FIELD_EDIT_KEYS) as OpaqueStructuralField[]) {
-    if (presence[field]) continue
-    const editKeys = OPAQUE_STRUCTURAL_FIELD_EDIT_KEYS[field]
-    if (editKeys.some((editKey) => editedFields.has(editKey))) continue
-    deleteOpaqueStructuralField(nc, field)
-  }
-}
-
-/** Known archive layers removed from the graph no longer have an instance address. */
-function retainsLiveArchiveAddress(
-  context: SceneNodeToKiwiContext,
-  entry: { guidPath?: { guids?: GUID[] } }
-): boolean {
-  return !(entry.guidPath?.guids ?? []).some((guid) => {
-    const nodeId = context.recordOwners?.get(guidToString(guid))
-    return nodeId !== undefined && !context.graph.getNode(nodeId)
-  })
-}
-
-function applyInstancePayload(
-  context: SceneNodeToKiwiContext,
-  node: SceneNode,
-  nc: KiwiNodeChange,
-  localIdCounter: { value: number }
-): void {
-  if (node.type !== 'INSTANCE' || !node.componentId) return
-  const symbolID = getOrCreateNodeGuid(
-    context,
-    resolveInstanceComponentId(context, node.componentId),
-    localIdCounter
-  )
-  const liveAddresses = new Set<string>()
-  const addressKey = (guids: readonly GUID[]) => guids.map(guidToString).join('/')
-  const resolveGuid = instanceGuidResolver(context, localIdCounter)
-  const collectAddresses = (target: SceneNode): void => {
-    const path = instanceExportAddress(context.graph, node, target, resolveGuid)
-    if (path) liveAddresses.add(addressKey(path))
-    for (const child of context.graph.getChildren(target.id)) collectAddresses(child)
-  }
-  collectAddresses(node)
-  const retainAddress = (entry: { guidPath?: { guids?: GUID[] } }): boolean => {
-    if (!retainsLiveArchiveAddress(context, entry)) return false
-    const path = entry.guidPath?.guids
-    if (!path?.length || liveAddresses.has(addressKey(path))) return true
-    // Unknown addresses can carry opaque data. A wholly known path absent from this
-    // instance's current expansion belongs to a layer a component swap removed.
-    return !path.every((guid) => context.recordOwners?.has(guidToString(guid)))
-  }
-  if (symbolID) {
-    const symbolData: NonNullable<KiwiNodeChange['symbolData']> = { symbolID }
-    const symbolOverrides: KiwiSymbolOverridePayload[] = []
-    if (node.source.fig.symbolOverrides.length > 0) {
-      appendAll(
-        symbolOverrides,
-        (
-          materializeFigmaPayload(node.source.fig.symbolOverrides, context.blobs, {
-            blobIndexByHex: context.blobIndexByHex,
-            includePaintVariables: true,
-            includeVariableMaps: true
-          }) as KiwiSymbolOverridePayload[]
-        ).filter(retainAddress)
-      )
-    }
-    const authored = serializeRuntimePropertyOverrides(context, node, localIdCounter, (target) =>
-      overridableNodeFields(context, target)
-    )
-    mergeOverrides(symbolOverrides, authored)
-    const ownPath = instanceExportAddress(
-      context.graph,
-      node,
-      node,
-      instanceGuidResolver(context, localIdCounter)
-    )
-    if (ownPath) writeOwnInstanceName(context.graph, node, ownPath, symbolOverrides)
-    if (symbolOverrides.length > 0) symbolData.symbolOverrides = symbolOverrides
-    if (!Number.isFinite(node.componentScale) || node.componentScale <= 0)
-      throw new Error('Invalid instance uniform scale')
-    if (node.componentScale !== 1 || node.source.fig.uniformScaleFactor != null) {
-      symbolData.uniformScaleFactor = node.componentScale
-    }
-    nc.symbolData = symbolData
-  }
-  if (
-    node.source.fig.componentPropAssignments.length > 0 &&
-    !node.source.editedFields.includes('componentPropertyAssignments')
-  ) {
-    nc.componentPropAssignments = materializeFigmaPayload(
-      node.source.fig.componentPropAssignments,
-      context.blobs,
-      {
-        blobIndexByHex: context.blobIndexByHex,
-        includePaintVariables: true,
-        includeVariableMaps: true
-      }
-    )
-  }
-  const retainedGeometry = materializeFigmaPayload(
-    node.source.fig.derivedSymbolData,
-    context.blobs,
-    {
-      blobIndexByHex: context.blobIndexByHex,
-      includePaintVariables: true,
-      includeVariableMaps: true
-    }
-  ) as DerivedSymbolOverride[]
-  const liveGeometry = retainedGeometry.filter(retainAddress)
-  nc.derivedSymbolData = snapshotInstanceGeometry(
-    context.graph,
-    node,
-    instanceGuidResolver(context, localIdCounter),
-    liveGeometry,
-    (target) => {
-      const payload: KiwiNodeChange = {}
-      context.serializeGeometry(target, payload, context.blobs, (id) =>
-        exportedStyleReference(context, id)
-      )
-      if (target.type === 'TEXT')
-        context.serializeTextProps(
-          target,
-          payload,
-          context.graph,
-          context.fontDigestMap,
-          context.blobs,
-          context.glyphBlobMap,
-          (node.source.format !== 'fig' &&
-            context.graph.getNode(node.componentId ?? '')?.source.format !== 'fig') ||
-            staleFigmaRawFields(target.source.editedFields).has('derivedTextData')
-        )
-      const authoredTextSize = target.source.editedFields.some(
-        (field) => field === 'width' || field === 'height'
-      )
-      const savesTextSize = target.derivedLayout !== null || authoredTextSize
-      if (payload.derivedTextData && !savesTextSize) delete payload.derivedTextData.layoutSize
-      return {
-        size: target.type !== 'TEXT' || savesTextSize ? exportNodeSize(target) : undefined,
-        transform: exportNodeTransform(context, target),
-        ...(payload.fillGeometry ? { fillGeometry: payload.fillGeometry } : {}),
-        ...(payload.strokeGeometry ? { strokeGeometry: payload.strokeGeometry } : {}),
-        ...(payload.vectorData ? { vectorData: payload.vectorData } : {}),
-        derivedTextData: payload.derivedTextData
-      }
-    }
-  )
-  if (node.source.fig.derivedSymbolDataLayoutVersion != null) {
-    nc.derivedSymbolDataLayoutVersion = node.source.fig.derivedSymbolDataLayoutVersion
-  }
-}
-
-function componentPropertyPreferredValues(
-  definition: ComponentPropertyDefinition,
-  context: SceneNodeToKiwiContext
-) {
-  if (
-    (definition.type === 'INSTANCE_SWAP' || definition.type === 'SLOT') &&
-    definition.preferredValues?.length
-  ) {
-    return {
-      instanceSwapValues: definition.preferredValues.map((value) => {
-        const target = context.graph.getNode(value)
-        const key = target?.componentKey || target?.sourceLibraryKey || value
-        return { type: 'COMPONENT', key }
-      })
-    }
-  }
-  if (definition.type === 'VARIANT' && definition.variantOptions?.length) {
-    return { stringValues: [...definition.variantOptions] }
-  }
-  return undefined
-}
-
-function componentPropertyNodeField(field: ComponentPropertyReferenceField): string {
-  if (field === 'TEXT') return 'TEXT_DATA'
-  if (field === 'INSTANCE_SWAP') return 'OVERRIDDEN_SYMBOL_ID'
-  if (field === 'SLOT_CONTENT') return 'SLOT_CONTENT_ID'
-  return 'VISIBLE'
-}
-
-export function buildComponentPropIndex(
-  graph: SceneGraph
-): ReadonlyMap<string, ComponentPropertyDefinition> {
-  const definitions = new Map<string, ComponentPropertyDefinition>()
-  for (const candidate of graph.getAllNodes()) {
-    for (const definition of candidate.componentPropertyDefinitions) {
-      if (!definitions.has(definition.id)) definitions.set(definition.id, definition)
-    }
-  }
-  return definitions
-}
-
-function shouldSerializeRawBackedField(
-  node: SceneNode,
-  rawField: string,
-  hasValue: boolean,
-  alreadySerialized = false
-): boolean {
-  return hasValue && !(rawField in effectiveFigmaRawNodeFields(node)) && !alreadySerialized
-}
-
-interface ExportedPropertyReference {
-  defID: GUID
-  componentPropNodeField: string
-}
-interface ExportedParameterEntry {
-  variableField?: string
-  variableData?: {
-    value: { propRefValue: { defId: GUID } }
-    dataType: string
-    resolvedDataType: string
-  }
-}
-function mergeParameterBindings(nc: KiwiNodeChange): void {
-  const parameters = nc.parameterConsumptionMap
-  const entries = parameters?.entries ?? []
-  const fields = new Set(entries.map((entry) => entry.variableField))
-  const variables = nc.variableConsumptionMap?.entries ?? []
-  if (!variables.length) return
-  nc.parameterConsumptionMap = {
-    entries: [...variables.filter((entry) => !fields.has(entry.variableField)), ...entries]
-  }
-}
-
-/**
- * What makes Figma read a frame as a component set (desktop 126 reads one without the flag as a
- * plain frame of loose components), and the order it lists each variant property's values in,
- * which it takes from here rather than from the properties' preferred values.
- */
-function applyStateGroup(context: SceneNodeToKiwiContext, set: SceneNode, nc: KiwiNodeChange) {
-  nc.isStateGroup = true
-  const orders = set.componentPropertyDefinitions.flatMap((definition) =>
-    definition.type === 'VARIANT'
-      ? [{ property: definition.name, values: variantOptions(context.graph, set, definition) }]
-      : []
-  )
-  if (shouldSerializeRawBackedField(set, 'stateGroupPropertyValueOrders', orders.length > 0))
-    nc.stateGroupPropertyValueOrders = orders
-}
-
-/**
- * A variant's values as Figma saves them, by its set's variant properties: the values the
- * variant has now, which renaming it or its set's properties changes. Specs it was read with
- * that still say the same are kept in their order, as Figma saved them.
- */
-function variantSpecs(context: SceneNodeToKiwiContext, node: SceneNode): VariantPropSpec[] {
-  const set = node.parentId ? context.graph.getNode(node.parentId) : undefined
-  if (node.type !== 'COMPONENT' || set?.type !== 'COMPONENT_SET') return node.variantPropSpecs
-  const current = set.componentPropertyDefinitions.flatMap((definition) =>
-    definition.type === 'VARIANT' && Object.hasOwn(node.componentPropertyValues, definition.name)
-      ? [{ propDefId: definition.id, value: node.componentPropertyValues[definition.name] }]
-      : []
-  )
-  const stored = node.variantPropSpecs
-  const unchanged =
-    stored.length === current.length &&
-    current.every((spec) =>
-      stored.some((saved) => saved.propDefId === spec.propDefId && saved.value === spec.value)
-    )
-  return unchanged ? stored : current
-}
-
-function applyParameterReferences(nc: KiwiNodeChange, refs: ExportedPropertyReference[]): void {
-  if (!refs.length) return
-  const existing = nc.parameterConsumptionMap as { entries?: ExportedParameterEntry[] } | undefined
-  const fields = new Set(refs.map((ref) => ref.componentPropNodeField))
-  const entries = (existing?.entries ?? []).filter(
-    (entry) => !fields.has(entry.variableField ?? '')
-  )
-  const types: Record<string, string> = {
-    VISIBLE: 'BOOLEAN',
-    TEXT_DATA: 'STRING',
-    OVERRIDDEN_SYMBOL_ID: 'SYMBOL_ID',
-    SLOT_CONTENT_ID: 'SLOT_CONTENT_ID'
-  }
-  for (const ref of refs)
-    entries.push({
-      variableField: ref.componentPropNodeField,
-      variableData: {
-        value: { propRefValue: { defId: ref.defID } },
-        dataType: 'PROP_REF',
-        resolvedDataType: types[ref.componentPropNodeField]
-      }
-    })
-  nc.parameterConsumptionMap = { entries }
-}
-
-/**
- * A component's or set's own property definitions, and a variant's copies of its set's, which
- * it writes from them whatever the file saved.
- */
-function applyPropertyDefinitions(
-  context: SceneNodeToKiwiContext,
-  node: SceneNode,
-  nc: KiwiNodeChange,
-  localIdCounter: { value: number }
-): void {
-  const copies = variantPropertyCopies(context, node, localIdCounter)
-  const set = copies && variantSet(context.graph, node)
-  if (copies && set && writtenInSet(context, set, nc)) {
-    if (copies.length > 0) nc.componentPropDefs = copies
-    return
-  }
-  if (copies && set) {
-    // A variant written outside its set, as a copied variant is, defines its set's properties
-    // itself under its copies' GUIDs, which its layers name, as Figma copies one (desktop 126).
-    const copied = writtenSetProperties(context, set).filter((def) => def.type !== 'VARIANT')
-    nc.componentPropDefs = copied.map((def, index) =>
-      propertyDefinitionRecord(context, def, copies[index]?.id, localIdCounter)
-    )
-    return
-  }
-  // A set also writes the properties its variants define themselves; see `writtenSetProperties`.
-  const definitions =
-    node.type === 'COMPONENT_SET'
-      ? writtenSetProperties(context, node)
-      : node.componentPropertyDefinitions
-  const componentPropDefs = definitions.map((def) =>
-    propertyDefinitionRecord(context, def, undefined, localIdCounter)
-  )
-  // The saved definitions lack the ones a set's variants added since, which their copies link
-  // to, so the set writes them all.
-  const variantsAdded = definitions.length > node.componentPropertyDefinitions.length
-  if (
-    variantsAdded ||
-    shouldSerializeRawBackedField(node, 'componentPropDefs', componentPropDefs.length > 0)
-  )
-    nc.componentPropDefs = componentPropDefs
-}
-
-/** Whether a variant's record goes beneath its set's, which defines what its copies link to. */
-function writtenInSet(context: SceneNodeToKiwiContext, set: SceneNode, nc: KiwiNodeChange) {
-  const setGuid = context.nodeIdToGuid?.get(set.id)
-  const parent = nc.parentIndex?.guid
-  return (
-    !!setGuid &&
-    !!parent &&
-    setGuid.sessionID === parent.sessionID &&
-    setGuid.localID === parent.localID
-  )
-}
-
-function propertyDefinitionRecord(
-  context: SceneNodeToKiwiContext,
-  def: ComponentPropertyDefinition,
-  id: GUID | undefined,
-  localIdCounter: { value: number }
-): Record<string, unknown> {
-  const record: Record<string, unknown> = {
-    id: id ?? getOrCreatePropertyGuid(context, def.id, localIdCounter),
-    name: def.name,
-    type: componentPropertyTypeForKiwi(def.type),
-    preferredValues: componentPropertyPreferredValues(def, context)
-  }
-  if (def.type === 'SLOT') Object.assign(record, slotDefinitionFields(def))
-  else {
-    record.initialValue = componentPropertyValue(
-      def.type,
-      def.defaultValue,
-      context,
-      localIdCounter
-    )
-    record.varValue = componentPropertyVariableValue(
-      def.type,
-      def.defaultValue,
-      context,
-      localIdCounter
-    )
-  }
-  if (def.description) record.description = def.description
-  return record
-}
-
-function authoredSourceLibraryKey(node: SceneNode): string | null {
-  if (
-    !node.source.id ||
-    'sourceLibraryKey' in effectiveFigmaRawNodeFields(node) ||
-    node.source.editedFields.includes('sourceLibraryKey')
-  )
-    return node.sourceLibraryKey
-  return null
-}
-
-function hasSlotAssignment(context: SceneNodeToKiwiContext, node: SceneNode): boolean {
-  return Object.keys(node.componentPropertyAssignments).some(
-    (id) => context.componentPropertyDefinitionsById.get(id)?.type === 'SLOT'
-  )
-}
-
-function applyPublishedComponentMetadata(node: SceneNode, nc: KiwiNodeChange): void {
-  if (node.componentKey) nc.componentKey = node.componentKey
-  const sourceLibraryKey = authoredSourceLibraryKey(node)
-  if (sourceLibraryKey) nc.sourceLibraryKey = sourceLibraryKey
-  const publishId = node.publishId ? parseGuidOrNull(node.publishId) : null
-  const overrideKey = node.overrideKey ? parseGuidOrNull(node.overrideKey) : null
-  if (publishId) nc.publishID = publishId
-  if (overrideKey) nc.overrideKey = overrideKey
-  if (node.sharedSymbolVersion) nc.sharedSymbolVersion = node.sharedSymbolVersion
-  if (node.publishedVersion) nc.publishedVersion = node.publishedVersion
-  if (node.type === 'COMPONENT_SET' || node.isPublishable) nc.isPublishable = node.isPublishable
-  if (node.type === 'COMPONENT' || node.isSymbolPublishable) {
-    nc.isSymbolPublishable = node.isSymbolPublishable
-  }
-  if (node.isExposedInstance) nc.propsAreBubbled = true
-  if (node.symbolDescription) nc.symbolDescription = node.symbolDescription
-  if (node.symbolLinks.length > 0) nc.symbolLinks = structuredClone(node.symbolLinks)
-}
-
-function applyComponentMetadata(
-  context: SceneNodeToKiwiContext,
-  node: SceneNode,
-  nc: KiwiNodeChange,
-  localIdCounter: { value: number }
-): void {
-  applyPublishedComponentMetadata(node, nc)
-  applyPropertyDefinitions(context, node, nc, localIdCounter)
-
-  const parameterRefs = node.componentPropertyReferences.map((ref) => ({
-    defID: boundPropertyGuid(context, node, ref.propertyId, localIdCounter),
-    componentPropNodeField: componentPropertyNodeField(ref.field)
-  }))
-  // Figma binds a slot frame only through its parameter map, never a legacy property ref.
-  const componentPropRefs = parameterRefs.filter(
-    (ref) => ref.componentPropNodeField !== 'SLOT_CONTENT_ID'
-  )
-  if (shouldSerializeRawBackedField(node, 'componentPropRefs', componentPropRefs.length > 0)) {
-    nc.componentPropRefs = componentPropRefs
-  }
-
-  applyParameterReferences(nc, parameterRefs)
-  const componentPropAssignments = compact(
-    Object.entries(node.componentPropertyAssignments).map(([propertyId, value]) =>
-      componentPropAssignment(context, node, propertyId, value, localIdCounter)
-    )
-  )
-  if (
-    hasSlotAssignment(context, node) ||
-    shouldSerializeRawBackedField(
-      node,
-      'componentPropAssignments',
-      componentPropAssignments.length > 0,
-      Boolean(nc.componentPropAssignments)
-    )
-  ) {
-    nc.componentPropAssignments = componentPropAssignments
-  }
-
-  const variantPropSpecs = variantSpecs(context, node).map((spec) => ({
-    propDefId: getOrCreatePropertyGuid(context, spec.propDefId, localIdCounter),
-    value: spec.value
-  }))
-  if (
-    node.type !== 'INSTANCE' &&
-    shouldSerializeRawBackedField(node, 'variantPropSpecs', variantPropSpecs.length > 0)
-  ) {
-    nc.variantPropSpecs = variantPropSpecs
-  }
-}
-
-/** Whether the node is still saved in the box Figma gave it, not in its own. */
-function savedInFigmaBox(node: SceneNode): boolean {
-  const payload = effectiveFigmaSourcePayload(node)
-  return !!payload.rawSize && !!payload.rawTransform
-}
-
-function exportNodeSize(node: SceneNode): Vector {
-  // rawSize and rawTransform are a matched pair describing the ORIGINAL Figma
-  // box. Once the transform no longer backs the node, exportNodeTransform
-  // recomputes it from node dims via computeExportTransform; pairing that with
-  // an un-expanded rawSize disagrees about the box (for rotation, a different
-  // centre) and the node drifts on reimport. Use rawSize only while the
-  // transform still backs it.
-  const { rawSize } = effectiveFigmaSourcePayload(node)
-  return rawSize && savedInFigmaBox(node) ? { ...rawSize } : { x: node.width, y: node.height }
-}
-
-function exportNodeTransform(context: SceneNodeToKiwiContext, node: SceneNode): Matrix {
-  const rawTransform = effectiveFigmaSourcePayload(node).rawTransform
-  return rawTransform ? { ...rawTransform } : context.computeExportTransform(node)
 }
 
 function hasRawGeometryPayload(node: SceneNode): boolean {
@@ -959,7 +121,9 @@ const SUPPORTED_NORMALIZED_EFFECT_TYPES = new Set([
   'LAYER_BLUR',
   'BACKGROUND_BLUR',
   'FOREGROUND_BLUR',
-  'GLASS'
+  'GLASS',
+  'NOISE',
+  'GRAIN'
 ])
 
 function hasRawUnsupportedEffects(node: SceneNode): boolean {
@@ -974,6 +138,36 @@ function hasRawUnsupportedEffects(node: SceneNode): boolean {
         !SUPPORTED_NORMALIZED_EFFECT_TYPES.has(String(effect.type))
     )
   )
+}
+
+/**
+ * `effects` with the record's own effects the scene graph does not model, such as a repeat, put
+ * back where they sat among the modeled ones. Editing a layer's effects makes its raw list stale,
+ * but those entries were never part of the edit.
+ */
+function withUnmodeledRawEffects(
+  context: SceneNodeToKiwiContext,
+  node: SceneNode,
+  effects: KiwiEffect[]
+): KiwiEffect[] {
+  const raw = node.source.fig.rawNodeFields.effects
+  if (!Array.isArray(raw)) return effects
+  const recorded = (
+    materializeFigmaPayload({ effects: raw }, context.blobs, {
+      blobIndexByHex: context.blobIndexByHex,
+      includePaintVariables: true
+    }) as Partial<KiwiNodeChange>
+  ).effects
+  if (!recorded) return effects
+  const indexes = modeledEffectIndexes(recorded)
+  if (!indexes.includes(null)) return effects
+  const merged: KiwiEffect[] = []
+  let next = 0
+  recorded.forEach((effect, index) => {
+    if (indexes[index] === null) merged.push(effect)
+    else if (next < effects.length) merged.push(effects[next++])
+  })
+  return merged.concat(effects.slice(next))
 }
 
 function nodeForGeometryExport(node: SceneNode): SceneNode {
@@ -1021,6 +215,15 @@ function applySharedStyleProps(
   if (node.guides.length > 0) nc.guides = exportCanvasGuides(node.guides)
 }
 
+/**
+ * The dash a record writes: a layer's strokes draw with their own pattern, as they do with their
+ * weight and alignment, and a layer without strokes keeps its pattern for the next stroke.
+ */
+function nodeDashPattern(node: SceneNode): number[] {
+  if (node.strokes.length === 0) return node.dashPattern
+  return node.strokes[0].dashPattern ?? []
+}
+
 function applyNodeVisualProps(
   context: SceneNodeToKiwiContext,
   node: SceneNode,
@@ -1041,8 +244,13 @@ function applyNodeVisualProps(
   if (node.type === 'POLYGON' || node.type === 'STAR') nc.count = node.pointCount
   if (node.type === 'STAR') nc.starInnerScale = node.starInnerRadius
 
-  if (node.effects.length > 0 && !hasRawUnsupportedEffects(node)) {
-    nc.effects = createEffects(context, node)
+  if (!hasRawUnsupportedEffects(node)) {
+    const effects = withUnmodeledRawEffects(
+      context,
+      node,
+      node.effects.length > 0 ? createEffects(context, node) : []
+    )
+    if (effects.length > 0) nc.effects = effects
   }
 
   if (node.type === 'TEXT') serializeText(context, node, nc)
@@ -1059,7 +267,8 @@ function applyNodeVisualProps(
   if (node.strokeMiterLimit !== DEFAULT_STROKE_MITER_LIMIT || 'miterLimit' in rawNodeFields) {
     nc.miterLimit = node.strokeMiterLimit
   }
-  if (node.dashPattern.length > 0) nc.dashPattern = node.dashPattern
+  const dashPattern = nodeDashPattern(node)
+  if (dashPattern.length > 0 || 'dashPattern' in rawNodeFields) nc.dashPattern = dashPattern
   if (node.arcData) {
     nc.arcData = {
       startingAngle: node.arcData.startingAngle,
@@ -1191,7 +400,9 @@ export function sceneNodeToKiwiWithContext(
   }
   applyNodeStateProps(node, nc)
   applyNodeVisualProps(context, node, nc)
-  applyInstancePayload(context, node, nc, localIdCounter)
+  applyInstancePayload(context, node, nc, localIdCounter, (target) =>
+    overridableNodeFields(context, target)
+  )
   applyComponentMetadata(context, node, nc, localIdCounter)
   if (node.type === 'COMPONENT_SET') {
     node.pluginData = withPluginData(node.pluginData, OPEN_PENCIL_PLUGIN_DATA.nodeType, node.type)
@@ -1215,6 +426,7 @@ export function sceneNodeToKiwiWithContext(
   applyLibrarySourcePluginData(node)
   applyLayoutPreferences(node)
   serializeNodeStatus(node, nc)
+  serializeSlide(context, node, nc, localIdCounter)
   applyTextPathBoxPluginData(node, savedInFigmaBox(node))
   const additionalPluginData = context.getAdditionalPluginData(node, context.graph)
   const pluginData = mergePluginData(

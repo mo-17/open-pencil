@@ -8,8 +8,9 @@ import {
   type TabsItemV1
 } from '@open-pencil/core/plugins'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { AccordionEditorCommit } from '@/app/lowcode/accordion-editor'
 import type { CarouselSlidesCommit } from '@/app/lowcode/carousel-editor'
@@ -80,7 +81,7 @@ const emit = defineEmits<{
 }>()
 
 const specializedKind = computed(() => specializedModuleFieldKind(definition, field))
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const active = useRetainedActivity()
 const {
   ownerGeneration,

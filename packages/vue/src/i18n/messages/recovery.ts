@@ -1,5 +1,3 @@
-import { i18n } from '#vue/i18n/create'
-
 export const recoveryMessageDefaults = {
   sectionTitle: 'Unsaved work',
   sectionDescription:
@@ -34,5 +32,3 @@ export const recoveryMessageDefaults = {
   retrySnapshot: 'Retry recovery',
   remoteSyncDetails: 'Remote sync status and retry…'
 } as const
-
-export const recoveryMessages = i18n('recovery', recoveryMessageDefaults)

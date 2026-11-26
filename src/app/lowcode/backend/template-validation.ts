@@ -6,7 +6,7 @@ import {
   type BackendDiagnostic
 } from '@open-pencil/lowcode/backend'
 import type { ActionDef, SceneNode, DocumentStateDef, SceneGraph } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { BackendDraftOperationError } from '@/app/lowcode/backend/draft'
 

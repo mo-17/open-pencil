@@ -10,7 +10,8 @@
     "check": "bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
-    "@open-pencil/fig": "workspace:*"
+    "@open-pencil/fig": "workspace:*",
+    "@open-pencil/std": "workspace:*"
   },
   "devDependencies": {
     "@figma/plugin-typings": "^1.140.0",

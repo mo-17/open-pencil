@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import type { Ref } from 'vue'
 import type { Router } from 'vue-router'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   createActiveStorageAdapter,
@@ -66,7 +66,7 @@ export function useWorkspaceActions({
   requireCloudStorageDurability,
   paintLocalDocuments
 }: WorkspaceActionsOptions) {
-  const { dialogs } = useI18n()
+  const dialogs = useMessages('dialogs')
   const { friendlyError } = useWorkspaceErrors()
   const creating = ref(false)
   const uploading = ref(false)

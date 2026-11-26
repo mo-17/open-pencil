@@ -1,18 +1,19 @@
 import type { Editor } from '@open-pencil/core'
 import { DEFAULT_TEXT_HEIGHT, DEFAULT_TEXT_WIDTH } from '@open-pencil/core/constants'
 import {
-  createMapModuleFrameOverrides,
   MAP_MODULE_DEFAULT_SIZE,
+  createMapModuleFrameOverrides,
   resolveMapModule
 } from '@open-pencil/core/plugins'
-import { type NodeType, type SceneNode } from '@open-pencil/scene-graph'
+import type { NodeType, SceneNode } from '@open-pencil/scene-graph'
 import { getWorldMatrix } from '@open-pencil/scene-graph/coordinate'
-import { generatedFrameText, SHAPE_WITH_TEXT_SIZE } from '@open-pencil/scene-graph/generated'
+import { SHAPE_WITH_TEXT_SIZE, generatedFrameText } from '@open-pencil/scene-graph/generated'
 import Matrix from '@open-pencil/scene-graph/matrix'
 
 import { findDrawParent } from '#vue/shared/input/drop-target'
-import { gridRounding } from '#vue/shared/input/snap'
-import { type DragDraw, type DragState, TOOL_TO_NODE } from '#vue/shared/input/types'
+import { gridRounding } from '#vue/shared/input/snap/resolve'
+import { TOOL_TO_NODE } from '#vue/shared/input/types'
+import type { DragDraw, DragState } from '#vue/shared/input/types'
 
 /** Maps canvas points into the axes of the parent a layer is drawn in. */
 export function parentSpace(editor: Editor, parentId: string): DragDraw['toLocal'] {

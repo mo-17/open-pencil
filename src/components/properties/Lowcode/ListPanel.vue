@@ -4,8 +4,9 @@ import { computed } from 'vue'
 import { validateStateName } from '@open-pencil/lowcode'
 import type { DocumentStateDef, StateDef } from '@open-pencil/scene-graph'
 import type { BackendResourceDataSource } from '@open-pencil/scene-graph/backend-client'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { usePresenceTarget } from '@/app/editor/presence/use-presence-target'
@@ -16,7 +17,7 @@ import BackendListSourceEditor from './BackendListSourceEditor.vue'
 
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const { selectedNode } = useSelectionState()
 const presence = usePresenceTarget('list', () => selectedNode.value?.id)
 

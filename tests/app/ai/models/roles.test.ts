@@ -30,67 +30,9 @@ import type { EditorStore } from '@/app/editor/active-store'
 import { appCredentialRefs } from '@/app/settings/credentials/persistence'
 import { credentialKey } from '@/app/settings/credentials/reference'
 
-let original: AIModelSettings
+import { twoProviderModelSettings } from '#tests/helpers/ai/settings'
 
-function settingsFixture(): AIModelSettings {
-  return {
-    version: 2,
-    connections: [
-      {
-        id: 'connection-anthropic',
-        providerID: 'anthropic',
-        customBaseURL: '',
-        customAPIType: 'completions',
-        credentialProfileId: 'anthropic-main'
-      },
-      {
-        id: 'connection-google',
-        providerID: 'google',
-        customBaseURL: '',
-        customAPIType: 'completions',
-        credentialProfileId: 'google-main'
-      }
-    ],
-    models: [
-      {
-        id: 'model-design',
-        name: 'Design model',
-        connectionId: 'connection-anthropic',
-        modelID: 'claude-sonnet-4-6-20260301',
-        customModelID: '',
-        maxOutputTokens: 16_384,
-        thinkingLevel: 'default',
-        capabilities: ['tools', 'vision'],
-        featurePolicy: {
-          webSearch: { enabled: false },
-          codeExecution: { enabled: false },
-          mcpServerIds: []
-        }
-      },
-      {
-        id: 'model-fast',
-        name: 'Fast model',
-        connectionId: 'connection-google',
-        modelID: 'gemini-3-flash-preview',
-        customModelID: '',
-        maxOutputTokens: 8192,
-        thinkingLevel: 'default',
-        capabilities: ['tools'],
-        featurePolicy: {
-          webSearch: { enabled: false },
-          codeExecution: { enabled: false },
-          mcpServerIds: []
-        }
-      }
-    ],
-    assignments: {
-      design: 'model-design',
-      review: 'design',
-      fast: 'model-fast',
-      vision: 'design'
-    }
-  }
-}
+let original: AIModelSettings
 
 function omitFeaturePolicy(profile: AIModelSettings['models'][number]) {
   return omit(profile, ['featurePolicy'])
@@ -98,7 +40,7 @@ function omitFeaturePolicy(profile: AIModelSettings['models'][number]) {
 
 beforeEach(() => {
   original = modelSettingsSnapshot()
-  replaceAIModelSettings(settingsFixture())
+  replaceAIModelSettings(twoProviderModelSettings())
 })
 
 afterEach(() => {
@@ -175,6 +117,36 @@ describe('AI model profiles and role assignments', () => {
     expect(modelSettingsSnapshot().connections).toHaveLength(2)
   })
 
+  test('keeps an agent’s effort and modes by its own values, and none for other providers', () => {
+    const agent = createModelProfileDraft()
+    Object.assign(agent, {
+      name: 'Codex Ultra',
+      providerID: 'acp:codex',
+      modelID: 'gpt-5.6-sol',
+      agentChoices: { thought_level: 'ultra', collaboration_mode: 'plan', mode: '' }
+    })
+    const saved = saveModelProfileDraft(agent)
+    const kept = { thought_level: 'ultra', collaboration_mode: 'plan' }
+    expect(saved.agentChoices).toEqual(kept)
+    expect(createModelProfileDraft(saved.id).agentChoices).toEqual(kept)
+    const reloaded = parseAIModelSettings(modelSettingsSnapshot())
+    const reread = reloaded?.models.find((model) => model.id === saved.id)?.agentChoices
+    expect([reread?.thought_level, reread?.mode, reread?.collaboration_mode]).toEqual([
+      'ultra',
+      undefined,
+      'plan'
+    ])
+
+    const api = createModelProfileDraft()
+    Object.assign(api, {
+      name: 'API',
+      providerID: 'anthropic',
+      modelID: 'claude-opus-4-6-20260301',
+      agentChoices: { thought_level: 'ultra' }
+    })
+    expect(saveModelProfileDraft(api).agentChoices).toBeUndefined()
+  })
+
   test('stores multiple Harness provider profiles with independent model IDs', () => {
     const first = createModelProfileDraft()
     Object.assign(first, {
@@ -205,43 +177,6 @@ describe('AI model profiles and role assignments', () => {
     expect(savedSecond.harnessPermissionMode).toBe('allow-reads')
   })
 
-  test('keeps ACP agents exclusive to the Design role', () => {
-    const settings = modelSettingsSnapshot()
-    settings.connections.push({
-      id: 'connection-acp',
-      providerID: 'acp:claude-code',
-      customBaseURL: '',
-      customAPIType: 'completions',
-      credentialProfileId: 'connection-acp'
-    })
-    settings.models.push({
-      id: 'model-acp',
-      name: 'Claude Code',
-      connectionId: 'connection-acp',
-      modelID: '',
-      customModelID: '',
-      maxOutputTokens: 16_384,
-      thinkingLevel: 'default',
-      capabilities: ['tools'],
-      featurePolicy: {
-        webSearch: { enabled: false },
-        codeExecution: { enabled: false },
-        mcpServerIds: []
-      }
-    })
-    replaceAIModelSettings(settings)
-
-    setModelRoleAssignment('review', null)
-    setModelRoleAssignment('review', 'model-acp')
-    expect(resolveAIModelRole('review')).toBeNull()
-
-    setModelRoleAssignment('design', 'model-acp')
-    expect(resolveAIModelRole('design')?.profile.id).toBe('model-acp')
-    setModelRoleAssignment('fast', null)
-    setModelRoleAssignment('fast', 'design')
-    expect(resolveAIModelRole('fast')).toBeNull()
-  })
-
   test('normalizes invalid output limits before persistence', () => {
     const draft = createModelProfileDraft('model-fast')
     draft.maxOutputTokens = Number.NaN
@@ -249,7 +184,7 @@ describe('AI model profiles and role assignments', () => {
   })
 
   test('migrates v1 profiles with every optional feature disabled', () => {
-    const settings = settingsFixture()
+    const settings = twoProviderModelSettings()
     const legacy = {
       ...settings,
       version: 1,
@@ -298,7 +233,7 @@ describe('AI model profiles and role assignments', () => {
   })
 
   test('bounds persisted remote MCP IDs and removes deleted server assignments', () => {
-    const settings = settingsFixture()
+    const settings = twoProviderModelSettings()
     const serverIds = Array.from(
       { length: 10 },
       (_, index) => `mcp-${(index + 1).toString(16).padStart(16, '0')}`
@@ -328,7 +263,7 @@ describe('AI model profiles and role assignments', () => {
   })
 
   test('migrates saved reasoning effort and Pi levels to thinking levels', () => {
-    const settings = settingsFixture()
+    const settings = twoProviderModelSettings()
     const legacy = (profile: AIModelSettings['models'][number], fields: object) => ({
       ...omit(profile, ['thinkingLevel']),
       ...fields
@@ -344,6 +279,17 @@ describe('AI model profiles and role assignments', () => {
     expect(parsed?.models.map((profile) => profile.thinkingLevel)).toEqual(['high', 'off'])
   })
 
+  test('keeps what a model the list has since retired can do', () => {
+    const settings = twoProviderModelSettings()
+    const [design, fast] = settings.models
+    if (!fast) throw new Error('fixture has no fast model')
+    const parsed = parseAIModelSettings({
+      ...settings,
+      models: [design, { ...fast, modelID: 'gemini-3.1-pro-preview', capabilities: ['tools'] }]
+    })
+    expect(parsed?.models[1]?.capabilities).toEqual(['tools', 'vision'])
+  })
+
   test('repairs assignments when removing a model', () => {
     expect(canRemoveModelProfile('model-design')).toBe(true)
     removeModelProfile('model-design')
@@ -354,7 +300,7 @@ describe('AI model profiles and role assignments', () => {
   })
 
   test('keeps the assigned design profile when no capable fallback exists', () => {
-    const settings = settingsFixture()
+    const settings = twoProviderModelSettings()
     settings.models = [
       settings.models[0],
       {
@@ -560,7 +506,7 @@ describe('AI model profiles and role assignments', () => {
       await setModelConnectionAPIKey('connection-anthropic', '')
     }
 
-    const unsupportedSettings = settingsFixture()
+    const unsupportedSettings = twoProviderModelSettings()
     unsupportedSettings.models[1].featurePolicy.codeExecution.enabled = true
     replaceAIModelSettings(unsupportedSettings)
     await setModelConnectionAPIKey('connection-google', 'google-secret')

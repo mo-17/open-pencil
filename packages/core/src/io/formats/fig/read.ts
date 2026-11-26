@@ -1,14 +1,13 @@
 import {
   assertFigArchiveByteLength,
   type FigArchiveLimits,
-  figArchiveRecordInfo,
   type FigArchiveRecordInfo,
-  type FigSessionCheckpoint,
-  parseFigBuffer
+  type FigSessionCheckpoint
 } from '@open-pencil/fig'
 import type { FigPageManifestEntry } from '@open-pencil/kiwi/fig'
 import { loadFigDataDecompressor } from '@open-pencil/kiwi/fig/container'
 import type { SceneGraph } from '@open-pencil/scene-graph'
+import { toError } from '@open-pencil/std/errors'
 
 import { type ConcurrencyLimiterState, DynamicConcurrencyLimiter } from '#core/async-work'
 import { IS_BROWSER } from '#core/constants'
@@ -18,7 +17,11 @@ import {
   registerOriginalArchiveRequest,
   releaseFigPopulationWorker
 } from '#core/kiwi/fig/population/client'
-import { localFigArchive, registerFigArchive, workerFigArchive } from '#core/kiwi/fig/session/archive/access'
+import {
+  localFigArchive,
+  registerFigArchive,
+  workerFigArchive
+} from '#core/kiwi/fig/session/archive/access'
 import { createFigSessionWorker } from '#core/kiwi/fig/session/client'
 import {
   registerReaderRecovery,
@@ -143,10 +146,6 @@ export function figParseWorkerQueueState(): ConcurrencyLimiterState {
   return figParseWorkerLimiter.state()
 }
 
-function workerParseError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error))
-}
-
 class DeterministicFigWorkerError extends Error {
   override name = 'DeterministicFigWorkerError'
 
@@ -233,7 +232,7 @@ async function parseViaStartedSessionWorker(
       settled = true
       cleanup()
       disposeSession()
-      reject(workerParseError(error))
+      reject(toError(error))
     }
     const succeed = (
       serialized: SerializedSceneGraph,
@@ -252,17 +251,15 @@ async function parseViaStartedSessionWorker(
         if (!recoveryBuffer) throw new Error('Missing reader source archive')
         registerReaderRecovery(graph, recoveryBuffer, checkpoint, options.archiveLimits)
         const original = recoveryBuffer
-        const local = () => localFigArchive(original, () => {
-          if (archiveInfo) return archiveInfo
-          const parsed = parseFigBuffer(original, {
-            limits: options.archiveLimits
+        const local = () =>
+          localFigArchive(original, () => {
+            if (archiveInfo) return archiveInfo
+            return openReaderSession(
+              original,
+              'none',
+              options.archiveLimits
+            ).session.archiveRecordInfo()
           })
-          return figArchiveRecordInfo({
-            records: parsed.nodeChanges,
-            blobCount: parsed.blobs.length,
-            imageHashes: parsed.images.map(([hash]) => hash)
-          })
-        })
         const keepWorker = options.populate === 'first-page' || options.populate === 'none'
         if (keepWorker) {
           const archive = workerFigArchive(port, worker, local)
@@ -354,7 +351,7 @@ async function parseFigFileWithFallback(
   try {
     return await parseFigFileViaWorker(buffer, options, createWorker)
   } catch (error) {
-    const workerError = workerParseError(error)
+    const workerError = toError(error)
     if (options.signal?.aborted) throw figParseAbortReason(options.signal)
     if (workerError instanceof DeterministicFigWorkerError) throw workerError
     if (options.allowMainThreadFallback === false) {
@@ -379,9 +376,11 @@ async function parseFigFileWithFallback(
         fallbackBuffer = await reloadBuffer()
       } catch (reloadError) {
         if (reloadError instanceof DOMException && reloadError.name === 'NotReadableError') {
-          throw new Error('The file changed while it was opening. Open it again.', { cause: reloadError })
+          throw new Error('The file changed while it was opening. Open it again.', {
+            cause: reloadError
+          })
         }
-        const sourceError = workerParseError(reloadError)
+        const sourceError = toError(reloadError)
         throw new Error(
           `Worker parsing failed: ${workerError.message}. Reloading the .fig source also failed: ${sourceError.message}`,
           {

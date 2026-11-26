@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { drawModuleLabel } from '#core/canvas/modules/label'
@@ -10,7 +9,7 @@ import {
   withModulePreviewSurface
 } from '#core/canvas/modules/preview'
 import type { ModuleCanvasAdapter } from '#core/canvas/modules/types'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   COURSE_PLAYER_PLUGIN_ID,
   REMOTE_COURSE_PLAYER_PLUGIN_ID,

@@ -1,4 +1,9 @@
-import type { LayoutMode } from '@open-pencil/scene-graph'
+import type {
+  ColorProfile,
+  LayoutMode,
+  SharedStyleKind,
+  VariableType
+} from '@open-pencil/scene-graph'
 import type { GeneratedEffectSpecV1, MotionSpec } from '@open-pencil/scene-graph/motion'
 
 export type Severity = 'error' | 'warning' | 'info' | 'off'
@@ -165,19 +170,27 @@ export interface LintNode {
     visible: boolean
     radius: number
   }>
+  /** The shared text style this layer uses, when it has one. */
+  textStyleId: string | null
+  /** The shared effect style this layer uses, when it has one. */
+  effectStyleId: string | null
   parent?: LintNode
 }
 
 /** The document's variables, which decide whether a rule suggesting a binding is actionable. */
 export interface LintVariables {
   /** Number of local variables by type; a rule suggesting a binding needs a candidate to bind. */
-  counts: Readonly<Record<'COLOR' | 'FLOAT' | 'STRING' | 'BOOLEAN', number>>
+  counts: Readonly<Record<VariableType, number>>
   /** Color variables by their resolved `#RRGGBB` value, for suggesting an exact match. */
   colorsByHex: ReadonlyMap<string, { id: string; name: string }>
 }
 
 export interface RuleContext {
   variables: LintVariables
+  /** The profile the document's colors are in, which color rules read them in. */
+  colorProfile: ColorProfile
+  /** Whether `id`, a layer's style link, names a shared style of that kind in the document. */
+  isSharedStyle(kind: SharedStyleKind, id: string | null): boolean
   report(issue: {
     node: LintNode
     message: string

@@ -13,6 +13,8 @@ import { SceneGraph } from '@open-pencil/scene-graph'
 
 import { browserPreviewInput } from '#tests/helpers/compiler/browser-preview/helpers'
 
+type PreviewMessageWindow = Window & { __OP_PREVIEW_MESSAGES__?: PreviewMessage[] }
+
 type WebTarget = 'react' | 'vue'
 const WEB_TARGETS = ['react', 'vue'] as const
 const CHANNEL_PROTOCOL = 'open-pencil-preview-v2'
@@ -228,9 +230,7 @@ async function loadBridge(
     .locator('html')
     .evaluate(() => ({
       name: window.name,
-      mounted:
-        (window as Window & { __openPencilPreviewBridge?: boolean }).__openPencilPreviewBridge ===
-        true,
+      mounted: Reflect.get(window, '__openPencilPreviewBridge') === true,
       overlayCount: document.querySelectorAll('[data-op-preview-overlay]').length,
       origin: location.origin
     }))
@@ -293,19 +293,12 @@ async function dispatchSyntheticMessage(
 }
 
 async function messages(page: Page): Promise<PreviewMessage[]> {
-  return page.evaluate(
-    () =>
-      (
-        window as Window & {
-          __OP_PREVIEW_MESSAGES__?: PreviewMessage[]
-        }
-      ).__OP_PREVIEW_MESSAGES__ ?? []
-  )
+  return page.evaluate(() => (window as PreviewMessageWindow).__OP_PREVIEW_MESSAGES__ ?? [])
 }
 
 async function clearMessages(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const host = window as Window & { __OP_PREVIEW_MESSAGES__?: PreviewMessage[] }
+    const host = window as PreviewMessageWindow
     host.__OP_PREVIEW_MESSAGES__ = []
   })
 }

@@ -1,6 +1,7 @@
 import type { ChatTransport, UIMessage, UIMessageChunk } from 'ai'
 import { computed, ref } from 'vue'
 
+import { providerKind } from '@open-pencil/core/constants'
 import type { AIProviderID } from '@open-pencil/core/constants'
 
 import { createACPModelConfigurationId } from '@/app/ai/chat/acp-session-persistence'
@@ -236,7 +237,7 @@ export async function sessionScope(
   configurationContext: unknown = null
 ): Promise<ACPSessionScope> {
   const providerId = role.connection.providerID
-  if (!providerId.startsWith('acp:')) throw new Error('Expected an ACP role')
+  if (!(providerKind(providerId) === 'acp')) throw new Error('Expected an ACP role')
   return {
     documentScopeId,
     role: 'design',

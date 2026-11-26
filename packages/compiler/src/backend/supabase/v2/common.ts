@@ -15,7 +15,7 @@ import {
   type BackendApplicationSpecV2,
   type BackendCapability
 } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import {
   createSupabaseMigrationPlan,
@@ -34,8 +34,10 @@ export const SUPABASE_COMMON_ARTIFACT_PATHS_V2 = Object.freeze({
   securityPolicyManifest: 'backend/supabase-v2/base/rls-policy.json'
 } as const)
 
-function isV1Capability(capability: string): capability is BackendCapability {
-  return (BACKEND_CAPABILITIES as readonly string[]).includes(capability)
+function hasV1Capability<T extends { capability: string }>(
+  entry: T
+): entry is T & { capability: BackendCapability } {
+  return (BACKEND_CAPABILITIES as readonly string[]).includes(entry.capability)
 }
 
 /** Strict common-subset lowering; V2-only behavior is never smuggled into the established V1 code. */
@@ -51,15 +53,11 @@ export function lowerSupabaseBackendApplicationV2ToV1(
     workflows: application.workflows,
     ...(application.httpApi === undefined ? {} : { httpApi: application.httpApi }),
     ...(application.storage ? { storage: application.storage } : {}),
-    capabilities: application.capabilities
-      .filter((entry): entry is typeof entry & { capability: BackendCapability } =>
-        isV1Capability(entry.capability)
-      )
-      .map((entry) => ({
-        capability: entry.capability,
-        required: entry.required,
-        ...(entry.reason === undefined ? {} : { reason: entry.reason })
-      })),
+    capabilities: application.capabilities.filter(hasV1Capability).map((entry) => ({
+      capability: entry.capability,
+      required: entry.required,
+      ...(entry.reason === undefined ? {} : { reason: entry.reason })
+    })),
     secrets: application.secrets
   })
   if (!parsed.ok) {
@@ -82,9 +80,7 @@ function lowerSupabaseContextV2ToV1(
     mode: context.mode,
     capabilities: Object.freeze(
       context.capabilities
-        .filter((entry): entry is typeof entry & { capability: BackendCapability } =>
-          isV1Capability(entry.capability)
-        )
+        .filter(hasV1Capability)
         .map((entry) => Object.freeze({ ...entry, capability: entry.capability }))
     )
   })

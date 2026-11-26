@@ -1,4 +1,6 @@
 <script lang="ts">
+import { useMessages } from '@open-pencil/vue/i18n'
+
 export interface PluginMarketplaceSourceActiveView {
   readonly snapshotUrl: string
   readonly expectedMarketplaceId: string
@@ -51,8 +53,6 @@ export interface PluginMarketplaceSourceInput {
 import { AlertDialogCancel, AlertDialogDescription, AlertDialogTitle } from 'reka-ui'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
-
 import { AppAlertDialogRoot, AppDialogBody, AppDialogFooter } from '@/components/ui/dialog'
 import AppBadge from '@/components/ui/feedback/AppBadge.vue'
 
@@ -74,7 +74,7 @@ const emit = defineEmits<{
   remove: []
 }>()
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const editing = ref(false)
 const removeOpen = ref(false)
 const returnFocus = ref<HTMLElement | null>(null)

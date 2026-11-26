@@ -1,4 +1,4 @@
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 /** Hidden fields keep their configured value when an author changes presentation mode. */
 export function feedbackPropertyVisible(

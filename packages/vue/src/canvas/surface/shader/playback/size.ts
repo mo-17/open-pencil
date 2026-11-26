@@ -1,5 +1,5 @@
-import { maxOf } from '@open-pencil/scene-graph/arrays'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
+import { maxOf } from '@open-pencil/std/arrays'
 
 import type { PlaybackSource } from './sources'
 

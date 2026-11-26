@@ -86,7 +86,11 @@ export function createIconifyProvider(client = createIconifyAPIClient()): IconPr
     }
   }
 
-  async function load(names: readonly string[], signal?: AbortSignal): Promise<void> {
+  /**
+   * Starts or joins the requests for the names not yet loaded, so overlapping calls share them,
+   * and returns them to wait on.
+   */
+  function load(names: readonly string[], signal?: AbortSignal): Promise<void>[] {
     throwIfAborted(signal, 'Icon fetch cancelled')
     const waiting = new Set<Promise<void>>()
     const needed = new Map<string, string[]>()
@@ -117,15 +121,15 @@ export function createIconifyProvider(client = createIconifyAPIClient()): IconPr
         waiting.add(pending)
       }
     }
-    await Promise.all(waiting)
-    throwIfAborted(signal, 'Icon fetch cancelled')
+    return [...waiting]
   }
 
   return {
     search: (query, options) => client.search(query, options),
 
     async icons(names, size, _options, signal) {
-      await load(names, signal)
+      await Promise.all(load(names, signal))
+      throwIfAborted(signal, 'Icon fetch cancelled')
       const found = new Map<string, IconData>()
       for (const name of names) {
         const entry = entries.get(name)
@@ -155,7 +159,8 @@ export function createIconifyProvider(client = createIconifyAPIClient()): IconPr
     },
 
     async previews(names) {
-      await load(names)
+      const settled = await Promise.allSettled(load(names))
+      const failed = settled.find((result) => result.status === 'rejected')
       const found = new Map<string, string>()
       for (const name of names) {
         const entry = entries.get(name)
@@ -163,6 +168,8 @@ export function createIconifyProvider(client = createIconifyAPIClient()): IconPr
         const { attributes, body } = iconToSVG(entry)
         found.set(name, iconToHTML(body, attributes))
       }
+      // What loaded is shown even when another request failed; with nothing loaded, the failure.
+      if (failed && found.size === 0) throw failed.reason
       return found
     }
   }

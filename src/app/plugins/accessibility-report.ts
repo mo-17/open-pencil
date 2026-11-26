@@ -1,4 +1,4 @@
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 const MAX_VISIBLE_ISSUES = 100
 const MAX_REPORT_ISSUES = 2_000

@@ -1,3 +1,5 @@
+const PUBLISHED_WORKER_CHECK_TIMEOUT_MS = 15_000
+
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFile, lstat, mkdir, open, readFile, rename, writeFile } from 'node:fs/promises'
@@ -315,7 +317,7 @@ if (!(await exists(`${run}/baseline-snapshot.json`))) {
     redirect: 'error',
     credentials: 'omit',
     cache: 'no-store',
-    signal: AbortSignal.timeout(15_000)
+    signal: AbortSignal.timeout(PUBLISHED_WORKER_CHECK_TIMEOUT_MS)
   })
   if (response.status !== 200) throw new Error('Current baseline snapshot is unavailable')
   const bytes = new Uint8Array(await response.arrayBuffer())

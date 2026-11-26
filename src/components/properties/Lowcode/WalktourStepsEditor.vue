@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { ModuleScalarCommit } from '@/app/lowcode/module-editor/scalar'
 import {
@@ -24,7 +25,7 @@ const { owner, config, targets } = defineProps<{
   targets: WalktourTargetOption[]
 }>()
 const emit = defineEmits<{ commit: [request: ModuleScalarCommit] }>()
-const p = usePanelMessages()
+const p = useMessages('panels')
 const { steps, version, rows, invalid, dirty, begin, input, edit, apply, cancel } =
   useWalktourDraft(
     () => owner,

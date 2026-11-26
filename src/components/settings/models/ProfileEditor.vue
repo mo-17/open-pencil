@@ -2,8 +2,7 @@
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
 import type { AIProviderID } from '@open-pencil/core/constants'
-import { useDialogMessages } from '@open-pencil/vue'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useCodingAgentSetup, usePiSetup } from '@/app/ai/agents/setup/use'
 import {
@@ -37,9 +36,12 @@ import AppSwitch from '@/components/ui/toggle/AppSwitch.vue'
 
 const { profileId } = defineProps<{ profileId?: string }>()
 const emit = defineEmits<{ done: []; deleted: [] }>()
-const { ai, common, credentials, settings } = useI18n()
+const ai = useMessages('ai')
+const common = useMessages('common')
+const credentials = useMessages('credentials')
+const settings = useMessages('settings')
 const formElement = useTemplateRef<HTMLFormElement>('formElement')
-const dialogs = useDialogMessages()
+const dialogs = useMessages('dialogs')
 const nameInput = useTemplateRef('nameInput')
 /** A new model starts by choosing what it runs on; the form follows for that choice. */
 const choosing = ref(!profileId)
@@ -63,7 +65,13 @@ const {
   cloudWorkspaces,
   cloudState,
   retryCloud,
+  agentModelState,
+  retryAgentModels,
+  supportsCustomModel,
   supportsThinking,
+  agentOptionControls,
+  agentOptionValue,
+  setAgentOption,
   modelOptions,
   selectedModelValue,
   knownModel,
@@ -99,9 +107,11 @@ const codeExecutionEnabled = computed({
 const pi = usePiSetup(isHarness)
 const codingAgent = useCodingAgentSetup(() => draft.providerID)
 const signIn = useProfileSignIn(keyInput)
-const customModelPlaceholder = computed(() =>
-  isHarness.value ? (pi.state.value?.defaultModel ?? 'provider/model') : 'e.g. llama-3.3-70b'
-)
+const customModelPlaceholder = computed(() => {
+  if (isACP.value) return undefined
+  if (isHarness.value) return pi.state.value?.defaultModel ?? 'provider/model'
+  return 'e.g. llama-3.3-70b'
+})
 const feedback = useModelProfileFeedback(profile, keyInput, settings)
 const { errors: fieldErrors } = feedback
 const busy = computed(() => saving.value || connectionTestStatus.value === 'testing')
@@ -114,6 +124,10 @@ const cloudNotice = computed(() => {
   if (cloudState.value === 'no-workspace') return ai.value.cloudAINoWorkspace
   if (cloudState.value === 'catalog-failed') return ai.value.cloudAICatalogFailed
   return null
+})
+const agentModelHint = computed(() => {
+  if (agentModelState.value === 'loading') return ai.value.agentModelsLoading
+  return agentModelState.value === 'failed' ? ai.value.agentModelsFailed : undefined
 })
 useSettingsFormGuard({
   dirty,
@@ -286,14 +300,14 @@ async function remove() {
             />
           </ProviderSettingsField>
 
-          <template v-if="!isACP">
-            <ProviderSettingsField
-              v-if="modelOptions.length && !isHarness"
-              v-slot="{ control }"
-              :label="ai.modelID"
-              :error="fieldErrors.modelID"
-              @blur="feedback.blur('modelID')"
-            >
+          <ProviderSettingsField
+            v-if="modelOptions.length && !isHarness"
+            :label="ai.modelID"
+            :hint="agentModelHint"
+            :error="fieldErrors.modelID"
+            @blur="feedback.blur('modelID')"
+          >
+            <template #default="{ control }">
               <AppCombobox
                 v-bind="control"
                 :model-value="selectedModelValue"
@@ -304,25 +318,30 @@ async function remove() {
                 :empty-label="common.noResults"
                 @update:model-value="profile.updateModel(String($event))"
               />
-            </ProviderSettingsField>
+            </template>
+            <template v-if="agentModelState === 'failed'" #hint>
+              <AppButton variant="outline" size="xs" class="self-start" @click="retryAgentModels">
+                {{ ai.retryRequest }}
+              </AppButton>
+            </template>
+          </ProviderSettingsField>
 
-            <ProviderSettingsField
-              v-if="providerDef.supportsCustomModel && selectedModelValue === CUSTOM_MODEL_VALUE"
-              v-slot="{ control }"
-              :label="ai.customModelID"
-              :hint="isHarness ? ai.piModelHint : settings.modelIDHint"
-              :error="fieldErrors.customModelID"
-              @blur="feedback.blur('customModelID')"
-            >
-              <ProviderSettingsInput
-                v-bind="control"
-                v-model="draft.customModelID"
-                :aria-label="ai.customModelID"
-                data-test-id="provider-settings-custom-model"
-                :placeholder="customModelPlaceholder"
-              />
-            </ProviderSettingsField>
-          </template>
+          <ProviderSettingsField
+            v-if="supportsCustomModel && selectedModelValue === CUSTOM_MODEL_VALUE"
+            v-slot="{ control }"
+            :label="ai.customModelID"
+            :hint="isHarness ? ai.piModelHint : settings.modelIDHint"
+            :error="fieldErrors.customModelID"
+            @blur="feedback.blur('customModelID')"
+          >
+            <ProviderSettingsInput
+              v-bind="control"
+              v-model="draft.customModelID"
+              :aria-label="ai.customModelID"
+              data-test-id="provider-settings-custom-model"
+              :placeholder="customModelPlaceholder"
+            />
+          </ProviderSettingsField>
         </SettingsSection>
 
         <template v-if="!isACP">
@@ -398,19 +417,23 @@ async function remove() {
               @test="testConnection"
             />
           </SettingsSection>
-
-          <ProfileCapabilities
-            v-model:tools="toolsEnabled"
-            v-model:vision="visionEnabled"
-            v-model:thinking-level="draft.thinkingLevel"
-            v-model:permission-mode="draft.harnessPermissionMode"
-            :detected="knownModel !== null"
-            :capabilities="knownCapabilities"
-            :output-tokens="outputTokenRecommendation"
-            :thinking="supportsThinking"
-            :harness="isHarness"
-          />
         </template>
+
+        <ProfileCapabilities
+          v-model:tools="toolsEnabled"
+          v-model:vision="visionEnabled"
+          v-model:thinking-level="draft.thinkingLevel"
+          v-model:permission-mode="draft.harnessPermissionMode"
+          :detected="knownModel !== null"
+          :capabilities="knownCapabilities"
+          :output-tokens="outputTokenRecommendation"
+          :thinking="supportsThinking"
+          :agent-options="agentOptionControls"
+          :agent-option-value="agentOptionValue"
+          :acp="isACP"
+          :harness="isHarness"
+          @agent-option="setAgentOption"
+        />
 
         <div
           v-if="supportsWebSearch || supportsCodeExecution || remoteMCPServers.length"

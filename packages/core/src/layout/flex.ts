@@ -1,3 +1,5 @@
+import { once } from 'es-toolkit'
+
 import { isAutoLayoutMode, type LayoutSizing, type SceneNode } from '@open-pencil/scene-graph'
 import { layoutSizing } from '@open-pencil/scene-graph/layout'
 import { resolveNodeLayoutDirection } from '@open-pencil/scene-graph/text/direction'
@@ -21,12 +23,14 @@ import type { LayoutGraph } from './graph'
 import { createGridChildNode } from './grid'
 import { configureChildAsLeaf } from './leaf'
 import {
+  alignCappedFill,
   applyMinMaxConstraints,
   applyLockedAspectRatio,
   configureAbsoluteChild,
   createLayoutNode,
   mapAlignSelf,
   mapGridTrack,
+  parentSizedAcross,
   parentStretchedAxis,
   setLayoutPadding
 } from './node'
@@ -70,6 +74,7 @@ function* insertFlexChildren(
 ): Generator<void, void, void> {
   const box = insertFlowBox(parentNode, parent)
   const flow: LayoutNode[] = []
+  const sizedAcross = once(() => parentSizedAcross(graph, parent))
   for (const node of graph.getChildren(parent.id)) {
     yield
     const child = asLaidOutIn(graph, node, parent)
@@ -81,6 +86,7 @@ function* insertFlexChildren(
       item.style.display = 'none'
     } else {
       yield* configureInFlowChild(item, child, parent, graph, direction)
+      alignCappedFill(item, child, parent, sizedAcross)
       flow.push(item)
     }
 

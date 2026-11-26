@@ -15,7 +15,7 @@ import type {
   DataEntityIR,
   DataFieldIR
 } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 export const SUPABASE_ATOMIC_TRANSACTION_ARTIFACT_PATHS_V2 = Object.freeze({
   client: 'backend/supabase-v2/transactions/client.ts',

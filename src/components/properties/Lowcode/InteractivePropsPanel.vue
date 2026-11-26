@@ -5,8 +5,10 @@ import { computed } from 'vue'
 import { validateDateTimeInputProps } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { colorToHex, parseColor } from '@open-pencil/scene-graph/color'
-import type { Color, JSONObject } from '@open-pencil/scene-graph/primitives'
-import { MIXED, usePanelMessages, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import type { Color } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
+import { MIXED, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { usePresenceTarget } from '@/app/editor/presence/use-presence-target'
@@ -40,7 +42,7 @@ type Props = Record<string, unknown>
 
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const { selectedNode } = useSelectionState()
 const presence = usePresenceTarget('interactiveProps', () => selectedNode.value?.id)
 

@@ -3,7 +3,8 @@ import { computed } from 'vue'
 
 import type { Fill, SceneNode } from '@open-pencil/scene-graph'
 import { colorToHexRaw, parseColor } from '@open-pencil/scene-graph/color'
-import { useI18n, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { usePresenceTarget } from '@/app/editor/presence/use-presence-target'
@@ -33,7 +34,7 @@ type FillPropRow = {
 const editor = useEditorStore()
 const { selectedNode: node } = useSelectionState()
 const sectionCls = useSectionUI()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const presence = usePresenceTarget('componentProps', () => node.value?.id)
 
 const instanceComponent = useSceneComputed(() => {

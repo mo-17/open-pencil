@@ -1,3 +1,5 @@
+const MANAGED_CHILD_STOP_GRACE_MS = 2_000
+
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 
 import type { ManagedPreviewDirectory } from './directory'
@@ -82,7 +84,7 @@ export function spawnManagedWorker(
               console.warn('Managed process group stop could not be confirmed.')
           }
         }
-      }, 2000)
+      }, MANAGED_CHILD_STOP_GRACE_MS)
       await completed
       clearTimeout(forced)
     }

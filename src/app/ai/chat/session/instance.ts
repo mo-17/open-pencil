@@ -5,7 +5,7 @@ import {
   type UIMessage
 } from 'ai'
 
-import { AI_PROVIDERS } from '@open-pencil/core/constants'
+import { AI_PROVIDERS, providerKind } from '@open-pencil/core/constants'
 
 import { resetACPDiagnostics } from '@/app/ai/agents/acp/diagnostics'
 import { classifyAIChatError } from '@/app/ai/chat/failure'
@@ -121,10 +121,10 @@ export function createChatInstanceOperations(
           )
         }
         createdChat.messages = trimChatHistory(settledMessages)
-        if (chatProviderID.startsWith('acp:')) {
+        if (providerKind(chatProviderID) === 'acp') {
           const chatId = state.acpTransportInstance?.agentChat
           if (chatId) restAgents('acp', chatId)
-        } else if (chatProviderID === 'harness:pi') {
+        } else if (providerKind(chatProviderID) === 'harness') {
           restAgents('harness')
         }
         if (isAbort || isDisconnect || isError)

@@ -4,7 +4,6 @@ import {
   resolveMotionTrackIterations,
   splitMotionEasing
 } from '@open-pencil/motion'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_LIMITS,
   type MotionColor,
@@ -17,6 +16,7 @@ import {
   type MotionTrack,
   type MotionTrigger
 } from '@open-pencil/scene-graph/motion'
+import { maxOf } from '@open-pencil/std/arrays'
 
 import {
   editAuthoredMotionSpec as editMotionSpec,

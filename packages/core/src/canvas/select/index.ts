@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import {
   DEFAULT_LOWCODE_PLACEHOLDER_COLOR,
   DEFAULT_LOWCODE_TEXT_COLOR,
@@ -12,7 +11,7 @@ import {
   configureControlPaint,
   controlContentBox
 } from '#core/canvas/control-content'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { selectTextProjection } from '#core/text/lowcode'
 
 import { selectDesignContent } from './state'

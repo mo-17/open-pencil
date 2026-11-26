@@ -1,5 +1,4 @@
 import type { SceneGraph } from '../graph'
-import { clipsChildren } from '../node-defaults'
 import type { SceneNode, NodeType } from '../types'
 import { type HitTestOptions, childrenContainPoint, containsPoint } from './geometry'
 
@@ -15,17 +14,18 @@ const LAYER_TARGETS = new Set<NodeType>([
   'LIST',
   'SECTION',
   'COMPONENT',
-  'INSTANCE'
+  'INSTANCE',
+  'SLIDE'
 ])
 
-const COMPONENT_TARGETS = new Set<NodeType>(['FRAME', 'SECTION', 'INSTANCE'])
+const COMPONENT_TARGETS = new Set<NodeType>(['FRAME', 'SECTION', 'INSTANCE', 'SLIDE'])
 
 function dropRules(options: DropTargetOptions): DropRules {
   const { componentSetIds } = options
   if (!componentSetIds) {
     return {
       takes: (node) => LAYER_TARGETS.has(node.type),
-      passThrough: new Set(['GROUP', 'COMPONENT_SET'])
+      passThrough: new Set(['SLIDE_GRID', 'SLIDE_ROW', 'GROUP', 'COMPONENT_SET'])
     }
   }
   // Components never go into other components, and a set only takes back its own variants.
@@ -33,7 +33,7 @@ function dropRules(options: DropTargetOptions): DropRules {
     takes: (node) =>
       COMPONENT_TARGETS.has(node.type) ||
       (node.type === 'COMPONENT_SET' && componentSetIds.has(node.id)),
-    passThrough: new Set(['GROUP'])
+    passThrough: new Set(['SLIDE_GRID', 'SLIDE_ROW', 'GROUP'])
   }
 }
 
@@ -48,8 +48,6 @@ function dropTargetIn(
   options?: HitTestOptions
 ): SceneNode | null {
   if (!childrenContainPoint(graph, px, py, parent, transformCache, options)) return null
-  // A clipped-away part of a child is not under the cursor.
-  if (clipsChildren(parent) && !containsPoint(px, py, parent, graph, transformCache)) return null
 
   for (let i = parent.childIds.length - 1; i >= 0; i--) {
     const childId = parent.childIds[i]

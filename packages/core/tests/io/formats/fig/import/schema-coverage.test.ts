@@ -89,6 +89,7 @@ function classifySchemaOnlyField(
   const type = field.type ?? ''
 
   if (name.endsWith('Tag')) return 'schemaTag'
+  if (name === 'width' || name === 'height') return 'visualGeometryMetadata'
 
   if (
     includesAny(lower, [
@@ -176,7 +177,11 @@ function classifySchemaOnlyField(
       'locked',
       'lockmode',
       'rotation',
-      'absolutebounds'
+      'absolutebounds',
+      'geobundle',
+      'webcompatiblerendering',
+      'cmyk',
+      'forprint'
     ])
   ) {
     return 'visualGeometryMetadata'
@@ -195,7 +200,8 @@ function classifySchemaOnlyField(
       'breakpoint',
       'contracted',
       'readingdirection',
-      'readingindex'
+      'readingindex',
+      'frameunits'
     ])
   ) {
     return 'layoutMetadata'
@@ -284,7 +290,8 @@ function classifySchemaOnlyField(
       'backingnode',
       'mime',
       'blobref',
-      'artifact'
+      'artifact',
+      'previewraster'
     ])
   ) {
     return 'codeCmsAiMetadata'
@@ -306,7 +313,11 @@ function classifySchemaOnlyField(
       'animation',
       'tools',
       'customeffects',
-      'smartanimate'
+      'smartanimate',
+      'audio',
+      'track',
+      'weave',
+      'behaviorattachments'
     ])
   ) {
     return 'mediaMotionMetadata'

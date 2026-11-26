@@ -7,7 +7,8 @@ import {
   type DataGridDataV1
 } from '@open-pencil/core/plugins'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import { errorMessage } from '@open-pencil/std/errors'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { currentModuleEditorOwner } from '@/app/lowcode/module-editor/owner'
@@ -196,7 +197,7 @@ export function useDataGridEditor(
       )
       savedChange.value = isEqual(current.interactiveProps?.module, module)
     } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : String(cause)
+      error.value = errorMessage(cause)
     }
   }
   function importData(data: DataGridDataV1) {

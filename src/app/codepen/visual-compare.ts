@@ -10,8 +10,8 @@ import {
 import { renderNodesToImage } from '@open-pencil/core/io/formats/raster'
 import { computeAllLayoutsAsync } from '@open-pencil/core/layout'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { inspectImageBytes } from '@open-pencil/scene-graph/image-inspection'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { EditorStore } from '@/app/editor/active-store'
 

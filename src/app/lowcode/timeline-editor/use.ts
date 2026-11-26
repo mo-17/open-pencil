@@ -1,7 +1,7 @@
 import { ref, watch, type Ref } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { useModuleEditorDraft } from '@/app/lowcode/module-editor/draft'
 

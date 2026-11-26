@@ -3,7 +3,7 @@ import type {
   DataFieldIR,
   DataModelIR
 } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import { nestJSJSONArtifact } from './artifact'
 import { nestJSCommandOpenAPIPaths } from './commands/openapi'

@@ -5,7 +5,7 @@ import {
   type BackendApplicationSpecV1,
   type BackendSecretRef
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { backendApplicationFixture } from './fixture'
 

@@ -2,7 +2,7 @@ import { useClipboard } from '@vueuse/core'
 import { computed, inject, provide, proxyRefs, ref, watch } from 'vue'
 import type { InjectionKey, ShallowUnwrapRef } from 'vue'
 
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useJoinRoom } from '@/app/collab/join'
 import { buildCollabNetworkConfig, describeCollabSignaling } from '@/app/collab/network-config'
@@ -20,8 +20,10 @@ import { getShareURL } from '@/constants'
 function createCollabPanelContext() {
   const collab = useCollabInjected()
   const joinRoomFromInput = useJoinRoom()
-  const { copy } = useClipboard({ copiedDuring: 2000 })
-  const { common, collaboration, dialogs } = useI18n()
+  const { copy } = useClipboard()
+  const common = useMessages('common')
+  const collaboration = useMessages('collaboration')
+  const dialogs = useMessages('dialogs')
   const notifications = useNotificationMessages()
 
   const state = computed(() => collab?.state.value ?? DEFAULT_COLLAB_STATE)

@@ -5,10 +5,10 @@ import { collectCompilerModule } from '#compiler/modules/collect'
 import { isPortaledContentModule } from '#compiler/modules/content-slots'
 
 import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { remapLowcodeMotionActionTargets } from '@open-pencil/scene-graph/copy'
 import { remapMotionDriverNodeReferences } from '@open-pencil/scene-graph/motion'
 import { parseVariantName } from '@open-pencil/scene-graph/variant-name'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { type ComponentSlot, instanceHasDeepOverride, overrideKind } from '../components'
 import { collectNodeMotionDrivers } from '../drivers'

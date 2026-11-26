@@ -1,11 +1,10 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import { inputControlConfig, type InputControlConfig } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
 import { configureControlPaint } from './control-content'
-import type { SkiaRenderer } from './renderer'
+import type { SkiaRenderer } from './renderer/skia'
 
 interface InputControlLayout {
   config: Exclude<InputControlConfig, { kind: 'color' }>

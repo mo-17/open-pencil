@@ -2,7 +2,7 @@ import { compact } from 'es-toolkit'
 import { twirl } from 'twirlwind'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 interface LayoutPrimitiveConfig {
   position?: unknown

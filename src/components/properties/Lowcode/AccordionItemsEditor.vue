@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ACCORDION_MODULE_LIMITS } from '@open-pencil/core/plugins'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { AccordionEditorCommit } from '@/app/lowcode/accordion-editor'
 import { useAccordionEditorDraft } from '@/app/lowcode/accordion-editor/use'
@@ -20,7 +21,7 @@ const { owner, config, label, copy } = defineProps<{
   copy: AppPluginModuleEditorText
 }>()
 const emit = defineEmits<{ commit: [request: AccordionEditorCommit] }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const active = useRetainedActivity()
 const { draft, invalid, restore, beginInput, input, commit, edit } = useAccordionEditorDraft(
   () => owner,

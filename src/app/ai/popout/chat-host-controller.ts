@@ -5,9 +5,11 @@ import { uniq } from 'es-toolkit/array'
 /* oxlint-disable eslint/max-lines -- The singleton chat lifecycle and its popout projection must share one race-safe owner. */
 import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 
+import { providerKind } from '@open-pencil/core/constants'
 import { isSVGFile } from '@open-pencil/scene-graph/images'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { randomHex } from '@open-pencil/scene-graph/random'
+import { errorMessage } from '@open-pencil/std/errors'
+import type { JSONObject } from '@open-pencil/std/json'
+import { randomHex } from '@open-pencil/std/random'
 
 import { currentPermission, permissionQueue } from '@/app/ai/agents/acp/permission'
 import { rasterizeSVGAttachment } from '@/app/ai/attachment/image/prepare'
@@ -321,9 +323,10 @@ const historyReadOnly = computed(
     (history.readOnly.value ||
       (!chat.value &&
         history.messages.value.length > 0 &&
-        (history.current.value?.backend !== 'direct' || providerID.value === 'harness:pi')))
+        (history.current.value?.backend !== 'direct' ||
+          providerKind(providerID.value) === 'harness')))
 )
-const isACPProvider = computed(() => providerID.value.startsWith('acp:'))
+const isACPProvider = computed(() => providerKind(providerID.value) === 'acp')
 const activeDocumentName = computed(
   () => activeTab.value?.store.state.documentName?.trim() || undefined
 )
@@ -342,7 +345,7 @@ const attachmentTargetLabel = computed(() => {
   const design = resolveAIModelRole('design')
   if (!design) return 'AI model setup required'
   const designLabel = `${design.connection.providerID} · ${design.profile.name}`
-  if (design.connection.providerID.startsWith('acp:')) return designLabel
+  if (providerKind(design.connection.providerID) === 'acp') return designLabel
   if (design.profile.capabilities.includes('vision')) return designLabel
   const vision = resolveAIModelRole('vision')
   return vision
@@ -605,7 +608,7 @@ async function sendPreparedSubmission(
     if (!acceptance.accepted)
       rollbackFailedSubmission(targetChat, previousMessages, restoreSubmission)
     console.error('Chat error:', error)
-    if (!chatFailure.value) toast.error(error instanceof Error ? error.message : String(error))
+    if (!chatFailure.value) toast.error(errorMessage(error))
     return acceptance.accepted
   } finally {
     stopAcceptanceWatch()
@@ -688,7 +691,7 @@ async function ensureSubmissionChat(
   } catch (error) {
     restoreSubmission()
     console.error('Failed to initialize chat:', error)
-    toast.error(error instanceof Error ? error.message : String(error))
+    toast.error(errorMessage(error))
     return null
   }
   if (!chatRequestOwnerIsCurrent(requestedOwner)) {
@@ -902,7 +905,7 @@ async function addVisualAttachments(
         totalBytes += attachment.sizeBytes
       } catch (error) {
         if (!isCurrentDraft()) return
-        toast.error(error instanceof Error ? error.message : String(error))
+        toast.error(errorMessage(error))
       }
     }
     if (!isCurrentDraft()) return
@@ -936,7 +939,7 @@ async function handleAttachSelection(): Promise<void> {
     }
     attachmentDraft.value = [...attachmentDraft.value, attachment]
   } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error))
+    toast.error(errorMessage(error))
   } finally {
     attachmentBusy.value = false
   }
@@ -1029,7 +1032,7 @@ async function handleRestoreACPSession(sessionId: string): Promise<void> {
     await restoreACPSession(sessionId)
     await refreshChat(true)
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+    const message = errorMessage(error)
     toast.error(`Failed to restore the ACP session: ${message}`)
   }
 }
@@ -1065,7 +1068,7 @@ async function handleToolApproval(
     }
     return accepted
   } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error))
+    toast.error(errorMessage(error))
     return false
   } finally {
     pendingApprovalIds.value = pendingApprovalIds.value.filter((candidate) => candidate !== id)
@@ -1085,7 +1088,7 @@ async function handleRetry(): Promise<boolean> {
     await current.regenerate()
     return expectedContext === currentContextId()
   } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error))
+    toast.error(errorMessage(error))
     return false
   } finally {
     requestedPending.value = false

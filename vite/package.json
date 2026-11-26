@@ -17,6 +17,7 @@
     "vite-plugin-pwa": "^1.3.0"
   },
   "devDependencies": {
+    "@open-pencil/std": "workspace:*",
     "@types/spdx-satisfies": "^6.0.0"
   }
 }

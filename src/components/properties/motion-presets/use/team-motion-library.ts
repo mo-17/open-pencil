@@ -1,7 +1,9 @@
 import { computed, ref } from 'vue'
 
 import type { TeamMotionLibraryEntry } from '@open-pencil/scene-graph/motion'
-import { useI18n, useSelectionState } from '@open-pencil/vue'
+import { errorMessage as describeError } from '@open-pencil/std/errors'
+import { useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import {
@@ -21,10 +23,6 @@ function entryId(entry: TeamMotionLibraryEntry): string {
   return entry.kind === 'preset' ? entry.preset.id : entry.recipe.id
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
 function roleMapping(entry: Extract<TeamMotionLibraryEntry, { kind: 'recipe' }>, ids: string[]) {
   const roles = entry.recipe.roles.map((role) => role.id)
   if (roles.length === 1) return { [roles[0]]: ids }
@@ -39,7 +37,7 @@ function roleMapping(entry: Extract<TeamMotionLibraryEntry, { kind: 'recipe' }>,
 export function useTeamMotionLibrary() {
   const editor = useEditorStore()
   const { selectedIds } = useSelectionState()
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
   const manifestJSON = ref('')
   const publicKeyPem = ref('')
   const busyId = ref('')
@@ -73,7 +71,7 @@ export function useTeamMotionLibrary() {
       await task()
       localError.value = ''
     } catch (cause) {
-      localError.value = message(cause)
+      localError.value = describeError(cause)
     } finally {
       busyId.value = ''
     }
@@ -119,7 +117,7 @@ export function useTeamMotionLibrary() {
       }
       localError.value = ''
     } catch (cause) {
-      localError.value = message(cause)
+      localError.value = describeError(cause)
     }
   }
 
@@ -139,7 +137,7 @@ export function useTeamMotionLibrary() {
       })
       localError.value = ''
     } catch (cause) {
-      localError.value = message(cause)
+      localError.value = describeError(cause)
     }
   }
 

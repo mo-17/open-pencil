@@ -26,6 +26,7 @@ export function applyDocumentMetadata(
   for (const [field, value] of figmaNodeExtensionEntries(document)) {
     root.source.fig.rawNodeFields[field] = preserveFigmaPayloadBlobs(value, blobs)
   }
+  graph.documentColorSpace = document.documentColorProfile === 'DISPLAY_P3' ? 'display-p3' : 'srgb'
   const bindings = readNodeChangePluginData(document, OPEN_PENCIL_PLUGIN_DATA.enabledLibraries)
   for (const binding of bindings ?? []) graph.enabledLibraries.set(binding.libraryId, binding)
 }

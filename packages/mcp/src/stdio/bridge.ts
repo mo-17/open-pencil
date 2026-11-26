@@ -2,6 +2,8 @@ import { request } from 'node:http'
 import type { ClientRequest, RequestOptions } from 'node:http'
 import { setTimeout, clearTimeout } from 'node:timers'
 
+import { isAbortError, toError } from '@open-pencil/std/errors'
+
 import { resolveStdioRPCTimeoutMs, rpcTimeoutMessage } from '#mcp/rpc-timeout'
 import type { RPCSendOptions } from '#mcp/rpc-types'
 import { unrefTimer } from '#mcp/timers'
@@ -524,10 +526,9 @@ export function createStdioRPCBridge({
             resolvedHttpPort = null
             ready = false
             scheduleReconnect()
-            const requestError =
-              error instanceof Error && error.name === 'AbortError'
-                ? error
-                : new Error(DISCONNECTED_MESSAGE)
+            const requestError = isAbortError(error)
+              ? toError(error)
+              : new Error(DISCONNECTED_MESSAGE)
             settle(() => reject(requestError))
           })
       }

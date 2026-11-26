@@ -3,7 +3,7 @@ import { compact } from 'es-toolkit/array'
 import { computed, ref } from 'vue'
 
 import type { MotionPresetCategory } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type {
   MotionPresetLibraryFilter,
@@ -49,7 +49,7 @@ const emit = defineEmits<{
   delete: [item: MotionPresetLibraryItem]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const query = ref('')
 const category = ref<MotionPresetLibraryFilter>('all')
 const favoriteSet = computed(() => new Set(favoriteKeys))

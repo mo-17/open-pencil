@@ -12,7 +12,7 @@ import { repoPath } from '@open-pencil/test-support/paths'
 
 import { controlDesignDependencies } from '#core/canvas/control-state'
 import { lowcodeTextProjection, renderTextInputContent } from '#core/canvas/lowcode'
-import { SkiaRenderer } from '#core/canvas/renderer'
+import { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { renderShapeUncached } from '#core/canvas/scene'
 import { fontManager } from '#core/text/font/manager'
 import { collectGraphFontRequirements } from '#core/text/requirements/collect'

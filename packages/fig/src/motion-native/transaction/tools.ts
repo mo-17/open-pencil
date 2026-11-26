@@ -11,7 +11,7 @@ import type {
   FigmaNativeMotionOperation
 } from '#fig/motion-native/index'
 
-export function createFigmaMotionTransactionTools() {
+export function createFigmaMotionTransactionTools(messageOf: (error: unknown) => string) {
   const epsilon = 0.000001
   const ownershipLimit = 100_000
   const expectedAPIRevision = 130
@@ -78,8 +78,6 @@ export function createFigmaMotionTransactionTools() {
   const within = (value: unknown, min: number, max: number): value is number =>
     finiteNumber(value) && value >= min && value <= max
   const propertyField = (name: string) => ({ type: 'PROPERTY' as const, name })
-  const messageOf = (error: unknown): string =>
-    error instanceof Error ? error.message : String(error)
   const safeNodeId = (value: unknown): string | null => {
     try {
       return isRecord(value) && typeof value.id === 'string' ? value.id : null

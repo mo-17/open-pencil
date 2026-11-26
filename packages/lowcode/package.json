@@ -1,6 +1,6 @@
 {
   "name": "@open-pencil/lowcode",
-  "version": "0.17.0-beta.4",
+  "version": "0.17.0",
   "description": "Framework-agnostic low-code validation, expression, routing, and runtime audit contracts for OpenPencil.",
   "license": "MIT",
   "repository": {
@@ -8,6 +8,7 @@
     "url": "git+https://github.com/open-pencil/open-pencil.git",
     "directory": "packages/lowcode"
   },
+  "funding": "https://ko-fi.com/dannote",
   "files": [
     "dist",
     "src",
@@ -55,6 +56,7 @@
     "typecheck": "bunx tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
+    "@open-pencil/std": "workspace:*",
     "es-toolkit": "^1.52.0",
     "js-base64": "^3.9.3",
     "valibot": "^1.5.0"

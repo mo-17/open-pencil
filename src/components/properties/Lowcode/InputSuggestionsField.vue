@@ -3,7 +3,8 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 
 import { parseInputSuggestions } from '@open-pencil/lowcode'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppInput from '@/components/ui/input/AppInput.vue'
@@ -15,7 +16,7 @@ const { owner, properties } = defineProps<{
 const emit = defineEmits<{
   commit: [values: string[], owner: SceneNode | undefined, previous: Record<string, unknown>]
 }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const active = useRetainedActivity()
 const draft = ref<string[]>([])
 let previous: Record<string, unknown> = {}

@@ -17,6 +17,7 @@ import { pixelLength } from '@open-pencil/scene-graph/text'
 import { parseVariantName } from '@open-pencil/scene-graph/variant-name'
 /* eslint-disable max-lines -- kiwi↔scene conversion helpers are tightly coupled */
 
+import { isBlobIndexField } from './blobs'
 import { importCanvasGuides } from './canvas-guides'
 import { convertFigmaDerivedTextGlyphs } from './derived-text/glyphs'
 import { figmaNodeExtensionEntries } from './extension-fields'
@@ -35,6 +36,7 @@ import {
   extractPluginRelaunchData,
   readNodeChangePluginData
 } from './plugin-data'
+import { extractSlideSettings } from './slides'
 import { extractNodeStatus } from './status'
 import { styleRefId } from './style/refs'
 import { importStyleRuns } from './style/runs'
@@ -97,7 +99,7 @@ import type { Vector, GUID } from '@open-pencil/scene-graph/primitives'
 import { savedFace } from './font/style'
 import { numericVariableAssignmentScales, sourceVariableBindingScales } from './variable/bindings'
 export { VARIABLE_BINDING_FIELDS, VARIABLE_BINDING_FIELDS_INVERSE } from './variable/bindings'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
+import { maxOf, minOf } from '@open-pencil/std/arrays'
 
 import type { FigVariableModeMap } from './variable/maps'
 
@@ -136,6 +138,9 @@ const NODE_TYPE_MAP: Record<string, NodeType | 'DOCUMENT' | 'VARIABLE'> = {
   CONNECTOR: 'CONNECTOR',
   SHAPE_WITH_TEXT: 'SHAPE_WITH_TEXT',
   STICKY: 'STICKY',
+  SLIDE: 'SLIDE',
+  SLIDE_ROW: 'SLIDE_ROW',
+  SLIDE_GRID: 'SLIDE_GRID',
   // Map to TEXT while retaining a format-neutral text path for rendering/editing.
   TEXT_PATH: 'TEXT'
 }
@@ -510,7 +515,7 @@ function convertDerivedText(
   const layoutSize = nc.derivedTextData?.layoutSize
   return {
     derivedLayout: layoutSize ? { width: layoutSize.x, height: layoutSize.y } : null,
-    derivedTextHeight: savedLinesHeight(nc),
+    derivedTextHeight: sizesToLines(nc) ? null : savedLinesHeight(nc),
     derivedTextGlyphs: convertFigmaDerivedTextGlyphs(
       nc.derivedTextData,
       blobs,
@@ -519,15 +524,24 @@ function convertDerivedText(
   }
 }
 
+/** Whether a text's box grows to its lines, which then never run past it. */
+function sizesToLines(nc: NodeChange): boolean {
+  return nc.textAutoResize === 'HEIGHT' || nc.textAutoResize === 'WIDTH_AND_HEIGHT'
+}
+
 /**
- * How far the lines Figma saved reach: the bottom of the last one. Figma's layout size is the box
- * of a fixed-size text even when its lines draw past it, so the lines themselves tell.
+ * How tall the lines Figma saved are, from the top of the first to the bottom of the last. Figma's
+ * layout size is the box of a fixed-size text even when its lines draw past it, above it as well
+ * as below, so the lines themselves tell.
  */
 function savedLinesHeight(nc: NodeChange): number | null {
-  const bottoms = (nc.derivedTextData?.baselines ?? []).map(
-    (line) => (line.lineY ?? line.position.y - line.lineAscent) + line.lineHeight
-  )
-  return bottoms.length > 0 ? maxOf(bottoms) : null
+  const baselines = nc.derivedTextData?.baselines ?? []
+  if (baselines.length === 0) {
+    return null
+  }
+  const tops = baselines.map((line) => line.lineY ?? line.position.y - line.lineAscent)
+  const bottoms = baselines.map((line, index) => tops[index] + line.lineHeight)
+  return maxOf(bottoms) - minOf(tops)
 }
 
 function convertLayoutPadding(
@@ -767,25 +781,28 @@ function withFiniteNumbers(nc: NodeChange): NodeChange {
     typeof value === 'number' &&
     !Number.isFinite(value) &&
     !(Number.isNaN(value) && MEANINGFUL_NAN_FIELDS.has(key))
-  if (!Object.entries(nc).some(([key, value]) => dropped(value, key))) return nc
+  // Nearly every record is finite, so look before copying: this runs once per layer.
+  const fields: Readonly<Record<string, unknown>> = nc
+  if (!Object.keys(fields).some((key) => dropped(fields[key], key))) return nc
   return omitBy(nc, dropped)
 }
+
+/** A node change as scene node properties, with the kind of node it makes. */
+export type NodeChangeProps = Partial<SceneNode> & { nodeType: NodeType | 'DOCUMENT' | 'VARIABLE' }
 
 export function nodeChangeToProps(
   record: NodeChange,
   blobs: Uint8Array[],
   metadata: 'source' | 'occurrence' = 'source',
   resolveStyleReference?: (reference: StyleReference) => string | null
-): Partial<SceneNode> & { nodeType: NodeType | 'DOCUMENT' | 'VARIABLE' } {
+): NodeChangeProps {
   const nc = withFiniteNumbers(record)
   const nodeType = resolveNodeType(nc)
 
   const vectorAndStrokeProps = convertVectorAndStrokeProps(nc, blobs)
   const textPathData = convertTextPathData(nc, blobs)
 
-  const props: Partial<SceneNode> & {
-    nodeType: NodeType | 'DOCUMENT' | 'VARIABLE'
-  } = {
+  const props: NodeChangeProps = {
     nodeType,
     name: nc.name ?? nodeType,
     source:
@@ -845,6 +862,7 @@ export function nodeChangeToProps(
     variableModes: extractVariableModes(nc),
     exportSettings: extractExportSettings(nc),
     status: extractNodeStatus(nc),
+    slide: extractSlideSettings(nc),
     pluginData: extractPluginData(nc),
     librarySource: extractLibrarySource(nc),
     libraryLayerId: extractLibraryLayerId(nc),
@@ -1037,7 +1055,7 @@ function extractComponentPropertyAssignments(nc: NodeChange): Record<string, str
   )
 }
 
-function extractVariantPropSpecs(nc: NodeChange): VariantPropSpec[] {
+export function extractVariantPropSpecs(nc: NodeChange): VariantPropSpec[] {
   const specs = nc.variantPropSpecs as Array<{ propDefId?: GUID; value?: string }> | undefined
   if (!specs?.length) return []
   return specs
@@ -1176,6 +1194,8 @@ function extractSourceMetadata(nc: NodeChange, blobs: Uint8Array[]): SceneNode['
     fig: {
       ...extractFigmaRawGeometry(nc, blobs),
       ...extractFigmaSymbolMetadata(nc, blobs),
+      // The reader fills these in once it knows which slots the instance's layers show.
+      hiddenSlotAssignments: [],
       layout: extractFigmaLayoutMetadata(nc)
     }
   }
@@ -1220,10 +1240,7 @@ export function preserveFigmaPayloadBlobs(value: unknown, blobs: Uint8Array[]): 
   if (!value || typeof value !== 'object') return value
   const result: Record<string, unknown> = {}
   for (const [key, child] of Object.entries(value)) {
-    if (
-      (key === 'commandsBlob' || key === 'vectorNetworkBlob' || key === 'dataBlob') &&
-      typeof child === 'number'
-    ) {
+    if (isBlobIndexField(key) && typeof child === 'number') {
       const blob: unknown = blobs[child]
       if (blob == null) {
         result[key] = child
@@ -1403,6 +1420,7 @@ export const FIGMA_RAW_NODE_FIELD_KEYS = [
   'codeSyntax',
   'lockMode',
   'slideThemeMap',
+  'slideSpeakerNotes',
   'isSoftDeleted',
   'brushType',
   'scatterStrokeSettings',

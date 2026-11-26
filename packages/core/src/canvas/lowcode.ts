@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import {
   DEFAULT_LOWCODE_PLACEHOLDER_COLOR,
   DEFAULT_LOWCODE_TEXT_COLOR,
@@ -23,7 +22,7 @@ import { clipControlContent, configureControlPaint, controlContentBox } from './
 import { textInputDesignContent } from './control-state'
 import { dateTimeInputCalendarSize, renderDateTimeInputCalendar } from './date-time-input'
 import { renderAuthoredInputControls } from './input-controls'
-import type { SkiaRenderer } from './renderer'
+import type { SkiaRenderer } from './renderer/skia'
 import { renderTimeInputClock, timeInputClockSize } from './time-input'
 
 export { buttonLabelTextNode, lowcodeTextNode, lowcodeTextProjection }

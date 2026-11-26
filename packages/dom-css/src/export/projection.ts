@@ -39,8 +39,16 @@ export interface SceneGraphToDesignOptions {
   tokens?: boolean
   /** Vector, boolean, star, polygon, and icon layers as inline SVG; without it they project as boxes. */
   vectorElement?: VectorElementRenderer
+  /** Match the canvas to the pixel, as preview does, rather than write the CSS one would by hand. */
+  canvasMetrics?: CanvasMetrics
   /** Hidden layers to project as shown, such as the tab panels a component reveals itself. */
   shown?: ReadonlySet<string>
+}
+
+/** What the canvas measures and CSS would work out differently. */
+export interface CanvasMetrics {
+  /** The line height of text with an automatic one, in pixels, when it has one for every line. */
+  autoLineHeight: (node: SceneNode) => number | undefined
 }
 
 /** Layers whose shape only paths describe, which CSS boxes cannot draw. */
@@ -134,6 +142,7 @@ interface ProjectionContext {
   includeSourceIds: boolean
   tokens: DesignTokens | undefined
   vectorElement: VectorElementRenderer | undefined
+  canvasMetrics: CanvasMetrics | undefined
   shown: ReadonlySet<string> | undefined
 }
 
@@ -185,16 +194,21 @@ function sceneNodeToDesignNode(
   root: boolean
 ): DesignNode | null {
   if ((!node.visible && !context.shown?.has(node.id)) || node.internalOnly) return null
-  const { graph, includeSourceIds, tokens } = context
+  const { graph, includeSourceIds, tokens, canvasMetrics: metrics } = context
   node = shaderContentNode(graph, node)
   const parent = node.parentId ? graph.getNode(node.parentId) : undefined
   const entered = tokens?.enter(node, inherited, root)
   const modes = entered?.modes ?? inherited
   const attrs = { ...attrsForNode(graph, node, includeSourceIds), ...entered?.attrs }
   const css: FieldCSS = (field, literal) => tokens?.reference(node, field, modes) ?? literal
+  const profile = graph.documentColorSpace
 
   if (node.type === 'TEXT') {
-    const content = textElementContent(node, styleFromTextNode(node, parent, css))
+    const content = textElementContent(
+      node,
+      styleFromTextNode(node, parent, css, profile, metrics),
+      profile
+    )
     return {
       type: 'element',
       tagName: content.tagName,
@@ -208,7 +222,12 @@ function sceneNodeToDesignNode(
 
   // An icon is one drawing, however many paths it has.
   if (VECTOR_SHAPES.has(node.type) || readIcon(node)) {
-    const vector = vectorDesignNode(context, node, attrs, styleFromSceneNode(node, parent, css))
+    const vector = vectorDesignNode(
+      context,
+      node,
+      attrs,
+      styleFromSceneNode(node, parent, css, profile, metrics)
+    )
     if (vector) return vector
   }
 
@@ -218,7 +237,7 @@ function sceneNodeToDesignNode(
 
   addDefaultButtonLabel(node, children)
 
-  const inlineStyle = styleFromSceneNode(node, parent, css)
+  const inlineStyle = styleFromSceneNode(node, parent, css, profile, metrics)
   const image = node.type === 'BUTTON' ? buttonImage(graph, node) : undefined
   if (image) {
     children.unshift(image)
@@ -253,13 +272,20 @@ function sceneNodeToDesignNode(
 
 function projectionContext(
   graph: SceneGraph,
-  { includeSourceIds = true, tokens = true, vectorElement, shown }: SceneGraphToDesignOptions
+  {
+    includeSourceIds = true,
+    tokens = true,
+    vectorElement,
+    canvasMetrics,
+    shown
+  }: SceneGraphToDesignOptions
 ): ProjectionContext {
   return {
     graph,
     includeSourceIds,
     tokens: tokens ? new DesignTokens(graph) : undefined,
     vectorElement,
+    canvasMetrics,
     shown
   }
 }

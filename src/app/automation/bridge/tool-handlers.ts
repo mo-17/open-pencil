@@ -1,6 +1,7 @@
-import { type Editor, type DocumentChange, isEmptyDocumentChange } from '@open-pencil/core'
+import type { DocumentChange, Editor } from '@open-pencil/core'
+import { isEmptyDocumentChange } from '@open-pencil/core'
+import type { AppliedRenderPlacement } from '@open-pencil/core/design-jsx'
 import {
-  type AppliedRenderPlacement,
   applyRenderPlacement,
   renderPlacementSiblings,
   renderTreeNode,
@@ -15,7 +16,8 @@ import {
   registerComponentCatalog,
   serializeToolMutation
 } from '@open-pencil/core/tools'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
+import { isRecord } from '@open-pencil/std/records'
 
 import {
   AI_UNDO_PREFIX,
@@ -34,7 +36,7 @@ import {
 } from '@/app/automation/agents'
 import type { AutomationRequestContext } from '@/app/automation/bridge/request-context'
 import { limitToSelection } from '@/app/automation/bridge/selection-scope'
-import { type AutomationTarget, isUnknownRecord } from '@/app/automation/bridge/target'
+import type { AutomationTarget } from '@/app/automation/bridge/target'
 import {
   AUTOMATION_UNDO_LABEL,
   automationUndoLabel,
@@ -438,9 +440,9 @@ export function createAutomationToolHandler(
 }
 
 function readToolInvocation(target: AutomationTarget, args: unknown) {
-  const source = isUnknownRecord(args) ? args : {}
+  const source = isRecord(args) ? args : {}
   const toolName = typeof source.name === 'string' ? source.name : ''
-  const requested = isUnknownRecord(source.args) ? source.args : {}
+  const requested = isRecord(source.args) ? source.args : {}
   const toolArgs =
     source.scope === 'selection' ? limitToSelection(target.store, toolName, requested) : requested
   return { source, toolName, toolArgs }

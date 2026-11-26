@@ -1,14 +1,13 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
-import { applyImageFill } from '#core/canvas/fills'
+import { applyImageFill } from '#core/canvas/fills/paint'
 import {
   configureModulePreviewPaint,
   renderResolvedModulePreview
 } from '#core/canvas/modules/preview'
 import type { ModuleCanvasAdapter } from '#core/canvas/modules/types'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { parseColor } from '#core/color'
 import {
   avatarSupportsImageBytes,

@@ -4,6 +4,7 @@ import {
 } from '#fig/instance-overrides/live-component-edits'
 import { materializeInstance } from '#fig/instance-overrides/materialize-instance'
 import type { InstanceOccurrence } from '#fig/instance-overrides/occurrence/types'
+import { slotContentLayers } from '#fig/instance-overrides/slot-records'
 import {
   linkInstanceSourceChildren,
   mapMaterializedComponentNodes,
@@ -104,6 +105,61 @@ function readMaterializationPlan(
   return { pages, plan: reader.planComponents(pages, readOptions, (id) => components.has(id)) }
 }
 
+/** The instances a definition holds itself, not those inside its instances or nested definitions. */
+function definitionInstances(
+  occurrence: InstanceOccurrence,
+  nodes: ReadonlyMap<InstanceOccurrence, SceneNode>
+): string[] {
+  return occurrence.children.flatMap((child) => {
+    if (child.properties.type === 'SYMBOL') {
+      return []
+    }
+    if (child.mainComponentId === null) {
+      return definitionInstances(child, nodes)
+    }
+    return nodes.get(child)?.id ?? []
+  })
+}
+
+function materializePageShells(
+  occurrence: InstanceOccurrence,
+  parentId: string,
+  state: AssemblyState,
+  reader: ReturnType<typeof createDocumentReader>,
+  blobs: Uint8Array[],
+  options: DocumentAssemblyOptions,
+  linked: Array<{ node: SceneNode; record: NodeChange }>
+): void {
+  const { graph, sources, componentIds, unexpandedInstanceSourceIds } = state
+  const existingId = sources.get(occurrence.sourceId)
+  if (existingId) {
+    if (occurrence.mainComponentId === null)
+      for (const child of occurrence.children)
+        materializePageShells(child, existingId, state, reader, blobs, options, linked)
+    return
+  }
+  const source = reader.sourceRecord(occurrence.sourceId)
+  if (!source) throw new Error(`Missing authored source ${occurrence.sourceId}`)
+  const converted = nodeChangeToProps(source, blobs, 'source', reader.resolveStyleReference)
+  const { nodeType, ...props } = options.mapNodeProps?.(source, converted) ?? converted
+  if (nodeType === 'DOCUMENT' || nodeType === 'VARIABLE')
+    throw new Error(`Unsupported scene type ${nodeType}`)
+  if (nodeType === 'CANVAS') Object.assign(props, canvasShellSize(occurrence))
+  const id = graph.isEntityIdTaken(occurrence.sourceId) ? undefined : occurrence.sourceId
+  const node = id
+    ? graph.createNodeWithId(id, nodeType, parentId, props)
+    : graph.createNode(nodeType, parentId, props)
+  sources.set(occurrence.sourceId, node.id)
+  if (node.type === 'COMPONENT') componentIds.set(occurrence.sourceId, node.id)
+  const codec = generatedFrameCodec(node.type)
+  codec?.read(graph, node, occurrence.properties, blobs)
+  if (codec?.link) linked.push({ node, record: occurrence.properties })
+  if (node.type === 'INSTANCE') unexpandedInstanceSourceIds.add(occurrence.sourceId)
+  if (occurrence.mainComponentId === null)
+    for (const child of occurrence.children)
+      materializePageShells(child, node.id, state, reader, blobs, options, linked)
+}
+
 export function materializeReaderIntoState(
   reader: ReturnType<typeof createDocumentReader>,
   blobs: Uint8Array[],
@@ -135,37 +191,24 @@ export function materializeReaderIntoState(
     graph.isEntityIdTaken(sourceId) ? undefined : sourceId
   /** Generated frames whose records name other layers, linked once the pass has made them. */
   const linked: Array<{ node: SceneNode; record: NodeChange }> = []
-  const createShells = (occurrence: InstanceOccurrence, parentId: string): void => {
-    const existingId = sources.get(occurrence.sourceId)
-    if (existingId) {
-      if (occurrence.mainComponentId === null)
-        for (const child of occurrence.children) createShells(child, existingId)
-      return
+  for (const page of pages)
+    materializePageShells(page, graph.rootId, state, reader, blobs, options, linked)
+  const resync = new Set<string>()
+  const keepSlotContentRecords = (
+    occurrence: InstanceOccurrence,
+    nodes: ReadonlyMap<InstanceOccurrence, SceneNode>
+  ): void => {
+    const { records, hidden } = slotContentLayers(occurrence, nodes)
+    for (const [record, layer] of records) if (!sources.has(record)) sources.set(record, layer)
+    for (const [layer, assignments] of hidden) {
+      const node = graph.getNode(layer)
+      if (node) node.source.fig.hiddenSlotAssignments = structuredClone(assignments)
     }
-    const source = reader.sourceRecord(occurrence.sourceId)
-    if (!source) throw new Error(`Missing authored source ${occurrence.sourceId}`)
-    const converted = nodeChangeToProps(source, blobs, 'source', reader.resolveStyleReference)
-    const { nodeType, ...props } = options.mapNodeProps?.(source, converted) ?? converted
-    if (nodeType === 'DOCUMENT' || nodeType === 'VARIABLE')
-      throw new Error(`Unsupported scene type ${nodeType}`)
-    if (nodeType === 'CANVAS') Object.assign(props, canvasShellSize(occurrence))
-    const id = recordId(occurrence)
-    const node = id
-      ? graph.createNodeWithId(id, nodeType, parentId, props)
-      : graph.createNode(nodeType, parentId, props)
-    sources.set(occurrence.sourceId, node.id)
-    if (node.type === 'COMPONENT') componentIds.set(occurrence.sourceId, node.id)
-    const codec = generatedFrameCodec(node.type)
-    codec?.read(graph, node, occurrence.properties, blobs)
-    if (codec?.link) linked.push({ node, record: occurrence.properties })
-    if (node.type === 'INSTANCE') unexpandedInstanceSourceIds.add(occurrence.sourceId)
-    if (occurrence.mainComponentId === null)
-      for (const child of occurrence.children) createShells(child, node.id)
   }
-  for (const page of pages) createShells(page, graph.rootId)
   for (const item of plan) {
     onProgress?.()
     if (components.has(item.sourceId)) continue
+    if (edited) reconcileOccurrenceStructure(item.occurrence, graph, components)
     const parentId = sources.get(item.parentSourceId)
     if (!parentId) throw new Error(`Unmaterialized component parent ${item.parentSourceId}`)
     const existingNodes = new Map<InstanceOccurrence, SceneNode>()
@@ -194,6 +237,11 @@ export function materializeReaderIntoState(
       recordId
     })
     rememberDerivedSizes(built.nodes)
+    keepSlotContentRecords(item.occurrence, built.nodes)
+    if (edited) {
+      reconcileLiveComponentEdits(graph, built)
+      for (const id of definitionInstances(item.occurrence, built.nodes)) resync.add(id)
+    }
     // Linking and checkpoints address a nested definition's layers through this tree too.
     const nodes = new Map(built.nodes)
     for (const [node, component] of nested) {
@@ -217,7 +265,6 @@ export function materializeReaderIntoState(
    * changed live since the file loaded. Only this page's new instances: syncing a whole component would copy its
    * sizes over the sizes Figma derived for instances earlier pages already placed.
    */
-  const resync = new Set<string>()
   const retainedSourceNode = (sourceId: string): SceneNode | undefined => {
     const id = sources.get(sourceId)
     const node = id ? graph.getNode(id) : undefined
@@ -248,6 +295,7 @@ export function materializeReaderIntoState(
           recordId
         })
         rememberDerivedSizes(materialized.nodes)
+        keepSlotContentRecords(child, materialized.nodes)
         linkInstanceSourceChildren(child, materialized, components)
         if (edited) {
           reconcileLiveComponentEdits(graph, materialized)
@@ -282,6 +330,19 @@ export function materializeReaderIntoState(
   for (const { node, record } of linked) {
     generatedFrameCodec(node.type)?.link?.(graph, node, record, layerOf)
   }
+  linkNewLayers(state, existingNodeIds, layoutScales, reader, options, !previous)
+  return state
+}
+
+function linkNewLayers(
+  state: AssemblyState,
+  existingNodeIds: ReadonlySet<string>,
+  layoutScales: ReadonlyMap<string, number>,
+  reader: ReturnType<typeof createDocumentReader>,
+  options: DocumentAssemblyOptions,
+  initial: boolean
+): void {
+  const { graph, sources, savedSizeNodes } = state
   // Layers and ranges name their styles by the styles' own IDs, which the records' GUIDs are,
   // so only links to other layers are renamed to the layers this page added.
   for (const node of graph.getAllNodes()) {
@@ -308,8 +369,7 @@ export function materializeReaderIntoState(
       options.afterMaterializeSourceFields
         ? reader.sourceRecordsFor(options.afterMaterializeSourceFields)
         : reader.sourceRecords,
-      new Set([...sources.values()].filter((id) => !previous || !existingNodeIds.has(id)))
+      new Set([...sources.values()].filter((id) => initial || !existingNodeIds.has(id)))
     )
   })
-  return state
 }

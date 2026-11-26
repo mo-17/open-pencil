@@ -1,3 +1,4 @@
+import { toError } from '@open-pencil/std/errors'
 export interface RequestClock {
   readonly signal: AbortSignal
   dispose(): void
@@ -113,7 +114,7 @@ export function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<
       try {
         resolve(await promise)
       } catch (error) {
-        reject(error instanceof Error ? error : new Error(String(error)))
+        reject(toError(error))
       } finally {
         signal.removeEventListener('abort', abort)
       }

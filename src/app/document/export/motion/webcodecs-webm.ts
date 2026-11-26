@@ -5,6 +5,7 @@ import {
   type MotionAnimationEncoderInput,
   type MotionWebmVideoFrame
 } from '@open-pencil/core/io/motion-export'
+import { toError } from '@open-pencil/std/errors'
 
 export interface WebCodecsWebmCapabilityInput {
   readonly pixelWidth: number
@@ -78,9 +79,7 @@ async function flushWithSignal(encoder: VideoEncoder, signal?: AbortSignal): Pro
     void encoder
       .flush()
       .then(() => finish(resolve))
-      .catch((cause: unknown) =>
-        finish(() => reject(cause instanceof Error ? cause : new Error(String(cause))))
-      )
+      .catch((cause: unknown) => finish(() => reject(toError(cause))))
   })
 }
 

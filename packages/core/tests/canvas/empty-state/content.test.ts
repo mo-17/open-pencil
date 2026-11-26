@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { renderEmptyStateModulePreview } from '#core/canvas/modules/empty-state'
 import { emptyStateTextNode } from '#core/canvas/modules/empty-state/text'

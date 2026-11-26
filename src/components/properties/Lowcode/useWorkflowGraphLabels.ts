@@ -1,6 +1,6 @@
 import { compact } from 'es-toolkit/array'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type {
   WorkflowGraphEdge,
@@ -12,7 +12,7 @@ import type {
 import { graphMapEdgeBranchKind, graphMapEdgeBranchLabel } from './workflow-graph-map-search'
 
 export function useWorkflowGraphLabels(getNodes: () => readonly WorkflowGraphNode[]) {
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
 
   function entrypointLabel(count: number): string {
     return count === 1

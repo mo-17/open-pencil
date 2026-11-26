@@ -1,7 +1,7 @@
 import { open as openNativeFile } from '@tauri-apps/plugin-dialog'
 import { readTextFile, stat } from '@tauri-apps/plugin-fs'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   activeStorageProfileID,
@@ -230,7 +230,7 @@ export async function chooseSelfHostedOAuthClient(
   return parseGoogleDriveDesktopCredentialsJSON(raw)
 }
 export function useGoogleDriveConnectionCopy() {
-  const { dialogs } = useI18n()
+  const dialogs = useMessages('dialogs')
 
   function statusTitle(state: ConnectionState): string {
     if (state.state === 'connected') {

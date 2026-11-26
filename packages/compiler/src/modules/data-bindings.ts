@@ -3,7 +3,7 @@ import type { IRModule, IRStateDecl, IRWarning } from '#compiler/ir/types'
 import { moduleDataField } from '@open-pencil/core/plugins'
 import { collectReferences, type ExprAst } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode, StateDef } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { moduleStateTarget } from './state-targets'
 

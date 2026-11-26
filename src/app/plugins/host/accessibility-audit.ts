@@ -1,5 +1,5 @@
 import { createLinter, type LintMessage } from '@open-pencil/core/lint'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import type { EditorStore } from '@/app/editor/active-store'
 

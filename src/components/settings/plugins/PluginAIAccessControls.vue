@@ -7,7 +7,9 @@ import {
 } from 'reka-ui'
 import { computed, ref } from 'vue'
 
-import { vTestId, useI18n } from '@open-pencil/vue'
+import { errorMessage } from '@open-pencil/std/errors'
+import { vTestId } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import {
   appPluginAIAuthorization,
@@ -26,7 +28,8 @@ type PendingReview = Readonly<{
 }>
 
 const { plugin } = defineProps<{ plugin: InstalledAppPlugin }>()
-const { dialogs, locale } = useI18n()
+const dialogs = useMessages('dialogs')
+const { locale } = useLocale()
 const pending = ref<PendingReview | null>(null)
 const operationError = ref<string | null>(null)
 
@@ -154,7 +157,7 @@ function scopeLabel(review: ThirdPartyPluginAIContributionReview): string | null
 }
 
 function errorReason(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
+  return errorMessage(cause)
 }
 
 function openReview(

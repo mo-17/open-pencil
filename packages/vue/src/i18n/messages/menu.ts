@@ -1,5 +1,3 @@
-import { i18n } from '#vue/i18n/create'
-
 export const menuMessageDefaults = {
   file: 'File',
   edit: 'Edit',
@@ -15,6 +13,8 @@ export const menuMessageDefaults = {
   open: 'Open…',
   browseFiles: 'Browse files…',
   openStorageWorkspace: 'Open storage workspace…',
+  openURL: 'Open from URL…',
+  place: 'Place…',
   openTour: 'Open the Tour',
   diagnostics: 'Diagnostics…',
   reportProblem: 'Report a problem…',
@@ -126,5 +126,3 @@ export const menuMessageDefaults = {
   closeView: 'Close view',
   removeGuide: 'Remove guide'
 } as const
-
-export const menuMessages = i18n('menu', menuMessageDefaults)

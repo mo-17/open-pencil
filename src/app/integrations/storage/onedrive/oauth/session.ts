@@ -1,8 +1,11 @@
 /* oxlint-disable eslint/max-lines -- One session owns restart-safe credential, metadata, refresh-rotation, and grant-replacement invariants. */
+import { isAbortError } from '@open-pencil/std/errors'
+import { randomHex } from '@open-pencil/std/random'
 
-import { randomHex } from '@open-pencil/scene-graph/random'
-
-import type { StorageDocumentAuthority } from '@/app/integrations/storage/types'
+import type {
+  StorageDocumentAuthority,
+  StorageRetryErrorOptions
+} from '@/app/integrations/storage/types'
 import { credentialRef } from '@/app/settings/credentials/reference'
 import {
   CredentialStoreError,
@@ -93,9 +96,7 @@ export type OneDriveOAuthErrorCode =
   | 'persistence-failed'
   | 'native-failed'
 
-type OneDriveOAuthErrorOptions = ErrorOptions & {
-  retryAfterMs?: number
-}
+type OneDriveOAuthErrorOptions = StorageRetryErrorOptions
 
 export class OneDriveOAuthError extends Error {
   readonly retryAfterMs: number | undefined
@@ -261,10 +262,7 @@ function nativeRetryAfterMs(error: unknown): number | undefined {
 
 function nativeFailure(error: unknown): OneDriveOAuthError {
   if (error instanceof OneDriveOAuthError) return error
-  if (
-    (error instanceof Error && error.name === 'AbortError') ||
-    nativeCode(error) === 'cancelled'
-  ) {
+  if (isAbortError(error) || nativeCode(error) === 'cancelled') {
     return new OneDriveOAuthError('cancelled', 'OneDrive authorization was cancelled', {
       cause: error
     })

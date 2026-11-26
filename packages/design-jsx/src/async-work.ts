@@ -1,3 +1,4 @@
+import { toError } from '@open-pencil/std/errors'
 export interface CooperativeExecution {
   signal?: AbortSignal
   workSinceYield: number
@@ -20,7 +21,7 @@ export function yieldToHost(signal: AbortSignal | undefined, message: string): P
       try {
         throwIfAborted(signal, message)
       } catch (error) {
-        reject(error instanceof Error ? error : new Error(String(error)))
+        reject(toError(error))
       }
     }
     const timer = setTimeout(() => {

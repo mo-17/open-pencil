@@ -1,3 +1,5 @@
+import { toError, errorMessage } from '@open-pencil/std/errors'
+
 import { decodeTauriStderr } from '@/app/shell/ui'
 
 import type { BackendProviderDeployHandoffOptions } from './backend-handoff'
@@ -90,7 +92,7 @@ export function createDeployCLIRunner(
         try {
           resolve(parseDeployCLIResult(stdout.trim()))
         } catch (error) {
-          reject(error instanceof Error ? error : new Error(String(error)))
+          reject(toError(error))
         }
       })
       command.on('error', (error: string) => reject(new Error(error)))
@@ -98,7 +100,7 @@ export function createDeployCLIRunner(
         const hint =
           'Failed to spawn `bun`. Ensure bun is on the launching shell PATH ' +
           '(GUI apps on macOS may need `~/.bun/bin` exported in /etc/paths.d or via launchctl).'
-        reject(new Error(`${error instanceof Error ? error.message : String(error)} — ${hint}`))
+        reject(new Error(`${errorMessage(error)} — ${hint}`))
       })
     })
   }

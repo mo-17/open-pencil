@@ -1,7 +1,7 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
 import { invoke } from '@tauri-apps/api/core'
 
 import {
-  AI_POPOUT_PROTOCOL_VERSION,
   type AIPopoutMessage,
   type AIPopoutProjection,
   type AIPopoutToolPart
@@ -79,7 +79,7 @@ let moreMenuOpen = false
 function actionId(): string {
   const bytes = new Uint8Array(12)
   crypto.getRandomValues(bytes)
-  const random = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  const random = bytesToHex(bytes)
   return `ai-${Date.now().toString(36)}-${random}`
 }
 
@@ -596,5 +596,3 @@ moreRoot.addEventListener('focusout', () => {
 document.addEventListener('pointerdown', (event) => {
   if (moreMenuOpen && !moreRoot.contains(event.target as Node)) setMoreMenuOpen(false)
 })
-
-void AI_POPOUT_PROTOCOL_VERSION

@@ -17,6 +17,7 @@ export {
   createFigDocumentSession
 } from './document/session'
 export { createFigRecordSession } from './document/materialize'
+export type { SavedVariant } from './document/component/set-variants'
 export { figArchiveMetaSchema, type FigArchiveMetaJSON } from './schema'
 export {
   assertFigArchiveByteLength,
@@ -53,6 +54,8 @@ export {
   patchFigArchive,
   patchFigRecords,
   type FigArchiveRecordInfo,
+  type FigSlotContent,
+  type FigUnreadVariable,
   type FigPatchedArchiveInput,
   entryPathKey,
   type FigEntryListPatch,

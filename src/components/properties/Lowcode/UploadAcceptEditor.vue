@@ -2,7 +2,7 @@
 import { nextTick, reactive, ref, watch } from 'vue'
 
 import { isUploadAcceptToken, UPLOAD_BUTTON_MODULE_LIMITS } from '@open-pencil/core/plugins'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 const {
   modelValue,
@@ -18,7 +18,7 @@ const emit = defineEmits<{
   commit: [value: string[]]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const draft = ref([...modelValue])
 const localErrors = reactive<Record<number, string>>({})
 const editorRoot = ref<HTMLElement | null>(null)

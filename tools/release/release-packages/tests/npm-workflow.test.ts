@@ -455,7 +455,16 @@ describe('npm release workflow', () => {
     expect(native).not.toContain('contents: write')
     expect(release).not.toContain('tagName:')
     expect(release).not.toContain('releaseName:')
-    expect(release).toContain('release-build-config.json')
+    const shared = namedStep(
+      native,
+      'Verify shared inputs and disable only the redundant build hook',
+      'Extract shared frontend, icons and menu'
+    )
+    expect(shared).toContain('id: shared')
+    expect(shared).toContain(
+      'run: bun .pipeline/tools/release/release-packages/src/native/frontend.ts'
+    )
+    expect(release).toContain(`--config "${dollar}{{ steps.shared.outputs.config }}"`)
     expect(native.indexOf('Extract shared frontend, icons and menu')).toBeLessThan(
       native.indexOf('Build and verify CodePen sidecar')
     )

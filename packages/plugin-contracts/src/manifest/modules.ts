@@ -1,8 +1,8 @@
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
 import {
   parseBoundedManifestArray as array,
   parseExactManifestRecord as record
 } from '@open-pencil/scene-graph/signed-manifest'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import type {
   ModulePropertyFieldKind,

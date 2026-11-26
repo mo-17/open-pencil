@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { emitElement } from '@open-pencil/compiler/adapters/react/emit/element'
 import type { IRConditional, IRElement, IRNode } from '@open-pencil/compiler/ir/types'
 
-function element(overrides: Partial<IRElement> & { tag: string }): IRElement {
+function element(overrides: Partial<IRElement> & Pick<IRElement, 'tag'>): IRElement {
   return {
     kind: 'element',
     sourceId: 'n1',

@@ -5,7 +5,8 @@ import { computed, ref, watch } from 'vue'
 
 import type { VariableCollection, VariableValue } from '@open-pencil/scene-graph'
 import { colorToHex } from '@open-pencil/scene-graph/color'
-import { useCommonMessages, useEditor, useVariableMessages } from '@open-pencil/vue'
+import { useEditor } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   DESIGN_PRESET_IDS,
@@ -30,8 +31,8 @@ const emit = defineEmits<{
   returnFocus: [event: Event]
 }>()
 const editor = useEditor()
-const messages = useVariableMessages()
-const common = useCommonMessages()
+const messages = useMessages('variables/panel')
+const common = useMessages('common')
 const selected = ref<DesignPresetId>('business')
 const failed = ref(false)
 const styles = designPresets()

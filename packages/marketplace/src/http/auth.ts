@@ -32,6 +32,13 @@ import {
 } from './contracts'
 import { HttpError } from './responses'
 
+type MarketplaceAuthorizedOperator = MarketplaceHttpAdminPrincipal & {
+  source: 'operator-v2'
+  correlationId: string
+  authorization: MarketplaceOperatorAuthorizationV2
+  assertionTimestamp: string
+}
+
 function signedHeaders(context: Context): MarketplaceSignedRequestHeaders {
   const header = (name: string) => stringValue(context.req.header(name), `header ${name}`)
   return {
@@ -267,14 +274,7 @@ export async function authenticateOperator(
   options: CreateMarketplaceHttpAppOptions,
   now: () => number,
   expectedOperation: MarketplaceOperatorOperation
-): Promise<
-  MarketplaceHttpAdminPrincipal & {
-    source: 'operator-v2'
-    correlationId: string
-    authorization: MarketplaceOperatorAuthorizationV2
-    assertionTimestamp: string
-  }
-> {
+): Promise<MarketplaceAuthorizedOperator> {
   const principal = await authenticateAdmin(context, options.admin, now, options.service.nonces)
   if (
     principal.source !== 'operator-v2' ||
@@ -292,10 +292,5 @@ export async function authenticateOperator(
   } catch {
     throw new HttpError(403, 'Marketplace operator authorization is invalid')
   }
-  return principal as MarketplaceHttpAdminPrincipal & {
-    source: 'operator-v2'
-    correlationId: string
-    authorization: MarketplaceOperatorAuthorizationV2
-    assertionTimestamp: string
-  }
+  return principal as MarketplaceAuthorizedOperator
 }

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, shallowRef } from 'vue'
 
-import { vTestId, useI18n } from '@open-pencil/vue'
+import { vTestId } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { appConnectorOutcomeUnknownNotices } from '@/app/plugins/connectors/app'
 import { pluginConnectorControlsCopy } from '@/app/plugins/connectors/settings-controls-model'
 
-const { locale } = useI18n()
+const { locale } = useLocale()
 const copy = computed(() => pluginConnectorControlsCopy(locale.value))
 const notices = shallowRef(appConnectorOutcomeUnknownNotices.snapshot())
 const unsubscribe = appConnectorOutcomeUnknownNotices.subscribe((snapshot) => {

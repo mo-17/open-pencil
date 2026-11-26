@@ -3,7 +3,9 @@ import { useEventListener, useIntervalFn } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { useDocumentWorkspace, useI18n } from '@open-pencil/vue'
+import { isAbortError } from '@open-pencil/std/errors'
+import { useDocumentWorkspace } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   activeStorageProfileID,
@@ -33,19 +35,18 @@ import {
 } from '@/app/storage/local-store'
 import { pendingSyncCount, syncUIState, uploadProgressByCanvas } from '@/app/storage/sync'
 import { queueStorageDocumentDeletion } from '@/app/storage/workspace/delete'
+import { useWorkspaceActions } from '@/app/storage/workspace/view/useWorkspaceActions'
+import { useWorkspaceErrors } from '@/app/storage/workspace/view/useWorkspaceErrors'
+import { useWorkspaceRefresh } from '@/app/storage/workspace/view/useWorkspaceRefresh'
+import type { WorkspaceIdentity } from '@/app/storage/workspace/view/workspace-types'
 import { allTabs, isStorageDocumentOpen } from '@/app/tabs'
 import StorageDeleteDocumentDialog from '@/components/storage/StorageDeleteDocumentDialog.vue'
 import StorageWorkspaceDocumentCard from '@/components/storage/StorageWorkspaceDocumentCard.vue'
 import AppPlaceholder from '@/components/ui/feedback/AppPlaceholder.vue'
 import { useHeldContent } from '@/components/ui/overlay/held'
 
-import { useWorkspaceActions } from '@/app/storage/workspace/view/useWorkspaceActions'
-import { useWorkspaceErrors } from '@/app/storage/workspace/view/useWorkspaceErrors'
-import { useWorkspaceRefresh } from '@/app/storage/workspace/view/useWorkspaceRefresh'
-import type { WorkspaceIdentity } from '@/app/storage/workspace/view/workspace-types'
-
 const CHANGE_POLL_INTERVAL_MS = 60_000
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const router = useRouter()
 const { friendlyError } = useWorkspaceErrors()
 const provider = computed(() => storageProviderRegistry.get(activeStorageProviderID.value))
@@ -240,7 +241,7 @@ async function confirmDeleteDocument(): Promise<void> {
         : dialogs.value.storageDeleteDocumentRecoveryPending
     if (deleteCandidate.value === candidate) deleteCandidate.value = null
   } catch (reason) {
-    const superseded = reason instanceof DOMException && reason.name === 'AbortError'
+    const superseded = reason instanceof DOMException && isAbortError(reason)
     if (!superseded && identityIsCurrent(candidate.identity)) {
       error.value =
         reason instanceof StorageDurabilityUnavailableError
@@ -357,7 +358,7 @@ async function repaintCurrentLocalDocuments(): Promise<void> {
   try {
     await paintLocalDocuments(identity, () => identityIsCurrent(identity))
   } catch (reason) {
-    const superseded = reason instanceof DOMException && reason.name === 'AbortError'
+    const superseded = reason instanceof DOMException && isAbortError(reason)
     if (!superseded && identityIsCurrent(identity)) {
       error.value = friendlyError(reason)
     }

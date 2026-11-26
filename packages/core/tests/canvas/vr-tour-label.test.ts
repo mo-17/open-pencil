@@ -1,13 +1,13 @@
 import { expect, spyOn, test } from 'bun:test'
 
 import { initCanvasKit } from '@open-pencil/core/io'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
+import { appendAll } from '@open-pencil/std/arrays'
 import { expectDefined } from '@open-pencil/test-support/assert'
 import { repoPath } from '@open-pencil/test-support/paths'
 
 import { drawVRTourLabel, vrTourLabelTextNode } from '#core/canvas/modules/vr-tour-label'
-import { SkiaRenderer } from '#core/canvas/renderer'
+import { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { fontManager } from '#core/text/font/manager'
 import { missingGlyphCharacters } from '#core/text/resolver'
 

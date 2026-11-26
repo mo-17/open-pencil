@@ -3,7 +3,8 @@
 import {
   ownWorkerDataValue,
   readWorkerRequestCorrelation,
-  type WorkerBootstrapRuntimeLoaderOptions
+  type WorkerBootstrapRuntimeLoaderOptions,
+  type WorkerBootstrapScope
 } from '@/app/workers/correlation'
 
 import { BROWSER_PREVIEW_WORKER_LIMITS } from './limits'
@@ -13,10 +14,7 @@ export interface BrowserPreviewWorkerRuntime {
   executeBrowserPreviewWorkerRequest(value: unknown): Promise<void>
 }
 
-export interface BrowserPreviewWorkerBootstrapScope {
-  addEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void
-  postMessage(message: unknown): void
-}
+export type BrowserPreviewWorkerBootstrapScope = WorkerBootstrapScope
 
 export type InstallBrowserPreviewWorkerBootstrapOptions =
   WorkerBootstrapRuntimeLoaderOptions<BrowserPreviewWorkerRuntime>

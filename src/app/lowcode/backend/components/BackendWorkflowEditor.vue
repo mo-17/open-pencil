@@ -7,14 +7,14 @@ import {
   type BackendApplicationSpecV1,
   type BackendWorkflowDefinitionIR
 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { BackendDraftOperationError, addBackendWorkflow, removeBackendWorkflow } from '../draft'
 import BackendWorkflowEnvironmentEditor from './BackendWorkflowEnvironmentEditor.vue'
 import BackendWorkflowStepsEditor from './BackendWorkflowStepsEditor.vue'
 
 const { application } = defineProps<{ application: BackendApplicationSpecV1 }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const operationError = ref('')
 
 function run(operation: () => void): void {

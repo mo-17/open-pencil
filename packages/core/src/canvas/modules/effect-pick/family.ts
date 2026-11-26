@@ -1,9 +1,8 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
 
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import type { EffectPickBehavior, EffectPickConfigV1 } from '#core/plugins/effect-pick'
 
 import { drawFamilyBackground } from './backgrounds'

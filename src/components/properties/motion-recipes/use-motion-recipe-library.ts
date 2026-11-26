@@ -2,6 +2,7 @@ import { compact, uniq } from 'es-toolkit/array'
 import { computed, ref, watch } from 'vue'
 
 import type { MotionRecipe, MotionRecipeMergePolicy } from '@open-pencil/scene-graph/motion'
+import { errorMessage } from '@open-pencil/std/errors'
 import { useSelectionState } from '@open-pencil/vue'
 
 import { useEditorStore } from '@/app/editor/active-store'
@@ -16,10 +17,6 @@ import {
   readBrowserMotionRecipeLibraryFile,
   saveMotionRecipeLibraryFile
 } from '@/app/motion-recipes'
-
-function errorMessage(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
-}
 
 function createRecipeId(): string {
   if (!('crypto' in globalThis) || typeof globalThis.crypto.randomUUID !== 'function') {

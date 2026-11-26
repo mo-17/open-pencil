@@ -49,7 +49,6 @@ import type {
   SupabaseConfig,
   WorkflowDef
 } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   validateGeneratedEffectSpec,
   validateMotionDriverSpec,
@@ -65,6 +64,8 @@ import type {
   MotionSpec,
   PrototypeSpecV1
 } from '@open-pencil/scene-graph/motion'
+import { appendAll } from '@open-pencil/std/arrays'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import {
   LOWCODE_CONTROL_TYPOGRAPHY_KEY,
@@ -262,7 +263,7 @@ export function extractLowcodeAndPluginData(
     try {
       parsed = JSON.parse(entry.value)
     } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err)
+      const reason = errorMessage(err)
       if (PRESERVED_INVALID_MOTION_CONTRACT_KEYS.has(entry.key)) {
         if (entry.key === LOWCODE_MOTION_KEY) inertPrivateMotion = true
         console.warn(

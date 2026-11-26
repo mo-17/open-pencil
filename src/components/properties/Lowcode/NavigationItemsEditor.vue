@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import type { NavigationEditorCommit } from '@/app/lowcode/navigation-editor'
 import { navigationEditorCopy } from '@/app/lowcode/navigation-editor/copy'
@@ -23,7 +24,8 @@ const { owner, config, label, copy } = defineProps<{
   copy: AppPluginModuleEditorText
 }>()
 const emit = defineEmits<{ commit: [request: NavigationEditorCommit] }>()
-const { locale, panels } = useI18n()
+const panels = useMessages('panels')
+const { locale } = useLocale()
 const text = computed(() => navigationEditorCopy(locale.value))
 const active = useRetainedActivity()
 const { draft, invalid, restore, beginInput, input, commit, edit } = useNavigationEditorDraft(

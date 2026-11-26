@@ -1,4 +1,4 @@
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { DESIGN_SYSTEM_AUDIT_COMMAND, type DESIGN_SYSTEM_AUDIT_PLUGIN_ID } from '../ids'
 

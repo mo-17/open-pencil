@@ -113,6 +113,11 @@ export {
   type MarketplacePublicationReservationV1
 } from './publication/reservation'
 
+type MarketplaceStateTransaction = MarketplaceTransaction & {
+  close(): Promise<MarketplaceStateV1>
+  abort(): Promise<void>
+}
+
 export interface MarketplaceMutationResult<Value> {
   state: MarketplaceStateV1
   value: Value
@@ -1377,10 +1382,7 @@ function marketplaceClock(now: (() => number) | undefined): number {
 function createTransaction(
   initialState: MarketplaceStateV1,
   capacity: MarketplaceRepositoryCapacityLimits
-): MarketplaceTransaction & {
-  close(): Promise<MarketplaceStateV1>
-  abort(): Promise<void>
-} {
+): MarketplaceStateTransaction {
   let state = initialState
   let active = true
   let mutationTail: Promise<void> = Promise.resolve()
@@ -1409,10 +1411,7 @@ function createTransaction(
     return running.then((value) => structuredClone(value))
   }
 
-  const transaction: MarketplaceTransaction & {
-    close(): Promise<MarketplaceStateV1>
-    abort(): Promise<void>
-  } = {
+  const transaction: MarketplaceStateTransaction = {
     snapshot() {
       assertActive()
       return isolatedState(state)

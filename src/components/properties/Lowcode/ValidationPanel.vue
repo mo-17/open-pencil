@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { useI18n, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { usePresenceTarget } from '@/app/editor/presence/use-presence-target'
@@ -62,7 +63,7 @@ const FIELD_TYPES = new Set([
 
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const { selectedNode } = useSelectionState()
 const presence = usePresenceTarget('interactiveProps', () => selectedNode.value?.id)
 

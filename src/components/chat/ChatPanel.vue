@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onScopeDispose, useTemplateRef, watch } from 'vue'
 
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useACPContextUsage } from '@/app/ai/agents/acp/context-usage'
 import { MAX_VISUAL_ATTACHMENTS } from '@/app/ai/chat/attachments'
@@ -75,7 +75,9 @@ const {
   handleToolApproval
 } = chatPanelController
 const { chatFailure, clearChatFailure, providerID, sessionRevision } = useAIChat()
-const { ai, common, dialogs } = useI18n()
+const ai = useMessages('ai')
+const common = useMessages('common')
+const dialogs = useMessages('dialogs')
 const dates = useDateFormat()
 const subagentThread = useSubagentThread(messages, () => history.current.value?.id)
 const subagentHeader = useTemplateRef<{ focus: () => void }>('subagentHeader')

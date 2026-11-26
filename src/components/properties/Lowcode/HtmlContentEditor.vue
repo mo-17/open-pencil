@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 
 import { HTML_MODULE_LIMITS, buildHTMLSandboxDocument } from '@open-pencil/core/plugins'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 const { modelValue, label, error } = defineProps<{
   modelValue: string
@@ -14,7 +14,7 @@ const emit = defineEmits<{
   commit: [value: string]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const source = ref(modelValue)
 const maximumLength = HTML_MODULE_LIMITS.html
 const overLimit = computed(() => source.value.length > maximumLength)

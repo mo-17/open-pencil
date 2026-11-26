@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/vue'
 import { computed, ref, watch, type Ref } from 'vue'
 
 import { buildDesignBrief } from '@open-pencil/core/tools'
-import { locale as appLocale } from '@open-pencil/vue'
+import { locale as appLocale } from '@open-pencil/vue/i18n'
 
 import { useChatDraft } from '@/app/ai/chat/drafts'
 import { useAIChat } from '@/app/ai/chat/use'

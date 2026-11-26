@@ -5,7 +5,7 @@ import {
   validateModuleInstance,
   type ModuleInstanceV1
 } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { createModuleFrameOverrides } from './module-frame'
 import type { ModuleDefinition, ModulePropertyField, ModuleResolution } from './types'

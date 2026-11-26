@@ -3,7 +3,8 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { resolvePaginationModule } from '@open-pencil/core/plugins'
 import { validateExpression } from '@open-pencil/lowcode'
 import type { BindingExpr, SceneNode } from '@open-pencil/scene-graph'
-import { useI18n, useRetainedActivity, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useRetainedActivity, useSceneComputed, useSelectionState } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { currentModuleEditorOwner } from '@/app/lowcode/module-editor/owner'
@@ -18,7 +19,7 @@ import {
 
 export function usePaginationBindings() {
   const editor = useEditorStore()
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
   const { selectedNode } = useSelectionState()
   const owner = useSceneComputed(() => {
     const selected = selectedNode.value

@@ -6,9 +6,9 @@ import {
   parseBusinessBoardConfig,
   type BusinessBoardRecord
 } from '@open-pencil/core/plugins'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { randomHex } from '@open-pencil/scene-graph/random'
-import { useI18n } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { randomHex } from '@open-pencil/std/random'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppAlert from '@/components/ui/feedback/AppAlert.vue'
@@ -17,7 +17,7 @@ import AppSelect from '@/components/ui/select/AppSelect.vue'
 
 const { config } = defineProps<{ config: JSONObject }>()
 const emit = defineEmits<{ commit: [rows: BusinessBoardRecord[]] }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const zh = computed(() => locale.value === 'zh-CN')
 const copy = computed(() =>
   zh.value

@@ -2,7 +2,7 @@
 import { DialogClose, DialogDescription, DialogTitle } from 'reka-ui'
 import { nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 
-import { usePanelMessages, useCommonMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { LocalAsset } from '@/app/assets/types'
 import { useEditorStore } from '@/app/editor/active-store'
@@ -19,8 +19,9 @@ const { asset, busy, error } = defineProps<{
 const emit = defineEmits<{ insert: [] }>()
 const open = defineModel<boolean>('open', { required: true })
 const editor = useEditorStore()
-const panels = usePanelMessages()
-const common = useCommonMessages()
+const panels = useMessages('panels')
+const panelLibrariesMessages = useMessages('panels/libraries')
+const common = useMessages('common')
 const dialog = useDialogUI()
 const previewURL = shallowRef<string>()
 const previewLoading = ref(false)
@@ -150,7 +151,7 @@ onBeforeUnmount(() => {
 
         <section v-if="asset.sourceLibraryKey" class="mb-4">
           <h3 class="text-[0.6875rem] font-medium tracking-wider text-muted uppercase">
-            {{ panels.assetLibraryBadge }}
+            {{ panelLibrariesMessages.assetLibraryBadge }}
           </h3>
           <p data-test-id="asset-details-library" class="mt-1 break-all text-xs text-muted">
             {{ asset.sourceLibraryKey }}

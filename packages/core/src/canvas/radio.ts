@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import { DEFAULT_LOWCODE_TEXT_COLOR, normalizeLowcodeTextColor } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { lineHeightPixels } from '@open-pencil/scene-graph/text'
@@ -8,7 +7,7 @@ import { parseColor } from '#core/color'
 
 import { clipControlContent, controlContentBox } from './control-content'
 import { boundControlInitialValue } from './control-state'
-import type { SkiaRenderer } from './renderer'
+import type { SkiaRenderer } from './renderer/skia'
 
 /** Read authored initial state only; the editor never runs a control's event handlers. */
 export function radioDesignValue(graph: SceneGraph, node: SceneNode): string {

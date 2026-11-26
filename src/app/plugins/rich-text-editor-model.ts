@@ -10,7 +10,7 @@ import {
   type RichTextParagraphV1,
   type RichTextSimpleMarkTypeV1
 } from '@open-pencil/core/plugins'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 /** Safe editor operations shared by the Rich Text property surface and its tests. */
 export type RichTextEditorBlockKind =

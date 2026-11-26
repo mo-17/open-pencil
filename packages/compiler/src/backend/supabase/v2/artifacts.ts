@@ -7,7 +7,7 @@ import type {
   BackendProviderAdapterContextV2
 } from '#compiler/backend/v2/contracts'
 
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import { emitSupabasePrivateRealtimeClientV2 } from './client'
 import { SUPABASE_COMMON_ARTIFACT_PATHS_V2 } from './common'

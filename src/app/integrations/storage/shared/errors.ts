@@ -1,3 +1,4 @@
+import { isAbortError } from '@open-pencil/std/errors'
 export type StorageProviderErrorOptions = Readonly<{
   status?: number
   retryable?: boolean
@@ -45,10 +46,7 @@ export abstract class HttpStorageProviderError<
 }
 
 export function isNativeAbortError(error: unknown): boolean {
-  return (
-    (error instanceof DOMException && error.name === 'AbortError') ||
-    (error instanceof Error && error.name === 'AbortError')
-  )
+  return (error instanceof DOMException && isAbortError(error)) || isAbortError(error)
 }
 
 export function isStorageProviderAbortError(

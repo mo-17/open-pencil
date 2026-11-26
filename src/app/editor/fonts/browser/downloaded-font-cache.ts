@@ -1,5 +1,7 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
+
 import type { DownloadedFontCache } from '@open-pencil/core/text'
-import { maxOf } from '@open-pencil/scene-graph/arrays'
+import { maxOf } from '@open-pencil/std/arrays'
 
 import type { DownloadedFontCacheSummary } from '@/app/editor/fonts/cache'
 import { openIdb, reqToPromise, txDone } from '@/app/storage/idb'
@@ -121,7 +123,7 @@ function cacheIdentity(family: string, style: string, characters = ''): CacheIde
 }
 
 function hexDigest(digest: ArrayBuffer): string {
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  return bytesToHex(new Uint8Array(digest))
 }
 
 function hasControlCharacters(value: string): boolean {

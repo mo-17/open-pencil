@@ -9,7 +9,7 @@ import type { DesignDocument, DesignElement, DesignNode } from '#dom-css/types'
 import { parseFragment } from 'parse5'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 test('image button URL and label serialization cannot create attributes or executable JSX', () => {
   const graph = new SceneGraph(),

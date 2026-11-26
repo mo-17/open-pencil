@@ -12,7 +12,7 @@ import {
   type DataModelIR
 } from '@open-pencil/lowcode/backend'
 import type { PluginDataEntry, SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import {
   APP_BACKEND_PROVIDER_DOCUMENT_KEY,

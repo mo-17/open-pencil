@@ -5,7 +5,7 @@ import type {
   MotionPresetMergePolicy,
   SharedMotionPresetLibraryState
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type {
   MotionPresetLibraryItem,
@@ -83,7 +83,7 @@ const emit = defineEmits<{
   'update:stagger-rhythm': [rhythm: MotionPresetStaggerRhythm]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const nameDialogOpen = ref(false)
 const nameDialogMode = ref<'save' | 'edit'>('save')
 const nameDialogError = ref('')

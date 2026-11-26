@@ -6,7 +6,7 @@ import type {
   BackendApplicationSpecV1,
   BackendHttpAPIOIDCAuthenticationIRV1
 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import AppButton from '@/components/ui/button/AppButton.vue'
 import { AppDialogRoot, AppDialogHeader, AppDialogFooter } from '@/components/ui/dialog'
@@ -75,7 +75,7 @@ const emit = defineEmits<{
   openPage: [id: string]
 }>()
 const open = defineModel<boolean>('open', { required: true })
-const { locale } = useI18n()
+const { locale } = useLocale()
 const styles = tv(theme)()
 const copy = computed(() => templateSetupCopy(locale.value))
 const libraryCopy = computed(() => backendLibraryViewCopy(locale.value))

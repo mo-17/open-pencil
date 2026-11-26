@@ -7,13 +7,16 @@ import {
   type ManagedPreviewState
 } from '@open-pencil/compiler/managed-preview'
 
-import { createPreviewNativeCommand, type CreatePreviewNativeCommand } from '../host/native-command'
+import {
+  createPreviewNativeCommand,
+  type CreatePreviewNativeCommand,
+  type PreviewNativeChild
+} from '../host/native-command'
 import { cancelPreviewRequests, waitForPreviewProcessExit } from '../host/process-lifecycle'
 
-export interface ManagedPreviewChild {
-  write(data: string): Promise<void>
-  kill(): Promise<void>
-}
+const MANAGED_PREVIEW_START_TIMEOUT_MS = 15_000
+
+export type ManagedPreviewChild = PreviewNativeChild
 
 export interface ManagedPreviewProcess {
   request(command: ManagedPreviewCommand): Promise<ManagedPreviewState>
@@ -145,7 +148,7 @@ export async function startManagedPreviewProcess(
 
   const timer = setTimeout(
     () => fail('Managed preview did not become ready within 15 seconds.'),
-    15000
+    MANAGED_PREVIEW_START_TIMEOUT_MS
   )
   try {
     child = await command.spawn()

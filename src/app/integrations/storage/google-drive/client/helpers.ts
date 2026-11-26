@@ -1,3 +1,4 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
 import { isValid, toUint8Array } from 'js-base64'
 
 import type {
@@ -181,7 +182,7 @@ function parseMd5FromGoogleHash(value: string | null): string | undefined {
   try {
     const bytes = toUint8Array(encoded)
     if (bytes.length !== 16) return undefined
-    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+    return bytesToHex(bytes)
   } catch {
     return undefined
   }

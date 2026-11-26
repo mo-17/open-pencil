@@ -9,7 +9,9 @@ import type {
   PrototypeTransitionDirection,
   PrototypeTrigger
 } from '@open-pencil/scene-graph/motion'
-import { useI18n, useSceneComputed } from '@open-pencil/vue'
+import { errorMessage as sharedErrorMessage } from '@open-pencil/std/errors'
+import { useSceneComputed } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import {
@@ -48,7 +50,7 @@ function action(kind: PrototypeActionKind, targetNodeId?: string): PrototypeActi
 
 export function usePrototypeAuthoring(selectedIds: () => readonly string[]) {
   const store = useEditorStore()
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
   const errorMessage = ref<string | null>(null)
   const transitionKeyDraft = ref('')
   const selectionKey = computed(() => selectedIds().join('\0'))
@@ -83,7 +85,7 @@ export function usePrototypeAuthoring(selectedIds: () => readonly string[]) {
       errorMessage.value = null
       return true
     } catch (error) {
-      errorMessage.value = error instanceof Error ? error.message : String(error)
+      errorMessage.value = sharedErrorMessage(error)
       return false
     }
   }

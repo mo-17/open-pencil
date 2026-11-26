@@ -1,6 +1,7 @@
 import { omit } from 'es-toolkit'
 
 import type { FigmaAPI } from '@open-pencil/core/figma-api'
+import { isRecord, type UnknownRecord } from '@open-pencil/std/records'
 
 import { agentChatStore } from '@/app/ai/reply/run'
 import { agentSessionOpened, endAgentSession, readAgentSession } from '@/app/automation/agents'
@@ -21,14 +22,12 @@ import { handleRPCFallback } from '@/app/automation/bridge/rpc-handler'
 import { handleSelection } from '@/app/automation/bridge/selection-handler'
 import {
   forgetSessionDocument,
-  isUnknownRecord,
   listAutomationDocuments,
   rememberSessionDocument,
   resolveAutomationTarget,
   responseWithTarget,
   stripAutomationTargetArgs,
   type AutomationTarget,
-  type UnknownRecord,
   withSessionDocument
 } from '@/app/automation/bridge/target'
 import { createAutomationToolHandler } from '@/app/automation/bridge/tool-handlers'
@@ -100,7 +99,7 @@ export function createAutomationCommandHandlers(makeFigma: FigmaFactory, files?:
       return { ok: true, result: null }
     }
     if (command === 'agent_session_closed') {
-      const session = isUnknownRecord(args) ? args.session : undefined
+      const session = isRecord(args) ? args.session : undefined
       if (typeof session === 'string') {
         // Only the server's word ends the session's document: a dropped connection may come
         // back with the same session, which must keep working where it did.
@@ -116,12 +115,12 @@ export function createAutomationCommandHandlers(makeFigma: FigmaFactory, files?:
     // resolver below so document_id/page_id remain host-owned and cannot be supplied by a plugin.
     if (command === 'plugin_mcp_tools') return handlePluginMCPTools()
 
-    const rawArgs = isUnknownRecord(args) ? args : {}
+    const rawArgs = isRecord(args) ? args : {}
     const session = sessionOf(rawArgs)
     if (['open_document', 'create_document', 'open_file', 'new_document'].includes(command)) {
       context?.signal?.throwIfAborted()
       const response =
-        (command === 'open_document' || command === 'open_file')
+        command === 'open_document' || command === 'open_file'
           ? await handleOpenFile(rawArgs)
           : await handleNewDocument(rawArgs)
       rememberSessionDocument(session, response.target)

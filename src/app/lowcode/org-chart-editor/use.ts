@@ -2,7 +2,7 @@ import { isEqual } from 'es-toolkit'
 import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { useModuleScalarCommit, type ModuleScalarCommit } from '@/app/lowcode/module-editor/scalar'
 

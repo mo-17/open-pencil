@@ -5,7 +5,7 @@ import {
   USER_MOTION_PRESET_LIMITS,
   type UserMotionPresetCategory
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { MotionPresetEditorValue } from '@/app/motion-presets/types'
 import {
@@ -38,7 +38,7 @@ const emit = defineEmits<{
   submit: [value: MotionPresetEditorValue]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 const name = ref('')
 const description = ref('')

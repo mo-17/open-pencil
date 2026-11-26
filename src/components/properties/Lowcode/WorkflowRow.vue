@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from 'vue'
 
 import type { ActionDef, DocumentStateDef, StateDef, WorkflowDef } from '@open-pencil/scene-graph'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { ServerWorkflowOption } from '@/app/lowcode/action/server-workflow-options'
 import { flashLowcodeFocusHighlight } from '@/app/lowcode/focus-highlight'
@@ -44,7 +44,7 @@ const emit = defineEmits<{
   'update:workflow': [WorkflowDef]
   remove: []
 }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const rowEl = ref<HTMLElement | null>(null)
 
 function selectorValue(value: string): string {

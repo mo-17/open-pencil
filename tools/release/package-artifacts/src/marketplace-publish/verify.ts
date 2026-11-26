@@ -1,3 +1,5 @@
+const PUBLISHED_ARTIFACT_FETCH_TIMEOUT_MS = 15_000
+
 import { readFile, writeFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 
@@ -45,7 +47,7 @@ async function verifiedBytes(profile: PublishProfile, urlValue: string, fetcher:
     credentials: 'omit',
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(15_000)
+    signal: AbortSignal.timeout(PUBLISHED_ARTIFACT_FETCH_TIMEOUT_MS)
   })
   if (
     response.status !== 200 ||

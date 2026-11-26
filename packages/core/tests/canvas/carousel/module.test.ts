@@ -82,7 +82,8 @@ function rendererWithFont() {
       size: null,
       value: null,
       sectionTitle: null,
-      componentLabel: null
+      componentLabel: null,
+      hud: null
     },
     fontProvider: asDouble<TypefaceFontProvider>({}),
     fontsLoaded: true,
@@ -143,7 +144,8 @@ describe('carousel module canvas preview', () => {
             size: null,
             value: null,
             sectionTitle: null,
-            componentLabel: null
+            componentLabel: null,
+            hud: null
           }
         }),
         asCanvas(fontlessCanvas),

@@ -2,7 +2,7 @@
 import { PopoverContent, PopoverPortal, PopoverTrigger } from 'reka-ui'
 import { computed, ref, type ComponentPublicInstance } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type {
   DesignPanelContext,
@@ -33,7 +33,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const studioOpen = ref(false)
 const studioConfigTrigger = ref<HTMLElement | null>(null)
 const popover = usePopoverUI({

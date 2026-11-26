@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import { colorToCSS } from '@open-pencil/scene-graph/color'
 import type { MotionKeyframe, MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { RemotePeer } from '@/app/collab/types'
 import { motionKeyframeTimes } from '@/app/properties/motion/timeline'
@@ -55,7 +55,7 @@ const emit = defineEmits<{
   stopTrackPreview: []
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const hasInfiniteTrack = computed(() =>
   motion.tracks.some(
     (track) =>

@@ -20,7 +20,8 @@ import {
   PAYLOAD_ENTRY_KEY_RE
 } from '@open-pencil/lowcode'
 import type { ActionDef, EventName, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { registerDocStateReads } from '../expression-scope'
 import type { PayloadExpressionScope } from './context'
@@ -442,9 +443,9 @@ function resolveMutationPayload(
   } catch (err) {
     warnings.push({
       code: 'action-supabase-mutation-invalid-payload',
-      message: `node ${node.id} ${eventName} supabaseMutation payloadJson is not valid JSON: ${
-        err instanceof Error ? err.message : String(err)
-      }`,
+      message: `node ${node.id} ${eventName} supabaseMutation payloadJson is not valid JSON: ${errorMessage(
+        err
+      )}`,
       nodeId: node.id
     })
     return null

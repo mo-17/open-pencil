@@ -249,7 +249,8 @@ describe('roundtrip: export → re-import', () => {
     expect(internal).toBeDefined()
     expect(internal?.name).toBe('Internal Only Canvas')
     if (!internal) throw new Error('Missing internal page')
-    // The all-pages reader has already loaded internal content. Repeated population is idempotent.
+    // Public pages load first. Inspecting the internal page hydrates its saved layers.
+    expect(populateFigPage(reImported, internal.id)).toBe(true)
     expect(populateFigPage(reImported, internal.id)).toBe(false)
     expect(reImported.getChildren(internal.id).length).toBe(1)
   })
@@ -289,6 +290,57 @@ describe('roundtrip: export → re-import', () => {
 
     expect(parsedSet).toBeDefined()
     expect(expectDefined(parsedSet, 'parsedSet').type).toBe('COMPONENT_SET')
+  })
+
+  test('preserves noise and texture effects, seeds included', async () => {
+    const graph = new SceneGraph()
+    const page = graph.getPages()[0]
+    const base = { offset: { x: 0, y: 0 }, spread: 0, visible: true }
+    graph.createNode('RECTANGLE', page.id, {
+      name: 'Grainy',
+      width: 80,
+      height: 80,
+      effects: [
+        {
+          ...base,
+          type: 'NOISE',
+          color: { r: 0, g: 0, b: 0, a: 1 },
+          radius: 4,
+          noise: {
+            noiseType: 'DUOTONE',
+            noiseSize: { x: 2, y: 2 },
+            density: 0.5,
+            secondaryColor: { r: 1, g: 0, b: 0, a: 1 },
+            seed: 7
+          }
+        },
+        {
+          ...base,
+          type: 'TEXTURE',
+          color: { r: 0, g: 0, b: 0, a: 1 },
+          radius: 6,
+          texture: { noiseSize: { x: 3, y: 3 }, clipToShape: false }
+        }
+      ]
+    })
+
+    const figBytes = await exportFigFile(graph)
+    const parsed = await parseFigFile(figBytes.buffer as ArrayBuffer)
+    const grainy = expectDefined([...parsed.getAllNodes()].find((node) => node.name === 'Grainy'))
+
+    expect(grainy.effects).toMatchObject([
+      {
+        type: 'NOISE',
+        noise: {
+          noiseType: 'DUOTONE',
+          noiseSize: { x: 2, y: 2 },
+          density: 0.5,
+          secondaryColor: { r: 1, g: 0, b: 0, a: 1 },
+          seed: 7
+        }
+      },
+      { type: 'TEXTURE', radius: 6, texture: { noiseSize: { x: 3, y: 3 }, clipToShape: false } }
+    ])
   })
 
   test('preserves node names', () => {

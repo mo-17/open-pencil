@@ -19,13 +19,14 @@ import type { BuiltinIOFormatId } from '@open-pencil/core/io'
 import { formatShortcutKeys, useEditorCommands } from '@open-pencil/vue/editor/commands'
 import type { MenuEntry } from '@open-pencil/vue/editor/menu-model'
 import { useViewportKind } from '@open-pencil/vue/editor/viewport-kind'
-import { useI18n } from '@open-pencil/vue/i18n'
-import {
-  type CommandPaletteGroup,
-  type CommandPaletteItem
+import { useMessages, useLocale } from '@open-pencil/vue/i18n'
+import type {
+  CommandPaletteGroup,
+  CommandPaletteItem
 } from '@open-pencil/vue/primitives/CommandPalette'
 
 import { browserExportDownload } from '@/app/document/io/export-delivery'
+import { createPlaceMenuActions } from '@/app/document/io/place'
 import { useEditorStore } from '@/app/editor/active-store'
 import { openSettingsDialog } from '@/app/settings/dialog'
 import {
@@ -39,9 +40,9 @@ import { createSelectionMenuActions } from '@/app/shell/menu/actions/selection'
 import { createTabMenuActions } from '@/app/shell/menu/actions/tabs'
 import { visibleMenuEntries } from '@/app/shell/menu/entry'
 import { menuFeatureAvailable } from '@/app/shell/menu/features'
+import { createHelpMenuActions } from '@/app/shell/menu/help/index'
 import { browseFiles, openStorageWorkspace } from '@/app/shell/menu/navigation'
 import { createPluginMenuActions } from '@/app/shell/menu/plugin-actions'
-import { createHelpMenuActions } from '@/app/shell/menu/help/index'
 import { createSaveMenuActions } from '@/app/shell/menu/save-actions'
 import {
   APP_MENU_SCHEMA,
@@ -94,7 +95,10 @@ export function useAppMenu() {
     otherPages,
     moveSelectionToPage
   } = useEditorCommands()
-  const { dialogs, menu, locale, availableLocales, localeLabels, setLocale } = useI18n()
+  const dialogs = useMessages('dialogs')
+  const menu = useMessages('menu')
+  const updates = useMessages('updates')
+  const { locale, availableLocales, localeLabels, setLocale } = useLocale()
   const { theme, setTheme } = useAppTheme()
   const { isMobile } = useViewportKind()
 
@@ -105,6 +109,8 @@ export function useAppMenu() {
     open: 'open',
     'browse-files': 'browseFiles',
     'open-storage-workspace': 'openStorageWorkspace',
+    'open-url': 'openURL',
+    place: 'place',
     'open-tour': 'openTour',
     diagnostics: 'diagnostics',
     'report-problem': 'reportProblem',
@@ -112,6 +118,7 @@ export function useAppMenu() {
     'help-docs': 'documentation',
     'help-shortcuts': 'keyboardShortcuts',
     'help-whats-new': 'whatsNew',
+    'check-updates': 'checkUpdates',
     'help-community': 'community',
     'help-github': 'github',
     save: 'save',
@@ -205,6 +212,7 @@ export function useAppMenu() {
   const actions: Partial<Record<string, () => void>> = {
     ...createTabMenuActions(),
     ...createSaveMenuActions(),
+    ...createPlaceMenuActions(),
     'export-selection': () => exportSelection('png'),
     ...createSelectionMenuActions(store),
     ...createPluginMenuActions(store, {
@@ -213,7 +221,7 @@ export function useAppMenu() {
     'browse-files': () => browseFiles(router),
     'open-storage-workspace': () => openStorageWorkspace(router),
     settings: openSettingsDialog,
-    ...createHelpMenuActions(),
+    ...createHelpMenuActions(updates),
     'export-png': () => exportSelection('png'),
     'export-svg': () => exportSelection('svg'),
     'export-pptx': () => exportSelection('pptx'),

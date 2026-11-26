@@ -15,8 +15,7 @@ export function openReaderSession(
   const session = createFigDocumentSession(bytes, {
     ...readerSessionOptions(diagnostics),
     archiveLimits,
-    onArchiveParsed,
-    initiallyPopulateAll: populate === 'all'
+    onArchiveParsed
   })
   const pages: FigPageManifestEntry[] = session.pages.map((page) => ({
     sourceId: page.id,
@@ -35,10 +34,24 @@ export function openReaderSession(
       return graphId ? [graphId] : []
     })
   if (populate === 'all') {
-    for (const page of pages) session.loadPage(page.sourceId)
+    session.loadPages(pages.filter((page) => !page.internalOnly).map((page) => page.sourceId))
   } else if (populate === 'first-page') {
     const page = pages.find((page) => !page.internalOnly)
     if (page) session.loadPage(page.sourceId)
+  }
+  /** Runs a load, with what it changed in the graph and the checkpoint after it. */
+  const journaled = (load: () => boolean) => {
+    const journal = installFigMutationJournal(session.graph)
+    try {
+      const populated = load()
+      return {
+        checkpoint: session.checkpoint(),
+        populated,
+        delta: buildFigPopulationDelta(session.graph, journal, loadedGraphIds())
+      }
+    } finally {
+      journal.stop()
+    }
   }
   return {
     session,
@@ -52,18 +65,18 @@ export function openReaderSession(
       const sourceId = sourceByGraph.get(pageId)
       if (!sourceId) throw new Error(`Unknown graph page ${pageId}`)
       const populated = !session.loadedPageIds.has(sourceId)
-      const journal = installFigMutationJournal(session.graph)
-      try {
+      return journaled(() => {
         session.loadPage(sourceId, onProgress)
         onProgress?.()
-        return {
-          checkpoint: session.checkpoint(),
-          populated,
-          delta: buildFigPopulationDelta(session.graph, journal, loadedGraphIds())
-        }
-      } finally {
-        journal.stop()
-      }
+        return populated
+      })
+    },
+    /**
+     * Builds components no page brought, such as variants of a set no instance uses, as
+     * `loadComponents` does; `populated` is false when one needs a layer the user deleted.
+     */
+    loadComponents(componentIds: readonly string[], onProgress?: () => void) {
+      return journaled(() => session.loadComponents(componentIds, undefined, onProgress))
     }
   }
 }

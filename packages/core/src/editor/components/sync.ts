@@ -84,6 +84,7 @@ export function createComponentSyncScheduler(
 ) {
   let pendingComponentSync: { graph: SceneGraph; ids: Set<string> } | null = null
   let isFlushingComponentSync = false
+  let syncPaused = false
 
   function flushComponentSync() {
     const batch = pendingComponentSync
@@ -112,6 +113,7 @@ export function createComponentSyncScheduler(
     const graph = getGraph()
     // Graph listeners run outside mutation scopes; use the origin carried by the event.
     if (
+      syncPaused ||
       origin !== undefined ||
       isFlushingComponentSync ||
       graph.isApplyingImportedState ||
@@ -131,6 +133,19 @@ export function createComponentSyncScheduler(
     /** Brings instances in line with the component edits scheduled so far, now. */
     flushComponentSync,
     /** Instances are being brought in line with their components: results, not edits. */
-    isSyncingComponents: () => isFlushingComponentSync
+    isSyncingComponents: () => isFlushingComponentSync,
+    /**
+     * Runs `fn` without scheduling component syncs for its writes, for an edit that already
+     * gives every instance layer what syncing would, such as converting each stored color.
+     */
+    withoutComponentSync: <T>(fn: () => T): T => {
+      const previous = syncPaused
+      syncPaused = true
+      try {
+        return fn()
+      } finally {
+        syncPaused = previous
+      }
+    }
   }
 }

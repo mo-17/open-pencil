@@ -1,3 +1,6 @@
+import { isAbortError } from '@open-pencil/std/errors'
+
+import type { StorageRetryErrorOptions } from '@/app/integrations/storage/types'
 import type { AliyunDriveNativeErrorCode } from '@/app/tauri/aliyun-drive-oauth-error'
 
 export type AliyunDriveOAuthErrorCode =
@@ -33,9 +36,7 @@ export type AliyunDriveOAuthErrorCode =
   | 'persistence-failed'
   | 'native-failed'
 
-export type AliyunDriveOAuthErrorOptions = ErrorOptions & {
-  retryAfterMs?: number
-}
+export type AliyunDriveOAuthErrorOptions = StorageRetryErrorOptions
 
 export class AliyunDriveOAuthError extends Error {
   readonly retryAfterMs: number | undefined
@@ -113,10 +114,7 @@ const NATIVE_ERROR_MAPPING: Readonly<
 
 export function aliyunDriveOAuthNativeFailure(error: unknown): AliyunDriveOAuthError {
   if (error instanceof AliyunDriveOAuthError) return error
-  if (
-    (error instanceof Error && error.name === 'AbortError') ||
-    nativeCode(error) === 'cancelled'
-  ) {
+  if (isAbortError(error) || nativeCode(error) === 'cancelled') {
     return new AliyunDriveOAuthError('cancelled', 'Aliyun Drive authorization was cancelled', {
       cause: error
     })

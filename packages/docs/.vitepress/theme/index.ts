@@ -2,8 +2,6 @@ import TwoslashFloatingVue from '@shikijs/vitepress-twoslash/client'
 import { inBrowser } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 
-import '@shikijs/vitepress-twoslash/style.css'
-
 import SdkCard from './components/SdkCard.vue'
 import SdkCardGroup from './components/SdkCardGroup.vue'
 import SdkComponentAPI from './components/SdkComponentAPI.vue'
@@ -14,12 +12,18 @@ import SdkFieldGroup from './components/SdkFieldGroup.vue'
 import SdkPropsTable from './components/SdkPropsTable.vue'
 import SdkRelatedLinks from './components/SdkRelatedLinks.vue'
 import SdkSlotsTable from './components/SdkSlotsTable.vue'
-import { createLocaleNavigationGuard } from './locale-navigation'
-import Layout from './Layout.vue'
-import { movedSection } from './moved-sections'
+import GuideImage from './guide/GuideImage.vue'
+import GuideLegend from './guide/GuideLegend.vue'
+import GuidePair from './guide/GuidePair.vue'
+import Keys from './guide/Keys.vue'
 
 import './tailwind.css'
 import './vars.css'
+import Layout from './Layout.vue'
+
+import '@shikijs/vitepress-twoslash/style.css'
+import { createLocaleNavigationGuard } from './locale-navigation'
+import { movedSection } from './moved-sections'
 
 export default {
   extends: DefaultTheme,
@@ -34,6 +38,10 @@ export default {
       if (moved) location.replace(moved)
     }
     app.use(TwoslashFloatingVue)
+    app.component('GuideImage', GuideImage)
+    app.component('GuideLegend', GuideLegend)
+    app.component('GuidePair', GuidePair)
+    app.component('Keys', Keys)
     app.component('SdkCard', SdkCard)
     app.component('SdkCardGroup', SdkCardGroup)
     app.component('SdkComponentAPI', SdkComponentAPI)

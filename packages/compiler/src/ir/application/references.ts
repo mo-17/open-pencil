@@ -6,13 +6,13 @@ import {
   validateLowcodeApplicationStartRoute
 } from '@open-pencil/lowcode'
 import type { SceneGraph } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import {
   motionDriverNodeReferences,
   validateMotionDriverSpec,
   validateMotionSceneSpec,
   validatePrototypeSpec
 } from '@open-pencil/scene-graph/motion'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { ComponentDef, IREventHandler, IRNode, IRTree, IRWarning } from '../types'
 import { shellBehaviorWarning } from './shell-projection'

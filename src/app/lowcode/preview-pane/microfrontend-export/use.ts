@@ -3,6 +3,7 @@ import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
 import { onScopeDispose, ref, type Ref } from 'vue'
 
 import { exportFigFileWithOptions } from '@open-pencil/core/io/formats/fig'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { getActiveEditorStore, type EditorStore } from '@/app/editor/active-store'
 import { safeSourceProjectPackageName } from '@/app/plugins/host/source-project'
@@ -83,8 +84,8 @@ async function writeCurrentDocumentSnapshot(requestStore: EditorStore): Promise<
     try {
       await remove(snapshotPath)
     } catch (cleanupError) {
-      const primary = error instanceof Error ? error.message : String(error)
-      const cleanup = cleanupError instanceof Error ? cleanupError.message : String(cleanupError)
+      const primary = errorMessage(error)
+      const cleanup = errorMessage(cleanupError)
       throw new Error(
         `${primary} The partial temporary snapshot could not be removed from ${snapshotPath}: ${cleanup}`
       )
@@ -176,7 +177,7 @@ export function useMicrofrontendExport(): UseMicrofrontendExportResult {
     if (!requestIsCurrent(request)) return
     status.value = {
       kind: 'error',
-      message: error instanceof Error ? error.message : String(error)
+      message: errorMessage(error)
     }
   }
 
@@ -188,7 +189,7 @@ export function useMicrofrontendExport(): UseMicrofrontendExportResult {
     try {
       await request.snapshot?.cleanup()
     } catch (cleanupError) {
-      cleanupMessage = `The temporary design snapshot could not be removed from ${request.snapshot?.path}: ${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}`
+      cleanupMessage = `The temporary design snapshot could not be removed from ${request.snapshot?.path}: ${errorMessage(cleanupError)}`
     }
     active = false
     if (cleanupMessage && !request.invalidated && request.store === getActiveEditorStore()) {

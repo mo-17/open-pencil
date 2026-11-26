@@ -1,11 +1,10 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { pixelLength } from '@open-pencil/scene-graph/text'
 
 import { moduleLabelTextNode } from '#core/canvas/modules/label'
 import { withModulePreviewRectClip } from '#core/canvas/modules/preview'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { parseColor } from '#core/color'
 import { resolveChartModule, type ChartText } from '#core/plugins/chart'
 import { chartLabel, CHART_FONT_SIZE } from '#core/plugins/chart/primitives'

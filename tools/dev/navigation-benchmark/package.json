@@ -11,5 +11,8 @@
   },
   "scripts": {
     "test": "bun test tests"
+  },
+  "dependencies": {
+    "@open-pencil/std": "workspace:*"
   }
 }

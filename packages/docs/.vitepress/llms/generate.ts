@@ -9,7 +9,7 @@ import { remark } from 'remark'
 import remarkFrontmatter from 'remark-frontmatter'
 import { remove } from 'unist-util-remove'
 
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 export interface LlmSidebarItem {
   text?: string

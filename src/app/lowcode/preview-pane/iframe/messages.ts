@@ -1,8 +1,8 @@
 import * as v from 'valibot'
 
-/* oxlint-disable eslint/max-lines -- Preview protocol parsers intentionally share one exact-shape boundary. */
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
+/* oxlint-disable eslint/max-lines -- Preview protocol parsers intentionally share one exact-shape boundary. */
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { parseRuntimeDebugBatch, type RuntimeDebugBatch } from '../runtime-debug/protocol'
 

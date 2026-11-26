@@ -1,4 +1,4 @@
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { BackendCommandDefinitionIR } from '../commands/types'
 import type { AuthRowAccessIntentIR, BackendApplicationSpecV1 } from '../types'

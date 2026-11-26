@@ -7,7 +7,7 @@ import type {
   StateDef,
   StateValueType
 } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import {
   ECMASCRIPT_RESERVED_IDENTIFIERS,

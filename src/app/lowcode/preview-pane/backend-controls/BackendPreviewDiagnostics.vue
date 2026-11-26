@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import type { ManagedPreviewDiagnostic } from '@open-pencil/compiler/managed-preview'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import BackendPreviewCopyValue from './BackendPreviewCopyValue.vue'
 import { diagnosticCopy, diagnosticReport } from './diagnostics-copy'
@@ -14,7 +14,7 @@ const { items, checkedAt, busy, canCheck } = defineProps<{
   canCheck: boolean
 }>()
 const emit = defineEmits<{ check: [] }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const text = computed(() => diagnosticCopy(locale.value))
 </script>
 

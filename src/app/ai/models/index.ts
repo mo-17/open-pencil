@@ -1,4 +1,6 @@
+export { modelSettingsSnapshot } from './snapshot'
 export { createDefaultAIModelFeaturePolicy } from './feature-policy'
 export * from './runtime'
+export * from './setup'
 export * from './store'
 export * from './types'

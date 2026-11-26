@@ -2,7 +2,7 @@
 import { useClipboard } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { backendPreviewCopy } from './copy'
 
@@ -15,7 +15,7 @@ const {
   value: string
   multiline?: boolean
 }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const copyText = computed(() => backendPreviewCopy(locale.value))
 const { copy, copied } = useClipboard({ legacy: true })
 const failed = ref(false)

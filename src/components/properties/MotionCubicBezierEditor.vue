@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { MOTION_LIMITS, type MotionCubicBezierEasing } from '@open-pencil/scene-graph/motion'
-import { CubicBezierCurve, useI18n } from '@open-pencil/vue'
+import { CubicBezierCurve } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import NumberField from '@/components/inputs/NumberField.vue'
 import { motionBezierCurveUI } from '@/theme/motion/cubic-bezier'
@@ -12,7 +13,7 @@ const { value, propertyPrefix } = defineProps<{
 const emit = defineEmits<{
   update: [value: MotionCubicBezierEasing, coalesceKey?: string]
 }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 let activeDragKey: string | undefined
 let dragSequence = 0
 function startDrag(pointerId: number) {

@@ -2,7 +2,8 @@
 import { computed, onScopeDispose, ref } from 'vue'
 
 import { VR_TOUR_MODULE_TYPE, VR_TOUR_PLUGIN_ID } from '@open-pencil/core/plugins'
-import { useI18n, useSelectionState } from '@open-pencil/vue'
+import { useSelectionState } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { getActiveEditorStore } from '@/app/editor/active-store'
 import { appPluginStore } from '@/app/plugins'
@@ -15,7 +16,7 @@ import { vrTourEditorCopy } from '@/app/plugins/vr-tour/copy'
 import { applyVRTourSamples } from '@/app/plugins/vr-tour/samples'
 import ui from '@/theme/vr-tour-editor'
 
-const { locale } = useI18n()
+const { locale } = useLocale()
 const { selectedNode } = useSelectionState()
 const copy = computed(() => vrTourEditorCopy(locale.value))
 const busy = ref(false)

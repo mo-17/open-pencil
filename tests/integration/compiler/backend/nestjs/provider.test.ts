@@ -19,7 +19,7 @@ import {
   type BackendApplicationSpecV1,
   type DataFieldIR
 } from '@open-pencil/lowcode/backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { nestJSApplication } from '#tests/helpers/compiler/backend/nestjs/helpers'
 

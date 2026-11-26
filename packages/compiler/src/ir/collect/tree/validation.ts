@@ -20,7 +20,7 @@ import {
 
 import { type ExprAst } from '@open-pencil/lowcode'
 import { type SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { WalkCtx } from './context'
 import { resolveReactiveExpr } from './expressions'

@@ -4,7 +4,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 
 import { IS_TAURI } from '@open-pencil/core/constants'
 import type { BackendHttpAPIOIDCAuthenticationIRV1 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import type { BusinessTemplateId } from '@/app/lowcode/backend/business/model/types'
@@ -50,7 +50,8 @@ type BackendTab =
 
 const sectionCls = useSectionUI()
 const editor = useEditorStore()
-const { panels, locale } = useI18n()
+const panels = useMessages('panels')
+const { locale } = useLocale()
 const commerceText = computed(() => commerceCopy(locale.value))
 const nestJSText = computed(() => nestJSUICopy(locale.value))
 const libraryText = computed(() => backendLibraryViewCopy(locale.value))

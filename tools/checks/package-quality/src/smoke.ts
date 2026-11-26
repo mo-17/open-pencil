@@ -4,7 +4,7 @@ import { basename, isAbsolute, join, resolve } from 'node:path'
 
 import { parsePackageManifest, type PackageManifest } from '@open-pencil/package-artifacts-tools'
 import { inspectTarball } from '@open-pencil/package-artifacts-tools/tarball'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { publicPackageDirs, publicPackagePath, usingPreparedPublishDirectories } from './packages'
 import { resolveExactReleaseTarballs } from './release-tarballs'

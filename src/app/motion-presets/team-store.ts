@@ -1,3 +1,5 @@
+const TEAM_PRESET_FETCH_TIMEOUT_MS = 10_000
+
 import {
   TEAM_MOTION_LIBRARY_LIMITS,
   acceptTeamMotionLibraryReview,
@@ -16,6 +18,7 @@ import {
   type TeamMotionLibrarySource,
   type VerifiedTeamMotionLibrarySnapshot
 } from '@open-pencil/scene-graph/motion'
+import { toError } from '@open-pencil/std/errors'
 
 import packageJSON from '../../../package.json'
 import {
@@ -179,7 +182,7 @@ async function defaultLoadSource(
   }
   const response = await fetchImpl(sourceURL, {
     redirect: 'error',
-    signal: AbortSignal.timeout(10_000)
+    signal: AbortSignal.timeout(TEAM_PRESET_FETCH_TIMEOUT_MS)
   })
   if (!response.ok) throw new Error(`Team Motion source returned HTTP ${response.status}.`)
   if (response.url && new URL(response.url).protocol !== 'https:') {
@@ -340,7 +343,7 @@ export function createTeamMotionLibraryStore(options: CreateTeamMotionLibrarySto
       error = null
       blocked = false
     } catch (cause) {
-      error = cause instanceof Error ? cause : new Error(String(cause))
+      error = toError(cause)
       blocked = true
     }
     ready = true

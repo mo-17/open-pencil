@@ -1,5 +1,5 @@
 import type { ActionDef, SceneNode, ServerActionDef, WorkflowDef } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { LegacyBackendGraph } from '../legacy-supabase'
 import { propertyBag } from './diagnostics'

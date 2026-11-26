@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import type { SupabaseConfig } from '@open-pencil/scene-graph'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { AppBackendProviderDocumentGraph } from '@/app/plugins/host/backend-provider'
 import type { DesktopSupabaseBackendReviewResult } from '@/app/plugins/host/deployment/desktop/supabase/backend/review'
@@ -24,7 +24,7 @@ const emit = defineEmits<{
   busy: [value: boolean]
   exported: [result: DesktopSupabaseSourceMigrationExportResult]
 }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const {
   busy,
   canExport,

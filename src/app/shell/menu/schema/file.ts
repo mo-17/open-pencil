@@ -17,13 +17,20 @@ export const FILE_MENU: AppMenuGroupSchema = {
     { id: 'new-board', label: 'New Board' },
     { id: 'new-tab', label: 'New Tab', shortcut: 'Mod+T' },
     { id: 'open', label: 'Open…', shortcut: 'Mod+O' },
+    { id: 'open-url', label: 'Open from URL…' },
     { id: 'open-recent', label: 'Open Recent', target: 'native' },
     { id: 'browse-files', label: 'Browse Files…', handler: 'shell' },
     { id: 'open-storage-workspace', label: 'Open Storage Workspace…', handler: 'shell' },
+    { id: 'place', feature: 'document', label: 'Place…' },
     { type: 'separator' },
     { id: 'save', feature: 'document', label: 'Save', shortcut: 'Mod+S' },
     { id: 'save-as', feature: 'document', label: 'Save As…', shortcut: 'Mod+Shift+S' },
-    { id: 'download-fig-copy', label: 'Download .fig Copy', target: 'browser', feature: 'document' },
+    {
+      id: 'download-fig-copy',
+      label: 'Download .fig Copy',
+      target: 'browser',
+      feature: 'document'
+    },
     {
       id: 'browser-export-download',
       label: 'Download Plugin Exports Directly',

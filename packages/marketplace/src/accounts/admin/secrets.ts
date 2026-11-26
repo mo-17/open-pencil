@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, hkdfSync } from 'node:crypto'
 
-import { randomHex } from '@open-pencil/scene-graph/random'
+import { randomHex } from '@open-pencil/std/random'
 
 export function smtpSecretVault(secret: string) {
   if (secret.length < 32) throw new Error('SMTP encryption secret unavailable.')

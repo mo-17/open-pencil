@@ -1,16 +1,16 @@
-/**
- * Tool definition schema.
- *
- * Native Valibot inputs and execution capabilities are owned by each tool.
- * Adapters consume these contracts rather than maintaining transport-specific schemas.
- */
-
 import {
   // eslint-disable-next-line @open-pencil/structure/no-mixed-case-acronym-identifiers -- Upstream export spelling.
   toJsonSchema as toJSONSchema,
   // eslint-disable-next-line @open-pencil/structure/no-mixed-case-acronym-identifiers -- Upstream export spelling.
   type toStandardJsonSchema as toStandardJSONSchema
 } from '@valibot/to-json-schema'
+/**
+ * Tool definition schema.
+ *
+ * Native Valibot inputs and execution capabilities are owned by each tool.
+ * Adapters consume these contracts rather than maintaining transport-specific schemas.
+ */
+import { omit } from 'es-toolkit/object'
 import * as v from 'valibot'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
@@ -21,6 +21,7 @@ import {
   MAX_LAYOUT_LENGTH,
   MAX_LAYOUT_SPACING
 } from '@open-pencil/scene-graph/layout'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import type { Editor } from '#core/editor'
 import type { FigmaAPI, FigmaNodeProxy } from '#core/figma-api'
@@ -135,6 +136,7 @@ interface ToolMetadata {
   execution: ToolExecution
   /** Interface inclusion defaults to true; execution support and user permissions remain separate. */
   exposure: ToolExposure
+  inputExposure: Readonly<Partial<Record<string, ToolExposure>>>
   capabilities: readonly ToolCapability[]
   availability: 'default' | 'eval'
 }
@@ -157,10 +159,14 @@ export interface ToolDef extends ToolMetadata {
   execute: (figma: FigmaAPI, args: Record<string, unknown>, ctx?: ToolCtx) => unknown
 }
 
-type ToolDefinitionMetadata = Omit<ToolMetadata, 'exposure' | 'capabilities' | 'availability'> &
+type ToolDefinitionMetadata = Omit<
+  ToolMetadata,
+  'exposure' | 'inputExposure' | 'capabilities' | 'availability'
+> &
   Partial<Pick<ToolMetadata, 'exposure' | 'capabilities' | 'availability'>>
 
 type NativeToolDefinition<P extends v.ObjectEntries, R> = ToolDefinitionMetadata & {
+  inputExposure?: Partial<Record<keyof P & string, ToolExposure>>
   input: v.ObjectSchema<P, undefined> | v.StrictObjectSchema<P, undefined>
   fonts?: (
     figma: FigmaAPI,
@@ -215,6 +221,7 @@ export function defineTool(
     execution,
     // Legacy extensions have not been reviewed for the browser-native interface.
     exposure: legacy ? { ...def.exposure, webmcp: false } : (def.exposure ?? {}),
+    inputExposure: legacy ? {} : (def.inputExposure ?? {}),
     capabilities: def.capabilities ?? [changesDocument ? 'document:write' : 'document:read'],
     availability: def.availability ?? 'default',
     changesDocument,
@@ -257,6 +264,17 @@ export function isToolExposed(def: Pick<ToolDef, 'exposure'>, target: ToolInterf
   return def.exposure[target] !== false
 }
 
+export function toolInputFor(
+  def: Pick<ToolDef, 'input' | 'inputExposure'>,
+  target: ToolInterface
+): v.StrictObjectSchema<v.ObjectEntries, undefined> {
+  const hidden = Object.keys(def.inputExposure).filter(
+    (name) => def.inputExposure[name]?.[target] === false
+  )
+  if (hidden.length === 0 && def.input.type === 'strict_object') return def.input
+  return v.strictObject(omit(def.input.entries, hidden))
+}
+
 export function isAtomicTool(def: ToolDef): boolean {
   return def.execution.kind === 'sync' && def.execution.mutation === 'properties'
 }
@@ -286,7 +304,7 @@ export function requireNodes(figma: FigmaAPI, ids: ReadonlyArray<string>): Figma
 
 /** A tool's answer when the operation it wraps throws: the error's message for the caller. */
 export function toolFailure(error: unknown): { error: string } {
-  return { error: error instanceof Error ? error.message : String(error) }
+  return { error: errorMessage(error) }
 }
 
 export function nodeNotFound(id: string): { error: string } {

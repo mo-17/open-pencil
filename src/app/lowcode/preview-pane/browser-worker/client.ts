@@ -1,6 +1,8 @@
+import { toError } from '@open-pencil/std/errors'
+
 import { createPluginExportAbortError } from '@/app/plugins/host/exporter-abort'
 import type { VueSourceWorkerLike } from '@/app/plugins/host/vue/worker/client'
-import { hasCorrelatedWorkerRequestId, normalizeWorkerError } from '@/app/workers/correlation'
+import { hasCorrelatedWorkerRequestId } from '@/app/workers/correlation'
 
 import { BROWSER_PREVIEW_WORKER_LIMITS } from './limits'
 import {
@@ -130,7 +132,7 @@ export function createBrowserPreviewWorkerClient(
     try {
       current = currentWorker()
     } catch (cause) {
-      return Promise.reject(normalizeWorkerError(cause))
+      return Promise.reject(toError(cause))
     }
 
     return new Promise<BrowserPreviewWorkerBuildResult>((resolve, reject) => {
@@ -203,7 +205,7 @@ export function createBrowserPreviewWorkerClient(
           const result = response.result
           finish(result.status !== 'error', () => resolve(result))
         } catch (cause) {
-          cancel(normalizeWorkerError(cause))
+          cancel(toError(cause))
         }
       }
       current.onerror = (event) =>
@@ -219,7 +221,7 @@ export function createBrowserPreviewWorkerClient(
         // oxlint-disable-next-line unicorn/require-post-message-target-origin -- this is a Worker, not Window.postMessage.
         current.postMessage(request)
       } catch (cause) {
-        cancel(normalizeWorkerError(cause))
+        cancel(toError(cause))
       }
     })
   }
@@ -239,7 +241,7 @@ export function createBrowserPreviewWorkerClient(
     try {
       request = createBrowserPreviewWorkerRequest(input, crypto.randomUUID(), channelId)
     } catch (cause) {
-      return Promise.reject(normalizeWorkerError(cause))
+      return Promise.reject(toError(cause))
     }
     return runRequest(request, signal)
   }

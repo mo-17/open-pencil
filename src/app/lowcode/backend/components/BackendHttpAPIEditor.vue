@@ -7,7 +7,7 @@ import type {
   BackendHttpAPIOperation,
   BackendHttpAPIResourceIRV1
 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import {
   allowsHTTPAPIQueryField,
@@ -19,7 +19,8 @@ import { enableNestJSBrowserClient } from '../nestjs-draft'
 import { nestJSUICopy } from './nestjs-ui-copy'
 
 const { application } = defineProps<{ application: BackendApplicationSpecV1 }>()
-const { panels, locale } = useI18n()
+const panels = useMessages('panels')
+const { locale } = useLocale()
 const nestJSText = computed(() => nestJSUICopy(locale.value))
 const operations: readonly BackendHttpAPIOperation[] = [
   'list',

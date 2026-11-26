@@ -1,20 +1,21 @@
 import { describe, expect, test } from 'bun:test'
 
 import { figmaSchema as figSchema } from '@open-pencil/kiwi/fig'
+
 import {
   ByteBuffer,
+  KIWI_RUNTIME_LIMITS,
   compileSchema,
   decodeBinarySchema,
   encodeBinarySchema,
   expectEnumValue,
   expectFieldNumber,
-  KIWI_RUNTIME_LIMITS,
   parseSchema,
-  type Field,
-  type Schema,
+  prettyPrintSchema,
   validateSchema
 } from '../src/schema-runtime'
-import type { RuntimeMessage, RuntimeCodec } from '../src/schema-runtime/interpreter'
+import type { Field, Schema } from '../src/schema-runtime'
+import type { RuntimeCodec, RuntimeMessage } from '../src/schema-runtime/interpreter'
 
 function decode(codec: RuntimeCodec, method: string, value: ByteBuffer | Uint8Array): unknown {
   const decoder = codec[method]
@@ -49,6 +50,30 @@ message Item {
 `
 
 describe('Kiwi schema runtime', () => {
+  test('prints a schema as text that parses back to the same schema', () => {
+    const text = [
+      'package example;',
+      '',
+      'enum Kind {',
+      '  A = 0;',
+      '  B = 1;',
+      '}',
+      '',
+      'struct Point {',
+      '  float x;',
+      '  float y;',
+      '}',
+      '',
+      'message Shape {',
+      '  Kind kind = 1;',
+      '  Point[] points = 2;',
+      '  string label = 3 [deprecated];',
+      '}',
+      ''
+    ].join('\n')
+    expect(prettyPrintSchema(parseSchema(text))).toBe(text)
+  })
+
   test('parses and validates inline schemas', () => {
     const schema = parseSchema(schemaText)
     validateSchema(schema)
@@ -413,7 +438,7 @@ describe('Kiwi schema runtime', () => {
   })
 
   test('keeps the bundled schema aligned with a modern embedded Figma schema', () => {
-    expect(figSchema.definitions).toHaveLength(605)
+    expect(figSchema.definitions).toHaveLength(674)
     expect(figSchema.definitions.some((def) => def.name === 'NodeChange')).toBe(true)
     expect(figSchema.definitions.some((def) => def.name === 'InteractiveSlideElementChange')).toBe(
       true

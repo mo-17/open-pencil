@@ -110,7 +110,11 @@ function validateVariableValues(
     if (typeof value === 'object' && 'aliasId' in value) {
       if (variables.get(value.aliasId)?.type !== variable.type)
         return invalidFlutterPreviewSnapshot()
-    } else if (variable.type === 'COLOR') {
+    } else if (
+      variable.type === 'COLOR' ||
+      variable.type === 'EASING' ||
+      variable.type === 'TIMING'
+    ) {
       if (typeof value !== 'object') return invalidFlutterPreviewSnapshot()
     } else {
       const scalarType = { FLOAT: 'number', STRING: 'string', BOOLEAN: 'boolean' }[variable.type]
@@ -284,7 +288,10 @@ export function compileFlutterPreviewSnapshot(
     graph.variableCollections = new Map(snapshot.graph.variableCollections)
     const root = graph.getNode(graph.rootId)
     if (root && snapshot.graph.activeMode?.length) {
-      root.variableModes = { ...Object.fromEntries(snapshot.graph.activeMode), ...root.variableModes }
+      root.variableModes = {
+        ...Object.fromEntries(snapshot.graph.activeMode),
+        ...root.variableModes
+      }
     }
     graph.documentColorSpace = snapshot.graph.documentColorSpace
     graph.instanceIndex = new Map()

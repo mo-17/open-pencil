@@ -49,7 +49,8 @@ function rendererWithFont() {
         size: null,
         value: null,
         sectionTitle: null,
-        componentLabel: null
+        componentLabel: null,
+        hud: null
       },
       fontProvider: {} as never,
       fontsLoaded: true,
@@ -171,7 +172,8 @@ test('VR tour empty, invalid, fontless and failed draws preserve canvas/font lif
           size: null,
           value: null,
           sectionTitle: null,
-          componentLabel: null
+          componentLabel: null,
+          hud: null
         }
       }),
       asCanvas(canvas),

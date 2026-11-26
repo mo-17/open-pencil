@@ -1,3 +1,5 @@
+const FRAME_INTERVAL_MS = 16
+
 import {
   parseMotionDriverSpec,
   type MotionDriverSource,
@@ -133,7 +135,7 @@ function defaultFrameScheduler(): MotionInputFrameScheduler {
     }
   }
   return {
-    request: (callback) => globalThis.setTimeout(callback, 16),
+    request: (callback) => globalThis.setTimeout(callback, FRAME_INTERVAL_MS),
     cancel: (handle) => globalThis.clearTimeout(handle as number)
   }
 }

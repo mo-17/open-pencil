@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   AUTOMATIC_CANVAS_PERFORMANCE_PREFERENCE,
@@ -11,7 +11,7 @@ import {
 } from '@/app/settings/canvas-performance'
 import SegmentedControl from '@/components/ui/select/SegmentedControl.vue'
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 
 const modeOptions = computed<Array<{ value: CanvasPerformancePreference; label: string }>>(() => [
   {

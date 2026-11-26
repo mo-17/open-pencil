@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { appPluginMarketplaceConfigured, appPluginMarketplaceSnapshot } from '@/app/plugins'
 import { pluginMarketplaceSnapshotView } from '@/app/plugins/settings-view-model'
 import AppBadge from '@/components/ui/feedback/AppBadge.vue'
 
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 
 const marketplaceVisible = computed(
   () => appPluginMarketplaceConfigured || appPluginMarketplaceSnapshot.value !== null

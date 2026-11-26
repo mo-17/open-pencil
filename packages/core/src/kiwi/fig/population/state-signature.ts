@@ -1,4 +1,5 @@
 import { sha256 } from '@noble/hashes/sha2.js'
+import { bytesToHex } from '@noble/hashes/utils.js'
 
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
@@ -246,7 +247,7 @@ export function persistentGraphLevelSignature(graph: SceneGraph): string | null 
         writeImmutableBytesIndex(hash, graph.figSchemaDeflated)
       } else writeProperty(hash, graph, key, active)
     }
-    return Array.from(hash.digest(), (byte) => byte.toString(16).padStart(2, '0')).join('')
+    return bytesToHex(hash.digest())
   } catch {
     return null
   }

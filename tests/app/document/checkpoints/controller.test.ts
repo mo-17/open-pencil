@@ -4,11 +4,11 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 import { IDBFactory } from 'fake-indexeddb'
 
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { createDeferred } from '@open-pencil/std/async'
 
 import { createCheckpointController } from '@/app/document/checkpoints/controller'
 import { CHECKPOINT_LIMITS } from '@/app/document/checkpoints/schema'
 import { createCheckpointStore } from '@/app/document/checkpoints/store'
-import { createDeferred } from '@/app/runtime/deferred'
 
 describe('document checkpoint lifecycle', () => {
   const original = indexedDB

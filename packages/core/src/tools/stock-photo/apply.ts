@@ -1,3 +1,5 @@
+import { errorMessage } from '@open-pencil/std/errors'
+
 import { abortError, isAbortError, throwIfAborted } from '#core/async-work'
 import type { FigmaAPI } from '#core/figma-api'
 import { graphOf } from '#core/figma-api/graph'
@@ -78,7 +80,7 @@ async function downloadPhoto(
     results = await provider.search(request.query, { perPage, orientation, targetDim, signal })
   } catch (err) {
     if (isAbortError(err, signal)) throw abortError(STOCK_PHOTO_ABORT_MESSAGE)
-    return { id: request.id, error: err instanceof Error ? err.message : String(err) }
+    return { id: request.id, error: errorMessage(err) }
   }
   throwIfAborted(signal, STOCK_PHOTO_ABORT_MESSAGE)
 
@@ -93,7 +95,7 @@ async function downloadPhoto(
     if (isAbortError(err, signal)) throw abortError(STOCK_PHOTO_ABORT_MESSAGE)
     return {
       id: request.id,
-      error: `Download: ${err instanceof Error ? err.message : String(err)}`
+      error: `Download: ${errorMessage(err)}`
     }
   }
 }
@@ -127,7 +129,7 @@ export async function applyPhotos(
       ]
     } catch (error) {
       // One target that refuses its photo, such as a library's, leaves the others theirs.
-      return { id: request.id, error: error instanceof Error ? error.message : String(error) }
+      return { id: request.id, error: errorMessage(error) }
     }
     applied.push(photo)
     return {

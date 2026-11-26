@@ -1,3 +1,4 @@
+import { isAbortError as isStandardAbortError } from '@open-pencil/std/errors'
 export type GoogleDriveErrorCode =
   | 'aborted'
   | 'auth'
@@ -26,8 +27,7 @@ export class GoogleDriveError extends HttpStorageProviderError<GoogleDriveErrorC
 
 export function isAbortError(error: unknown): boolean {
   return (
-    (error instanceof DOMException && error.name === 'AbortError') ||
-    (error instanceof Error && error.name === 'AbortError')
+    (error instanceof DOMException && isStandardAbortError(error)) || isStandardAbortError(error)
   )
 }
 

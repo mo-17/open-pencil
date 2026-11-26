@@ -4,7 +4,7 @@ import {
 } from '@open-pencil/lowcode/backend'
 import type { BackendApplicationSpecV1 } from '@open-pencil/lowcode/backend'
 import type { ActionDef } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { AppBackendProviderDescriptor } from '@/app/plugins/host/backend-provider'
 

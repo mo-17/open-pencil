@@ -1,3 +1,5 @@
+import { errorMessage } from '@open-pencil/std/errors'
+
 import type { EditorStore } from '@/app/editor/active-store'
 import {
   appPluginStore,
@@ -288,7 +290,7 @@ async function reportPluginMenuResult(
     if (result.status === 'completed') notifications.info(result.message)
     else notifications.warning(result.message)
   } catch (cause) {
-    const message = cause instanceof Error ? cause.message : String(cause)
+    const message = errorMessage(cause)
     notifications.error(formatError(message))
   }
 }

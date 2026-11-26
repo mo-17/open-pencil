@@ -4,6 +4,7 @@ import { type Server } from 'node:http'
 
 import type { WebSocket, WebSocketServer } from 'ws'
 
+import { createMCPAccess } from '#mcp/auth'
 import { createBrowserRPCBridge } from '#mcp/browser-rpc'
 
 import { setupWsPair, AUTH_TOKEN, registerBrowser, RPC_BODY } from './fixture'
@@ -32,7 +33,7 @@ describe('BrowserRpcBridge transport authority', () => {
     track(clientPair)
 
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined
     })
 
@@ -116,7 +117,7 @@ describe('BrowserRpcBridge transport authority', () => {
     track(attackerPair)
 
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined
     })
 
@@ -199,7 +200,7 @@ describe('BrowserRpcBridge transport authority', () => {
     track(otherPair)
     const revisions: Array<string | undefined> = []
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined,
       onPluginToolsChanged: (revision) => revisions.push(revision)
     })
@@ -238,7 +239,7 @@ describe('BrowserRpcBridge transport authority', () => {
 
   test('ignores malformed JSON but closes sockets that send malformed messages', async () => {
     const bridge = createBrowserRPCBridge({
-      authToken: AUTH_TOKEN,
+      access: createMCPAccess(AUTH_TOKEN, null),
       onConnectionChange: () => undefined
     })
     const closed = (ws: WebSocket) =>

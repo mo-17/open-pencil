@@ -6,7 +6,7 @@ import type { McpServer, ServerContext, StandardSchemaWithJSON } from '@modelcon
 import { toStandardJsonSchema as toStandardJSONSchema } from '@valibot/to-json-schema'
 import * as v from 'valibot'
 
-import { CODEGEN_PROMPT } from '@open-pencil/core/tools'
+import { CODEGEN_PROMPT, toolInputFor } from '@open-pencil/core/tools'
 
 import type { RPCJSONObject } from '#mcp/json'
 import { fail, type MCPResult, ok } from '#mcp/result'
@@ -18,7 +18,7 @@ import {
   legacyDocumentToolName
 } from '#mcp/tool/manifest'
 import type { ToolPolicy } from '#mcp/tool/metadata'
-import { resolveSafePath, writesFileOutput } from '#mcp/tool/output'
+import { resolveSafePath, withoutOutputPath, writesFileOutput } from '#mcp/tool/output'
 import { isToolEnabled } from '#mcp/tool/policy'
 import { toolInputSchema } from '#mcp/tool/schema'
 import { SELECTION_SCOPE_FILE_OUTPUT_ERROR } from '#mcp/tool/scope'
@@ -165,7 +165,8 @@ ${v.summarize(parsed.issues)}`)
   }
 
   for (const def of getMCPToolDefinitions()) {
-    const entries = resolvedRoot ? withFileInput(def.name, def.input.entries) : def.input.entries
+    const input = toolInputFor(def, 'mcp')
+    const entries = resolvedRoot ? withFileInput(def.name, input.entries) : input.entries
     register(
       def.name,
       {
@@ -199,7 +200,7 @@ ${v.summarize(parsed.issues)}`)
           }
           const appArgs = resolvedRoot
             ? await readFileInput(def.name, toolArgs, resolvedRoot)
-            : toolArgs
+            : withoutOutputPath(def.name, toolArgs)
           const prepared = await prepareMotionToolCall(def.name, appArgs)
           requestBytes = jsonBytes({ target, args: prepared.args })
           const onProgress =
@@ -273,8 +274,8 @@ ${v.summarize(parsed.issues)}`)
     'save_document',
     {
       description: resolvedRoot
-        ? 'Save the current document to a .fig file, or a .jam file for a board. If path is provided, it must be inside the configured MCP root.'
-        : 'Save the current document to a .fig file, or a .jam file for a board. Saves to the file the document is open from, and fails when it has none.',
+        ? 'Save the current document to a .fig file, a .jam file for a board, or a .deck file for slides. If path is provided, it must be inside the configured MCP root.'
+        : 'Save the current document to a .fig file, a .jam file for a board, or a .deck file for slides. Saves to the file the document is open from, and fails when it has none.',
       inputSchema: resolvedRoot
         ? v.strictObject({
             path: v.optional(
@@ -282,7 +283,7 @@ ${v.summarize(parsed.issues)}`)
                 v.string(),
                 v.minLength(1),
                 v.description(
-                  'Path for the .fig file, or .jam for a board, absolute or relative to the MCP root'
+                  'Path for the .fig file, .jam for a board, or .deck for slides, absolute or relative to the MCP root'
                 )
               )
             ),

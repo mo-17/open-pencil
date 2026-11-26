@@ -48,12 +48,14 @@ function modeEntry(variable: Variable, modeId: string): ModeEntry {
 
 function setModeEntry(variable: Variable, modeId: string, entry: ModeEntry) {
   const { value, expression } = structuredClone(entry)
-  const values = omit(variable.valuesByMode, [modeId])
-  variable.valuesByMode = value === undefined ? values : { ...values, [modeId]: value }
-  const others = omit(variable.expressions ?? {}, [modeId])
+  variable.valuesByMode =
+    value === undefined
+      ? omit(variable.valuesByMode, [modeId])
+      : { ...variable.valuesByMode, [modeId]: value }
+  const previousExpressions = variable.expressions ?? {}
   const expressions: Record<string, TokenExpression> = expression
-    ? { ...others, [modeId]: expression }
-    : others
+    ? { ...previousExpressions, [modeId]: expression }
+    : omit(previousExpressions, [modeId])
   if (isEmptyObject(expressions)) delete variable.expressions
   else variable.expressions = expressions
 }
@@ -115,15 +117,15 @@ export function createVariableActions(ctx: EditorContext) {
   }
 
   function getCollections() {
-    return [...ctx.graph.variableCollections.values()]
+    return ctx.graph.getLiveCollections()
   }
 
   function getCollectionCount() {
-    return ctx.graph.variableCollections.size
+    return ctx.graph.getLiveCollections().length
   }
 
   function getVariableCount() {
-    return ctx.graph.variables.size
+    return ctx.graph.getLiveVariables().length
   }
 
   function renameCollection(id: string, newName: string) {

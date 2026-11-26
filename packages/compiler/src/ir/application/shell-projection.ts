@@ -1,7 +1,7 @@
 import type { ResolvedLowcodeApplicationShell } from '@open-pencil/lowcode'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { getAbsolutePosition } from '@open-pencil/scene-graph/coordinate'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import type { IRLayout, IRNode, IRTree, IRWarning } from '../types'
 

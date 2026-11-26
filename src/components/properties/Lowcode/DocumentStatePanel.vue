@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DocumentStateDef, StateValueType } from '@open-pencil/scene-graph'
-import { useI18n, useSceneComputed } from '@open-pencil/vue'
+import { useSceneComputed } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { usePresenceConflictBanner } from '@/app/editor/presence/use-presence-conflict-banner'
@@ -12,7 +13,7 @@ import { STATE_VALUE_TYPES, defaultAsString, useStateRowEditor } from './state-r
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
 const structuredStateTypes: ReadonlySet<StateValueType> = new Set(['array', 'object'])
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const presence = usePresenceTarget('docState')
 const conflictBanner = usePresenceConflictBanner('docState')
 

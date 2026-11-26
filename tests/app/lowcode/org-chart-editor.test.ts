@@ -9,7 +9,8 @@ import {
   resolveOrgChartModule
 } from '@open-pencil/core/plugins'
 import { readModuleInstance } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import type { ModuleScalarCommit } from '@/app/lowcode/module-editor/scalar'
 import {
@@ -21,8 +22,6 @@ import {
   orgChartParentChoices
 } from '@/app/lowcode/org-chart-editor'
 import { useOrgChartDraft } from '@/app/lowcode/org-chart-editor/use'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 const items = [
   { id: 'team', parentId: '', label: 'Team', description: 'Local text' },

@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { Markdown, type MarkdownComponents } from 'vue-stream-markdown'
 
-import { useI18n } from '@open-pencil/vue'
+import { useLocale, useMessages } from '@open-pencil/vue/i18n'
 
 import 'vue-stream-markdown/index.css'
 
@@ -21,7 +21,9 @@ import ApplicationRuntimeGuideLink from '@/components/help/ApplicationRuntimeGui
 import { AppDialogHeader, AppDialogRoot } from '@/components/ui/dialog'
 import AppSelect from '@/components/ui/select/AppSelect.vue'
 
-const { dialogs, menu, locale, localeLabels } = useI18n()
+const dialogs = useMessages('dialogs')
+const menu = useMessages('menu')
+const { locale, localeLabels } = useLocale()
 const guideScroller = ref<HTMLElement | null>(null)
 const guideLanguagePreference = computed<ApplicationRuntimeGuideLanguagePreference>({
   get: () => applicationRuntimeGuideLanguagePreference.value,

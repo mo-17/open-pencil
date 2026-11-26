@@ -1,7 +1,8 @@
 import { uniq } from 'es-toolkit'
 
 import { parseFigmaClipboard } from '@open-pencil/fig/clipboard'
-import { CommittedGraphEventError, type SceneNode } from '@open-pencil/scene-graph'
+import { CommittedGraphEventError } from '@open-pencil/scene-graph'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import { attachedConnectors } from '@open-pencil/scene-graph/connectors'
 import {
   getAxisAlignedBoundsInParent,
@@ -10,34 +11,36 @@ import {
 import { cycleSafeParent } from '@open-pencil/scene-graph/instances'
 import type { Rect, Vector } from '@open-pencil/scene-graph/primitives'
 import { layerImageHashes } from '@open-pencil/scene-graph/transfer'
-import { keepPastedBoundPaints, type AppliedBoundPaints } from '@open-pencil/scene-graph/variables'
+import { keepPastedBoundPaints } from '@open-pencil/scene-graph/variables'
+import type { AppliedBoundPaints } from '@open-pencil/scene-graph/variables'
 
-import { prepareClipboardImport } from '#core/clipboard/fig-import'
 import { parseOpenPencilClipboard } from '#core/clipboard'
+import { prepareClipboardImport } from '#core/clipboard/fig-import'
 import { computeAllLayouts } from '#core/layout'
 
 import { createClipboardAssetActions } from './clipboard/assets'
-import { type ClipboardSnapshot, createClipboardCopyActions } from './clipboard/copy'
+import type { ClipboardSnapshot } from './clipboard/copy'
+import { createClipboardCopyActions } from './clipboard/copy'
 import { importClipboardDependenciesWithUndo } from './clipboard/dependencies'
 import { createClipboardExportActions } from './clipboard/export'
 import { createClipboardFontActions } from './clipboard/fonts'
 import { deleteIds, recreateSnapshots, restoreDeletedEntries } from './clipboard/history'
-import {
-  type PasteHistoryOperation,
-  replaceTargetsWithCreated,
-  selectedReplacementTargets
-} from './clipboard/paste/replace'
+import type { PasteHistoryOperation } from './clipboard/paste/replace'
+import { replaceTargetsWithCreated, selectedReplacementTargets } from './clipboard/paste/replace'
 import {
   pastedComponentIds,
   requestedPasteTarget,
   resolvePasteTarget
 } from './clipboard/paste/target'
-import { clipboardPlacement, createClipboardPlacementActions, type ClipboardPlacement } from './clipboard/placement'
+import { clipboardPlacement, createClipboardPlacementActions } from './clipboard/placement'
+import type { ClipboardPlacement } from './clipboard/placement'
+import type { ClipboardNodeTree } from './clipboard/snapshot'
 import { validateClipboardPaintReferences } from './clipboard/snapshot'
 import { createClipboardWebActions } from './clipboard/web'
 import { acceptsChildren, prepareSlotEdits } from './components/slots'
 import { captureContentEditInsertion, contentEditInsertionParent } from './content-edit'
 import { collectSubtrees, restoreSubtree, snapshotSubtree } from './history/subtree'
+import { fitEnclosingGroupsWithUndo } from './structure/group/bounds'
 import type { EditorContext } from './types'
 
 type PasteOptions = {
@@ -68,6 +71,11 @@ export function duplicateNode(
 
 export function createClipboardActions(ctx: EditorContext) {
   function duplicateSelected(selectedNodes: SceneNode[]) {
+    // One undo step for the copies and any slot they claim.
+    ctx.undo.runBatch('Duplicate', () => duplicateLayers(selectedNodes))
+  }
+
+  function duplicateLayers(selectedNodes: SceneNode[]) {
     const prevSelection = new Set(ctx.state.selectedIds)
     const selectedSet = new Set(selectedNodes.map((n) => n.id))
     const stackIndex = (node: SceneNode) =>
@@ -120,9 +128,13 @@ export function createClipboardActions(ctx: EditorContext) {
     const stack = () => {
       for (const { id, parentId, index } of stacking) ctx.graph.insertChildAt(id, parentId, index)
     }
+    // A copy joins its parent's flow and a hugging parent resizes, on undo and redo too, since
+    // neither stores the parent's layout.
+    const relayoutParents = () => ctx.runLayoutForParents(parents)
     stack()
 
     if (newRootIds.length > 0) {
+      relayoutParents()
       ctx.setSelectedIds(new Set(newRootIds))
       ctx.undo.push({
         label: 'Duplicate',
@@ -134,10 +146,12 @@ export function createClipboardActions(ctx: EditorContext) {
             restoreSubtree(ctx.graph, snapshot, parentId, allSnapshots)
           }
           stack()
+          relayoutParents()
           ctx.setSelectedIds(new Set(newRootIds))
         },
         inverse: () => {
           for (const id of newRootIds.slice().reverse()) ctx.graph.deleteNode(id)
+          relayoutParents()
           ctx.setSelectedIds(prevSelection)
         }
       })
@@ -268,11 +282,11 @@ export function createClipboardActions(ctx: EditorContext) {
   }
 
   function pasteOpenPencilNodes(
-    nodes: Array<SceneNode & { children?: SceneNode[] }>,
+    nodes: Array<ClipboardNodeTree>,
     placement: ClipboardPlacement,
     images: Map<string, Uint8Array>,
     applied: AppliedBoundPaints,
-    dependencies: Array<SceneNode & { children?: SceneNode[] }> = [],
+    dependencies: Array<ClipboardNodeTree> = [],
     cursorPos?: Vector,
     options: PasteOptions = {}
   ) {
@@ -283,7 +297,7 @@ export function createClipboardActions(ctx: EditorContext) {
 
     const created: string[] = []
     const copiedIds = new Map<string, string>()
-    const createNodeTree = (source: SceneNode & { children?: SceneNode[] }, parentId: string) => {
+    const createNodeTree = (source: ClipboardNodeTree, parentId: string) => {
       const { id: _id, childIds: _childIds, children = [], parentId: _parentId, ...rest } = source
       const node = ctx.graph.createNode(source.type, parentId, {
         ...structuredClone(rest),
@@ -446,11 +460,7 @@ export function createClipboardActions(ctx: EditorContext) {
     )
     for (const entry of entries) entry.subtree = snapshotSubtree(ctx.graph, entry.id)
 
-    const relayoutParents = () => {
-      for (const parentId of new Set(entries.map((entry) => entry.parentId))) {
-        ctx.runLayoutForNode(parentId)
-      }
-    }
+    const relayoutParents = () => ctx.runLayoutForParents(entries.map((entry) => entry.parentId))
 
     const prevSelection = new Set(ctx.state.selectedIds)
     for (const { id } of entries) ctx.graph.deleteNode(id)
@@ -471,6 +481,12 @@ export function createClipboardActions(ctx: EditorContext) {
         ctx.setSelectedIds(prevSelection)
       }
     })
+    // Groups shrink to the layers left in them, and one left empty goes, in the same undo step,
+    // which `deleteNodes` batches.
+    fitEnclosingGroupsWithUndo(
+      ctx,
+      entries.map((entry) => entry.parentId)
+    )
     ctx.setSelectedIds(new Set(selectionAfter))
   }
 

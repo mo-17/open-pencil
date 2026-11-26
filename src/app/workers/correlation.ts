@@ -1,7 +1,9 @@
-/** Shared fail-closed helpers for correlated disposable and reusable module Workers. */
-export function normalizeWorkerError(value: unknown): Error {
-  return value instanceof Error ? value : new Error(String(value))
+export interface WorkerBootstrapScope {
+  addEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void
+  postMessage(message: unknown): void
 }
+
+import { toError } from '@open-pencil/std/errors'
 
 export interface WorkerRequestCorrelation {
   request: object
@@ -61,7 +63,7 @@ export function postWorkerRequestWithoutTransfer<TRequest>(
     // oxlint-disable-next-line unicorn/require-post-message-target-origin -- this is a Worker, not Window.postMessage.
     options.worker.postMessage(options.request)
   } catch (cause) {
-    options.fail(normalizeWorkerError(cause))
+    options.fail(toError(cause))
   }
 }
 

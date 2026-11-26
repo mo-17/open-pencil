@@ -1,15 +1,14 @@
 import { expect, test } from 'bun:test'
 
 import { createEditor } from '@open-pencil/core'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
+import { expectDefined } from '@open-pencil/test-support/assert'
 
 import {
   editSelectOptions,
   selectDefaultOption,
   selectOptionIssues
 } from '@/app/lowcode/controls/select-options'
-
-import { expectDefined } from '@open-pencil/test-support/assert'
 
 test('changing a submitted value keeps its default atomic without editing bound business state', () => {
   const editor = createEditor()

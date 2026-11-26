@@ -10,7 +10,6 @@ import { defaultClientConditions, defineConfig, loadEnv } from 'vite'
 
 import { ensureBrandAssets } from '@open-pencil/brand-tools'
 import { openPencil } from '@open-pencil/core/node/vite'
-import { ensureDemoDocument } from '@open-pencil/demo-tools'
 
 import packageJson from './package.json'
 import { viteBuildTarget } from './src/app/shell/support/baseline'
@@ -48,7 +47,7 @@ export default defineConfig(async ({ command, mode }) => {
   const cloud = env.VITE_OPENPENCIL_CLOUD !== 'off'
   // Agents automate the editor's own development server; a Cloud site, built or served, has none.
   const automation = !metrics && !cloudSite
-  await Promise.all([ensureBrandAssets(['web']), metrics ? undefined : ensureDemoDocument()])
+  await ensureBrandAssets(['web'])
   const outDir = metrics ? 'dist-metrics/admin' : cloudSite ? 'dist-cloud' : 'dist'
   return {
     envDir,
@@ -59,6 +58,7 @@ export default defineConfig(async ({ command, mode }) => {
     },
     define: {
       __OPENPENCIL_APP_VERSION__: JSON.stringify(packageJson.version),
+      __OPENPENCIL_CLOUD__: JSON.stringify(cloud),
       __OPENPENCIL_CLOUD_SITE__: JSON.stringify(cloudSite),
       ...donationDefine(__dirname),
       __OPENPENCIL_OFFICIAL_CLOUD_URL__: JSON.stringify(
@@ -81,7 +81,7 @@ export default defineConfig(async ({ command, mode }) => {
     },
     // Dynamic browser fixtures must not trigger a dependency-optimizer reload mid-test.
     // Shader/TypeGPU expressions must share their original module identity across lazy effects.
-    optimizeDeps: { include: ['ai/test'], exclude: ['shaders/core', 'shaders/std'] },
+    optimizeDeps: { include: ['ai/test', 'semver'], exclude: ['shaders/core', 'shaders/std'] },
     plugins: [
       rawMarkdownPlugin(),
       inlineScriptPlugin(),

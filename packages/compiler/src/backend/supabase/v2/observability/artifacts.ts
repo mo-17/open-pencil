@@ -20,7 +20,7 @@ import {
   BACKEND_OPERATIONAL_EVENT_SINK_VERSION,
   BACKEND_OPERATIONAL_EVENT_VERSION
 } from '@open-pencil/lowcode/backend'
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
+import type { JSONValue } from '@open-pencil/std/json'
 
 import { emitSupabaseAutomationArtifactsV2 } from '../automation/artifacts'
 import { createSupabaseAutomationsPlanV2 } from '../automation/index'

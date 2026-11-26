@@ -5,8 +5,8 @@ import type {
   LocalFontAccessState,
   WebFontProviderId
 } from '@open-pencil/core/text'
-import { useDialogMessages } from '@open-pencil/vue'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { errorMessage } from '@open-pencil/std/errors'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   clearDownloadedFontCache,
@@ -49,8 +49,9 @@ const defaultActions: FontSettingsActions = {
 }
 
 export function useFontSettings(actions: FontSettingsActions = defaultActions) {
-  const { common, fonts } = useI18n()
-  const dialogs = useDialogMessages()
+  const common = useMessages('common')
+  const fonts = useMessages('fonts')
+  const dialogs = useMessages('dialogs')
   const dates = useDateFormat()
   const cacheCount = ref(0)
   const cacheByteLength = ref(0)
@@ -149,7 +150,7 @@ export function useFontSettings(actions: FontSettingsActions = defaultActions) {
       return imported
     } catch (error) {
       status.value = dialogs.value.fontImportFailed({
-        error: error instanceof Error ? error.message : String(error)
+        error: errorMessage(error)
       })
       return null
     } finally {

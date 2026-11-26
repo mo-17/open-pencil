@@ -100,9 +100,9 @@ import {
   type ModuleDefinition
 } from '@open-pencil/core/plugins'
 import { type DeclarativeModuleContributionV1 } from '@open-pencil/plugin-contracts'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import type { EditorStore } from '@/app/editor/active-store'
-
 import type { InstalledPluginModule } from '@/app/plugins/types'
 
 const TRUSTED_MODULE_ADAPTERS = new Map([
@@ -300,10 +300,7 @@ export function inspectPluginModuleCompatibility(
       )
     }
   } catch (cause) {
-    return incompatible(
-      'invalid-default-config',
-      cause instanceof Error ? cause.message : String(cause)
-    )
+    return incompatible('invalid-default-config', errorMessage(cause))
   }
   return { ok: true, status: 'compatible', definition }
 }

@@ -8,7 +8,7 @@ import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
 import { renderBooleanOperation } from '#core/canvas/boolean'
 import { motionProjectionFlags, motionTrimProjection } from '#core/canvas/motion-projection'
-import { SkiaRenderer } from '#core/canvas/renderer'
+import { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { renderNode } from '#core/canvas/scene'
 
 import { pageId, createRenderer, createCanvas, calls, visual } from './fixture'

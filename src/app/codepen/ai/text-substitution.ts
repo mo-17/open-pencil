@@ -1,5 +1,5 @@
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 const TEXT_TOKEN = /\[\[OPENPENCIL_CODEPEN_TEXT_\d{4}\]\]/g
 const TEXT_TOKEN_PREFIX = '[[OPENPENCIL_CODEPEN_TEXT_'

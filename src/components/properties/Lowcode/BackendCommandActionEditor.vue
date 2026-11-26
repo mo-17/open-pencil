@@ -7,7 +7,7 @@ import type {
   BackendCommandAction,
   BackendCommandRecoveryAction
 } from '@open-pencil/scene-graph/backend-client'
-import { useI18n } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { useBackendBindingApplication } from '@/app/lowcode/backend/bindings/context'
 import { commerceCopy } from '@/app/lowcode/backend/commerce/copy'
@@ -17,7 +17,7 @@ const { action, docStates } = defineProps<{
   docStates: readonly DocumentStateDef[]
 }>()
 const emit = defineEmits<{ 'update:action': [CommandAction] }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const text = computed(() => commerceCopy(locale.value))
 const application = useBackendBindingApplication()
 const commands = computed(() => application.value?.commands?.commands ?? [])

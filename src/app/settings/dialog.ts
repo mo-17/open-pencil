@@ -20,6 +20,7 @@ export type SettingsSection =
   | 'notifications'
   | 'cloud'
   | 'skills'
+  | 'prompts'
   | 'services'
 
 /** A part of a page that opening Settings scrolls to, such as the toolbar on the Editor page. */

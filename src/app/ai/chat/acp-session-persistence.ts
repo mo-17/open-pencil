@@ -1,3 +1,6 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
+
+import { providerKind } from '@open-pencil/core/constants'
 import type { ACPAgentID, AIProviderID } from '@open-pencil/core/constants'
 
 import type { ResolvedAIModelRole } from '@/app/ai/models'
@@ -128,7 +131,7 @@ export async function createACPModelConfigurationId(
     throw new TypeError('AI model configuration is too large to persist safely.')
   }
   const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes))
-  return `sha256-${[...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`
+  return `sha256-${bytesToHex(digest)}`
 }
 
 export function createACPSessionPersistence(options: ACPSessionPersistenceOptions) {
@@ -219,7 +222,7 @@ export function createACPSessionPersistence(options: ACPSessionPersistenceOption
   ): Promise<ActiveACPSessionBinding | null> {
     const role = options.resolveModelRole()
     if (!role || role.connection.providerID !== expectedProviderId) return null
-    if (!expectedProviderId.startsWith('acp:')) return null
+    if (!(providerKind(expectedProviderId) === 'acp')) return null
 
     const modelConfigurationId = await createACPModelConfigurationId(
       role,

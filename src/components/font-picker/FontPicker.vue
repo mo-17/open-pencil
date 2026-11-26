@@ -8,7 +8,7 @@ import {
   type FontFamilyOption,
   type FontLicenseDisplayStatus
 } from '@open-pencil/core/text'
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 import {
   FontPickerRoot,
   type FontLicenseFilter,
@@ -28,7 +28,8 @@ import { usePopoverUI } from '@/components/ui/overlay/popover'
 import Tip from '@/components/ui/overlay/Tip.vue'
 import { useSelectUI } from '@/components/ui/select/select'
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
+const pickerMessages = useMessages('panels/pickers')
 /** The placeholder shows while no family is set, such as Mixed for texts in different fonts. */
 const { label: labelProp, placeholder } = defineProps<{ label?: string; placeholder?: string }>()
 const label = computed(() => labelProp ?? panels.value.fontFamily)
@@ -164,10 +165,10 @@ function updateLicenseFilter(setLicenseFilter: (filter: FontLicenseFilter) => vo
     :local-font-access="localFontAccess"
     :ui="ui"
     :empty-license-filter-text="panels.noFontsForLicenseFilter"
-    :search-placeholder="panels.searchFonts"
-    :empty-search-text="panels.noFontsFound"
-    :empty-fonts-text="panels.noLocalFontsAvailable"
-    :empty-fonts-hint="panels.localFontsAccessHint"
+    :search-placeholder="pickerMessages.searchFonts"
+    :empty-search-text="pickerMessages.noFontsFound"
+    :empty-fonts-text="pickerMessages.noLocalFontsAvailable"
+    :empty-fonts-hint="pickerMessages.localFontsAccessHint"
     @select="emit('select', $event)"
   >
     <template #trigger="{ option }">

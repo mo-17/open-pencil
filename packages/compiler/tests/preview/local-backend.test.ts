@@ -6,7 +6,7 @@ import {
   parsePreviewLocalBackendConnection,
   type PreviewLocalBackendConnection
 } from '@open-pencil/compiler/preview-local-backend'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 const DIGEST = 'A'.repeat(43)
 const INPUT = {

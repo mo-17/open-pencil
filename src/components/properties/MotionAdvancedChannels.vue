@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { MotionKeyframe } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   motionV2ChannelEnabled,
@@ -33,7 +33,7 @@ const emit = defineEmits<{
   updateColor: [channel: MotionV2ColorChannel, component: MotionColorComponent, value: number]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 const numericGroups = computed<
   Array<{ label: string; channels: Array<{ channel: MotionV2NumericChannel; label: string }> }>

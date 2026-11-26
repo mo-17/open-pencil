@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { withDefaults, type CompilerOutput } from '@open-pencil/compiler'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { createShaderPaint, withShaderPaints } from '@open-pencil/scene-graph/shaders'
+import { createDeferred } from '@open-pencil/std/async'
 
 import { exportPreflightReport } from '@/app/document/export/preflight/state'
 import {
@@ -11,7 +12,6 @@ import {
   type RunSourceProjectExportOptions,
   type SourceExporterEditor
 } from '@/app/plugins/host/source-exporter-runtime'
-import { createDeferred } from '@/app/runtime/deferred'
 
 function fixture() {
   const editor: SourceExporterEditor = {

@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { drawModuleLabel } from '#core/canvas/modules/label'
@@ -10,7 +9,7 @@ import {
   withModulePreviewSurface
 } from '#core/canvas/modules/preview'
 import type { ModuleCanvasAdapter } from '#core/canvas/modules/types'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   BUSINESS_BOARD_PLUGIN_ID,
   MARKETPLACE_BUSINESS_BOARD_PLUGIN_ID,

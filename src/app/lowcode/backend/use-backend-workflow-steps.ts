@@ -10,7 +10,7 @@ import {
   type BackendWorkflowStepIR,
   type DataFieldIR
 } from '@open-pencil/lowcode/backend'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   BackendDraftOperationError,
@@ -29,7 +29,7 @@ export interface BackendWorkflowStepsProps {
 }
 
 export function useBackendWorkflowSteps(props: BackendWorkflowStepsProps) {
-  const { panels } = useI18n()
+  const panels = useMessages('panels')
   const operationError = ref('')
   const stepKinds = Object.freeze([
     'data.read',

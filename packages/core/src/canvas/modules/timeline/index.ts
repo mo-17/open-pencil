@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { configureControlPaint } from '#core/canvas/control-content'
@@ -10,7 +9,7 @@ import {
 } from '#core/canvas/modules/preview'
 import { drawTimelineText } from '#core/canvas/modules/timeline/paragraph'
 import type { ModuleCanvasAdapter } from '#core/canvas/modules/types'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import {
   TIMELINE_PLUGIN_ID,
   TIMELINE_MODULE_TYPE,

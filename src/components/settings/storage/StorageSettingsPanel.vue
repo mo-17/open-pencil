@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { CLOUD_STORAGE_PROVIDER_ID } from '@/app/cloud/integration'
 import { homeLocation } from '@/app/home/location'
@@ -51,7 +51,10 @@ import AppInput from '@/components/ui/input/AppInput.vue'
 type ProfileEditorMode = 'idle' | 'add' | 'rename' | 'delete'
 type ProfileSettingsHandle = { removeProfile(profileId: string): Promise<void> }
 
-const { dialogs, storage, settings, common } = useI18n()
+const storage = useMessages('storage')
+const settings = useMessages('settings')
+const common = useMessages('common')
+const dialogs = useMessages('dialogs')
 const router = useRouter()
 const readiness = ref<Record<string, boolean>>({})
 const profileEditorMode = ref<ProfileEditorMode>('idle')

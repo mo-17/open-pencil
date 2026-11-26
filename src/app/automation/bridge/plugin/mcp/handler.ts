@@ -3,7 +3,7 @@ import {
   parsePluginObjectParameterValue,
   type PluginConnectorOperationV1
 } from '@open-pencil/plugin-contracts'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import type { AutomationRequestContext } from '@/app/automation/bridge/request-context'
 import { type AutomationTarget } from '@/app/automation/bridge/target'

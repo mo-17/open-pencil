@@ -3,6 +3,7 @@ import {
   parseBoundedManifestArray as array,
   parseExactManifestRecord as record
 } from '@open-pencil/scene-graph/signed-manifest'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import {
   PLUGIN_PARAMETER_VALUE_LIMITS,
@@ -829,7 +830,7 @@ export class PluginConnectorContractRegistry {
       return Object.freeze({
         ok: false,
         status: 'invalid-contract',
-        reason: cause instanceof Error ? cause.message : String(cause)
+        reason: errorMessage(cause)
       })
     }
     const expected = this.get(declared.pluginId, declared.connectorId)

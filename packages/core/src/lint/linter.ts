@@ -1,9 +1,10 @@
 import { uniq } from 'es-toolkit'
 
-import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode, SharedStyleType, VariableType } from '@open-pencil/scene-graph'
 import { colorToHex } from '@open-pencil/scene-graph/color'
 import { GENERATED_FRAME_TYPES, generatedFrameOwner } from '@open-pencil/scene-graph/generated'
 import { cloneGeneratedEffectSpec, cloneMotionSpec } from '@open-pencil/scene-graph/motion'
+import { sharedStyleLayers, sharedStyleTypeForKind } from '@open-pencil/scene-graph/shared-styles'
 
 import { presets } from './presets'
 import { allRules } from './rules'
@@ -69,9 +70,10 @@ export class Linter {
   private capturedStructuredPayloadNodes = 0
   private readonly limits: LintLimits
   private variables: LintVariables = {
-    counts: { COLOR: 0, FLOAT: 0, STRING: 0, BOOLEAN: 0 },
+    counts: emptyVariableCounts(),
     colorsByHex: new Map()
   }
+  private sharedStyleTypes: ReadonlyMap<string, SharedStyleType> = new Map()
 
   constructor(options: LinterOptions = {}) {
     this.limits = normalizeLimits(options.limits)
@@ -108,9 +110,10 @@ export class Linter {
     this.capturedBoundVariables = 0
     this.capturedStructuredPayloadNodes = 0
     this.variables = describeVariables(graph)
+    this.sharedStyleTypes = sharedStyleTypes(graph)
     const roots = rootIds && rootIds.length > 0 ? rootIds : graph.getPages().map((p) => p.id)
     this.capture(graph, outermostRoots(graph, roots))
-    this.lintNodes()
+    this.lintNodes(graph.documentColorSpace)
     return {
       messages: this.messages,
       errorCount: this.messages.filter((m) => m.severity === 'error').length,
@@ -200,7 +203,9 @@ export class Linter {
         type: effect.type,
         visible: effect.visible,
         radius: effect.radius
-      }))
+      })),
+      textStyleId: raw.textStyleId,
+      effectStyleId: raw.effectStyleId
     }
   }
 
@@ -311,7 +316,7 @@ export class Linter {
     return false
   }
 
-  private lintNodes(): void {
+  private lintNodes(colorProfile: SceneGraph['documentColorSpace']): void {
     for (const id of this.traversalOrder) {
       if (this.messages.length >= this.limits.maxMessages) {
         this.truncated = true
@@ -326,6 +331,9 @@ export class Linter {
         if (!config || config.severity === 'off') continue
         const context: RuleContext = {
           variables: this.variables,
+          colorProfile,
+          isSharedStyle: (kind, id) =>
+            id !== null && this.sharedStyleTypes.get(id) === sharedStyleTypeForKind(kind),
           report: ({ node, message, suggest, data, fix, suggestions }) => {
             if (this.messages.length >= this.limits.maxMessages) {
               this.truncated = true
@@ -479,10 +487,22 @@ function outermostRoots(graph: SceneGraph, ids: readonly string[]): string[] {
   })
 }
 
+/** The type of each shared style in the document, by the source id layers link it by. */
+function sharedStyleTypes(graph: SceneGraph): ReadonlyMap<string, SharedStyleType> {
+  const types = new Map<string, SharedStyleType>()
+  for (const [id, style] of sharedStyleLayers(graph))
+    if (style.sharedStyleType) types.set(id, style.sharedStyleType)
+  return types
+}
+
+function emptyVariableCounts(): Record<VariableType, number> {
+  return { COLOR: 0, FLOAT: 0, STRING: 0, BOOLEAN: 0, EASING: 0, TIMING: 0 }
+}
+
 function describeVariables(graph: SceneGraph): LintVariables {
-  const counts = { COLOR: 0, FLOAT: 0, STRING: 0, BOOLEAN: 0 }
+  const counts = emptyVariableCounts()
   const colorsByHex = new Map<string, { id: string; name: string }>()
-  for (const variable of graph.variables.values()) {
+  for (const variable of graph.getLiveVariables()) {
     counts[variable.type]++
     if (variable.type !== 'COLOR') continue
     const color = graph.resolveColorVariable(variable.id)

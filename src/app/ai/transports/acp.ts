@@ -45,6 +45,15 @@ import {
 } from '@/app/ai/agents/acp/diagnostics'
 import EDITOR_CONTEXT from '@/app/ai/agents/acp/editor-context.md?raw'
 import { createACPUpdateMapper } from '@/app/ai/agents/acp/map-update'
+import {
+  AGENT_CHOICE_CATEGORIES,
+  choicesMoved,
+  sessionChoice,
+  sessionChoices,
+  shownChoices,
+  type AgentChoices,
+  type AgentModelChoices
+} from '@/app/ai/agents/acp/options'
 import { createPendingACPUsage } from '@/app/ai/agents/acp/pending-usage'
 import {
   cancelPermissionsForSession,
@@ -61,7 +70,7 @@ import { noteSubagents } from '@/app/ai/agents/acp/subagents'
 import {
   createOwnToolApproval,
   linkOwnTools,
-  OWN_TOOLS_ALLOWED,
+  AGENT_SESSION_META,
   type OwnToolsLink
 } from '@/app/ai/agents/acp/tools'
 import { createSubagentTranscripts } from '@/app/ai/agents/acp/transcripts'
@@ -81,7 +90,7 @@ import { notifyPermissionWaiting } from '@/app/ai/chat/notifications'
 import { designSystemPromptFor } from '@/app/ai/chat/prompt-policy'
 import { startAgentRun, endRun, forgetAgentChat } from '@/app/ai/reply/run'
 import { subagentAgent } from '@/app/automation/agents'
-import { getAutomationAuthToken } from '@/app/automation/mcp/spawn'
+import { getMCPClientToken } from '@/app/automation/mcp/client-token'
 import { describeDiagnosticError, recordACPTransportFailure } from '@/app/diagnostics'
 import type { EditorStore } from '@/app/editor/active-store'
 import { buildACPMCPServers, builtInMCPServer } from '@/app/integrations/mcp'
@@ -98,14 +107,14 @@ type TauriChild = ACPProcess['child']
 export interface ACPStartup {
   resolveTarget: typeof resolveSpawnTarget
   spawn: typeof spawnACPProcess
-  authToken: typeof getAutomationAuthToken
+  authToken: typeof getMCPClientToken
   linkTools: typeof linkOwnTools
 }
 
 const DEFAULT_STARTUP: ACPStartup = {
   resolveTarget: resolveSpawnTarget,
   spawn: spawnACPProcess,
-  authToken: () => getAutomationAuthToken(),
+  authToken: getMCPClientToken,
   linkTools: linkOwnTools
 }
 
@@ -241,6 +250,10 @@ export interface ACPChatTransportOptions {
   onSessionOpened?: (event: ACPSessionOpenedEvent) => void
   onConfigOptionsChange?: (options: readonly SessionConfigOption[]) => void
   cancelDrainTimeoutMs?: number
+  model?: string
+  choices?: () => AgentChoices
+  onChoices?: (options: AgentModelChoices | null) => void
+  onAgentChoices?: (choices: AgentChoices) => void
 }
 
 interface ACPActivePrompt {
@@ -690,6 +703,11 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
   private setupSessions = new WeakSet<ACPSession>()
   private openedSessionIds = new Set<string>()
 
+  private readonly systemPrompt: string
+  private readonly model: string
+  private readonly choices: () => AgentChoices
+  private readonly onChoices?: (options: AgentModelChoices | null) => void
+  private readonly onAgentChoices?: (choices: AgentChoices) => void
   private readonly startup: ACPStartup
   private readonly startTimeoutMs: number
   private readonly reportedSessionIds = new Set<string>()
@@ -698,6 +716,11 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     this.startup = options.startup ? { ...DEFAULT_STARTUP, ...options.startup } : DEFAULT_STARTUP
     this.startTimeoutMs = options.startTimeoutMs ?? AGENT_START_TIMEOUT_MS
     this.onSession = options.onSession
+    this.systemPrompt = designSystemPromptFor('delegated')
+    this.model = options.model ?? ''
+    this.choices = options.choices ?? (() => ({}))
+    this.onChoices = options.onChoices
+    this.onAgentChoices = options.onAgentChoices
     const existingSession = options.resume ?? options.initialSessionId
     if (existingSession) this.reportedSessionIds.add(existingSession)
     this.store = options.store
@@ -748,12 +771,18 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
       activePrompt = this.reservePrompt(activeSession)
       break
     }
+    try {
+      await this.configurePrompt(activeSession, abortSignal)
+    } catch (error) {
+      this.releasePrompt(activePrompt)
+      throw error
+    }
 
     const consumedSystemContext = !this.sentContext
     const consumedRuntimeContext = this.runtimeContextDirty
     const runtimeContext = formatACPRuntimeContext(getACPDiagnostics())
     const promptText = compact([
-      ...(consumedSystemContext ? [designSystemPromptFor('delegated')] : []),
+      ...(consumedSystemContext ? [this.systemPrompt] : []),
       ...(consumedRuntimeContext
         ? [
             EDITOR_CONTEXT.replace('{{EDITOR_MCP_SERVER}}', BUILT_IN_EDITOR_MCP_SERVER_NAME),
@@ -989,7 +1018,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
   async destroy(): Promise<void> {
     this.destroying = true
     this.mcpServers = []
-    this.publishConfigOptions([])
+    this.publishConfigOptions([], true)
     if (this.requestLifecycle) {
       closeRequestLifecycle(this.requestLifecycle, new Error(TRANSPORT_DESTROYED_MESSAGE))
       this.requestLifecycle = null
@@ -1013,6 +1042,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
       kills.push(session.child.kill())
     }
     this.cancellingSessionIds.clear()
+    this.publishConfigOptions([], true)
     await Promise.all(kills)
   }
 
@@ -1031,8 +1061,63 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     }
   }
 
-  private publishConfigOptions(options: readonly SessionConfigOption[]): void {
+  private publishConfigOptions(options: readonly SessionConfigOption[], ended = false): void {
     this.onConfigOptionsChange([...options])
+    this.onChoices?.(ended ? null : shownChoices(sessionChoices({ configOptions: [...options] })))
+  }
+
+  private reportMovedChoices(before: SessionConfigOption[], after: SessionConfigOption[]): void {
+    const moved = choicesMoved(
+      sessionChoices({ configOptions: before }),
+      sessionChoices({ configOptions: after })
+    )
+    if (Object.keys(moved).length > 0) this.onAgentChoices?.(moved)
+  }
+
+  private async configurePrompt(session: ACPSession, signal?: AbortSignal): Promise<void> {
+    const wanted = this.choices()
+    for (const category of AGENT_CHOICE_CATEGORIES) {
+      const value = wanted[category]
+      const choice = sessionChoice({ configOptions: session.configOptions }, category)
+      if (!value || !choice || choice.current === value) continue
+      // A stop can leave the agent applying this option. A subsequent prompt must send
+      // its desired value again until the reply makes the current value known.
+      session.configOptions = session.configOptions.map((option) =>
+        option.id === choice.configId && option.type === 'select'
+          ? { ...option, currentValue: '' }
+          : option
+      )
+      const update = this.setSessionConfigOption(choice.configId, value)
+      await waitWithAbort(update, signal).catch((error: unknown) => {
+        if (signal?.aborted) throw new Error('The request was stopped.', { cause: error })
+        throw error
+      })
+    }
+  }
+
+  private async configureOpenedSession(
+    connection: ClientConnection,
+    lifecycle: ACPRequestLifecycle,
+    result: NewSessionResponse
+  ): Promise<SessionConfigOption[]> {
+    let configOptions = [...(result.configOptions ?? [])]
+    const wanted = this.choices()
+    for (const category of ['model', ...AGENT_CHOICE_CATEGORIES] as const) {
+      const value = category === 'model' ? this.model : wanted[category]
+      if (!value) continue
+      const choice = sessionChoice({ configOptions }, category)
+      if (!choice)
+        throw new Error(`The ACP agent "${this.agentDef.name}" did not offer ${category}.`)
+      if (choice.current === value) continue
+      configOptions = await requestWithLifecycle(lifecycle, () =>
+        requestACPConfigOption(connection, {
+          sessionId: result.sessionId,
+          configId: choice.configId,
+          value
+        })
+      )
+    }
+    return configOptions
   }
 
   private publishSessionSetup(session: ACPSession): void {
@@ -1077,7 +1162,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     if (this.session?.lifecycle === lifecycle) session = this.session
     else if (createdSession?.lifecycle === lifecycle) session = createdSession
     if (!session) {
-      if (wasCurrentLifecycle) this.publishConfigOptions([])
+      if (wasCurrentLifecycle) this.publishConfigOptions([], true)
       return
     }
 
@@ -1090,7 +1175,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     session.updates.clear()
     if (this.session === session) {
       this.session = null
-      this.publishConfigOptions([])
+      this.publishConfigOptions([], true)
     }
   }
 
@@ -1109,7 +1194,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
         connection.agent.request(methods.agent.session.new, {
           cwd: this.cwd,
           mcpServers,
-          ...(this.store ? { _meta: OWN_TOOLS_ALLOWED } : {})
+          ...(this.store ? { _meta: AGENT_SESSION_META } : {})
         })
       )
       return { result, openEvent: { sessionId: result.sessionId, method: 'new' } }
@@ -1124,7 +1209,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
         connection.agent.request(methods.agent.session.new, {
           cwd: this.cwd,
           mcpServers,
-          ...(this.store ? { _meta: OWN_TOOLS_ALLOWED } : {})
+          ...(this.store ? { _meta: AGENT_SESSION_META } : {})
         })
       )
       return {
@@ -1164,7 +1249,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
         connection.agent.request(methods.agent.session.new, {
           cwd: this.cwd,
           mcpServers,
-          ...(this.store ? { _meta: OWN_TOOLS_ALLOWED } : {})
+          ...(this.store ? { _meta: AGENT_SESSION_META } : {})
         })
       )
       return {
@@ -1191,6 +1276,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
         session = this.session
       }
       if (session) {
+        this.reportMovedChoices(session.configOptions, configOptions)
         session.configOptions = configOptions
         this.runtimeContextDirty = true
         if (this.session === session) this.publishConfigOptions(configOptions)
@@ -1273,6 +1359,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
         ? latestConfigUpdate.configOptions
         : [...(sessionResult.configOptions ?? [])]
     if (latestConfigUpdate?.sessionId === sessionResult.sessionId) {
+      this.reportMovedChoices(sessionResult.configOptions ?? [], configOptions)
       recordACPConfigOptions(configOptions, state.diagnosticsGeneration)
     }
 
@@ -1285,7 +1372,8 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
       connection,
       sessionId: sessionResult.sessionId,
       tools: state.tools,
-      model: legacyACPModelId(sessionResult) ?? null,
+      model:
+        sessionChoice(sessionResult, 'model')?.current ?? legacyACPModelId(sessionResult) ?? null,
       openEvent: setup.openEvent,
       capabilities,
       child,
@@ -1343,7 +1431,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
     if (this.requestLifecycle === session.lifecycle) this.requestLifecycle = null
     if (this.session === session) {
       this.session = null
-      this.publishConfigOptions([])
+      this.publishConfigOptions([], true)
     }
     if (shouldKill) void session.child.kill().catch(() => undefined)
   }
@@ -1353,7 +1441,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
 
     if (this.session?.dead) {
       this.session = null
-      this.publishConfigOptions([])
+      this.publishConfigOptions([], true)
     }
     if (this.session) return this.session
 
@@ -1374,7 +1462,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
       }
 
       this.session = session
-      this.resumeSessionId = session.sessionId
+      this.resumeSessionId = this.agentDef.resumesSessions ? session.sessionId : null
       this.publishConfigOptions(session.configOptions)
       if (this.isDestroying()) throw new Error(TRANSPORT_DESTROYED_MESSAGE)
       return session
@@ -1393,7 +1481,7 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
   ): Promise<MCPServer[]> {
     if (this.store || this.startup !== DEFAULT_STARTUP)
       state.tools = await this.startup.linkTools(token, {
-        defersTools: this.agentDef.id === 'antigravity'
+        defersTools: this.agentDef.defersMCPTools === true
       })
     if (state.tools) return [...state.tools.mcpServers, ...this.mcpServers]
     return buildACPMCPServers({ authorizationToken: token }, this.mcpServers)
@@ -1502,6 +1590,8 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
         state.pendingUsage
       )
       if (this.isDestroying()) throw new Error(TRANSPORT_DESTROYED_MESSAGE)
+      const openedOptions = await this.configureOpenedSession(connection, lifecycle, setup.result)
+      setup.result.configOptions = openedOptions
       if (state.tools) {
         const outcome = await requestWithLifecycle(lifecycle, () =>
           state.tools ? state.tools.outcome() : Promise.resolve({ connected: true as const })

@@ -3,8 +3,9 @@ import { computed } from 'vue'
 
 import { CAROUSEL_MODULE_LIMITS } from '@open-pencil/core/plugins'
 import type { SceneNode } from '@open-pencil/scene-graph'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
-import { usePanelMessages, useRetainedActivity } from '@open-pencil/vue'
+import type { JSONObject } from '@open-pencil/std/json'
+import { useRetainedActivity } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type { CarouselSlidesCommit } from '@/app/lowcode/carousel-editor'
 import { useCarouselSlidesDraft } from '@/app/lowcode/carousel-editor/use'
@@ -20,7 +21,7 @@ const { owner, config, label } = defineProps<{
   label: string
 }>()
 const emit = defineEmits<{ commit: [request: CarouselSlidesCommit] }>()
-const panels = usePanelMessages()
+const panels = useMessages('panels')
 const active = useRetainedActivity()
 const { draft, invalid, restore, beginInput, input, commit, edit } = useCarouselSlidesDraft(
   () => owner,

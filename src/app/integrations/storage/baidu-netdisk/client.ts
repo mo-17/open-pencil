@@ -1,6 +1,6 @@
-/* oxlint-disable eslint/max-lines -- One client owns Baidu origin policy, lossless IDs, bounded paging, capability URLs, and the three-stage upload protocol. */
-
 import { md5 } from '@noble/hashes/legacy.js'
+/* oxlint-disable eslint/max-lines -- One client owns Baidu origin policy, lossless IDs, bounded paging, capability URLs, and the three-stage upload protocol. */
+import { bytesToHex } from '@noble/hashes/utils.js'
 
 import type {
   StorageDocumentAuthority,
@@ -373,12 +373,8 @@ export function baiduNetdiskRevisionsMatch(
   )
 }
 
-function hex(bytes: Uint8Array): string {
-  return Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('')
-}
-
 export function baiduNetdiskChunkMd5(bytes: Uint8Array): string {
-  return hex(md5(bytes))
+  return bytesToHex(md5(bytes))
 }
 
 function apiURL(path: string): URL {

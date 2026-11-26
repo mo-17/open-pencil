@@ -34,6 +34,8 @@ export const packageManifestSchema = v.looseObject({
   repository: v.optional(v.union([v.string(), v.looseObject({ url: v.optional(v.string()) })])),
   /** An SPDX expression, such as `Apache-2.0 AND MIT`. */
   license: v.optional(nonemptySchema),
+  /** The URL `npm fund` lists; npm also accepts `{ type, url }` and arrays, which we do not use. */
+  funding: v.optional(nonemptySchema),
   files: v.optional(v.array(nonemptySchema)),
   main: v.optional(nonemptySchema),
   types: v.optional(nonemptySchema),

@@ -1,8 +1,9 @@
 import { uniq } from 'es-toolkit'
 import type { FontFaceData, RemoteFontSource, ResolveFontResult } from 'unifont'
 
-import { minOf } from '@open-pencil/scene-graph/arrays'
 import { parseFontStyle } from '@open-pencil/scene-graph/font-style'
+import { minOf } from '@open-pencil/std/arrays'
+import { toError } from '@open-pencil/std/errors'
 
 import { IS_BROWSER } from '#core/constants'
 import { standardFace, type FamilyFace } from '#core/text/font/faces'
@@ -41,97 +42,9 @@ export interface WebFontFetch {
   readonly capabilities?: { readonly fontsourceVariableFonts: boolean }
 }
 
-const DEFAULT_WEB_FONT_SUBSETS = [
-  'latin',
-  'latin-ext',
-  'vietnamese',
-  'cyrillic',
-  'cyrillic-ext',
-  'greek',
-  'greek-ext'
-]
+import { normalizedCoverageText, webFontSubsetsForText } from './subsets'
 
-function inRange(codePoint: number, start: number, end: number): boolean {
-  return codePoint >= start && codePoint <= end
-}
-
-function isLatinCodePoint(codePoint: number): boolean {
-  return (
-    inRange(codePoint, 0x0041, 0x005a) ||
-    inRange(codePoint, 0x0061, 0x007a) ||
-    inRange(codePoint, 0x00c0, 0x00ff) ||
-    inRange(codePoint, 0x0100, 0x024f) ||
-    inRange(codePoint, 0x1e00, 0x1eff) ||
-    inRange(codePoint, 0x2c60, 0x2c7f) ||
-    inRange(codePoint, 0xa720, 0xa7ff) ||
-    inRange(codePoint, 0xab30, 0xab6f) ||
-    inRange(codePoint, 0xff21, 0xff3a) ||
-    inRange(codePoint, 0xff41, 0xff5a)
-  )
-}
-
-function isLatinExtendedCodePoint(codePoint: number): boolean {
-  return isLatinCodePoint(codePoint) && codePoint > 0x00ff
-}
-
-function isVietnameseCodePoint(codePoint: number): boolean {
-  return (
-    codePoint === 0x0102 ||
-    codePoint === 0x0103 ||
-    codePoint === 0x0110 ||
-    codePoint === 0x0111 ||
-    codePoint === 0x0128 ||
-    codePoint === 0x0129 ||
-    codePoint === 0x0168 ||
-    codePoint === 0x0169 ||
-    inRange(codePoint, 0x01a0, 0x01a1) ||
-    inRange(codePoint, 0x01af, 0x01b0) ||
-    inRange(codePoint, 0x1ea0, 0x1ef9)
-  )
-}
-
-export function normalizedCoverageText(text: string): string {
-  return uniq(Array.from(text)).sort().join('')
-}
-
-export function webFontSubsetsForText(text: string): string[] {
-  // An empty coverage string means the caller cannot prove which glyphs are
-  // needed. Preserve the historical broad request in that case. Once text is
-  // known, requesting every Latin/Greek/Cyrillic shard multiplies CDN traffic
-  // and can exhaust the bounded browser-preview request budget.
-  if (!text) return [...DEFAULT_WEB_FONT_SUBSETS]
-
-  const codePoints = Array.from(text, (character) => character.codePointAt(0) ?? 0)
-  const hasLatin = codePoints.some(isLatinCodePoint)
-  const hasVietnamese = codePoints.some(isVietnameseCodePoint)
-  const hasLatinExtended = codePoints.some(
-    (codePoint) => isLatinExtendedCodePoint(codePoint) && !isVietnameseCodePoint(codePoint)
-  )
-  const hasCyrillic = /\p{Script=Cyrillic}/u.test(text)
-  const hasCyrillicExtended = codePoints.some(
-    (codePoint) => inRange(codePoint, 0x0460, 0x052f) || inRange(codePoint, 0x2de0, 0x2dff)
-  )
-  const hasGreek = /\p{Script=Greek}/u.test(text)
-  const hasGreekExtended = codePoints.some((codePoint) => inRange(codePoint, 0x1f00, 0x1fff))
-  const subsets: string[] = []
-  if (hasLatin) subsets.push('latin')
-  if (hasLatinExtended) subsets.push('latin-ext')
-  if (hasVietnamese) subsets.push('vietnamese')
-  if (hasCyrillic) subsets.push('cyrillic')
-  if (hasCyrillicExtended) subsets.push('cyrillic-ext')
-  if (hasGreek) subsets.push('greek')
-  if (hasGreekExtended) subsets.push('greek-ext')
-  if (/\p{Script=Arabic}/u.test(text)) subsets.push('arabic')
-  if (/\p{Script=Hangul}/u.test(text)) subsets.push('korean')
-  if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) subsets.push('japanese')
-  if (/\p{Script=Han}/u.test(text)) {
-    subsets.push('chinese-simplified', 'chinese-traditional')
-    if (!subsets.includes('japanese')) subsets.push('japanese')
-  }
-  // Digits, punctuation, emoji, and unclassified scripts still need a
-  // deterministic provider request. Latin is the smallest portable fallback.
-  return subsets.length > 0 ? subsets : ['latin']
-}
+export { normalizedCoverageText, webFontSubsetsForText } from './subsets'
 
 export interface WebFontFaceAttempt {
   weight: number
@@ -181,6 +94,37 @@ function faceWeights(weight: FontFaceData['weight']): number[] {
   const [min = 400, max = min] = bounds
   return STANDARD_WEIGHTS.filter((value) => value >= min && value <= max)
 }
+
+/**
+ * Where a font file lives, as far as telling one provider's files from a page's own: its origin
+ * and first path segment, as `https://cdn.jsdelivr.net/fontsource` tells Fontsource's files from
+ * other packages on the same CDN.
+ */
+function fontFileHome(url: string): string | null {
+  if (!URL.canParse(url)) return null
+  const { origin, pathname } = new URL(url)
+  return `${origin}/${pathname.split('/')[1] ?? ''}`
+}
+
+/** Where a provider's answer for a family serves its files. */
+function fileHomesOf(result: ResolveFontResult): Set<string> {
+  const homes = new Set<string>()
+  for (const font of result.fonts) {
+    for (const source of font.src) {
+      const home = isRemoteFontSource(source) ? fontFileHome(source.url) : null
+      if (home) homes.add(home)
+    }
+  }
+  return homes
+}
+
+/** A family as the first enabled provider that serves it answers: its faces and file homes. */
+interface ProviderFamily {
+  faces: FamilyFace[]
+  fileHomes: Set<string>
+}
+
+const NO_PROVIDER_FAMILY: ProviderFamily = { faces: [], fileHomes: new Set() }
 
 function familyFacesOf(result: ResolveFontResult): FamilyFace[] {
   const faces = new Map<string, FamilyFace>()
@@ -253,7 +197,7 @@ function waitForFontOperation<T>(operation: Promise<T>, signal?: AbortSignal): P
       try {
         signal.throwIfAborted()
       } catch (error) {
-        reject(error instanceof Error ? error : new Error(String(error)))
+        reject(toError(error))
       }
     }
     signal.addEventListener('abort', abort, { once: true })
@@ -265,7 +209,7 @@ function waitForFontOperation<T>(operation: Promise<T>, signal?: AbortSignal): P
       },
       (error: unknown) => {
         signal.removeEventListener('abort', abort)
-        reject(error instanceof Error ? error : new Error(String(error)))
+        reject(toError(error))
         return undefined
       }
     )
@@ -283,7 +227,7 @@ export class WebFontResolver {
   )
   private unifontPromises = new Map<WebFontProviderId, Promise<WebUnifont>>()
   private familiesCache = new Map<WebFontProviderId, string[]>()
-  private facesCache = new Map<string, Promise<FamilyFace[]>>()
+  private familyCache = new Map<string, Promise<ProviderFamily>>()
   private familiesPromises = new Map<WebFontProviderId, Promise<string[]>>()
   private failedFonts = new Set<string>()
   private fontPromises = new Map<string, Promise<ArrayBuffer[]>>()
@@ -292,7 +236,7 @@ export class WebFontResolver {
   setEnabled(settings: Partial<Record<WebFontProviderId, boolean>>): void {
     this.enabled = new Set(WEB_FONT_PROVIDER_IDS.filter((provider) => settings[provider] === true))
     this.failedFonts.clear()
-    this.facesCache.clear()
+    this.familyCache.clear()
   }
 
   setRemoteFetch(fetcher: WebFontFetch | null): void {
@@ -300,7 +244,7 @@ export class WebFontResolver {
     this.unifontPromises.clear()
     this.familiesPromises.clear()
     this.familiesCache.clear()
-    this.facesCache.clear()
+    this.familyCache.clear()
     this.failedFonts.clear()
   }
 
@@ -327,17 +271,31 @@ export class WebFontResolver {
    * provider does. Asking a provider for every weight in both slants returns only the faces it
    * has, without downloading them.
    */
-  familyFaces(family: string): Promise<FamilyFace[]> {
-    let faces = this.facesCache.get(family)
-    if (!faces) {
-      faces = this.loadFamilyFaces(family)
-      this.facesCache.set(family, faces)
-    }
-    return faces
+  async familyFaces(family: string): Promise<FamilyFace[]> {
+    return (await this.providerFamily(family)).faces
   }
 
-  private async loadFamilyFaces(family: string): Promise<FamilyFace[]> {
-    if (typeof fetch === 'undefined' || (IS_BROWSER && !this.remoteFetch)) return []
+  /**
+   * Whether `url` is one of a family's files as an enabled provider serves it: a page that loads a
+   * font from Google Fonts loads the same family the editor fetches from there, while a file the
+   * page serves itself may be another design under the same name.
+   */
+  async servesFontFile(family: string, url: string): Promise<boolean> {
+    const home = fontFileHome(url)
+    return home !== null && (await this.providerFamily(family)).fileHomes.has(home)
+  }
+
+  private providerFamily(family: string): Promise<ProviderFamily> {
+    let answer = this.familyCache.get(family)
+    if (!answer) {
+      answer = this.loadProviderFamily(family)
+      this.familyCache.set(family, answer)
+    }
+    return answer
+  }
+
+  private async loadProviderFamily(family: string): Promise<ProviderFamily> {
+    if (typeof fetch === 'undefined' || (IS_BROWSER && !this.remoteFetch)) return NO_PROVIDER_FAMILY
     for (const provider of this.enabledProviders()) {
       try {
         const unifont = await this.unifont(provider)
@@ -349,13 +307,13 @@ export class WebFontResolver {
           })
         )
         const faces = familyFacesOf(result)
-        if (faces.length > 0) return faces
+        if (faces.length > 0) return { faces, fileHomes: fileHomesOf(result) }
       } catch (error) {
         // The next provider may serve the family.
         console.warn(`[fonts] ${provider} could not list the faces of ${family}:`, error)
       }
     }
-    return []
+    return NO_PROVIDER_FAMILY
   }
 
   async listFamilies(provider: WebFontProviderId): Promise<string[]> {

@@ -84,7 +84,7 @@ export function createDocumentSourceActions({
     return saved
   }
 
-  async function buildFigStream(documentName = state.documentName) {
+  async function buildFigStream(documentName = state.documentName, withoutComments = false) {
     const graph = editor.graph
     await editor.settleShaderFrames({ nodeIds: graph.getPages().map((page) => page.id) })
     if (graph !== editor.graph) throw new Error('Document changed while preparing Shader frames')
@@ -94,7 +94,8 @@ export function createDocumentSourceActions({
         renderer: getRenderer() ?? undefined,
         pageId: state.currentPageId,
         profile: 'roundtrip',
-        documentName
+        documentName,
+        withoutComments
       }),
       sceneVersion
     }
@@ -169,6 +170,7 @@ export function createDocumentSourceActions({
     onDownloadSuccess: (version) => recovery.markProtectedVersion(version)
   })
 
+  const autosaveFailed = createEventHook<unknown>()
   const autosave = createAutosave({
     state,
     version: changes.capture,
@@ -176,7 +178,8 @@ export function createDocumentSourceActions({
     hasWritableSource,
     saveCurrentDocument: async () => {
       await saveAndTrack(saveFigFile)
-    }
+    },
+    onFailed: (error) => void autosaveFailed.trigger(error)
   })
 
   // Only names the person gives; a save's provisional name and the room's own are no rename.
@@ -338,6 +341,7 @@ export function createDocumentSourceActions({
     buildFigFileSnapshot,
     renameDocument,
     onDocumentRenamed: renamed.on,
+    onAutosaveFailed: autosaveFailed.on,
     setDocumentSource,
     setStorageDocumentSource,
     setPlannedFilePath,

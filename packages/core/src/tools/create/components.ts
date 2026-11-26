@@ -1,6 +1,8 @@
 import { graphOf } from '#core/figma-api'
 import * as v from 'valibot'
 
+import { errorMessage } from '@open-pencil/std/errors'
+
 import type { FigmaComponentNode, FigmaNodeProxy } from '#core/figma-api'
 import { prepareSlotInsertion } from '#core/figma-api/slots'
 import { OpenPencilAPI } from '#core/openpencil-api'
@@ -112,7 +114,7 @@ export const combineAsVariants = defineTool({
       const componentSet = figma.combineAsVariants(nodes, parent)
       return nodeSummary(componentSet)
     } catch (error) {
-      return { error: error instanceof Error ? error.message : String(error) }
+      return { error: errorMessage(error) }
     }
   }
 })
@@ -147,7 +149,7 @@ export const exposeInstanceSwap = defineTool({
         new OpenPencilAPI(figma).exposeInstanceSwap(slots, candidates, property_name)
       )
     } catch (error) {
-      return { error: error instanceof Error ? error.message : String(error) }
+      return { error: errorMessage(error) }
     }
   }
 })

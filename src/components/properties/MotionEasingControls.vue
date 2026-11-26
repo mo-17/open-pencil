@@ -11,7 +11,7 @@ import {
   type MotionSpringEasing,
   type MotionStepsEasing
 } from '@open-pencil/scene-graph/motion'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   createMotionEasing,
@@ -45,7 +45,7 @@ const emit = defineEmits<{
   update: [value: MotionEasing | undefined, coalesceKey?: string]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const selectValue = computed<SelectValue>(() => {
   if (easing === undefined && allowInherited) return 'inherit'
   return motionEasingKind(easing)

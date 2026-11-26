@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PopoverContent, PopoverPortal, PopoverTrigger } from 'reka-ui'
 
-import { useCodeMessages } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import AppPopoverRoot from '@/components/ui/overlay/AppPopoverRoot.vue'
 import { usePopoverUI } from '@/components/ui/overlay/popover'
@@ -29,7 +29,7 @@ const theme = defineModel<'light' | 'dark'>('theme', { required: true })
 const i18nEnabled = defineModel<boolean>('i18nEnabled', { required: true })
 const localesInput = defineModel<string>('localesInput', { required: true })
 const refreshPolicy = defineModel<PreviewRefreshPolicy>('refreshPolicy', { required: true })
-const messages = useCodeMessages()
+const messages = useMessages('code')
 
 const popoverUI = usePopoverUI({
   content: 'z-[120] w-72 rounded-lg border border-border p-3'

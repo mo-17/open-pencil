@@ -6,7 +6,8 @@ import type {
   AnalyticsConsentRegionPreset,
   AnalyticsProvider
 } from '@open-pencil/scene-graph'
-import { useI18n, useSceneComputed } from '@open-pencil/vue'
+import { useSceneComputed } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useEditorStore } from '@/app/editor/active-store'
 import { analyticsProviderHelp } from '@/app/lowcode/analytics-help'
@@ -35,7 +36,7 @@ const DEFAULT_ANALYTICS_DRAFT = {
 
 const editor = useEditorStore()
 const sectionCls = useSectionUI()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 
 const config = useSceneComputed<AnalyticsConfig | undefined>(() => {
   const root = editor.graph.getNode(editor.graph.rootId)

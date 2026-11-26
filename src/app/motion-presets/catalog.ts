@@ -1,4 +1,3 @@
-import { maxOf } from '@open-pencil/scene-graph/arrays'
 import {
   MOTION_PRESET_IDS,
   MOTION_PRESET_REGISTRY,
@@ -7,6 +6,7 @@ import {
   type UserMotionPreset,
   type UserMotionPresetLibrary
 } from '@open-pencil/scene-graph/motion'
+import { maxOf } from '@open-pencil/std/arrays'
 
 import {
   builtinMotionPresetKey,

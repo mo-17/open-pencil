@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import type {
   MotionPresetStaggerDirection,
@@ -33,7 +33,7 @@ const emit = defineEmits<{
   'update:rhythm': [rhythm: MotionPresetStaggerRhythm]
 }>()
 
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const directionOptions = computed<Array<{ value: MotionPresetStaggerDirection; label: string }>>(
   () => [
     { value: 'forward', label: panels.value.motionPresetStaggerDirectionForward },

@@ -8,8 +8,8 @@ import {
   requiredNodeFontFaces
 } from '@open-pencil/core/text'
 import type { SceneGraph } from '@open-pencil/scene-graph'
-import { appendAll } from '@open-pencil/scene-graph/arrays'
 import { normalizeFontFamily, parseFontStyle } from '@open-pencil/scene-graph/font-style'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { exactArrayBuffer } from './bytes'
 import type {

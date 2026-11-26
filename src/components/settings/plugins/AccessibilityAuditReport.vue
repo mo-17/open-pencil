@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { JSONValue } from '@open-pencil/scene-graph/primitives'
-import { useI18n } from '@open-pencil/vue'
+import type { JSONValue } from '@open-pencil/std/json'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { parseStaticAccessibilityReport } from '@/app/plugins/accessibility-report'
 
 const { data } = defineProps<{ data?: JSONValue }>()
-const { dialogs } = useI18n()
+const dialogs = useMessages('dialogs')
 const report = computed(() => parseStaticAccessibilityReport(data))
 
 function severityClass(severity: 'error' | 'warning' | 'info'): string {

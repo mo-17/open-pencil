@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { errorMessage } from '@open-pencil/std/errors'
+
 import type { ACPConfigCategory } from '@/app/ai/agents/acp/config-options'
 import {
   findACPConfigOption,
@@ -41,7 +43,7 @@ async function updateValue(value: string) {
   try {
     await setACPConfigOption(currentOption.id, value)
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+    const message = errorMessage(error)
     toast.error(`Failed to update ${currentOption.name}: ${message}`)
   }
 }

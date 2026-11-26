@@ -1,5 +1,4 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-
 import type { SceneNode } from '@open-pencil/scene-graph'
 
 import { drawModuleLabel, moduleLabelTextNode } from '#core/canvas/modules/label'
@@ -9,7 +8,7 @@ import {
   withModulePreviewSurface,
   type ModulePreviewResolution
 } from '#core/canvas/modules/preview'
-import type { SkiaRenderer } from '#core/canvas/renderer'
+import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { modalHidesContent } from '#core/plugins/content/modal'
 
 export interface ModulePreviewTriggerOptions {

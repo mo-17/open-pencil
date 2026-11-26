@@ -1,3 +1,4 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
 import * as OpenTypeSync from 'opentype.js'
 
 import {
@@ -172,7 +173,7 @@ async function sha256(bytes: ArrayBuffer): Promise<string | null> {
   if (!digest) {
     digest = (async () => {
       const hash = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes))
-      return Array.from(hash, (value) => value.toString(16).padStart(2, '0')).join('')
+      return bytesToHex(hash)
     })()
     digestCache.set(bytes, digest)
   }

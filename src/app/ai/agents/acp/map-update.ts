@@ -1,8 +1,8 @@
 import type { SessionUpdate, ToolCall, ToolCallUpdate } from '@agentclientprotocol/sdk/unstable'
 import type { UIMessageChunk } from 'ai'
 
-import { appendAll } from '@open-pencil/scene-graph/arrays'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import { appendAll } from '@open-pencil/std/arrays'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { normalizeOwnToolReport, textFromContent } from './events'
 export { textFromContent } from './events'

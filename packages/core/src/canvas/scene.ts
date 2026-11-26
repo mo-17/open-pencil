@@ -1,7 +1,8 @@
 import type { Canvas } from '@open-pencil/canvaskit'
 import { type SceneNode, type SceneGraph } from '@open-pencil/scene-graph'
+import { asMaskShape, isVisibleMask } from '@open-pencil/scene-graph/masks'
 import { type Mat3 } from '@open-pencil/scene-graph/matrix'
-import { clipsChildren } from '@open-pencil/scene-graph/node-defaults'
+import { clipsChildren, isLayerContainer } from '@open-pencil/scene-graph/node-defaults'
 import { shaderContentNode } from '@open-pencil/scene-graph/shaders'
 
 import { projectedNode } from '#core/geometry'
@@ -15,7 +16,7 @@ import { renderBooleanOperation } from './boolean'
 import { drawGeneratedEffect } from './generated-effect'
 import { drawLayoutGrids } from './layout-grids'
 import { renderMaskedChildIds } from './masks'
-import { type SkiaRenderer, type RenderOverlays } from './renderer'
+import { type SkiaRenderer, type RenderOverlays } from './renderer/skia'
 import { subtreeVisualRectInParent, visibleLayerBlur } from './renderer/visual-bounds'
 import {
   beginNodeOpacityLayer,
@@ -31,12 +32,11 @@ import {
   applyIntrinsicGeometryScale,
   subtreeHasMotionGeometry,
   motionBounds,
-  effectiveNodeRotation,
   hasNodeTransform,
   hasTransientNodeTransform
 } from './scene/motion'
 import { applyNodeTransforms, isCulled } from './scene/transforms'
-import { renderLayerShadows } from './shadows'
+import { renderLayerShadows } from './shadows/render'
 import { stickyPlaceholderNode } from './text/placeholder'
 export {
   renderSection,
@@ -46,6 +46,8 @@ export {
   paintShapeContent
 } from './scene/shapes'
 
+import { withNoiseEffects } from './noise/render'
+import { beginTexture, endTexture, visibleTexture } from './texture/render'
 function renderNodeContent(
   r: SkiaRenderer,
   canvas: Canvas,
@@ -102,13 +104,7 @@ function renderMaskNodeContent(
   }
   applyNodeTransforms(r, canvas, renderedNode, nodeId, overlays, visual)
   applyIntrinsicGeometryScale(canvas, authoredNode, renderedNode)
-  renderNodeContent(
-    r,
-    canvas,
-    graph,
-    renderedNode.maskType === 'VECTOR' ? opaqueFills(renderedNode) : renderedNode,
-    {}
-  )
+  renderNodeContent(r, canvas, graph, asMaskShape(renderedNode), {})
   renderChildren(
     r,
     canvas,
@@ -125,14 +121,6 @@ function renderMaskNodeContent(
     r.opacityPaint.setAlphaf(1)
   }
   canvas.restore()
-}
-
-/** An outline mask masks with its shape alone, so Figma ignores how opaque its fills are. */
-function opaqueFills(node: SceneNode): SceneNode {
-  return {
-    ...node,
-    fills: node.fills.map((fill) => ({ ...fill, opacity: 1, color: { ...fill.color, a: 1 } }))
-  }
 }
 
 function renderChildIds(
@@ -152,7 +140,7 @@ function renderChildIds(
     childIds,
     (childId) => {
       const child = graph.getNode(childId)
-      return child?.visible && child.isMask ? child.maskType : null
+      return child && isVisibleMask(child) ? child.maskType : null
     },
     (childId) =>
       r.renderNode(
@@ -329,7 +317,6 @@ export function renderNode(
   const renderedNode = motionNode(node, visual)
   const absX = parentAbsX + node.x + visual.x
   const absY = parentAbsY + node.y + visual.y
-  const effectiveRotation = effectiveNodeRotation(renderedNode, nodeId, overlays)
 
   if (
     isCulled(
@@ -339,9 +326,8 @@ export function renderNode(
       absX,
       absY,
       visual,
-      effectiveRotation,
       hasTransformedAncestor,
-      hasTransientTransformedAncestor,
+      hasTransientTransformedAncestor || subtreeHasMotionGeometry(graph, nodeId, overlays),
       overlays.rotationPreview
     )
   ) {
@@ -366,22 +352,33 @@ export function renderNode(
   applyNodeTransforms(r, canvas, renderedNode, nodeId, overlays, visual)
   applyIntrinsicGeometryScale(canvas, authoredNode, renderedNode)
   renderLayerShadows(r, canvas, graph, renderedNode, 'behind')
-  renderNodeContent(r, canvas, graph, renderedNode, overlays)
-  drawLayoutGrids(r, canvas, renderedNode)
-  renderChildren(
-    r,
-    canvas,
-    graph,
-    renderedNode,
-    overlays,
-    absX,
-    absY,
-    hasTransformedAncestor ||
-      hasNodeTransform(projectedNode(renderedNode, overlays.rotationPreview)),
-    hasTransientTransformedAncestor ||
-      hasTransientNodeTransform(authoredNode, renderedNode, nodeId, overlays, visual)
-  )
-  renderLayerShadows(r, canvas, graph, renderedNode, 'front')
+  const container = isLayerContainer(renderedNode)
+  const texture = container ? visibleTexture(renderedNode) : undefined
+  const drawContent = () => {
+    const textureSaves = texture ? beginTexture(r, canvas, renderedNode, texture) : 0
+    try {
+      renderNodeContent(r, canvas, graph, renderedNode, overlays)
+      drawLayoutGrids(r, canvas, renderedNode)
+      renderChildren(
+        r,
+        canvas,
+        graph,
+        renderedNode,
+        overlays,
+        absX,
+        absY,
+        hasTransformedAncestor ||
+          hasNodeTransform(projectedNode(renderedNode, overlays.rotationPreview)),
+        hasTransientTransformedAncestor ||
+          hasTransientNodeTransform(authoredNode, renderedNode, nodeId, overlays, visual)
+      )
+    } finally {
+      endTexture(canvas, textureSaves)
+    }
+    renderLayerShadows(r, canvas, graph, renderedNode, 'front')
+  }
+  if (container) withNoiseEffects(r, canvas, renderedNode, graph, drawContent)
+  else drawContent()
   drawGeneratedEffect(r, canvas, renderedNode, overlays)
 
   endNodeBlurLayer(r, canvas, hasBlurLayer)
@@ -389,4 +386,4 @@ export function renderNode(
   canvas.restore()
 }
 
-export { renderText } from './text/render'
+export { renderText } from './text/draw/text'

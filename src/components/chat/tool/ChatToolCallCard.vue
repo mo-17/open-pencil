@@ -3,7 +3,7 @@ import { getToolName } from 'ai'
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui'
 import { computed, ref } from 'vue'
 
-import { useI18n } from '@open-pencil/vue/i18n'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import {
   displayedToolOutput,
@@ -42,7 +42,8 @@ const {
   approvalEnabled?: boolean
 }>()
 const emit = defineEmits<{ toolApproval: [id: string, approved: boolean] }>()
-const { ai, dialogs } = useI18n()
+const ai = useMessages('ai')
+const dialogs = useMessages('dialogs')
 const remoteServer = computed(() => remoteMCPToolServerDisplayInfo(getToolName(part)))
 const approvalId = computed(() => (part.state === 'approval-requested' ? part.approval.id : null))
 const approvalPending = computed(

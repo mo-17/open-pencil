@@ -1,3 +1,4 @@
+import { bytesToHex } from '@noble/hashes/utils.js'
 import { useLocalStorage } from '@vueuse/core'
 
 import { credentialRef } from '@/app/settings/credentials/reference'
@@ -35,7 +36,7 @@ const S3_CREDENTIAL_FIELDS = new Set<S3CredentialField>(['access-key-id', 'secre
 function randomHex(): string {
   const bytes = new Uint8Array(16)
   crypto.getRandomValues(bytes)
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return bytesToHex(bytes)
 }
 
 function authorityMap(): Partial<Record<string, StoredS3Authority>> {

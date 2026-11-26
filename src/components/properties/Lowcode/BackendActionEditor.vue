@@ -8,7 +8,7 @@ import type {
   BackendAuthAction,
   BackendRequestAction
 } from '@open-pencil/scene-graph/backend-client'
-import { useI18n } from '@open-pencil/vue'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { useBackendBindingApplication } from '@/app/lowcode/backend/bindings/context'
 import BackendQueryBindings from '@/app/lowcode/backend/components/BackendQueryBindings.vue'
@@ -18,7 +18,7 @@ const { action, docStates } = defineProps<{
   docStates: readonly DocumentStateDef[]
 }>()
 const emit = defineEmits<{ 'update:action': [BackendAuthAction | BackendRequestAction] }>()
-const { panels } = useI18n()
+const panels = useMessages('panels')
 const application = useBackendBindingApplication()
 const resources = computed(() => application.value?.httpApi?.resources ?? [])
 const resource = computed(() =>

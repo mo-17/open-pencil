@@ -1,5 +1,5 @@
-import { useI18n } from '@open-pencil/vue'
 import { isCanvasTextInput } from '@open-pencil/vue/canvas/text-edit'
+import { useMessages } from '@open-pencil/vue/i18n'
 
 import { openVersionDialog, openVersionHistory, saveDocument } from '@/app/cloud/integration'
 import { downloadBlob } from '@/app/document/io/browser'
@@ -52,7 +52,7 @@ function onDocument(run: (store: EditorStore) => void): () => void {
 }
 
 export function createSaveMenuActions() {
-  const { dialogs } = useI18n()
+  const dialogs = useMessages('dialogs')
 
   async function saveCopyToStorage(providerId: string, providerLabel: string): Promise<void> {
     const source = getActiveEditorStore()
@@ -102,13 +102,15 @@ export function createSaveMenuActions() {
     save: onDocument((store) => {
       void saveWithFeedback(() => saveDocument(store), {
         key: store,
-        isOpen: () => getTabForStore(store) !== undefined
+        isOpen: () => getTabForStore(store) !== undefined,
+        hasUnsavedChanges: () => store.hasUnsavedChanges()
       })
     }),
     'save-as': onDocument((store) => {
       void saveWithFeedback(() => store.saveFigFileAs(), {
         key: store,
-        isOpen: () => getTabForStore(store) !== undefined
+        isOpen: () => getTabForStore(store) !== undefined,
+        hasUnsavedChanges: () => store.hasUnsavedChanges()
       })
     }),
     'save-to': onDocument((store) => void openSaveTo(store)),

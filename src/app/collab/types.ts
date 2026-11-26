@@ -1,3 +1,4 @@
+import type { RoomStatus } from '@open-pencil/collab'
 import type { MotionTimelineConflict } from '@open-pencil/collab/motion-timeline-yjs'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
@@ -36,7 +37,6 @@ export interface MotionTimelinePresence {
   playheadMs: number
   playing: boolean
 }
-import type { RoomStatus } from '@/app/collab/room/status'
 import type { AgentPresence, PersonPoint } from '@/app/presence/types'
 
 export interface RemotePeer {

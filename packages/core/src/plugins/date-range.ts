@@ -2,7 +2,7 @@ import { isIsoDate } from '@open-pencil/lowcode'
 import * as values from '@open-pencil/plugin-contracts/adapter-helpers'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import type { ModuleInstanceV1 } from '@open-pencil/scene-graph/module'
-import type { JSONObject } from '@open-pencil/scene-graph/primitives'
+import type { JSONObject } from '@open-pencil/std/json'
 
 import { DATE_RANGE_FIELDS } from './date-range/fields'
 import * as contract from './module-contract'

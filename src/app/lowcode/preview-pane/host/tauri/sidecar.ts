@@ -7,6 +7,7 @@ import {
   parsePreviewLocalBackendConnection,
   type PreviewLocalBackendConnection
 } from '@open-pencil/compiler/preview-local-backend'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import {
   parsePreviewSidecarReady,
@@ -174,7 +175,7 @@ export async function startTauriPreviewSidecar(
     const hint =
       'Failed to spawn `bun`. Ensure bun is on the launching shell PATH ' +
       '(GUI apps on macOS may need `~/.bun/bin` exported in /etc/paths.d or via launchctl).'
-    throw new Error(`${cause instanceof Error ? cause.message : String(cause)} — ${hint}`)
+    throw new Error(`${errorMessage(cause)} — ${hint}`)
   }
 
   let ready: PreviewSidecarReady
@@ -203,7 +204,7 @@ export async function startTauriPreviewSidecar(
             listeners.delete(handle)
             resolve(parsed)
           } catch (cause) {
-            fail(cause instanceof Error ? cause.message : String(cause))
+            fail(errorMessage(cause))
           }
         } else if (event.type === 'error') {
           fail(event.message)

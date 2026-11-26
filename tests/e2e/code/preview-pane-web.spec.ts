@@ -8,6 +8,8 @@ import { repoPath } from '@open-pencil/test-support/paths'
 
 import { CanvasHelper } from '#tests/helpers/canvas'
 
+type PreviewFontFetchWindow = typeof window & { __OP_MAIN_THREAD_FONT_FETCHES__?: string[] }
+
 const PREVIEW_FRAME = 'iframe[aria-label="lowcode preview"]'
 const CDN_FONT_FAMILY = 'OpenPencil CDN Fixture'
 const FONTSOURCE_API_ROOT = 'https://api.fontsource.org/v1'
@@ -165,11 +167,9 @@ async function openWebEditor(page: Page): Promise<void> {
   await page.setViewportSize({ width: 2200, height: 900 })
   await page.goto('/')
   await new CanvasHelper(page).waitForInit()
-  expect(
-    await page.evaluate(
-      () => typeof (window as typeof window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
-    )
-  ).toBe('undefined')
+  expect(await page.evaluate(() => typeof Reflect.get(window, '__TAURI_INTERNALS__'))).toBe(
+    'undefined'
+  )
   await expect(page.getByTestId('lowcode-preview-pane')).toBeVisible()
 }
 
@@ -572,7 +572,7 @@ test.describe('browser Worker compiler preview', () => {
     await enableFontsourceAtStartup(page)
     await page.addInitScript(() => {
       if (window.top !== window) return
-      const state = window as typeof window & { __OP_MAIN_THREAD_FONT_FETCHES__?: string[] }
+      const state = window as PreviewFontFetchWindow
       state.__OP_MAIN_THREAD_FONT_FETCHES__ = []
       const nativeFetch = window.fetch.bind(window)
       Object.defineProperty(window, 'fetch', {
@@ -629,9 +629,7 @@ test.describe('browser Worker compiler preview', () => {
     expect(fontFixture.requests).toHaveLength(0)
     expect(
       await page.evaluate(
-        () =>
-          (window as typeof window & { __OP_MAIN_THREAD_FONT_FETCHES__?: string[] })
-            .__OP_MAIN_THREAD_FONT_FETCHES__ ?? []
+        () => (window as PreviewFontFetchWindow).__OP_MAIN_THREAD_FONT_FETCHES__ ?? []
       )
     ).toEqual([])
 
@@ -724,9 +722,7 @@ test.describe('browser Worker compiler preview', () => {
     expect(iframeNetworkRequests).toEqual([])
     expect(
       await page.evaluate(
-        () =>
-          (window as typeof window & { __OP_MAIN_THREAD_FONT_FETCHES__?: string[] })
-            .__OP_MAIN_THREAD_FONT_FETCHES__ ?? []
+        () => (window as PreviewFontFetchWindow).__OP_MAIN_THREAD_FONT_FETCHES__ ?? []
       )
     ).toEqual([])
   })
@@ -743,12 +739,9 @@ test.describe('browser Worker compiler preview', () => {
     })
     await expect(pane).toContainText('Vue browser preview is not available')
     await expect(page.locator(PREVIEW_FRAME)).toHaveCount(0)
-    expect(
-      await page.evaluate(
-        () =>
-          typeof (window as typeof window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
-      )
-    ).toBe('undefined')
+    expect(await page.evaluate(() => typeof Reflect.get(window, '__TAURI_INTERNALS__'))).toBe(
+      'undefined'
+    )
   })
 
   test('turns a sandbox runtime failure into structured Error state', async ({ page }) => {

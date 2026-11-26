@@ -1,6 +1,6 @@
 import { createI18n, type ComponentsJSON } from '@nanostores/i18n'
 
-import { locale, type Locale } from '@open-pencil/vue'
+import { locale, type Locale } from '@open-pencil/vue/i18n'
 
 const defaults = {
   title: 'Local checkpoints',

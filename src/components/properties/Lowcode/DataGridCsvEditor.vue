@@ -7,6 +7,7 @@ import {
   parseDataGridCsv,
   type DataGridDataV1
 } from '@open-pencil/core/plugins'
+import { errorMessage as sharedErrorMessage } from '@open-pencil/std/errors'
 
 const { modelValue, label } = defineProps<{
   modelValue: DataGridDataV1
@@ -52,7 +53,7 @@ function importCsv(): void {
     })
   } catch (cause) {
     status.value = ''
-    localError.value = cause instanceof Error ? cause.message : String(cause)
+    localError.value = sharedErrorMessage(cause)
   }
 }
 
@@ -67,7 +68,7 @@ function prepareCsv(): void {
     preparedCsv.value = ''
     sanitizedFormulaFieldCount.value = 0
     status.value = ''
-    localError.value = cause instanceof Error ? cause.message : String(cause)
+    localError.value = sharedErrorMessage(cause)
   }
 }
 </script>

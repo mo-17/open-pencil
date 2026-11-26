@@ -20,6 +20,7 @@ import {
   type FigmaNativeMotionSnapshot
 } from '@open-pencil/fig'
 import type { SceneNode } from '@open-pencil/scene-graph'
+import { errorMessage } from '@open-pencil/std/errors'
 
 import { dim, fail, fmtList, ok } from '#cli/format'
 import { loadDocument, populateWholeDocument } from '#cli/headless'
@@ -88,7 +89,7 @@ export async function readNativeMotionSnapshot(file: string): Promise<NativeMoti
   try {
     value = JSON.parse(raw)
   } catch (error) {
-    throw new Error('Native Motion snapshot is not valid JSON: ' + messageOf(error))
+    throw new Error('Native Motion snapshot is not valid JSON: ' + errorMessage(error))
   }
   const inspection = inspectFigmaNativeMotion(value)
   const imported = importFigmaNativeMotion(value)
@@ -228,8 +229,4 @@ export function fieldList(fields: readonly string[]): string {
 
 export function outputPath(value: string | undefined): string | null {
   return value ? resolve(value) : null
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }

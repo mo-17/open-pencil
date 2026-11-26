@@ -25,7 +25,7 @@ import type { ActionDef, WorkflowDef } from '@open-pencil/scene-graph'
  * does NOT auto-generate ownership predicates; see §2 decision (j) for the
  * "no RLS = wide open" security warning this comment echoes.
  */
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { commandsForSupabaseAction } from './rls-action-commands'
 

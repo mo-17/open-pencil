@@ -1,4 +1,4 @@
-import { appendAll } from '@open-pencil/scene-graph/arrays'
+import { appendAll } from '@open-pencil/std/arrays'
 
 import { diagnostic, type BackendValidationContext } from '../validation-helpers'
 import { backendModuleReferencedEntities, type BackendModuleReferences } from './dependencies'

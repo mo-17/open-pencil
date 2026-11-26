@@ -1,18 +1,12 @@
 import { sha256 } from '@noble/hashes/sha2.js'
+import { bytesToHex } from '@noble/hashes/utils.js'
 
 import type { DataEntityIR } from '@open-pencil/lowcode/backend'
 
 /** Stable bounded names preserve arbitrary IR IDs without PostgreSQL's silent truncation. */
 export function nestJSConstraintName(entity: DataEntityIR, kind: 'fk' | 'uq' | 'idx', id: string) {
   const bytes = sha256(new TextEncoder().encode(JSON.stringify([entity.id, kind, id])))
-  return (
-    'op_' +
-    kind +
-    '_' +
-    Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0'))
-      .join('')
-      .slice(0, 32)
-  )
+  return 'op_' + kind + '_' + bytesToHex(bytes).slice(0, 32)
 }
 
 export function nestJSRelationNames(entity: DataEntityIR): string[] {

@@ -5,12 +5,16 @@ import { chromium, type Browser, type Locator, type Page } from '@playwright/tes
 import { compile, withDefaults } from '@open-pencil/compiler'
 import { createPreviewServer, type PreviewServer } from '@open-pencil/compiler/dev-server'
 import { sampleMotionSpec, type MotionVisualState } from '@open-pencil/motion'
-/* eslint-disable max-lines -- one real-browser parity fixture covers CSS, WAAPI, nesting, a11y and cleanup */
-import { maxOf, minOf } from '@open-pencil/scene-graph/arrays'
 import { imageDataURL } from '@open-pencil/scene-graph/images'
 import type { MotionSpec, MotionTrack } from '@open-pencil/scene-graph/motion'
 import type { Vector } from '@open-pencil/scene-graph/primitives'
+/* eslint-disable max-lines -- one real-browser parity fixture covers CSS, WAAPI, nesting, a11y and cleanup */
+import { maxOf, minOf } from '@open-pencil/std/arrays'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
+
+type MotionInspectionWindow = Window & {
+  __OPENPENCIL_MOTION_RUNTIME__?: { inspect?: () => RuntimeInspection }
+}
 
 interface ParityFixture {
   files: Map<string, string | Uint8Array>
@@ -1367,11 +1371,7 @@ describe('preview browser — Motion inspection cleanup', () => {
         }, count)
         await page.waitForFunction(() => document.getAnimations().length === 0)
         await page.waitForFunction(() => {
-          const runtime = (
-            window as Window & {
-              __OPENPENCIL_MOTION_RUNTIME__?: { inspect?: () => RuntimeInspection }
-            }
-          ).__OPENPENCIL_MOTION_RUNTIME__
+          const runtime = (window as MotionInspectionWindow).__OPENPENCIL_MOTION_RUNTIME__
           return (runtime?.inspect?.().entries?.length ?? -1) === 0
         })
         const after = await inspectRuntime(page)
@@ -1436,11 +1436,7 @@ function buildInspectionFixture(count: number): {
 
 async function inspectRuntime(page: Page): Promise<RuntimeInspection> {
   return page.evaluate(() => {
-    const runtime = (
-      window as Window & {
-        __OPENPENCIL_MOTION_RUNTIME__?: { inspect?: () => RuntimeInspection }
-      }
-    ).__OPENPENCIL_MOTION_RUNTIME__
+    const runtime = (window as MotionInspectionWindow).__OPENPENCIL_MOTION_RUNTIME__
     const snapshot = runtime?.inspect?.()
     if (!snapshot) throw new Error('Motion inspection runtime is unavailable')
     return snapshot

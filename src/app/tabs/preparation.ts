@@ -1,3 +1,5 @@
+import { errorMessage } from '@open-pencil/std/errors'
+
 import { type EditorPreparationHandle as DocumentLoadSession } from '@/app/editor/preparation/types'
 import { type EditorStore } from '@/app/editor/session'
 
@@ -78,7 +80,7 @@ export function failPreparation(
   if (load.signal.aborted) return
   load.fail({
     code,
-    message: error instanceof Error ? error.message : String(error),
+    message: errorMessage(error),
     retryable: true
   })
 }

@@ -3,7 +3,8 @@ import { useLocalStorage } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import type { ShaderPreset } from '@open-pencil/scene-graph/shaders'
-import { contentShaderFilter, useI18n } from '@open-pencil/vue'
+import { contentShaderFilter } from '@open-pencil/vue'
+import { useLocale } from '@open-pencil/vue/i18n'
 
 import { shaderPresetCopy } from '@/app/editor/shaders/preset-copy'
 import {
@@ -21,7 +22,7 @@ import AppSelect from '@/components/ui/select/AppSelect.vue'
 
 const { preset, disabled = false } = defineProps<{ preset: ShaderPreset; disabled?: boolean }>()
 const emit = defineEmits<{ apply: [preset: ShaderPreset] }>()
-const { locale } = useI18n()
+const { locale } = useLocale()
 const copy = computed(() => shaderPresetCopy(locale.value))
 const name = ref('')
 const selected = ref('')
