@@ -29,6 +29,7 @@ import { useCanvas } from '@open-pencil/vue/canvas/surface'
 import { useTextEdit } from '@open-pencil/vue/canvas/text-edit'
 import { toolCursor } from '@open-pencil/vue/editor/tool-cursor'
 import { useMessages } from '@open-pencil/vue/i18n'
+import { useViewportKind } from '@open-pencil/vue/editor/viewport-kind'
 import { autoLayoutValueAnchor, type AutoLayoutValueField } from '@open-pencil/vue/shared/input'
 
 import { useAIChat } from '@/app/ai/chat/use'
@@ -37,11 +38,13 @@ import { useCanvasCollaborationAwareness } from '@/app/editor/canvas/collaborati
 import { createCanvasContextSelection } from '@/app/editor/canvas/context-selection'
 import { canvasOverlayObstacles } from '@/app/editor/canvas/obstacles'
 import { useCanvasFontLoading } from '@/app/editor/fonts/canvas-font-loading'
+import { requestTextLink } from '@/app/editor/text-link'
 import { useFollowView } from '@/app/presence/follow-view'
 import { appRuntimeConfig } from '@/app/runtime/config'
 import { canvasPerformanceMode, recordActiveCanvasFrame } from '@/app/settings/canvas-performance'
 import { appPreferences } from '@/app/settings/preferences/store'
 import CanvasEyedropperLoupe from '@/components/canvas/CanvasEyedropperLoupe.vue'
+import CanvasMinimap from '@/components/canvas/minimap/CanvasMinimap.vue'
 import CommentsLayer from '@/components/comments/CommentsLayer.vue'
 import IssueMarkerTooltip from '@/components/design-check/IssueMarkerTooltip.vue'
 import SelectionToolbar from '@/components/figjam/SelectionToolbar.vue'
@@ -94,7 +97,8 @@ const fontLoadingLabel = computed(() => {
 })
 
 const isActivePane = computed(() => !paneId || store.activePaneId.value === paneId)
-const followView = useFollowView(useTemplateRef<HTMLElement>('area'))
+const area = useTemplateRef<HTMLElement>('area')
+const followView = useFollowView(area)
 
 function activatePane() {
   if (paneId) store.setActivePane(paneId)
@@ -248,7 +252,10 @@ const { detailMarker: hoveredIssueMarker, cursor: issueMarkerCursor } = useCanva
   }
 )
 
-useTextEdit(canvasRef, store, { isEnabled: () => isActivePane.value })
+useTextEdit(canvasRef, store, {
+  isEnabled: () => isActivePane.value,
+  addLink: requestTextLink
+})
 const { isDraggingOver } = useCanvasDrop(canvasRef, store, activatePane)
 
 const valueFieldIcons = {
@@ -326,6 +333,18 @@ const valueEditorIcon = computed(() => {
     ? IconLucideAlignVerticalSpaceBetween
     : IconLucideAlignHorizontalSpaceBetween
 })
+
+const { isMobile } = useViewportKind()
+// An overview of the page, as editing chrome: hidden with the interface and where nothing is edited.
+const minimapShown = computed(
+  () =>
+    appRuntimeConfig.showMinimap &&
+    appPreferences.value.navigation.showMinimap &&
+    store.state.showUI &&
+    !isMobile.value &&
+    paneProfile.value.editChrome &&
+    paneProfile.value.minimap
+)
 
 const eyedropperLoupe = useEyedropperLoupe(store, canvasRef, () => isActivePane.value)
 
@@ -483,6 +502,7 @@ const cursor = computed(() =>
           @stop="followView.stop"
         />
         <CommentsLayer v-if="isActivePane" :canvas-el="canvasRef" :drawn="drawnView" />
+        <CanvasMinimap v-if="minimapShown" :view="paneView" :area="area" />
         <PreparationOverlay
           v-if="store.state.preparation && store.state.preparation.kind !== 'font-retry'"
           :preparation="store.state.preparation"

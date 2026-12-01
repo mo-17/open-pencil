@@ -21,6 +21,7 @@ export type { ToolCtx, ToolDef, ParamDef, ParamType, ToolExecution, ToolCapabili
 export {
   isAtomicTool,
   isToolExposed,
+  isToolForDocuments,
   toolInputFor,
   parseToolArgs,
   type ToolInterface,
@@ -50,7 +51,28 @@ export {
   diffPageLayersJSX,
   wrapEvalCode
 } from './analyze'
-export type { DocumentDiff, DocumentDiffOptions, LayerJSXChange } from './analyze'
+export type {
+  AnalyzeClustersResult,
+  AnalyzeColorsResult,
+  AnalyzeOverlapsResult,
+  AnalyzeSpacingResult,
+  AnalyzeTypographyResult,
+  DocumentDiff,
+  DocumentDiffOptions,
+  LayerCluster,
+  LayerJSXChange,
+  SimilarColorCluster,
+  SpacingValue,
+  TypographyStyle
+} from './analyze'
+export type {
+  FindNodesResult,
+  GetNodeResult,
+  ListPagesResult,
+  PageTreeResult,
+  QueryNodesResult,
+  TreeEntry
+} from './read'
 export {
   VALID_OVERLAP_CATEGORIES,
   VALID_OVERLAP_SCOPES,

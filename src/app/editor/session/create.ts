@@ -1,6 +1,6 @@
 import { shallowReactive } from 'vue'
 
-import { createEditor } from '@open-pencil/core'
+import { createEditor, LayerThumbnails } from '@open-pencil/core'
 import { BUILTIN_IO_FORMATS, IORegistry } from '@open-pencil/core/io'
 import { SceneGraph } from '@open-pencil/scene-graph'
 import { createDeferred } from '@open-pencil/std/async'
@@ -97,6 +97,7 @@ function buildEditorStore(initialGraph?: SceneGraph) {
   )
   editor.onEditorEvent('graph:replaced', syncDocumentColorSpace)
   const recentPages = createRecentPages(editor)
+  const layerThumbnails = new LayerThumbnails(editor)
 
   const preparationEvents = createEditorPreparationEvents()
   bindPreparationDiagnostics(preparationEvents)
@@ -193,6 +194,7 @@ function buildEditorStore(initialGraph?: SceneGraph) {
     setActivePane: panes.setActivePane,
     switchPage,
     recentPages: recentPages.ids,
+    layerThumbnails,
     splitPane: panes.splitPane,
     closePane: panes.closePane,
     resizePane: panes.resizePane,
@@ -204,6 +206,7 @@ function buildEditorStore(initialGraph?: SceneGraph) {
     dispose() {
       stopColorSpaceSync()
       recentPages.dispose()
+      layerThumbnails.dispose()
       disposeSelection()
       modules.dispose()
     }

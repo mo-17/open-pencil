@@ -57,6 +57,7 @@ import {
 import { createPendingACPUsage } from '@/app/ai/agents/acp/pending-usage'
 import {
   cancelPermissionsForSession,
+  permissionNotifier,
   requestPermissionFromUser
 } from '@/app/ai/agents/acp/permission'
 import { type ACPProcess, spawnACPProcess } from '@/app/ai/agents/acp/process'
@@ -1490,15 +1491,16 @@ export class ACPChatTransport implements ChatTransport<UIMessage> {
   private async startProcess(lifecycle: ACPRequestLifecycle, state: ACPSpawnState) {
     try {
       return await requestWithLifecycle(lifecycle, async () => {
-        const { command, searchPath } = await this.startup.resolveTarget(this.agentDef)
+        await this.startup.resolveTarget(this.agentDef)
+        const store = this.store
         if (lifecycle.closedError || this.isDestroying())
           throw lifecycle.closedError ?? new Error(TRANSPORT_DESTROYED_MESSAGE)
         const created = await this.startup.spawn({
-          command,
-          args: this.agentDef.args,
+          agent: this.agentDef.id,
           logId: this.agentDef.id,
-          searchPath,
-          cwd: this.cwd,
+          onPermission: permissionNotifier(
+            store ? (title) => notifyPermissionWaiting(store, this.agentDef.name, title) : null
+          ),
           destroying: () => this.destroying,
           onUnexpectedClose: () => {
             state.diagnosticsEnabled = false

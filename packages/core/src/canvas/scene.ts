@@ -11,20 +11,17 @@ import { resolveTabsContent } from '#core/plugins/content/tabs'
 import { tabsPreviewNode } from '#core/plugins/content/tabs/preview'
 import { fontManager } from '#core/text/font/manager'
 
+import { needsIsolatedBlendLayer } from './blend/modes'
+import { withNodeLayer } from './blend/node-layer'
 import { blurredContent, layerBlurFilter } from './blur/layer'
 import { renderBooleanOperation } from './boolean'
 import { drawGeneratedEffect } from './generated-effect'
+import { heldBackByMotion, layerMotionOffset } from './layer-motion'
 import { drawLayoutGrids } from './layout-grids'
 import { renderMaskedChildIds } from './masks'
 import { type SkiaRenderer, type RenderOverlays } from './renderer/skia'
 import { subtreeVisualRectInParent, visibleLayerBlur } from './renderer/visual-bounds'
-import {
-  beginNodeOpacityLayer,
-  beginNodeBlurLayer,
-  endNodeBlurLayer,
-  endNodeOpacityLayer,
-  nodeLayerBounds
-} from './scene/layers'
+import { beginNodeBlurLayer, endNodeBlurLayer, nodeLayerBounds } from './scene/layers'
 import {
   motionLayoutNode,
   motionVisual,
@@ -48,6 +45,19 @@ export {
 
 import { withNoiseEffects } from './noise/render'
 import { beginTexture, endTexture, visibleTexture } from './texture/render'
+function sceneMotion(overlays: RenderOverlays, node: SceneNode) {
+  const local = motionVisual(overlays, node.id)
+  const slide = overlays.layerMotion?.get(node.id)
+  if (!slide) return local
+  const offset = layerMotionOffset(node, overlays)
+  return {
+    ...local,
+    x: local.x + offset.x,
+    y: local.y + offset.y,
+    opacity: local.opacity * slide.opacity
+  }
+}
+
 function renderNodeContent(
   r: SkiaRenderer,
   canvas: Canvas,
@@ -80,7 +90,7 @@ function renderMaskNodeContent(
   const nodeId = node.id
   if (fontManager.isNodeBlocked(graph, nodeId)) return
   node = motionLayoutNode(authoredNode, overlays)
-  const visual = motionVisual(overlays, nodeId)
+  const visual = sceneMotion(overlays, authoredNode)
   const renderedNode = motionNode(node, visual)
   const opacity = Math.min(1, Math.max(0, renderedNode.opacity * visual.opacity))
   canvas.save()
@@ -260,7 +270,7 @@ export function renderNodeSelf(
     graph,
     motionLayoutNode(tabsPreviewNode(authoredNode, overlays.tabsPreview), overlays)
   )
-  const visual = motionVisual(overlays, nodeId)
+  const visual = sceneMotion(overlays, authoredNode)
   const renderedNode = motionNode(node, visual)
   canvas.save()
   canvas.translate(node.x + visual.x, node.y + visual.y)
@@ -273,7 +283,7 @@ export function renderNodeSelf(
 
 /**
  * Whether the canvas draws a node itself: not hidden, a mask, blocked on fonts, drawn live by
- * node-edit mode, or left to a live island while the canvas previews.
+ * node-edit mode, left to a live island while the canvas previews, or not yet on its slide.
  */
 function drawsNode(graph: SceneGraph, node: SceneNode, overlays: RenderOverlays): boolean {
   if (
@@ -283,7 +293,11 @@ function drawsNode(graph: SceneGraph, node: SceneNode, overlays: RenderOverlays)
     fontManager.isNodeBlocked(graph, node.id)
   )
     return false
-  return overlays.nodeEditState?.nodeId !== node.id && !overlays.playIslands?.has(node.id)
+  return (
+    overlays.nodeEditState?.nodeId !== node.id &&
+    !overlays.playIslands?.has(node.id) &&
+    !heldBackByMotion(node, overlays)
+  )
 }
 
 export function renderNode(
@@ -313,7 +327,7 @@ export function renderNode(
 
   r.drawCounts.nodes++
 
-  const visual = motionVisual(overlays, nodeId)
+  const visual = sceneMotion(overlays, authoredNode)
   const renderedNode = motionNode(node, visual)
   const absX = parentAbsX + node.x + visual.x
   const absY = parentAbsY + node.y + visual.y
@@ -335,55 +349,59 @@ export function renderNode(
     return
   }
 
-  canvas.save()
-  canvas.translate(node.x + visual.x, node.y + visual.y)
-
-  const hasNodeLayer = beginNodeOpacityLayer(
-    r,
-    canvas,
-    graph,
-    renderedNode,
-    nodeId,
-    overlays,
-    visual
-  )
-  const hasBlurLayer = beginNodeBlurLayer(r, canvas, graph, renderedNode, nodeId, overlays)
-
-  applyNodeTransforms(r, canvas, renderedNode, nodeId, overlays, visual)
-  applyIntrinsicGeometryScale(canvas, authoredNode, renderedNode)
-  renderLayerShadows(r, canvas, graph, renderedNode, 'behind')
-  const container = isLayerContainer(renderedNode)
-  const texture = container ? visibleTexture(renderedNode) : undefined
-  const drawContent = () => {
-    const textureSaves = texture ? beginTexture(r, canvas, renderedNode, texture) : 0
-    try {
-      renderNodeContent(r, canvas, graph, renderedNode, overlays)
-      drawLayoutGrids(r, canvas, renderedNode)
-      renderChildren(
-        r,
-        canvas,
-        graph,
-        renderedNode,
-        overlays,
-        absX,
-        absY,
-        hasTransformedAncestor ||
-          hasNodeTransform(projectedNode(renderedNode, overlays.rotationPreview)),
-        hasTransientTransformedAncestor ||
-          hasTransientNodeTransform(authoredNode, renderedNode, nodeId, overlays, visual)
-      )
-    } finally {
-      endTexture(canvas, textureSaves)
+  const entrySaves = canvas.save()
+  try {
+    canvas.translate(node.x + visual.x, node.y + visual.y)
+    const draw = () => {
+      const hasBlurLayer = beginNodeBlurLayer(r, canvas, graph, renderedNode, nodeId, overlays)
+      try {
+        applyNodeTransforms(r, canvas, renderedNode, nodeId, overlays, visual)
+        applyIntrinsicGeometryScale(canvas, authoredNode, renderedNode)
+        renderLayerShadows(r, canvas, graph, renderedNode, 'behind')
+        const container = isLayerContainer(renderedNode)
+        const texture = container ? visibleTexture(renderedNode) : undefined
+        const drawContent = () => {
+          const textureSaves = texture ? beginTexture(r, canvas, renderedNode, texture) : 0
+          try {
+            renderNodeContent(r, canvas, graph, renderedNode, overlays)
+            drawLayoutGrids(r, canvas, renderedNode)
+            renderChildren(
+              r,
+              canvas,
+              graph,
+              renderedNode,
+              overlays,
+              absX,
+              absY,
+              hasTransformedAncestor ||
+                hasNodeTransform(projectedNode(renderedNode, overlays.rotationPreview)),
+              hasTransientTransformedAncestor ||
+                hasTransientNodeTransform(authoredNode, renderedNode, nodeId, overlays, visual)
+            )
+          } finally {
+            endTexture(canvas, textureSaves)
+          }
+          renderLayerShadows(r, canvas, graph, renderedNode, 'front')
+        }
+        if (container) withNoiseEffects(r, canvas, renderedNode, graph, drawContent)
+        else drawContent()
+        drawGeneratedEffect(r, canvas, renderedNode, overlays)
+      } finally {
+        endNodeBlurLayer(r, canvas, hasBlurLayer)
+      }
     }
-    renderLayerShadows(r, canvas, graph, renderedNode, 'front')
+    const opacity = Math.min(1, Math.max(0, renderedNode.opacity * visual.opacity))
+    if (opacity < 1 || needsIsolatedBlendLayer(renderedNode.blendMode)) {
+      const bounds = subtreeHasMotionGeometry(graph, nodeId, overlays)
+        ? null
+        : nodeLayerBounds(r, graph, renderedNode, overlays.rotationPreview)
+      withNodeLayer(r, canvas, graph, renderedNode, opacity, bounds, draw)
+    } else {
+      draw()
+    }
+  } finally {
+    canvas.restoreToCount(entrySaves)
   }
-  if (container) withNoiseEffects(r, canvas, renderedNode, graph, drawContent)
-  else drawContent()
-  drawGeneratedEffect(r, canvas, renderedNode, overlays)
-
-  endNodeBlurLayer(r, canvas, hasBlurLayer)
-  endNodeOpacityLayer(r, canvas, hasNodeLayer)
-  canvas.restore()
 }
 
 export { renderText } from './text/draw/text'

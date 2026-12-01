@@ -117,7 +117,8 @@ export function createComponentSyncScheduler(
       origin !== undefined ||
       isFlushingComponentSync ||
       graph.isApplyingImportedState ||
-      graph.isApplyingLayout
+      graph.isApplyingLayout ||
+      graph.isApplyingPeerChanges
     )
       return
     if (pendingComponentSync?.graph !== graph) pendingComponentSync = null

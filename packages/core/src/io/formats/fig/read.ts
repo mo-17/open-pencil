@@ -30,6 +30,8 @@ import {
 import type { FigSessionResponse } from '#core/kiwi/fig/session/protocol'
 import { openReaderSession } from '#core/kiwi/fig/session/reader'
 
+import { makeDuplicateResourcesLocal } from './duplicate-resources'
+
 export interface ParseFigFileOptions {
   populate?: 'all' | 'first-page' | 'none'
   onPages?: (pages: readonly FigPageManifestEntry[]) => void
@@ -113,6 +115,7 @@ function parseFigFileSync(buffer: ArrayBuffer, options: ParseFigFileOptions = {}
   const archive = localFigArchive(bytes, () => archiveInfo)
   registerFigArchive(reader.graph, archive)
   registerOriginalArchiveRequest(reader.graph, () => archive.original())
+  makeDuplicateResourcesLocal(reader.graph, archiveInfo.duplicateResources)
   return reader.graph
 }
 
@@ -272,6 +275,7 @@ async function parseViaStartedSessionWorker(
           registerOriginalArchiveRequest(graph, () => archive.original())
           disposeSession()
         }
+        makeDuplicateResourcesLocal(graph, archiveInfo?.duplicateResources ?? [])
       } catch (error) {
         if (graph) releaseFigPopulationWorker(graph)
         fail(error)

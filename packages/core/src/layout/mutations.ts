@@ -98,7 +98,10 @@ export function createLayoutRunner(getGraph: () => SceneGraph) {
     const { result, impact } = await collectSceneMutation(graph, operation)
     const layout = () => {
       if (getGraph() !== graph) return
-      if (!runLayoutForImpact(impact) && fallbackId) computeAllLayouts(graph, fallbackId)
+      if (runLayoutForImpact(impact) || !fallbackId) return
+      // An edit only to fields layout never reads, such as a rename, leaves the page as it is.
+      if (impact.changedNodeIds.size > 0 && mutationLayoutScopeIds(impact).length === 0) return
+      computeAllLayouts(graph, fallbackId)
     }
     layout()
     return { result, relayout: layout }
@@ -128,7 +131,7 @@ export function createLayoutRunner(getGraph: () => SceneGraph) {
         (id) => id && !created.has(id) && graph.getNode(id)
       )
     const connectors = [
-      ...connectorsAffectedBy(graph, impact.changedNodeIds),
+      ...connectorsAffectedBy(graph, impact.layoutNodeIds),
       ...[...created].flatMap((id) => {
         const node = graph.getNode(id)
         return node?.type === 'CONNECTOR' && joinsExisting(node) ? [node] : []

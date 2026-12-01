@@ -7,6 +7,7 @@ export {
   BUILTIN_IO_FORMATS,
   type BuiltinIOFormatId,
   DOCUMENT_EXTENSIONS,
+  documentKindOfFile,
   figFormat,
   penFormat,
   pngFormat,

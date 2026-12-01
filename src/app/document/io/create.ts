@@ -92,6 +92,7 @@ export function createDocumentIOActions(
     buildFigFileSnapshot: sourceActions.buildFigFileSnapshot,
     setDocumentSource: sourceActions.setDocumentSource,
     setStorageDocumentSource: sourceActions.setStorageDocumentSource,
+    setKeptDocumentSource: sourceActions.setKeptDocumentSource,
     setPlannedFilePath: sourceActions.setPlannedFilePath,
     saveFigFileToPath: sourceActions.saveFigFileToPath,
     saveFigFileCopy: sourceActions.saveFigFileCopy,

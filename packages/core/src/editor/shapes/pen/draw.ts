@@ -108,11 +108,12 @@ export function createPenActions(
     history.begin()
   }
 
-  function penAddVertex(x: number, y: number) {
+  function penAddVertex(x: number, y: number, parentId?: string) {
     if (contentEditInsertionParent(ctx) === null) return
     history.begin()
     if (!ctx.state.penState) {
       ctx.state.penState = {
+        parentId,
         vertices: [{ x, y }],
         segments: [],
         dragTangent: null,
@@ -269,7 +270,8 @@ export function createPenActions(
       ctx,
       createShape,
       { vertices: ps.vertices, segments: ps.segments, regions },
-      { name: 'Vector', fills, strokes }
+      { name: 'Vector', fills, strokes },
+      ps.parentId && ctx.graph.getNode(ps.parentId) ? ps.parentId : undefined
     )
     ctx.setSelectedIds(new Set([nodeId]))
     finishPath()

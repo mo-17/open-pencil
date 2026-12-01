@@ -27,10 +27,7 @@ describe('Tauri file actions', () => {
       readFileSync(repoPath('desktop/capabilities/default.json'), 'utf8')
     )
 
-    expect(capability.permissions).toContainEqual({
-      identifier: 'fs:allow-stat',
-      allow: [{ path: '**' }]
-    })
+    expect(capability.permissions).toContain('fs:allow-stat')
   })
 
   test('chooses multiple design files through plugin-dialog', async () => {
@@ -50,6 +47,8 @@ describe('Tauri file actions', () => {
                 'dio',
                 'mmd',
                 'mermaid',
+                'md',
+                'markdown',
                 'html',
                 'htm',
                 'xhtml'

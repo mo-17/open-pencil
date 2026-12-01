@@ -54,6 +54,8 @@ const NODE_TYPES: Record<NodeType, true> = {
   STICKY: true,
   SLIDE: true,
   SLIDE_GRID: true,
+  CODE_COMPONENT: true,
+  SPEC: true,
   SLIDE_ROW: true
 }
 

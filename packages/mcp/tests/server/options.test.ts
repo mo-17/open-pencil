@@ -191,7 +191,7 @@ describe('MCP server', () => {
     const { tools } = await client.listTools()
     const names = tools.map((tool) => tool.name)
     const expectedNames = createToolDescriptors(false)
-      .filter((tool) => tool.availability === 'default')
+      .filter((tool) => tool.availability === 'default' && !tool.documentKinds)
       .flatMap(({ name }) => {
         const legacy = legacyDocumentToolName(name)
         return legacy ? [name, legacy] : [name]
@@ -852,6 +852,7 @@ describe('MCP server with mcpRoot', () => {
   test('pathless save_file validates and pins an existing path inside mcpRoot', async () => {
     const documentPath = join(TEST_MCP_ROOT, 'existing.fig')
     let activeDocumentId = 'doc-1'
+    let documentListCount = 0
     await withMCPRootServer(
       TEST_MCP_ROOT,
       async (client, browser) => {
@@ -886,7 +887,7 @@ describe('MCP server with mcpRoot', () => {
           }
         ],
         afterDocumentList: () => {
-          activeDocumentId = 'doc-2'
+          if (++documentListCount === 2) activeDocumentId = 'doc-2'
         }
       }
     )
@@ -905,7 +906,7 @@ describe('MCP server with mcpRoot', () => {
         expect(result.isError).toBe(true)
         expect(
           browser.requests.filter((request) => request.command === 'list_documents')
-        ).toHaveLength(2)
+        ).toHaveLength(3)
         expect(browser.requests.some((request) => request.command === 'save_file')).toBe(false)
       },
       {
@@ -914,7 +915,7 @@ describe('MCP server with mcpRoot', () => {
             id: 'doc-1',
             path: join(
               TEST_MCP_ROOT,
-              documentListCount === 0 ? 'old-authority.fig' : 'new-authority.fig'
+              documentListCount < 2 ? 'old-authority.fig' : 'new-authority.fig'
             ),
             active: true
           }
@@ -974,7 +975,7 @@ describe('MCP server with mcpRoot', () => {
       expect(result.isError).not.toBe(true)
       expect(raw.status).toBe(200)
       expect(injectedMarker.status).toBe(502)
-      expect(browser.requests.some((item) => item.command === 'list_documents')).toBe(false)
+      expect(browser.requests.filter((item) => item.command === 'list_documents')).toHaveLength(1)
       expect(browser.requests.filter((item) => item.command === 'save_file')).toHaveLength(2)
       expect(
         browser.requests.filter((item) => item.command === 'save_file').map((item) => item.args)

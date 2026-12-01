@@ -1,4 +1,5 @@
 import type { DesignElement, DesignStyleDeclaration } from '#dom-css/types'
+import { compact } from 'es-toolkit/array'
 import { isEqual } from 'es-toolkit/predicate'
 
 import {
@@ -7,27 +8,37 @@ import {
   type SceneGraph,
   type SceneNode
 } from '@open-pencil/scene-graph'
-import { BLACK } from '@open-pencil/scene-graph/constants'
 import { imageDataURL } from '@open-pencil/scene-graph/images'
-import { layoutSizingInParent } from '@open-pencil/scene-graph/layout'
+import { heldHugAxes, layoutSizingInParent } from '@open-pencil/scene-graph/layout'
 import { shaderOfPaint } from '@open-pencil/scene-graph/shaders'
-import { resolveNodeTextDirection } from '@open-pencil/scene-graph/text/direction'
 
 import {
-  cssColor,
   effectsToCSS,
-  fillToCSS,
   letterSpacingRoomCSS,
   letterSpacingToCSS,
   lineHeightToCSS,
+  sumLengths,
   textEffectsToCSS
 } from '../css'
 import { addGridContainer, addGridPlacement } from '../grid'
-import { addBackground, addImageStyle, addStroke, type FieldCSS } from '../paint-style'
-import { addPositioning, constraintSizes, placement } from '../position'
+import {
+  addBackground,
+  addImageStyle,
+  addStroke,
+  strokeAsShadows,
+  type FieldCSS
+} from '../paint-style'
+import { addPositioning, cappedStretch, constraintSizes, placement } from '../position'
 import type { CanvasMetrics } from '../projection'
-import { addFlexGap, addPadding } from '../spacing'
-import { textCaseToCSS, uniformLetterSpacing } from '../text'
+import {
+  addFlexGap,
+  addOverlapMargin,
+  addPadding,
+  addWrappedLines,
+  flowDirection,
+  paddingExtra
+} from '../spacing'
+import { addTextBox, addTextCase, addTextLines, textColor, uniformLetterSpacing } from '../text'
 
 export { addImageStyle, type FieldCSS }
 export const BOX_PAINT = /^(background|border|box-shadow|outline|filter)/
@@ -100,16 +111,20 @@ function hugs(node: SceneNode, axis: 'width' | 'height'): boolean {
  */
 function addSize(
   style: DesignStyleDeclaration,
+  graph: SceneGraph,
   node: SceneNode,
   parent: SceneNode | undefined,
-  css: FieldCSS
+  css: FieldCSS,
+  preview: boolean
 ): void {
   const placed = placement(node, parent)
+  // A frame with nothing to hug keeps its size, as on the canvas.
+  const held = heldHugAxes(graph, node)
   const sized = (axis: 'width' | 'height') =>
     node[axis] > 0 &&
-    !hugs(node, axis) &&
+    (!hugs(node, axis) || held.includes(axis)) &&
     !stretches(node, parent, axis) &&
-    !(placed && constraintSizes(node, placed.parent, axis))
+    !(placed && constraintSizes(node, placed.parent, axis, preview))
   if (sized('width')) style.width = css('width', px(node.width))
   if (sized('height')) style.height = css('height', px(node.height))
 }
@@ -181,15 +196,21 @@ function keepsSize(node: SceneNode, parent: SceneNode): boolean {
   return parent.layoutMode === 'VERTICAL' && heightIsLimited(parent)
 }
 
-/** Styles a node takes from its parent's layout, and its own rotation. */
+/** Styles a node takes from its parent's layout, where it aligns in it, and its own rotation. */
 function addLayoutChild(
   style: DesignStyleDeclaration,
+  graph: SceneGraph,
   node: SceneNode,
   parent: SceneNode | undefined
 ): void {
+  // A text layer stretches across its flow as a frame does.
+  const capped = cappedStretch(node, parent)
+  const alignSelf = alignToCSS(node.layoutAlignSelf)
+  if (capped) style[capped] = '100%'
+  else if (alignSelf) style['align-self'] = alignSelf
   if (parent?.layoutMode === 'GRID') addGridPlacement(style, node)
-  else if (parent && isAutoLayoutMode(parent.layoutMode) && node.layoutGrow > 0)
-    style['flex-grow'] = '1'
+  else if (parent && parent.layoutMode !== 'NONE' && node.layoutGrow > 0) style['flex-grow'] = '1'
+  addOverlapMargin(style, graph, node, parent)
   if (parent && keepsSize(node, parent)) style['flex-shrink'] = '0'
   if (node.rotation !== 0) style.transform = `rotate(${node.rotation}deg)`
 }
@@ -210,42 +231,55 @@ function addBoxSizing(style: DesignStyleDeclaration): void {
   if (sized && boxed) style['box-sizing'] = 'border-box'
 }
 
-function placementStyle(
+/** A layer's size, its limits, and where it is placed: what every layer's style starts from. */
+function layerBox(
+  graph: SceneGraph,
   node: SceneNode,
   parent: SceneNode | undefined,
-  css: FieldCSS
+  css: FieldCSS,
+  preview: boolean
 ): DesignStyleDeclaration {
   const style: DesignStyleDeclaration = {}
-  addSize(style, node, parent, css)
-  addPositioning(style, node, parent)
-  addLayoutChild(style, node, parent)
+  addSize(style, graph, node, parent, css, preview)
+  addPositioning(style, graph, node, parent, preview)
+  addSizeConstraints(style, node, css)
   return style
 }
 
 export function styleFromSceneNode(
+  graph: SceneGraph,
   node: SceneNode,
   parent: SceneNode | undefined,
   css: FieldCSS,
   profile: ColorProfile,
-  metrics: CanvasMetrics | undefined
+  metrics: CanvasMetrics | undefined,
+  image = false
 ): DesignStyleDeclaration {
-  const style = placementStyle(node, parent, css)
-  addSizeConstraints(style, node, css)
+  const style = layerBox(graph, node, parent, css, metrics !== undefined)
   addBackground(style, node, css, profile)
   addImageStyle(style, node)
-  addStroke(style, node, css, profile)
+  const shadows = strokeAsShadows(node, css, profile, {
+    preview: metrics !== undefined,
+    image
+  })
+  if (!shadows) addStroke(style, node, css, profile)
   Object.assign(style, effectsToCSS(node.effects, css, profile))
+  // The stroke paints over the layer's inner shadows, as on the canvas.
+  if (shadows?.length) style['box-shadow'] = compact([...shadows, style['box-shadow']]).join(', ')
   if (node.opacity < 1) style.opacity = css('opacity', String(node.opacity))
   addCornerRadii(style, node, css)
   if (node.clipsContent) style.overflow = 'hidden'
-  const alignSelf = alignToCSS(node.layoutAlignSelf)
-  if (alignSelf) style['align-self'] = alignSelf
 
+  addLayoutChild(style, graph, node, parent)
+  // CSS inherits direction, so a left-to-right frame in a right-to-left one says so.
   if (node.layoutDirection === 'RTL') style.direction = 'rtl'
+  else if (node.layoutDirection === 'LTR' && parent && flowDirection(graph, parent) === 'RTL')
+    style.direction = 'ltr'
 
+  const extra = paddingExtra(graph, node, metrics !== undefined, shadows !== undefined)
   if (node.layoutMode === 'GRID') {
     addGridContainer(style, node, css)
-    addPadding(style, node, css, metrics !== undefined)
+    addPadding(style, node, css, extra)
   } else if (isAutoLayoutMode(node.layoutMode)) {
     style.display = 'flex'
     // Row is the flexbox default.
@@ -255,8 +289,9 @@ export function styleFromSceneNode(
     if (justifyContent) style['justify-content'] = justifyContent
     if (alignItems) style['align-items'] = alignItems
     if (node.layoutWrap === 'WRAP') style['flex-wrap'] = 'wrap'
+    addWrappedLines(style, node)
     addFlexGap(style, node, css)
-    addPadding(style, node, css, metrics !== undefined)
+    addPadding(style, node, css, extra)
   }
 
   addBoxSizing(style)
@@ -264,16 +299,18 @@ export function styleFromSceneNode(
 }
 
 export function styleFromTextNode(
+  graph: SceneGraph,
   node: SceneNode,
   parent: SceneNode | undefined,
   css: FieldCSS,
   profile: ColorProfile,
-  metrics: CanvasMetrics | undefined
+  metrics: CanvasMetrics | undefined,
+  inheritsRightToLeft: boolean
 ): DesignStyleDeclaration {
-  const style = placementStyle(node, parent, css)
-  if (resolveNodeTextDirection(node) === 'RTL') style.direction = 'rtl'
-  const color = fillToCSS(node.fills.at(0), profile)
-  style.color = color ? css('fills/0/color', color) : cssColor(BLACK, profile)
+  const style = layerBox(graph, node, parent, css, metrics !== undefined)
+  addLayoutChild(style, graph, node, parent)
+  addTextBox(style, node, parent, inheritsRightToLeft)
+  style.color = textColor(node, css, profile)
   style['font-family'] = node.fontFamily
   style['font-size'] = css('fontSize', px(node.fontSize))
   style['font-weight'] = String(node.fontWeight)
@@ -290,18 +327,18 @@ export function styleFromTextNode(
   const ending = uniformLetterSpacing(node)
   if (ending && ending.value !== 0) {
     const written = isEqual(ending, node.letterSpacing) ? spacing : letterSpacingToCSS(ending)
-    Object.assign(style, letterSpacingRoomCSS(ending, written, style.width))
+    // The room's margin joins a negative gap's overlap on the same side.
+    const overlap = Object.hasOwn(style, 'margin-right') ? style['margin-right'] : undefined
+    Object.assign(style, letterSpacingRoomCSS(ending, written, style))
+    if (overlap !== undefined) style['margin-right'] = sumLengths(overlap, style['margin-right'])
   }
-  if (node.textAlignHorizontal !== 'LEFT')
-    style['text-align'] = node.textAlignHorizontal.toLowerCase()
   if (node.opacity < 1) style.opacity = css('opacity', String(node.opacity))
   Object.assign(style, textEffectsToCSS(node.effects, css, profile))
   if (node.textDecoration !== 'NONE') {
     style['text-decoration-line'] =
       node.textDecoration === 'UNDERLINE' ? 'underline' : 'line-through'
   }
-  const textTransform = textCaseToCSS(node.textCase)
-  if (textTransform) style['text-transform'] = textTransform
-  style['white-space'] = node.maxLines === 1 ? 'nowrap' : 'pre-wrap'
+  addTextCase(style, node)
+  addTextLines(style, node)
   return style
 }

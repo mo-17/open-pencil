@@ -1,5 +1,6 @@
 export * from './account'
 export * from './locale'
+export * from './agent-tools'
 export * from './api'
 export * from './oauth'
 export {
@@ -133,6 +134,8 @@ export {
   type CloudListing
 } from './discovery'
 export {
+  CLOUD_COVER_MAX_BYTES,
+  CLOUD_COVER_SIZE,
   CLOUD_DOCUMENT_DESCRIPTION_MAX_LENGTH,
   CLOUD_DOCUMENT_NAME_MAX_LENGTH,
   CLOUD_IMAGE_NAME_PATTERN,
@@ -153,7 +156,14 @@ export {
   documentPermissionSchema,
   imageUploadOfferSchema,
   objectUploadSchema,
+  documentKindSchema,
   documentSummarySchema,
+  CLOUD_DOCUMENT_CREDITS_MAX,
+  documentCreditSchema,
+  documentCreditsSchema,
+  documentLicenseSchema,
+  spdxLicenseURL,
+  publishedLibraryNameSchema,
   sharedDocumentSchema,
   type SharedDocument,
   trashSchema,
@@ -186,6 +196,8 @@ export {
   type DocumentImageLink,
   type DocumentPermission,
   type DocumentSummary,
+  type DocumentCredit,
+  type PublishedLibraryName,
   type RequestImageLinksInput,
   type ImageUploadOffer,
   type ObjectUploadTarget,
@@ -285,6 +297,7 @@ export {
 } from './links'
 export { CLOUD_PORTAL_COMMUNITY_PAGES, CLOUD_PORTAL_PAGE_ROOTS, isCloudPortalPage } from './portal'
 export * from './versions'
+export * from './libraries'
 export * from './comments'
 export * from './community'
 export {

@@ -15,11 +15,10 @@ import {
 import { guidToString, stringToGuid } from '@open-pencil/kiwi/fig/guid'
 import type { Schema } from '@open-pencil/kiwi/schema-runtime'
 import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
-import { DECK_TYPES, isGeneratedFrame } from '@open-pencil/scene-graph/generated'
+import { isGeneratedFrame } from '@open-pencil/scene-graph/generated'
 import { computeImageHash } from '@open-pencil/scene-graph/images'
 import { siblingOrderKeys } from '@open-pencil/scene-graph/order-keys'
 import type { GUID } from '@open-pencil/scene-graph/primitives'
-import { slideRows, slideSettings } from '@open-pencil/scene-graph/slides'
 import { ownsSlotContent } from '@open-pencil/scene-graph/slots'
 import { appendAll } from '@open-pencil/std/arrays'
 
@@ -38,7 +37,6 @@ import {
 } from '#core/io/formats/fig/export/variables'
 import { figArchive, type FigArchiveAccess } from '#core/kiwi/fig/session/archive/access'
 import {
-  archiveBaseline,
   archiveChanges,
   type ArchiveChangeSummary
 } from '#core/kiwi/fig/session/archive/changes'
@@ -49,6 +47,7 @@ import {
 } from '#core/kiwi/fig/session/document-state'
 
 import { narrowToChangedFields, type RecordWriter } from './fields'
+import { addAnimatedSlides, addTransitionSlides } from './slides'
 import { addModeChangeUsers, addVariableUsers } from './variable-users'
 
 /**
@@ -154,27 +153,6 @@ function addComponentInstances(
   }
 }
 
-/**
- * A slide's transition names the slide after it, so deleting, skipping, adding, or moving one
- * changes the record of the slide before. Only records whose target changed are patched.
- */
-function addTransitionSlides(
-  graph: SceneGraph,
-  changes: ArchiveChangeSummary,
-  add: (id: string) => unknown
-): void {
-  const before = archiveBaseline(graph)?.before
-  // A slide that left its page, or was deleted after it did, shows only in what it was.
-  const deckChanged = [...changes.touched].some((id) => {
-    const node = graph.getNode(id) ?? before?.get(id)
-    return node !== undefined && DECK_TYPES.has(node.type)
-  })
-  if (!deckChanged) return
-  for (const page of graph.getPages())
-    for (const slide of slideRows(graph, page.id).flat())
-      if (slideSettings(slide)?.transition) add(slide.id)
-}
-
 /** Siblings keep the positions the archive saved; one that cannot moves, and so is written. */
 function siblingPositions(graph: SceneGraph, records: Set<string>): Map<string, string> {
   const orderKeys = new Map<string, string>()
@@ -236,6 +214,7 @@ function planRecords(
   // variable, so it need not load all pages using that component as an authored edit would.
   for (const id of changes.refreshedPaints) add(id)
   addTransitionSlides(graph, changes, add)
+  addAnimatedSlides(graph, changes, add)
   const replaceVariables = changes.changedVariables.size > 0 || changes.collectionsChanged
   if (replaceVariables) addVariableUsers(graph, changes, add)
   const orderKeys = siblingPositions(graph, records)

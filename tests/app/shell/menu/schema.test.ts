@@ -81,6 +81,7 @@ describe('APP_MENU_SCHEMA', () => {
       'browse-files',
       'open-storage-workspace',
       'settings',
+      'view-minimap',
       'view-design-issues',
       'theme-light',
       'theme-dark',

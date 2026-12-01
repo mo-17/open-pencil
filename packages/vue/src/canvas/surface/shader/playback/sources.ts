@@ -1,3 +1,4 @@
+import { stillContentKey } from '@open-pencil/scene-graph/paints'
 import type { Editor } from '@open-pencil/core'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 import type { Rect } from '@open-pencil/scene-graph/primitives'
@@ -6,7 +7,6 @@ import {
   readShaderPaints,
   shaderContentKey,
   shaderOfPaint,
-  shaderPresetKey,
   type ShaderPreset
 } from '@open-pencil/scene-graph/shaders'
 
@@ -40,7 +40,7 @@ export function shadersOnPage(editor: Pick<Editor, 'graph'>, pageId: string) {
         : undefined
       const entry = found.get(shader.image) ?? {
         preset: shader.preset,
-        key: JSON.stringify([shaderPresetKey(shader.preset), input?.key]),
+        key: JSON.stringify([stillContentKey(shader.preset), input?.key]),
         input,
         nodeIds: new Set<string>(),
         bounds: []
@@ -61,7 +61,7 @@ export function isCurrentInput(graph: SceneGraph, image: string, source: Playbac
   return Boolean(
     node &&
     content?.shader.image === image &&
-    shaderPresetKey(content.shader.preset) === shaderPresetKey(source.preset) &&
+    stillContentKey(content.shader.preset) === stillContentKey(source.preset) &&
     shaderContentKey(graph, node) === source.input.key
   )
 }

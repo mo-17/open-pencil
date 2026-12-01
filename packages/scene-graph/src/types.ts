@@ -19,7 +19,7 @@ import type {
 } from './motion'
 import type { Color, Matrix, Rect, Vector } from './primitives'
 import type { ShapeWithTextType } from './shape-with-text/kinds'
-import type { SlideSettings } from './slides/types'
+import type { LayerAnimation, SlideSettings } from './slides/types'
 
 export type NodeMutationOrigin =
   | 'derived-component-sync'
@@ -135,7 +135,8 @@ export type FigmaRawStructuralField =
 
 export type FigmaRawStructuralFieldPresence = Record<FigmaRawStructuralField, boolean>
 /** What a document is for, as Figma keeps design files, FigJam boards and Slides decks apart. */
-export type DocumentKind = 'design' | 'board' | 'slides'
+export const DOCUMENT_KINDS = ['design', 'board', 'slides'] as const
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number]
 
 export interface FigmaSourcePayload {
   /** Original Kiwi node type when OpenPencil projects an unsupported Figma node as a rectangle. */
@@ -362,6 +363,16 @@ export type NodeType =
   | 'SLIDE'
   | 'SLIDE_ROW'
   | 'SLIDE_GRID'
+  /**
+   * A Markdown document on the canvas, drawn as generated sublayers, one per block, each keeping
+   * the Markdown it was written as in its `specBlock` plugin data (`generated/spec.ts`).
+   */
+  | 'SPEC'
+  /**
+   * A Figma shader's definition on the internal page, which a shader paint names: its library key,
+   * version and property definitions. OpenPencil keeps it for Figma and never draws it.
+   */
+  | 'CODE_COMPONENT'
 
 export type FillType =
   | 'SOLID'
@@ -406,6 +417,11 @@ export interface GradientStop {
 
 export type GradientTransform = Matrix
 
+export interface LibraryAssetRef {
+  key: string
+  version?: string
+}
+
 /** Figma's adjustments of an image paint, each from -1 to 1; 0 leaves the image as it is. */
 export interface ImageFilters {
   exposure?: number
@@ -447,6 +463,8 @@ export interface Fill {
   density?: number
   noiseSize?: Vector
   customEffectId?: string
+  customEffectAssetRef?: LibraryAssetRef
+  componentPropAssignments?: unknown[]
 }
 
 export type StrokeCap =
@@ -625,7 +643,11 @@ export interface ConnectorLabelPosition {
   offAxis: 'NONE' | 'ABOVE' | 'BELOW'
 }
 export type TextAlignVertical = 'TOP' | 'CENTER' | 'BOTTOM'
-export type TextCase = 'ORIGINAL' | 'UPPER' | 'LOWER' | 'TITLE'
+/**
+ * How a text's letters are cased: as typed, re-cased, or drawn as small caps, which take the
+ * font's own small capitals for lower-case letters and, forced, for capitals too.
+ */
+export type TextCase = 'ORIGINAL' | 'UPPER' | 'LOWER' | 'TITLE' | 'SMALL_CAPS' | 'SMALL_CAPS_FORCED'
 export type TextDecoration = 'NONE' | 'UNDERLINE' | 'STRIKETHROUGH'
 export type TextDecorationStyle = 'SOLID' | 'DOTTED' | 'WAVY'
 export type LeadingTrim = 'NONE' | 'CAP_HEIGHT'
@@ -678,8 +700,11 @@ export const TEXT_BINDABLE_FIELDS = [
 
 export type TextBindableField = (typeof TEXT_BINDABLE_FIELDS)[number]
 
-/** Variable IDs bound to text fields, by field. */
-export type TextBoundVariables = Partial<Record<TextBindableField, string>>
+/**
+ * Variable IDs a range binds, by field: a `TextBindableField`, or the colour of one of the range's
+ * own fills, as `fills/0/color`, the way a layer names its paints' bindings.
+ */
+export type TextBoundVariables = Record<string, string>
 
 /**
  * A line height or letter spacing as Figma keeps it: pixels, or a percent of the font size that
@@ -1188,6 +1213,8 @@ export interface SceneNode {
   shapeWithTextType: ShapeWithTextType
   /** What a slide keeps besides its layers; null on other layers. */
   slide: SlideSettings | null
+  /** How the layer comes onto or leaves the slide it is on while presenting; null for none. */
+  animation: LayerAnimation | null
   /** The height a shape with text was given; it grows past it to fit its label. 0 is unset. */
   shapeUserHeight: number
   /**
@@ -1772,6 +1799,17 @@ export interface VariableCollection {
 /** Whether a collection is a library's copy, which takes no variables or modes of the file's. */
 export function isLibraryCollection(collection: Pick<VariableCollection, 'key'>): boolean {
   return !!collection.key
+}
+
+export function isLibraryVariable(variable: Pick<Variable, 'key'>): boolean {
+  return !!variable.key
+}
+
+/** Figma saves library copies as unpublishable, so only a file's own variables can be hidden. */
+export function isHiddenFromPublishing(
+  variable: Pick<Variable, 'key' | 'hiddenFromPublishing'>
+): boolean {
+  return !isLibraryVariable(variable) && variable.hiddenFromPublishing
 }
 
 /** An HTML attribute name a stylesheet can select on unescaped: `data-theme`, `theme`. */

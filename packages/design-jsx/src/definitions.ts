@@ -212,6 +212,7 @@ const DESIGN_JSX_BASE_PROPERTY_NAMES = [
   'invalid',
   'filled',
   'states',
+  'transition',
   'min',
   'max',
   'step',

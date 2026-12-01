@@ -23,6 +23,7 @@ import { handleSelection } from '@/app/automation/bridge/selection-handler'
 import {
   forgetSessionDocument,
   listAutomationDocuments,
+  prepareAutomationTarget,
   rememberSessionDocument,
   resolveAutomationTarget,
   responseWithTarget,
@@ -73,10 +74,7 @@ export function createAutomationCommandHandlers(makeFigma: FigmaFactory, files?:
     args: UnknownRecord,
     context?: AutomationRequestContext
   ): Promise<unknown> {
-    if (!(await target.store.preparePageNodes(target.pageId))) {
-      throw new Error(`Page "${target.pageId}" was closed before it finished loading`)
-    }
-    context?.signal?.throwIfAborted()
+    await prepareAutomationTarget(target, context?.signal)
     const handler = commandHandlers[command]
     const result = handler
       ? await handler(target, args, context)

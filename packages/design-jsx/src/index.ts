@@ -45,6 +45,16 @@ export {
 } from './behaviours/elements'
 
 export {
+  bindPart,
+  createScope,
+  finishBehaviour,
+  REKA_ELEMENTS,
+  rekaRole,
+  type RekaRole,
+  type RekaScope
+} from './behaviours'
+
+export {
   type TreeNode,
   type BaseProps,
   type EllipseProps,
@@ -149,6 +159,7 @@ export {
 
 export {
   designJSXElement,
+  instanceElementProps,
   sceneNodeAttributes,
   sceneNodeToJSX,
   selectionToJSX,

@@ -72,7 +72,7 @@ export interface LandingMessages {
     title: string
     download: string
     docs: string
-    /** Opens the official hosted product. */
+    /** Links to the Cloud section. */
     cloud: string
   }
   /** A copy button's label, and what it says once it copied. */

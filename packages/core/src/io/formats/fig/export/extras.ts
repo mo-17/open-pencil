@@ -3,7 +3,7 @@ import { figImageEntries } from '@open-pencil/fig/node-change'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
 import { getPageColor } from '#core/figma-api/page-backgrounds'
-import { figThumbnailPageId } from '#core/io/formats/fig/thumbnail-page'
+import { documentThumbnailSubject, figThumbnailPageId } from '#core/io/formats/fig/thumbnail-page'
 import type { FigExportProfile } from '#core/io/types'
 
 import { renderFigThumbnail, type FigThumbnailOptions } from './thumbnail'
@@ -36,11 +36,14 @@ export async function figFileExtras(
   options: FigFileExtrasOptions
 ): Promise<FigFileExtras> {
   // Internal pages hold library data, not anything a person drew, so the thumbnail skips them.
-  const thumbnailPageId = options.pageId ?? figThumbnailPageId(graph.getPages())
-  const thumbnail = await renderFigThumbnail(graph, thumbnailPageId, options)
+  const subject = documentThumbnailSubject(
+    graph,
+    options.pageId ?? figThumbnailPageId(graph.getPages())
+  )
+  const thumbnail = await renderFigThumbnail(graph, subject, options)
   const metaJSON = figArchiveMetaJSON({
     fileName: options.documentName || UNTITLED_FILE_NAME,
-    backgroundColor: getPageColor(thumbnailPageId ? graph.getNode(thumbnailPageId) : undefined),
+    backgroundColor: getPageColor(subject ? graph.getNode(subject.pageId) : undefined),
     thumbnailSize: thumbnail.size,
     renderCoordinates: thumbnail.region,
     exportedAt: new Date()

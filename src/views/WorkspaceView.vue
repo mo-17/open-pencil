@@ -6,6 +6,7 @@ import { whenever } from '@vueuse/core'
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { readEmbedderOrigin } from '@open-pencil/embed'
 import { errorMessage } from '@open-pencil/std/errors'
 import { useMessages } from '@open-pencil/vue/i18n'
 
@@ -24,6 +25,7 @@ import { bindDesktopRoomLinks } from '@/app/collab/room/links'
 import { usesTestCollabTransport } from '@/app/collab/transport/policy'
 import { COLLAB_KEY, useCollab } from '@/app/collab/use'
 import { openDemoDocument } from '@/app/demo/document'
+import { startEmbedderBridge } from '@/app/document/io/embedder'
 import { openPendingFiles, type PendingOpenFile } from '@/app/document/io/pending-open'
 import { openWebLinkFromLocation, withoutWebLinkParams } from '@/app/document/io/web-link'
 import { setActiveEditorStore } from '@/app/editor/active-store'
@@ -42,9 +44,11 @@ import {
   createDocumentTab,
   createTab,
   getActiveStore,
+  getTabForStore,
   getTabsSnapshot,
-  type Tab,
-  tabCount
+  openFileInNewTab,
+  tabCount,
+  type Tab
 } from '@/app/tabs'
 import { syncTabAddress } from '@/app/tabs/address'
 import { isTauri } from '@/app/tauri/env'
@@ -268,6 +272,8 @@ async function bindAssociatedFileOpen(): Promise<void> {
 }
 
 let stopWebMCP: (() => void) | undefined
+let stopEmbedderBridge: (() => void) | undefined
+let unmounted = false
 
 onMounted(async () => {
   stopWebMCP = startWebMCP(getActiveStore)
@@ -298,10 +304,19 @@ onMounted(async () => {
     } catch (error) {
       console.error('[Web link]', error)
     }
+    const embedder = readEmbedderOrigin(window.location.search)
+    if (embedder && window.parent !== window && !unmounted) {
+      stopEmbedderBridge = startEmbedderBridge(embedder, window, {
+        open: openFileInNewTab,
+        isOpen: (store) => getTabForStore(store) !== undefined
+      })
+    }
   }
 })
 
 onUnmounted(() => {
+  unmounted = true
+  stopEmbedderBridge?.()
   stopWebMCP?.()
   if (mcpRuntimeEnabled) void stopMCPRuntime()
   fileAssociationCleanup.value?.()
@@ -311,6 +326,8 @@ onUnmounted(() => {
 
 <template>
   <div data-test-id="editor-root" class="flex h-screen w-screen flex-col">
+    <!-- First, because on the desktop it can be the window's title bar (`src/app/shell/title-bar`). -->
+    <TabBar />
     <CloudMovingBanner />
     <FileApiBanner />
     <ColorSpaceBanner />
@@ -320,7 +337,6 @@ onUnmounted(() => {
     <CloudCommunityBanner />
     <RenameSelectionDialog />
     <CommandPalette />
-    <TabBar />
     <DocumentSaveStatus
       v-if="activeTab?.kind === 'document' && appRuntimeConfig.showChrome"
       :key="activeTab.id"

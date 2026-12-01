@@ -247,6 +247,7 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
       if (!isCurrentSwitch()) return
       await drawing?.drawPageShaderFrames(pageId, { signal })
       if (!isCurrentSwitch()) return
+      ctx.emitEditorEvent('page:shown', pageId)
       ctx.requestRender('page-navigation')
 
       backgroundOwnsSwitch = true
@@ -421,6 +422,7 @@ export function createPageActions(ctx: EditorContext, drawing?: PageDrawing) {
     if (previousPageId !== prepared.pageId) {
       ctx.emitEditorEvent('page:changed', prepared.pageId, previousPageId)
     }
+    ctx.emitEditorEvent('page:shown', prepared.pageId)
     ctx.requestRender('page-navigation')
     return true
   }

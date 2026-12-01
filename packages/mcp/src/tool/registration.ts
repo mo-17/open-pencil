@@ -7,11 +7,14 @@ import { toStandardJsonSchema as toStandardJSONSchema } from '@valibot/to-json-s
 import * as v from 'valibot'
 
 import { CODEGEN_PROMPT, toolInputFor } from '@open-pencil/core/tools'
+import { DOCUMENT_KINDS, type DocumentKind } from '@open-pencil/scene-graph'
 
+import { askPath, type PathConsent } from '#mcp/consent'
 import type { RPCJSONObject } from '#mcp/json'
 import { fail, type MCPResult, ok } from '#mcp/result'
 import { prepareRootScopedRPCRequest } from '#mcp/root/scoped-rpc'
 import { readFileInput, withFileInput } from '#mcp/tool/input'
+import { createDocumentKindTools } from '#mcp/tool/document-kinds'
 import {
   createToolDescriptors,
   getMCPToolDefinitions,
@@ -20,6 +23,13 @@ import {
 import type { ToolPolicy } from '#mcp/tool/metadata'
 import { resolveSafePath, withoutOutputPath, writesFileOutput } from '#mcp/tool/output'
 import { isToolEnabled } from '#mcp/tool/policy'
+import {
+  automationTargetSchema,
+  sendCommand,
+  splitAutomationTarget,
+  withTarget,
+  type RPCSender
+} from '#mcp/tool/rpc'
 import { toolInputSchema } from '#mcp/tool/schema'
 import { SELECTION_SCOPE_FILE_OUTPUT_ERROR } from '#mcp/tool/scope'
 
@@ -37,25 +47,12 @@ import {
   registerCallTool
 } from './registration/descriptors'
 import {
-  type RPCSender,
   type ToolRequestExtra,
   toolRequestExtra,
-  splitAutomationTarget,
   motionProgressReporter,
-  sendCommand,
-  type RPCResponse,
-  withTarget
+  type RPCResponse
 } from './registration/rpc'
-export { type RPCSender, type ToolRequestExtra, toolRequestExtra } from './registration/rpc'
-
-/**
- * The document and page a call targets when not the active ones. Every document tool takes them,
- * so they carry no description: their names say it, and list_documents gives the IDs.
- */
-const automationTargetSchema = {
-  document_id: v.optional(v.string()),
-  page_id: v.optional(v.string())
-}
+export { type ToolRequestExtra, toolRequestExtra } from './registration/rpc'
 
 /** The app's recent files; the server keeps only those `open_document` could reach. */
 const recentFilesResultSchema = v.object({
@@ -95,6 +92,8 @@ export interface RegisterToolsOptions {
   agentSession?: MCPAgentSession
   /** Transport lifecycle cleanup after tool execution, including cancellation. */
   onToolSettled?: MCPToolSettled
+  /** Asked before a tool reads or writes a file its caller named. */
+  pathConsent?: PathConsent
 }
 
 export function registerTools(mcpServer: McpServer, options: RegisterToolsOptions): void {
@@ -112,6 +111,7 @@ export function registerTools(mcpServer: McpServer, options: RegisterToolsOption
     return { ...session, chat: agentSession.chat, call: agentCallId(meta) }
   }
   const resolvedRoot = options.mcpRoot ? resolve(options.mcpRoot) : null
+  const consent = askPath(options.pathConsent, () => mcpServer.server.getClientVersion()?.name)
   const descriptors = descriptorByName(createToolDescriptors(resolvedRoot !== null))
   const callable = new Map<string, CallableTool>()
   const register = <Args>(
@@ -144,7 +144,7 @@ ${v.summarize(parsed.issues)}`)
     const names = legacyName ? [name, legacyName] : [name]
     for (const registeredName of names) {
       callable.set(registeredName, tool)
-      mcpServer.registerTool<typeof toolOutputSchema, StandardSchemaWithJSON<unknown, Args>>(
+      const registered = mcpServer.registerTool<typeof toolOutputSchema, StandardSchemaWithJSON<unknown, Args>>(
         registeredName,
         {
           description: toolOptions.description ?? descriptor.description,
@@ -161,9 +161,11 @@ ${v.summarize(parsed.issues)}`)
           }
         }
       )
+      if (descriptor.documentKinds) kindTools.add(registered, descriptor.documentKinds)
     }
   }
 
+  const kindTools = createDocumentKindTools(sendRPC)
   for (const def of getMCPToolDefinitions()) {
     const input = toolInputFor(def, 'mcp')
     const entries = resolvedRoot ? withFileInput(def.name, input.entries) : input.entries
@@ -199,7 +201,7 @@ ${v.summarize(parsed.issues)}`)
             )
           }
           const appArgs = resolvedRoot
-            ? await readFileInput(def.name, toolArgs, resolvedRoot)
+            ? await readFileInput(def.name, toolArgs, resolvedRoot, consent(def.name, 'read'))
             : withoutOutputPath(def.name, toolArgs)
           const prepared = await prepareMotionToolCall(def.name, appArgs)
           requestBytes = jsonBytes({ target, args: prepared.args })
@@ -222,6 +224,7 @@ ${v.summarize(parsed.issues)}`)
             toolName: def.name,
             requestedPath,
             resolvedRoot,
+            consent: consent(def.name, 'write'),
             prepared,
             response: result,
             signal: extra?.signal,
@@ -248,7 +251,8 @@ ${v.summarize(parsed.issues)}`)
     'list_documents',
     {
       description:
-        'List open OpenPencil documents/tabs with their IDs, file paths, current pages, and pages.',
+        'List open documents with their IDs, kinds (design, board, slides), paths, and pages; ' +
+        'tools for a kind, such as the slide tools for decks, are listed while one is open.',
       inputSchema: v.strictObject({})
     },
     async (_args: Record<string, never>, extra?: ToolRequestExtra) => {
@@ -263,6 +267,7 @@ ${v.summarize(parsed.issues)}`)
           error?: string
         }
         if (res.ok === false) return fail(res.error ?? 'OpenPencil RPC failed')
+        kindTools.follow(res.result)
         return ok(res.result ?? {})
       } catch (e) {
         return failUnlessAborted(e)
@@ -311,6 +316,7 @@ ${v.summarize(parsed.issues)}`)
           { signal: extra?.signal },
           { markPathlessSaveForRevalidation: true }
         )
+        if (preparedSave.safePath) await consent('save_document', 'write')(preparedSave.safePath.realPath)
         const result = await sendRPC(preparedSave.body, {
           signal: extra?.signal
         })
@@ -337,7 +343,6 @@ ${v.summarize(parsed.issues)}`)
     register(
       'open_document',
       {
-        description: 'Open a .fig or .pen file from inside the configured MCP root.',
         inputSchema: v.strictObject({
           path: v.pipe(
             v.string(),
@@ -354,6 +359,8 @@ ${v.summarize(parsed.issues)}`)
       ) => {
         try {
           const safe = await resolveSafePath(args.path, resolvedRoot)
+          // The app reads the file, and saves to it later, so opening asks to write it too.
+          await consent('open_document', 'write')(safe.realPath)
           const { target } = splitAutomationTarget(args)
           const result = await sendRPC(
             {
@@ -369,6 +376,7 @@ ${v.summarize(parsed.issues)}`)
             error?: string
           }
           if (res.ok === false) return fail(res.error ?? 'OpenPencil RPC failed')
+          void kindTools.refresh()
           const response: { opened: true; target?: unknown } = { opened: true }
           if (res.target) response.target = res.target
           return ok(response)
@@ -399,14 +407,22 @@ ${v.summarize(parsed.issues)}`)
     register(
       'create_document',
       {
-        description:
-          'Create a new empty document with an optional save path inside the configured MCP root.',
         inputSchema: v.strictObject({
           path: v.optional(
             v.pipe(
               v.string(),
               v.minLength(1),
-              v.description('Path for the new file, absolute or relative to the MCP root')
+              v.description(
+                'Path for the new .fig file, .jam for a board, or .deck for slides, absolute or relative to the MCP root'
+              )
+            )
+          ),
+          kind: v.optional(
+            v.pipe(
+              v.picklist(DOCUMENT_KINDS),
+              v.description(
+                'A design, a board, or a slide deck; by default the kind path saves as, or else a design'
+              )
             )
           ),
           ...automationTargetSchema
@@ -414,17 +430,18 @@ ${v.summarize(parsed.issues)}`)
         outputSchema: toolOutputSchema
       },
       async (
-        args: { path?: string; document_id?: string; page_id?: string },
+        args: { path?: string; kind?: DocumentKind; document_id?: string; page_id?: string },
         extra?: ToolRequestExtra
       ) => {
         try {
           const safePath =
             args.path !== undefined ? await resolveSafePath(args.path, resolvedRoot) : undefined
+          if (safePath) await consent('create_document', 'write')(safePath.realPath)
           const { target } = splitAutomationTarget(args)
           const result = await sendRPC(
             {
               command: 'new_document',
-              args: { ...target, path: safePath?.realPath, agent: agent(extra?._meta) }
+              args: { ...target, path: safePath?.realPath, kind: args.kind, agent: agent(extra?._meta) }
             },
             { signal: extra?.signal }
           )
@@ -435,6 +452,7 @@ ${v.summarize(parsed.issues)}`)
             error?: string
           }
           if (res.ok === false) return fail(res.error ?? 'OpenPencil RPC failed')
+          void kindTools.refresh()
           const response: { created: true; target?: unknown } = {
             created: true
           }
@@ -498,6 +516,7 @@ ${v.summarize(parsed.issues)}`)
           sendRPC,
           { signal: extra?.signal }
         )
+        if (prepared.safePath) await consent('close_document', 'write')(prepared.safePath.realPath)
         const res = (await sendRPC(prepared.body, { signal: extra?.signal })) as RPCResponse
         if (res.ok === false) throw new Error(res.error)
         const closed = (res.result as { closed?: boolean } | undefined)?.closed === true
@@ -594,4 +613,6 @@ ${v.summarize(parsed.issues)}`)
   )
 
   if (agentSession?.defersTools) registerCallTool(mcpServer, callable, options.onToolSettled)
+  // A session starts with the tools for the kinds of document the app has open.
+  void kindTools.refresh()
 }

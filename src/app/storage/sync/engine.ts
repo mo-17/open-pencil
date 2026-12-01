@@ -15,6 +15,7 @@ import {
   type StorageDocumentBinding,
   storageLocationOf,
   type StorageRemoteRevision,
+  StorageDocumentInTrashError,
   StorageRevisionConflictError,
   StorageUnavailableError
 } from '@/app/integrations/storage'
@@ -42,8 +43,8 @@ import {
 } from '@/app/storage/sync/job-guard'
 import { getOutbox } from '@/app/storage/sync/outbox'
 import { setUploadProgress } from '@/app/storage/sync/progress'
-import { setPendingSyncCount, setSyncUI } from '@/app/storage/sync/status'
-import { type OutboxJob, type OutboxJobType, PARKED_ATTEMPT_AT } from '@/app/storage/sync/types'
+import { setPendingSyncCount, setSyncUI, syncUIState } from '@/app/storage/sync/status'
+import { isParkedJob, type OutboxJob, type OutboxJobType, PARKED_ATTEMPT_AT } from '@/app/storage/sync/types'
 import { emitStorageWorkspaceEvent } from '@/app/storage/workspace/events'
 
 import { recordStorageConflictCopy } from './conflict/copy'
@@ -197,6 +198,7 @@ async function runPutCanvasJob(store: LocalCanvasStore, job: OutboxJob): Promise
         updatedAt: snapshot.meta.updatedAt
       },
       {
+        cover: snapshot.cover ?? undefined,
         expectedRemoteRevision: job.expectedRemoteRevision,
         ...storageSyncAuthorityOptions(binding),
         onProgress: ({ transferredBytes, totalBytes }) => {
@@ -310,6 +312,23 @@ async function handleJobFailure(job: OutboxJob, error: unknown): Promise<void> {
     scheduleWake(50)
     return
   }
+  if (error instanceof StorageDocumentInTrashError) {
+    const trashed = await updateStorageSyncMetaForJob(getLocalCanvasStore(), job, {
+      syncStatus: 'trashed',
+      lastSyncError: message
+    })
+    await outbox.update({ ...job, nextAttemptAt: PARKED_ATTEMPT_AT })
+    if (trashed) {
+      emitStorageWorkspaceEvent({
+        ...storageLocationOf(trashed),
+        documentId: job.binding.documentId,
+        kind: 'changed'
+      })
+    }
+    setSyncUI('error', message)
+    scheduleWake(50)
+    return
+  }
   if (error instanceof StorageUnavailableError) {
     await outbox.update({ ...job, nextAttemptAt: PARKED_ATTEMPT_AT })
     setSyncUI('error', message)
@@ -402,15 +421,18 @@ async function pumpOnce(): Promise<void> {
     return
   }
 
-  setSyncUI('syncing')
   const now = Date.now()
   // Single-flight globally for simplicity (large figs)
   const job = jobs.find((candidate) => retryAwareJobTime(candidate, now) <= now)
   if (!job) {
+    // Nothing is due, so the state stays as the last job left it, such as a save waiting in Trash;
+    // once only work waiting for the person is left, the queue has settled on those failures.
+    if (jobs.every(isParkedJob) && syncUIState.value === 'syncing') setSyncUI('error')
     const delay = retryAwareWakeDelay(jobs, now)
     if (delay != null) scheduleWake(delay)
     return
   }
+  setSyncUI('syncing')
 
   try {
     await runJob(job)
@@ -511,14 +533,13 @@ export async function kickSyncEngine(): Promise<void> {
   } finally {
     pumping = false
   }
-  // A job enqueued mid-pump can slip past the loop's exit check while its
-  // kick was swallowed by the pumping guard — re-wake if work is already due.
+  // A wake or an enqueue's kick can land mid-pump and be swallowed by the pumping guard, so wake
+  // for the queue's next deadline: soon for work already due, later for work on backoff.
   // (Skip offline — pumpOnce owns those wakes — and errors, which keep their
   // 5s backoff; re-waking would clobber it into a tight retry loop.)
   if (pumpFailed || !isOnline()) return
-  const jobs = await getOutbox().list()
-  const now = Date.now()
-  if (jobs.some((job) => retryAwareJobTime(job, now) <= now)) scheduleWake(250)
+  const delay = retryAwareWakeDelay(await getOutbox().list(), Date.now())
+  if (delay != null) scheduleWake(delay)
 }
 
 export async function enqueuePutCanvas(

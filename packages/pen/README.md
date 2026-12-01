@@ -1,6 +1,6 @@
 # @open-pencil/pen
 
-Pencil.dev `.pen` document parser, SceneGraph adapter, and source-preserving MotionSpec writer.
+pen.dev `.pen` document parser, SceneGraph adapter, and source-preserving MotionSpec writer.
 
 This package owns the `.pen` document model and import policy. It depends on `@open-pencil/scene-graph` for the shared editable design model and does not depend on `@open-pencil/core`.
 

@@ -201,9 +201,7 @@ export function createChatTransportOperations(
         mcpServers: await buildPiMCPServers(),
         skills: await harnessSkills()
       },
-      apiKey
-        ? { OPENPENCIL_HARNESS_API_KEY: apiKey }
-        : { OPENPENCIL_HARNESS_AGENT_DIR: account?.agentDir ?? '' }
+      apiKey ? { apiKey } : account?.agentDir ? { agentDir: account.agentDir } : {}
     )
     state.harnessTransportInstance = harnessTransport
     return {

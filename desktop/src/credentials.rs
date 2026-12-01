@@ -1254,7 +1254,7 @@ fn write_with(
     if reference.integration_id == NATIVE_ONLY_CREDENTIAL_INTEGRATION_ID {
         let _ = account_for(reference)?;
     }
-    if value.is_empty() || value.len() > MAX_CREDENTIAL_LENGTH {
+    if value.is_empty() || value.len() > MAX_CREDENTIAL_LENGTH || value.contains('\0') {
         return Err(CredentialError {
             code: CredentialErrorCode::InvalidValue,
             message: "Credential value is invalid",
@@ -1983,6 +1983,12 @@ mod tests {
     fn rejects_empty_credential_values() {
         let backend = MemoryBackend::default();
         assert!(write_with(&backend, &reference(), "").is_err());
+    }
+
+    #[test]
+    fn rejects_values_with_nul() {
+        let backend = MemoryBackend::default();
+        assert!(write_with(&backend, &reference(), "sk-\0key").is_err());
     }
 
     #[test]

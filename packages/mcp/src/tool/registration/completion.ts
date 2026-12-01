@@ -60,6 +60,7 @@ interface CompleteToolCallOptions {
   prepared: PreparedMotionToolCall
   response: unknown
   signal?: AbortSignal
+  consent?: (path: string) => Promise<void>
   onProgress?: (progress: unknown) => void
   target: { document_id?: string; page_id?: string }
   startedAt: number
@@ -163,7 +164,7 @@ export async function completeToolCall(options: CompleteToolCallOptions): Promis
     : (response.result as RPCJSONObject | undefined)
   const meta = callMeta(options, response, result)
   if (result && requestedPath && resolvedRoot) {
-    const written = await writeToolOutput(toolName, result, requestedPath, resolvedRoot, signal)
+    const written = await writeToolOutput(toolName, result, requestedPath, resolvedRoot, signal, options.consent)
     if (written) return attachMeta(written, meta)
   }
   const image = result && imageToolResult(toolName, result)

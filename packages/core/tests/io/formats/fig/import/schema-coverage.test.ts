@@ -33,7 +33,7 @@ type SchemaCoverageBucket =
   | 'internalBookkeeping'
 
 const SCHEMA_PATH = repoPath('packages/kiwi/src/fig/schema/fig.kiwi')
-const MESSAGE_TYPES_PATH = repoPath('packages/kiwi/src/fig/message-types.ts')
+const NODE_CHANGE_RECORDS_PATH = repoPath('packages/kiwi/src/fig/records.ts')
 
 function schemaFields(definitionName: string): SchemaField[] {
   const schema = parseSchema(readFileSync(SCHEMA_PATH, 'utf8'))
@@ -51,8 +51,8 @@ function nodeChangeSchemaFields(): SchemaField[] {
 
 function modeledInterfaceFields(interfaceName: string): Set<string> {
   const source = ts.createSourceFile(
-    MESSAGE_TYPES_PATH,
-    readFileSync(MESSAGE_TYPES_PATH, 'utf8'),
+    NODE_CHANGE_RECORDS_PATH,
+    readFileSync(NODE_CHANGE_RECORDS_PATH, 'utf8'),
     ts.ScriptTarget.Latest,
     true
   )

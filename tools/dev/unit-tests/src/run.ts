@@ -143,14 +143,18 @@ export async function runUnitTestPlan(
 
 /**
  * Modules packages build from another language, with the shard groups whose tests load them:
- * Core and its front ends read HTML with the HTML engine. Each script checks a current module
- * without its compiler, so only a stale one needs Rust.
+ * Core and its front ends read HTML with the HTML engine, and the `.fig` reader crate is checked
+ * against the TypeScript reader. Each script checks a current module without its compiler, so
+ * only a stale one needs Rust.
  */
 const MODULE_BUILDS: { script: string; groups: readonly UnitTestGroup[] }[] = [
   {
     script: 'packages/html-engine/scripts/wasm.ts',
     groups: ['all', 'core', 'dom', 'cli', 'mcp', 'app', 'compiler', 'compiler-browser']
-  }
+  },
+  { script: 'packages/fig/scripts/wasm.ts', groups: ['all', 'fig'] },
+  // The fig package's crate tests compare variables with the scene graph crate.
+  { script: 'packages/scene-graph/scripts/wasm.ts', groups: ['all', 'fig'] }
 ]
 
 async function buildModules(group: UnitTestGroup): Promise<void> {

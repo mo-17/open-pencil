@@ -3,9 +3,9 @@ const LOOPBACK_PROXY_EXCEPTIONS: [&str; 3] = ["127.0.0.1", "localhost", "::1"];
 #[derive(Debug, PartialEq, Eq, serde::Serialize)]
 pub struct AcpProcessEnvironment {
     #[serde(rename = "NO_PROXY")]
-    upper_no_proxy: String,
+    pub(crate) upper_no_proxy: String,
     #[serde(rename = "no_proxy")]
-    lower_no_proxy: String,
+    pub(crate) lower_no_proxy: String,
 }
 
 fn with_loopback_exceptions(existing: Option<&str>) -> String {

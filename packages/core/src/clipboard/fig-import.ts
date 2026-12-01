@@ -9,6 +9,7 @@ import {
 } from '@open-pencil/scene-graph/transfer'
 
 import { readerSessionOptions } from '#core/kiwi/fig/session/options'
+import { heldShaderAssets, shaderAssetKey } from './shader-definitions'
 
 /** Interpret in isolation before any destination mutation. */
 export function prepareClipboardImport(
@@ -19,9 +20,11 @@ export function prepareClipboardImport(
   offsetX = 0,
   offsetY = 0
 ) {
+  const held = heldShaderAssets(graph)
   const fragment = materializeFigFragment(changes, blobs, {
     ...readerSessionOptions([]),
-    missingComponent: 'detach-empty'
+    missingComponent: 'detach-empty',
+    holdsShader: (asset) => held.has(shaderAssetKey(asset.key, asset.version))
   })
   const plan = prepareGraphTransfer({
     source: fragment.graph,

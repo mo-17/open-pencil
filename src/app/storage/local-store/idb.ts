@@ -1,4 +1,6 @@
-import { APP_DATABASE_NAMES, openIdb, reqToPromise, storedBinary, txDone } from '@/app/storage/idb'
+import type { DBSchema } from 'idb'
+
+import { APP_DATABASE_NAMES, connectAppDatabase, defineAppDatabase, openIdb, readStoredBinary, reqToPromise, storedBinary, txDone, type StoredBinary } from '@/app/storage/idb'
 import {
   LEGACY_STORAGE_PROVIDER_ID,
   legacyAuthorityMigrationKeys,
@@ -67,6 +69,27 @@ function migrateLegacyMeta(transaction: IDBTransaction): void {
   }
 }
 
+/**
+ * Covers a save drew, in a database of their own so the canvas database keeps the version the
+ * stable release opens. Each names the local revision it was drawn for.
+ */
+const localCanvasCoverDatabase = defineAppDatabase<LocalCanvasCoverDatabase>({
+  name: APP_DATABASE_NAMES.localCanvasCovers,
+  version: 1,
+  callbacks: {
+    upgrade(database) {
+      if (!database.objectStoreNames.contains('cover')) database.createObjectStore('cover')
+    }
+  }
+})
+
+interface LocalCanvasCoverDatabase extends DBSchema {
+  cover: {
+    key: string
+    value: { revision: number; bytes: StoredBinary }
+  }
+}
+
 function migrateLegacyBlob(
   transaction: IDBTransaction,
   legacyStoreName: string,
@@ -114,6 +137,7 @@ async function readMetaRow(store: IDBObjectStore, key: string): Promise<LocalCan
 
 /** IndexedDB-backed local canvas store (meta + fig/thumb blobs). */
 export function createIdbLocalCanvasStore(databaseName: string = DB_NAME): LocalCanvasStore {
+  const covers = connectAppDatabase(localCanvasCoverDatabase)
   let dbPromise: Promise<IDBDatabase> | null = null
 
   function db() {
@@ -157,7 +181,13 @@ export function createIdbLocalCanvasStore(databaseName: string = DB_NAME): Local
       return readBlob(STORE_THUMB, localCanvasKey(locator))
     },
 
+    async readCover(locator, revision) {
+      const cover = await (await covers.open()).get('cover', localCanvasKey(locator))
+      return cover?.revision === revision ? readStoredBinary(cover.bytes) : null
+    },
+
     async writeCanvas(input: LocalCanvasWriteInput) {
+      const storedCover = input.coverBytes?.byteLength ? await storedBinary(input.coverBytes) : null
       const key = localCanvasKey(localCanvasBinding(input))
       const fig = await storedBinary(input.figBytes)
       const database = await db()
@@ -183,6 +213,22 @@ export function createIdbLocalCanvasStore(databaseName: string = DB_NAME): Local
       const meta = buildWriteMeta(input, existing, hasThumb)
       metaStore.put(meta)
       await txDone(tx)
+      // The cover of this revision, or none: an earlier one no longer matches the file. A save
+      // that lost the race to a newer one leaves the newer cover in place.
+      const coverTransaction = (await covers.open()).transaction('cover', 'readwrite')
+      const coverStore = coverTransaction.objectStore('cover')
+      const stored = await coverStore.get(key)
+      if (!stored || stored.revision <= meta.revision) {
+        if (storedCover) {
+          await coverStore.put(
+            { revision: meta.revision, bytes: storedCover },
+            key
+          )
+        } else {
+          await coverStore.delete(key)
+        }
+      }
+      await coverTransaction.done
       return meta
     },
 
@@ -364,6 +410,7 @@ export function createIdbLocalCanvasStore(databaseName: string = DB_NAME): Local
       tx.objectStore(STORE_FIG).delete(key)
       tx.objectStore(STORE_THUMB).delete(key)
       await txDone(tx)
+      await (await covers.open()).delete('cover', key)
       return true
     },
 
@@ -374,6 +421,7 @@ export function createIdbLocalCanvasStore(databaseName: string = DB_NAME): Local
       tx.objectStore(STORE_FIG).clear()
       tx.objectStore(STORE_THUMB).clear()
       await txDone(tx)
+      await (await covers.open()).clear('cover')
     }
   }
 }

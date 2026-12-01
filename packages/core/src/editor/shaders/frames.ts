@@ -1,14 +1,13 @@
 import type { SceneNode, SceneGraph } from '@open-pencil/scene-graph'
+import { stillContentKey, stillFramePixels } from '@open-pencil/scene-graph/paints'
 import type { Size } from '@open-pencil/scene-graph/primitives'
 import {
   contentShader,
   isShaderFrameCurrent,
   readShaderPaints,
   shaderContentKey,
-  shaderFramePixels,
   shaderOfPaint,
   type ShaderPaint,
-  shaderPresetKey,
   withShaderPaints
 } from '@open-pencil/scene-graph/shaders'
 
@@ -98,7 +97,7 @@ export function createShaderFrames(
     if (pending.has(id)) return { phase: 'queued', hasSavedFrame, canRetry: false, ...playback }
     const failure = failed.get(image)
     if (failure?.key === key) return fallback(failure.reason)
-    if (playbackFailures.get(image) === shaderPresetKey(shader.preset)) return fallback('failed')
+    if (playbackFailures.get(image) === stillContentKey(shader.preset)) return fallback('failed')
     return isCurrent(node, shader)
       ? { phase: 'ready', hasSavedFrame, canRetry: false, ...playback }
       : fallback('stale')
@@ -107,7 +106,7 @@ export function createShaderFrames(
   function playbackOwners(image: string, presetKey: string) {
     return [...ctx.graph.getAllNodes()].filter((node) =>
       shownShaders(node).some(
-        (shader) => shader.image === image && shaderPresetKey(shader.preset) === presetKey
+        (shader) => shader.image === image && stillContentKey(shader.preset) === presetKey
       )
     )
   }
@@ -218,7 +217,7 @@ export function createShaderFrames(
               ...current,
               frame: {
                 ...size,
-                preset: shaderPresetKey(current.preset),
+                preset: stillContentKey(current.preset),
                 ...(current.input ? { content: shaderContentKey(ctx.graph, now) } : {})
               }
             }
@@ -267,7 +266,7 @@ export function createShaderFrames(
   ): Promise<Uint8Array | null> {
     const input = await captureInput(node, shader, signal)
     if (signal.aborted || (shader.input && !input)) return null
-    return active.render(shader.preset, shaderFramePixels(size), { signal, input })
+    return active.render(shader.preset, stillFramePixels(size), { signal, input })
   }
 
   function jobIsCurrent(graph: SceneGraph, active: ShaderRasterizer, controller: AbortController) {

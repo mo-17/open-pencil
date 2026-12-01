@@ -6,34 +6,41 @@ import {
   localTransformFromWorld
 } from '@open-pencil/scene-graph/coordinate'
 import { CSS_BLEND_MODE } from '@open-pencil/scene-graph/css'
+import { drawsStroke } from '@open-pencil/scene-graph/geometry'
 import Matrix from '@open-pencil/scene-graph/matrix'
 import { shaderContentNode } from '@open-pencil/scene-graph/shaders'
 
+import { isPathTextWithStrokeGeometry } from '#core/canvas/strokes/dispatch'
 import { exportBounds } from '#core/io/formats/raster'
 
 import {
   drawnFills,
   nextDefId,
   resolveFill,
-  solidFillOpacity,
+  paintFillOpacity,
   svgStrokeAttrs,
+  withDrawnStrokes,
+  type GradientBox,
   type SVGExportContext
 } from './defs'
+import { layerEffects, withLayerEffects, type ExportEffectWarning } from './effects'
 import { round } from './paths'
 
 export { geometryBlobToSVGPath, nodeOutlinePath, type OutlineNode } from './paths'
 
-import type { ColorProfile, SceneGraph, SceneNode, Fill, Stroke } from '@open-pencil/scene-graph'
+import type { ColorProfile, Fill, SceneGraph, SceneNode, Stroke } from '@open-pencil/scene-graph'
 import { clipsChildren } from '@open-pencil/scene-graph/node-defaults'
+import { isDrawnPaint } from '@open-pencil/scene-graph/paints'
 import { hasRegionFills } from '@open-pencil/scene-graph/vector-network'
 import { appendAll } from '@open-pencil/std/arrays'
 
 import type { SVGBooleanOutlines } from './boolean/outline'
-import { layerEffects, withLayerEffects, type ExportEffectWarning } from './effects'
 import { renderMaskedChildren } from './masks'
-import { renderSVGNode, svg, svgElement, type SVGNode } from './node'
-import { boxOutlineElement, nodeShapeElements, vectorShapeElements } from './shapes'
-import { alignedStroke, alignedStrokeElement, shapeWithTextDetailElements } from './strokes'
+import { svg, svgElement, renderSVGNode } from './node'
+import type { SVGNode } from './node'
+import { boxOutlineElement, nodeShapeElements, vectorShapeElements } from './shape/elements'
+import { shapeWithTextDetailElements } from './shape/with-text'
+import { alignedStroke, alignedStrokeElement, textStrokeElements } from './strokes'
 import { renderTextNode } from './text/export'
 import type { SVGTextLayout } from './text/lines'
 
@@ -145,7 +152,7 @@ function fillAndStrokeElements(
       nodeShapeElements(
         node,
         paint,
-        solidFillOpacity(fill, ctx.colors),
+        paintFillOpacity(fill, ctx.colors),
         index === drawn.length - 1 ? strokeAttrs : {},
         ctx,
         visibleFills.indexOf(fill)
@@ -183,17 +190,18 @@ function appendChildContent(
   }
 }
 
-/** A paint's SVG color and, for an sRGB solid, the `fill-opacity` beside it. */
+/** A paint's SVG color and the `fill-opacity` beside it, unless the color carries it. */
 function exportedFill(
   fill: Fill | undefined,
   node: SceneNode,
-  ctx: SVGExportContext
+  ctx: SVGExportContext,
+  box?: GradientBox
 ): { color: string | null; opacity: number | undefined } {
-  if (!fill) return { color: null, opacity: undefined }
-  return {
-    color: resolveFill(fill, node, ctx),
-    opacity: solidFillOpacity(fill, ctx.colors)
+  const color = fill ? resolveFill(fill, node, ctx, box) : null
+  if (!fill || color === null) {
+    return { color: null, opacity: undefined }
   }
+  return { color, opacity: paintFillOpacity(fill, ctx.colors) }
 }
 
 function renderNode(node: SceneNode, ctx: SVGExportContext): SVGNode | null {
@@ -226,23 +234,31 @@ function layerId(name: string, ids: NonNullable<SVGExportContext['layerIds']>): 
   return id
 }
 
-function drawNode(node: SceneNode, ctx: SVGExportContext): SVGNode | null {
+function textElements(node: SceneNode, visibleStrokes: Stroke[], ctx: SVGExportContext): SVGNode[] {
+  // A text's gradient spans its layer, as the canvas draws it, not just its characters' box.
+  const drawnFill = node.fills.find(isDrawnPaint)
+  const fill = exportedFill(drawnFill, node, ctx, 'layer')
+  const text = renderTextNode(node, drawnFill ? fill.color : 'none', ctx, fill.opacity)
+  const strokes = textStrokeElements(node, visibleStrokes, ctx)
+  return isPathTextWithStrokeGeometry(node) ? [...strokes, text] : [text, ...strokes]
+}
+
+function drawNode(layer: SceneNode, ctx: SVGExportContext): SVGNode | null {
+  const node = withDrawnStrokes(layer, ctx.graph)
   const effects = layerEffects(node, ctx)
   const { attrs: groupAttrs, clipId } = buildGroupAttrs(node, ctx)
   if (ctx.includeNodeIds) groupAttrs['data-op-node-group'] = node.id
 
+  const visibleStrokes = node.strokes.filter(
+    (stroke) => isDrawnPaint(stroke) && drawsStroke(node, stroke)
+  )
+
   if (node.type === 'TEXT') {
-    const fill = exportedFill(
-      node.fills.find((f) => f.visible),
-      node,
-      ctx
-    )
-    const text = renderTextNode(node, fill.color, ctx, fill.opacity)
-    return svgElement('g', groupAttrs, withLayerEffects([text], effects, groupAttrs))
+    const drawn = textElements(node, visibleStrokes, ctx)
+    return svgElement('g', groupAttrs, withLayerEffects(drawn, effects, groupAttrs))
   }
 
   const visibleFills = node.fills.filter((f) => f.visible)
-  const visibleStrokes = node.strokes.filter((s) => s.visible)
   const tint = ctx.tint?.(node) ?? []
   const ownFill = visibleFills.length > 0 && !hasPathLevelFills(node) ? visibleFills[0] : undefined
   const fill = exportedFill(ownFill, node, ctx)
@@ -250,8 +266,9 @@ function drawNode(node: SceneNode, ctx: SVGExportContext): SVGNode | null {
   const fillAttr = tintedFill ? CURRENT_COLOR : fill.color
   // `currentColor` has no alpha. Display P3 normally bakes solid opacity into the color, which a
   // tint throws away, so a tinted solid keeps `fill-opacity` in every color space.
-  const fillOpacity = ownFill ? solidFillOpacity(ownFill, ctx.colors, tintedFill) : fill.opacity
-  const ownStrokes = svgStrokeAttrs(visibleStrokes, ctx.colors, node.strokeCap)
+  const fillOpacity =
+    ownFill && tintedFill ? paintFillOpacity(ownFill, ctx.colors, true) : fill.opacity
+  const ownStrokes = svgStrokeAttrs(visibleStrokes, node, ctx)
   const strokeAttrs =
     ownStrokes.stroke && tint.includes('stroke')
       ? { ...ownStrokes, stroke: CURRENT_COLOR }
@@ -403,16 +420,13 @@ export function renderNodeSVGElement(
   graph: SceneGraph,
   node: SceneNode,
   {
-    idPrefix,
     colorSpace = graph.documentColorSpace,
-    tint
+    ...services
   }: Pick<SVGExportOptions, 'colorSpace'> &
-    Partial<Pick<SVGExportContext, 'tint'>> & {
-      idPrefix: string
-    }
+    Pick<SVGExportContext, 'idPrefix' | 'tint' | 'booleanOutlines'>
 ): SVGNode | null {
   const colors = { from: graph.documentColorSpace, to: colorSpace }
-  const ctx: SVGExportContext = { defs: [], defIdCounter: 0, graph, colors, idPrefix, tint }
+  const ctx: SVGExportContext = { defs: [], defIdCounter: 0, graph, colors, ...services }
   const drawn = renderNode({ ...node, x: 0, y: 0, rotation: 0, opacity: 1 }, ctx)
   if (!drawn) return null
   // A straight line has no height or width, but its stroke still needs a viewport to draw in.

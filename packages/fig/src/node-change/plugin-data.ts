@@ -29,10 +29,11 @@ import { effectBindingTarget } from '@open-pencil/scene-graph/variables'
 import { FIGMA_MOTION_SHARED_KEY, FIGMA_MOTION_SHARED_NAMESPACE } from '../motion-native'
 import { readEffectiveFigmaRawField } from '../source-metadata'
 import {
-  referencesVariable,
+  consumptionEntryFields,
+  resolveTextStyleConsumptionEntry,
   resolveVariableConsumptionEntry,
-  VARIABLE_BINDING_FIELDS_INVERSE,
-  variableConsumptionEntries
+  variableConsumptionEntries,
+  referencesVariable
 } from './variable/bindings'
 import { effectBindingsFromKiwi } from './variable/effects'
 
@@ -109,12 +110,17 @@ export function extractBoundVariables(nc: NodeChange): Record<string, string> {
     )
   )
   for (const entry of variableConsumptionEntries(nc)) {
-    const binding = resolveVariableConsumptionEntry(entry)
-    if (binding) bindings[binding.field] = binding.variableId
-    else if (entry.variableField && !referencesVariable(entry.variableData?.dataType)) {
-      const field = VARIABLE_BINDING_FIELDS_INVERSE[entry.variableField]
-      if (field) bindings = omit(bindings, [field])
-    }
+    const binding =
+      resolveVariableConsumptionEntry(entry) ??
+      (nc.styleType === 'TEXT' ? resolveTextStyleConsumptionEntry(entry) : undefined)
+    // A face binds by style or by weight, so the record's FONT_STYLE replaces the other one.
+    if (binding)
+      bindings = {
+        ...omit(bindings, consumptionEntryFields(entry, nc.styleType === 'TEXT')),
+        [binding.field]: binding.variableId
+      }
+    else if (entry.variableField && !referencesVariable(entry.variableData?.dataType))
+      bindings = omit(bindings, consumptionEntryFields(entry, nc.styleType === 'TEXT'))
   }
   extractPaintBindings(nc, bindings)
   if (nc.effects) Object.assign(bindings, effectBindingsFromKiwi(nc.effects))

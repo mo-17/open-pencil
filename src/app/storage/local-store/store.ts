@@ -26,6 +26,8 @@ export type LocalCanvasStore = {
   getMeta(locator: LocalCanvasLocator): Promise<LocalCanvasMeta | null>
   readFig(locator: LocalCanvasLocator): Promise<Uint8Array | null>
   readThumb(locator: LocalCanvasLocator): Promise<Uint8Array | null>
+  /** The cover drawn for the exact local revision sent to the provider. */
+  readCover(locator: LocalCanvasLocator, revision: number): Promise<Uint8Array | null>
   writeCanvas(input: LocalCanvasWriteInput): Promise<LocalCanvasMeta>
   /** Index-only row for remote canvases not yet downloaded (no fig body). */
   upsertIndexMeta(meta: LocalCanvasIndexInput): Promise<LocalCanvasMeta>

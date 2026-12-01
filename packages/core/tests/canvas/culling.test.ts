@@ -20,6 +20,7 @@ function createCanvas() {
   return {
     save: canvasMock('save'),
     restore: canvasMock('restore'),
+    restoreToCount: canvasMock('restoreToCount'),
     translate: canvasMock('translate'),
     concat: mock((_matrix: Mat3) => undefined),
     rotate: canvasMock('rotate'),

@@ -70,12 +70,12 @@ function groupsInFlow(graph: SceneGraph, groupIds: Iterable<string>): boolean {
  * Draws each path in its box once boxes have their final size, which fill and fit sizing only give
  * once laid out, and redraws each icon laying out sized.
  */
-function drawAtFinalSize(build: Build, laidOut: boolean): void {
+function drawAtFinalSize(build: Build, laidOut: boolean, keepEmptyAxes = false): void {
   for (const [id, pen] of build.effective) {
     const node = build.graph.getNode(id)
     if (!node) continue
     if (pen.type === 'path') {
-      const network = pathNetwork(pen, node.width, node.height)
+      const network = pathNetwork(pen, node.width, node.height, keepEmptyAxes)
       if (network) node.vectorNetwork = network
     } else if (pen.type === 'icon' && laidOut) {
       // In the themes the icon was read in, which its colour and glyph may take variables from.
@@ -93,6 +93,7 @@ function applyDocumentMetadata(graph: SceneGraph, page: SceneNode, doc: PenDocum
 
 function finishPenLayout(build: Build, layout: PenReadOptions['layout']): void {
   const { graph } = build
+  if (layout) drawAtFinalSize(build, false, true)
   layout?.(graph)
   drawAtFinalSize(build, layout !== undefined)
   const spread = layout ? spreadAround(graph, [...build.aroundIds]) : false

@@ -1,5 +1,6 @@
+import { stillContentKey } from '@open-pencil/scene-graph/paints'
 import type { ShaderFrameStatus } from '@open-pencil/core'
-import { readShaderPaints, shaderPresetKey } from '@open-pencil/scene-graph/shaders'
+import { readShaderPaints } from '@open-pencil/scene-graph/shaders'
 
 function editor() {
   const store = window.openPencil?.getStore?.()
@@ -98,7 +99,7 @@ export function shaderPlaybackStatusProbe() {
   const node = layer()
   const shader = readShaderPaints(node).at(0)
   if (!shader) throw new Error('Shader status fixture missing')
-  const preset = shaderPresetKey(shader.preset)
+  const preset = stillContentKey(shader.preset)
   return {
     startPreview: () => store.startPlay(),
     show: (phase: NonNullable<ShaderFrameStatus['playback']>) =>

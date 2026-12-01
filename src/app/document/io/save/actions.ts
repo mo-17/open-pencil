@@ -14,7 +14,8 @@ import {
   type DocumentWriteOptions,
   type DocumentWriteTarget
 } from '@/app/document/io/write'
-import { storageKeepsComments } from '@/app/integrations/storage/providers'
+import { storageCoverDrawer, storageKeepsComments } from '@/app/integrations/storage/providers'
+import type { StorageCoverDrawer } from '@/app/integrations/storage/types'
 import { rememberRecentFile } from '@/app/recent-files'
 import { isTauri } from '@/app/tauri/env'
 
@@ -40,8 +41,8 @@ type StreamedFigFile = Readonly<{
   sceneVersion: number
 }>
 
-type SaveActionsOptions = Omit<DocumentSourceAccess, 'getSavedVersion' | 'hasWritableSource'> &
-  Partial<Pick<DocumentSourceAccess, 'hasWritableSource'>> & {
+type SaveActionsOptions = Omit<DocumentSourceAccess, 'getSavedVersion' | 'hasWritableSource' | 'getDocumentKeeper' | 'setDocumentKeeper'> &
+  Partial<Pick<DocumentSourceAccess, 'hasWritableSource' | 'getDocumentKeeper' | 'setDocumentKeeper'>> & {
     state: NamedDocumentState
     buildFigFile?: () => BuiltFigFile | Promise<BuiltFigFile>
     buildFigStream?: (
@@ -49,6 +50,7 @@ type SaveActionsOptions = Omit<DocumentSourceAccess, 'getSavedVersion' | 'hasWri
       withoutComments?: boolean
     ) => StreamedFigFile | Promise<StreamedFigFile>
     startWatchingFile: () => void
+    buildCover?: (draw: StorageCoverDrawer) => Uint8Array | null
     onWriteSuccess?: (version: number) => void | Promise<void>
     onDownloadSuccess?: (version: number) => void | Promise<void>
   }
@@ -65,12 +67,15 @@ export function createSaveActions({
   setDownloadName,
   getStorageBinding,
   setStorageBinding,
+  getDocumentKeeper = () => null,
+  setDocumentKeeper = () => undefined,
   setSourceIdentity,
   getSourceRevision,
   markSourceChanged,
   setSavedVersion,
   setLastWriteTime,
   startWatchingFile,
+  buildCover,
   onWriteSuccess,
   onDownloadSuccess
 }: SaveActionsOptions) {
@@ -110,7 +115,11 @@ export function createSaveActions({
   ): Promise<void> {
     const progress = startSaveProgress()
     try {
-      await writeFile(target, progress.track(stream), options)
+      const draw = target.kind === 'storage' ? storageCoverDrawer(target.binding.providerId) : undefined
+      await writeFile(target, progress.track(stream), {
+        ...options,
+        coverBytes: draw ? (buildCover?.(draw) ?? null) : undefined
+      })
     } finally {
       progress.end()
     }
@@ -172,6 +181,10 @@ export function createSaveActions({
         documentName: state.documentName
       }
     }
+    const keeper = getDocumentKeeper()
+    if (keeper) {
+      return { kind: 'keeper', keeper, fileName: getDownloadName() ?? documentFileName(state.documentName, state.documentKind) }
+    }
     const path = getFilePath()
     if (path && isTauri()) return { kind: 'tauri-path', path }
     const handle = getFileHandle()
@@ -190,10 +203,13 @@ export function createSaveActions({
         binding.authority?.authorizationVersion === target.binding.authority?.authorizationVersion
       )
     }
-    if (target.kind === 'tauri-path') {
-      return getStorageBinding() === null && getFilePath() === target.path
-    }
-    return getStorageBinding() === null && getFileHandle() === target.handle
+    if (getStorageBinding()) return false
+    const keeper = getDocumentKeeper()
+    if (target.kind === 'keeper') return keeper === target.keeper
+    if (keeper) return false
+    return target.kind === 'tauri-path'
+      ? getFilePath() === target.path
+      : getFileHandle() === target.handle
   }
 
   function sourceIsUnchanged(revision: number, target?: DocumentWriteTarget): boolean {
@@ -269,6 +285,7 @@ export function createSaveActions({
       await writeArchive({ kind: 'tauri-path', path }, built.stream)
       if (!sourceIsUnchanged(sourceRevision)) return false
       setStorageBinding(null)
+      setDocumentKeeper(null)
       setFilePath(path)
       setFileHandle(null)
       state.documentName = documentNameFromFigPath(path)
@@ -311,6 +328,7 @@ export function createSaveActions({
     }
     if (!sourceIsUnchanged(sourceRevision)) return false
     setStorageBinding(null)
+    setDocumentKeeper(null)
     setFileHandle(handle)
     setFilePath(null)
     state.documentName = documentNameFromFigPath(handle.name)
@@ -337,6 +355,7 @@ export function createSaveActions({
 
   async function finishDownload(filename: string, built: StreamedFigFile): Promise<boolean> {
     setStorageBinding(null)
+    setDocumentKeeper(null)
     setFileHandle(null)
     setFilePath(null)
     setDownloadName(filename)

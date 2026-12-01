@@ -1,7 +1,7 @@
 import type { CanvasKit } from '@open-pencil/canvaskit'
 import type { FigArchiveLimits } from '@open-pencil/fig'
 import type { PenParseLimits } from '@open-pencil/pen'
-import type { ColorProfile, SceneGraph } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode, ColorProfile } from '@open-pencil/scene-graph'
 
 import type { SkiaRenderer } from '#core/canvas'
 import type { IconProvider } from '#core/icons'
@@ -176,6 +176,11 @@ export interface IOFormatAdapter<Id extends string = string> {
   laysOutOnRead?: boolean
 
   matchesFile?(fileName: string, mimeType?: string): boolean
+  /**
+   * Whether the format exports `node`, for a format that exports only some kinds of layer, such
+   * as Markdown, which exports a spec. Left out, it exports any layer.
+   */
+  exportsNode?(node: SceneNode): boolean
 
   readDocument?(
     input: ReadDocumentInput,

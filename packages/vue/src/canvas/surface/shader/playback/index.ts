@@ -1,3 +1,4 @@
+import { stillContentKey } from '@open-pencil/scene-graph/paints'
 const SHADER_PLAYER_START_TIMEOUT_MS = 10_000
 
 import { usePreferredReducedMotion, useRafFn, watchThrottled } from '@vueuse/core'
@@ -16,7 +17,6 @@ import type { Rect } from '@open-pencil/scene-graph/primitives'
 import {
   readShaderPaints,
   type ShaderPreset,
-  shaderPresetKey
 } from '@open-pencil/scene-graph/shaders'
 
 import { provideShaderFrames } from '#vue/canvas/surface/shader/frames'
@@ -141,14 +141,14 @@ export function useShaderPlayback(options: {
     )
       return
     reported.set(hash, { source, phase, version })
-    editor.reportShaderPlaybackState(hash, shaderPresetKey(source.preset), phase)
+    editor.reportShaderPlaybackState(hash, stillContentKey(source.preset), phase)
   }
 
   function clearReport(hash: string) {
     const previous = reported.get(hash)
     if (!previous) return
     reported.delete(hash)
-    editor.reportShaderPlaybackState(hash, shaderPresetKey(previous.source.preset), null)
+    editor.reportShaderPlaybackState(hash, stillContentKey(previous.source.preset), null)
   }
 
   function fail(hash: string, player: Player) {
@@ -219,7 +219,7 @@ export function useShaderPlayback(options: {
     canvas.width = Math.max(1, Math.round(size.width / ratio))
     canvas.height = Math.max(1, Math.round(size.height / ratio))
     const player: Player = {
-      preset: shaderPresetKey(source.preset),
+      preset: stillContentKey(source.preset),
       source,
       controller: new AbortController(),
       close() {

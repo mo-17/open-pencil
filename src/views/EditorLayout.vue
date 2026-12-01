@@ -6,6 +6,8 @@ import { useRouter } from 'vue-router'
 import { useMessages } from '@open-pencil/vue/i18n'
 
 import { watchCloudAISetup } from '@/app/ai/providers/openpencil/setup'
+import { makeFigmaFromStore } from '@/app/automation/bridge/figma-factory'
+import { createAutomationCommandHandlers } from '@/app/automation/bridge/handlers'
 import { startCloud } from '@/app/cloud/integration'
 import { useAutosaveFeedback } from '@/app/document/autosave/feedback'
 import { useDocumentCloseProtection } from '@/app/document/close/use'
@@ -21,6 +23,7 @@ import { ALIYUN_DRIVE_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/ali
 import { BAIDU_NETDISK_STORAGE_PROVIDER_ID } from '@/app/integrations/storage/baidu-netdisk/config'
 import { offerCrashReports } from '@/app/reports/crash'
 import { useApplicationRuntimeGuideMenu } from '@/app/shell/menu/help/actions'
+import { commitFocusedField } from '@/app/shell/menu/save-actions'
 import { useAppTheme } from '@/app/shell/theme'
 import { toast } from '@/app/shell/ui'
 import { useRestartApprovals } from '@/app/shell/updater/approvals'
@@ -81,6 +84,8 @@ useRestartApprovals()
 useWebUpdates()
 startRecoverySession()
 useEventListener(window, 'pagehide', () => {
+  // A field still being typed in, such as a slide's notes, writes what it shows first.
+  commitFocusedField()
   void prepareForReload()
   endRecoverySession()
 })
@@ -97,7 +102,8 @@ onMounted(() => {
   onUnmounted(
     startCloud({
       leaveLinkAddress: () => router.isReady().then(() => router.replace('/')),
-      saveTo: (store, serverId) => openSaveTo(store, { profileId: serverId })
+      saveTo: (store, serverId) => openSaveTo(store, { profileId: serverId }),
+      handleAutomationRequest: createAutomationCommandHandlers(makeFigmaFromStore).handleRequest
     })
   )
   // Signing in to a Cloud plan with AI sets the models up, so nobody has to choose one.

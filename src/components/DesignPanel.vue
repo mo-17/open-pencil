@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-import { getNodeEditCapability } from '@open-pencil/core'
+import { getNodeEditCapability, resolveEditorProfile } from '@open-pencil/core'
+import { isGeneratedFrame, layerMoves, layerResizes } from '@open-pencil/scene-graph/generated'
 import { moduleValueFields } from '@open-pencil/core/plugins'
-import { layerResizes, isGeneratedFrame } from '@open-pencil/scene-graph/generated'
 import { readIcon } from '@open-pencil/scene-graph/icons'
 import { useComponentProperties } from '@open-pencil/vue'
 import { useEditorCommands } from '@open-pencil/vue/editor/commands'
@@ -32,6 +32,7 @@ import ConnectorSection from '@/components/figjam/connector/ConnectorSection.vue
 import ShapeWithTextSection from '@/components/figjam/shape-with-text/ShapeWithTextSection.vue'
 import StickySection from '@/components/figjam/sticky/StickySection.vue'
 import { COMPONENT_TYPES, nodeIcon } from '@/components/icons'
+import SpecSection from '@/components/spec/SpecSection.vue'
 import IconButton from '@/components/ui/button/IconButton.vue'
 import Tip from '@/components/ui/overlay/Tip.vue'
 import PanelHeader from '@/components/ui/panel/PanelHeader.vue'
@@ -96,6 +97,7 @@ import TextContentControl from './properties/text-content/TextContentControl.vue
 import TextContentSection from './properties/text-content/TextContentSection.vue'
 import TypographySection from './properties/TypographySection.vue'
 import VariablesSection from './properties/VariablesSection.vue'
+import SlideSizeSection from './slides/SlideSizeSection.vue'
 
 interface InspectorWorkspaceBarHandle {
   focusStudioConfig: () => void
@@ -476,6 +478,8 @@ const strokesAndEffects = useSceneComputed(() =>
 const freeStyle = useSceneComputed(() =>
   store.getSelectedNodes().every((selected) => !isGeneratedFrame(selected))
 )
+const filmstrip = computed(() => resolveEditorProfile(store.state).filmstrip)
+const selectionMoves = useSceneComputed(() => store.getSelectedNodes().every(layerMoves))
 </script>
 
 <template>
@@ -535,7 +539,7 @@ const freeStyle = useSceneComputed(() =>
       </InspectorSection>
       <InspectorSection
         v-else-if="sectionId === 'position'"
-        v-show="sectionVisible('position', showMultiPosition)"
+        v-show="sectionVisible('position', showMultiPosition && selectionMoves)"
         id="position"
         :label="panels.position"
         v-bind="inspectorSectionState('position')"
@@ -644,6 +648,7 @@ const freeStyle = useSceneComputed(() =>
       <TextContentSection v-if="node.type === 'TEXT'" :node-id="node.id" />
       <StatusSection />
       <StickySection />
+      <SpecSection v-if="node.type === 'SPEC'" :node-id="node.id" />
       <ShapeWithTextSection />
       <ConnectorSection />
       <InspectorWorkspaceBar
@@ -741,7 +746,7 @@ const freeStyle = useSceneComputed(() =>
 
         <InspectorSection
           v-else-if="sectionId === 'position'"
-          v-show="sectionVisible('position', showSinglePosition)"
+          v-show="sectionVisible('position', showSinglePosition && node.type !== 'CONNECTOR' && layerMoves(node))"
           id="position"
           :label="panels.position"
           v-bind="inspectorSectionState('position')"
@@ -761,7 +766,7 @@ const freeStyle = useSceneComputed(() =>
           :highlighted="sectionHighlighted('layout', panels.layout)"
         >
           <FramePresetSelect v-if="node.type === 'FRAME' && !readIcon(node)" />
-          <LayoutSection v-if="node && layerResizes(node)" />
+          <LayoutSection v-if="node && layerMoves(node) && layerResizes(node)" />
           <LayoutGridSection v-if="supportsLayoutGuides" />
         </InspectorSection>
 
@@ -901,6 +906,7 @@ const freeStyle = useSceneComputed(() =>
         :highlighted="sectionHighlighted('page', panels.page)"
       >
         <PageSection />
+        <SlideSizeSection v-if="filmstrip" />
         <StatusesSection />
         <DocumentSection />
       </InspectorSection>

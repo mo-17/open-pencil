@@ -7,34 +7,10 @@
  */
 import { compileSchema, encodeBinarySchema } from '../schema-runtime'
 import { decompressFigKiwiData, loadFigDataDecompressor } from './container'
-import type { FigmaMessage, NodeChange } from './message-types'
 import { isZstdCompressed, getKiwiMessageType } from './protocol'
+import type { FigmaMessage, NodeChange } from './records'
 import figmaSchema from './schema'
 import type { Color } from './types'
-export {
-  type ParentIndex,
-  type ImageSource,
-  type VideoSource,
-  type Paint,
-  type Effect,
-  type VariableAliasValue,
-  type VariableAnyValue,
-  type VariableDataEntry,
-  type VariableConsumptionEntry,
-  type VariableDataValuesEntry,
-  type PluginData,
-  type PluginRelaunchData,
-  type FigmaObjectAnimationList,
-  type AssetRef,
-  type StyleReference,
-  type ComponentPropertyValue,
-  type ComponentPropertyDefinition,
-  type ComponentPropertyReference,
-  type InstanceSymbolData,
-  type TextLineData,
-  type NodeChange,
-  type FigmaMessage
-} from './message-types'
 
 interface CompiledSchema {
   encodeMessage(message: unknown): Uint8Array
@@ -119,6 +95,32 @@ export function peekMessageType(data: Uint8Array): number | null {
     return null
   }
 }
+
+export type {
+  AssetRef,
+  CodeComponentId,
+  ComponentPropertyDefinition,
+  ComponentPropertyReference,
+  ComponentPropertyValue,
+  Effect,
+  FigmaMessage,
+  FigmaObjectAnimationList,
+  ImageSource,
+  InstanceSymbolData,
+  NodeChange,
+  Paint,
+  ParentIndex,
+  PluginData,
+  PluginRelaunchData,
+  StyleReference,
+  TextLineData,
+  VariableAliasValue,
+  VariableAnyValue,
+  VariableConsumptionEntry,
+  VariableDataEntry,
+  VariableDataValuesEntry,
+  VideoSource
+} from './records'
 
 /**
  * Create a NODE_CHANGES message

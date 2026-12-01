@@ -1,20 +1,23 @@
 import type { SceneGraph } from '@open-pencil/scene-graph'
 
-import { requestOriginalArchive } from '#core/kiwi/fig/population/client'
+import { figArchive } from './archive/access'
+import { archiveChanges } from './archive/changes'
 
-const originalFigArchives = new WeakMap<SceneGraph, () => Promise<Uint8Array>>()
-
-export function registerOriginalFigArchive(
-  graph: SceneGraph,
-  requestArchive: () => Promise<Uint8Array>
-): void {
-  originalFigArchives.set(graph, requestArchive)
+function canReuseArchive(graph: SceneGraph): boolean {
+  const changes = archiveChanges(graph)
+  return (
+    !!changes &&
+    changes.touched.size === 0 &&
+    changes.refreshedPaints.size === 0 &&
+    changes.changedVariables.size === 0 &&
+    !changes.collectionsChanged &&
+    !changes.documentChanged
+  )
 }
 
 export async function originalFigArchive(graph: SceneGraph): Promise<Uint8Array | null> {
-  return (await originalFigArchives.get(graph)?.()) ?? (await requestOriginalArchive(graph))
-}
-
-export function releaseOriginalFigArchive(graph: SceneGraph): void {
-  originalFigArchives.delete(graph)
+  const archive = figArchive(graph)
+  if (!archive || !canReuseArchive(graph)) return null
+  const bytes = await archive.original()
+  return canReuseArchive(graph) ? bytes : null
 }

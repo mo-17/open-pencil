@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test'
 
 import { createEditor } from '@open-pencil/core'
 import { SceneGraph } from '@open-pencil/scene-graph'
+import { stillContentKey } from '@open-pencil/scene-graph/paints'
 import {
   createShaderPaint,
   shaderOfPaint,
-  shaderPresetKey,
   withShaderPaints,
   type ShaderPreset
 } from '@open-pencil/scene-graph/shaders'
@@ -42,7 +42,7 @@ describe('shader paints', () => {
     editor.setShaderPaint([id], 'fills', 0, AURORA)
     await editor.settleShaderFrames()
     const image = read().fills[0].imageHash ?? ''
-    const preset = shaderPresetKey(AURORA)
+    const preset = stillContentKey(AURORA)
     const version = editor.state.sceneVersion
     const metadata = structuredClone(read().pluginData)
     for (const phase of ['starting', 'playing', 'limited', 'offscreen'] as const) {
@@ -55,7 +55,7 @@ describe('shader paints', () => {
     }
     expect(editor.state.sceneVersion).toBe(version)
     expect(read().pluginData).toEqual(metadata)
-    editor.reportShaderPlaybackState(image, shaderPresetKey(SWIRL), null)
+    editor.reportShaderPlaybackState(image, stillContentKey(SWIRL), null)
     expect(editor.getShaderFrameStatus(id, image)?.playback).toBe('offscreen')
     editor.reportShaderPlaybackState(image, preset, null)
     expect(editor.getShaderFrameStatus(id, image)?.playback).toBeUndefined()
@@ -75,7 +75,7 @@ describe('shader paints', () => {
     await editor.settleShaderFrames()
     const image = read().fills[0].imageHash ?? ''
     const saved = editor.graph.images.get(image)
-    const preset = shaderPresetKey(AURORA)
+    const preset = stillContentKey(AURORA)
     editor.reportShaderPlaybackState(image, preset, 'playing')
     editor.reportShaderPlaybackFailure(image, preset)
     expect(editor.getShaderFrameStatus(id, image)).toMatchObject({
@@ -93,7 +93,7 @@ describe('shader paints', () => {
     await editor.settleShaderFrames()
     const image = read().fills[0].imageHash ?? ''
     const version = editor.state.sceneVersion
-    editor.reportShaderPlaybackFailure(image, shaderPresetKey(AURORA))
+    editor.reportShaderPlaybackFailure(image, stillContentKey(AURORA))
     expect(editor.getShaderFrameStatus(id, image)).toMatchObject({
       phase: 'saved',
       reason: 'failed',
@@ -102,16 +102,16 @@ describe('shader paints', () => {
     expect(editor.state.sceneVersion).toBe(version)
     editor.setShaderRasterizer({ render: async () => null })
     expect(editor.getShaderFrameStatus(id, image)?.reason).toBe('failed')
-    editor.reportShaderPlaybackReady(image, shaderPresetKey(SWIRL))
+    editor.reportShaderPlaybackReady(image, stillContentKey(SWIRL))
     expect(editor.getShaderFrameStatus(id, image)?.reason).toBe('failed')
-    editor.reportShaderPlaybackReady(image, shaderPresetKey(AURORA))
+    editor.reportShaderPlaybackReady(image, stillContentKey(AURORA))
     expect(editor.getShaderFrameStatus(id, image)?.phase).toBe('ready')
     expect(editor.state.sceneVersion).toBe(version)
-    editor.reportShaderPlaybackFailure(image, shaderPresetKey(AURORA))
+    editor.reportShaderPlaybackFailure(image, stillContentKey(AURORA))
     editor.retryShaderFrames([id])
     await editor.settleShaderFrames()
     expect(editor.getShaderFrameStatus(id, image)?.phase).toBe('ready')
-    editor.reportShaderPlaybackFailure(image, shaderPresetKey(SWIRL))
+    editor.reportShaderPlaybackFailure(image, stillContentKey(SWIRL))
     expect(editor.getShaderFrameStatus(id, image)?.phase).toBe('ready')
     editor.dispose()
   })
@@ -246,7 +246,7 @@ describe('shader paints', () => {
     expect(shaderOfPaint(read(), paint)?.frame).toEqual({
       width: 40,
       height: 20,
-      preset: shaderPresetKey(AURORA)
+      preset: stillContentKey(AURORA)
     })
 
     await editor.settleShaderFrames()

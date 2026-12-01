@@ -4,7 +4,7 @@ import { hitTestFrame } from '@open-pencil/scene-graph/hit-test'
 import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { LAYER_HIT_PAD } from '#core/constants'
 import type { EditorContext } from '#core/editor/types'
-import { resolveEditorProfile } from '#core/editor/views'
+import { canvasRootId, resolveEditorProfile, stagedSlide } from '#core/editor/views'
 import { createSceneGeometry } from '#core/geometry/scene'
 
 import { createSelectionPresentation, isPresentedNode } from './presentation'
@@ -28,6 +28,9 @@ export function createSelectionHitTestActions(
     locked = false
   ): SceneNode | null {
     const pad = LAYER_HIT_PAD / ctx.state.zoom
+    if (ctx.state.enteredContainerId && !ctx.graph.getNode(ctx.state.enteredContainerId)) {
+      ctx.state.enteredContainerId = null
+    }
     const hit = deep
       ? ctx.graph.hitTestDeep(cx, cy, scopeId, pad, presentation)
       : ctx.graph.hitTestSelectable(cx, cy, scopeId, ctx.state.selectedIds, {
@@ -50,7 +53,7 @@ export function createSelectionHitTestActions(
   }
 
   function hitTestPageAtPoint(cx: number, cy: number, deep = true): SceneNode | null {
-    return queryAtPoint(cx, cy, deep, ctx.state.contentEdit?.rootId ?? ctx.state.currentPageId)
+    return queryAtPoint(cx, cy, deep, canvasRootId(ctx.graph, ctx.state))
   }
 
   function hitTestAtPoint(
@@ -80,7 +83,7 @@ export function createSelectionHitTestActions(
       cx,
       cy,
       deep,
-      ctx.state.contentEdit?.rootId ?? ctx.state.currentPageId,
+      canvasRootId(ctx.graph, ctx.state),
       presentation
     )
   }
@@ -91,7 +94,7 @@ export function createSelectionHitTestActions(
       cx,
       cy,
       excludeIds,
-      ctx.state.contentEdit?.rootId ?? ctx.state.currentPageId,
+      canvasRootId(ctx.graph, ctx.state),
       createSelectionPresentation(ctx.graph, ctx.state.contentEdit?.rootId, ctx.state.tabsPreview)
     )
   }
@@ -114,6 +117,8 @@ export function createSelectionHitTestActions(
    * title, then a frame title. A right-click hits a locked layer's name as it hits its body.
    */
   function labelAt(renderer: SkiaRenderer, cx: number, cy: number): SceneNode | null {
+    // A slide on the stage hides every name around it, as the canvas draws none there.
+    if (stagedSlide(ctx.graph, ctx.state)) return null
     const preview = ctx.state.rotationPreview
     const graph = ctx.graph
     const filter = { locked: true }
@@ -153,14 +158,14 @@ export function createSelectionHitTestActions(
         cx,
         cy,
         false,
-        ctx.state.contentEdit?.rootId ?? ctx.state.currentPageId,
+        canvasRootId(ctx.graph, ctx.state),
         undefined,
         true
       ) ??
       ctx.graph.hitTestOpenContainer(
         cx,
         cy,
-        ctx.state.contentEdit?.rootId ?? ctx.state.currentPageId
+        canvasRootId(ctx.graph, ctx.state)
       )
     if (hit) {
       if (!ctx.state.selectedIds.has(hit.id)) {

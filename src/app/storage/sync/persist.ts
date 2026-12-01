@@ -49,6 +49,8 @@ export type PersistStorageCanvasOptions = StorageLocation & {
   /** Initial provider revision, when document identity was reserved remotely. */
   remoteRevision?: StorageRemoteRevision | null
   mutationLease?: StorageProfileMutationLease
+  /** The cover the save drew, for a provider that shows one; syncing sends it with the file. */
+  coverBytes?: Uint8Array | null
 }
 
 /** The preview a `.fig` carries, read in place. */
@@ -116,6 +118,7 @@ export async function persistStorageCanvasLocally(
         name: options.name,
         figBytes: options.figBytes,
         thumbBytes: thumbnailBytes,
+        coverBytes: options.coverBytes,
         syncStatus: 'pending',
         remoteRevision: options.remoteRevision
       })

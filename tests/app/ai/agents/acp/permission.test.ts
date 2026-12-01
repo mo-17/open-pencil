@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, jest } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
 
 import type {
   RequestPermissionRequest,
@@ -8,12 +8,12 @@ import type {
 import {
   cancelPermissionsForSession,
   permissionQueue,
+  permissionNotifier,
   currentPermission,
   requestPermissionFromUser,
   respondToPermission,
   rejectCurrentPermission
 } from '@/app/ai/agents/acp/permission'
-import { createOwnToolApproval } from '@/app/ai/agents/acp/tools'
 import { AGENT_INPUT_NOTIFY_DELAY_MS } from '@/constants'
 
 function makeRequest(
@@ -208,61 +208,67 @@ describe('acp-permission', () => {
   })
 })
 
-describe('permission for OpenPencil’s own tools', () => {
-  test('a call to OpenPencil’s server is allowed once without asking', () => {
-    const approval = createOwnToolApproval()
-    approval.noteUpdate({
-      sessionUpdate: 'tool_call_update',
-      toolCallId: 'tc-1',
-      rawInput: { providerIdentifier: 'open-pencil', toolName: 'get_current_page', args: {} }
-    })
-    expect(approval.answer(makeRequest())).toEqual({
-      outcome: { outcome: 'selected', optionId: 'allow' }
-    })
+afterEach(() => {
+  jest.useRealTimers()
+})
+
+describe('Native permission notices', () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
   })
 
-  test('Grok Build’s calls to OpenPencil’s server are allowed once without asking', () => {
-    const approval = createOwnToolApproval()
-    approval.noteUpdate({
-      sessionUpdate: 'tool_call',
-      toolCallId: 'tc-1',
-      title: 'use_tool',
-      rawInput: { tool_name: 'open-pencil__get_node', tool_input: { id: '1:2' } },
-      _meta: { 'x.ai/tool': { name: 'use_tool' } }
-    })
-    expect(approval.answer(makeRequest())).toEqual({
-      outcome: { outcome: 'selected', optionId: 'allow' }
-    })
+  afterEach(() => {
+    jest.useRealTimers()
   })
 
-  test('Antigravity CLI’s calls to OpenPencil’s server are allowed once without asking', () => {
-    const approval = createOwnToolApproval()
-    approval.noteUpdate({
-      sessionUpdate: 'tool_call',
-      toolCallId: 'tc-1',
-      title: 'Run mcp_open-pencil_get_node',
-      rawInput: { id: '1:2', toolSummary: 'Inspect the node' }
+  describe('permission notifications', () => {
+    test('a question left waiting notifies once, with its title', () => {
+      const notified: string[] = []
+      const onPermission = permissionNotifier((title) => notified.push(title))
+      onPermission({ id: 1, title: 'Run tests', waiting: true })
+      jest.advanceTimersByTime(AGENT_INPUT_NOTIFY_DELAY_MS - 1)
+      expect(notified).toEqual([])
+      jest.advanceTimersByTime(1)
+      expect(notified).toEqual(['Run tests'])
+      jest.advanceTimersByTime(AGENT_INPUT_NOTIFY_DELAY_MS)
+      expect(notified).toEqual(['Run tests'])
     })
-    expect(approval.answer(makeRequest())).toEqual({
-      outcome: { outcome: 'selected', optionId: 'allow' }
-    })
-  })
 
-  test('another server’s calls and the agent’s own tools are left to the person', () => {
-    const approval = createOwnToolApproval()
-    approval.noteUpdate({
-      sessionUpdate: 'tool_call_update',
-      toolCallId: 'tc-1',
-      rawInput: { providerIdentifier: 'github', toolName: 'create_issue', args: {} }
+    test('a question answered before the delay notifies nothing', () => {
+      const notified: string[] = []
+      const onPermission = permissionNotifier((title) => notified.push(title))
+      onPermission({ id: 1, title: 'Run tests', waiting: true })
+      onPermission({ id: 1, title: 'Run tests', waiting: false })
+      jest.advanceTimersByTime(AGENT_INPUT_NOTIFY_DELAY_MS)
+      expect(notified).toEqual([])
     })
-    approval.noteUpdate({
-      sessionUpdate: 'tool_call',
-      toolCallId: 'tc-2',
-      title: 'rm -rf build',
-      kind: 'execute',
-      rawInput: { command: 'rm -rf build' }
+
+    test('an answered question leaves another one waiting to notify', () => {
+      const notified: string[] = []
+      const onPermission = permissionNotifier((title) => notified.push(title))
+      onPermission({ id: 1, title: 'Run tests', waiting: true })
+      onPermission({ id: 2, title: 'Edit file', waiting: true })
+      onPermission({ id: 1, title: 'Run tests', waiting: false })
+      jest.advanceTimersByTime(AGENT_INPUT_NOTIFY_DELAY_MS)
+      expect(notified).toEqual(['Edit file'])
     })
-    expect(approval.answer(makeRequest())).toBeNull()
-    expect(approval.answer({ ...makeRequest(), toolCall: { toolCallId: 'tc-2' } })).toBeNull()
+
+    test('two questions with one title are told apart by their ids', () => {
+      const notified: string[] = []
+      const onPermission = permissionNotifier((title) => notified.push(title))
+      onPermission({ id: 1, title: 'Bash', waiting: true })
+      jest.advanceTimersByTime(AGENT_INPUT_NOTIFY_DELAY_MS)
+      onPermission({ id: 2, title: 'Bash', waiting: true })
+      // The first question, already notified, ends; the second still notifies.
+      onPermission({ id: 1, title: 'Bash', waiting: false })
+      jest.advanceTimersByTime(AGENT_INPUT_NOTIFY_DELAY_MS)
+      expect(notified).toEqual(['Bash', 'Bash'])
+    })
+
+    test('without a way to notify, a waiting question is ignored', () => {
+      const onPermission = permissionNotifier(null)
+      onPermission({ id: 1, title: 'Run tests', waiting: true })
+      expect(jest.getTimerCount()).toBe(0)
+    })
   })
 })

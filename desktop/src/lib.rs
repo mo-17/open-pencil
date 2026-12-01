@@ -1,3 +1,10 @@
+// Tauri deserializes a command's arguments and hands it managed state by value, so a command
+// cannot borrow them; plain functions take references.
+#![expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri commands take their arguments and state by value"
+)]
+
 mod acp_environment;
 mod agents;
 mod ai_window;
@@ -23,11 +30,14 @@ mod explicit_sync;
 mod files;
 mod fonts;
 mod google_drive;
+mod host;
 mod icons;
 mod launch;
 mod menu;
 mod motion_export;
 mod network;
+#[cfg(target_os = "linux")]
+mod pinch;
 mod onedrive;
 mod preview_window;
 mod source_export;
@@ -58,7 +68,7 @@ use credentials::{
     credential_access_paused, credential_read, credential_remove, credential_retry_access,
     credential_status, credential_store_availability, credential_write, CredentialVault,
 };
-use fonts::{list_system_fonts, load_system_font};
+use fonts::{family_font_files, font_files, read_font_file};
 use google_drive::{
     google_drive_oauth_authorize, google_drive_oauth_cancel, google_drive_oauth_refresh,
     google_drive_oauth_revoke, google_drive_transfer, GoogleDriveOAuthOperations,
@@ -92,7 +102,45 @@ use std::sync::Mutex;
 use system::window::show_main_window;
 use tauri::{Emitter, Manager};
 
+/// A package that runs no host programs finds an MCP server the person runs through its
+/// discovery file, so the editor may read it there. Elsewhere it holds the server's own token,
+/// which the app keeps from the editor (`host::mcp`).
+fn discovery_for_sandbox<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    capabilities: &DesktopCapabilities,
+) {
+    use tauri_plugin_fs::FsExt;
+    if capabilities.host_processes {
+        return;
+    }
+    let paths = [
+        app.path()
+            .home_dir()
+            .ok()
+            .map(|home| home.join("Library/Application Support/OpenPencil/mcp.json")),
+        app.path()
+            .local_data_dir()
+            .ok()
+            .map(|dir| dir.join("OpenPencil/mcp.json")),
+        app.path()
+            .runtime_dir()
+            .ok()
+            .map(|dir| dir.join("openpencil/mcp.json")),
+        app.path()
+            .home_dir()
+            .ok()
+            .map(|home| home.join(".openpencil/mcp.json")),
+    ];
+    for path in paths.into_iter().flatten() {
+        let _ = app.fs_scope().allow_file(path);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+#[expect(
+    clippy::expect_used,
+    reason = "the app cannot start without its Tauri runtime"
+)]
 pub fn run() {
     // A launcher may select an installed runtime (for example an NVM bin) that
     // is absent from the login shell. Retain it after fixing the shell PATH.
@@ -129,7 +177,7 @@ pub fn run() {
     ))]
     {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
-            launch::queue_deep_links(app, args::deep_links_from_args(&args));
+            launch::queue_deep_links(app, &args::deep_links_from_args(&args));
             launch::queue_open_paths(
                 app,
                 args::open_paths_from_args(args, std::path::Path::new(&cwd)),
@@ -168,6 +216,18 @@ pub fn run() {
         .manage(launch::PendingRooms::default())
         .manage(NativeMenuState(Mutex::new(NativeMenuInputs::default())))
         .manage(launch::PendingCloudLinks::default())
+        .manage(host::HostProcesses::default())
+        .manage(files::grants::FileGrants::default())
+        .manage(host::permission::Permissions::default())
+        // A reload starts the editor afresh: the programs the old page started go with it.
+        .on_page_load(|webview, payload| {
+            if webview.label() == "main"
+                && payload.event() == tauri::webview::PageLoadEvent::Started
+            {
+                let app = webview.app_handle();
+                app.state::<host::HostProcesses>().stop_all(app, true);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             agents::lookup::agent_lookup,
             acp_process_environment,
@@ -182,7 +242,17 @@ pub fn run() {
             files::fig::build_fig_file,
             close_ai_window,
             agents::lookup::agent_workspace,
+            host::host_start,
+            host::host_write,
+            host::host_kill,
+            host::mcp_tokens,
+            host::permission::permission_questions,
+            host::permission::permission_answer,
             files::fig::compress_fig_canvas,
+            files::grants::allow_save_partial,
+            files::grants::read_document_asset,
+            #[cfg(feature = "native-test")]
+            files::grants::native_test_allow_file,
             network::oauth::chatgpt_oauth_listen,
             network::oauth::chatgpt_oauth_wait,
             network::oauth::chatgpt_oauth_cancel,
@@ -218,15 +288,20 @@ pub fn run() {
             #[cfg(feature = "native-test")]
             launch::native_test_open_deep_link,
             system::opener::open_external_url,
+            system::windows::open_updater_window,
+            #[cfg(windows)]
+            system::snap_layouts::set_maximize_button_bounds,
             #[cfg(feature = "native-test")]
             system::opener::take_native_test_opened_urls,
             launch::paths::path_matches_suffix,
-            list_system_fonts,
-            load_system_font,
+            font_files,
+            family_font_files,
+            read_font_file,
             icons::sf_symbols_catalogue,
             icons::sf_symbols_render,
             proxy_http_request,
             cancel_http_request,
+            files::recent::missing_recent_files,
             files::recent::set_recent_files,
             set_native_menu_features,
             set_native_menu_disabled,
@@ -266,8 +341,12 @@ pub fn run() {
             handle_menu_event(app, event.id().0.as_str());
         })
         .setup(move |app| {
-            // Before the main window exists, so its first script can already spawn.
-            capabilities.grant(app.handle())?;
+            capabilities.grant_lowcode_host(app.handle())?;
+            // Before the grants are kept, so the next launch, which may run the server itself,
+            // does not give the editor the discovery file.
+            discovery_for_sandbox(app.handle(), &capabilities);
+            // Before the main window exists, so the files it reopens are reachable.
+            files::grants::restore(app.handle());
 
             #[cfg(feature = "native-test")]
             let native_test_profile = parse_native_test_profile(std::env::args_os().skip(1))
@@ -307,12 +386,29 @@ pub fn run() {
                 .first()
                 .cloned()
                 .ok_or("the main window is not configured")?;
-            let window = tauri::WebviewWindowBuilder::from_config(app.handle(), &main)?
+            let builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &main)?
                 .initialization_script(capabilities.init_script())
                 .on_new_window(system::opener::open_new_window_externally(
                     app.handle().clone(),
-                ))
-                .build()?;
+                ));
+            // On macOS the tab bar is the title bar: the page runs under it and the traffic
+            // lights sit centred in the bar's 38 px row (`src/app/shell/title-bar`). The y
+            // is not their top or centre: tao makes AppKit's title-bar container 14 + y tall and
+            // the buttons stay about 9 pt above its bottom, so their centre lands near y - 2.25.
+            #[cfg(target_os = "macos")]
+            let builder = builder
+                .title_bar_style(tauri::TitleBarStyle::Overlay)
+                .hidden_title(true)
+                .traffic_light_position(tauri::LogicalPosition::new(14.0, 21.0));
+            // On Windows it is too, ending in the page's own window buttons; Linux keeps the
+            // window manager's decorations until the page's setting removes them.
+            #[cfg(windows)]
+            let builder = builder.decorations(false);
+            let window = builder.build()?;
+            #[cfg(windows)]
+            app.manage(system::snap_layouts::SnapLayouts::default());
+            #[cfg(target_os = "linux")]
+            pinch::install(&window)?;
             fonts::watch::start(app.handle(), &window);
 
             launch::queue_open_paths(app.handle(), args::startup_open_paths());
@@ -324,7 +420,7 @@ pub fn run() {
             // `Opened` arm further down keeps handling file URLs.
             let handle = app.handle().clone();
             app.deep_link().on_open_url(move |event| {
-                launch::queue_deep_links(&handle, event.urls());
+                launch::queue_deep_links(&handle, &event.urls());
             });
             #[cfg(any(windows, target_os = "linux"))]
             {
@@ -348,7 +444,7 @@ pub fn run() {
             // arrive between the registration above and this read — anything later goes
             // to `on_open_url` and is no longer in `current` by the time it is read.
             if let Ok(Some(urls)) = app.deep_link().get_current() {
-                launch::queue_deep_links(app.handle(), urls);
+                launch::queue_deep_links(app.handle(), &urls);
             }
 
             Ok(install_app_menu(
@@ -371,7 +467,7 @@ pub fn run() {
                 let paths = urls
                     .into_iter()
                     .filter_map(|url| url.to_file_path().ok())
-                    .filter_map(args::file_association_path)
+                    .filter_map(|path| args::file_association_path(&path))
                     .collect();
                 launch::queue_open_paths(_app, paths);
             }
@@ -380,6 +476,7 @@ pub fn run() {
                 has_visible_windows: false,
                 ..
             } => show_main_window(_app),
+            tauri::RunEvent::Exit => _app.state::<host::HostProcesses>().stop_all(_app, false),
             _ => {}
         });
 }

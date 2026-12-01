@@ -1,6 +1,6 @@
 import { uniq } from 'es-toolkit'
 
-const DEFAULT_WEB_FONT_SUBSETS = [
+export const DEFAULT_WEB_FONT_SUBSETS = [
   'latin',
   'latin-ext',
   'vietnamese',

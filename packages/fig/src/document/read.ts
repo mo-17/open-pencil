@@ -30,9 +30,11 @@ import { isComponentSetRecord } from '../node-change/convert'
 import {
   assetIdsByKey,
   createTextStyleLookup,
+  referencedStyle,
   type TextStyleLookup
 } from '../node-change/style/lookup'
 import { applyFillStyleRef, applyStyleRefsToFields } from '../node-change/style/refs'
+import { mergeVariableConsumptionMaps } from '../node-change/variable/bindings'
 import {
   type BindingReferenceDiagnostic,
   createBindingNormalizer,
@@ -43,12 +45,13 @@ import { planComponentConstruction } from './components'
 import { DecodedMap } from './decoded-map'
 import { collectSceneDependencies, type SourceDependencySelector } from './dependency-closure'
 import {
+  cyclicHierarchy,
   inheritComponentPropertyDefinitions,
   inheritFromAncestors,
   linkedPropertyCopies
 } from './property-inheritance'
 import { savedSlotContent } from './slot-content'
-import { vectorStyleTable } from './style-dependencies'
+import { STYLE_REFERENCE_FIELDS, vectorStyleTable } from './style-dependencies'
 import { createDocumentVariables, type DocumentVariables } from './variables'
 
 /** Indexed source document. Resources remain separate from scene occurrences. */
@@ -57,7 +60,8 @@ export function createDocumentReader(
   pageIds?: ReadonlySet<string>,
   sourceDependencies?: SourceDependencySelector
 ) {
-  return createScopedReader(wholeRecords(source), pageIds, sourceDependencies)
+  const records = wholeRecords(source)
+  return createScopedReader(records, pageIds, sourceDependencies, liveStyleIds(records.records))
 }
 
 /**
@@ -75,6 +79,7 @@ export const RECORD_HEADER_FIELDS = [
   'key',
   'version',
   'styleType',
+  'isSoftDeleted',
   'overrideKey',
   // A variant's copies of its set's properties are read for every variant a page links, which
   // would otherwise keep each variant's whole record decoded for the session.
@@ -92,17 +97,29 @@ export function createArchiveDocumentReader(
   const parsed = parseFigBuffer(bytes, options, {
     NodeChange: RECORD_HEADER_FIELDS
   })
+  const records = archiveRecords(parsed.nodeChanges)
   return {
     figKiwiVersion: parsed.figKiwiVersion,
     figSchemaDeflated: parsed.figSchemaDeflated,
     kind: parsed.kind,
     objectAnimations: parsed.objectAnimations,
-    reader: createScopedReader(archiveRecords(parsed.nodeChanges), pageIds, sourceDependencies),
+    reader: createScopedReader(records, pageIds, sourceDependencies, liveStyleIds(records.records)),
     blobs: parsed.blobs,
     images: parsed.images,
     /** The archive's record headers, which carry the identities patching numbers from. */
     records: parsed.nodeChanges
   }
+}
+
+/**
+ * The styles a file lists as its own: every style record it has not deleted. They live on Figma's
+ * internal canvas, which no page loads, so they open with the document whether or not a layer
+ * uses them yet.
+ */
+function liveStyleIds(records: readonly NodeChange[]): string[] {
+  return records.flatMap((record) =>
+    record.styleType && !record.isSoftDeleted && record.guid ? [guidToString(record.guid)] : []
+  )
 }
 
 /** Whole records, prepared, by the record or header that stands for them. */
@@ -135,7 +152,8 @@ interface ReaderRecords {
 
 /**
  * Gives a record the fields of the styles it names, as do its overrides, its text's ranges and its
- * vector's regions, whose style table entry may name a style without its paints.
+ * vector's regions, whose style table entry may name a style without its paints. A style's own
+ * record keeps its fields: Figma ignores the style references it carries, even one naming itself.
  */
 function resolveStyleFields(
   styles: Parameters<typeof applyStyleRefsToFields>[0],
@@ -143,10 +161,37 @@ function resolveStyleFields(
   assets: ReadonlyMap<string, string>,
   isOverride = false
 ): void {
+  if (node.styleType) return
   applyStyleRefsToFields(styles, node, assets, isOverride)
   paintTextRangesFromFillStyles(styles, node, assets)
   for (const entry of vectorStyleTable(node)) applyStyleRefsToFields(styles, entry, assets)
+  for (const record of [
+    node,
+    ...(node.textData?.styleOverrideTable ?? []),
+    ...vectorStyleTable(node)
+  ])
+    detachDeletedStyles(styles, record, assets)
   for (const override of symbolOverridesOf(node)) resolveStyleFields(styles, override, assets, true)
+}
+
+/**
+ * A layer whose style Figma deleted shows detached, as Figma shows it: it keeps the values the
+ * style gave it, and a text the variables its style bound, without the reference. The archive
+ * keeps the reference for a layer left as is.
+ */
+function detachDeletedStyles(
+  styles: Parameters<typeof applyStyleRefsToFields>[0],
+  record: NodeChange,
+  assets: ReadonlyMap<string, string>
+): void {
+  for (const field of STYLE_REFERENCE_FIELDS) {
+    const style = referencedStyle(styles, record[field], assets)
+    if (!style?.isSoftDeleted) continue
+    // Paints and effects carry their variables in the values they copied; text fields do not.
+    if (field === 'styleIdForText')
+      Object.assign(record, mergeVariableConsumptionMaps(record, style))
+    record[field] = undefined
+  }
 }
 
 function paintTextRangesFromFillStyles(
@@ -241,7 +286,7 @@ function archiveRecords(headers: readonly NodeChange[]): ReaderRecords {
   /** Records whose preparation is running: preparing an ancestor reaches them only in a cycle. */
   const preparing = new Set<NodeChange>()
   const prepare = (header: NodeChange, whole: WholeRecord): NodeChange => {
-    if (preparing.has(header)) throw new Error('Cyclic component-property ancestry')
+    if (preparing.has(header)) throw cyclicHierarchy(header)
     preparing.add(header)
     try {
       const record = decodeRecord(header)

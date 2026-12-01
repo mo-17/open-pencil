@@ -24,7 +24,7 @@ export interface ShaderFrameStatus {
  */
 export interface ShaderRasterizer {
   /**
-   * `preset`'s first frame at `size` pixels, encoded as `shaderFrameEncoding` picks, or null
+   * `preset`'s first frame at `size` pixels, encoded as `stillFrameEncoding` picks, or null
    * when it cannot draw here.
    */
   render(

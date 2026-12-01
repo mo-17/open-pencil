@@ -71,6 +71,7 @@ import {
   createTab,
   openingPreviousTabIds,
   openingStorageBindings,
+  emptyDocumentGraph,
   getTabById,
   allTabs,
   activeTabId,
@@ -88,6 +89,8 @@ export {
   activeTab,
   showsDocument,
   allTabs,
+  createDocumentTabWith,
+  emptyDocumentGraph,
   getActiveStore,
   getActiveTabId,
   getTabById,
@@ -369,6 +372,15 @@ export async function openStorageDocumentInNewTab(
             const local = getLocalCanvasStore()
             let bytes = await readCachedStorageDocument(local, binding, document, load.signal)
 
+            if (!bytes && document.revision === null && !(await local.getMeta(binding))?.hasFig) {
+              await showImportedGraph(
+                store,
+                emptyDocumentGraph(document.kind ?? 'design'),
+                () => store.setStorageDocumentSource(binding, document.name),
+                load
+              )
+              return
+            }
             if (!bytes) {
               const currentAuthority =
                 (await adapter.getAuthority?.({ signal: load.signal })) ?? null

@@ -6,7 +6,13 @@ import type { GuideOverlayState } from '#core/canvas/guides/types'
 import type { DesignIssueOverlay } from '#core/canvas/issues/types'
 import type { NodeEditOverlayState } from '#core/canvas/overlays/node-edit'
 import type { ConnectorTarget } from '#core/editor/connectors/attach'
-import type { BlurRampEdit, GradientEdit, PencilState, ShapeHandleHover } from '#core/editor/types'
+import type {
+  BlurRampEdit,
+  GradientEdit,
+  MeshEdit,
+  PencilState,
+  ShapeHandleHover
+} from '#core/editor/types'
 import type { RotationPreview } from '#core/geometry'
 import type { MotionLayoutPreviewNode } from '#core/layout'
 import type { TabsTabPreview } from '#core/plugins/content/tabs/preview'
@@ -41,6 +47,13 @@ export interface PresenceCursor {
   outline?: Rect[]
 }
 
+/** Where a presentation draws an animating layer, relative to where it is. */
+export interface LayerMotion {
+  x: number
+  y: number
+  opacity: number
+}
+
 export interface RenderOverlays {
   /** View-local Tabs choice, omitted from static exports. */
   tabsPreview?: TabsTabPreview | null
@@ -58,6 +71,11 @@ export interface RenderOverlays {
   /** Nodes a previewing canvas draws from its preview session instead of the document. */
   /** Layers a previewing canvas leaves to its live islands. */
   playIslands?: ReadonlySet<string>
+  /**
+   * Layers a presentation moves or fades as they animate onto or off their slide, by ID: an offset
+   * in their parent's coordinates and an opacity the layer's own is multiplied by.
+   */
+  layerMotion?: ReadonlyMap<string, LayerMotion>
   hoveredNodeId?: string | null
   /** Draw the pixel grid when zoomed in far enough. */
   showPixelGrid?: boolean
@@ -67,6 +85,8 @@ export interface RenderOverlays {
   gradientEdit?: GradientEdit | null
   /** The progressive blur whose start and end handles to draw in place of the selection. */
   blurRampEdit?: BlurRampEdit | null
+  /** The mesh gradient whose points and handles to draw in place of the selection. */
+  meshEdit?: MeshEdit | null
   transforming?: boolean
   measurementMode?: MeasurementMode
   editingTextId?: string | null

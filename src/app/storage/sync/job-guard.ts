@@ -24,6 +24,7 @@ export function storageSyncMetaMatchesJob(
 export type StorageSyncPutSnapshot = Readonly<{
   meta: LocalCanvasMeta
   fig: Uint8Array
+  cover: Uint8Array | null
 }>
 
 /** Read a byte snapshot only while metadata still belongs to this exact job/grant. */
@@ -34,10 +35,11 @@ export async function readStorageSyncPutSnapshot(
   const before = await store.getMeta(job.binding)
   if (!storageSyncMetaMatchesJob(before, job) || before.tombstoned || !before.hasFig) return null
   const fig = await store.readFig(job.binding)
+  const cover = await store.readCover(job.binding, job.revision)
   const after = await store.getMeta(job.binding)
   if (!storageSyncMetaMatchesJob(after, job) || after.tombstoned || !after.hasFig) return null
   if (!fig || fig.byteLength === 0) throw new Error('Local document missing for sync')
-  return { meta: after, fig }
+  return { meta: after, fig, cover }
 }
 
 export async function currentStorageSyncJobMeta(

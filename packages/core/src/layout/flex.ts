@@ -1,7 +1,7 @@
 import { once } from 'es-toolkit'
 
 import { isAutoLayoutMode, type LayoutSizing, type SceneNode } from '@open-pencil/scene-graph'
-import { layoutSizing } from '@open-pencil/scene-graph/layout'
+import { heldHugAxes, inLayoutFlow, layoutSizing } from '@open-pencil/scene-graph/layout'
 import { resolveNodeLayoutDirection } from '@open-pencil/scene-graph/text/direction'
 import type { LayoutNode } from '@open-pencil/taffy'
 
@@ -11,7 +11,7 @@ import { resolveTabsContent } from '#core/plugins/content/tabs'
 import {
   asLaidOutIn,
   fillKeepsSizeInHuggingParent,
-  heldHugAxes,
+  holdFillMinimum,
   ownAxisSizing,
   setCrossAxisSizing,
   setMainAxisSizing
@@ -82,10 +82,11 @@ function* insertFlexChildren(
 
     if (child.layoutPositioning === 'ABSOLUTE') {
       configureAbsoluteChild(item, child)
-    } else if (!child.visible) {
+    } else if (!inLayoutFlow(child)) {
       item.style.display = 'none'
     } else {
       yield* configureInFlowChild(item, child, parent, graph, direction)
+      holdFillMinimum(item, child, parent)
       alignCappedFill(item, child, parent, sizedAcross)
       flow.push(item)
     }

@@ -19,7 +19,7 @@ export type UploadOutcome = 'uploaded' | 'failed' | 'stopped'
 async function uploadState(locator: LocalCanvasLocator): Promise<'uploaded' | 'failed' | null> {
   const meta = await getLocalCanvasStore().getMeta(locator)
   if (meta?.syncStatus === 'synced') return 'uploaded'
-  if (meta?.syncStatus === 'error') return 'failed'
+  if (meta?.syncStatus === 'error' || meta?.syncStatus === 'trashed') return 'failed'
   // The engine parks a job it cannot finish until the person acts, rather than dropping it.
   const jobs = await getOutbox().list()
   return jobs.some(

@@ -31,10 +31,13 @@ import fillPickerTheme from '@/theme/fill-picker'
 
 const {
   fill,
+  types = true,
   selectedNodeIds = [],
   fillIndex = null
 } = defineProps<{
   fill: Fill
+  /** Whether it offers the gradient type, which shader stops do not use. */
+  types?: boolean
   selectedNodeIds?: string[]
   fillIndex?: number | null
 }>()
@@ -91,7 +94,7 @@ function listStopClass(active: boolean) {
     v-slot="root"
   >
     <div>
-      <div class="mb-2 w-28">
+      <div v-if="types" class="mb-2 w-28">
         <AppSelect
           :model-value="root.subtype"
           :options="root.subtypes"
@@ -128,8 +131,11 @@ function listStopClass(active: boolean) {
       </GradientEditorBar>
 
       <div class="mb-2">
-        <div class="mb-1 flex items-center justify-between">
+        <div class="mb-1 flex items-center">
           <span class="text-2xs text-muted">{{ panels.stops }}</span>
+          <span class="ms-auto" />
+          <!-- Room for what the gradient belongs to, as a shader's way back to its own colors. -->
+          <slot name="actions" />
           <IconButton
             :label="panels.addStop"
             data-test-id="fill-picker-add-stop"

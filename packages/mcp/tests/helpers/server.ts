@@ -265,7 +265,11 @@ async function handleMockCommand(
           id: 'doc-1',
           name: 'Mock document',
           ...(options.documentPath ? { path: options.documentPath } : {}),
-          active: true
+          kind: graph.documentKind,
+          active: true,
+          current_page_id: currentPage?.id ?? '',
+          current_page_name: currentPage?.name ?? '',
+          pages: pages.map((page) => ({ id: page.id, name: page.name }))
         }
       ]
     ).map((document) => ({

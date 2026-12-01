@@ -85,6 +85,7 @@ export function createExportTargetActions(editor: Editor, state: EditorState, io
       FigmaExportImageOptions,
       | 'useAbsoluteBounds'
       | 'colorSpace'
+      | 'quality'
       | 'bounds'
       | 'motionVisualStates'
       | 'generatedEffectTimeMs'

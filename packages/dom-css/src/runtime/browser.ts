@@ -89,6 +89,7 @@ const DEFAULT_COMPUTED_PROPERTIES = [
   'color',
   'column-gap',
   'content',
+  'direction',
   'display',
   'fill',
   'fill-opacity',
@@ -119,6 +120,7 @@ const DEFAULT_COMPUTED_PROPERTIES = [
   'left',
   'letter-spacing',
   'line-height',
+  'list-style-position',
   'list-style-type',
   'margin-bottom',
   'margin-left',
@@ -491,6 +493,9 @@ async function copyComputedStyles(
     // The address the picture loaded from, its `srcset` choice and the page's base applied.
     if (domElement instanceof view.HTMLImageElement && domElement.currentSrc)
       images.push([designElement, domElement.currentSrc])
+    // A video shows its poster until it plays, resolved against the page's base as `src` is.
+    if (domElement instanceof view.HTMLVideoElement && domElement.poster)
+      images.push([designElement, domElement.poster])
     if (backgroundImageURLs(designElement).length > 0) backgrounds.push(designElement)
   }
   // After the styles are copied: reading layout switches transforms off for a moment.

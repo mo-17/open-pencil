@@ -152,6 +152,7 @@
   "exclude": [
     "tests/e2e/native/**",
     "packages/feedback/**",
+    "src/service-worker/sw.ts",
     "tests/e2e/native-collab/**",
     "tests/helpers/tauri/native-global.d.ts",
     "tests/helpers/tauri/invoke.ts",

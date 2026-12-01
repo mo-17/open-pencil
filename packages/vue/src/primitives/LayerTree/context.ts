@@ -48,7 +48,8 @@ export interface LayerNode {
   visible: boolean
   locked: boolean
   moduleIdentity?: Pick<ModuleInstanceV1, 'pluginId' | 'moduleType'>
-  modeIds?: string[]
+  /** The variable modes set on the layer itself by collection id, which Figma tags its row with. */
+  variableModes?: Record<string, string>
   children?: LayerNode[]
 }
 

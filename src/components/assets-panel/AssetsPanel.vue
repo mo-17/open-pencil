@@ -2,12 +2,15 @@
 import { ContextMenuContent, ContextMenuItem, ContextMenuPortal } from 'reka-ui'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 
+import { canvasRootId } from '@open-pencil/core'
+import { cycleSafeParent } from '@open-pencil/scene-graph/instances'
 import type { SceneNode } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 import { errorMessage } from '@open-pencil/std/errors'
 import { focusStyles } from '@open-pencil/theme'
 import { useMessages } from '@open-pencil/vue/i18n'
 
+import { followWorkspaceLibraries } from '@/app/cloud/integration'
 import { componentAssetKey, matchesAssetQuery } from '@/app/assets/catalog'
 import { consumeAssetLibraryRequest, pendingAssetLibraryRequest } from '@/app/assets/navigation'
 import { captureAssetTarget } from '@/app/assets/target'
@@ -246,6 +249,7 @@ const selectedAsset = computed(
 )
 
 onMounted(() => {
+  followWorkspaceLibraries(editor, libraryService)
   void libraryService.refresh(editor).catch(() => {
     error.value = panels.value.assetLibraryLoadFailed
   })
@@ -301,7 +305,11 @@ async function insertAsset(asset: LocalAsset): Promise<boolean> {
     if (!isCurrent()) throw new Error(panels.value.assetTargetChanged)
     const component = componentId ? editor.graph.getNode(componentId) : null
     if (!component) throw new Error(panels.value.assetTargetChanged)
-    const parentId = editor.state.enteredContainerId ?? editor.state.currentPageId
+    const parentId = cycleSafeParent(
+      editor.graph,
+      editor.state.enteredContainerId ?? canvasRootId(editor.graph, editor.state),
+      [component.id]
+    )
     const point = insertionPoint(component, parentId)
     editor.createInstanceFromComponent(component.id, point.x, point.y, parentId)
     editor.requestRender()

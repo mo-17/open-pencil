@@ -7,11 +7,12 @@ import type { Fill } from '@open-pencil/scene-graph'
 import { createDefaultNode } from '@open-pencil/scene-graph/node-defaults'
 
 import { applyFill } from '#core/canvas/fills/paint'
+import { clearPatternTiles } from '#core/canvas/patterns/tiles'
 
 import { asRenderer } from './helpers'
 
 function createRenderer() {
-  // A real CanvasKit shader is a WASM handle the caller deletes once the paint holds it.
+  // The pattern cache owns the CanvasKit shader until the tile is invalidated.
   const patternShader = { id: 'pattern-shader', delete: mock(() => undefined) }
   const picture = {
     makeShader: mock(() => patternShader),
@@ -31,6 +32,11 @@ function createRenderer() {
   }
 
   return asRenderer({
+    fontGeneration: 0,
+    viewportImageRendering: false,
+    renderingSceneBacking: false,
+    worldViewport: { x: 0, y: 0, w: 0, h: 0 },
+    renderNode: mock(() => undefined),
     fillPaint: {
       setShader: mock(() => undefined),
       setColor: mock(() => undefined),
@@ -84,23 +90,22 @@ describe('schema fill fallback rendering', () => {
 
     expect(applyFill(renderer, fill, node, graph)).toBe(true)
     expect(renderer.fillPaint.setShader).toHaveBeenLastCalledWith(renderer.testShader)
+    expect(renderer.testShader.delete).not.toHaveBeenCalled()
+    clearPatternTiles(renderer)
     expect(renderer.testShader.delete).toHaveBeenCalledTimes(1)
     expect(renderer.fillPaint.setColorComponents).not.toHaveBeenCalledWith(0.2, 0.3, 0.4, 0.8)
   })
 
-  test.each(['PATTERN', 'NOISE', 'CUSTOM'] as const)(
-    'renders %s fills as solid fallback',
-    (type) => {
-      const renderer = createRenderer()
-      const fill: Fill = {
-        type,
-        color: { r: 0.2, g: 0.3, b: 0.4, a: 0.8 },
-        opacity: 1,
-        visible: true
-      }
-
-      expect(applyFill(renderer, fill, node, new SceneGraph())).toBe(true)
-      expect(renderer.fillPaint.setColorComponents).toHaveBeenCalledWith(0.2, 0.3, 0.4, 0.8)
+  test.each(['PATTERN', 'NOISE'] as const)('renders %s fills as solid fallback', (type) => {
+    const renderer = createRenderer()
+    const fill: Fill = {
+      type,
+      color: { r: 0.2, g: 0.3, b: 0.4, a: 0.8 },
+      opacity: 1,
+      visible: true
     }
-  )
+
+    expect(applyFill(renderer, fill, node, new SceneGraph())).toBe(true)
+    expect(renderer.fillPaint.setColorComponents).toHaveBeenCalledWith(0.2, 0.3, 0.4, 0.8)
+  })
 })

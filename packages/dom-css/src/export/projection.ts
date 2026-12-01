@@ -1,4 +1,4 @@
-import { type SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 import { readIcon } from '@open-pencil/scene-graph/icons'
 import { imageDataURL } from '@open-pencil/scene-graph/images'
 import { shaderContentNode, shaderOfPaint } from '@open-pencil/scene-graph/shaders'
@@ -19,7 +19,7 @@ import {
   layerShader,
   addShaderLayerStyle
 } from './projection/style'
-import { textElementContent } from './text'
+import { insideRightToLeftFrame, textElementContent } from './text'
 export { isPositioned } from './projection/style'
 
 const DOM_CSS_PLUGIN_ID = 'open-pencil-dom-css'
@@ -43,6 +43,8 @@ export interface SceneGraphToDesignOptions {
   canvasMetrics?: CanvasMetrics
   /** Hidden layers to project as shown, such as the tab panels a component reveals itself. */
   shown?: ReadonlySet<string>
+  /** Whether roots keep their place in their parents; false for roots a host places, as islands. */
+  placeRoots?: boolean
 }
 
 /** What the canvas measures and CSS would work out differently. */
@@ -144,6 +146,7 @@ interface ProjectionContext {
   vectorElement: VectorElementRenderer | undefined
   canvasMetrics: CanvasMetrics | undefined
   shown: ReadonlySet<string> | undefined
+  placeRoots: boolean
 }
 
 /**
@@ -196,7 +199,9 @@ function sceneNodeToDesignNode(
   if ((!node.visible && !context.shown?.has(node.id)) || node.internalOnly) return null
   const { graph, includeSourceIds, tokens, canvasMetrics: metrics } = context
   node = shaderContentNode(graph, node)
-  const parent = node.parentId ? graph.getNode(node.parentId) : undefined
+  // A root its host places is projected alone, as a page's top-level layer is.
+  const placed = (!root || context.placeRoots) && node.parentId
+  const parent = placed ? graph.getNode(placed) : undefined
   const entered = tokens?.enter(node, inherited, root)
   const modes = entered?.modes ?? inherited
   const attrs = { ...attrsForNode(graph, node, includeSourceIds), ...entered?.attrs }
@@ -206,7 +211,15 @@ function sceneNodeToDesignNode(
   if (node.type === 'TEXT') {
     const content = textElementContent(
       node,
-      styleFromTextNode(node, parent, css, profile, metrics),
+      styleFromTextNode(
+        graph,
+        node,
+        parent,
+        css,
+        profile,
+        metrics,
+        insideRightToLeftFrame(graph, node)
+      ),
       profile
     )
     return {
@@ -226,7 +239,7 @@ function sceneNodeToDesignNode(
       context,
       node,
       attrs,
-      styleFromSceneNode(node, parent, css, profile, metrics)
+      styleFromSceneNode(graph, node, parent, css, profile, metrics)
     )
     if (vector) return vector
   }
@@ -237,7 +250,8 @@ function sceneNodeToDesignNode(
 
   addDefaultButtonLabel(node, children)
 
-  const inlineStyle = styleFromSceneNode(node, parent, css, profile, metrics)
+  const tagName = tagNameForNode(node)
+  const inlineStyle = styleFromSceneNode(graph, node, parent, css, profile, metrics, tagName === 'img')
   const image = node.type === 'BUTTON' ? buttonImage(graph, node) : undefined
   if (image) {
     children.unshift(image)
@@ -260,7 +274,7 @@ function sceneNodeToDesignNode(
   if (shader) addShaderLayerStyle(style)
   return {
     type: 'element',
-    tagName: tagNameForNode(node),
+    tagName,
     attrs,
     inlineStyle: style,
     sourceSceneNodeId: node.id,
@@ -272,21 +286,18 @@ function sceneNodeToDesignNode(
 
 function projectionContext(
   graph: SceneGraph,
-  {
-    includeSourceIds = true,
-    tokens = true,
-    vectorElement,
-    canvasMetrics,
-    shown
-  }: SceneGraphToDesignOptions
+  { includeSourceIds = true, tokens = true, placeRoots = true, ...rest }: SceneGraphToDesignOptions
 ): ProjectionContext {
+  const { vectorElement, canvasMetrics, shown } = rest
+  const designTokens = tokens ? new DesignTokens(graph) : undefined
   return {
     graph,
     includeSourceIds,
-    tokens: tokens ? new DesignTokens(graph) : undefined,
+    tokens: designTokens,
     vectorElement,
     canvasMetrics,
-    shown
+    shown,
+    placeRoots
   }
 }
 

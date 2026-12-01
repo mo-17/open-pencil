@@ -32,7 +32,7 @@ import {
 import { drawIndividualSideStrokes } from '#core/canvas/strokes/sides'
 import { renderSwitchContent, withSwitchSurface } from '#core/canvas/switch'
 import { drawReflowedPathTextSilhouettes, isReflowedPathText } from '#core/canvas/text/derived'
-import { drawTextEmoji } from '#core/canvas/text/draw/text'
+import { drawTextEmoji, drawTextOwnPaints } from '#core/canvas/text/draw/text'
 
 function drawVisibleFills(
   r: SkiaRenderer,
@@ -199,7 +199,10 @@ export function paintShapeContent(
   if (!avatarOwnsFills(node) && !drawVectorMultiStyleFills(r, canvas, node, graph)) {
     drawVisibleFills(r, node, graph, (fill) => r.drawNodeFill(canvas, node, fill))
   }
-  if (node.type === 'TEXT') drawTextEmoji(r, canvas, node)
+  if (node.type === 'TEXT') {
+    drawTextOwnPaints(r, canvas, node, graph)
+    drawTextEmoji(r, canvas, node)
+  }
   renderModulePreview(r, canvas, node, graph)
   afterFills?.()
   if (isolated) canvas.restore()

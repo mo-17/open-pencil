@@ -1,4 +1,3 @@
-import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import * as nativePluginDialogModule from '@tauri-apps/plugin-dialog'
 import * as nativePluginFsModule from '@tauri-apps/plugin-fs'
@@ -24,8 +23,7 @@ import {
   collectGraphFontRequirements,
   type HostFontFamily,
   type LocalFontAccessState,
-  type WebFontProviderId,
-  UnsupportedFontFormatError
+  type WebFontProviderId
 } from '@open-pencil/core/text'
 import type { SceneGraph } from '@open-pencil/scene-graph'
 import { toError } from '@open-pencil/std/errors'
@@ -50,6 +48,7 @@ import {
   type FontProviderSettings
 } from '@/app/editor/fonts/provider-settings'
 import { preferredFontStyle } from '@/app/editor/fonts/style-selection'
+import { forgetSystemFaces, listSystemFonts, loadSystemFont } from '@/app/editor/fonts/system'
 import { isTauri } from '@/app/tauri/env'
 import { tauriFetch } from '@/app/tauri/http'
 
@@ -175,7 +174,7 @@ function scheduleFontLicenseInspection<T>(task: () => Promise<T>): Promise<T> {
 async function getTauriFonts(): Promise<HostFontFamily[]> {
   if (tauriFontsCache) return tauriFontsCache
   if (!tauriFontsPromise) {
-    const request: Promise<HostFontFamily[]> = invoke<HostFontFamily[]>('list_system_fonts')
+    const request: Promise<HostFontFamily[]> = listSystemFonts()
       .then((fonts) => {
         // A list asked for before the fonts changed again may answer after the newer one.
         if (tauriFontsPromise !== request) return tauriFontsCache ?? fonts
@@ -225,6 +224,7 @@ function watchInstalledFonts() {
   watchingInstalledFonts = true
   if (isTauri()) {
     void listen(FONTS_CHANGED_EVENT, () => {
+      forgetSystemFaces()
       tauriFontsCache = null
       tauriFontsPromise = null
       void getTauriFonts().then(installedFontsChanged)
@@ -362,30 +362,6 @@ export async function ensureGraphFonts(
     return prepared.changed
   } finally {
     renderer?.invalidateNodesForFonts(graph, nodeIds)
-  }
-}
-
-type NativeFontLoadError = { code?: 'not-found' | 'unsupported-format' | 'failed' }
-
-async function loadSystemFont(family: string, style = 'Regular'): Promise<ArrayBuffer | null> {
-  if (!isTauri()) return null
-  try {
-    const data = await invoke<ArrayBuffer | Uint8Array | number[] | null>('load_system_font', {
-      family,
-      style
-    })
-    if (data instanceof ArrayBuffer) return data.byteLength > 0 ? data : null
-    if (ArrayBuffer.isView(data)) {
-      if (data.byteLength === 0) return null
-      return new Uint8Array(data.buffer, data.byteOffset, data.byteLength).slice().buffer
-    }
-    if (!data?.length) return null
-    return Uint8Array.from(data).buffer
-  } catch (error) {
-    if ((error as NativeFontLoadError | null)?.code === 'unsupported-format') {
-      throw new UnsupportedFontFormatError(family, style)
-    }
-    return null
   }
 }
 

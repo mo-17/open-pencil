@@ -18,6 +18,7 @@ import {
 } from '#vue/canvas/surface/gl-surface'
 import { createImagePreviewDecoder } from '#vue/canvas/surface/image-preview'
 import { createCanvasOriginTracker } from '#vue/canvas/surface/origin'
+import { createPresentationReporter } from '#vue/canvas/surface/presented'
 import { createCanvasRenderLoop } from '#vue/canvas/surface/render-loop'
 import { createShaderRasterizer } from '#vue/canvas/surface/shader/rasterizer'
 import type { UseCanvasOptions } from '#vue/canvas/surface/types'
@@ -330,16 +331,8 @@ export function createCanvasSurfaceManager({
     }, delay)
   }
 
-  /** Visible tiles the renderer had drawn by the last frame; a new renderer counts from zero. */
-  let lastTilesRendered = 0
-  let progressRenderer: SkiaRenderer | null = null
+  const reportEditorPresented = createPresentationReporter(editor, options)
 
-  /**
-   * Reports the frame as shown once the whole visible scene is on it. A scene frame with tiles
-   * still to draw is not: a loader waiting on it would give way to a canvas that then fills in.
-   * Only a canvas drawing the editor's own state reports, since the versions are the editor's:
-   * a split pane showing another view, perhaps another page, says nothing about this one.
-   */
   function reportPresented(renderer: SkiaRenderer) {
     const layer = options?.layer ?? 'full'
     if (layer === 'overlays') return
@@ -354,25 +347,7 @@ export function createCanvasSurfaceManager({
       renderVersion: renderedState.renderVersion,
       sceneVersion: renderedState.sceneVersion
     })
-    if (renderedState !== editor.state) return
-    const versions = {
-      renderVersion: renderedState.renderVersion,
-      sceneVersion: renderedState.sceneVersion
-    }
-    // A scene still filling in reports the tiles it drew, so a wait for it can tell a large page
-    // drawing slowly, as on a slow machine, from a canvas that stopped drawing.
-    if (renderer !== progressRenderer) {
-      progressRenderer = renderer
-      lastTilesRendered = 0
-    }
-    const tilesRendered = renderer.tiledScene.visibleTilesRendered
-    const drewTiles = tilesRendered > lastTilesRendered
-    lastTilesRendered = tilesRendered
-    if (layer === 'scene' && !renderer.tiledSceneCovered) {
-      if (drewTiles) editor.reportProgress(versions)
-      return
-    }
-    editor.reportPresented(versions)
+    reportEditorPresented(renderer)
   }
 
   /** UI floating over the canvas this frame, which edge-pinned overlays avoid. */

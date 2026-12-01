@@ -1,10 +1,13 @@
 import { designJSXProp } from '#design-jsx/definitions'
 import { STROKE_ALIGN, STROKE_CAP, STROKE_JOIN } from '#design-jsx/enums'
 import type { LayerProps } from '#design-jsx/schema'
+import { omit } from 'es-toolkit'
+import * as v from 'valibot'
 
 import type { ColorProfile, SceneNode, Stroke } from '@open-pencil/scene-graph'
 import { parseColor } from '@open-pencil/scene-graph/color'
 import { copyStroke } from '@open-pencil/scene-graph/copy'
+import { fillSchema } from '@open-pencil/scene-graph/paints'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 
 /** One entry of the `strokes` prop; enums are lowercase, as `blendMode` is. */
@@ -29,6 +32,14 @@ export function isStrokeValue(value: unknown): value is StrokeValue {
   return typeof value.color === 'string' || isColor(value.color)
 }
 
+interface ShaderStrokeValue extends StrokeValue {
+  type: 'CUSTOM'
+}
+
+function isShaderStroke(value: StrokeValue): value is ShaderStrokeValue {
+  return 'type' in value && typeof value.type === 'string' && value.type.toUpperCase() === 'CUSTOM'
+}
+
 function dashValue(value: unknown): number[] | undefined {
   if (!Array.isArray(value)) return undefined
   const dash = value.filter((item): item is number => typeof item === 'number')
@@ -38,9 +49,10 @@ function dashValue(value: unknown): number[] | undefined {
 function toStroke(value: StrokeValue, profile: ColorProfile): Stroke {
   const { color: paintColor, align, dash, cap, join, ...paint } = value
   const color = typeof paintColor === 'string' ? parseColor(paintColor, profile) : paintColor
+  const type = v.safeParse(fillSchema.entries.type, value.type)
   const stroke: Stroke = {
     ...paint,
-    type: value.type ?? 'SOLID',
+    type: type.success ? type.output : 'SOLID',
     color,
     opacity: typeof value.opacity === 'number' ? value.opacity : color.a,
     visible: value.visible ?? true,
@@ -54,6 +66,30 @@ function toStroke(value: StrokeValue, profile: ColorProfile): Stroke {
   const strokeJoin = STROKE_JOIN.parse(join)
   if (strokeJoin) stroke.join = strokeJoin
   return copyStroke(stroke)
+}
+
+const READ_STROKE_KEYS = [
+  'color',
+  'opacity',
+  'weight',
+  'align',
+  'dash',
+  'dashPattern',
+  'cap',
+  'join',
+  'visible'
+] as const satisfies readonly (keyof ShaderStrokeValue)[]
+
+function toShaderStroke(
+  value: ShaderStrokeValue,
+  dash: number[] | undefined,
+  profile: ColorProfile
+): Stroke {
+  const lines = toStroke(
+    { ...value, type: 'CUSTOM', dash: value.dash ?? dashValue(value.dashPattern) ?? dash },
+    profile
+  )
+  return { ...structuredClone(omit(value, READ_STROKE_KEYS)), ...lines, type: 'CUSTOM' }
 }
 
 /** `strokeWeights` names each side; a side it leaves out has no stroke. */
@@ -97,7 +133,9 @@ export function applyStrokeOverrides(
   const nodeDash = dashValue(props.dashPattern)
   if (nodeDash) o.dashPattern = nodeDash
   const strokes = strokeValues(props).map((value) =>
-    toStroke({ ...value, dash: value.dash ?? nodeDash }, profile)
+    isShaderStroke(value)
+      ? toShaderStroke(value, nodeDash, profile)
+      : toStroke({ ...value, dash: value.dash ?? nodeDash }, profile)
   )
   if (strokes.length > 0) o.strokes = strokes
 }

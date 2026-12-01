@@ -4,7 +4,7 @@ import {
   migrateCloudDatabase,
   parseCloudServerConfig
 } from '#cloud/server'
-import { PGlite } from '@electric-sql/pglite'
+import { PGlite, type PGliteOptions } from '@electric-sql/pglite'
 import { PGliteDialect } from 'kysely-pglite-dialect'
 
 export type CloudTestDatabase = {
@@ -24,9 +24,17 @@ const testConfig = parseCloudServerConfig({
   s3SecretAccessKey: 'openpencil-secret'
 })
 
+async function openTestPostgres(options: PGliteOptions): Promise<PGlite> {
+  const exitCode = process.exitCode
+  const postgres = await PGlite.create(options)
+  // PGlite 0.4.1 leaks its successful startup sentinel into the test process.
+  if (process.exitCode === 99) process.exitCode = exitCode
+  return postgres
+}
+
 /** A database with every migration applied, saved as an image once per test process. */
 async function migratedImage(): Promise<Blob> {
-  const pglite = await PGlite.create({ dataDir: 'memory://' })
+  const pglite = await openTestPostgres({ dataDir: 'memory://' })
   const database = createCloudDatabase({ dialect: new PGliteDialect(pglite) })
   try {
     const auth = createBetterAuthAdapter(testConfig, database)
@@ -49,7 +57,7 @@ export async function createCloudTestDatabase(): Promise<CloudTestDatabase> {
     image = undefined
     throw error
   })
-  const pglite = await PGlite.create({ loadDataDir: await image })
+  const pglite = await openTestPostgres({ loadDataDir: await image })
   const database = createCloudDatabase({ dialect: new PGliteDialect(pglite) })
   return {
     database,

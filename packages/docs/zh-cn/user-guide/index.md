@@ -28,7 +28,7 @@ OpenPencil 是一款兼容 Figma 的开源设计编辑器，完全在本地运�
 ## 组织与管理
 
 - [图层与页面（英文）](/user-guide/layers-and-pages)——图层面板、页面和属性面板
-- [上下文菜单（英文）](/user-guide/context-menu)——剪贴板、编组、组件等右键操作
+- [上下文菜单（英文）](/user-guide/selection-and-manipulation)——剪贴板、编组、组件等右键操作
 - [导出（英文）](/user-guide/exporting)——图像导出和 .fig 文件操作
 
 ## 高级功能

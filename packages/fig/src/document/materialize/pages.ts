@@ -21,7 +21,10 @@ import { remapStyleRunReferences } from '@open-pencil/scene-graph/text'
 
 import { applyDocumentEffectBindings } from '../bindings/effects'
 import { applyDocumentLayoutBindings } from '../bindings/layout'
+import { linkSlideAnimations } from '#fig/node-change/slides/index'
+
 import { applyDocumentPaintBindings } from '../bindings/paint'
+import { applyDocumentTextStyleBindings } from '../bindings/style'
 import { applyDocumentValueBindings } from '../bindings/values'
 import { foldVariantPropertyCopies } from '../component/links'
 import { linkComponentPropertyValues, resolveVariantPropertyValues } from '../component/values'
@@ -153,7 +156,7 @@ function materializePageShells(
   if (node.type === 'COMPONENT') componentIds.set(occurrence.sourceId, node.id)
   const codec = generatedFrameCodec(node.type)
   codec?.read(graph, node, occurrence.properties, blobs)
-  if (codec?.link) linked.push({ node, record: occurrence.properties })
+  if (codec?.link || node.type === 'SLIDE') linked.push({ node, record: occurrence.properties })
   if (node.type === 'INSTANCE') unexpandedInstanceSourceIds.add(occurrence.sourceId)
   if (occurrence.mainComponentId === null)
     for (const child of occurrence.children)
@@ -328,7 +331,8 @@ export function materializeReaderIntoState(
   // instances and the layers inside them included.
   const layerOf = (sourceId: string) => sources.get(sourceId)
   for (const { node, record } of linked) {
-    generatedFrameCodec(node.type)?.link?.(graph, node, record, layerOf)
+    if (node.type === 'SLIDE') linkSlideAnimations(graph, record, layerOf)
+    else generatedFrameCodec(node.type)?.link?.(graph, node, record, layerOf)
   }
   linkNewLayers(state, existingNodeIds, layoutScales, reader, options, !previous)
   return state
@@ -360,6 +364,7 @@ function linkNewLayers(
   graph.preserveSourceMetadataDuring(() => {
     resolveVariantPropertyValues(graph, materialized)
     applyDocumentLayoutBindings(graph, savedSizeNodes, materialized, layoutScales)
+    applyDocumentTextStyleBindings(graph, materialized)
     applyDocumentPaintBindings(graph, materialized)
     applyDocumentEffectBindings(graph, materialized)
     applyDocumentValueBindings(graph, materialized)

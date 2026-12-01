@@ -23,12 +23,12 @@ const IPC_BINDING = '__playwrightTauriIPC'
  * or rooms, and no stored credentials. Any other command fails the spec, so a new one is noticed.
  */
 const APP_COMMAND_RESULTS: Record<string, unknown> = {
-  list_system_fonts: [],
+  font_files: [],
   take_pending_open: [],
   take_pending_rooms: [],
   take_pending_cloud_links: [],
   credential_status: 'missing',
-  load_system_font: null,
+  family_font_files: [],
   set_native_menu_checked: null,
   'plugin:event|listen': null,
   'plugin:event|unlisten': null,

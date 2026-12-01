@@ -74,7 +74,8 @@ export const UNIT_TEST_GROUPS = {
     'packages/std/tests',
     'packages/scene-graph/tests',
     'packages/collab/tests',
-    'packages/core/tests/async-work'
+    'packages/core/tests/async-work',
+    'packages/embed/tests'
   ],
   vue: ['packages/vue/tests']
 } as const
@@ -115,7 +116,8 @@ export const HEAVY_UNIT_TEST_PATTERNS = [
   'packages/core/tests/io/formats/fig/import/ordinary-reader-policy.test.ts',
   'packages/core/tests/io/formats/fig/plugin-data.test.ts',
   'tests/integration/fig-roundtrip/variable-bindings.test.ts',
-  'packages/cli/tests/commands/eval/scripts.test.ts'
+  'packages/cli/tests/commands/eval/scripts.test.ts',
+  'packages/fig/tests/crate/heavy/'
 ] as const
 
 export function unitTestGroupNames(): UnitTestGroup[] {

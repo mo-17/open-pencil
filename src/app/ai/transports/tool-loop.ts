@@ -179,7 +179,7 @@ export function createToolLoopTransport({
       prepareCall: (options) => {
         const stepLimit = run.maxSteps
         const enabledNames = new Set(
-          enabledAIToolDefinitions(aiToolOverrides.value).map((tool) => tool.name)
+          enabledAIToolDefinitions(aiToolOverrides.value, store.state.documentKind).map((tool) => tool.name)
         )
         if (offeredSkills.length > 0) for (const name of SKILL_TOOL_NAMES) enabledNames.add(name)
         if (currentRun(store) === run) preview.clear()

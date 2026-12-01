@@ -241,6 +241,7 @@ export function createMockCanvas() {
   return {
     save: canvasMock('save'),
     restore: canvasMock('restore'),
+    restoreToCount: canvasMock('restoreToCount'),
     translate: canvasMock('translate'),
     concat: canvasMock('concat'),
     rotate: canvasMock('rotate'),

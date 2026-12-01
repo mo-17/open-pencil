@@ -1,4 +1,4 @@
-import { joinAdjacentText } from '#dom-css/import/adjacent-text'
+import { joinAdjacentText } from '#dom-css/import/text/adjacent'
 import { parse, parseFragment, type DefaultTreeAdapterTypes } from 'parse5'
 import valueParser, { type Node as ParsedNode } from 'postcss-value-parser'
 
@@ -28,8 +28,7 @@ const ACTIVE_OR_RESOURCE_TAGS = new Set([
   'style',
   'template',
   'title',
-  'track',
-  'video'
+  'track'
 ])
 
 const URL_ATTRIBUTES = new Set([
@@ -160,6 +159,16 @@ export function assertInertCSSText(cssText: string): void {
   }
 }
 
+function isInlineSVGMask(property: string, value: string): boolean {
+  if (property !== 'mask-image' && property !== 'mask') return false
+  const nodes = valueParser(value).nodes
+  const [node] = nodes
+  if (nodes.length !== 1 || node.type !== 'function' || node.value.toLowerCase() !== 'url')
+    return false
+  const data = parseDataURL(resourceURLFromFunction(node))
+  return data?.mimeType === 'image/svg+xml'
+}
+
 function sanitizeStyle(
   style: DesignStyleDeclaration | undefined,
   strict: boolean
@@ -171,7 +180,9 @@ function sanitizeStyle(
     if (
       property.length === 0 ||
       DANGEROUS_CSS_PROPERTIES.has(property) ||
-      (strict ? containsActiveCSS(value) : containsDangerousCSS(value))
+      (strict
+        ? containsActiveCSS(value)
+        : containsDangerousCSS(value) && !isInlineSVGMask(property, value))
     ) {
       continue
     }
@@ -187,7 +198,11 @@ function isSafeInertURLAttribute(tagName: string, name: string, value: string): 
 
 function isSafePreservedURLAttribute(tagName: string, name: string, value: string): boolean {
   if (name === 'srcset') return false
-  if (tagName === 'img' && name === 'src' && SAFE_DATA_IMAGE.test(value)) return true
+  if (
+    ((tagName === 'img' && name === 'src') || (tagName === 'video' && name === 'poster')) &&
+    SAFE_DATA_IMAGE.test(value)
+  )
+    return true
   return isSafeSerializedURL(value, name === 'href')
 }
 
@@ -203,6 +218,7 @@ function sanitizeAttrs(
       !SAFE_ATTRIBUTE_NAME.test(name) ||
       name === 'style' ||
       name.startsWith('on') ||
+      (tagName === 'video' && name === 'src') ||
       ACTIVE_ATTRIBUTES.has(name) ||
       (strict ? containsActiveCSS(value) : containsDangerousCSS(value))
     ) {

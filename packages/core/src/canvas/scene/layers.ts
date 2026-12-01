@@ -1,10 +1,8 @@
 import type { Canvas } from '@open-pencil/canvaskit'
-import { type MotionVisualState } from '@open-pencil/motion'
 import { type SceneNode, type SceneGraph } from '@open-pencil/scene-graph'
 import { intersectVisualBounds, type VisualBounds } from '@open-pencil/scene-graph/geometry'
 import Matrix from '@open-pencil/scene-graph/matrix'
 
-import { needsIsolatedBlendLayer, setPaintBlendMode } from '#core/canvas/blend/modes'
 import { blurredContent, layerBlurFilter } from '#core/canvas/blur/layer'
 import { type SkiaRenderer, type RenderOverlays } from '#core/canvas/renderer/skia'
 import { mapLayerBounds, visibleLayerBlur } from '#core/canvas/renderer/visual-bounds'
@@ -68,37 +66,6 @@ export function nodeLayerBounds(
   const viewport = viewportLayerBounds(r, graph, node, drawnLayerBlurReach(node), preview)
   const bounds = viewport ? (intersectVisualBounds(viewport, subtree) ?? NOTHING) : subtree
   return r.ck.LTRBRect(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
-}
-
-export function beginNodeOpacityLayer(
-  r: SkiaRenderer,
-  canvas: Canvas,
-  graph: SceneGraph,
-  node: SceneNode,
-  nodeId: string,
-  overlays: RenderOverlays,
-  visual: MotionVisualState
-): boolean {
-  const effectiveOpacity = Math.min(1, Math.max(0, node.opacity * visual.opacity))
-  const needsLayer = effectiveOpacity < 1 || needsIsolatedBlendLayer(node.blendMode)
-  if (!needsLayer) return false
-
-  // Only this subtree can invalidate the authored compositing bounds. Motion elsewhere
-  // on the canvas must not turn every isolated layer into an unbounded saveLayer.
-  const layerBounds = subtreeHasMotionGeometry(graph, nodeId, overlays)
-    ? null
-    : nodeLayerBounds(r, graph, node, overlays.rotationPreview)
-  r.opacityPaint.setAlphaf(effectiveOpacity)
-  setPaintBlendMode(r, r.opacityPaint, node.blendMode)
-  canvas.saveLayer(r.opacityPaint, layerBounds)
-  return true
-}
-
-export function endNodeOpacityLayer(r: SkiaRenderer, canvas: Canvas, active: boolean): void {
-  if (!active) return
-  canvas.restore()
-  r.opacityPaint.setAlphaf(1)
-  r.opacityPaint.setBlendMode(r.ck.BlendMode.SrcOver)
 }
 
 export function beginNodeBlurLayer(

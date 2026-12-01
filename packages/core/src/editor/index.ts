@@ -17,6 +17,8 @@ export { gridNudge } from './nudge'
 export { figJamColoredLayers, figJamToolbarKind, type FigJamToolbarKind } from './figjam/toolbar'
 export { createDefaultEditorSharedState } from './state/shared'
 export { editedGradient, editedGradientLayout } from './handles/gradient'
+export { editedMesh, editedMeshLayout } from './handles/mesh'
+export { meshPaintChanges } from './mesh/actions'
 export {
   blurRampHandleAt,
   BLUR_RAMP_HANDLE,
@@ -40,6 +42,14 @@ export {
   pickEditorViewState
 } from './state/view'
 export { createDefaultEditorState, createEditor } from './create'
+export {
+  LayerThumbnails,
+  type LayerThumbnail,
+  type LayerThumbnailHost,
+  type LayerThumbnailListener,
+  type LayerThumbnailOptions,
+  type LayerThumbnailRequest
+} from './thumbnails/layers'
 export { DEFAULT_VIEWPORT_CHROME, type ViewportInsets } from './viewport/actions'
 export { executeAtomicTool, type AtomicToolOptions } from './history/atomic-tool'
 export { pageSnapshotPageId } from './history/snapshot/page'
@@ -51,12 +61,18 @@ export type { ClipboardPayload, ClipboardSnapshot, CopyOptions } from './clipboa
 export type { PastedTextLink } from './clipboard/web'
 export { pastedPropertyChanges } from './clipboard/paste/properties'
 export { resolvePasteTarget } from './clipboard/paste/target'
-export { playIslandRoots } from './play/islands'
+export { playIslandRoots, slideIslandRoots } from './play/islands'
 export { resolvePlayState, type InstanceState } from './play/states'
 export type { PlayState } from './types'
 export type { ShaderFrameStatus, ShaderContentFrame } from './shaders/types'
 export type { SettleShaderFramesOptions } from './shaders/frames'
-export { EDIT_VIEW, NO_HOST_RESTRICTIONS, resolveEditorProfile } from './views'
+export {
+  canvasRootId,
+  EDIT_VIEW,
+  NO_HOST_RESTRICTIONS,
+  resolveEditorProfile,
+  stagedSlide
+} from './views'
 export type {
   CanvasView,
   EditorProfile,
@@ -88,7 +104,13 @@ export { resizedPathTextGlyphs } from './text/path-edit'
 export { opacityFromBuffer } from './nodes/actions'
 export { layerTypeOptions, type LayerType } from './structure/layer-type'
 export type { NodePreview } from './nodes/preview'
-export { BOARD_TOOL_SHORTCUTS, BOARD_TOOLS, EDITOR_TOOLS, TOOL_SHORTCUTS } from './tool-registry'
+export {
+  BOARD_TOOL_SHORTCUTS,
+  BOARD_TOOLS,
+  DECK_TOOL_SHORTCUTS,
+  EDITOR_TOOLS,
+  TOOL_SHORTCUTS
+} from './tool-registry'
 export {
   applySampledColor,
   eyedropperChanges,
@@ -125,5 +147,6 @@ export type {
   ShapeHandleHover,
   BlurRampEdit,
   GradientEdit,
+  MeshEdit,
   Tool
 } from './types'

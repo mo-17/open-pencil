@@ -154,7 +154,7 @@ export function coverImageTransform(
  * Fill, Fit and Tile ignore it, as Figma does, and turn the image by `imageRotation` first.
  */
 export function imageFillMatrix(
-  fill: Fill,
+  fill: Fill | Stroke,
   node: Pick<SceneNode, 'width' | 'height'>,
   imgW: number,
   imgH: number,

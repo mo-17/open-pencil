@@ -49,7 +49,7 @@ export async function executeClipboardCommand(
 ): Promise<string> {
   const ids = selectedIds(editor)
   if (commandId === CLIPBOARD_COMMANDS.text.commandId) {
-    await clipboard.writeText(editor.copySelectionAsText(ids))
+    await clipboard.writeText(requiredExport(editor.copySelectionAsText(ids), 'text'))
     return 'Copied selection as text'
   }
   if (commandId === CLIPBOARD_COMMANDS.svg.commandId) {

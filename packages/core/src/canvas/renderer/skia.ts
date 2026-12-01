@@ -2,7 +2,7 @@ import { isEqual, noop } from 'es-toolkit'
 
 import type { ColorProfile, Effect, SceneNode, SceneGraph, Fill } from '@open-pencil/scene-graph'
 import { toExtendedSRGB } from '@open-pencil/scene-graph/color'
-import type { VisualBounds } from '@open-pencil/scene-graph/geometry'
+import { unionVisualBounds, type VisualBounds } from '@open-pencil/scene-graph/geometry'
 import type { Mat3 } from '@open-pencil/scene-graph/matrix'
 import type { Color, Rect, Vector } from '@open-pencil/scene-graph/primitives'
 import { slotPropertyId } from '@open-pencil/scene-graph/slots'
@@ -14,8 +14,10 @@ import { LabelCache } from '#core/canvas/labels/cache'
 import * as LabelHitTest from '#core/canvas/labels/hit-test'
 import { LabelParagraphCache } from '#core/canvas/labels/paragraphs'
 import { labelHitOptions } from '#core/canvas/labels/style'
+import { createMeshCache } from '#core/canvas/mesh/fill'
 import { createDashEffectCache } from '#core/canvas/overlays/outline'
 import { NodePathCaches } from '#core/canvas/paths/cache'
+import { forgetPatternTarget, invalidatePatternTargets } from '#core/canvas/patterns/tiles'
 import * as RenderText from '#core/canvas/text'
 import { createTextCaches } from '#core/canvas/text/caches'
 import { savedTextInk } from '#core/canvas/text/ink-bounds'
@@ -171,6 +173,8 @@ export class SkiaRenderer {
   imageFilterCache = createImageFilterCache()
   maskFilterCache = createMaskFilterCache()
   glassMaps = createGlassMapCache()
+  /** Mesh gradients drawn and read, kept between frames. */
+  readonly meshes = createMeshCache()
   /** Dashes the overlay pass draws with, kept between frames. */
   readonly dashEffects = createDashEffectCache()
   private readonly colors = new Map<string, Float32Array>()
@@ -186,6 +190,8 @@ export class SkiaRenderer {
   viewportHeight = 0
   worldViewport = { x: 0, y: 0, w: 0, h: 0 }
   pageId: string | null = null
+  /** The slide on the stage, outside which nothing of the page is drawn; null shows the page. */
+  stagedSlideId: string | null = null
   pageColor = CANVAS_BG_COLOR
   /** The board grid the page's dots follow, in canvas units, or null for a page without dots. */
   pageDotGrid: number | null = null
@@ -257,6 +263,8 @@ export class SkiaRenderer {
   tiledSceneBackgroundPending = false
   /** WebGL has built the programs of progressive blurs and glass (`warmUpEffectPrograms`). */
   effectProgramsWarm = false
+  recordingPictures = 0
+  readonly backdropFreeLayers: boolean[] = []
   /**
    * The page and document version last found without effects worth warming up, so a page is
    * scanned again only once the document changes.
@@ -518,7 +526,9 @@ export class SkiaRenderer {
     for (const hash of this.images.decodedPreviewHashes) {
       for (const nodeId of this.images.fillUsers.get(hash) ?? []) this.redrawNode(nodeId, graph)
     }
+    this.tiledScene.startRecordingPassForPreviews(this.images.decodedPreviewKeys)
     this.images.decodedPreviewHashes.clear()
+    this.images.decodedPreviewKeys.clear()
   }
 
   /** Redraws the text that just gained its fonts; tiles keep everything else. */
@@ -607,11 +617,16 @@ export class SkiaRenderer {
     this.textFonts.pending.delete(nodeId)
     this.textFonts.pictureGenerations.delete(nodeId)
     this.invalidateNodePicture(nodeId)
+    forgetPatternTarget(this, nodeId)
   }
 
   /** Drops `nodeId`'s cached drawing; `changedKeys`, when known, lets text keep its glyph coverage. */
   invalidateNodePicture(nodeId: string, changedKeys?: readonly (keyof SceneNode)[]): void {
     RendererState.invalidateNodePicture(this, nodeId, changedKeys)
+  }
+
+  redrawPatternTargetsAround(nodeId: string): void {
+    invalidatePatternTargets(this, nodeId)
   }
 
   /** Draws `nodeId` afresh next frame: its picture and the tiles that hold it are dropped. */
@@ -714,6 +729,11 @@ export class SkiaRenderer {
     RenderPipeline.renderSceneToCanvas(this, canvas, graph, pageId, overlays)
   }
 
+  /** Runs `fn`, an export's bounds and drawing, with the text being edited taken as it is saved. */
+  withoutTextEdit<T>(fn: () => T): T {
+    return RenderPipeline.withoutTextEdit(this, fn)
+  }
+
   renderFromEditorState(
     state: EditorState,
     graph: SceneGraph,
@@ -759,9 +779,17 @@ export class SkiaRenderer {
 
   /** Where `node`'s glyphs draw ink in its box, as `measureTextInkAsDrawn` finds it. */
   measureTextInk(node: SceneNode): VisualBounds | null | undefined {
-    return TextRender.drawsOnlySavedGlyphs(this, node)
-      ? savedTextInk(this, node)
-      : RenderText.measureTextInkAsDrawn(this, node)
+    if (TextRender.drawsOnlySavedGlyphs(this, node)) {
+      return savedTextInk(this, node)
+    }
+    const laidOut = RenderText.measureTextInkAsDrawn(this, node)
+    if (laidOut === undefined || !TextRender.drawsSomeSavedGlyphs(this, node)) return laidOut
+    return unionVisualBounds(laidOut, savedTextInk(this, node))
+  }
+
+  /** How far down `node`'s box its first baseline is drawn, as `measureTextBaseline` finds it. */
+  measureTextBaseline(node: SceneNode): number | undefined {
+    return RenderText.measureTextBaseline(this, node)
   }
 
   measureTextAsDrawn(node: SceneNode, maxWidth?: number): { width: number; height: number } | null {
@@ -888,6 +916,10 @@ export class SkiaRenderer {
 
   renderText(canvas: Canvas, node: SceneNode, fill?: Fill): void {
     TextRender.renderText(this, canvas, node, fill)
+  }
+
+  drawTextOwnPaints(canvas: Canvas, node: SceneNode, graph: SceneGraph): void {
+    TextRender.drawTextOwnPaints(this, canvas, node, graph)
   }
 
   applyFill(fill: Fill, node: SceneNode, graph: SceneGraph): boolean {

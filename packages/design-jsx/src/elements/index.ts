@@ -25,8 +25,10 @@ import {
   placedOwnLayerPropsSchema,
   shapeLayerPropsSchema,
   shapePropsSchema,
+  specPropsSchema,
   stickyPropsSchema
 } from '../schema'
+import { renderSpecNode } from '../specs'
 import type { TreeNode } from '../tree'
 
 /** How an element that draws a layer of its own, such as a sticky note, renders it. */
@@ -247,6 +249,19 @@ export const DESIGN_JSX_ELEMENTS: DesignJSXElementDefinition[] = [
     nodeType,
     writes: [nodeType]
   })),
+  {
+    name: 'Spec',
+    runtimeType: 'spec',
+    description:
+      'A Markdown document on the canvas, one layer per block; `markdown` is its Comark source.',
+    schema: specPropsSchema,
+    ownLayer: {
+      layer: placedOwnLayerPropsSchema,
+      render: renderSpecNode,
+      textLayer: () => null
+    },
+    writes: ['SPEC']
+  },
   ...rekaElementDefinitions()
 ]
 

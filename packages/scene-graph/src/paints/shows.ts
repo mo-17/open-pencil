@@ -11,3 +11,12 @@ export function paintShows(paint: Fill | Stroke): boolean {
   if (paint.type === undefined || paint.type === 'SOLID') return paint.color.a > 0
   return true
 }
+
+/** A Figma shader paint, which OpenPencil cannot draw: Figma keeps the program outside the file. */
+export function isFigmaShaderPaint(paint: Fill | Stroke): boolean {
+  return paint.type === 'CUSTOM'
+}
+
+export function isDrawnPaint(paint: Fill | Stroke): boolean {
+  return paint.visible && !isFigmaShaderPaint(paint)
+}

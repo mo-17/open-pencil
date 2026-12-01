@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'bun:test'
+import { readFile } from 'node:fs/promises'
 
 import { Font, Glyph, Path } from 'opentype.js'
 import * as v from 'valibot'
@@ -11,6 +12,7 @@ import {
   fontResolver,
   resetFontFamilyDemands
 } from '@open-pencil/core/text'
+import { FONT_FIXTURES } from '@open-pencil/test-support/fonts/files'
 import { repoPath } from '@open-pencil/test-support/paths'
 import { firstPageId, makeSceneGraph } from '@open-pencil/test-support/scene'
 
@@ -58,159 +60,124 @@ afterEach(async () => {
   fontManager.setHostFontCatalog([])
 })
 
-/** As the desktop catalog lists a family: each face by its font's name, weight, and slant. */
-const SYSTEM_UI_FACES = [
-  { style: 'Regular', weight: 400, italic: false },
-  { style: 'Bold', weight: 700, italic: false }
-]
+/** Installed font files as the desktop catalog lists them, by path, with their bytes. */
+type Disk = Record<string, Uint8Array>
+
+async function fixture(path: string): Promise<Uint8Array> {
+  return new Uint8Array(await readFile(path))
+}
+
+/** The font with its outline table listed as Apple's `hvgl`, as PingFang's is on macOS 15. */
+async function undrawable(path: string): Promise<Uint8Array> {
+  const bytes = await fixture(path)
+  const view = new DataView(bytes.buffer)
+  for (let i = 0; i < view.getUint16(4); i++) {
+    const record = 12 + i * 16
+    if (new TextDecoder().decode(bytes.subarray(record, record + 4)) === 'glyf') {
+      bytes.set(new TextEncoder().encode('hvgl'), record)
+    }
+  }
+  return bytes
+}
+
+function files(disk: Disk, paths = Object.keys(disk)) {
+  return paths.map((path) => ({ path, size: disk[path].byteLength }))
+}
+
+/** Answers the desktop font commands from `disk`, with `familyFiles` per family. */
+function serveFonts(disk: Disk, familyFiles: Record<string, string[]>, calls: string[] = []) {
+  return mockTauriIPC((cmd, args) => {
+    calls.push(cmd)
+    if (cmd === 'font_files') return files(disk)
+    if (cmd === 'family_font_files') {
+      const { family } = args as { family: string }
+      return files(disk, familyFiles[family] ?? [])
+    }
+    expect(cmd).toBe('read_font_file')
+    const { path, ranges } = args as { path: string; ranges: [number, number][] }
+    const bytes = ranges.map(([position, length]) => disk[path].slice(position, position + length))
+    const out = new Uint8Array(bytes.reduce((total, part) => total + part.byteLength, 0))
+    let at = 0
+    for (const part of bytes) {
+      out.set(part, at)
+      at += part.byteLength
+    }
+    return out.buffer
+  })
+}
 
 describe('Tauri font helpers', () => {
-  test('lists and inspects system fonts through source-only Tauri IPC', async () => {
-    const probeFamily = 'OpenPencil Local License Probe'
-    const probeBytes = await Bun.file(
-      repoPath('packages/core/assets/InterVariable.ttf')
-    ).arrayBuffer()
-    let probeLoads = 0
-    await mockTauriIPC((cmd, args) => {
-      if (cmd === 'list_system_fonts') {
-        return [
-          { family: 'System UI', faces: SYSTEM_UI_FACES },
-          {
-            family: 'Inter',
-            faces: ['Regular'].map((style) => ({
-              style,
-              weight: style === 'Bold' ? 700 : 400,
-              italic: false
-            }))
-          },
-          {
-            family: probeFamily,
-            faces: ['Bold'].map((style) => ({
-              style,
-              weight: style === 'Bold' ? 700 : 400,
-              italic: false
-            }))
-          }
-        ]
-      }
-      expect(cmd).toBe('load_system_font')
-      expect(args).toEqual({ family: probeFamily, style: 'Bold' })
-      probeLoads++
-      return probeBytes
-    })
-
-    vi.spyOn(fontManager, 'listFamilyOptions').mockResolvedValue([
+  test('lists the families of every font file the platform lists', async () => {
+    await serveFonts(
       {
-        family: 'Inter',
-        source: 'bundled',
-        licenseDisplay: fontFamilyLicenseDisplayForCatalog('Inter', 'bundled')
-      }
-    ])
-    const { inspectFontFamilyLicense, listFamilies, listFonts } = await import('@/app/editor/fonts')
-
-    const families = await listFamilies()
-    expect(families).toEqual([
-      {
-        family: 'Inter',
-        source: 'local',
-        licenseDisplay: fontFamilyLicenseDisplayForCatalog('Inter', 'local')
+        '/fonts/naskh.ttf': await fixture(FONT_FIXTURES.naskh),
+        '/fonts/cjk.otf': await fixture(FONT_FIXTURES.cjk)
       },
-      {
-        family: probeFamily,
-        source: 'local',
-        licenseDisplay: fontFamilyLicenseDisplayForCatalog(probeFamily, 'local')
-      },
-      {
-        family: 'System UI',
-        source: 'local',
-        licenseDisplay: fontFamilyLicenseDisplayForCatalog('System UI', 'local')
-      }
-    ])
+      {}
+    )
+    vi.spyOn(fontManager, 'enabledOnlineFontProviders').mockReturnValue([])
+    const { listFamilies, listFonts } = await import('@/app/editor/fonts')
+
+    const regular = [{ style: 'Regular', weight: 400, italic: false }]
     await expect(listFonts()).resolves.toEqual([
-      { family: 'System UI', faces: SYSTEM_UI_FACES },
-      {
-        family: 'Inter',
-        faces: ['Regular'].map((style) => ({
-          style,
-          weight: style === 'Bold' ? 700 : 400,
-          italic: false
-        }))
-      },
-      {
-        family: probeFamily,
-        faces: ['Bold'].map((style) => ({
-          style,
-          weight: style === 'Bold' ? 700 : 400,
-          italic: false
-        }))
-      }
+      { family: 'Noto Naskh Arabic', faces: regular },
+      { family: 'Noto Sans CJK SC', faces: regular }
     ])
-
-    expect(fontManager.isLoaded(probeFamily)).toBe(false)
-    const probeOption = families.find((option) => option.family === probeFamily)
-    expect(probeOption).toBeDefined()
-    if (!probeOption) return
-    const displays = await Promise.all(
-      Array.from({ length: 20 }, () => inspectFontFamilyLicense(probeOption))
-    )
-    expect(
-      displays.every(
-        (display) =>
-          display.status === 'declared_open' && display.evidence === 'embedded_name_table'
-      )
-    ).toBe(true)
-    expect(displays[0]).toMatchObject({ licenseIds: ['OFL-1.1'] })
-    expect(probeLoads).toBe(1)
-    expect(fontManager.isLoaded(probeFamily)).toBe(false)
+    await expect(listFamilies()).resolves.toMatchObject([
+      { family: 'Inter', source: 'bundled' },
+      { family: 'Noto Naskh Arabic', source: 'local' },
+      { family: 'Noto Sans CJK SC', source: 'local' }
+    ])
   })
 
-  test('loads system font bytes and registers the face', async () => {
-    await mockTauriIPC((cmd, args) => {
-      expect(cmd).toBe('load_system_font')
-      expect(args).toEqual({ family: 'System UI', style: 'Bold Italic' })
-      return Uint8Array.from([1, 2, 3, 4]).buffer
-    })
+  test('loads a face from the files the platform lists under its family', async () => {
+    const font = await fixture(FONT_FIXTURES.cjk)
+    const calls: string[] = []
+    await serveFonts({ '/fonts/cjk.otf': font }, { 'Noto Sans CJK SC': ['/fonts/cjk.otf'] }, calls)
 
     const { loadFont } = await import('@/app/editor/fonts')
-    const buffer = await loadFont('System UI', 'Bold Italic')
+    const buffer = await loadFont('Noto Sans CJK SC', 'Regular')
 
-    expect([...new Uint8Array(buffer ?? new ArrayBuffer(0))]).toEqual([1, 2, 3, 4])
-    expect(fontManager.isStyleLoaded('System UI', 'Bold Italic')).toBe(true)
+    expect(buffer?.byteLength).toBe(font.byteLength)
+    // The family's files only: every other file is read when no face of them is the one.
+    expect(calls).not.toContain('font_files')
+    expect(fontManager.isStyleLoaded('Noto Sans CJK SC', 'Regular')).toBe(true)
   })
 
-  test('deduplicates twenty concurrent raw binary system font requests', async () => {
-    let systemFontCalls = 0
-    await mockTauriIPC((cmd) => {
-      expect(cmd).toBe('load_system_font')
-      systemFontCalls++
-      return Uint8Array.from([0, 1, 0, 0, 4, 3, 2, 1]).buffer
-    })
-
-    const { loadFont } = await import('@/app/editor/fonts')
-    const results = await Promise.all(
-      Array.from({ length: 20 }, () => loadFont('Concurrent System UI', 'Regular'))
+  test('records a family listed only in outlines that cannot be drawn', async () => {
+    await serveFonts(
+      { '/fonts/inter-variable.ttf': await undrawable(FONT_FIXTURES.interVariable) },
+      { 'Inter Variable': ['/fonts/inter-variable.ttf'] }
     )
-
-    expect(systemFontCalls).toBe(1)
-    expect(results.every((result) => result?.byteLength === 8)).toBe(true)
-    expect(fontManager.retainedDataCount('Concurrent System UI')).toBe(1)
-  })
-
-  test('records installed faces whose outlines cannot be drawn', async () => {
-    await mockTauriIPC((cmd) => {
-      expect(cmd).toBe('load_system_font')
-      throw { code: 'unsupported-format', message: 'Font outlines are in an unsupported format' }
-    })
     await import('@/app/editor/fonts')
 
-    await expect(fontManager.loadLocalFont('Undrawable Sans', 'Regular')).resolves.toBeNull()
-    expect(fontManager.unavailableReason('Undrawable Sans', 'Regular')).toBe('unsupported-format')
-    expect(fontManager.unavailableReason('Undrawable Sans', 'Bold')).toBeNull()
+    await expect(fontManager.loadLocalFont('Inter Variable', 'Regular')).resolves.toBeNull()
+    expect(fontManager.unavailableReason('Inter Variable', 'Regular')).toBe('unsupported-format')
+    expect(fontManager.unavailableReason('Inter Variable', 'Bold')).toBeNull()
+  })
+
+  test('reads a file again after a read of it failed, rather than keeping it without faces', async () => {
+    const disk: Disk = { '/fonts/cjk.otf': await fixture(FONT_FIXTURES.cjk) }
+    let failures = 1
+    await mockTauriIPC((cmd, args) => {
+      if (cmd === 'font_files') return files(disk)
+      expect(cmd).toBe('read_font_file')
+      if (failures-- > 0) throw new Error('The file is not a font file the system lists')
+      const { path, ranges } = args as { path: string; ranges: [number, number][] }
+      const [[position, length]] = ranges
+      return disk[path].slice(position, position + length).buffer
+    })
+    const { forgetSystemFaces, listSystemFonts } = await import('@/app/editor/fonts/system')
+    forgetSystemFaces()
+
+    await expect(listSystemFonts()).resolves.toEqual([])
+    const listed = await listSystemFonts()
+    expect(listed.map((family) => family.family)).toEqual(['Noto Sans CJK SC'])
   })
 
   test('falls back to font manager loading when the system font command fails', async () => {
     await mockTauriIPC((cmd) => {
-      expect(cmd).toBe('load_system_font')
+      expect(cmd).toBe('family_font_files')
       throw new Error('missing system font')
     })
     const fallback = new Uint8Array([9, 8, 7]).buffer

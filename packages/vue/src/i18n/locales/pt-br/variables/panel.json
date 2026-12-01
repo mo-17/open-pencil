@@ -155,5 +155,7 @@
   "presetImported": "Importado predefinido",
   "presetNextSteps": "Feche esta janela e selecione um nó. Abra o seletor de variáveis ao lado de um preenchimento ou campo numérico suportado para vincular uma variável desta coleção. Você pode editar valores ou desatar as ligações depois. Desfazer remove a importação.",
   "presetImportFailed": "Não foi possível importar o predefinido",
-  "presetRetry": "Nenhuma coleção parcial foi mantida."
+  "presetRetry": "Nenhuma coleção parcial foi mantida.",
+  "numberedCollection": "{name} ({number})",
+  "appliedMode": "{collection}: {mode}"
 }

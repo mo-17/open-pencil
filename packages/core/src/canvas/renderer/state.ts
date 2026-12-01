@@ -5,6 +5,7 @@ import { createImageFilterCache, createMaskFilterCache } from '#core/canvas/effe
 import { clearFillShader, clearStrokeShader } from '#core/canvas/fills/paint'
 import { createRendererImages } from '#core/canvas/images/state'
 import { NodePathCaches } from '#core/canvas/paths/cache'
+import { clearPatternTiles, invalidatePatternTargets } from '#core/canvas/patterns/tiles'
 import type { SkiaRenderer } from '#core/canvas/renderer/skia'
 import { createTextCaches } from '#core/canvas/text/caches'
 import { changesShaping } from '#core/canvas/text/paragraph/inputs'
@@ -74,6 +75,7 @@ export function invalidateAllPictures(r: SkiaRenderer): void {
   r.tiledScene.invalidateStructure()
   clearNodePictures(r)
   r.renderedBounds.clear()
+  clearPatternTiles(r)
 }
 
 export function invalidateNodePicture(
@@ -92,6 +94,7 @@ export function invalidateNodePicture(
       keepShaping: id === nodeId && changedKeys !== undefined && !changesShaping(changedKeys)
     })
     r.textFonts.readiness.delete(id)
+    invalidatePatternTargets(r, id)
     r.renderedBounds.forget(id)
     const cached = r.nodePictures.get(id)
     if (cached) {
@@ -246,6 +249,7 @@ export function withIsolatedDocumentCaches<T>(
   r.images = createRendererImages()
   r.images.cache.resize(previous.images.cache.capacity)
   r.images.supersampledOutput = previous.images.supersampledOutput
+  r.images.exporting = previous.images.exporting
   r.nodePaths = new NodePathCaches()
   r.nodePictures = new Map()
   r.textFonts = createTextFontState()

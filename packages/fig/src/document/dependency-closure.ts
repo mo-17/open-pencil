@@ -3,8 +3,13 @@ import { appendAll } from '@open-pencil/std/arrays'
 
 import { idOf, parentIdOf, type SourceIndex } from '../instance-overrides/source-index'
 import { isComponentSetRecord } from '../node-change/convert'
-import { componentDependencies, slotContentDependencies } from './component/dependencies'
+import {
+  componentDependencies,
+  patternSourceDependencies,
+  slotContentDependencies
+} from './component/dependencies'
 import { createResourceResolver } from './resource-reference'
+import { shaderDependencies } from './shaders'
 import { styleDependencies } from './style-dependencies'
 
 /** Host metadata may name scene records the format itself does not interpret. */
@@ -60,6 +65,11 @@ function collectAncestors(
       parent = parentIdOf(node)
     }
   }
+}
+
+/** A style Figma deleted: it keeps the record, but no longer lists or applies the style. */
+export function isDeletedStyle(record: NodeChange): boolean {
+  return !!record.styleType && record.isSoftDeleted === true
 }
 
 /** Plan reachability without deleting records or expanding unrelated internal siblings. */
@@ -138,6 +148,8 @@ export function collectSceneDependencies(
       else missingIds.add(id)
       continue
     }
+    // Figma keeps a deleted style's record for the layers that used it, which show detached.
+    if (isDeletedStyle(node)) continue
     contentIds.add(id)
     const record = whole(node)
     const components = componentDependencies(record, resolveReference, (key) =>
@@ -146,6 +158,9 @@ export function collectSceneDependencies(
     for (const component of components) componentReferences.add(component)
     const slotContent = slotContentDependencies(record)
     for (const content of slotContent) slotContentReferences.add(content)
+    const patternSources = [...patternSourceDependencies(record)].filter((source) =>
+      availableIds.has(source)
+    )
     // A page can hold more children than an engine takes arguments, so none are spread.
     for (const child of children.get(id) ?? []) {
       const childId = idOf(child)
@@ -154,8 +169,10 @@ export function collectSceneDependencies(
     for (const dependency of [
       setVariants(node),
       styleDependencies(record, resolveReference, availableIds),
+      shaderDependencies(record, resolveReference, availableIds),
       components,
-      slotContent
+      slotContent,
+      patternSources
     ])
       for (const dependencyId of dependency) pending.push(dependencyId)
     appendAll(pending, hostDependencies(node))
